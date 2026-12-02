@@ -13,6 +13,10 @@
 //   can lock the early or late option independently as the calendar
 //   approaches each.
 //
+// Also: after the verdict pass, sends the game-weekend push reminder (see
+// src/lib/rsvp-reminders.ts) on the Monday before a first/last weekend of
+// the month. Its result is reported as `summary.reminders`.
+//
 // What it no longer does:
 //   Auto-create polls. That has moved to the game-end trigger
 //   (/api/polls/create-monthly), which fires the next monthly boundary
@@ -34,6 +38,7 @@ import {
   type PollWithDetails,
   type PollOption,
 } from "@/lib/polls";
+import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -170,16 +175,34 @@ async function runHousekeeping() {
   return summary;
 }
 
+// Game-weekend push reminders ride along on this daily cron. Runs AFTER the
+// verdict pass and never throws, so a push failure can't affect verdicts.
+async function runReminders() {
+  try {
+    return await sendGameWeekendReminders();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[poll-housekeeping] game-weekend reminders failed", err);
+    return { skipped: true as const, reason: "error", error: message };
+  }
+}
+
+async function runAll() {
+  const summary = await runHousekeeping();
+  const reminders = await runReminders();
+  return { ...summary, reminders };
+}
+
 export async function GET(req: NextRequest) {
   const auth = requireCronAuth(req);
   if (auth) return auth;
-  const summary = await runHousekeeping();
+  const summary = await runAll();
   return NextResponse.json({ ok: true, summary });
 }
 
 export async function POST(req: NextRequest) {
   const auth = requireCronAuth(req);
   if (auth) return auth;
-  const summary = await runHousekeeping();
+  const summary = await runAll();
   return NextResponse.json({ ok: true, summary });
 }
