@@ -1,0 +1,166 @@
+// Game-weekend push reminders (server-only).
+//
+// Called once a day from the poll-housekeeping cron (08:00 UTC). When the
+// Friday REMINDER_DAYS_BEFORE days from today is a first- or last-Friday-of-
+// the-month weekend (the only weekends the group plays), every player with a
+// registered phone who hasn't said "yes" to any day of that weekend gets a
+// nudge to pick their days.
+//
+// All date maths uses UTC calendar parts so the server's TZ can't shift days.
+
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { sendPushToUsers } from "@/lib/push";
+import { isFirstOrLastWeekend } from "@/lib/polls";
+
+/** 4 days before the Friday = the Monday before the game weekend. */
+export const REMINDER_DAYS_BEFORE = 4;
+
+export type GameWeekendReminderResult =
+  | { skipped: true; reason: string; target?: string }
+  | {
+      skipped: false;
+      weekend: string; // Friday, YYYY-MM-DD
+      recipients: number;
+      sent: number;
+      errors: string[];
+    };
+
+/** UTC midnight for the given calendar parts (day may overflow; Date.UTC normalises). */
+function utcDate(year: number, monthIdx: number, day: number): Date {
+  return new Date(Date.UTC(year, monthIdx, day));
+}
+
+function isoDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+/** "Fri 26 – Sun 28 Dec", or "Fri 30 Jan – Sun 1 Feb" across a month boundary. */
+function formatWeekendRange(friday: Date, sunday: Date): string {
+  const sameMonth = friday.getUTCMonth() === sunday.getUTCMonth();
+  const fri = friday.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    ...(sameMonth ? {} : { month: "short" }),
+    timeZone: "UTC",
+  });
+  const sun = sunday.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  return `${fri} – ${sun}`;
+}
+
+export async function sendGameWeekendReminders(
+  now: Date = new Date(),
+): Promise<GameWeekendReminderResult> {
+  // ---- Which weekend? ------------------------------------------------------
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+  const d = now.getUTCDate() + REMINDER_DAYS_BEFORE;
+  const friday = utcDate(y, m, d);
+  const fridayIso = isoDate(friday);
+
+  if (friday.getUTCDay() !== 5) {
+    return { skipped: true, reason: "target is not a Friday", target: fridayIso };
+  }
+  // isFirstOrLastWeekend works on local calendar parts; build a local date
+  // from the UTC parts so the comparison is TZ-independent.
+  const fridayLocal = new Date(
+    friday.getUTCFullYear(),
+    friday.getUTCMonth(),
+    friday.getUTCDate(),
+  );
+  if (!isFirstOrLastWeekend(fridayLocal)) {
+    return {
+      skipped: true,
+      reason: "not a first/last weekend of the month",
+      target: fridayIso,
+    };
+  }
+
+  // Fri, Sat, Sun, Mon (Mon covers bank-holiday weekends).
+  const weekendDates = [0, 1, 2, 3].map((i) =>
+    utcDate(friday.getUTCFullYear(), friday.getUTCMonth(), friday.getUTCDate() + i),
+  );
+  const weekendIsos = weekendDates.map(isoDate);
+  const sunday = weekendDates[2];
+
+  const sb = createSupabaseServiceClient();
+
+  // ---- Yearly calendar poll(s) covering those dates ------------------------
+  // A Fri–Mon span can cross New Year, so look up every year involved.
+  const yearIsos = Array.from(
+    new Set(weekendDates.map((wd) => `${wd.getUTCFullYear()}-01-01`)),
+  );
+  const { data: pollRows, error: pollsErr } = await sb
+    .from("polls")
+    .select("id, notes")
+    .in("weekend_start_date", yearIsos);
+  if (pollsErr) {
+    throw new Error(`calendar polls fetch: ${pollsErr.message}`);
+  }
+  const polls = (pollRows ?? []) as { id: string; notes: string | null }[];
+  // Prefer rows explicitly marked as the yearly calendar, in case an old
+  // one-off poll happens to be keyed on a 1 January Friday.
+  const calendarPolls = polls.filter((p) => p.notes?.includes("Yearly Calendar"));
+  const pollIds = (calendarPolls.length > 0 ? calendarPolls : polls).map((p) => p.id);
+  if (pollIds.length === 0) {
+    return { skipped: true, reason: "no yearly calendar poll", target: fridayIso };
+  }
+
+  const { data: optionRows, error: optionsErr } = await sb
+    .from("poll_options")
+    .select("id")
+    .in("poll_id", pollIds)
+    .in("game_date", weekendIsos);
+  if (optionsErr) {
+    throw new Error(`calendar options fetch: ${optionsErr.message}`);
+  }
+  const optionIds = ((optionRows ?? []) as { id: string }[]).map((o) => o.id);
+  if (optionIds.length === 0) {
+    return { skipped: true, reason: "no calendar dates that weekend", target: fridayIso };
+  }
+
+  // ---- Who's already in? ---------------------------------------------------
+  const { data: rsvpRows, error: rsvpsErr } = await sb
+    .from("rsvps")
+    .select("user_id")
+    .in("poll_option_id", optionIds)
+    .eq("response", "yes");
+  if (rsvpsErr) {
+    throw new Error(`rsvps fetch: ${rsvpsErr.message}`);
+  }
+  const inUsers = new Set(
+    ((rsvpRows ?? []) as { user_id: string }[]).map((r) => r.user_id),
+  );
+
+  // ---- Who can we reach? ---------------------------------------------------
+  const { data: tokenRows, error: tokensErr } = await sb
+    .from("push_tokens")
+    .select("user_id");
+  if (tokensErr) {
+    throw new Error(`push tokens fetch: ${tokensErr.message}`);
+  }
+  const recipients = Array.from(
+    new Set(((tokenRows ?? []) as { user_id: string }[]).map((r) => r.user_id)),
+  ).filter((uid) => !inUsers.has(uid));
+
+  if (recipients.length === 0) {
+    return { skipped: false, weekend: fridayIso, recipients: 0, sent: 0, errors: [] };
+  }
+
+  // ---- Send ----------------------------------------------------------------
+  const count = inUsers.size;
+  const countText = count === 0 ? "No one's in yet." : `${count} in so far.`;
+  const body = `${formatWeekendRange(friday, sunday)}. ${countText} Tap to pick your days.`;
+
+  const { sent, errors } = await sendPushToUsers(recipients, {
+    title: "Poker weekend coming up",
+    body,
+    url: "/",
+  });
+
+  return { skipped: false, weekend: fridayIso, recipients: recipients.length, sent, errors };
+}
