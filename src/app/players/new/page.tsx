@@ -7,7 +7,8 @@ import { ChevronLeft, Camera, User, Save, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AvatarPositioner from "@/components/AvatarPositioner";
-import { supabase } from "@/lib/supabase";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { addStoredPlayer, setAvatarPosition, type AvatarPosition } from "@/lib/local-store";
 import { toast } from "sonner";
 
@@ -40,26 +41,35 @@ export default function NewPlayerPage() {
       setIsUploading(true);
       let finalAvatarUrl: string | null = avatarUrl;
       let dbSucceeded = false;
+      let dbDenied = false;
+
+      // Use the SSR-aware client so the upload + insert carry the signed-in
+      // user's auth cookie. The players-table RLS policy only lets admins
+      // add roster rows; the plain module client has no session (it reads
+      // localStorage, not cookies) and would always be rejected.
+      const sb = isSupabaseConfigured ? createSupabaseBrowserClient() : supabase;
 
       // 1. Try Supabase storage upload (best effort)
       if (selectedFile) {
         const fileExt = selectedFile.name.split(".").pop();
         const fileName = `${trimmed.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${fileExt}`;
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await sb.storage
           .from("avatars")
           .upload(fileName, selectedFile);
         if (!uploadError) {
-          const { data } = supabase.storage.from("avatars").getPublicUrl(fileName);
+          const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
           finalAvatarUrl = data.publicUrl;
         }
       }
 
       // 2. Try Supabase DB insert
       try {
-        const { error: dbError } = await supabase
+        const { error: dbError } = await sb
           .from("players")
           .insert([{ name: trimmed, avatar_url: finalAvatarUrl }]);
         if (!dbError) dbSucceeded = true;
+        // 42501 = RLS rejection: the viewer isn't an admin.
+        else if (dbError.code === "42501") dbDenied = true;
       } catch {
         /* ignore */
       }
@@ -79,7 +89,13 @@ export default function NewPlayerPage() {
 
       toast.success(
         dbSucceeded ? `${trimmed} added` : `${trimmed} added locally`,
-        { description: dbSucceeded ? undefined : "Supabase unavailable — saved to this browser." }
+        {
+          description: dbSucceeded
+            ? undefined
+            : dbDenied
+              ? "Only an admin can add players to the shared roster — saved to this browser."
+              : "Supabase unavailable — saved to this browser.",
+        }
       );
 
       router.push("/players");
