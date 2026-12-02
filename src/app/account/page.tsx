@@ -11,6 +11,7 @@ import { profileSlug } from "@/lib/registered-players";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames, hasGameStoreCache } from "@/lib/game-store";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import NotificationSettings, { unregisterThisBrowser } from "@/components/NotificationSettings";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 
@@ -335,6 +336,7 @@ export default function AccountPage() {
   };
 
   const handleLogout = async () => {
+    await unregisterThisBrowser();
     await supabase.auth.signOut();
     emitProfileUpdated();
     router.push("/");
@@ -631,6 +633,9 @@ export default function AccountPage() {
             {pmSaving ? "Saving..." : "Save Payment Handles"}
           </button>
         </form>
+
+        {/* Push notifications for this browser / home-screen install */}
+        <NotificationSettings />
 
         {/* Session info + logout */}
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mt-6">

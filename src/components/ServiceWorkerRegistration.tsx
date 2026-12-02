@@ -17,7 +17,9 @@ export default function ServiceWorkerRegistration() {
 
     const register = async () => {
       try {
-        await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        // updateViaCache "none": always re-check sw.js itself so push
+        // handler fixes reach installed home-screen apps promptly.
+        await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
       } catch (err) {
         // Failures here are non-fatal — the app works without the SW;
         // only PWA install + offline shell are affected.

@@ -1,0 +1,433 @@
+"use client";
+
+// Body of /install. Static instructions for iPhone and Android, plus a small
+// device-aware layer (added after hydration only): the matching platform card
+// gets a "This device" tag, and people who are already in the installed app,
+// in a non-Safari iOS browser, or on a computer get a banner aimed at them.
+
+import type { ComponentType, ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  BellRing,
+  ChevronLeft,
+  CircleCheck,
+  CircleUser,
+  Compass,
+  Copy,
+  Download,
+  Globe,
+  MonitorSmartphone,
+  Share,
+  Smartphone,
+  SquarePlus,
+  TabletSmartphone,
+  type LucideProps,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  copySiteLink,
+  useInstallEnvironment,
+  type InstallEnvironment,
+} from "@/lib/install-platform";
+
+type Step = {
+  icon: ComponentType<LucideProps>;
+  title: string;
+  body: ReactNode;
+};
+
+/** Names of on-screen buttons and menu items, styled so they stand out. */
+function Ui({ children }: { children: ReactNode }) {
+  return <span className="font-semibold text-white/85">{children}</span>;
+}
+
+const IPHONE_STEPS: Step[] = [
+  {
+    icon: Compass,
+    title: "Open this page in Safari",
+    body: (
+      <>
+        Safari is the blue compass app. If the link opened in Chrome or inside another app,
+        copy it and paste it into Safari first.
+      </>
+    ),
+  },
+  {
+    icon: Share,
+    title: "Tap the Share button",
+    body: (
+      <>
+        The square with an arrow pointing up, in the toolbar (top-right on iPad). On newer iOS
+        versions it sits under the <Ui>•••</Ui> button.
+      </>
+    ),
+  },
+  {
+    icon: SquarePlus,
+    title: "Choose Add to Home Screen",
+    body: (
+      <>
+        Scroll down the list to find <Ui>Add to Home Screen</Ui>. If you see{" "}
+        <Ui>Open as Web App</Ui>, leave it switched on, then tap <Ui>Add</Ui>.
+      </>
+    ),
+  },
+  {
+    icon: Smartphone,
+    title: "Open it from your home screen",
+    body: <>Look for the green chip icon. It opens full-screen, just like an app.</>,
+  },
+];
+
+const ANDROID_STEPS: Step[] = [
+  {
+    icon: Globe,
+    title: "Open this page in Chrome",
+    body: <>Most Android browsers work, but Chrome gives the smoothest install.</>,
+  },
+  {
+    icon: Download,
+    title: "Tap Install app",
+    body: (
+      <>
+        Use the <Ui>Install app</Ui> button that pops up at the bottom of the site. No button?
+        Open Chrome&apos;s <Ui>⋮</Ui> menu and pick <Ui>Add to Home screen</Ui>, then{" "}
+        <Ui>Install</Ui>.
+      </>
+    ),
+  },
+  {
+    icon: Smartphone,
+    title: "Open it from your home screen",
+    body: <>It&apos;s on your home screen and in your app drawer, with the green chip icon.</>,
+  },
+];
+
+const NOTIFICATION_FLOW = [
+  { icon: CircleUser, label: "Account" },
+  { icon: BellRing, label: "Turn on notifications" },
+  { icon: CircleCheck, label: "Allow" },
+];
+
+export default function InstallGuide() {
+  const env = useInstallEnvironment();
+  const onIOS = env === "ios-safari" || env === "ios-other-browser";
+
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 safe-pb">
+      <div className="max-w-3xl mx-auto pb-8">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-6"
+        >
+          <ChevronLeft size={18} />
+          <span>Back to Dashboard</span>
+        </Link>
+
+        {/* Hero */}
+        <motion.header
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="flex items-center gap-4 mb-6"
+        >
+          <motion.div
+            initial={{ scale: 0.6, rotate: -90, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.1 }}
+            className="shrink-0"
+          >
+            <Image
+              src="/icons/icon-192.png"
+              alt="Poker Tracker app icon"
+              width={72}
+              height={72}
+              className="rounded-2xl border border-white/10 shadow-[0_0_30px_rgba(57,255,20,0.35)]"
+            />
+          </motion.div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">
+              Install
+            </p>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
+              Get <span className="text-shimmer">the app</span>
+            </h1>
+            <p className="text-white/50 text-sm md:text-base mt-2 leading-relaxed">
+              Put Poker Tracker on your home screen. It opens full-screen like a real app, and
+              it&apos;s how you get game-weekend reminders.
+            </p>
+          </div>
+        </motion.header>
+
+        <StatusBanner env={env} />
+
+        {/* Platform instructions */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <PlatformCard
+            icon={Smartphone}
+            eyebrow="Safari"
+            title="iPhone & iPad"
+            steps={IPHONE_STEPS}
+            thisDevice={onIOS}
+            delay={0.15}
+          />
+          <PlatformCard
+            icon={TabletSmartphone}
+            eyebrow="Chrome"
+            title="Android"
+            steps={ANDROID_STEPS}
+            thisDevice={env === "android"}
+            delay={0.25}
+          />
+        </div>
+
+        {/* Notifications */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut", delay: 0.35 }}
+          aria-labelledby="install-notifications"
+          className="relative mt-4 overflow-hidden rounded-2xl border border-[#39FF14]/30 bg-white/5 backdrop-blur-xl p-5 md:p-6 shadow-[0_0_40px_rgba(57,255,20,0.08)]"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#39FF14]/10 via-transparent to-cyan-400/5 pointer-events-none"
+          />
+          <div className="relative">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2.5 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 shrink-0">
+                <BellRing className="text-[#39FF14]" size={20} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">
+                  Then
+                </p>
+                <h2
+                  id="install-notifications"
+                  className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight"
+                >
+                  Turn on notifications
+                </h2>
+              </div>
+            </div>
+
+            <p className="text-sm md:text-base text-white/60 leading-relaxed">
+              Open the app from your home screen, go to <Ui>Account</Ui> and tap{" "}
+              <Ui>Turn on notifications</Ui>, then <Ui>Allow</Ui>. You&apos;ll get a nudge when a
+              game weekend is coming up.
+            </p>
+
+            <ol className="mt-4 flex flex-wrap items-center gap-2" aria-label="Notification steps">
+              {NOTIFICATION_FLOW.map((step, i) => (
+                <motion.li
+                  key={step.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.45 + i * 0.08 }}
+                  className="flex items-center gap-2"
+                >
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs font-bold text-white/85">
+                    <step.icon size={14} className="text-[#39FF14]" aria-hidden="true" />
+                    {step.label}
+                  </span>
+                  {i < NOTIFICATION_FLOW.length - 1 && (
+                    <ArrowRight size={14} className="text-white/30" aria-hidden="true" />
+                  )}
+                </motion.li>
+              ))}
+            </ol>
+
+            <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+              <Link
+                href="/account"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+              >
+                Go to Account
+                <ArrowRight size={14} />
+              </Link>
+              <p className="text-xs text-white/40 leading-relaxed">
+                On iPhone this only works in the home-screen app, not in a Safari tab, and needs
+                iOS 16.4 or newer.
+              </p>
+            </div>
+          </div>
+        </motion.section>
+      </div>
+    </main>
+  );
+}
+
+function PlatformCard({
+  icon: Icon,
+  eyebrow,
+  title,
+  steps,
+  thisDevice,
+  delay,
+}: {
+  icon: ComponentType<LucideProps>;
+  eyebrow: string;
+  title: string;
+  steps: Step[];
+  thisDevice: boolean;
+  delay: number;
+}) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut", delay }}
+      className={`relative rounded-2xl border bg-white/5 backdrop-blur-xl p-5 md:p-6 transition-[border-color,box-shadow] duration-500 ${
+        thisDevice
+          ? "border-[#39FF14]/40 shadow-[0_0_30px_rgba(57,255,20,0.12)]"
+          : "border-white/10"
+      }`}
+    >
+      <div className="flex items-center gap-3 mb-5">
+        <div className="p-2.5 rounded-xl border border-white/10 bg-white/5 shrink-0">
+          <Icon className="text-[#39FF14]" size={20} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] font-black tracking-widest uppercase text-white/40">
+            {eyebrow}
+          </p>
+          <h2 className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight">
+            {title}
+          </h2>
+        </div>
+        {thisDevice && (
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0"
+          >
+            This device
+          </motion.span>
+        )}
+      </div>
+
+      <ol className="space-y-4">
+        {steps.map((step, i) => (
+          <motion.li
+            key={step.title}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: delay + 0.1 + i * 0.06 }}
+            className="flex items-start gap-3"
+          >
+            <div className="relative shrink-0">
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
+                <step.icon size={18} aria-hidden="true" />
+              </span>
+              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#39FF14]/50 bg-[#0E1117] font-mono text-[10px] font-black text-[#39FF14]">
+                {i + 1}
+              </span>
+            </div>
+            <div className="min-w-0 pt-0.5">
+              <h3 className="text-sm md:text-base font-bold text-white leading-snug">
+                {step.title}
+              </h3>
+              <p className="text-xs md:text-sm text-white/50 leading-relaxed mt-0.5">
+                {step.body}
+              </p>
+            </div>
+          </motion.li>
+        ))}
+      </ol>
+    </motion.section>
+  );
+}
+
+const BANNERS: Partial<
+  Record<
+    InstallEnvironment,
+    {
+      icon: ComponentType<LucideProps>;
+      title: string;
+      body: string;
+      tone: string;
+      iconTone: string;
+    }
+  >
+> = {
+  installed: {
+    icon: CircleCheck,
+    title: "You're in the app",
+    body: "Last step: turn on notifications so you get game-weekend reminders.",
+    tone: "border-[#39FF14]/40 bg-[#39FF14]/10",
+    iconTone: "text-[#39FF14]",
+  },
+  "ios-other-browser": {
+    icon: Compass,
+    title: "Open this page in Safari",
+    body: "You're in another browser. Copy the link, then paste it into Safari's address bar.",
+    tone: "border-yellow-400/40 bg-yellow-400/10",
+    iconTone: "text-yellow-400",
+  },
+  desktop: {
+    icon: MonitorSmartphone,
+    title: "On a computer?",
+    body: "These steps are for your phone. Open this page there.",
+    tone: "border-cyan-400/40 bg-cyan-400/10",
+    iconTone: "text-cyan-400",
+  },
+};
+
+function StatusBanner({ env }: { env: InstallEnvironment | null }) {
+  const banner = env ? BANNERS[env] : undefined;
+  if (!banner) return null;
+  const Icon = banner.icon;
+
+  const onCopy = async () => {
+    if (await copySiteLink("/install")) {
+      toast.success("Link copied", {
+        description:
+          env === "desktop" ? "Send it to your phone." : "Paste it into Safari's address bar.",
+      });
+    } else {
+      toast.error("Couldn't copy the link", {
+        description: `Go to ${window.location.host}/install instead.`,
+      });
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className={`flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-3 md:py-4 mb-4 ${banner.tone}`}
+    >
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <Icon size={20} className={`shrink-0 ${banner.iconTone}`} />
+        <div className="min-w-0">
+          <p className="text-xs font-black tracking-widest uppercase text-white/80">
+            {banner.title}
+          </p>
+          <p className="text-sm text-white/60">{banner.body}</p>
+        </div>
+      </div>
+      {env === "installed" ? (
+        <Link
+          href="/account"
+          className="inline-flex items-center justify-center gap-1 text-[10px] sm:text-xs font-black tracking-widest uppercase text-[#39FF14] shrink-0"
+        >
+          Account
+          <ArrowRight size={14} />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={onCopy}
+          className={`inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-black tracking-widest uppercase shrink-0 ${banner.iconTone}`}
+        >
+          <Copy size={14} />
+          Copy link
+        </button>
+      )}
+    </motion.div>
+  );
+}

@@ -17,6 +17,7 @@
 //   * Never throws: every failure is collected into `errors`.
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { sendWebPushToUsers } from "@/lib/web-push";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const CHUNK_SIZE = 100;
@@ -28,10 +29,12 @@ export type PushMessage = {
   body: string;
   /** Route inside the phone app to open on tap. Defaults to "/". */
   url?: string;
+  /** Website path to open on tap for home-screen/browser subscribers. Defaults to `url`. */
+  webUrl?: string;
 };
 
 export type PushResult = {
-  /** Number of messages Expo accepted (status "ok" tickets). */
+  /** Number of notifications accepted (Expo "ok" tickets + web push 201s). */
   sent: number;
   errors: string[];
 };
@@ -162,6 +165,18 @@ async function postChunk(
  * everyone when `userIds === 'all'`.
  */
 export async function sendPushToUsers(
+  userIds: string[] | "all",
+  message: PushMessage,
+): Promise<PushResult> {
+  // Phone app (Expo) and website (Web Push) subscribers, in parallel.
+  const [expo, web] = await Promise.all([
+    sendExpoPush(userIds, message),
+    sendWebPushToUsers(userIds, message),
+  ]);
+  return { sent: expo.sent + web.sent, errors: [...expo.errors, ...web.errors] };
+}
+
+async function sendExpoPush(
   userIds: string[] | "all",
   message: PushMessage,
 ): Promise<PushResult> {

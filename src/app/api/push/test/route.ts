@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
     title: "Notifications are on",
     body: "You'll get a heads-up before each game weekend.",
     url: "/",
+    webUrl: "/account",
   });
 
   if (result.sent === 0) {

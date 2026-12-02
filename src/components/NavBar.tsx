@@ -11,6 +11,7 @@ import { onProfileUpdated } from "@/lib/profile-events";
 import { isAdmin as isAdminEmail } from "@/lib/auth";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { unregisterThisBrowser } from "@/components/NotificationSettings";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -114,6 +115,7 @@ export default function NavBar() {
   }, [showUserMenu]);
 
   const handleLogout = async () => {
+    await unregisterThisBrowser();
     await supabase.auth.signOut();
     setUser(null);
     setPlayerName("");

@@ -12,11 +12,10 @@
 //   * Cache all routes (Next.js dynamic routes + RSC payloads are tricky
 //     to cache safely; we'd rather miss-and-fetch than serve a stale
 //     pre-game screen). Add per-route caching as the app matures.
-//   * Handle push notifications — that's a separate phase that needs
-//     VAPID keys and a subscription store. The `push` listener below is
-//     a stub that we'll fill in when push is configured.
+//
+// Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v1";
+const CACHE_VERSION = "poker-tracker-v2";
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico"];
 
 self.addEventListener("install", (event) => {
@@ -64,36 +63,51 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Push stub — when VAPID + subscription store land, this will dispatch
-// notification clicks to the right route.
+// Push: the server (src/lib/web-push.ts) sends JSON { title, body, url }.
+// iOS revokes a subscription if a push arrives and no notification is shown,
+// so we ALWAYS show one, falling back to a generic message if the payload is
+// missing or malformed.
+const NOTIFICATION_ICON = "/icons/icon-192.png";
+const NOTIFICATION_BADGE = "/icons/badge-96.png";
+
+/** Only same-site paths are allowed as click targets. */
+function safePath(url) {
+  return typeof url === "string" && url.startsWith("/") && !url.startsWith("//") ? url : "/";
+}
+
 self.addEventListener("push", (event) => {
-  if (!event.data) return;
+  let payload = {};
   try {
-    const payload = event.data.json();
-    const title = payload.title ?? "Poker Tracker";
-    const body = payload.body ?? "";
-    const url = payload.url ?? "/";
-    event.waitUntil(
-      self.registration.showNotification(title, {
-        body,
-        icon: "/favicon.ico",
-        data: { url },
-      }),
-    );
+    payload = event.data ? event.data.json() : {};
   } catch {
-    // Malformed payload — silently drop rather than crash the worker.
+    payload = {};
   }
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "Poker Tracker";
+  const body = typeof payload.body === "string" ? payload.body : "";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: NOTIFICATION_ICON,
+      badge: NOTIFICATION_BADGE,
+      data: { url: safePath(payload.url) },
+    }),
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = event.notification.data?.url ?? "/";
+  const target = new URL(safePath(event.notification.data && event.notification.data.url), self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: "window" }).then((wins) => {
-      const existing = wins.find((w) => w.url.includes(self.location.origin));
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (wins) => {
+      const existing = wins.find((w) => w.url.startsWith(self.location.origin));
       if (existing) {
-        existing.navigate(target);
-        return existing.focus();
+        try {
+          await existing.focus();
+          if ("navigate" in existing) return await existing.navigate(target);
+          return;
+        } catch {
+          // Fall through to opening a fresh window.
+        }
       }
       return self.clients.openWindow(target);
     }),
