@@ -9,6 +9,7 @@ import PollLoginPrompt from "@/components/PollLoginPrompt";
 import VisitTracker from "@/components/VisitTracker";
 import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
+import InstallPrompt from "@/components/InstallPrompt";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,6 +32,13 @@ export const metadata: Metadata = {
   applicationName: "Poker Tracker",
   keywords: ["poker", "tracker", "session", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",
+  // Only `apple` is set here: the app/favicon.ico file convention still adds
+  // the favicon <link> on top of this.
+  icons: {
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -82,6 +90,7 @@ export default function RootLayout({
             <AuthErrorTracker />
           </Suspense>
           <ServiceWorkerRegistration />
+          <InstallPrompt />
         </MotionProvider>
       </body>
     </html>

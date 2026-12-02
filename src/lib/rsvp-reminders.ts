@@ -137,15 +137,22 @@ export async function sendGameWeekendReminders(
   );
 
   // ---- Who can we reach? ---------------------------------------------------
-  const { data: tokenRows, error: tokensErr } = await sb
-    .from("push_tokens")
-    .select("user_id");
-  if (tokensErr) {
-    throw new Error(`push tokens fetch: ${tokensErr.message}`);
+  // Phone-app tokens and website (home-screen) subscriptions both count.
+  const [tokensRes, webRes] = await Promise.all([
+    sb.from("push_tokens").select("user_id"),
+    sb.from("web_push_subscriptions").select("user_id"),
+  ]);
+  if (tokensRes.error) {
+    throw new Error(`push tokens fetch: ${tokensRes.error.message}`);
   }
-  const recipients = Array.from(
-    new Set(((tokenRows ?? []) as { user_id: string }[]).map((r) => r.user_id)),
-  ).filter((uid) => !inUsers.has(uid));
+  if (webRes.error) {
+    throw new Error(`web push subscriptions fetch: ${webRes.error.message}`);
+  }
+  const reachable = [
+    ...((tokensRes.data ?? []) as { user_id: string }[]),
+    ...((webRes.data ?? []) as { user_id: string }[]),
+  ].map((r) => r.user_id);
+  const recipients = Array.from(new Set(reachable)).filter((uid) => !inUsers.has(uid));
 
   if (recipients.length === 0) {
     return { skipped: false, weekend: fridayIso, recipients: 0, sent: 0, errors: [] };
@@ -160,6 +167,7 @@ export async function sendGameWeekendReminders(
     title: "Poker weekend coming up",
     body,
     url: "/",
+    webUrl: "/games/poll",
   });
 
   return { skipped: false, weekend: fridayIso, recipients: recipients.length, sent, errors };
