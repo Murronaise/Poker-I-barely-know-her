@@ -36,9 +36,8 @@ WITH seed_games (id, played_at, date_label, duration_label, blinds_label, small_
     ('2026-05-01', '2026-05-01 22:00:00 Europe/London', '1 May 2026',  '4h 00m', '£0.25 / £0.50', 0.25, 0.50, 'Toby''s House', 250.00),
     ('2026-03-27', '2026-03-27 22:00:00 Europe/London', '27 Mar 2026', '2h 30m', '£0.10 / £0.20', 0.10, 0.20, 'Toby''s House', 160.00),
     ('2026-03-01', '2026-03-01 22:00:00 Europe/London', '1 Mar 2026',  '2h 00m', '£0.10 / £0.20', 0.10, 0.20, 'Toby''s House', 100.00),
-    -- Date looks like a placeholder (every other session is 2026); see the
-    -- note in historical-games.ts. Fix played_at/date_label once the real
-    -- date is confirmed — do not change the id.
+    -- Genuine 2020 game (confirmed by the host): older games that didn't
+    -- tally were dropped, so this is the only one kept from before 2026.
     ('2020-12-31', '2020-12-31 22:00:00 Europe/London', '31 Dec 2020', '2h 30m', '£0.10 / £0.20', 0.10, 0.20, 'Toby''s House', 105.00)
 ),
 seed_players (game_id, player_name, buy_in, cash_out, food) AS (

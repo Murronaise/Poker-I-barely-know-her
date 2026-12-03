@@ -79,9 +79,10 @@ export const historicalGames: HistoricalGame[] = [
     ],
   },
   {
-    // Real, settled session (game_settlements has rows for it), but the
-    // 2020 date looks like a placeholder: every other session is 2026. The
-    // id is referenced by game_settlements, so fix the date, not the id.
+    // Real, settled session from 2020, confirmed by the host: the group has
+    // played since then, but earlier games that didn't tally were dropped, so
+    // this is the only pre-2026 game kept. The date is correct; don't "fix" it.
+    // The id is referenced by game_settlements.
     id: "2020-12-31",
     date: "31 Dec 2020",
     duration: "2h 30m",
