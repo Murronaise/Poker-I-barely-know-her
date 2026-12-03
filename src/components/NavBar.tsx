@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
 import { Menu, X, LogOut, UserCircle, Shield, ChevronDown } from "lucide-react";
-import { setLiveGameId, useLiveGameId } from "@/lib/live-game-store";
+import { setLiveGameId } from "@/lib/live-game-store";
+import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
 import { isAdmin as isAdminEmail } from "@/lib/auth";
@@ -21,6 +22,11 @@ const links = [
   { href: "/leaderboards", label: "Leaderboards" },
   { href: "/changelog", label: "Changelog" },
 ];
+
+// On phones these destinations live in the <BottomTabBar>, so the hamburger
+// menu only lists the rest (plus the account items).
+const TAB_BAR_HREFS = new Set(["/", "/games", "/games/poll", "/players"]);
+const mobileMenuLinks = links.filter((l) => !TAB_BAR_HREFS.has(l.href));
 
 type CurrentUser = { id: string; email?: string };
 
@@ -142,7 +148,7 @@ export default function NavBar() {
     if (liveGameIdInUrl) setLiveGameId(liveGameIdInUrl);
   }, [liveGameIdInUrl]);
 
-  const storedFromSession = useLiveGameId();
+  const storedFromSession = useResumableLiveGameId();
   const storedGameId = liveGameIdInUrl ?? storedFromSession;
   const showLiveBadge = Boolean(storedGameId);
 
@@ -164,7 +170,9 @@ export default function NavBar() {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="sticky top-0 border-b border-white/10 bg-[#0E1117]/95 md:bg-[#0E1117]/70 backdrop-blur-xl px-4 md:px-6 xl:px-12 z-50 select-none shrink-0"
+      // safe-pt: in the installed iPhone app the status bar is translucent
+      // (appleWebApp black-translucent), so keep the bar's content below it.
+      className="sticky top-0 border-b border-white/10 bg-[#0E1117]/95 md:bg-[#0E1117]/70 backdrop-blur-xl px-4 md:px-6 xl:px-12 z-50 select-none shrink-0 safe-pt"
     >
       {/* Subtle gradient line at the very top — gives the bar a luxe feel */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60" aria-hidden="true" />
@@ -396,7 +404,26 @@ export default function NavBar() {
                 </Link>
               )}
 
-              {links.map((l) => {
+              {/* The LIVE badge in the bar is hidden below `sm` to fit the
+                  logo, so phones get the shortcut here instead. */}
+              {showLiveBadge && storedGameId && (
+                <Link
+                  href={`/games/${storedGameId}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="sm:hidden min-h-11 flex items-center gap-2.5 rounded-md px-2 -mx-2 mb-1 bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold tracking-widest uppercase"
+                >
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+                  </span>
+                  Resume live game
+                </Link>
+              )}
+
+              <p className="pt-2 pb-1 text-[10px] font-black tracking-widest uppercase text-white/30">
+                More
+              </p>
+              {mobileMenuLinks.map((l) => {
                 const active = isActive(l.href);
                 return (
                   <Link

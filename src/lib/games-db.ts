@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
+import { formatDuration, formatGameDate } from "./format";
 
 const GAMES_TABLE = "games";
 const PLAYERS_TABLE = "game_players";
@@ -142,8 +143,9 @@ const rowsToHistoricalGame = (
   players: PlayerRow[],
 ): HistoricalGame => ({
   id: game.id,
-  date: game.date_label,
-  duration: game.duration_label,
+  playedAt: game.played_at,
+  date: formatGameDate(game.date_label),
+  duration: formatDuration(game.duration_label),
   blinds: game.blinds_label,
   totalPot: num(game.total_pot),
   location: game.location,
@@ -271,8 +273,8 @@ export async function updateGameAndPlayers(
   const gamePayload = {
     id: gameId,
     played_at: playedAtIso,
-    date_label: input.date.trim(),
-    duration_label: input.duration.trim(),
+    date_label: formatGameDate(input.date),
+    duration_label: formatDuration(input.duration),
     blinds_label: input.blinds.trim(),
     small_blind: sb,
     big_blind: bb,

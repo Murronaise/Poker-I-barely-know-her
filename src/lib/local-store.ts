@@ -69,7 +69,7 @@ export function removeStoredPlayer(name: string) {
   writeJSON(PLAYERS_KEY, all);
 }
 
-export function getAvatarPositionMap(): Record<string, AvatarPosition> {
+function getAvatarPositionMap(): Record<string, AvatarPosition> {
   return readJSON<Record<string, AvatarPosition>>(AVATAR_POS_KEY, {});
 }
 
@@ -110,7 +110,10 @@ export function setVenue(venue: string) {
 // has paid — localStorage was per-browser, which made the data invisible to
 // anyone but the admin who marked it.
 
-// Game delete/patch overlay for localStorage — allows editing hardcoded games
+// Game delete/patch overlay for localStorage. Per-browser fallback only: the
+// authoritative copies are `deleted_games` (soft-delete-db.ts) and the
+// `games` table (games-db.ts updateGameAndPlayers). Patches only apply to
+// seed games that have no DB row (see game-store.ts applyLocalPatch).
 const DELETED_GAME_IDS_KEY = "pt:deletedGameIds";
 const GAME_PATCHES_KEY = "pt:gamePatches";
 
@@ -130,7 +133,7 @@ export function undeleteGame(id: string): void {
   writeJSON(DELETED_GAME_IDS_KEY, existing.filter(gid => gid !== id));
 }
 
-export function getGamePatches(): Record<string, Record<string, unknown>> {
+function getGamePatches(): Record<string, Record<string, unknown>> {
   return readJSON<Record<string, Record<string, unknown>>>(GAME_PATCHES_KEY, {});
 }
 

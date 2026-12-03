@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
+
+export const metadata: Metadata = {
+  title: "New Poll",
+};
 
 // Same pattern as /games/create — server-side admin gate so direct URL
 // access doesn't work for non-admins.

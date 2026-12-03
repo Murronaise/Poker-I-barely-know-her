@@ -1,65 +1,178 @@
-// Poker Tracker service worker — install-time only.
+// Poker Tracker service worker.
 //
-// What it does TODAY:
+// What it does:
 //   * Registers + activates so Add-to-Home-Screen flows treat the app as
 //     a real PWA on iOS / Android.
-//   * Pre-caches the offline shell (`/offline`) so a flaky game-night
-//     connection doesn't dump you onto Chrome's dino page.
+//   * Pre-caches a branded offline screen (`/offline`) plus the build CSS /
+//     JS / font files its HTML references, so a flaky game-night connection
+//     shows our own "you're offline" page instead of the browser's error page.
+//   * Page navigations are network-first: the live page whenever the network
+//     answers, the cached `/offline` page only when it doesn't.
 //   * Caches the manifest + favicon — tiny, but lets first-paint after
 //     install survive a brief outage.
+//   * Updates wait for the user: a new version installs in the background
+//     and stays "waiting" until the "New version available" toast
+//     (src/components/ServiceWorkerRegistration.tsx) posts SKIP_WAITING.
 //
-// What it does NOT do yet:
-//   * Cache all routes (Next.js dynamic routes + RSC payloads are tricky
+// What it does NOT do:
+//   * Cache app routes or RSC payloads (Next.js dynamic routes are tricky
 //     to cache safely; we'd rather miss-and-fetch than serve a stale
-//     pre-game screen). Add per-route caching as the app matures.
+//     pre-game screen).
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v2";
+const CACHE_VERSION = "poker-tracker-v3";
+const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico"];
 
-self.addEventListener("install", (event) => {
-  // Take over immediately on first install so subsequent navigations are
-  // already controlled by this worker.
-  event.waitUntil(
-    caches
-      .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .catch(() => {
-        // Pre-cache is best-effort; missing assets shouldn't block install.
-      }),
+// Build files (`/_next/static/...`) named in the offline page's HTML, both in
+// tags and inside the inline RSC payload (`static/chunks/...` without the
+// `/_next/` prefix). Their names are content-hashed, so a copy cached at
+// install time is always safe to serve.
+const STATIC_ASSET_RE = /(?:\/_next\/)?(static\/(?:chunks|css|media)\/[^"'\\\s()<>]+)/g;
+const STATIC_ASSET_EXT_RE = /\.(?:css|js|woff2?)(?:\?|$)/;
+const MAX_OFFLINE_ASSETS = 80;
+
+// Last resort when even `/offline` isn't cached (e.g. its precache failed).
+const OFFLINE_FALLBACK_HTML = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1117">
+<title>Offline | Poker Tracker</title>
+<style>
+  html,body{margin:0;height:100%;background:#0E1117;color:#FAFAFA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;box-sizing:border-box}
+  p{margin:0;color:rgba(255,255,255,.55)}
+  .eyebrow{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#39FF14}
+  h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
+  a{margin-top:12px;padding:14px 24px;border-radius:16px;border:1px solid rgba(57,255,20,.4);background:rgba(57,255,20,.1);color:#39FF14;font-weight:900;letter-spacing:.15em;text-transform:uppercase;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">No connection</p>
+  <h1>You're offline</h1>
+  <p>Check your Wi-Fi or mobile data, then try again.</p>
+  <a href="">Try again</a>
+</main>
+</body>
+</html>`;
+
+function offlineAssetUrls(html) {
+  const urls = new Set();
+  for (const match of html.matchAll(STATIC_ASSET_RE)) {
+    const url = "/_next/" + match[1].replace(/&amp;/g, "&");
+    if (STATIC_ASSET_EXT_RE.test(url)) urls.add(url);
+    if (urls.size >= MAX_OFFLINE_ASSETS) break;
+  }
+  return [...urls];
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_VERSION);
+  // Everything is best-effort and per-file: one failed asset must neither
+  // block install nor stop the rest from being cached.
+  await Promise.all(
+    PRECACHE_URLS.map((url) =>
+      cache.add(new Request(url, { cache: "reload" })).catch(() => {}),
+    ),
   );
-  self.skipWaiting();
+  try {
+    const res = await fetch(new Request(OFFLINE_URL, { cache: "reload" }));
+    // A redirected response can't be used to answer a navigation.
+    if (!res.ok || res.redirected) return;
+    const html = await res.clone().text();
+    await cache.put(OFFLINE_URL, res);
+    await Promise.all(
+      offlineAssetUrls(html).map((url) => cache.add(url).catch(() => {})),
+    );
+  } catch {
+    // No offline screen this time; navigations fall back to the inline HTML.
+  }
+}
+
+self.addEventListener("install", (event) => {
+  // No skipWaiting() here. A first install has no old worker, so this one
+  // activates straight away. An update waits until the user taps "Refresh"
+  // in the update toast (the SKIP_WAITING message below), so an open app is
+  // never switched to a new worker mid-game without asking.
+  event.waitUntil(precache());
 });
 
 self.addEventListener("activate", (event) => {
-  // Drop stale caches from older versions so we don't accumulate
-  // megabytes of dead assets after every deploy.
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k !== CACHE_VERSION)
-          .map((k) => caches.delete(k)),
-      ),
-    ),
+    (async () => {
+      // Drop stale caches from older versions so we don't accumulate
+      // megabytes of dead assets after every deploy.
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)),
+      );
+      // Navigation preload starts the page request while this worker boots,
+      // so routing navigations through it doesn't make them slower.
+      if (self.registration.navigationPreload) {
+        await self.registration.navigationPreload.enable().catch(() => {});
+      }
+      await self.clients.claim();
+    })(),
   );
-  self.clients.claim();
 });
 
-// Network-first for HTML / navigation; cache-first for the precached
-// shell assets. We intentionally DON'T cache app routes — see the header.
+// Sent by the "New version available → Refresh" toast.
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data === "SKIP_WAITING" || (data && data.type === "SKIP_WAITING")) {
+    self.skipWaiting();
+  }
+});
+
+async function networkFirstNavigation(event) {
+  try {
+    const preloaded = await event.preloadResponse;
+    if (preloaded) return preloaded;
+    return await fetch(event.request);
+  } catch {
+    const cached = await caches.match(OFFLINE_URL);
+    return (
+      cached ||
+      new Response(OFFLINE_FALLBACK_HTML, {
+        status: 503,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      })
+    );
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
-  // Try to serve precached assets straight from cache when available.
   const url = new URL(req.url);
-  if (PRECACHE_URLS.includes(url.pathname)) {
-    event.respondWith(
-      caches.match(req).then((hit) => hit ?? fetch(req)),
-    );
+  if (url.origin !== self.location.origin) return;
+
+  // Page loads: network-first, offline screen only when the network fails.
+  // Successful responses are NOT cached — see the header.
+  if (req.mode === "navigate") {
+    event.respondWith(networkFirstNavigation(event));
     return;
+  }
+
+  // Tiny precached shell assets: cache-first.
+  if (PRECACHE_URLS.includes(url.pathname)) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    return;
+  }
+
+  // Build files: always the network (plus the browser's own HTTP cache). Our
+  // copy is only a backstop so the offline screen can still load its CSS, JS
+  // and fonts with no connection.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(
+      fetch(req).catch(() =>
+        caches.match(req).then((hit) => hit || Response.error()),
+      ),
+    );
   }
 });
 

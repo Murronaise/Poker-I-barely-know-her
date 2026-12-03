@@ -7,7 +7,16 @@ export type HistoricalPlayer = {
 
 export type HistoricalGame = {
   id: string;
+  /** Display date. Games served by game-store are normalised to "1 May 2026". */
   date: string;
+  /**
+   * ISO date or timestamp the game was played; the value to sort and group
+   * by (never the display `date`). game-store fills it in for every game it
+   * serves — from `games.played_at` when the row source provides it,
+   * otherwise from the display date or a date-shaped id.
+   */
+  playedAt?: string;
+  /** Display duration. Games served by game-store are normalised to "4h 00m". */
   duration: string;
   blinds: string;
   totalPot: number;
@@ -17,10 +26,15 @@ export type HistoricalGame = {
 
 // Real session history. Order = most recent first.
 // Durations and blind levels are estimates — those weren't logged at the time.
+//
+// These rows are mirrored into the `games` / `game_players` tables by
+// supabase/migrations/seed_historical_games.sql (same ids). Once that
+// migration is applied, the DB copies win by id in game-store.ts and this
+// array is only a fallback for when Supabase is unreachable.
 export const historicalGames: HistoricalGame[] = [
   {
     id: "2026-05-01",
-    date: "May 1, 2026",
+    date: "1 May 2026",
     duration: "4h 00m",
     blinds: "£0.25 / £0.50",
     totalPot: 250,
@@ -37,7 +51,7 @@ export const historicalGames: HistoricalGame[] = [
   },
   {
     id: "2026-03-27",
-    date: "Mar 27, 2026",
+    date: "27 Mar 2026",
     duration: "2h 30m",
     blinds: "£0.10 / £0.20",
     totalPot: 160,
@@ -52,7 +66,7 @@ export const historicalGames: HistoricalGame[] = [
   },
   {
     id: "2026-03-01",
-    date: "Mar 1, 2026",
+    date: "1 Mar 2026",
     duration: "2h 00m",
     blinds: "£0.10 / £0.20",
     totalPot: 100,
@@ -65,8 +79,11 @@ export const historicalGames: HistoricalGame[] = [
     ],
   },
   {
+    // Real, settled session (game_settlements has rows for it), but the
+    // 2020 date looks like a placeholder: every other session is 2026. The
+    // id is referenced by game_settlements, so fix the date, not the id.
     id: "2020-12-31",
-    date: "Dec 31, 2020",
+    date: "31 Dec 2020",
     duration: "2h 30m",
     blinds: "£0.10 / £0.20",
     totalPot: 105,

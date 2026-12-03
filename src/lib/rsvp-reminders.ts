@@ -6,11 +6,16 @@
 // registered phone who hasn't said "yes" to any day of that weekend gets a
 // nudge to pick their days.
 //
+// Skipped when the admin has already confirmed a date that weekend (a
+// push_sends "game-confirmed" row, see /api/push/game-confirmed): that
+// confirmation sent its own "Game on, are you in?" push.
+//
 // All date maths uses UTC calendar parts so the server's TZ can't shift days.
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers } from "@/lib/push";
 import { isFirstOrLastWeekend } from "@/lib/polls";
+import { fetchPushSendRefs, reachablePushUserIds } from "@/lib/push-sends";
 
 /** 4 days before the Friday = the Monday before the game weekend. */
 export const REMINDER_DAYS_BEFORE = 4;
@@ -89,6 +94,20 @@ export async function sendGameWeekendReminders(
 
   const sb = createSupabaseServiceClient();
 
+  // ---- Already locked in? --------------------------------------------------
+  // Fails open: if push_sends can't be read (e.g. migration not applied yet)
+  // the reminder goes out as it always has.
+  const confirmed = await fetchPushSendRefs(sb, "game-confirmed", weekendIsos);
+  if (confirmed.error) {
+    console.warn("[rsvp-reminders] couldn't check confirmed dates", confirmed.error);
+  } else if (confirmed.refs.size > 0) {
+    return {
+      skipped: true,
+      reason: `weekend already confirmed (${Array.from(confirmed.refs).sort().join(", ")})`,
+      target: fridayIso,
+    };
+  }
+
   // ---- Yearly calendar poll(s) covering those dates ------------------------
   // A Fri–Mon span can cross New Year, so look up every year involved.
   const yearIsos = Array.from(
@@ -138,21 +157,8 @@ export async function sendGameWeekendReminders(
 
   // ---- Who can we reach? ---------------------------------------------------
   // Phone-app tokens and website (home-screen) subscriptions both count.
-  const [tokensRes, webRes] = await Promise.all([
-    sb.from("push_tokens").select("user_id"),
-    sb.from("web_push_subscriptions").select("user_id"),
-  ]);
-  if (tokensRes.error) {
-    throw new Error(`push tokens fetch: ${tokensRes.error.message}`);
-  }
-  if (webRes.error) {
-    throw new Error(`web push subscriptions fetch: ${webRes.error.message}`);
-  }
-  const reachable = [
-    ...((tokensRes.data ?? []) as { user_id: string }[]),
-    ...((webRes.data ?? []) as { user_id: string }[]),
-  ].map((r) => r.user_id);
-  const recipients = Array.from(new Set(reachable)).filter((uid) => !inUsers.has(uid));
+  const reachable = await reachablePushUserIds(sb);
+  const recipients = reachable.filter((uid) => !inUsers.has(uid));
 
   if (recipients.length === 0) {
     return { skipped: false, weekend: fridayIso, recipients: 0, sent: 0, errors: [] };

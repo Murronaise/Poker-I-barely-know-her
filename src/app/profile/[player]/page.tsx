@@ -574,19 +574,27 @@ export default function ProfilePage({
             { icon: Clock, label: "Sessions", value: String(playerSessions.length), color: "text-yellow-400" },
             { icon: CircleDollarSign, label: "Avg Buy-In", value: `£${avgBuyIn.toFixed(2)}`, color: "text-emerald-400" },
           ].map((m) => (
+            // Container query on the card itself: when the card is narrow
+            // (2-up on phones, 4-up between md and lg) the icon tucks in
+            // beside the label so the value gets the full card width;
+            // wide cards keep the original icon-box-left layout. Values
+            // never ellipsize ("+£2…" was hiding the actual number).
             <div
               key={m.label}
-              className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex items-center gap-3 hover:border-white/20 transition-colors"
+              className="@container bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 sm:p-4 flex items-center gap-3 hover:border-white/20 transition-colors"
             >
-              <div className="p-2.5 rounded-xl bg-black/30 border border-white/5 shrink-0">
-                <m.icon className={m.color} size={18} />
+              <div className="hidden @min-[11rem]:block p-2.5 rounded-xl bg-black/30 border border-white/5 shrink-0">
+                <m.icon className={m.color} size={18} aria-hidden="true" />
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                  {m.label}
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white/40">
+                  <m.icon className={`${m.color} shrink-0 @min-[11rem]:hidden`} size={12} aria-hidden="true" />
+                  <span className="min-w-0">{m.label}</span>
                 </p>
                 {loaded ? (
-                  <p className="text-2xl md:text-2xl font-black text-white truncate">{m.value}</p>
+                  <p className="text-[clamp(1.125rem,6vw,1.5rem)] @min-[11rem]:text-2xl font-black text-white tabular-nums whitespace-nowrap leading-tight mt-0.5">
+                    {m.value}
+                  </p>
                 ) : (
                   <span className="mt-1 block h-7 w-20 rounded bg-white/10 animate-pulse" />
                 )}
@@ -805,13 +813,13 @@ export default function ProfilePage({
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
                 <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Debut</p>
-                <p className="text-base md:text-lg font-black text-white tabular-nums truncate">
+                <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {firstSession?.date ?? "—"}
                 </p>
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
                 <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Most recent</p>
-                <p className="text-base md:text-lg font-black text-white tabular-nums truncate">
+                <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {mostRecentSession?.date ?? "—"}
                 </p>
               </div>

@@ -126,6 +126,36 @@ export async function togglePlayerSettledDb(
   return true;
 }
 
+/**
+ * Fire-and-forget: ask the server to send the "Results are in" push for a
+ * game that has just become fully settled. Never throws and never blocks
+ * the settle flow. The server re-checks that the caller is an admin and the
+ * game really is settled, and only ever sends once per game.
+ */
+export function notifyGameSettled(gameId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    void fetch("/api/push/game-settled", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gameId }),
+      // Let the request finish even if the admin navigates away straight after
+      // the last tick.
+      keepalive: true,
+    })
+      .then(async (res) => {
+        if (res.ok) return;
+        const detail = (await res.json().catch(() => null)) as { error?: string } | null;
+        console.warn("[settlement] results push not sent", res.status, detail?.error ?? "");
+      })
+      .catch((err) => {
+        console.warn("[settlement] results push request failed", err);
+      });
+  } catch (err) {
+    console.warn("[settlement] results push request failed", err);
+  }
+}
+
 /** Wipe every per-player tick for a game. Admin-only via RLS. */
 export async function clearGameSettlementDb(gameId: string): Promise<void> {
   const sb = createSupabaseBrowserClient();

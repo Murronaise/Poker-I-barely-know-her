@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { BadgeCheck, Edit2, Trash2, X, RotateCcw, Plus, Trash } from "lucide-react";
 import { deleteGame, getGamePatch, patchGame } from "@/lib/local-store";
-import { clearGameSettlementDb } from "@/lib/settlements-db";
+import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
+import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";
 import { recordAudit } from "@/lib/audit-log";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -46,6 +47,23 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     () => new Set(initialSettledKeys),
   );
   const settled = requiredKeys.length > 0 && requiredKeys.every((k) => settledKeys.has(k));
+
+  // "Results are in" push. Fires once when the admin's ticks flip this game
+  // to fully settled, never on first paint of an already-settled game. The
+  // ref starts at the server-rendered state so only a real transition counts.
+  // The server is idempotent per game, so a reset + re-settle won't resend.
+  const wasSettledRef = useRef(settled);
+  useEffect(() => {
+    const wasSettled = wasSettledRef.current;
+    wasSettledRef.current = settled;
+    if (!isAdmin || wasSettled || !settled) return;
+    // Owner rule: no notifications during active play.
+    if (getLiveGameIdIfFresh()) {
+      toast.info("Game settled. Players weren't notified because a live game is running.");
+      return;
+    }
+    notifyGameSettled(gameId);
+  }, [settled, isAdmin, gameId]);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);

@@ -128,19 +128,13 @@ export default async function LeaderboardsPage({
               </p>
             </div>
           </div>
-          {/* Same horizontal-scroll-on-mobile pattern as the dashboard, so
-              names don't collide on narrow viewports. The chart height is
-              ~320px on phones and grows to ~420px on tablet+. */}
+          {/* The chart fits the card width at any size: on narrow screens it
+              switches to rotated names + a slim y-axis so all players show
+              at 320–375px. Only a very large roster falls back to a
+              scroller, and the chart then draws its own swipe hint.
+              ~320px tall on phones, ~420px on tablet+. */}
           <div className="relative h-[320px] md:h-[420px]">
-            <div className="h-full overflow-x-auto md:overflow-visible [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="h-full md:w-full min-w-[480px] md:min-w-0">
-                <LifetimeProfitChart games={allGames} />
-              </div>
-            </div>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-0 right-0 h-full w-8 md:hidden bg-gradient-to-l from-[#0E1117] to-transparent"
-            />
+            <LifetimeProfitChart games={allGames} />
           </div>
         </div>
       ) : null}

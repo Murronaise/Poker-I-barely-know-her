@@ -11,11 +11,11 @@
 // dataset (e.g., when the leaderboard switches to a non-overall slice in
 // future).
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
-import { Coins, TrendingUp } from "lucide-react";
+import { ArrowRight, Coins, TrendingUp } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 
@@ -24,6 +24,63 @@ export type ChipChartPlayer = {
   /** Signed net profit. Negative pushes the chip stack into the red. */
   profit: number;
 };
+
+// =========================================================================
+// Axis helpers
+// =========================================================================
+
+/**
+ * Evenly spaced "nice" ticks (1 / 2 / 2.5 / 5 × 10ⁿ steps) from 0 up to just
+ * above `maxValue`. Recharts picks uneven ticks (£0, £20, £40, £70) when the
+ * domain max is an arbitrary number, so charts pass these explicitly.
+ * `headroom` pads the top so the tallest bar never touches the frame.
+ */
+export function niceAxis(
+  maxValue: number,
+  targetSteps = 4,
+  headroom = 1.15,
+): { max: number; ticks: number[] } {
+  if (!Number.isFinite(maxValue) || maxValue <= 0) return { max: 10, ticks: [0, 5, 10] };
+  const padded = maxValue * headroom;
+  const rough = padded / targetSteps;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const f = rough / magnitude;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * magnitude;
+  const steps = Math.max(1, Math.ceil(padded / step));
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => Number((i * step).toFixed(2)));
+  return { max: ticks[ticks.length - 1], ticks };
+}
+
+/** £ tick label without a trailing ".00" on whole numbers. */
+const formatPoundTick = (val: number) =>
+  Number.isInteger(val) ? `£${val}` : `£${val.toFixed(2)}`;
+
+/**
+ * Track an element's rendered width. The ResizeObserver callback (not an
+ * effect body) sets state, and React 19 runs the returned cleanup when the
+ * node detaches.
+ */
+function useElementWidth<T extends HTMLElement>() {
+  const [width, setWidth] = useState(0);
+  const ref = useCallback((node: T | null) => {
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0]?.contentRect.width ?? 0);
+      setWidth((prev) => (prev === w ? prev : w));
+    });
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+// Desktop axis geometry (kept identical to the original layout).
+const DEFAULT_Y_AXIS_WIDTH = 60;
+// Narrowest category slot (px per player) before the chart stops squeezing
+// and falls back to a horizontal scroller with a visible swipe hint.
+const MIN_CATEGORY_SLOT = 24;
+// Rotated labels longer than this get an ellipsis so the axis stays short.
+const COMPACT_NAME_MAX = 9;
 
 // =========================================================================
 // Chip-stack SVG shape — drop-in custom shape for Recharts <Bar>.
@@ -46,7 +103,10 @@ const ChipStackShape = (props: ChipStackProps) => {
   const numChips = Math.max(1, Math.ceil(Math.abs(height) / chipThickness));
 
   const cx = x + width / 2;
-  const rx = width / 2 - 6;
+  // Bars wider than 50px keep the original 6px inset. Narrow phone-width
+  // bars use a proportional inset so the chips stay chunky instead of
+  // shrinking to slivers.
+  const rx = width / 2 - Math.min(6, width * 0.12);
   const ry = rx * 0.35;
   const baseLine = y + height;
   const baseColor = isPositive ? "#22c55e" : "#ef4444";
@@ -114,6 +174,10 @@ function buildDefaultData(): ChipChartPlayer[] {
 
 export default function LifetimeProfitChart({ players, games }: Props) {
   const isMounted = useIsMounted();
+  // Measured box width drives the phone layout: rotated names + a slimmer
+  // y-axis so every player fits without sideways scrolling.
+  const [measureRef, boxWidth] = useElementWidth<HTMLDivElement>();
+  const [scrolledToEnd, setScrolledToEnd] = useState(false);
 
   // Recharts uses `magnitude` for bar height so positive and negative bars
   // both grow up from £0; `profit` keeps the sign so the chip colours and
@@ -127,16 +191,44 @@ export default function LifetimeProfitChart({ players, games }: Props) {
     }));
   }, [players, games]);
 
+  // ---- Layout -----------------------------------------------------------
+  // Compact (phone) mode kicks in when a horizontal 12px name no longer fits
+  // its category slot: names rotate -45°, drop to 10px, and the y-axis
+  // narrows to just fit its labels, so all players fit the card width.
+  const count = Math.max(1, chartData.length);
+  const { max: yMax, ticks: yTicks } = niceAxis(
+    Math.max(0, ...chartData.map((d) => d.magnitude)),
+  );
+  const longestName = Math.max(1, ...chartData.map((d) => d.name.length));
+  const flatLabelPx = longestName * 7.5 + 12;
+  const compact =
+    boxWidth > 0 && (boxWidth - DEFAULT_Y_AXIS_WIDTH) / count < flatLabelPx;
+
+  const xTickFont = compact ? 10 : 12;
+  const shownNameChars = compact ? Math.min(longestName, COMPACT_NAME_MAX) : longestName;
+  // Rotated label footprint: (length + font height) × sin 45°, plus the tick
+  // offset. The desktop height matches Recharts' default (30).
+  const xAxisHeight = compact
+    ? Math.ceil((shownNameChars * 6.2 + xTickFont) * Math.SQRT1_2) + 12
+    : 30;
+  const yAxisWidth = compact
+    ? Math.ceil(formatPoundTick(yMax).length * 6.6 + 14)
+    : DEFAULT_Y_AXIS_WIDTH;
+
+  // Only a very large roster on a very narrow screen needs to scroll.
+  const minChartWidth = yAxisWidth + 4 + count * MIN_CATEGORY_SLOT;
+  const needsScroll = boxWidth > 0 && minChartWidth > boxWidth;
+
+  let content: ReactNode = null;
+
   if (!isMounted) {
-    return (
+    content = (
       <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
         LOADING...
       </div>
     );
-  }
-
-  if (chartData.length === 0) {
-    return (
+  } else if (chartData.length === 0) {
+    content = (
       <div className="w-full h-full flex flex-col items-center justify-center text-white/40">
         <div className="relative mb-4 opacity-30">
           <Coins size={64} className="text-white" />
@@ -148,63 +240,127 @@ export default function LifetimeProfitChart({ players, games }: Props) {
         </p>
       </div>
     );
+  } else if (boxWidth > 0 || typeof ResizeObserver === "undefined") {
+    // (While boxWidth is still 0 we render nothing for one frame, so the
+    // chart never paints with the desktop axis and then snaps to compact.)
+    const chart = (
+      <ResponsiveContainer width="100%" height="100%" style={{ overflow: "visible" }}>
+        <BarChart
+          data={chartData}
+          style={{ overflow: "visible" }}
+          margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+          barCategoryGap={compact ? "12%" : "10%"}
+        >
+          <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+          <XAxis
+            dataKey="name"
+            stroke="#ffffff40"
+            tick={
+              compact
+                ? { fill: "#ffffff80", fontSize: xTickFont, textAnchor: "end" }
+                : { fill: "#ffffff80", fontSize: xTickFont }
+            }
+            tickFormatter={
+              compact
+                ? (name: string) =>
+                    name.length > COMPACT_NAME_MAX
+                      ? `${name.slice(0, COMPACT_NAME_MAX - 1)}…`
+                      : name
+                : undefined
+            }
+            angle={compact ? -45 : 0}
+            height={xAxisHeight}
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            dy={compact ? 2 : 8}
+          />
+          <YAxis
+            stroke="#ffffff40"
+            tick={{ fill: "#ffffff80", fontSize: compact ? 11 : 13 }}
+            tickFormatter={formatPoundTick}
+            axisLine={false}
+            tickLine={false}
+            dx={compact ? -2 : -8}
+            width={yAxisWidth}
+            domain={[0, yMax]}
+            ticks={yTicks}
+            interval={0}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(57,255,20,0.05)" }}
+            contentStyle={{
+              backgroundColor: "rgba(14,17,23,0.95)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "12px",
+              backdropFilter: "blur(8px)",
+              color: "#FAFAFA",
+            }}
+            labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
+            // Show the *real* signed profit; explicit ±/Win/Loss text so the
+            // tooltip doesn't lean on colour alone (was green-only,
+            // unreadable for protanopia/deuteranopia).
+            formatter={(_value, _name, entry) => {
+              const n = Number((entry?.payload as { profit?: number } | undefined)?.profit ?? 0);
+              const sign = n < 0 ? "−" : "+";
+              const label = n < 0 ? "Loss" : "Profit";
+              return [
+                <span
+                  key="v"
+                  style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
+                >
+                  {sign}£{Math.abs(n).toFixed(2)}
+                </span>,
+                label,
+              ];
+            }}
+          />
+          <Bar dataKey="magnitude" shape={<ChipStackShape />} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    );
+
+    content = needsScroll ? (
+      <>
+        <div
+          className="h-full overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setScrolledToEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+          }}
+        >
+          <div className="h-full" style={{ width: minChartWidth }}>
+            {chart}
+          </div>
+        </div>
+        {/* Visible scroll affordance: edge fade + "Swipe →" pill. Hidden
+            once the user reaches the end of the row. */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
+            scrolledToEnd ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase text-[#39FF14]/80 transition-opacity duration-300 ${
+            scrolledToEnd ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <span className="pointer-fine:hidden">Swipe</span>
+          <span className="hidden pointer-fine:inline">Scroll</span>
+          <ArrowRight size={10} />
+        </div>
+      </>
+    ) : (
+      chart
+    );
   }
 
-  const yMax = Math.ceil(Math.max(...chartData.map((d) => d.magnitude)) * 1.2);
-
   return (
-    <ResponsiveContainer width="100%" height="100%" style={{ overflow: "visible" }}>
-      <BarChart data={chartData} style={{ overflow: "visible" }} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
-        <XAxis
-          dataKey="name"
-          stroke="#ffffff40"
-          tick={{ fill: "#ffffff80", fontSize: 12 }}
-          axisLine={false}
-          tickLine={false}
-          interval={0}
-          dy={8}
-        />
-        <YAxis
-          stroke="#ffffff40"
-          tick={{ fill: "#ffffff80", fontSize: 13 }}
-          tickFormatter={(val) => `£${val}`}
-          axisLine={false}
-          tickLine={false}
-          dx={-8}
-          domain={[0, yMax]}
-        />
-        <Tooltip
-          cursor={{ fill: "rgba(57,255,20,0.05)" }}
-          contentStyle={{
-            backgroundColor: "rgba(14,17,23,0.95)",
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: "12px",
-            backdropFilter: "blur(8px)",
-            color: "#FAFAFA",
-          }}
-          labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
-          // Show the *real* signed profit; explicit ±/Win/Loss text so the
-          // tooltip doesn't lean on colour alone (was green-only,
-          // unreadable for protanopia/deuteranopia).
-          formatter={(_value, _name, entry) => {
-            const n = Number((entry?.payload as { profit?: number } | undefined)?.profit ?? 0);
-            const sign = n < 0 ? "−" : "+";
-            const label = n < 0 ? "Loss" : "Profit";
-            return [
-              <span
-                key="v"
-                style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
-              >
-                {sign}£{Math.abs(n).toFixed(2)}
-              </span>,
-              label,
-            ];
-          }}
-        />
-        <Bar dataKey="magnitude" shape={<ChipStackShape />} isAnimationActive={false} />
-      </BarChart>
-    </ResponsiveContainer>
+    <div ref={measureRef} className="relative w-full h-full">
+      {content}
+    </div>
   );
 }
 
