@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ChevronLeft,
@@ -11,9 +12,9 @@ import {
   Crown,
   ChevronRight,
   Calendar,
-  Wallet,
   Pizza,
   Users,
+  ArrowRight,
 } from "lucide-react";
 import {
   BarChart,
@@ -25,15 +26,44 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useIsMounted } from "@/lib/use-hydration";
-import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
-import { getEffectiveHistoricalGames, fetchEffectiveGames, hasGameStoreCache } from "@/lib/game-store";
+import { type HistoricalGame } from "@/lib/historical-games";
+import {
+  getEffectiveHistoricalGames,
+  fetchEffectiveGames,
+  hasGameStoreCache,
+  compareGamesNewestFirst,
+} from "@/lib/game-store";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatGameDate, parseGameDate } from "@/lib/format";
+import { niceAxis } from "@/components/LifetimeProfitChart";
+
+// Narrowest slot (px per session) before the pot chart stops squeezing bars
+// and falls back to a horizontal scroller with a visible swipe hint.
+const MIN_SESSION_SLOT = 22;
+
+/** Track an element's width from a ResizeObserver callback (not an effect
+ *  body); React 19 runs the returned cleanup when the node detaches. */
+function useElementWidth<T extends HTMLElement>() {
+  const [width, setWidth] = useState(0);
+  const ref = useCallback((node: T | null) => {
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0]?.contentRect.width ?? 0);
+      setWidth((prev) => (prev === w ? prev : w));
+    });
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
 
 export default function StatsPage() {
   const isMounted = useIsMounted();
+  const router = useRouter();
+  const [chartBoxRef, chartBoxWidth] = useElementWidth<HTMLDivElement>();
+  const [chartScrolledToEnd, setChartScrolledToEnd] = useState(false);
 
   // Seed from the warm cache on revisits; otherwise empty + skeleton until
   // the fetch resolves. Empty is important here — the highlights row reads
@@ -56,7 +86,12 @@ export default function StatsPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const games = useMemo(() => [...gamesList].sort((a, b) => a.id.localeCompare(b.id)), [gamesList]);
+  // Oldest → newest by real date. (Sorting by id was wrong: DB ids are
+  // random, which put "30 May 2026" before Dec 2020.)
+  const games = useMemo(
+    () => [...gamesList].sort(compareGamesNewestFirst).reverse(),
+    [gamesList],
+  );
   const sessionCount = useMemo(() => games.length, [games]);
   const totalVolume = useMemo(() => games.reduce((sum, g) => sum + g.totalPot, 0), [games]);
   const totalBuyIns = useMemo(() => games.reduce(
@@ -68,6 +103,12 @@ export default function StatsPage() {
     0,
   ), [games]);
   const avgPot = useMemo(() => sessionCount > 0 ? totalVolume / sessionCount : 0, [totalVolume, sessionCount]);
+  const avgPlayers = useMemo(
+    () => sessionCount > 0
+      ? games.reduce((sum, g) => sum + g.players.length, 0) / sessionCount
+      : 0,
+    [games, sessionCount],
+  );
   
   const biggestGame = useMemo(() => games.reduce(
     (best, g) => (g.totalPot > (best?.totalPot ?? 0) ? g : best),
@@ -92,12 +133,39 @@ export default function StatsPage() {
       .sort((a, b) => b.buyIn - a.buyIn);
   }, [games]);
 
-  // Per-session bar chart data (chronological).
-  const chartData = useMemo(() => games.map((g) => ({
-    label: g.date.replace(/, \d{4}$/, ""),
-    pot: g.totalPot,
-    id: g.id,
-  })), [games]);
+  // Per-session bar chart data (chronological). Axis labels are one short
+  // format ("1 May"); when sessions span more than one year a small "'26"
+  // line sits under each label so same-month sessions stay distinguishable.
+  const { chartData, chartMeta, multiYear } = useMemo(() => {
+    const rows = games.map((g) => {
+      const parsed = parseGameDate(g.date);
+      return {
+        id: g.id,
+        pot: g.totalPot,
+        short: formatGameDate(g.date, { year: false }),
+        year: parsed ? `’${String(parsed.year).slice(-2)}` : "",
+        full: formatGameDate(g.date),
+        yearNum: parsed?.year ?? null,
+      };
+    });
+    const years = new Set(rows.map((r) => r.yearNum).filter((y) => y !== null));
+    return {
+      chartData: rows,
+      chartMeta: new Map(rows.map((r) => [r.id, r])),
+      multiYear: years.size > 1,
+    };
+  }, [games]);
+
+  const chartCompact = chartBoxWidth > 0 && chartBoxWidth < 520;
+  const chartTickFont = chartCompact ? 11 : 13;
+  const chartYAxisWidth = chartCompact ? 44 : 60;
+  const { max: potAxisMax, ticks: potAxisTicks } = useMemo(
+    () => niceAxis(Math.max(0, ...chartData.map((d) => d.pot)), 4, 1.1),
+    [chartData],
+  );
+  // Fit the card width; only a long history on a narrow phone scrolls.
+  const chartMinWidth = chartYAxisWidth + 16 + chartData.length * MIN_SESSION_SLOT;
+  const chartNeedsScroll = chartBoxWidth > 0 && chartMinWidth > chartBoxWidth;
 
   const headline = useMemo(() => [
     {
@@ -113,9 +181,11 @@ export default function StatsPage() {
       color: "text-[#39FF14]",
     },
     {
-      label: "Total Buy-ins",
-      value: formatCurrency(totalBuyIns),
-      icon: Wallet,
+      // Replaces "Total Buy-ins", which always equalled Total Volume.
+      label: "Avg Players",
+      value: avgPlayers.toFixed(1),
+      suffix: "/ game",
+      icon: Users,
       color: "text-yellow-400",
     },
     {
@@ -124,7 +194,7 @@ export default function StatsPage() {
       icon: Pizza,
       color: "text-orange-400",
     },
-  ], [totalVolume, avgPot, totalBuyIns, totalFood]);
+  ], [totalVolume, avgPot, avgPlayers, totalFood]);
 
   return (
     <motion.main
@@ -189,6 +259,11 @@ export default function StatsPage() {
                 </p>
                 <p className="text-base sm:text-lg md:text-xl font-black text-white truncate tabular-nums">
                   {m.value}
+                  {m.suffix ? (
+                    <span className="ml-1 text-[10px] sm:text-xs font-bold text-white/40 tracking-wider">
+                      {m.suffix}
+                    </span>
+                  ) : null}
                 </p>
               </div>
             </div>
@@ -206,7 +281,9 @@ export default function StatsPage() {
                 Pot Size Per Session
               </h2>
               <p className="text-sm text-white/40 mt-1">
-                Click a bar to open that session.
+                <span className="pointer-coarse:hidden">Click</span>
+                <span className="hidden pointer-coarse:inline">Tap</span>
+                {" "}a bar to open that session.
               </p>
             </div>
             <Link
@@ -217,28 +294,72 @@ export default function StatsPage() {
               <ChevronRight size={12} aria-hidden="true" />
             </Link>
           </div>
-          <div className="relative h-[260px]">
-            <div className="h-full overflow-x-auto md:overflow-visible [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="h-full md:w-full min-w-[480px] md:min-w-0">
-                {isMounted ? (
+          {/* Fits the card width (oldest → newest). Only when there are too
+              many sessions for ~22px bars does it scroll, and then it shows
+              an edge fade plus a "Swipe →" pill until the end is reached. */}
+          <div ref={chartBoxRef} className="relative h-[260px]">
+            {isMounted && (chartBoxWidth > 0 || typeof ResizeObserver === "undefined") ? (
+              <div
+                className={
+                  chartNeedsScroll
+                    ? "h-full overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    : "h-full"
+                }
+                onScroll={
+                  chartNeedsScroll
+                    ? (e) => {
+                        const el = e.currentTarget;
+                        setChartScrolledToEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+                      }
+                    : undefined
+                }
+              >
+                <div className="h-full" style={chartNeedsScroll ? { width: chartMinWidth } : undefined}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
+                    <BarChart
+                      data={chartData}
+                      margin={{ top: 12, right: chartCompact ? 8 : 16, bottom: 0, left: 0 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
                       <XAxis
-                        dataKey="label"
+                        dataKey="id"
                         stroke="#ffffff40"
-                        tick={{ fill: "#ffffff80", fontSize: 13 }}
+                        fontSize={chartTickFont}
+                        // Size-measurement for tick thinning uses the short
+                        // label, the custom tick draws it (plus the year).
+                        tickFormatter={(id) => chartMeta.get(String(id))?.short ?? ""}
+                        tick={(props: { x: number | string; y: number | string; payload: { value: unknown } }) => {
+                          const row = chartMeta.get(String(props.payload.value));
+                          return (
+                            <g transform={`translate(${props.x},${props.y})`}>
+                              <text dy={12} textAnchor="middle" fill="#ffffff80" fontSize={chartTickFont}>
+                                {row?.short ?? ""}
+                              </text>
+                              {multiYear && row?.year ? (
+                                <text dy={25} textAnchor="middle" fill="#ffffff59" fontSize={10}>
+                                  {row.year}
+                                </text>
+                              ) : null}
+                            </g>
+                          );
+                        }}
+                        height={multiYear ? 38 : 30}
+                        interval="preserveStartEnd"
+                        minTickGap={6}
                         axisLine={false}
                         tickLine={false}
-                        dy={8}
                       />
                       <YAxis
                         stroke="#ffffff40"
-                        tick={{ fill: "#ffffff80", fontSize: 13 }}
-                        tickFormatter={(val) => `£${val}`}
+                        tick={{ fill: "#ffffff80", fontSize: chartTickFont }}
+                        tickFormatter={(val: number) => `£${val}`}
                         axisLine={false}
                         tickLine={false}
-                        dx={-6}
+                        dx={chartCompact ? -2 : -6}
+                        width={chartYAxisWidth}
+                        domain={[0, potAxisMax]}
+                        ticks={potAxisTicks}
+                        interval={0}
                       />
                       <Tooltip
                         cursor={{ fill: "rgba(34,211,238,0.08)" }}
@@ -250,14 +371,23 @@ export default function StatsPage() {
                           color: "#FAFAFA",
                         }}
                         labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
+                        labelFormatter={(id) => chartMeta.get(String(id))?.full ?? String(id)}
                         formatter={(value) => [formatCurrency(Number(value)), "Pot"]}
                       />
-                      <Bar dataKey="pot" radius={[6, 6, 0, 0]}>
+                      <Bar
+                        dataKey="pot"
+                        radius={[6, 6, 0, 0]}
+                        className="cursor-pointer"
+                        onClick={(bar) => {
+                          const id = (bar?.payload as { id?: string } | undefined)?.id;
+                          if (id) router.push(`/games/history/${id}`);
+                        }}
+                      >
                         {chartData.map((entry) => (
                           <Cell
                             key={entry.id}
                             fill={
-                              entry.id === biggestGame.id
+                              entry.id === biggestGame?.id
                                 ? "#39FF14"
                                 : "rgba(34,211,238,0.7)"
                             }
@@ -266,17 +396,33 @@ export default function StatsPage() {
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
-                    LOADING...
-                  </div>
-                )}
+                </div>
               </div>
-            </div>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-0 right-0 h-full w-8 md:hidden bg-gradient-to-l from-[#0E1117] to-transparent"
-            />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
+                LOADING...
+              </div>
+            )}
+            {chartNeedsScroll ? (
+              <>
+                <div
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
+                    chartScrolledToEnd ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+                <div
+                  aria-hidden
+                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase text-cyan-300/90 transition-opacity duration-300 ${
+                    chartScrolledToEnd ? "opacity-0" : "opacity-100"
+                  }`}
+                >
+                  <span className="pointer-fine:hidden">Swipe</span>
+                  <span className="hidden pointer-fine:inline">Scroll</span>
+                  <ArrowRight size={10} />
+                </div>
+              </>
+            ) : null}
           </div>
         </section>
 

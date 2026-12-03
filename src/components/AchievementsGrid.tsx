@@ -69,8 +69,9 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
   const sorted = [...badges].sort((a, b) => {
     if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
     if (a.unlocked && b.unlocked) {
-      // Both unlocked — newest first.
-      return (b.unlockedAt ?? "").localeCompare(a.unlockedAt ?? "");
+      // Both unlocked — newest first. Sort on the "YYYY-MM-DD" key, not the
+      // display label ("1 May 2026" sorts alphabetically, not by date).
+      return (b.unlockedAtKey ?? "").localeCompare(a.unlockedAtKey ?? "");
     }
     return b.progress - a.progress;
   });
@@ -125,8 +126,10 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
                     <Lock size={14} className="text-white/30" />
                   )}
                 </div>
+                {/* Wraps instead of ellipsizing: 2-up badges at 375px only
+                    leave ~90px for names like "Comeback Kid". */}
                 <h3
-                  className={`text-xs md:text-sm font-black tracking-widest uppercase truncate ${
+                  className={`min-w-0 text-xs md:text-sm font-black tracking-wider sm:tracking-widest uppercase leading-tight break-words ${
                     b.unlocked ? "text-white/90" : "text-white/40"
                   }`}
                 >

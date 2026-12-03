@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
+
+export const metadata: Metadata = {
+  title: "New Game",
+};
 
 // Server-side gate: even if a non-admin somehow opens /games/create, this
 // layout runs first and redirects them. Hiding the button in the UI is not

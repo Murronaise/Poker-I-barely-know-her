@@ -31,15 +31,14 @@ import { isAdmin } from "@/lib/auth";
 import { useState, useEffect, useMemo } from "react";
 import { loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, parseGameDate } from "@/lib/format";
 import PlayerAvatar from "@/components/PlayerAvatar";
 
 const parseDateParts = (dateStr: string) => {
-  const parts = dateStr.replace(/,/g, "").split(" ");
-  if (parts.length >= 2) {
-    return { month: parts[0], day: parts[1], year: parts[2] };
-  }
-  return { month: "Game", day: "•", year: "" };
+  const d = parseGameDate(dateStr);
+  return d
+    ? { month: d.monthShort, day: String(d.day), year: String(d.year) }
+    : { month: "Game", day: "•", year: "" };
 };
 
 export default function GamesIndexPage() {

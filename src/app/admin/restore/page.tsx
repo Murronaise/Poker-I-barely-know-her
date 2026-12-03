@@ -6,6 +6,7 @@ import { isAdminDb } from "@/lib/auth";
 import { fetchDeletedGameRecords } from "@/lib/soft-delete-db";
 import { fetchSavedGames } from "@/lib/games-db";
 import { historicalGames } from "@/lib/historical-games";
+import { normalizeGame } from "@/lib/game-store";
 import RestoreButton from "@/components/RestoreButton";
 import { formatCurrency } from "@/lib/format";
 
@@ -37,7 +38,7 @@ export default async function AdminRestorePage() {
     });
   }
 
-  const allGames = [...savedGames, ...historicalGames];
+  const allGames = [...savedGames, ...historicalGames].map(normalizeGame);
 
   // For each record, look up the underlying game metadata so the row has
   // a readable label rather than just a hash.

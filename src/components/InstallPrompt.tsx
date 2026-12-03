@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { copySiteLink, useInstallEnvironment } from "@/lib/install-platform";
+import { isLiveGameRoute } from "@/components/BottomTabBar";
 
 // ---------------------------------------------------------------------------
 // Dismissal: an X stores a timestamp; the card stays away for 14 days.
@@ -130,15 +131,12 @@ async function runInstallPrompt() {
 
 // ---------------------------------------------------------------------------
 // Routes where the card must never appear. The live game table at
-// /games/[id] is a no-distractions zone during play; /games/poll and
-// /games/create share that shape but are ordinary pages.
-
-const LIVE_GAME_ROUTE = /^\/games\/[^/]+$/;
-const NOT_LIVE_GAME = new Set(["/games/poll", "/games/create"]);
+// /games/[id] is a no-distractions zone during play (see isLiveGameRoute for
+// the /games/* pages that are not live games).
 
 function isQuietRoute(pathname: string) {
   if (pathname === "/install") return true; // the page already says it all
-  return LIVE_GAME_ROUTE.test(pathname) && !NOT_LIVE_GAME.has(pathname);
+  return isLiveGameRoute(pathname);
 }
 
 // ---------------------------------------------------------------------------
@@ -218,7 +216,10 @@ function InstallCard({ variant }: { variant: Variant }) {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] pointer-events-none safe-pb safe-px">
+    // Below `md` the card sits on top of the <BottomTabBar> (h-16 plus the
+    // safe-area inset, which `safe-pb` adds here too) instead of covering it.
+    // The bar is always visible wherever this card can show.
+    <div className="fixed inset-x-0 bottom-16 md:bottom-0 z-[60] pointer-events-none safe-pb safe-px">
       <motion.aside
         aria-labelledby={titleId}
         initial={{ y: 48, opacity: 0, scale: 0.97 }}

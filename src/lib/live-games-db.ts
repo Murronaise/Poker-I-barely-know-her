@@ -1,0 +1,882 @@
+"use client";
+
+// Cloud autosave for in-progress live games (Supabase `live_games`, see
+// supabase/migrations/create_live_games.sql).
+//
+// The live page keeps its working copy in sessionStorage (live-game-store.ts)
+// and mirrors it here so a closed tab, a crashed browser, or iOS killing the
+// home-screen web app in the background no longer loses the game. The row is
+// deleted once End Game has saved the finalized game to `games`.
+//
+// Three layers:
+//   1. Data access: fetch / upsert / delete a row, plus a keepalive upsert
+//      for page-unload flushes.
+//   2. LiveGameSyncController: a plain class (no React) that owns debouncing,
+//      retries, offline handling, conflict detection and the save status
+//      shown by the tiny indicator on the live screen.
+//   3. useResumableLiveGameId(): the hook the navbar / dashboard use to find
+//      a game to resume when this tab's sessionStorage has nothing.
+
+import { useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseBrowserClient } from "./supabase/client";
+import { isAdminDb } from "./auth";
+import {
+  isLiveGameSnapshot,
+  useLiveGameId,
+  type LiveGameSnapshot,
+} from "./live-game-store";
+
+const TABLE = "live_games";
+
+/** Window event fired when this tab creates or deletes a live_games row. */
+export const LIVE_GAMES_EVENT = "poker-tracker:live-games";
+
+/**
+ * A live row untouched for this long is treated as abandoned. Matches the
+ * sessionStorage pointer's staleness window in live-game-store.ts.
+ */
+const ACTIVE_WINDOW_MS = 18 * 60 * 60 * 1000;
+
+// =========================================================================
+// 1. Data access
+// =========================================================================
+
+export type LiveGameRemoteMeta = {
+  id: string;
+  deviceId: string | null;
+  /** Epoch ms of the change the row holds (client clock of the writer). */
+  updatedAtMs: number;
+};
+
+export type LiveGameRemoteRow = LiveGameRemoteMeta & {
+  state: LiveGameSnapshot;
+};
+
+type MetaRow = { id: string; device_id: string | null; updated_at: string };
+type FullRow = MetaRow & { state: unknown };
+
+const stampOf = (s: LiveGameSnapshot | null | undefined): number =>
+  s?.updatedAt ?? 0;
+
+function toRow(gameId: string, snapshot: LiveGameSnapshot, deviceId: string) {
+  return {
+    id: gameId,
+    state: snapshot,
+    device_id: deviceId,
+    updated_at: new Date(stampOf(snapshot) || Date.now()).toISOString(),
+  };
+}
+
+function metaFromRow(r: MetaRow): LiveGameRemoteMeta {
+  const ms = Date.parse(r.updated_at);
+  return {
+    id: r.id,
+    deviceId: r.device_id,
+    updatedAtMs: Number.isFinite(ms) ? ms : 0,
+  };
+}
+
+/** Full row for restore. Resolves null when there is no row; throws on error. */
+export async function fetchLiveGame(
+  client: SupabaseClient,
+  gameId: string,
+  signal?: AbortSignal,
+): Promise<LiveGameRemoteRow | null> {
+  let query = client
+    .from(TABLE)
+    .select("id, device_id, updated_at, state")
+    .eq("id", gameId);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query.maybeSingle<FullRow>();
+  if (error) throw error;
+  if (!data || !isLiveGameSnapshot(data.state)) return null;
+  const meta = metaFromRow(data);
+  // The column is authoritative for "when"; keep the embedded stamp in step
+  // so the restored board doesn't look newer or older than the row it came
+  // from.
+  return { ...meta, state: { ...data.state, updatedAt: meta.updatedAtMs } };
+}
+
+/** Lightweight "who wrote last, and when" probe used before each save. */
+export async function fetchLiveGameMeta(
+  client: SupabaseClient,
+  gameId: string,
+): Promise<LiveGameRemoteMeta | null> {
+  const { data, error } = await client
+    .from(TABLE)
+    .select("id, device_id, updated_at")
+    .eq("id", gameId)
+    .maybeSingle<MetaRow>();
+  if (error) throw error;
+  return data ? metaFromRow(data) : null;
+}
+
+export async function upsertLiveGame(
+  client: SupabaseClient,
+  gameId: string,
+  snapshot: LiveGameSnapshot,
+  deviceId: string,
+): Promise<void> {
+  const { error } = await client
+    .from(TABLE)
+    .upsert(toRow(gameId, snapshot, deviceId), { onConflict: "id" });
+  if (error) throw error;
+}
+
+export async function deleteLiveGame(
+  client: SupabaseClient,
+  gameId: string,
+): Promise<void> {
+  const { error } = await client.from(TABLE).delete().eq("id", gameId);
+  if (error) throw error;
+}
+
+/**
+ * Upsert with `fetch(..., { keepalive: true })` so the request survives the
+ * tab closing. supabase-js has no keepalive option, so this talks to
+ * PostgREST directly with the caller's cached access token. Returns null when
+ * a keepalive request isn't possible (no env, body over the 64 KiB keepalive
+ * budget, browser refused), so the caller can fall back to a normal save.
+ */
+export function sendLiveGameKeepalive(
+  gameId: string,
+  snapshot: LiveGameSnapshot,
+  deviceId: string,
+  accessToken: string,
+): Promise<boolean> | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey || typeof fetch === "undefined") return null;
+  const body = JSON.stringify(toRow(gameId, snapshot, deviceId));
+  if (new TextEncoder().encode(body).length > 60_000) return null;
+  try {
+    return fetch(`${url}/rest/v1/${TABLE}?on_conflict=id`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body,
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+  } catch {
+    return null;
+  }
+}
+
+export type CloudLoadResult =
+  | { status: "found"; row: LiveGameRemoteRow }
+  | { status: "none" }
+  | { status: "unavailable" };
+
+/**
+ * Restore-time lookup with a hard timeout so a dead connection never leaves
+ * the live screen stuck on its loader. "unavailable" covers offline, signed
+ * out, timeouts and errors alike: the caller just can't trust the cloud yet.
+ */
+export async function loadLiveGameFromCloud(
+  client: SupabaseClient,
+  gameId: string,
+  timeoutMs: number,
+): Promise<CloudLoadResult> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { status: "unavailable" };
+  }
+  const abort = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<CloudLoadResult>((resolve) => {
+    timer = setTimeout(() => {
+      abort.abort();
+      resolve({ status: "unavailable" });
+    }, timeoutMs);
+  });
+  const work = (async (): Promise<CloudLoadResult> => {
+    try {
+      const { data } = await client.auth.getSession();
+      if (!data.session) return { status: "unavailable" };
+      const row = await fetchLiveGame(client, gameId, abort.signal);
+      return row ? { status: "found", row } : { status: "none" };
+    } catch {
+      return { status: "unavailable" };
+    }
+  })();
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Newest live game that's still plausibly running, for "Resume Live Session"
+ * on a device whose sessionStorage has nothing (new tab, phone, iOS relaunch).
+ * Skips rows whose id is already in `games` (End Game saved it but the
+ * live-row delete didn't land). Never throws; resolves null on any failure.
+ */
+export async function fetchActiveLiveGame(
+  client: SupabaseClient,
+): Promise<{ id: string; updatedAt: string } | null> {
+  try {
+    const since = new Date(Date.now() - ACTIVE_WINDOW_MS).toISOString();
+    const { data, error } = await client
+      .from(TABLE)
+      .select("id, updated_at")
+      .gte("updated_at", since)
+      .order("updated_at", { ascending: false })
+      .limit(5);
+    if (error || !data || data.length === 0) return null;
+    const rows = data as { id: string; updated_at: string }[];
+    const { data: finished } = await client
+      .from("games")
+      .select("id")
+      .in(
+        "id",
+        rows.map((r) => r.id),
+      );
+    const done = new Set(((finished ?? []) as { id: string }[]).map((g) => g.id));
+    const live = rows.find((r) => !done.has(r.id));
+    return live ? { id: live.id, updatedAt: live.updated_at } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tell same-tab listeners (navbar badge) that a live row came or went. */
+export function notifyLiveGamesChanged(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(LIVE_GAMES_EVENT));
+}
+
+const DEVICE_KEY = "liveGameDeviceId";
+
+/**
+ * Random id for this tab, kept in sessionStorage so a refresh is still "the
+ * same device" while a second tab or a phone is a different one. Used to tell
+ * this tab's own cloud writes apart from another device's.
+ */
+export function getLiveGameDeviceId(): string {
+  const fresh = () =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  if (typeof window === "undefined") return fresh();
+  try {
+    const existing = sessionStorage.getItem(DEVICE_KEY);
+    if (existing) return existing;
+    const id = fresh();
+    sessionStorage.setItem(DEVICE_KEY, id);
+    return id;
+  } catch {
+    return fresh();
+  }
+}
+
+type MaybePgError = { code?: string; message?: string; status?: number };
+
+/** RLS / grant refusal: the signed-in user isn't an admin. Not retryable. */
+function isPermissionError(err: unknown): boolean {
+  const e = err as MaybePgError | null;
+  if (!e) return false;
+  return (
+    e.code === "42501" ||
+    e.status === 403 ||
+    /row-level security|permission denied/i.test(e.message ?? "")
+  );
+}
+
+/** The migration hasn't been applied yet. Not retryable until a reload. */
+function isMissingTableError(err: unknown): boolean {
+  const e = err as MaybePgError | null;
+  if (!e) return false;
+  return (
+    e.code === "42P01" ||
+    e.code === "PGRST205" ||
+    /could not find the table/i.test(e.message ?? "")
+  );
+}
+
+// =========================================================================
+// 2. Sync controller
+// =========================================================================
+
+export type LiveSyncConflictReason = "changed-elsewhere" | "ended-elsewhere";
+
+export type LiveSyncStatus =
+  /** Still comparing with the cloud copy after opening the game. */
+  | { kind: "checking" }
+  /** Everything on screen is in the cloud. `at` = wall-clock ms of last write. */
+  | { kind: "saved"; at: number | null }
+  /** Unsaved changes: debounce running or a write in flight. */
+  | { kind: "saving" }
+  /** Browser is offline; changes are kept on this device. */
+  | { kind: "offline" }
+  /** Last write failed; a retry is scheduled. */
+  | { kind: "retrying" }
+  /** Cloud save isn't possible here; the game is only on this device. */
+  | { kind: "device-only"; reason: "signed-out" | "forbidden" | "unavailable" }
+  /** Another device changed or ended the game; saving waits for a decision. */
+  | { kind: "conflict"; reason: LiveSyncConflictReason };
+
+export type LiveSyncConflict = { reason: LiveSyncConflictReason };
+
+type Blocked = "signed-out" | "forbidden" | "unavailable" | "conflict";
+
+const DEFAULT_DEBOUNCE_MS = 2500;
+const MAX_RETRY_MS = 60_000;
+
+function sameStatus(a: LiveSyncStatus, b: LiveSyncStatus): boolean {
+  if (a.kind !== b.kind) return false;
+  if (a.kind === "saved" && b.kind === "saved") return a.at === b.at;
+  if (a.kind === "device-only" && b.kind === "device-only") return a.reason === b.reason;
+  if (a.kind === "conflict" && b.kind === "conflict") return a.reason === b.reason;
+  return true;
+}
+
+const isOffline = () =>
+  typeof navigator !== "undefined" && navigator.onLine === false;
+
+/**
+ * Debounced, offline-tolerant cloud autosave for one live game.
+ *
+ * Lifecycle: construct (pure), `start()` in an effect, `stop()` in its
+ * cleanup (flushes pending changes). The page pushes every new snapshot with
+ * `update()`; nothing is written until `setBaseline()` reports what the cloud
+ * held when the game was opened.
+ *
+ * Writes never block the UI and failures never touch local state: the
+ * sessionStorage copy is always written first by the page, and the
+ * controller just keeps trying (backoff, plus `online` / visibility / sign-in
+ * triggers) until the cloud catches up.
+ *
+ * Conflicts: before each write it reads the row's (device_id, updated_at).
+ * If another device has written since this tab last synced, or deleted a row
+ * this tab had synced, it stops and asks via `onConflict` instead of
+ * silently overwriting.
+ */
+export class LiveGameSyncController {
+  private readonly client: SupabaseClient;
+  private readonly gameId: string;
+  private readonly deviceId: string;
+  private readonly debounceMs: number;
+
+  /** Newest snapshot pushed by the page. */
+  private latest: LiveGameSnapshot | null = null;
+  /** Stamp of the newest content known to be in the cloud. */
+  private lastWrittenAt = -Infinity;
+  /** Row's updated_at as this tab last saw or wrote it; null = no row. */
+  private remoteMs: number | null = null;
+  /** Whether the cloud was reached when the game opened (or since). */
+  private baselineKnown = false;
+  private ready = false;
+  private paused = false;
+  private force = false;
+  private blocked: Blocked | null = null;
+  private conflict: LiveSyncConflict | null = null;
+  private saving = false;
+  private rerun = false;
+  private inFlight: Promise<void> | null = null;
+  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryCount = 0;
+  private lastSavedAt: number | null = null;
+  private token: string | null = null;
+  private pendingDelete = false;
+  private started = false;
+  private authUnsub: (() => void) | null = null;
+  private conflictHandler: ((c: LiveSyncConflict) => void) | null = null;
+
+  private status: LiveSyncStatus = { kind: "checking" };
+  private listeners = new Set<() => void>();
+
+  constructor(opts: {
+    client: SupabaseClient;
+    gameId: string;
+    deviceId: string;
+    debounceMs?: number;
+  }) {
+    this.client = opts.client;
+    this.gameId = opts.gameId;
+    this.deviceId = opts.deviceId;
+    this.debounceMs = opts.debounceMs ?? DEFAULT_DEBOUNCE_MS;
+  }
+
+  // ---- status (useSyncExternalStore-friendly) ---------------------------
+
+  subscribe = (cb: () => void): (() => void) => {
+    this.listeners.add(cb);
+    return () => {
+      this.listeners.delete(cb);
+    };
+  };
+
+  getStatus = (): LiveSyncStatus => this.status;
+
+  private computeStatus(): LiveSyncStatus {
+    if (this.blocked === "conflict") {
+      return { kind: "conflict", reason: this.conflict?.reason ?? "changed-elsewhere" };
+    }
+    if (this.blocked) return { kind: "device-only", reason: this.blocked };
+    if (!this.ready) return { kind: "checking" };
+    if (isOffline()) return { kind: "offline" };
+    if (this.saving) return { kind: "saving" };
+    if (this.retryTimer) return { kind: "retrying" };
+    if (this.isDirty() && !this.paused) return { kind: "saving" };
+    return { kind: "saved", at: this.lastSavedAt };
+  }
+
+  private emit(): void {
+    const next = this.computeStatus();
+    if (sameStatus(next, this.status)) return;
+    this.status = next;
+    this.listeners.forEach((l) => l());
+  }
+
+  // ---- lifecycle --------------------------------------------------------
+
+  start(): void {
+    if (this.started || typeof window === "undefined") return;
+    this.started = true;
+    window.addEventListener("online", this.handleOnline);
+    window.addEventListener("offline", this.handleOffline);
+    document.addEventListener("visibilitychange", this.handleVisibility);
+    const { data } = this.client.auth.onAuthStateChange((event, session) => {
+      this.token = session?.access_token ?? null;
+      if (session && this.blocked === "signed-out") {
+        this.blocked = null;
+        this.schedule(0);
+      } else if (!session && event === "SIGNED_OUT") {
+        this.blocked = "signed-out";
+        this.emit();
+      }
+    });
+    this.authUnsub = () => data.subscription.unsubscribe();
+    void this.client.auth
+      .getSession()
+      .then(({ data: s }) => {
+        this.token = s.session?.access_token ?? null;
+      })
+      .catch(() => {});
+    if (this.isDirty()) this.schedule(this.debounceMs);
+    this.emit();
+  }
+
+  /** Detach listeners. Pending changes are flushed, not dropped. */
+  stop(): void {
+    if (!this.started) return;
+    this.started = false;
+    window.removeEventListener("online", this.handleOnline);
+    window.removeEventListener("offline", this.handleOffline);
+    document.removeEventListener("visibilitychange", this.handleVisibility);
+    this.authUnsub?.();
+    this.authUnsub = null;
+    this.clearTimers();
+    if (this.canWrite() && this.isDirty()) void this.run();
+  }
+
+  setConflictHandler(fn: ((c: LiveSyncConflict) => void) | null): void {
+    this.conflictHandler = fn;
+  }
+
+  /** Re-show the conflict prompt (indicator click). */
+  reprompt(): void {
+    if (this.blocked === "conflict" && this.conflict) this.conflictHandler?.(this.conflict);
+  }
+
+  // ---- inputs from the page ---------------------------------------------
+
+  /**
+   * Report what the cloud held when the game opened. `known: false` means it
+   * couldn't be reached; the first save then compares timestamps instead.
+   * `adopted: true` means the page is about to remount with the cloud copy,
+   * so anything pushed from the old screen is dropped.
+   */
+  setBaseline(opts: { known: boolean; remoteMs: number | null; adopted?: boolean }): void {
+    this.baselineKnown = opts.known;
+    this.remoteMs = opts.remoteMs;
+    this.lastWrittenAt = opts.remoteMs ?? -Infinity;
+    if (opts.adopted) {
+      this.latest = null;
+      this.force = false;
+      this.conflict = null;
+      if (this.blocked === "conflict") this.blocked = null;
+      this.clearTimers();
+    }
+    this.ready = true;
+    if (this.isDirty()) this.schedule(this.debounceMs);
+    this.emit();
+  }
+
+  /** Latest state from the page. Saves `debounceMs` after the last change. */
+  update(snapshot: LiveGameSnapshot): void {
+    this.latest = snapshot;
+    if (this.isDirty()) this.schedule(this.debounceMs);
+    else this.emit();
+  }
+
+  /**
+   * Page is being hidden or unloaded: write now, with a keepalive request so
+   * it survives the tab closing. Skips the conflict probe (no time for a
+   * round trip), so it only runs once the baseline is known.
+   */
+  flushOnExit(snapshot: LiveGameSnapshot): void {
+    this.latest = snapshot;
+    if (!this.canWrite() || !this.isDirty() || isOffline()) return;
+    const token = this.token;
+    const req =
+      this.baselineKnown && token
+        ? sendLiveGameKeepalive(this.gameId, snapshot, this.deviceId, token)
+        : null;
+    if (!req) {
+      void this.run();
+      return;
+    }
+    this.clearDebounce();
+    const stamp = stampOf(snapshot);
+    void req.then((ok) => {
+      if (ok) {
+        const created = this.remoteMs === null;
+        this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
+        this.remoteMs = stamp;
+        this.lastSavedAt = Date.now();
+        this.pendingDelete = false;
+        if (created) notifyLiveGamesChanged();
+      } else if (this.started && this.isDirty()) {
+        this.schedule(0);
+      }
+      this.emit();
+    });
+  }
+
+  /** "Keep mine": overwrite the cloud copy with this screen's state. */
+  resolveKeepLocal(): void {
+    if (this.blocked !== "conflict") return;
+    this.blocked = null;
+    this.conflict = null;
+    this.force = true;
+    // Make sure something is written even if this screen had no changes.
+    this.lastWrittenAt = -Infinity;
+    this.schedule(0);
+  }
+
+  // ---- End Game ---------------------------------------------------------
+
+  /** Write any pending change now, then stop autosaving (results screen). */
+  async pauseAndFlush(): Promise<void> {
+    this.clearDebounce();
+    if (this.canWrite() && this.isDirty() && !isOffline()) await this.run();
+    else if (this.inFlight) await this.inFlight;
+    this.paused = true;
+    this.clearTimers();
+    this.emit();
+  }
+
+  /** Back to the table (or the finalize failed): autosave again. */
+  resume(): void {
+    this.paused = false;
+    this.pendingDelete = false;
+    if (this.isDirty()) this.schedule(this.debounceMs);
+    this.emit();
+  }
+
+  /**
+   * The finalized game is safely in `games`: drop the live row. If the user
+   * already went back to the table the game is live again, so keep it. A
+   * failed delete is retried when the connection comes back.
+   */
+  async discardRemote(): Promise<void> {
+    if (!this.paused) return;
+    if (this.inFlight) await this.inFlight.catch(() => {});
+    // Whatever is on screen now counts as handled; only a new change after
+    // "Back to Table" should recreate the row.
+    this.lastWrittenAt = Math.max(this.lastWrittenAt, stampOf(this.latest));
+    try {
+      await deleteLiveGame(this.client, this.gameId);
+      this.remoteMs = null;
+      this.pendingDelete = false;
+      notifyLiveGamesChanged();
+    } catch {
+      this.pendingDelete = true;
+    }
+    this.emit();
+  }
+
+  // ---- internals --------------------------------------------------------
+
+  private isDirty(): boolean {
+    return !!this.latest && stampOf(this.latest) > this.lastWrittenAt;
+  }
+
+  private canWrite(): boolean {
+    return this.ready && !this.paused && !this.blocked;
+  }
+
+  private clearDebounce(): void {
+    if (this.debounceTimer) clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+  }
+
+  private clearTimers(): void {
+    this.clearDebounce();
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  private schedule(delay: number): void {
+    if (!this.started || !this.canWrite()) {
+      this.emit();
+      return;
+    }
+    this.clearDebounce();
+    this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
+      void this.run();
+    }, delay);
+    this.emit();
+  }
+
+  private run(): Promise<void> {
+    if (this.inFlight) {
+      this.rerun = true;
+      return this.inFlight;
+    }
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+    this.inFlight = this.save().finally(() => {
+      this.inFlight = null;
+      if (this.rerun) {
+        this.rerun = false;
+        if (this.isDirty()) this.schedule(0);
+      }
+    });
+    return this.inFlight;
+  }
+
+  private detectConflict(
+    remote: LiveGameRemoteMeta | null,
+    snap: LiveGameSnapshot,
+  ): LiveSyncConflictReason | null {
+    if (!remote) {
+      // A row this tab had synced is gone: ended or discarded elsewhere.
+      return this.baselineKnown && this.remoteMs !== null ? "ended-elsewhere" : null;
+    }
+    if (remote.deviceId === this.deviceId) return null;
+    if (this.remoteMs !== null && remote.updatedAtMs === this.remoteMs) return null;
+    if (!this.baselineKnown) {
+      // First contact (cloud was unreachable when the game opened): the
+      // newer copy wins; only ask if the cloud's is newer.
+      return remote.updatedAtMs > stampOf(snap) ? "changed-elsewhere" : null;
+    }
+    return "changed-elsewhere";
+  }
+
+  private async save(): Promise<void> {
+    const snap = this.latest;
+    if (!snap || !this.isDirty() || !this.canWrite()) {
+      this.emit();
+      return;
+    }
+    if (isOffline()) {
+      this.emit();
+      return;
+    }
+    this.saving = true;
+    this.emit();
+    try {
+      const { data } = await this.client.auth.getSession();
+      const session = data.session;
+      this.token = session?.access_token ?? null;
+      if (!session) {
+        this.blocked = "signed-out";
+        return;
+      }
+
+      const remote = await fetchLiveGameMeta(this.client, this.gameId);
+      if (!this.force) {
+        const reason = this.detectConflict(remote, snap);
+        if (reason) {
+          this.blocked = "conflict";
+          this.conflict = { reason };
+          this.saving = false;
+          this.emit();
+          this.conflictHandler?.(this.conflict);
+          return;
+        }
+      }
+      // The game may have been paused (End Game) or adopted while we waited.
+      if (!this.canWrite() || (this.latest !== snap && !this.isDirty())) return;
+
+      await upsertLiveGame(this.client, this.gameId, snap, this.deviceId);
+      const stamp = stampOf(snap);
+      this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
+      this.remoteMs = stamp;
+      this.baselineKnown = true;
+      this.force = false;
+      this.retryCount = 0;
+      this.pendingDelete = false;
+      this.lastSavedAt = Date.now();
+      if (!remote) notifyLiveGamesChanged();
+    } catch (err) {
+      this.handleError(err);
+    } finally {
+      this.saving = false;
+      if (this.isDirty() && this.canWrite() && !this.retryTimer) {
+        this.schedule(this.debounceMs);
+      }
+      this.emit();
+    }
+  }
+
+  private handleError(err: unknown): void {
+    if (isPermissionError(err)) {
+      this.blocked = "forbidden";
+      return;
+    }
+    if (isMissingTableError(err)) {
+      this.blocked = "unavailable";
+      return;
+    }
+    if (isOffline()) return; // the `online` listener picks it up
+    console.warn("[live-sync] cloud save failed, will retry:", err);
+    this.retryCount += 1;
+    const delay = Math.min(MAX_RETRY_MS, 4000 * 2 ** (this.retryCount - 1));
+    if (!this.started) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.run();
+    }, delay);
+  }
+
+  private handleOnline = (): void => {
+    if (this.pendingDelete && this.paused) void this.discardRemote();
+    if (this.isDirty() && this.canWrite()) {
+      this.retryCount = 0;
+      if (this.retryTimer) clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+      this.schedule(0);
+    } else {
+      void this.checkRemote();
+    }
+    this.emit();
+  };
+
+  private handleOffline = (): void => {
+    this.emit();
+  };
+
+  private handleVisibility = (): void => {
+    if (document.visibilityState !== "visible") return;
+    if (this.isDirty() && this.canWrite()) this.schedule(0);
+    else void this.checkRemote();
+  };
+
+  /**
+   * Coming back to the tab with nothing unsaved: has another device changed
+   * the game meanwhile? If so, ask (never silently swap the screen mid-game).
+   */
+  private async checkRemote(): Promise<void> {
+    if (!this.canWrite() || !this.baselineKnown || this.isDirty() || this.inFlight) return;
+    if (isOffline() || !this.latest) return;
+    let remote: LiveGameRemoteMeta | null;
+    try {
+      remote = await fetchLiveGameMeta(this.client, this.gameId);
+    } catch {
+      return;
+    }
+    if (!this.canWrite() || this.isDirty() || !this.latest) return;
+    const reason = this.detectConflict(remote, this.latest);
+    if (!reason) return;
+    this.blocked = "conflict";
+    this.conflict = { reason };
+    this.emit();
+    this.conflictHandler?.(this.conflict);
+  }
+}
+
+// =========================================================================
+// 3. Resume from anywhere
+// =========================================================================
+
+const adminCache = new Map<string, Promise<boolean>>();
+
+async function lookupResumableCloudGame(client: SupabaseClient): Promise<string | null> {
+  try {
+    const { data } = await client.auth.getSession();
+    const user = data.session?.user;
+    if (!user) return null;
+    let admin = adminCache.get(user.id);
+    if (!admin) {
+      admin = isAdminDb(client, user.email).catch(() => false);
+      adminCache.set(user.id, admin);
+    }
+    if (!(await admin)) return null;
+    const game = await fetchActiveLiveGame(client);
+    return game?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const REFRESH_THROTTLE_MS = 15_000;
+
+/**
+ * Live game to offer "Resume Live Session" / the LIVE badge for: this tab's
+ * sessionStorage pointer when it has one, otherwise (admins only) the newest
+ * running game in the cloud, so a new tab, a phone, or an iOS relaunch can
+ * find its way back. Re-checks on focus, reconnect, sign-in/out and when this
+ * tab creates or deletes a live row. SSR-safe: null until mounted.
+ */
+export function useResumableLiveGameId(): string | null {
+  const sessionId = useLiveGameId();
+  const [cloudId, setCloudId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let lastRun = 0;
+    const client = createSupabaseBrowserClient();
+
+    const refresh = async (force: boolean) => {
+      const now = Date.now();
+      if (!force && now - lastRun < REFRESH_THROTTLE_MS) return;
+      lastRun = now;
+      const id = await lookupResumableCloudGame(client);
+      if (!cancelled) setCloudId(id);
+    };
+
+    void refresh(true);
+    const onFocus = () => void refresh(false);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh(false);
+    };
+    const onChanged = () => void refresh(true);
+
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onChanged);
+    window.addEventListener(LIVE_GAMES_EVENT, onChanged);
+    const { data } = client.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        if (!cancelled) setCloudId(null);
+      } else if (event === "SIGNED_IN") {
+        void refresh(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onChanged);
+      window.removeEventListener(LIVE_GAMES_EVENT, onChanged);
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  return sessionId ?? cloudId;
+}

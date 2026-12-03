@@ -30,6 +30,9 @@ export default function PollsCalendarPage() {
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [initializing, setInitializing] = useState(false);
+  // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
+  // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
+  const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -59,12 +62,15 @@ export default function PollsCalendarPage() {
 
       const pollIds = pollsData.map(p => p.id);
 
-      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }] = await Promise.all([
+      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
         supabase.from("users").select("user_id, player_name"),
         supabase.from("players").select("name, avatar_url"),
+        // Missing table (migration not applied) just means nothing confirmed.
+        supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
       ]);
+      setConfirmedDates(new Set(((confirmedData ?? []) as { ref: string }[]).map((r) => r.ref)));
 
       setPollsAggregated({
         ...(pollsData[0] as Poll),
@@ -218,6 +224,43 @@ export default function PollsCalendarPage() {
     }
   };
 
+  // Admin: lock in a date and notify everyone (yes-voters get "Game on",
+  // everyone else "Game on, are you in?"). The server is idempotent per date.
+  const handleConfirmDate = async (option: PollOption) => {
+    const when = `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}`;
+    if (!window.confirm(`Lock in ${when}?\n\nEveryone with notifications on gets a "Game on" message.`)) return;
+    try {
+      const res = await fetch("/api/push/game-confirmed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ optionId: option.id }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        alreadyConfirmed?: boolean;
+        yes?: { sent: number };
+        others?: { sent: number };
+        errors?: string[];
+      } | null;
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error ?? `Couldn't confirm (HTTP ${res.status})`);
+      }
+      setConfirmedDates((prev) => new Set(prev).add(option.game_date));
+      if (json.alreadyConfirmed) {
+        toast.info("That date was already confirmed.");
+        return;
+      }
+      const sent = (json.yes?.sent ?? 0) + (json.others?.sent ?? 0);
+      toast.success(`Game on! ${sent} notification${sent === 1 ? "" : "s"} sent.`);
+      if (json.errors && json.errors.length > 0) {
+        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't confirm that date.");
+    }
+  };
+
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
 
   return (
@@ -308,6 +351,8 @@ export default function PollsCalendarPage() {
                   users={users}
                   myUserId={me?.id}
                   onToggleVote={(optId) => handleVote(optId, "yes")}
+                  confirmedDates={confirmedDates}
+                  onConfirmDate={iAmAdmin ? handleConfirmDate : undefined}
                 />
               );
             })}
@@ -407,7 +452,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 }
 
 // --- Day Cell ---
-function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void }) {
+function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void }) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
 
@@ -417,7 +462,10 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
     timerRef.current = setTimeout(() => {
       isLongPressRef.current = true;
       const yesUsers = tally?.voters.yes.map(uid => users[uid] || { player_name: "Unknown", avatar_url: null }) || [];
-      
+      // Admin-only "Confirm this date" for today or later, not yet locked in.
+      const isPastDay = date < new Date(new Date().setHours(0, 0, 0, 0));
+      const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
+
       toast.custom((t) => (
         <div className="bg-[#1a1f29] border border-[#39FF14]/30 rounded-2xl p-6 shadow-2xl text-white w-full min-w-[240px] max-w-[340px]">
           <div className="flex items-center justify-between mb-5">
@@ -425,6 +473,12 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
               <Users size={24} className="text-[#39FF14]" />
               <h4 className="font-black tracking-widest uppercase text-[#39FF14] text-2xl">Players</h4>
             </div>
+            {isConfirmed && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                <Lock size={10} />
+                Confirmed
+              </span>
+            )}
           </div>
           <div className="flex flex-col gap-4 max-h-72 overflow-y-auto pr-2">
             {yesUsers.length > 0 ? (
@@ -445,8 +499,21 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
               <span className="text-white/50 text-lg italic">No votes yet</span>
             )}
           </div>
+          {canConfirm && option && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t);
+                onConfirmDate?.(option);
+              }}
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
+            >
+              <Lock size={14} />
+              Confirm this date
+            </button>
+          )}
         </div>
-      ), { duration: 4000 });
+      ), { duration: canConfirm ? 8000 : 4000 });
 
       if (window.navigator && window.navigator.vibrate) {
         window.navigator.vibrate(50);
@@ -507,6 +574,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
   let tooltip = "";
   if (option) {
     tooltip = `${option.label}`;
+    if (isConfirmed) tooltip += `\nConfirmed`;
     if (yesVoters) tooltip += `\nYes: ${yesVoters}`;
     else tooltip += `\nNo votes yet`;
   }
@@ -525,6 +593,13 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
       style={{ WebkitTouchCallout: "none" }}
     >
       <span>{date.getDate()}</span>
+      {isConfirmed && option && (
+        <Lock
+          size={9}
+          aria-label="Confirmed"
+          className={`absolute top-1 right-1 ${myVote === "yes" && !isPast ? "text-black/60" : "text-[#39FF14]"}`}
+        />
+      )}
       {tally && tally.yes > 0 && myVote !== "yes" && (
         <div className="absolute bottom-1 w-full flex justify-center gap-0.5">
           <span className={`text-[10px] leading-none font-bold ${option?.is_bank_holiday ? 'text-yellow-400' : 'text-[#39FF14]'}`}>
@@ -544,7 +619,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote }: { da
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void }) {
+function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
   
   // Build calendar days
@@ -589,6 +664,8 @@ function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote }
               myVote={myVote}
               users={users}
               onToggleVote={onToggleVote}
+              isConfirmed={confirmedDates.has(iso)}
+              onConfirmDate={onConfirmDate}
             />
           );
         })}

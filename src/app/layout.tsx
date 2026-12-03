@@ -10,6 +10,8 @@ import VisitTracker from "@/components/VisitTracker";
 import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
+import BottomTabBar from "@/components/BottomTabBar";
+import PullToRefresh from "@/components/PullToRefresh";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -83,7 +85,18 @@ export default function RootLayout({
             {children}
           </div>
           <Footer />
-          <Toaster theme="dark" position="top-center" richColors />
+          {/* Phones only: fixed tab bar plus an in-flow spacer of the same
+              height, so the page and footer always scroll clear of it. */}
+          <BottomTabBar />
+          {/* Installed iPhone app: the status bar is translucent, so keep
+              toasts below it. */}
+          <Toaster
+            theme="dark"
+            position="top-center"
+            richColors
+            offset={{ top: "calc(env(safe-area-inset-top, 0px) + 24px)" }}
+            mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
+          />
           <PollLoginPrompt />
           <VisitTracker />
           <Suspense fallback={null}>
@@ -91,6 +104,7 @@ export default function RootLayout({
           </Suspense>
           <ServiceWorkerRegistration />
           <InstallPrompt />
+          <PullToRefresh />
         </MotionProvider>
       </body>
     </html>

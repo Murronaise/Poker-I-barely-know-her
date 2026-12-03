@@ -119,10 +119,30 @@ export function useLiveGameId(): string | null {
 // Live game state snapshot — restores the spreadsheet after a refresh.
 // =========================================================================
 
-/** Shape persisted to sessionStorage for an in-progress game. */
+/**
+ * Shape persisted for an in-progress game: to sessionStorage on every change
+ * and to Supabase `live_games.state` by the cloud autosave (live-games-db.ts).
+ */
 export type LiveGameSnapshot = {
-  /** Snapshot format version. Bump when the shape changes. */
-  v: 1;
+  /**
+   * Snapshot format version. v2 added `updatedAt` and `meta`; both are
+   * optional so v1 snapshots written by older builds still load.
+   */
+  v: 1 | 2;
+  /**
+   * Epoch ms of the last change to the game. Used to pick the newer of the
+   * local and cloud copies on restore, and to tell whether there are changes
+   * the cloud hasn't seen yet. Missing on v1 snapshots.
+   */
+  updatedAt?: number;
+  /**
+   * Set-up details that otherwise only live in the URL query string, so a
+   * game restored on another device (opened as a bare `/games/<id>`) still
+   * finalizes with the right venue.
+   */
+  meta?: {
+    venue?: string;
+  };
   players: {
     name: string;
     avatar_url?: string;
@@ -155,6 +175,25 @@ function stateKey(id: string): string {
   return `${STATE_KEY_PREFIX}${id}`;
 }
 
+/**
+ * Structural check for a snapshot read back from storage or the cloud. Not
+ * exhaustive: it guards against a corrupt or foreign blob crashing the live
+ * page, not against a hand-crafted one.
+ */
+export function isLiveGameSnapshot(value: unknown): value is LiveGameSnapshot {
+  if (!value || typeof value !== "object") return false;
+  const s = value as Partial<LiveGameSnapshot>;
+  return (
+    (s.v === 1 || s.v === 2) &&
+    Array.isArray(s.players) &&
+    Array.isArray(s.events) &&
+    !!s.timer &&
+    typeof s.timer === "object" &&
+    !!s.blinds &&
+    typeof s.blinds === "object"
+  );
+}
+
 export function saveLiveGameState(id: string, snapshot: LiveGameSnapshot): void {
   if (typeof window === "undefined") return;
   try {
@@ -170,9 +209,8 @@ export function loadLiveGameState(id: string): LiveGameSnapshot | null {
   try {
     const raw = sessionStorage.getItem(stateKey(id));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as LiveGameSnapshot;
-    if (parsed?.v !== 1) return null;
-    return parsed;
+    const parsed: unknown = JSON.parse(raw);
+    return isLiveGameSnapshot(parsed) ? parsed : null;
   } catch {
     return null;
   }

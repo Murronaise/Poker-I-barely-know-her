@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense, useRef, useMemo } from "react";
+import { useState, useEffect, Suspense, useRef, useMemo, useSyncExternalStore } from "react";
 import { useSearchParams, useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -24,12 +24,20 @@ import {
   Users,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
   clearLiveGameId,
   saveLiveGameState,
   loadLiveGameState,
   type LiveGameSnapshot,
 } from "@/lib/live-game-store";
+import {
+  LiveGameSyncController,
+  getLiveGameDeviceId,
+  loadLiveGameFromCloud,
+  type LiveSyncConflict,
+} from "@/lib/live-games-db";
+import { useIsMounted } from "@/lib/use-hydration";
 import {
   playLevelUpSound,
   playBustSound,
@@ -74,8 +82,17 @@ function calculateSessionDuration(events: { type: string; ts: Date | string }[])
   return Math.max(1, Math.round((Date.now() - startedAt) / 60_000));
 }
 
+function LoadingSession() {
+  return (
+    <div className="flex-1 flex items-center justify-center text-[#39FF14] font-black text-2xl tracking-widest animate-pulse">
+      LOADING SESSION...
+    </div>
+  );
+}
+
+const CONFLICT_TOAST_ID = "live-game-conflict";
+
 function ActiveGameContent() {
-  const searchParams = useSearchParams();
   const routeParams = useParams<{ id?: string }>();
   const gameId =
     typeof routeParams?.id === "string"
@@ -83,6 +100,156 @@ function ActiveGameContent() {
       : Array.isArray(routeParams?.id)
         ? routeParams.id[0]
         : "";
+  // sessionStorage and the cloud only exist in the browser, so resolve the
+  // starting snapshot after hydration. Rendering it during SSR would make
+  // the server and client trees disagree on a refresh mid-game.
+  const isMounted = useIsMounted();
+  if (!isMounted || !gameId) return <LoadingSession />;
+  return <LiveGameBootstrap key={gameId} gameId={gameId} />;
+}
+
+type Boot =
+  | { phase: "loading" }
+  | { phase: "ready"; snapshot: LiveGameSnapshot | null; key: number };
+
+/**
+ * Picks the snapshot the live board starts from and owns the cloud autosave.
+ *
+ *  - Local sessionStorage copy present: render it immediately, then compare
+ *    with the cloud in the background. If the cloud copy is newer (edited on
+ *    another device), remount the board with it.
+ *  - Nothing local (closed tab, iOS relaunch, phone): show the loader while
+ *    the cloud is checked (bounded by a timeout), then restore from it, or
+ *    fall back to the URL params for a brand-new game.
+ */
+function LiveGameBootstrap({ gameId }: { gameId: string }) {
+  const [initialLocal] = useState(() => loadLiveGameState(gameId));
+  const [boot, setBoot] = useState<Boot>(() =>
+    initialLocal
+      ? { phase: "ready", snapshot: initialLocal, key: 0 }
+      : { phase: "loading" },
+  );
+  const [sync] = useState(
+    () =>
+      new LiveGameSyncController({
+        client: createSupabaseBrowserClient(),
+        gameId,
+        deviceId: getLiveGameDeviceId(),
+      }),
+  );
+
+  useEffect(() => {
+    sync.start();
+    return () => sync.stop();
+  }, [sync]);
+
+  // Swap the board onto a cloud snapshot (restore or "Load latest").
+  const adoptRef = useRef<(row: { state: LiveGameSnapshot; updatedAtMs: number }) => void>(
+    () => {},
+  );
+  useEffect(() => {
+    adoptRef.current = (row) => {
+      saveLiveGameState(gameId, row.state);
+      sync.setBaseline({ known: true, remoteMs: row.updatedAtMs, adopted: true });
+      setBoot((b) => ({
+        phase: "ready",
+        snapshot: row.state,
+        key: b.phase === "ready" ? b.key + 1 : 0,
+      }));
+    };
+  }, [gameId, sync]);
+
+  // Reconcile with the cloud once per open.
+  useEffect(() => {
+    let cancelled = false;
+    const client = createSupabaseBrowserClient();
+    void (async () => {
+      const res = await loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000);
+      if (cancelled) return;
+      if (res.status === "found") {
+        const localStamp = initialLocal?.updatedAt ?? 0;
+        if (!initialLocal || res.row.updatedAtMs > localStamp) {
+          adoptRef.current(res.row);
+          toast.success("Restored your game from the cloud");
+          return;
+        }
+        sync.setBaseline({ known: true, remoteMs: res.row.updatedAtMs });
+      } else {
+        sync.setBaseline({ known: res.status === "none", remoteMs: null });
+      }
+      setBoot((b) => (b.phase === "loading" ? { phase: "ready", snapshot: null, key: 0 } : b));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId, initialLocal, sync]);
+
+  // Another device changed or ended this game: ask, never overwrite silently.
+  useEffect(() => {
+    const client = createSupabaseBrowserClient();
+    const loadLatest = async () => {
+      toast.dismiss(CONFLICT_TOAST_ID);
+      const res = await loadLiveGameFromCloud(client, gameId, 8000);
+      if (res.status === "found") {
+        adoptRef.current(res.row);
+        toast.success("Loaded the latest version from the cloud");
+      } else if (res.status === "none") {
+        toast.error("There's no cloud copy to load. It was ended on another device.");
+      } else {
+        toast.error("Couldn't reach the cloud. Try again in a moment.");
+      }
+    };
+    const prompt = (c: LiveSyncConflict) => {
+      if (c.reason === "changed-elsewhere") {
+        toast.warning("This game was updated on another device", {
+          id: CONFLICT_TOAST_ID,
+          duration: Infinity,
+          description:
+            "Load the latest version, or keep this screen's version and overwrite the cloud copy.",
+          action: { label: "Load latest", onClick: () => void loadLatest() },
+          cancel: { label: "Keep mine", onClick: () => sync.resolveKeepLocal() },
+        });
+      } else {
+        toast.warning("This game was ended on another device", {
+          id: CONFLICT_TOAST_ID,
+          duration: Infinity,
+          description:
+            "Keep saving here to bring it back, or carry on with a copy on this device only.",
+          action: { label: "Keep saving", onClick: () => sync.resolveKeepLocal() },
+          cancel: { label: "Not now", onClick: () => {} },
+        });
+      }
+    };
+    sync.setConflictHandler(prompt);
+    return () => {
+      sync.setConflictHandler(null);
+      toast.dismiss(CONFLICT_TOAST_ID);
+    };
+  }, [gameId, sync]);
+
+  if (boot.phase === "loading") return <LoadingSession />;
+  return (
+    <LiveGameBoard
+      key={boot.key}
+      gameId={gameId}
+      restored={boot.snapshot}
+      sync={sync}
+    />
+  );
+}
+
+function LiveGameBoard({
+  gameId,
+  restored,
+  sync,
+}: {
+  gameId: string;
+  /** Snapshot to resume from (local or cloud), or null for a fresh game. */
+  restored: LiveGameSnapshot | null;
+  sync: LiveGameSyncController;
+}) {
+  const searchParams = useSearchParams();
+  const syncStatus = useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
 
   const playersQuery = searchParams.getAll("players");
   const hasPlayersInUrl = playersQuery.length > 0;
@@ -93,16 +260,13 @@ function ActiveGameContent() {
   const venueQuery = searchParams.get("venue") || "";
 
   const initialMinutes = parseInt(timerQuery, 10);
+  // A game restored on another device opens as a bare /games/<id>, so the
+  // venue travels inside the snapshot too.
+  const venue = venueQuery || restored?.meta?.venue || DEFAULT_VENUE;
 
-  // Load any saved snapshot for this game id once at mount. If present, it
-  // overrides the URL-derived initial state so a hard refresh mid-session
-  // restores buy-ins, busts, rebuys, the event log, and the timer instead of
-  // resetting them. SSR can't read sessionStorage, so the guard keeps the
-  // initializer pure on the server side.
-  const [restored] = useState<LiveGameSnapshot | null>(() => {
-    if (typeof window === "undefined" || !gameId) return null;
-    return loadLiveGameState(gameId);
-  });
+  // `restored` (from LiveGameBootstrap) overrides the URL-derived initial
+  // state so a refresh, a reopened tab, or another device resumes buy-ins,
+  // busts, rebuys, the event log, blinds and the timer instead of resetting.
 
   // Timer State
   const [maxTime, setMaxTime] = useState(restored?.timer.maxTime ?? initialMinutes * 60);
@@ -234,38 +398,118 @@ function ActiveGameContent() {
     fetchAvatars();
   }, []);
 
-  // Persist the live game so a hard refresh, accidental tab close, or
-  // browser-bar tap doesn't wipe the in-progress session. We snapshot every
-  // time the user-visible state changes (rebuy, bust, blind change, etc.).
-  // The timer's per-second `timeLeft` tick is intentionally excluded so we
-  // don't write to sessionStorage every second; on refresh the timer is
-  // paused anyway and the level + blinds are restored.
+  // Nothing to persist on the "No Players" screen (no URL players, nothing
+  // restored): the default placeholder roster must never reach the cloud.
+  const noPlayers = !hasPlayersInUrl && !restored;
+  // While the timer runs, `timeLeft` ticks every second; only its paused
+  // value counts as a change worth saving. Exit flushes (below) capture the
+  // running position.
+  const pausedTimeLeft = isRunning ? null : timeLeft;
+  const lastContentRef = useRef<{ key: string; updatedAt: number } | null>(null);
+  const lastSnapshotRef = useRef<LiveGameSnapshot | null>(null);
+
+  // Persist the live game on every user-visible change (rebuy, bust, blind
+  // change, timer start/pause, ...): synchronously to sessionStorage for
+  // refreshes, and to the cloud autosave, which debounces and retries on its
+  // own. `updatedAt` only moves when the content actually changes, so
+  // reopening a game doesn't make a stale copy look newer than the cloud.
   useEffect(() => {
-    if (showResults || !gameId) return;
+    if (showResults || !gameId || noPlayers) return;
+    const serializedEvents = events.map((e) => ({ ...e, ts: e.ts.toISOString() }));
+    const blinds = { smallBlind, bigBlind, blindLevel };
+    // avatar_url is display-only and arrives async after mount; leave it out
+    // of the change key so fetching avatars isn't treated as an edit.
+    const key = JSON.stringify([
+      players.map((p) => [p.name, p.buyIn, p.foodSpend, p.cashOut]),
+      serializedEvents,
+      blinds,
+      maxTime,
+      isRunning,
+      pausedTimeLeft,
+    ]);
+    const prev = lastContentRef.current;
+    const changed = !prev || prev.key !== key;
+    const updatedAt = !prev
+      ? (restored?.updatedAt ?? Date.now())
+      : changed
+        ? Math.max(Date.now(), prev.updatedAt + 1)
+        : prev.updatedAt;
+    lastContentRef.current = { key, updatedAt };
     const snapshot: LiveGameSnapshot = {
-      v: 1,
+      v: 2,
+      updatedAt,
+      meta: { venue },
       players,
-      events: events.map((e) => ({ ...e, ts: e.ts.toISOString() })),
+      events: serializedEvents,
+      // Saved as paused: a restored game never auto-resumes the clock.
       timer: { maxTime, timeLeft, isRunning: false },
-      blinds: { smallBlind, bigBlind, blindLevel },
+      blinds,
     };
-    saveLiveGameState(gameId, snapshot);
-    // `timeLeft` is intentionally omitted from the dependency list — it ticks
-    // every second and would otherwise spam sessionStorage. The restored
-    // value is the level's full duration anyway.
+    lastSnapshotRef.current = snapshot;
+    if (changed) saveLiveGameState(gameId, snapshot);
+    sync.update(snapshot);
+    // `timeLeft` is deliberately not a dependency: it ticks every second
+    // while running. `pausedTimeLeft` covers resets and edits while paused,
+    // and the effect closure always sees the current render's `timeLeft`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, isRunning, pausedTimeLeft, noPlayers, venue, restored, sync]);
+
+  // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
+  // the home-screen app, screen lock) or unloaded (tab close). If the timer
+  // is running, record its current position so a restore lands on the right
+  // second rather than wherever it was at the last edit.
+  const timeLeftRef = useRef(timeLeft);
+  const isRunningRef = useRef(isRunning);
+  useEffect(() => {
+    timeLeftRef.current = timeLeft;
+    isRunningRef.current = isRunning;
+  }, [timeLeft, isRunning]);
+  useEffect(() => {
+    if (showResults || noPlayers) return;
+    const flush = () => {
+      const base = lastSnapshotRef.current;
+      if (!base) return;
+      let snap = base;
+      if (isRunningRef.current && timeLeftRef.current !== base.timer.timeLeft) {
+        snap = {
+          ...base,
+          timer: { ...base.timer, timeLeft: timeLeftRef.current },
+          updatedAt: Math.max(Date.now(), (base.updatedAt ?? 0) + 1),
+        };
+        lastSnapshotRef.current = snap;
+        saveLiveGameState(gameId, snap);
+      }
+      sync.flushOnExit(snap);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [gameId, showResults, noPlayers, sync]);
+
+  // When the session started, from the restored "start" event; a fresh game
+  // starts now. Parsed here (pure) and read inside the clock effect.
+  const restoredStartMs = useMemo(() => {
+    const start = restored?.events.find((e) => e.type === "start");
+    const ms = start ? Date.parse(start.ts) : NaN;
+    return Number.isFinite(ms) ? ms : null;
+  }, [restored]);
 
   // Session elapsed clock — capture the start time inside the effect so we
   // never read `Date.now()` during render (impure) or touch a ref outside an
-  // effect/handler.
+  // effect/handler. A restored game keeps counting from its real start.
   useEffect(() => {
-    const start = Date.now();
+    const start = restoredStartMs ?? Date.now();
     const interval = setInterval(() => {
       setSessionSeconds(Math.floor((Date.now() - start) / 1000));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [restoredStartMs]);
 
   const formatSessionTime = (s: number) => {
     const h = Math.floor(s / 3600);
@@ -629,6 +873,10 @@ function ActiveGameContent() {
     const browserClient = createSupabaseBrowserClient();
     const durationMinutes = calculateSessionDuration(events);
     void (async () => {
+      // Push the final cash-outs to the cloud copy and stop autosaving, so a
+      // failed finalize can still be recovered on any device and nothing
+      // re-creates the live row after it's deleted below.
+      await sync.pauseAndFlush().catch(() => {});
       try {
         await saveFinalizedGame(browserClient, {
           id: gameId,
@@ -636,7 +884,7 @@ function ActiveGameContent() {
           durationMinutes,
           smallBlind,
           bigBlind,
-          location: venueQuery || DEFAULT_VENUE,
+          location: venue,
           players: players.map((p) => ({
             name: p.name,
             buyIn: p.buyIn,
@@ -647,7 +895,11 @@ function ActiveGameContent() {
         clearGameStoreCache();
         clearLiveGameId();
         toast.success("Game saved to history.");
+        // The game is safely in `games`; drop the live cloud copy (retried
+        // on reconnect if this fails).
+        void sync.discardRemote();
       } catch (err) {
+        sync.resume();
         console.error("[finalize] failed to save game:", err);
         toast.error(
           "Couldn't save the game — the live session is still recoverable from the dashboard. Try End Game again.",
@@ -1013,7 +1265,7 @@ function ActiveGameContent() {
   // have a restored snapshot — otherwise a hard refresh that loses the
   // query string but kept the sessionStorage snapshot would dump the user
   // back to the create-game CTA and lose their session.
-  if (!hasPlayersInUrl && !restored) {
+  if (noPlayers) {
     return (
       <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
         <div className="max-w-md w-full text-center bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
@@ -1103,7 +1355,10 @@ function ActiveGameContent() {
 
           <div className="mt-5 flex justify-end gap-3">
             <button
-              onClick={() => setShowResults(false)}
+              onClick={() => {
+                setShowResults(false);
+                sync.resume();
+              }}
               className="px-5 py-3 bg-white/5 hover:bg-white/10 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base"
             >
               Back to Table
@@ -1342,9 +1597,12 @@ function ActiveGameContent() {
       <section className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col">
         <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0 bg-black/30">
           <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Live Table</h2>
-          <span className="text-xs font-mono tracking-widest uppercase text-white/30">
-            {players.length} players
-          </span>
+          <div className="flex items-center gap-3">
+            <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
+            <span className="text-xs font-mono tracking-widest uppercase text-white/30">
+              {players.length} players
+            </span>
+          </div>
         </div>
 
         {/* Mobile cards */}
@@ -1520,13 +1778,7 @@ function ActiveGameContent() {
 
 export default function ActiveGamePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex-1 flex items-center justify-center text-[#39FF14] font-black text-2xl tracking-widest animate-pulse">
-          LOADING SESSION...
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingSession />}>
       <ActiveGameContent />
     </Suspense>
   );

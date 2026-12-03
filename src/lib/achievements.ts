@@ -7,10 +7,14 @@
 // hints on locked badges.
 
 import { historicalGames, type HistoricalGame } from "./historical-games";
+import { gameDateKey } from "./format";
 
-export type PlayerSession = {
+type PlayerSession = {
   id: string;
+  /** Display date, surfaced as `unlockedAt`. */
   date: string;
+  /** "YYYY-MM-DD" (or "" if unknown) — what sessions are ordered by. */
+  dateKey: string;
   buyIn: number;
   cashOut: number;
   food: number;
@@ -33,7 +37,10 @@ export type Achievement = {
 
 export type EvaluatedAchievement = Achievement & {
   unlocked: boolean;
+  /** Display date of the unlocking session, e.g. "1 May 2026". */
   unlockedAt: string | null;
+  /** Sortable "YYYY-MM-DD" for `unlockedAt` — sort on this, not the label. */
+  unlockedAtKey: string | null;
   /** 0..1 fraction toward unlock, for locked-badge hints. */
   progress: number;
 };
@@ -166,7 +173,7 @@ const evalTank: Eval = (s) => {
   return { unlocked: best >= 3, unlockedAt, progress: Math.min(1, best / 3) };
 };
 
-export const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
+const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "first-blood",
     name: "First Blood",
@@ -275,15 +282,21 @@ export function evaluatePlayerAchievements(
     sessions.push({
       id: g.id,
       date: g.date,
+      dateKey: gameDateKey(g.playedAt ?? g.date),
       buyIn: me.buyIn,
       cashOut: me.cashOut,
       food: me.food,
       net: me.cashOut - me.buyIn,
     });
   }
+  // Don't trust the caller's order for streak rules: sort oldest first by
+  // real date (stable, so same-day sessions keep their incoming order).
+  sessions.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const keyByDate = new Map(sessions.map((s) => [s.date, s.dateKey]));
 
   return ACHIEVEMENTS.map(({ evaluate, ...meta }) => {
     const result = evaluate(sessions);
-    return { ...meta, ...result };
+    const unlockedAtKey = result.unlockedAt ? keyByDate.get(result.unlockedAt) || null : null;
+    return { ...meta, ...result, unlockedAtKey };
   });
 }

@@ -3,8 +3,7 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { useIsMounted } from "@/lib/use-hydration";
-import { useLiveGameId } from "@/lib/live-game-store";
+import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { useReducedMotion } from "framer-motion";
 // Recharts wiring lives inside LifetimeProfitChart — no direct import here.
 import {
@@ -34,12 +33,13 @@ import PollBanner from "@/components/PollBanner";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
-import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
+import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames, hasGameStoreCache } from "@/lib/game-store";
 import { getStoredPlayers } from "@/lib/local-store";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
+import { MIN_SESSIONS_FOR_RATE_AWARDS } from "@/lib/leaderboard-data";
 
 const pageVariants: Variants = {
   hidden: { opacity: 0 },
@@ -203,9 +203,14 @@ function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard[] {
 
   // Money Printer — biggest lifetime net.
   const overall = topBy(lifetimeStats, (p) => p.netLifetime);
-  // The Shark — highest win rate, break ties by lifetime net so we don't keep
-  // a player with a single lucky session at the top.
-  const shark = topBy(lifetimeStats, (p) => p.winRate, (p) => p.netLifetime);
+  // The Shark — highest win rate, break ties by lifetime net. Only players
+  // with MIN_SESSIONS_FOR_RATE_AWARDS+ sessions qualify (same rule as the
+  // leaderboard), so one lucky night can't top it at 100%. If nobody
+  // qualifies yet the card is dropped.
+  const sharkPool = lifetimeStats.filter((p) => p.sessions >= MIN_SESSIONS_FOR_RATE_AWARDS);
+  const shark = sharkPool.length > 0
+    ? topBy(sharkPool, (p) => p.winRate, (p) => p.netLifetime)
+    : null;
   // The Whale — most chips pushed across the table (sum of buy-ins).
   const whale = topBy(lifetimeStats, (p) => p.totalBuyIn);
   // The Tank — worst single-night beating. Pick by lowest single-session net;
@@ -238,24 +243,26 @@ function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard[] {
       trend: overall.leader.netTrend,
       trendPositive: overall.leader.netLifetime >= 0,
     },
-    {
-      id: 2, title: "Probably Cheating", subtext: "Wins so consistently it raises eyebrows.",
-      categorySlug: "the-shark",
-      player: shark.leader.name,
-      value: `${shark.leader.winRate}%`,
-      icon: Swords, valColor: "text-[#39FF14]",
-      themeColor: "text-[#39FF14]", themeRgb: "57,255,20",
-      runnerUp: shark.runnerUp
-        ? { name: shark.runnerUp.name, value: `${shark.runnerUp.winRate}%` }
-        : { name: "—", value: "—" },
-      lead: shark.tied
-        ? `tied — ${shark.leader.name} biggest profit`
-        : shark.runnerUp
-          ? `+${shark.leader.winRate - shark.runnerUp.winRate}% over runner-up`
-          : "no challengers",
-      trend: shark.leader.winRateTrend,
-      trendPositive: true,
-    },
+    ...(shark
+      ? [{
+          id: 2, title: "Probably Cheating", subtext: "Wins so consistently it raises eyebrows.",
+          categorySlug: "the-shark",
+          player: shark.leader.name,
+          value: `${shark.leader.winRate}%`,
+          icon: Swords, valColor: "text-[#39FF14]",
+          themeColor: "text-[#39FF14]", themeRgb: "57,255,20",
+          runnerUp: shark.runnerUp
+            ? { name: shark.runnerUp.name, value: `${shark.runnerUp.winRate}%` }
+            : { name: "—", value: "—" },
+          lead: shark.tied
+            ? `tied — ${shark.leader.name} biggest profit`
+            : shark.runnerUp
+              ? `+${shark.leader.winRate - shark.runnerUp.winRate}% over runner-up`
+              : "no challengers",
+          trend: shark.leader.winRateTrend,
+          trendPositive: true,
+        } satisfies MetricCard]
+      : []),
     {
       id: 3, title: "Mortgage Material", subtext: "Has pushed the most chips across the table.",
       categorySlug: "the-whale",
@@ -356,8 +363,7 @@ export default function Dashboard() {
 
   const [avatarMap, setAvatarMap] = useState<Record<string, string>>({});
   const [avatarsLoading, setAvatarsLoading] = useState(true);
-  const isMounted = useIsMounted();
-  const liveGameId = useLiveGameId();
+  const liveGameId = useResumableLiveGameId();
   const reduceMotion = useReducedMotion();
 
   // Load latest effective games asynchronously on mount
@@ -440,6 +446,9 @@ export default function Dashboard() {
       },
       {
         label: "Total Volume",
+        // Narrow cards (phones and the 4-up row below lg) show this instead
+        // so the label never ellipsizes ("TOTAL VO…").
+        shortLabel: "Volume",
         value: formatCurrency(totalVolume),
         icon: Coins,
         color: "text-cyan-400",
@@ -798,21 +807,29 @@ export default function Dashboard() {
               <Link
                 href={s.href}
                 aria-label={displayAriaLabel}
-                className="h-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 flex items-center gap-3 hover:border-[#39FF14]/40 hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 group"
+                className="h-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3 hover:border-[#39FF14]/40 hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 group"
               >
-                <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-                  <s.icon className={s.color} size={16} />
+                <div className="p-1.5 sm:p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
+                  <s.icon className={`${s.color} w-3.5 h-3.5 sm:w-4 sm:h-4`} size={16} aria-hidden="true" />
                 </div>
-                {/* `truncate` on the label keeps "TOTAL VOLUME" / "BIGGEST POT"
-                    on a single line at narrow widths so all four cards line up
-                    at the same height (was wrapping → row-1 cards taller than
-                    row-2 on phones). */}
+                {/* Sized so label + value fit without an ellipsis at 320px+:
+                    tighter padding/icon on phones, the chevron only where
+                    there's room (2-up from sm, 4-up from lg), and the short
+                    label on narrow cards. `truncate` stays only as a last-
+                    resort guard so all four cards keep one line / one height. */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white/40 truncate">
-                    {s.label}
+                  <p className="text-[10px] sm:text-xs font-bold tracking-wider lg:tracking-widest uppercase text-white/40 truncate">
+                    {s.shortLabel ? (
+                      <>
+                        <span className="lg:hidden">{s.shortLabel}</span>
+                        <span className="hidden lg:inline">{s.label}</span>
+                      </>
+                    ) : (
+                      s.label
+                    )}
                   </p>
                   {loaded ? (
-                    <p className="text-lg md:text-xl font-black text-white truncate animate-count-pop">
+                    <p className="text-base sm:text-lg lg:text-xl font-black text-white tabular-nums truncate animate-count-pop">
                       {displayValue}
                     </p>
                   ) : (
@@ -822,7 +839,7 @@ export default function Dashboard() {
                 <ChevronRight
                   size={14}
                   aria-hidden="true"
-                  className="text-white/20 group-hover:text-[#39FF14] transition-colors shrink-0"
+                  className="hidden sm:block md:hidden lg:block text-white/20 group-hover:text-[#39FF14] transition-colors shrink-0"
                 />
               </Link>
             </motion.div>
@@ -874,12 +891,20 @@ export default function Dashboard() {
                     className="w-[320px] sm:w-[340px] md:w-[400px] shrink-0 h-[188px] rounded-2xl bg-white/5 border border-white/10 animate-pulse"
                   />
                 ))
-              : [...metrics, ...metrics].map((metric, idx) => (
+              : [...metrics, ...metrics].map((metric, idx) => {
+              // The second copy exists only so the scroll loop wraps
+              // seamlessly. Hide it from screen readers (otherwise every
+              // award is announced twice) and from the tab order, but leave
+              // it clickable and in the DOM so halfWidth/scroll physics are
+              // unchanged.
+              const isLoopDuplicate = idx >= metrics.length;
+              return (
               <div
                 key={`${metric.id}-${idx}`}
                 data-marquee-card
                 role="button"
-                tabIndex={0}
+                tabIndex={isLoopDuplicate ? -1 : 0}
+                aria-hidden={isLoopDuplicate ? true : undefined}
                 aria-label={`${metric.title} — leader ${metric.player} (${metric.value}). Open ${metric.title} leaderboard.`}
                 onClick={() => {
                   // If the user just dragged the row, swallow the click so
@@ -932,6 +957,7 @@ export default function Dashboard() {
                       // so tapping the avatar always navigates to the profile.
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
+                      tabIndex={isLoopDuplicate ? -1 : undefined}
                       aria-label={`Open ${metric.player}'s profile`}
                       className="relative z-20 shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
                     >
@@ -971,7 +997,8 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -1004,33 +1031,18 @@ export default function Dashboard() {
               <ChevronRight size={12} />
             </Link>
           </div>
-          {/* On mobile the chart needs ~70px of x-axis space per player or
-              names overlap — so wrap in a horizontal scroller with an explicit
-              min-width below md and let users pan to see every label. From md
-              up the chart stretches to fill the panel as before. The
-              relative wrapper hosts a right-edge fade so users see there's
-              more chart hidden off-screen. */}
+          {/* The chart sizes itself to the panel: on narrow screens it
+              rotates player names and slims the y-axis so every player fits
+              without sideways scrolling (it only falls back to a scroller,
+              with its own swipe hint, for a very large roster). */}
           <div className="relative flex-1 min-h-0">
-            <div className="h-full overflow-x-auto md:overflow-visible [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div
-                className="h-full md:w-full min-w-[var(--mobile-chart-min-width)] md:min-w-0"
-                style={{
-                  "--mobile-chart-min-width": `${Math.max(chartData.length * 64, 480)}px`
-                } as React.CSSProperties}
-              >
-                {loaded ? (
-                  <LifetimeProfitChart players={chartData} />
-                ) : (
-                  <div className="w-full h-full min-h-[240px] rounded-xl bg-white/5 animate-pulse" />
-                )}
-              </div>
+            <div className="h-full w-full">
+              {loaded ? (
+                <LifetimeProfitChart players={chartData} />
+              ) : (
+                <div className="w-full h-full min-h-[240px] rounded-xl bg-white/5 animate-pulse" />
+              )}
             </div>
-            {/* Right-edge fade — mobile only, hints at horizontal scroll when
-                the player list overflows the panel. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-0 right-0 h-full w-8 md:hidden bg-gradient-to-l from-[#0E1117] to-transparent"
-            />
           </div>
         </motion.div>
 
