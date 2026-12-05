@@ -54,6 +54,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { saveFinalizedGame } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
+import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
+import TestGameBanner from "@/components/TestGameBanner";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 
@@ -263,6 +265,8 @@ function LiveGameBoard({
   // A game restored on another device opens as a bare /games/<id>, so the
   // venue travels inside the snapshot too.
   const venue = venueQuery || restored?.meta?.venue || DEFAULT_VENUE;
+  // Admin test game: never saved to `games` (see src/lib/test-games.ts).
+  const isTest = restored ? restored.meta?.test === true : searchParams.get(TEST_GAME_PARAM) === "1";
 
   // `restored` (from LiveGameBootstrap) overrides the URL-derived initial
   // state so a refresh, a reopened tab, or another device resumes buy-ins,
@@ -438,7 +442,7 @@ function LiveGameBoard({
     const snapshot: LiveGameSnapshot = {
       v: 2,
       updatedAt,
-      meta: { venue },
+      meta: isTest ? { venue, test: true } : { venue },
       players,
       events: serializedEvents,
       // Saved as paused: a restored game never auto-resumes the clock.
@@ -452,7 +456,7 @@ function LiveGameBoard({
     // while running. `pausedTimeLeft` covers resets and edits while paused,
     // and the effect closure always sees the current render's `timeLeft`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, isRunning, pausedTimeLeft, noPlayers, venue, restored, sync]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, isRunning, pausedTimeLeft, noPlayers, venue, isTest, restored, sync]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). If the timer
@@ -870,6 +874,14 @@ function LiveGameBoard({
     // sessionStorage state intact so a refresh or "Resume Live Session"
     // recovers the data and the user can retry End Game. The success
     // branch is what wipes the snapshot.
+    if (isTest) {
+      // Test game: keep the final snapshot in `live_games` for
+      // /admin/test-games; never save to `games`, no poll, no pushes.
+      if (lastSnapshotRef.current) sync.update(markTestGameEnded(lastSnapshotRef.current));
+      void sync.pauseAndFlush().catch(() => {}).then(() => clearLiveGameId());
+      toast.success("Test game ended. Not saved to history or stats.");
+      return;
+    }
     const browserClient = createSupabaseBrowserClient();
     const durationMinutes = calculateSessionDuration(events);
     void (async () => {
@@ -1295,6 +1307,7 @@ function LiveGameBoard({
 
     return (
       <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
+        {isTest && <TestGameBanner ended />}
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
             <div className="p-3 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
@@ -1380,6 +1393,7 @@ function LiveGameBoard({
 
   return (
     <main className="flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
+      {isTest && <TestGameBanner />}
       {/* LEFT COLUMN — Timer + Audit + End */}
       <aside className="xl:w-[340px] shrink-0 flex flex-col gap-3 min-h-0">
         {/* Timer Card with gradient drain */}
