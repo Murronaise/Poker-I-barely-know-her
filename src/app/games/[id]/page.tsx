@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
+import LeaderboardShifts from "@/components/LeaderboardShifts";
 import {
   clearLiveGameId,
   saveLiveGameState,
@@ -1528,6 +1529,8 @@ function LiveGameBoard({
               </button>
             </Link>
           </div>
+
+          <LeaderboardShifts gameId={gameId} players={players} location={venue} />
         </div>
       </main>
     );
