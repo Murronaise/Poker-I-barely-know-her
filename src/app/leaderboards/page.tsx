@@ -365,7 +365,7 @@ export default async function LeaderboardsPage({
                         valueIsNegative ? "text-red-400" : "text-[#39FF14]"
                       }`}
                     >
-                      {valueIsNegative ? (row?.value || "") : `+${(row?.value || "").replace(/^\+?/, "")}`}
+                      {valueIsNegative || !category.signed ? (row?.value || "") : `+${(row?.value || "").replace(/^\+?/, "")}`}
                     </span>
                   </div>
 
