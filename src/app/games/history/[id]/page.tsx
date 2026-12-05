@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ChevronLeft,
   Calendar,
   Clock,
   CircleDollarSign,
@@ -21,6 +19,7 @@ import { fetchSettlementRecords } from "@/lib/settlements-db";
 import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
+import BackLink from "@/components/BackLink";
 
 
 export default async function HistoricalGamePage({
@@ -148,13 +147,7 @@ export default async function HistoricalGamePage({
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 shrink-0">
-        <Link
-          href="/games"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors"
-        >
-          <ChevronLeft size={18} />
-          <span>Back to Games</span>
-        </Link>
+        <BackLink fallbackHref="/games" fallbackLabel="Games" />
         <div className="flex items-center gap-4">
           <HistoryActions
             gameId={game.id}

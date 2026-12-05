@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Crown,
   Search,
-  Lock,
   Vote,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -225,14 +224,17 @@ export default function GamesIndexPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+          {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}
           <Link
             href="/games/poll"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base tracking-wide uppercase transition-colors"
+            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base tracking-wide uppercase transition-colors"
           >
             <Vote size={18} />
             Polls
           </Link>
 
+          {/* Admin only. Players used to see a greyed-out, locked copy of
+              this button, which read as broken rather than "not for you". */}
           {isAdminUser ? (
             <Link href="/games/create" className="w-full sm:w-auto">
               <button className="w-full relative group overflow-hidden rounded-xl p-[1px]">
@@ -245,18 +247,7 @@ export default function GamesIndexPage() {
                 </div>
               </button>
             </Link>
-          ) : (
-            <div className="w-full sm:w-auto group" title="Admin access required to start games">
-              <button disabled className="w-full relative overflow-hidden rounded-xl p-[1px] opacity-50 cursor-not-allowed">
-                <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10">
-                  <Lock className="text-white/40" size={18} />
-                  <span className="font-bold text-base tracking-wide text-white/40 uppercase">
-                    Start New Game
-                  </span>
-                </div>
-              </button>
-            </div>
-          )}
+          ) : null}
         </div>
       </div>
 

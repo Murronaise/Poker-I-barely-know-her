@@ -2,9 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
-  ChevronLeft,
   Users,
   Timer,
   CircleDollarSign,
@@ -24,6 +22,7 @@ import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-sto
 import { supabase } from "@/lib/supabase";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import BackLink from "@/components/BackLink";
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -208,13 +207,7 @@ export default function CreateGamePage() {
       transition={{ duration: 0.3 }}
       className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
-      <Link
-        href="/games"
-        className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-4 shrink-0 min-h-11 py-2"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Games</span>
-      </Link>
+      <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4 shrink-0" />
 
       <div className="flex items-center gap-3 mb-5 shrink-0">
         <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">

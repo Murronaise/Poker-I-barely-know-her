@@ -11,12 +11,16 @@
 // - Hidden on the live game table (/games/[id]): that screen is a
 //   no-distractions zone during play.
 // - Safe-area aware: the bar pads itself above the iPhone home indicator.
+// - While a game is live, a "Live game on" strip sits on top of the bar on
+//   every page, so the table is always one tap away (it used to be only a
+//   small red dot on the Games tab, or a link inside the hamburger menu).
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
 import {
+  ChevronRight,
   CircleUserRound,
   House,
   Spade,
@@ -24,7 +28,7 @@ import {
   Vote,
   type LucideProps,
 } from "lucide-react";
-import { useLiveGameId } from "@/lib/live-game-store";
+import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 // /games/<segment> children that are ordinary pages, not a live game id.
@@ -86,7 +90,9 @@ type Tab = {
 export default function BottomTabBar() {
   const pathname = usePathname() || "/";
   const signedIn = useSignedIn();
-  const liveGameId = useLiveGameId();
+  // Same source as the NavBar's LIVE badge: this tab's live game, or (for
+  // admins) the running game in the cloud, so a relaunched app finds it too.
+  const liveGameId = useResumableLiveGameId();
 
   if (isLiveGameRoute(pathname)) return null;
 
@@ -116,10 +122,15 @@ export default function BottomTabBar() {
 
   return (
     <>
-      {/* In-flow spacer: same height as the fixed bar below. */}
+      {/* In-flow spacer: same height as the fixed bar below (plus the live
+          strip when it shows). */}
       <div
         aria-hidden="true"
-        className="md:hidden shrink-0 h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
+        className={`md:hidden shrink-0 ${
+          liveGameId
+            ? "h-[calc(7rem+env(safe-area-inset-bottom,0px))]"
+            : "h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
+        }`}
       />
 
       <nav
@@ -131,6 +142,26 @@ export default function BottomTabBar() {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60"
         />
+
+        {liveGameId && (
+          <Link
+            href={`/games/${liveGameId}`}
+            aria-label="Live game in progress: open the table"
+            className="group relative flex items-center gap-2.5 h-10 mx-2 mt-2 px-3 rounded-xl bg-red-500/10 border border-red-500/35 shadow-[0_0_18px_rgba(239,68,68,0.18)] active:scale-[0.98] transition-transform animate-fade-up"
+          >
+            <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+            </span>
+            <span className="text-[11px] font-black tracking-widest uppercase text-red-400">
+              Live game on
+            </span>
+            <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-white/80">
+              Open table
+              <ChevronRight size={14} aria-hidden="true" className="text-red-400" />
+            </span>
+          </Link>
+        )}
 
         <ul className="grid grid-cols-5 h-16 px-1">
           {tabs.map((tab) => {

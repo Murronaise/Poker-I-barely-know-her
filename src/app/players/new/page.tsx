@@ -2,8 +2,7 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { ChevronLeft, Camera, User, Save, UserPlus } from "lucide-react";
+import { Camera, User, Save, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AvatarPositioner from "@/components/AvatarPositioner";
@@ -11,6 +10,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { addStoredPlayer, setAvatarPosition, type AvatarPosition } from "@/lib/local-store";
 import { toast } from "sonner";
+import BackLink from "@/components/BackLink";
 
 export default function NewPlayerPage() {
   const router = useRouter();
@@ -115,13 +115,7 @@ export default function NewPlayerPage() {
       className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-3xl mx-auto">
-        <Link
-          href="/players"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-4 shrink-0"
-        >
-          <ChevronLeft size={18} />
-          <span>Back to Roster</span>
-        </Link>
+        <BackLink fallbackHref="/players" fallbackLabel="Roster" className="mb-4 shrink-0" />
 
         <div className="flex items-center gap-3 mb-5 shrink-0">
           <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">

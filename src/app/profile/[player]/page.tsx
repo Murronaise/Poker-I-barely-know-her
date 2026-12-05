@@ -3,7 +3,6 @@
 import { use, useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
-  ChevronLeft,
   TrendingUp,
   Target,
   Clock,
@@ -17,7 +16,7 @@ import {
   Crop,
   Swords,
   Settings,
-  Eye,
+  Shield,
   Crown,
   BadgeCheck,
 } from "lucide-react";
@@ -45,6 +44,7 @@ import { isAdmin } from "@/lib/auth";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
+import BackLink from "@/components/BackLink";
 
 // Storage bucket rejects anything outside this set, but doing the check
 // client-side gives users a fast error message and avoids burning their
@@ -420,13 +420,7 @@ export default function ProfilePage({
       className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
-        <Link
-          href="/players"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors"
-        >
-          <ChevronLeft size={18} />
-          <span>Back to Roster</span>
-        </Link>
+        <BackLink fallbackHref="/players" fallbackLabel="Roster" />
 
         {/* Profile Header */}
         <div className="flex flex-col md:flex-row gap-5 md:items-center">
@@ -553,11 +547,11 @@ export default function ProfilePage({
                 )}
                 {isMine && iAmAdmin && (
                   <Link
-                    href="/admin/visits"
+                    href="/admin"
                     className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                    title="Admin only — see who's visited the site"
+                    title="Admin only — game setup, site activity, merges and restores"
                   >
-                    <Eye size={14} aria-hidden="true" /> Site Activity
+                    <Shield size={14} aria-hidden="true" /> Admin Tools
                   </Link>
                 )}
               </div>

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
-import { Menu, X, LogOut, UserCircle, Shield, ChevronDown } from "lucide-react";
+import {
+  Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3,
+  type LucideIcon,
+} from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -13,6 +16,7 @@ import { isAdmin as isAdminEmail } from "@/lib/auth";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { unregisterThisBrowser } from "@/components/NotificationSettings";
+import { useTrackNavigation } from "@/lib/nav-history";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -20,13 +24,29 @@ const links = [
   { href: "/games/poll", label: "Polls" },
   { href: "/players", label: "Players" },
   { href: "/leaderboards", label: "Leaderboards" },
-  { href: "/changelog", label: "Changelog" },
+  { href: "/stats", label: "Stats" },
 ];
+
+// Secondary pages: in the account dropdown on desktop and under "More" in
+// the phone menu. Changelog moved here from the top bar to make room for
+// Stats, which previously had no menu entry at all.
+type MenuLink = { href: string; label: string; icon: LucideIcon };
+const secondaryLinks: MenuLink[] = [
+  { href: "/changelog", label: "What's New", icon: Sparkles },
+  { href: "/install", label: "Install the App", icon: Download },
+];
+const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin Tools", icon: Shield };
 
 // On phones these destinations live in the <BottomTabBar>, so the hamburger
 // menu only lists the rest (plus the account items).
 const TAB_BAR_HREFS = new Set(["/", "/games", "/games/poll", "/players"]);
-const mobileMenuLinks = links.filter((l) => !TAB_BAR_HREFS.has(l.href));
+const MORE_ICONS: Record<string, LucideIcon> = { "/leaderboards": Trophy, "/stats": BarChart3 };
+const mobileMenuLinks: MenuLink[] = [
+  ...links
+    .filter((l) => !TAB_BAR_HREFS.has(l.href))
+    .map((l) => ({ ...l, icon: MORE_ICONS[l.href] ?? Sparkles })),
+  ...secondaryLinks,
+];
 
 type CurrentUser = { id: string; email?: string };
 
@@ -42,6 +62,9 @@ export default function NavBar() {
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Feeds the smart "Back to …" links (<BackLink>) on every sub-page.
+  useTrackNavigation();
 
   // Pull the player_name + admin status + avatar for the navbar chip. The
   // avatar comes from the public `players` table (separate from `users`)
@@ -312,6 +335,25 @@ export default function NavBar() {
                           <UserCircle size={14} />
                           Profile
                         </Link>
+                        {[
+                          { href: "/account", label: "Account Settings", icon: Settings },
+                          ...(iAmAdmin ? [ADMIN_LINK] : []),
+                          ...secondaryLinks,
+                        ].map(({ href, label, icon: Icon }) => (
+                          <Link
+                            key={href}
+                            href={href}
+                            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors ${
+                              href === ADMIN_LINK.href
+                                ? "text-cyan-400/90 hover:text-cyan-300 hover:bg-cyan-400/10"
+                                : "text-white/80 hover:text-white hover:bg-white/5"
+                            }`}
+                            onClick={() => setShowUserMenu(false)}
+                          >
+                            <Icon size={14} />
+                            {label}
+                          </Link>
+                        ))}
                         <div className="border-t border-white/10" />
                         <button
                           onClick={() => {
@@ -423,20 +465,25 @@ export default function NavBar() {
               <p className="pt-2 pb-1 text-[10px] font-black tracking-widest uppercase text-white/30">
                 More
               </p>
-              {mobileMenuLinks.map((l) => {
-                const active = isActive(l.href);
+              {[...(iAmAdmin ? [ADMIN_LINK] : []), ...mobileMenuLinks].map((l) => {
+                const active = pathname === l.href || pathname.startsWith(l.href + "/");
+                const Icon = l.icon;
+                const admin = l.href === ADMIN_LINK.href;
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
                     onClick={() => setMobileMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`min-h-11 flex items-center text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 transition-colors ${
+                    className={`min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 transition-colors ${
                       active
                         ? "text-[#39FF14] bg-[#39FF14]/5"
-                        : "text-white/70 hover:text-white hover:bg-white/5"
+                        : admin
+                          ? "text-cyan-400/90 hover:text-cyan-300 hover:bg-cyan-400/10"
+                          : "text-white/70 hover:text-white hover:bg-white/5"
                     }`}
                   >
+                    <Icon size={18} aria-hidden="true" className="shrink-0 opacity-80" />
                     {l.label}
                   </Link>
                 );

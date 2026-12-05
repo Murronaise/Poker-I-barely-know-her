@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ChevronLeft, Calendar as CalendarIcon, ChevronRight, Lock, ShieldAlert,
+  Calendar as CalendarIcon, ChevronRight, Lock, ShieldAlert,
   Check, X, HelpCircle, Users, Trophy
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -269,13 +269,6 @@ export default function PollsCalendarPage() {
       animate={{ opacity: 1 }}
       className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
-      <Link
-        href="/games"
-        className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-6"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Games</span>
-      </Link>
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
