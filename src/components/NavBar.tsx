@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Menu, X, LogOut, UserCircle, Shield, ChevronDown } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
+import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
 import { isAdmin as isAdminEmail } from "@/lib/auth";
@@ -150,7 +151,17 @@ export default function NavBar() {
 
   const storedFromSession = useResumableLiveGameId();
   const storedGameId = liveGameIdInUrl ?? storedFromSession;
-  const showLiveBadge = Boolean(storedGameId);
+  // The admin resumes hosting; everyone else gets the read-only watch page
+  // for whatever game is running in the cloud.
+  const watchableGameId = useWatchableLiveGameId();
+  const liveHref = iAmAdmin
+    ? storedGameId
+      ? `/games/${storedGameId}`
+      : null
+    : watchableGameId
+      ? `/games/${watchableGameId}/watch`
+      : null;
+  const showLiveBadge = Boolean(liveHref);
 
   // A link is active if it's the longest prefix-match for the current
   // pathname — without this, "/games" would also light up when on
@@ -224,11 +235,11 @@ export default function NavBar() {
 
         {/* ---- Right: status chips ---- */}
         <div className="flex items-center gap-2 shrink-0">
-          {showLiveBadge && storedGameId && (
+          {showLiveBadge && liveHref && (
             <Link
-              href={`/games/${storedGameId}`}
+              href={liveHref}
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 hover:border-red-500/50 transition-colors"
-              title="Resume the active live session"
+              title={iAmAdmin ? "Resume the active live session" : "Watch the game that's on now"}
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -406,9 +417,9 @@ export default function NavBar() {
 
               {/* The LIVE badge in the bar is hidden below `sm` to fit the
                   logo, so phones get the shortcut here instead. */}
-              {showLiveBadge && storedGameId && (
+              {showLiveBadge && liveHref && (
                 <Link
-                  href={`/games/${storedGameId}`}
+                  href={liveHref}
                   onClick={() => setMobileMenuOpen(false)}
                   className="sm:hidden min-h-11 flex items-center gap-2.5 rounded-md px-2 -mx-2 mb-1 bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold tracking-widest uppercase"
                 >
@@ -416,7 +427,7 @@ export default function NavBar() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
                   </span>
-                  Resume live game
+                  {iAmAdmin ? "Resume live game" : "Watch live game"}
                 </Link>
               )}
 

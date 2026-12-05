@@ -1,0 +1,387 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUp, ChevronRight, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import {
+  spectatorTimeLeft,
+  summarizeSnapshot,
+  useLiveGameFeed,
+  type SpectatorPlayer,
+} from "@/lib/live-spectator";
+
+// Read-only view of a running game for players who aren't hosting. Mirrors
+// the host's live screen (blind clock, roster, event log) with every control
+// removed. Data comes from useLiveGameFeed (Supabase `live_games` +
+// Realtime); nothing here writes.
+
+const money = (n: number) => `£${n.toFixed(2)}`;
+
+const clock = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+};
+
+const hhmm = (ms: number) =>
+  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function duration(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 60_000));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h > 0 ? `${h}h ${m.toString().padStart(2, "0")}m` : `${m}m`;
+}
+
+function ago(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 10) return "just now";
+  if (s < 60) return `${s}s ago`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min ago`;
+  return `${Math.floor(m / 60)}h ${m % 60}m ago`;
+}
+
+/** Re-render every second for the clock and "updated … ago". */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-4 md:py-6">
+      {children}
+    </div>
+  );
+}
+
+function Notice({
+  title,
+  body,
+  href,
+  cta,
+}: {
+  title: string;
+  body: string;
+  href?: string;
+  cta?: string;
+}) {
+  return (
+    <Shell>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="max-w-md mx-auto mt-12 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center"
+      >
+        <h1 className="text-xl font-black tracking-widest uppercase mb-2">{title}</h1>
+        <p className="text-white/60 text-base mb-5">{body}</p>
+        {href && cta && (
+          <Link
+            href={href}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-bold tracking-widest uppercase text-sm hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+          >
+            {cta} <ChevronRight size={14} />
+          </Link>
+        )}
+      </motion.div>
+    </Shell>
+  );
+}
+
+function StatusPill({ p }: { p: SpectatorPlayer }) {
+  if (p.status === "in") {
+    return (
+      <span className="text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
+        In
+      </span>
+    );
+  }
+  if (p.status === "busted") {
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
+        <Skull size={10} /> Bust
+      </span>
+    );
+  }
+  return (
+    <span className="text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/50 tabular-nums">
+      Out {money(p.cashOut ?? 0)}
+    </span>
+  );
+}
+
+export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
+  const feed = useLiveGameFeed(gameId);
+  const now = useNow();
+  const reduceMotion = useReducedMotion();
+
+  const snapshot = feed.status === "live" ? feed.row.state : null;
+  const summary = useMemo(() => (snapshot ? summarizeSnapshot(snapshot) : null), [snapshot]);
+
+  if (feed.status === "loading") {
+    return (
+      <Shell>
+        <div className="flex items-center justify-center mt-24 gap-3 text-white/50 font-bold tracking-widest uppercase text-sm">
+          <span className="h-2 w-2 rounded-full bg-cyan-300/70 animate-pulse" /> Finding the table…
+        </div>
+      </Shell>
+    );
+  }
+  if (feed.status === "signed-out") {
+    return (
+      <Notice
+        title="Sign in to watch"
+        body="Live games are only visible to signed-in players."
+        href="/login"
+        cta="Sign in"
+      />
+    );
+  }
+  if (feed.status === "ended") {
+    return (
+      <Notice
+        title="Game over"
+        body="The host has ended this game. The final results are in."
+        href={`/games/history/${gameId}`}
+        cta="See results"
+      />
+    );
+  }
+  if (feed.status === "missing") {
+    return (
+      <Notice
+        title="No live game"
+        body="This game isn't running right now. It may not have started yet, or the host discarded it."
+        href="/"
+        cta="Dashboard"
+      />
+    );
+  }
+  if (feed.status === "error" || !snapshot || !summary) {
+    return (
+      <Notice
+        title="Can't reach the table"
+        body="Couldn't load the live game. It'll keep trying; check your connection."
+      />
+    );
+  }
+
+  const { seconds, running } = spectatorTimeLeft(snapshot, now);
+  const maxTime = snapshot.timer.maxTime || 1;
+  const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
+  const lowTime = seconds > 0 && seconds < 60;
+  const expired = seconds === 0;
+  const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
+  const lastChange = feed.row.updatedAtMs;
+  const events = [...snapshot.events].reverse().slice(0, 30);
+  const venue = snapshot.meta?.venue;
+
+  const fade = (i: number) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 10 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.35, delay: i * 0.05, ease: "easeOut" as const },
+        };
+
+  const stats = [
+    { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users },
+    { label: "Pot", value: money(summary.pot), icon: Wallet },
+    { label: "Rebuys", value: String(summary.rebuys), icon: Repeat },
+    { label: "Busts", value: String(summary.busts), icon: Skull },
+  ];
+
+  return (
+    <Shell>
+      {/* Header */}
+      <motion.div {...fade(0)} className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+            </span>
+            <h1 className="text-xl md:text-2xl font-black tracking-widest uppercase truncate">
+              Live{venue ? ` · ${venue}` : ""}
+            </h1>
+          </div>
+          <p className="text-xs md:text-sm text-white/40 font-bold tracking-widest uppercase mt-1">
+            {summary.startedAtMs
+              ? `Started ${hhmm(summary.startedAtMs)} · ${duration(now - summary.startedAtMs)} in`
+              : "In progress"}
+          </p>
+        </div>
+        <div
+          role="status"
+          title={
+            feed.realtime
+              ? "Connected: changes appear as the host makes them"
+              : "Live updates are unavailable, so this page checks every few seconds"
+          }
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/50"
+        >
+          <Eye size={12} className="text-cyan-300/80" />
+          Watching
+          <span
+            aria-hidden
+            className={`h-1.5 w-1.5 rounded-full ${
+              feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
+            }`}
+          />
+          <span className="text-white/35 normal-case tracking-normal font-medium">
+            updated {ago(now - lastChange)}
+          </span>
+        </div>
+      </motion.div>
+
+      <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        {/* LEFT: clock, stats, events */}
+        <div className="flex flex-col gap-4 min-w-0">
+          <motion.div
+            {...fade(1)}
+            className={`relative overflow-hidden rounded-2xl border-2 ${
+              expired ? "border-red-500/60" : lowTime ? "border-yellow-400/60" : "border-white/10"
+            }`}
+            style={{ minHeight: 220 }}
+          >
+            <div
+              aria-hidden
+              className={`absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none ${
+                expired ? "bg-red-500/20" : lowTime ? "bg-yellow-400/[0.18]" : "bg-[#39FF14]/15"
+              }`}
+              style={{ height: `${fillPct}%` }}
+            />
+            <div className="absolute inset-0 bg-white/5 backdrop-blur-xl pointer-events-none -z-10" />
+            <div className="relative z-10 p-5 flex flex-col items-center justify-center min-h-[220px]">
+              <div className="absolute top-3 right-3">
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md border ${
+                    running
+                      ? "bg-[#39FF14]/10 border-[#39FF14]/30 text-[#39FF14]"
+                      : "bg-white/5 border-white/10 text-white/40"
+                  }`}
+                >
+                  {running ? <Play size={9} /> : <Pause size={9} />}
+                  {running ? "Running" : "Paused"}
+                </span>
+              </div>
+              <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
+                Level {blindLevel}
+              </p>
+              <div
+                className={`text-5xl md:text-6xl font-black tracking-tighter drop-shadow-lg tabular-nums mb-1 ${
+                  expired ? "text-red-500" : lowTime ? "text-yellow-300" : "text-white"
+                }`}
+              >
+                {clock(seconds)}
+              </div>
+              <p className="text-lg font-black text-cyan-300 tracking-widest tabular-nums">
+                {money(smallBlind)} / {money(bigBlind)}
+              </p>
+              <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
+                <ArrowUp size={9} className="text-cyan-400/70" />
+                Next: {money(smallBlind * 2)} / {money(bigBlind * 2)}
+              </p>
+            </div>
+          </motion.div>
+
+          <motion.div {...fade(2)} className="grid grid-cols-2 gap-2">
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2.5 min-w-0"
+              >
+                <p className="flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase text-white/40">
+                  <s.icon size={11} className="text-cyan-300/70" /> {s.label}
+                </p>
+                <p className="text-lg md:text-xl font-black tabular-nums truncate">{s.value}</p>
+              </div>
+            ))}
+          </motion.div>
+
+          <motion.div
+            {...fade(3)}
+            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
+          >
+            <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
+              <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Events</h2>
+              <span className="text-xs font-mono text-white/30">{snapshot.events.length}</span>
+            </div>
+            <div role="log" aria-live="polite" aria-label="Game events" className="overflow-auto p-2 flex flex-col gap-1">
+              {events.map((ev) => {
+                const color =
+                  ev.type === "rebuy" || ev.type === "buyin"
+                    ? "text-[#39FF14]"
+                    : ev.type === "bust"
+                      ? "text-red-400"
+                      : ev.type === "level"
+                        ? "text-cyan-400"
+                        : ev.type === "undo"
+                          ? "text-yellow-400"
+                          : "text-white/40";
+                const icon =
+                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : "·";
+                const ts = Date.parse(ev.ts);
+                return (
+                  <div key={ev.id} className="flex items-start gap-2 px-2 py-1.5 rounded-lg">
+                    <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
+                    <p className="flex-1 min-w-0 text-sm text-white/70 truncate">{ev.label}</p>
+                    <span className="text-xs font-mono text-white/20 shrink-0">
+                      {Number.isFinite(ts) ? hhmm(ts) : ""}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* RIGHT: roster */}
+        <motion.div
+          {...fade(2)}
+          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full"
+        >
+          <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+            <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Table</h2>
+            <span className="text-xs font-bold tracking-widest uppercase text-white/30">Buy-ins</span>
+          </div>
+          <ul className="divide-y divide-white/5">
+            {summary.players.map((p) => (
+              <motion.li
+                key={p.name}
+                layout={!reduceMotion}
+                className={`flex items-center gap-3 px-4 py-3 ${p.status === "in" ? "" : "opacity-60"}`}
+              >
+                <PlayerAvatar
+                  name={p.name}
+                  avatarUrl={p.avatarUrl}
+                  size={40}
+                  className="rounded-full border border-white/10 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-base font-bold truncate">{p.name}</p>
+                  <p className="text-xs text-white/40 tabular-nums">
+                    {p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-base md:text-lg font-black tabular-nums text-white">{money(p.buyIn)}</span>
+                  <StatusPill p={p} />
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+    </Shell>
+  );
+}

@@ -163,6 +163,13 @@ export type LiveGameSnapshot = {
     maxTime: number;
     timeLeft: number;
     isRunning: boolean;
+    /**
+     * Epoch ms (host clock) when the current level ends, set only while the
+     * clock is running; null or missing when paused. Read by the spectator
+     * view (live-spectator.ts) to run the clock between saves. Restore
+     * ignores it: a restored game always starts paused.
+     */
+    endsAt?: number | null;
   };
   blinds: {
     smallBlind: number;

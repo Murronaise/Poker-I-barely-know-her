@@ -30,6 +30,7 @@ import Link from "next/link";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
 import PollBanner from "@/components/PollBanner";
+import LiveWatchBanner from "@/components/LiveWatchBanner";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
@@ -766,6 +767,11 @@ export default function Dashboard() {
             )}
           </div>
       </motion.div>
+
+      {/* Live game banner — players only, while a game is running */}
+      <div className="px-4 md:px-6 xl:px-12 shrink-0">
+        <LiveWatchBanner />
+      </div>
 
       {/* Poll banner — only renders when there's a relevant poll for this user */}
       <div className="px-4 md:px-6 xl:px-12 shrink-0">

@@ -442,7 +442,8 @@ function LiveGameBoard({
       players,
       events: serializedEvents,
       // Saved as paused: a restored game never auto-resumes the clock.
-      timer: { maxTime, timeLeft, isRunning: false },
+      // `endsAt` lets spectators run the clock between saves.
+      timer: { maxTime, timeLeft, isRunning: false, endsAt: isRunning ? Date.now() + timeLeft * 1000 : null },
       blinds,
     };
     lastSnapshotRef.current = snapshot;
@@ -473,7 +474,11 @@ function LiveGameBoard({
       if (isRunningRef.current && timeLeftRef.current !== base.timer.timeLeft) {
         snap = {
           ...base,
-          timer: { ...base.timer, timeLeft: timeLeftRef.current },
+          timer: {
+            ...base.timer,
+            timeLeft: timeLeftRef.current,
+            endsAt: Date.now() + timeLeftRef.current * 1000,
+          },
           updatedAt: Math.max(Date.now(), (base.updatedAt ?? 0) + 1),
         };
         lastSnapshotRef.current = snap;
