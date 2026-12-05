@@ -152,17 +152,32 @@ export type LiveGameSnapshot = {
   }[];
   events: {
     id: number;
-    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin";
+    /** "join": a player added part way through, `amount` = their buy-in. */
+    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join";
     player?: string;
     amount?: number;
     label: string;
     /** ISO string — Date objects don't round-trip through JSON cleanly. */
     ts: string;
   }[];
+  /**
+   * The blind timer runs off the wall clock, not counted ticks, so it stays
+   * right while the phone screen is off or the tab is in the background.
+   *
+   *  - Running: `endsAt` is the epoch ms the level ends; the time left is
+   *    always `endsAt - now`. `isRunning` is true.
+   *  - Paused: `endsAt` is null and `remainingMs` holds what was left.
+   *
+   * `timeLeft` (whole seconds, as of `updatedAt`) is kept for older builds
+   * and readers that only show a static value. Snapshots written before
+   * `endsAt` existed were always saved paused and restore from `timeLeft`.
+   */
   timer: {
     maxTime: number;
     timeLeft: number;
     isRunning: boolean;
+    endsAt?: number | null;
+    remainingMs?: number;
   };
   blinds: {
     smallBlind: number;

@@ -22,6 +22,7 @@ import {
   Volume2,
   VolumeX,
   Users,
+  UserPlus,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
@@ -67,7 +68,7 @@ type PlayerState = {
 
 type GameEvent = {
   id: number;
-  type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin";
+  type: LiveGameSnapshot["events"][number]["type"];
   player?: string;
   amount?: number;
   label: string;
@@ -268,13 +269,61 @@ function LiveGameBoard({
   // state so a refresh, a reopened tab, or another device resumes buy-ins,
   // busts, rebuys, the event log, blinds and the timer instead of resetting.
 
-  // Timer State
+  // Timer State — wall-clock based (see LiveGameSnapshot.timer). While
+  // running, `endsAt` is when the level ends and the display is derived from
+  // `endsAt - now`; `now` is just a re-render clock. Phones freeze timers
+  // when the screen is off, so counting ticks drifted (or stopped); deriving
+  // from timestamps means the clock is right the moment the screen wakes, a
+  // reload resumes a running level, and an expiry that happened while asleep
+  // is caught on wake.
   const [maxTime, setMaxTime] = useState(restored?.timer.maxTime ?? initialMinutes * 60);
-  const [timeLeft, setTimeLeft] = useState(restored?.timer.timeLeft ?? maxTime);
-  // Don't auto-resume a running timer after a refresh — the user wasn't at
-  // the keyboard for however long, so making the wall clock catch up would
-  // be wrong. They can press Space to resume when they're back.
-  const [isRunning, setIsRunning] = useState(false);
+  const [timerInit] = useState(() => {
+    const t = restored?.timer;
+    const at = Date.now();
+    if (!t) return { endsAt: null, remainingMs: maxTime * 1000, at };
+    if (t.isRunning && typeof t.endsAt === "number" && Number.isFinite(t.endsAt)) {
+      // Still running: carry on. Already ended while nobody was looking:
+      // land on the expired state ("Next Level") rather than resuming.
+      return t.endsAt > at
+        ? { endsAt: t.endsAt, remainingMs: 0, at }
+        : { endsAt: null, remainingMs: 0, at };
+    }
+    const ms =
+      typeof t.remainingMs === "number" && Number.isFinite(t.remainingMs)
+        ? t.remainingMs
+        : t.timeLeft * 1000;
+    return { endsAt: null, remainingMs: Math.max(0, ms), at };
+  });
+  const [endsAt, setEndsAt] = useState<number | null>(timerInit.endsAt);
+  const [remainingMs, setRemainingMs] = useState(timerInit.remainingMs);
+  const [now, setNow] = useState(timerInit.at);
+  const isRunning = endsAt !== null;
+  const timeLeft =
+    endsAt !== null
+      ? Math.max(0, Math.ceil((endsAt - now) / 1000))
+      : Math.max(0, Math.ceil(remainingMs / 1000));
+
+  /** Start (or resume) the current level from what's left on it. */
+  const startTimer = (leftMs: number = remainingMs) => {
+    const t = Date.now();
+    setNow(t);
+    setEndsAt(t + leftMs);
+  };
+  /** Stop the clock and remember exactly what was left. */
+  const pauseTimer = () => {
+    if (endsAt === null) return;
+    setRemainingMs(Math.max(0, endsAt - Date.now()));
+    setEndsAt(null);
+  };
+  /** Put a fresh level of `seconds` on the clock, running or paused. */
+  const loadLevel = (seconds: number, run: boolean) => {
+    if (run) {
+      startTimer(seconds * 1000);
+    } else {
+      setEndsAt(null);
+      setRemainingMs(seconds * 1000);
+    }
+  };
 
   // Config Override State
   const [showConfig, setShowConfig] = useState(false);
@@ -335,6 +384,10 @@ function LiveGameBoard({
 
   const [showResults, setShowResults] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  // "Add player" dialog (late arrivals), see addPlayerMidGame.
+  const [showAddPlayer, setShowAddPlayer] = useState(false);
+  const [addName, setAddName] = useState("");
+  const [addBuyIn, setAddBuyIn] = useState("");
   const [events, setEvents] = useState<GameEvent[]>(() => {
     if (restored) {
       return restored.events.map((e) => ({ ...e, ts: new Date(e.ts) }));
@@ -378,12 +431,21 @@ function LiveGameBoard({
     return () => clearTimeout(t);
   }, [restored]);
 
+  // Everyone in the `players` table — avatars for the table, and the
+  // picker in the "Add player" dialog.
+  const [knownPlayers, setKnownPlayers] = useState<{ name: string; avatar_url?: string }[]>([]);
+
   // Fetch Avatars
   useEffect(() => {
     async function fetchAvatars() {
       try {
         const { data } = await supabase.from("players").select("name, avatar_url");
         if (data) {
+          setKnownPlayers(
+            data
+              .filter((d): d is { name: string; avatar_url: string | null } => typeof d.name === "string")
+              .map((d) => ({ name: d.name, avatar_url: d.avatar_url ?? undefined })),
+          );
           setPlayers((prev) =>
             prev.map((p) => {
               const match = data.find((dbP) => dbP.name === p.name);
@@ -401,10 +463,9 @@ function LiveGameBoard({
   // Nothing to persist on the "No Players" screen (no URL players, nothing
   // restored): the default placeholder roster must never reach the cloud.
   const noPlayers = !hasPlayersInUrl && !restored;
-  // While the timer runs, `timeLeft` ticks every second; only its paused
-  // value counts as a change worth saving. Exit flushes (below) capture the
-  // running position.
-  const pausedTimeLeft = isRunning ? null : timeLeft;
+  // The timer's saved form only changes on start / pause / level change:
+  // `endsAt` is fixed while running and `remainingMs` is fixed while paused,
+  // so the once-a-second re-render clock never counts as an edit.
   const lastContentRef = useRef<{ key: string; updatedAt: number } | null>(null);
   const lastSnapshotRef = useRef<LiveGameSnapshot | null>(null);
 
@@ -424,8 +485,8 @@ function LiveGameBoard({
       serializedEvents,
       blinds,
       maxTime,
-      isRunning,
-      pausedTimeLeft,
+      endsAt,
+      endsAt === null ? remainingMs : null,
     ]);
     const prev = lastContentRef.current;
     const changed = !prev || prev.key !== key;
@@ -441,44 +502,33 @@ function LiveGameBoard({
       meta: { venue },
       players,
       events: serializedEvents,
-      // Saved as paused: a restored game never auto-resumes the clock.
-      timer: { maxTime, timeLeft, isRunning: false },
+      // A running level is saved as running with its end time, so a reload
+      // or another device carries on with the right time left.
+      timer: {
+        maxTime,
+        timeLeft,
+        isRunning: endsAt !== null,
+        endsAt,
+        remainingMs: endsAt === null ? remainingMs : Math.max(0, timeLeft * 1000),
+      },
       blinds,
     };
     lastSnapshotRef.current = snapshot;
     if (changed) saveLiveGameState(gameId, snapshot);
     sync.update(snapshot);
-    // `timeLeft` is deliberately not a dependency: it ticks every second
-    // while running. `pausedTimeLeft` covers resets and edits while paused,
-    // and the effect closure always sees the current render's `timeLeft`.
+    // `timeLeft` is deliberately not a dependency: it moves every second
+    // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, isRunning, pausedTimeLeft, noPlayers, venue, restored, sync]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, restored, sync]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
-  // the home-screen app, screen lock) or unloaded (tab close). If the timer
-  // is running, record its current position so a restore lands on the right
-  // second rather than wherever it was at the last edit.
-  const timeLeftRef = useRef(timeLeft);
-  const isRunningRef = useRef(isRunning);
-  useEffect(() => {
-    timeLeftRef.current = timeLeft;
-    isRunningRef.current = isRunning;
-  }, [timeLeft, isRunning]);
+  // the home-screen app, screen lock) or unloaded (tab close). The timer
+  // needs no patching here: a running level is stored by its end time.
   useEffect(() => {
     if (showResults || noPlayers) return;
     const flush = () => {
-      const base = lastSnapshotRef.current;
-      if (!base) return;
-      let snap = base;
-      if (isRunningRef.current && timeLeftRef.current !== base.timer.timeLeft) {
-        snap = {
-          ...base,
-          timer: { ...base.timer, timeLeft: timeLeftRef.current },
-          updatedAt: Math.max(Date.now(), (base.updatedAt ?? 0) + 1),
-        };
-        lastSnapshotRef.current = snap;
-        saveLiveGameState(gameId, snap);
-      }
+      const snap = lastSnapshotRef.current;
+      if (!snap) return;
       sync.flushOnExit(snap);
     };
     const onVisibility = () => {
@@ -518,65 +568,111 @@ function LiveGameBoard({
     return `${m}m`;
   };
 
-  // Timer Tick — drive both the countdown and the "expired" side effects from
-  // inside the interval callback so we never call setState synchronously from
-  // the effect body (react-hooks/set-state-in-effect).
+  // Timer clock. The interval only re-renders; the time itself comes from
+  // `endsAt`. Browsers throttle or freeze intervals while the screen is off
+  // or the tab is hidden, so also re-check the moment the page is visible
+  // again. An expiry that happened while asleep is caught there, and the
+  // toast says how long ago it was. All setState calls happen inside the
+  // callbacks, never in the effect body (react-hooks/set-state-in-effect).
   useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setIsRunning(false);
-          playMoneySound();
-          toast.warning("Blind level expired — bump the blinds!", { duration: 6000 });
-          return 0;
+    if (endsAt === null) return;
+    const check = () => {
+      const t = Date.now();
+      if (t < endsAt) {
+        setNow(t);
+        return;
+      }
+      setEndsAt(null);
+      setRemainingMs(0);
+      setNow(t);
+      playMoneySound();
+      const lateMin = Math.floor((t - endsAt) / 60_000);
+      toast.warning(
+        lateMin >= 1
+          ? `Blind level expired ${lateMin} min ago — bump the blinds!`
+          : "Blind level expired — bump the blinds!",
+        { duration: 6000 },
+      );
+    };
+    const interval = setInterval(check, 250);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", check);
+    window.addEventListener("focus", check);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", check);
+      window.removeEventListener("focus", check);
+    };
+    // playMoneySound reads the mute ref; it doesn't need to re-arm the clock.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endsAt]);
+
+  // Keep the screen awake while the game is on the table, so the host's
+  // phone doesn't lock mid-level. Wake locks are dropped by the browser
+  // whenever the page is hidden, so re-request on return. Unsupported
+  // browsers (older iOS Safari) or a refused request just fall back to the
+  // normal screen timeout; the wall-clock timer above stays right anyway.
+  useEffect(() => {
+    if (showResults || noPlayers) return;
+    if (typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const acquire = async () => {
+      if (document.visibilityState !== "visible" || (sentinel && !sentinel.released)) return;
+      try {
+        const s = await navigator.wakeLock.request("screen");
+        if (cancelled) {
+          void s.release();
+          return;
         }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isRunning]);
+        sentinel = s;
+      } catch {
+        // Battery saver, permissions policy, etc. Not worth bothering the host.
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void acquire();
+    };
+    void acquire();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      if (sentinel && !sentinel.released) void sentinel.release();
+    };
+  }, [showResults, noPlayers]);
 
   // Keyboard Shortcuts: Space toggle, R reset, B advance level, ? help
+  const timerKeysRef = useRef<{ toggle: () => void; reset: () => void }>({
+    toggle: () => {},
+    reset: () => {},
+  });
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Always allow Escape to close modals
       if (e.key === "Escape") {
         if (showConfig) { setShowConfig(false); return; }
         if (showHelp) { setShowHelp(false); return; }
+        if (showAddPlayer) { setShowAddPlayer(false); return; }
       }
 
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig) return;
+      if (showResults || showConfig || showAddPlayer) return;
 
       if (e.code === "Space") {
         e.preventDefault();
-        // Mirror the click button's behaviour: if expired, advance to the next
-        // blind level; otherwise just toggle running state.
-        if (timeLeft === 0) {
-          const nextSb = Number((smallBlind * 2).toFixed(2));
-          const nextBb = Number((bigBlind * 2).toFixed(2));
-          setSmallBlind(nextSb);
-          setBigBlind(nextBb);
-          setTimeLeft(maxTime);
-          setBlindLevel((prev) => prev + 1);
-          setIsRunning(true);
-          toast.success(`Level up — blinds now £${nextSb.toFixed(2)} / £${nextBb.toFixed(2)}`);
-          addEvent({
-            type: "level",
-            label: `Level ${blindLevel + 1} · £${nextSb.toFixed(2)}/£${nextBb.toFixed(2)}`,
-          });
-        } else {
-          setIsRunning((r) => !r);
-        }
+        // Same as the button: next level if expired, otherwise start/pause.
+        timerKeysRef.current.toggle();
       } else if (e.key === "r" || e.key === "R") {
         e.preventDefault();
-        setIsRunning(false);
-        setTimeLeft(maxTime);
+        timerKeysRef.current.reset();
       } else if (e.key === "b" || e.key === "B") {
         e.preventDefault();
         setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
@@ -590,7 +686,7 @@ function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, maxTime, smallBlind, bigBlind, timeLeft, blindLevel]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, maxTime, smallBlind, bigBlind]);
 
   // When the timer is expired, "Start" auto-advances to the next blind level
   // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
@@ -600,9 +696,8 @@ function LiveGameBoard({
     const nextBb = Number((bigBlind * 2).toFixed(2));
     setSmallBlind(nextSb);
     setBigBlind(nextBb);
-    setTimeLeft(maxTime);
+    loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
-    setIsRunning(true);
     toast.success(`Level up — blinds now £${nextSb.toFixed(2)} / £${nextBb.toFixed(2)}`);
     addEvent({
       type: "level",
@@ -615,12 +710,17 @@ function LiveGameBoard({
       advanceToNextLevel();
       return;
     }
-    setIsRunning((r) => !r);
+    if (isRunning) pauseTimer();
+    else startTimer();
   };
-  const resetTimer = () => {
-    setIsRunning(false);
-    setTimeLeft(maxTime);
-  };
+  const resetTimer = () => loadLevel(maxTime, false);
+
+  // The keyboard listener is registered once per modal/blind change; it
+  // reaches the current timer handlers through this ref so it never acts on
+  // a stale `endsAt`.
+  useEffect(() => {
+    timerKeysRef.current = { toggle: toggleTimer, reset: resetTimer };
+  });
   const openConfig = () => {
     setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
     setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
@@ -642,9 +742,8 @@ function LiveGameBoard({
     setBigBlind(bb);
 
     const newMax = tm * 60;
-    setTimeLeft(newMax);
     setMaxTime(newMax);
-    setIsRunning(false);
+    loadLevel(newMax, false);
 
     setBlindLevel((prev) => prev + 1);
     setShowConfig(false);
@@ -806,6 +905,59 @@ function LiveGameBoard({
       });
     }
     setLastLoggedBuyIns((s) => ({ ...s, [name]: next }));
+  };
+
+  // ---- Add a player part way through ----
+  // A late arrival joins with their own buy-in, logged at the moment they
+  // sat down. After that they're an ordinary row: rebuys, bust, cash-out,
+  // the end-game settlement and the saved game all just see `players`.
+  const addCandidates = knownPlayers
+    .filter((k) => !players.some((p) => p.name.toLowerCase() === k.name.toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const openAddPlayer = () => {
+    setAddName("");
+    // Default to the game's starting buy-in when the create form set one.
+    setAddBuyIn(buyInQuery > 0 ? String(buyInQuery) : "");
+    setShowAddPlayer(true);
+  };
+  const addPlayerMidGame = () => {
+    const typed = addName.trim().replace(/\s+/g, " ");
+    if (!typed) {
+      toast.error("Pick or type the player's name.");
+      return;
+    }
+    if (players.some((p) => p.name.toLowerCase() === typed.toLowerCase())) {
+      toast.error(`${typed} is already in this game. Use Rebuy, or Undo if they busted.`);
+      return;
+    }
+    const buyIn = addBuyIn.trim() === "" ? 0 : parseFloat(addBuyIn.replace(",", "."));
+    if (!Number.isFinite(buyIn) || buyIn < 0) {
+      toast.error("Enter a buy-in of £0 or more.");
+      return;
+    }
+    const amount = Number(buyIn.toFixed(2));
+    // Use the roster's spelling so stats line up with the players table.
+    const known = knownPlayers.find((k) => k.name.toLowerCase() === typed.toLowerCase());
+    const name = known?.name ?? typed;
+    setPlayers((prev) => [
+      ...prev,
+      { name, avatar_url: known?.avatar_url, buyIn: amount, foodSpend: 0, cashOut: null },
+    ]);
+    // Baselines, so blurring their buy-in field doesn't log the join twice.
+    setLastLoggedBuyIns((s) => ({ ...s, [name]: amount }));
+    setLastLoggedCashOuts((s) => ({ ...s, [name]: null }));
+    addEvent({
+      type: "join",
+      player: name,
+      amount,
+      label:
+        amount > 0
+          ? `${name} joined · bought in for £${amount.toFixed(2)}`
+          : `${name} joined the game`,
+    });
+    playRebuySound({ muted: muted() });
+    toast.success(`${name} added to the table.`);
+    setShowAddPlayer(false);
   };
 
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
@@ -1556,6 +1708,7 @@ function LiveGameBoard({
               const color =
                 ev.type === "rebuy" ? "text-[#39FF14]" :
                 ev.type === "buyin" ? "text-[#39FF14]" :
+                ev.type === "join" ? "text-cyan-300" :
                 ev.type === "bust" ? "text-red-400" :
                 ev.type === "level" ? "text-cyan-400" :
                 ev.type === "undo" ? "text-yellow-400" :
@@ -1563,6 +1716,7 @@ function LiveGameBoard({
               const icon =
                 ev.type === "rebuy" ? "+" :
                 ev.type === "buyin" ? "£" :
+                ev.type === "join" ? "→" :
                 ev.type === "bust" ? "✕" :
                 ev.type === "level" ? "▲" :
                 ev.type === "undo" ? "↩" : "·";
@@ -1602,6 +1756,13 @@ function LiveGameBoard({
             <span className="text-xs font-mono tracking-widest uppercase text-white/30">
               {players.length} players
             </span>
+            <button
+              onClick={openAddPlayer}
+              title="Add a player who arrived late"
+              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              <UserPlus size={12} /> Add
+            </button>
           </div>
         </div>
 
@@ -1724,6 +1885,118 @@ function LiveGameBoard({
               Apply & Advance Level
             </button>
           </motion.div>
+        </motion.div>
+      )}
+
+      {/* Add Player Modal — late arrivals */}
+      {showAddPlayer && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-player-dialog-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-6"
+          onClick={() => setShowAddPlayer(false)}
+        >
+          <motion.form
+            initial={{ scale: 0.95 }}
+            animate={{ scale: 1 }}
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              addPlayerMidGame();
+            }}
+            className="bg-[#0E1117] border border-white/10 rounded-3xl max-w-sm w-full p-6 md:p-7 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] max-h-[90vh] overflow-y-auto"
+          >
+            <button
+              type="button"
+              onClick={() => setShowAddPlayer(false)}
+              className="absolute top-5 right-5 text-white/50 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
+              aria-label="Close"
+            >
+              <X size={22} />
+            </button>
+
+            <h2 id="add-player-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10 flex items-center gap-2">
+              <UserPlus size={20} className="text-[#39FF14]" /> Add Player
+            </h2>
+            <p className="text-white/50 mb-5 text-base">
+              Joins the table now. Their buy-in goes in the event log with the time.
+            </p>
+
+            <div className="space-y-5">
+              {addCandidates.length > 0 && (
+                <div>
+                  <span className="block text-xs font-bold text-white/50 uppercase mb-1.5">Regulars</span>
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+                    {addCandidates.map((k) => {
+                      const picked = addName.trim().toLowerCase() === k.name.toLowerCase();
+                      return (
+                        <button
+                          type="button"
+                          key={k.name}
+                          onClick={() => setAddName(k.name)}
+                          aria-pressed={picked}
+                          className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border text-sm font-bold transition-colors ${
+                            picked
+                              ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14]"
+                              : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
+                          }`}
+                        >
+                          <PlayerAvatar
+                            name={k.name}
+                            avatarUrl={k.avatar_url}
+                            size={22}
+                            className="rounded-full shrink-0"
+                          />
+                          {k.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="add-player-name" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                  Name
+                </label>
+                <input
+                  id="add-player-name"
+                  type="text"
+                  autoComplete="off"
+                  value={addName}
+                  onChange={(e) => setAddName(e.target.value)}
+                  placeholder="Pick above or type a name"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="add-player-buyin" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                  Buy-in (£)
+                </label>
+                <input
+                  id="add-player-buyin"
+                  type="text"
+                  inputMode="decimal"
+                  pattern="[0-9]*[.,]?[0-9]*"
+                  value={addBuyIn}
+                  onChange={(e) => setAddBuyIn(e.target.value)}
+                  placeholder="0"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-[#39FF14] font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all tabular-nums"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-6 w-full py-3 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all shadow-lg"
+            >
+              Add to Table
+            </button>
+          </motion.form>
         </motion.div>
       )}
 
