@@ -2,8 +2,8 @@
 
 // Floating "add to home screen" card, mounted once from the root layout.
 //
-// - iPhone / iPad in Safari: three illustrated steps (Share → Add to Home
-//   Screen → open it and turn on notifications). iOS only delivers web push
+// - iPhone / iPad in Safari: three illustrated steps (menu → Share → View
+//   More → Add to Home Screen → open it and turn on notifications). iOS only delivers web push
 //   to home-screen apps, so this is how friends get game-weekend reminders.
 // - iPhone / iPad in another browser: asks them to reopen the site in Safari.
 // - Android / Chromium: captures `beforeinstallprompt` and offers a one-tap
@@ -25,7 +25,7 @@ import {
   Compass,
   Copy,
   Download,
-  Share,
+  Menu,
   SquarePlus,
   X,
   type LucideProps,
@@ -150,15 +150,17 @@ type Step = {
 };
 
 const IOS_SAFARI_STEPS: Step[] = [
-  { icon: Share, title: "Tap Share", hint: "Toolbar, or under •••" },
-  { icon: SquarePlus, title: "Add to Home Screen", hint: "Scroll to find it" },
+  // iOS 26/27: Share sits in the menu beside the address bar, and Add to
+  // Home Screen is behind View More in the share sheet.
+  { icon: Menu, title: "Menu, then Share", hint: "☰ or ••• by the address bar" },
+  { icon: SquarePlus, title: "Add to Home Screen", hint: "Tap View More first" },
   { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
 ];
 
 const IOS_OTHER_BROWSER_STEPS: Step[] = [
   { icon: Copy, title: "Copy the link", hint: "Tap Copy link" },
   { icon: Compass, title: "Paste in Safari", hint: "The compass app" },
-  { icon: SquarePlus, title: "Add to Home Screen", hint: "From Share" },
+  { icon: SquarePlus, title: "Add to Home Screen", hint: "Share → View More" },
 ];
 
 const COPY: Record<Variant, { eyebrow: string; body: string }> = {

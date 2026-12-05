@@ -211,9 +211,10 @@ export default function NotificationSettings() {
           <div className="flex items-start gap-3 bg-black/40 border border-white/10 rounded-lg px-4 py-3">
             <Smartphone size={18} className="text-[#39FF14] shrink-0 mt-0.5" />
             <p className="text-sm text-white/70">
-              On iPhone, notifications only work once Poker Tracker is on your Home Screen. In Safari tap
-              <span className="font-bold text-white"> Share</span>, then
-              <span className="font-bold text-white"> Add to Home Screen</span>, open it from there and come
+              On iPhone, notifications only work once Poker Tracker is on your Home Screen. In Safari open the
+              menu beside the address bar, tap <span className="font-bold text-white">Share</span>, then
+              <span className="font-bold text-white"> View More</span> and
+              <span className="font-bold text-white"> Add to Home Screen</span>. Open it from there and come
               back to this page.
             </p>
           </div>
