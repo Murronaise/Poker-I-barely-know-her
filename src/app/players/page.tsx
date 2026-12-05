@@ -14,6 +14,7 @@ import {
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
+import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { useEffect, useMemo, useState } from "react";
 import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -130,7 +131,7 @@ export default function PlayersIndexPage() {
         const [gamesRes, registeredMap, avatarsRes] = await Promise.all([
           fetchEffectiveGames(sb),
           loadRegisteredPlayers(sb),
-          sb.from("players").select("name, avatar_url")
+          fetchPlayerAvatars(sb)
         ]);
 
         if (cancelled) return;
@@ -141,7 +142,7 @@ export default function PlayersIndexPage() {
         if (avatarsRes.data) {
           setAvatarMap((prev) => {
             const next = { ...prev };
-            avatarsRes.data.forEach((p) => {
+            (avatarsRes.data ?? []).forEach((p) => {
               if (p.avatar_url) next[p.name] = p.avatar_url;
             });
             return next;

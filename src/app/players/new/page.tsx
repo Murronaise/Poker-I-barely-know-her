@@ -1,5 +1,6 @@
 "use client";
 
+import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -67,7 +68,10 @@ export default function NewPlayerPage() {
         const { error: dbError } = await sb
           .from("players")
           .insert([{ name: trimmed, avatar_url: finalAvatarUrl }]);
-        if (!dbError) dbSucceeded = true;
+        if (!dbError) {
+          dbSucceeded = true;
+          clearPlayerAvatarsCache();
+        }
         // 42501 = RLS rejection: the viewer isn't an admin.
         else if (dbError.code === "42501") dbDenied = true;
       } catch {

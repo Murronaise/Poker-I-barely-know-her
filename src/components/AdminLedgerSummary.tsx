@@ -6,6 +6,7 @@
 // non-admins (we still call the ledger fetch, but the result map is empty
 // after RLS filtering, so the totals are zero and we suppress).
 
+import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -98,8 +99,9 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       setTargetGameId(targetGame?.id ?? null);
     };
 
-    sb.auth.getUser().then(({ data }) => refresh(data.user?.email));
-    const { data: listener } = sb.auth.onAuthStateChange((_event, session) => {
+    getSignedInUser(sb).then((me) => refresh(me?.email));
+    const { data: listener } = sb.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return; // handled by the call above
       refresh(session?.user?.email);
     });
 

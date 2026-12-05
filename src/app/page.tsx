@@ -39,6 +39,7 @@ import { getStoredPlayers } from "@/lib/local-store";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
+import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { MIN_SESSIONS_FOR_RATE_AWARDS } from "@/lib/leaderboard-data";
 
 const pageVariants: Variants = {
@@ -527,9 +528,7 @@ export default function Dashboard() {
     let cancelled = false;
     async function fetchDashboardData() {
       try {
-        const { data: playersData } = await supabase
-          .from("players")
-          .select("name, avatar_url");
+        const { data: playersData } = await fetchPlayerAvatars(supabase);
         if (cancelled) return;
         if (playersData) {
           const map: Record<string, string> = {};

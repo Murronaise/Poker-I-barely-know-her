@@ -1,5 +1,6 @@
 "use client";
 
+import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { use, useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -264,6 +265,7 @@ export default function ProfilePage({
       const { error: upsertError } = await sb
         .from("players")
         .upsert({ name: playerName, avatar_url: data.publicUrl }, { onConflict: "name" });
+      clearPlayerAvatarsCache();
       if (upsertError) {
         console.error("Error saving avatar URL:", upsertError);
         toast.error("Avatar uploaded, but saving it to your profile failed.");

@@ -1,5 +1,6 @@
 "use client";
 
+import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,18 +30,21 @@ export default function PollBanner() {
     let cancelled = false;
 
     const findRelevant = async () => {
-      const { data: userResp } = await supabase.auth.getUser();
-      const userId = userResp.user?.id;
-
       const year = new Date().getFullYear();
       const weekendStartIso = `${year}-01-01`;
 
-      const { data: pollData } = await supabase
-        .from("polls")
-        .select("*")
-        .eq("weekend_start_date", weekendStartIso)
-        .limit(1)
-        .maybeSingle();
+      // Who's signed in and the poll itself don't depend on each other, so
+      // fetch them together rather than one after the other.
+      const [me, { data: pollData }] = await Promise.all([
+        getSignedInUser(supabase),
+        supabase
+          .from("polls")
+          .select("*")
+          .eq("weekend_start_date", weekendStartIso)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      const userId = me?.id;
 
       if (cancelled || !pollData) {
         setHit(null);
@@ -105,7 +109,11 @@ export default function PollBanner() {
 
     findRelevant();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(() => findRelevant());
+    // Skip INITIAL_SESSION: the call above already covers the starting
+    // session, and handling it too ran every poll query twice per page load.
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "INITIAL_SESSION") findRelevant();
+    });
     return () => {
       cancelled = true;
       authListener?.subscription.unsubscribe();

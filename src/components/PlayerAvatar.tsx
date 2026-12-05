@@ -1,9 +1,27 @@
 "use client";
 
 import React, { useMemo } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { getAvatarPosition, type AvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
+
+// Uploaded avatars are full-size originals (~1-2 MB, 1024px PNGs) but render
+// at 20-128px. Route Supabase-hosted ones through the Next image optimizer so
+// the browser gets a small WebP instead. We request 2x the box (so a zoomed
+// framing up to ~2x stays sharp) and let the srcSet cover high-DPR screens.
+// Anything else (blob:/data: previews, unknown hosts) is passed through as-is
+// because the optimizer only accepts hosts listed in next.config.ts.
+const OPTIMIZABLE_AVATAR = /^https:\/\/[^/]+\.supabase\.co\/storage\//;
+
+export function optimizedAvatarSrc(
+  url: string,
+  size: number,
+): { src: string; srcSet?: string } {
+  if (!OPTIMIZABLE_AVATAR.test(url)) return { src: url };
+  const px = Math.max(32, Math.round(size * 2));
+  const { props } = getImageProps({ src: url, alt: "", width: px, height: px });
+  return { src: props.src, srcSet: props.srcSet };
+}
 
 type PlayerAvatarProps = {
   name: string;
@@ -46,7 +64,7 @@ export default function PlayerAvatar({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={avatarUrl}
+          {...optimizedAvatarSrc(avatarUrl, size)}
           alt={name}
           className="w-full h-full object-cover transition-opacity"
           style={{

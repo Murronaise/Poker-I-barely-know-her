@@ -1,5 +1,6 @@
 "use client";
 
+import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,6 +12,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
 import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
 import { toast } from "sonner";
+import { fetchPlayerAvatars } from "@/lib/player-avatars";
+import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -66,7 +69,7 @@ export default function PollsCalendarPage() {
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
         supabase.from("users").select("user_id, player_name"),
-        supabase.from("players").select("name, avatar_url"),
+        fetchPlayerAvatars(supabase),
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
       ]);
@@ -99,18 +102,18 @@ export default function PollsCalendarPage() {
   useEffect(() => {
     let cancelled = false;
     const init = async () => {
-      const { data } = await supabase.auth.getUser();
+      const user = await getSignedInUser(supabase);
       if (cancelled) return;
-      setMe(data.user ? { id: data.user.id } : null);
+      setMe(user ? { id: user.id } : null);
 
-      if (data.user?.email) {
-        if (isAdmin(data.user.email)) {
+      if (user?.email) {
+        if (isAdmin(user.email)) {
           setIAmAdmin(true);
         } else {
           const { data: profile } = await supabase
             .from("users")
             .select("is_admin")
-            .eq("email", data.user.email)
+            .eq("email", user.email)
             .maybeSingle();
           if (!cancelled) setIAmAdmin(profile?.is_admin === true);
         }
@@ -121,8 +124,10 @@ export default function PollsCalendarPage() {
     init();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (cancelled) return;
+      (event, session) => {
+        // init() already loaded everything for the starting session;
+        // reacting to INITIAL_SESSION as well loaded the whole page twice.
+        if (cancelled || event === "INITIAL_SESSION") return;
         setMe(session?.user ? { id: session.user.id } : null);
         loadData();
       },
@@ -486,7 +491,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
                 <div key={i} className="flex items-center gap-4">
                   {u.avatar_url ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={u.avatar_url} alt={u.player_name} className="w-12 h-12 rounded-full object-cover border border-white/10 bg-white/5 shadow-md" />
+                    <img {...optimizedAvatarSrc(u.avatar_url, 48)} alt={u.player_name} className="w-12 h-12 rounded-full object-cover border border-white/10 bg-white/5 shadow-md" />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/10 shadow-md">
                       <span className="text-lg font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
