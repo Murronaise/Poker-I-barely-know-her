@@ -13,14 +13,15 @@ import {
   ArrowRight,
   BellRing,
   ChevronLeft,
+  CircleChevronDown,
   CircleCheck,
   CircleUser,
   Compass,
   Copy,
   Download,
   Globe,
+  Menu,
   MonitorSmartphone,
-  Share,
   Smartphone,
   SquarePlus,
   TabletSmartphone,
@@ -55,23 +56,38 @@ const IPHONE_STEPS: Step[] = [
       </>
     ),
   },
+  // Matches Safari on iOS 26 and 27. iOS 27 moved Share into the menu next to
+  // the address bar, and on both versions Add to Home Screen is hidden behind
+  // View More: "scroll down to find it" no longer works.
   {
-    icon: Share,
-    title: "Tap the Share button",
+    icon: Menu,
+    title: "Open the menu, then tap Share",
     body: (
       <>
-        The square with an arrow pointing up, in the toolbar (top-right on iPad). On newer iOS
-        versions it sits under the <Ui>•••</Ui> button.
+        Tap the menu button beside the address bar (three lines <Ui>☰</Ui> on iOS 27, or{" "}
+        <Ui>•••</Ui> on iOS 26), then <Ui>Share</Ui>. If the address bar has shrunk, tap it
+        first. If the toolbar shows the Share button itself (a square with an up arrow), tap
+        that instead.
+      </>
+    ),
+  },
+  {
+    icon: CircleChevronDown,
+    title: "Tap View More",
+    body: (
+      <>
+        The share sheet only shows a few actions at first. Tap <Ui>View More</Ui> (the round
+        button with a down arrow) to see the full list.
       </>
     ),
   },
   {
     icon: SquarePlus,
-    title: "Choose Add to Home Screen",
+    title: "Tap Add to Home Screen, then Add",
     body: (
       <>
-        Scroll down the list to find <Ui>Add to Home Screen</Ui>. If you see{" "}
-        <Ui>Open as Web App</Ui>, leave it switched on, then tap <Ui>Add</Ui>.
+        Leave <Ui>Open as Web App</Ui> switched on, then tap <Ui>Add</Ui>. Not in the list? At
+        the bottom, tap <Ui>Edit Actions</Ui> and add <Ui>Add to Home Screen</Ui>.
       </>
     ),
   },
