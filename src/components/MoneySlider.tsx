@@ -1,8 +1,11 @@
 "use client";
 
-// Drag-to-pick money amount in fixed £ steps (default £5). Sits under a
-// typed £ input so thumbs can pick a round number quickly on a phone; the
-// input stays for odd amounts.
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+// Drag-to-pick money amount in fixed £ steps (default £5), with an arrow
+// button on each side to nudge it down or up by one step. Sits under a typed
+// £ input so thumbs can pick a round number quickly on a phone; the input
+// stays for odd amounts.
 
 type Props = {
   value: number;
@@ -14,27 +17,53 @@ type Props = {
   id?: string;
 };
 
+const ARROW_CLASS =
+  "shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-black/30 border border-white/10 text-white/70 hover:border-[#39FF14]/50 hover:text-[#39FF14] hover:bg-[#39FF14]/10 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none";
+
 export default function MoneySlider({ value, onChange, max = 200, step = 5, label, id }: Props) {
   const safe = Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : 0;
   const pct = (safe / max) * 100;
+  // Snap to the step grid first, so £22 goes down to £20 and up to £25.
+  const down = () => onChange(Math.max(0, Math.ceil(safe / step) * step - step));
+  const up = () => onChange(Math.min(max, Math.floor(safe / step) * step + step));
   return (
     <div className="mt-3">
-      <input
-        id={id}
-        type="range"
-        min={0}
-        max={max}
-        step={step}
-        value={safe}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={label}
-        aria-valuetext={`£${safe}`}
-        className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
-        style={{
-          background: `linear-gradient(to right, #39FF14 0%, #22d3ee ${pct}%, rgba(255,255,255,0.1) ${pct}%, rgba(255,255,255,0.1) 100%)`,
-        }}
-      />
-      <div className="mt-1 flex justify-between text-[10px] font-bold tracking-widest uppercase text-white/30 tabular-nums">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={down}
+          disabled={safe <= 0}
+          aria-label={`${label}: down £${step}`}
+          className={ARROW_CLASS}
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <input
+          id={id}
+          type="range"
+          min={0}
+          max={max}
+          step={step}
+          value={safe}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-label={label}
+          aria-valuetext={`£${safe}`}
+          className="flex-1 min-w-0 h-2 rounded-full appearance-none cursor-pointer accent-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+          style={{
+            background: `linear-gradient(to right, #39FF14 0%, #22d3ee ${pct}%, rgba(255,255,255,0.1) ${pct}%, rgba(255,255,255,0.1) 100%)`,
+          }}
+        />
+        <button
+          type="button"
+          onClick={up}
+          disabled={safe >= max}
+          aria-label={`${label}: up £${step}`}
+          className={ARROW_CLASS}
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+      <div className="mt-1 flex justify-between text-[10px] font-bold tracking-widest uppercase text-white/30 tabular-nums px-[3.25rem] sm:px-11">
         <span>£0</span>
         <span>£{max / 2}</span>
         <span>£{max}</span>
