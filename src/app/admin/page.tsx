@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  ChevronRight,
+  Eye,
+  GitMerge,
+  Plus,
+  Shield,
+  Undo2,
+  UserPlus,
+  Vote,
+  type LucideIcon,
+} from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAdminDb } from "@/lib/auth";
+import BackLink from "@/components/BackLink";
+
+export const dynamic = "force-dynamic";
+
+type Tool = {
+  href: string;
+  title: string;
+  blurb: string;
+  icon: LucideIcon;
+  /** Tailwind text colour for the icon, plus matching tint/border. */
+  tone: string;
+};
+
+// Every admin-only destination in one place. Before this page, Merge and
+// Restore had no link anywhere (URL only) and Site Activity was buried on the
+// admin's own profile.
+const SECTIONS: { title: string; tools: Tool[] }[] = [
+  {
+    title: "Game night",
+    tools: [
+      {
+        href: "/games/create",
+        title: "Start New Game",
+        blurb: "Pick players, buy-in and blinds, then open the live table.",
+        icon: Plus,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        href: "/games/poll/new",
+        title: "New Poll",
+        blurb: "Ask the group which weekend works.",
+        icon: Vote,
+        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
+      },
+      {
+        href: "/players/new",
+        title: "Add Player",
+        blurb: "Put a new face on the roster.",
+        icon: UserPlus,
+        tone: "text-yellow-400 bg-yellow-400/10 border-yellow-400/25",
+      },
+    ],
+  },
+  {
+    title: "Housekeeping",
+    tools: [
+      {
+        href: "/admin/visits",
+        title: "Site Activity",
+        blurb: "Who's been visiting, and from where.",
+        icon: Eye,
+        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
+      },
+      {
+        href: "/admin/merge",
+        title: "Merge Names",
+        blurb: "Fold duplicate spellings into one player.",
+        icon: GitMerge,
+        tone: "text-purple-400 bg-purple-400/10 border-purple-400/25",
+      },
+      {
+        href: "/admin/restore",
+        title: "Restore Games",
+        blurb: "Bring back a game that was deleted.",
+        icon: Undo2,
+        tone: "text-orange-400 bg-orange-400/10 border-orange-400/25",
+      },
+    ],
+  },
+];
+
+export default async function AdminHubPage() {
+  const sb = await createSupabaseServerClient();
+  const { data: { user } } = await sb.auth.getUser();
+  const userIsAdmin = await isAdminDb(sb, user?.email);
+  if (!userIsAdmin) redirect("/");
+
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      <div className="max-w-4xl mx-auto">
+        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+
+        <div className="flex items-center gap-3 mb-8 animate-fade-up">
+          <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30">
+            <Shield className="text-cyan-400" size={22} aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+              Admin
+            </h1>
+            <p className="text-white/50 text-base mt-2">
+              Everything only you can do, in one place. Settling up lives on each game&apos;s page.
+            </p>
+          </div>
+        </div>
+
+        {SECTIONS.map((section, sectionIndex) => (
+          <section key={section.title} className="mb-8">
+            <h2 className="text-[11px] font-black tracking-widest uppercase text-white/40 mb-3">
+              {section.title}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {section.tools.map((tool, toolIndex) => {
+                const Icon = tool.icon;
+                const delay = `${(sectionIndex * 3 + toolIndex) * 50}ms`;
+                return (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    style={{ animationDelay: delay }}
+                    className="group animate-fade-up flex items-center gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(57,255,20,0.15)] transition-[border-color,background-color,box-shadow] min-h-11"
+                  >
+                    <span className={`p-2.5 rounded-xl border shrink-0 ${tool.tone}`}>
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-base font-black tracking-wide uppercase group-hover:text-[#39FF14] transition-colors">
+                        {tool.title}
+                      </span>
+                      <span className="block text-sm text-white/50">{tool.blurb}</span>
+                    </span>
+                    <ChevronRight
+                      size={18}
+                      aria-hidden="true"
+                      className="text-white/30 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}

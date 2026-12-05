@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet } from "lucide-react";
+import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePlayerName, validatePassword, PLAYER_NAME_MAX } from "@/lib/validation";
 import { emitProfileUpdated } from "@/lib/profile-events";
@@ -14,6 +14,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import NotificationSettings, { unregisterThisBrowser } from "@/components/NotificationSettings";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
+import BackLink from "@/components/BackLink";
 
 type AccountUser = {
   id: string;
@@ -351,13 +352,7 @@ export default function AccountPage() {
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-6 w-fit min-h-11 py-2"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Dashboard</span>
-      </Link>
+      <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
 
       <div className="max-w-3xl">
         <div className="flex items-center gap-3 mb-8">

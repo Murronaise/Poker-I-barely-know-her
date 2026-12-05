@@ -1,0 +1,52 @@
+"use client";
+
+// Consistent "Back to …" link for every sub-page.
+//
+// When the visitor got here from another page of the app, it says where that
+// was ("Back to Leaderboards") and steps back through browser history, so the
+// previous page keeps its scroll position. When the page was opened directly
+// (shared link, home-screen launch) it falls back to the page's logical
+// parent, given by `fallbackHref` / `fallbackLabel`.
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { labelForPath, usePreviousPath } from "@/lib/nav-history";
+
+type Props = {
+  /** Where to go when there is no in-app history (the page's parent). */
+  fallbackHref: string;
+  /** Label for the fallback, e.g. "Games" → "Back to Games". */
+  fallbackLabel: string;
+  className?: string;
+};
+
+export default function BackLink({ fallbackHref, fallbackLabel, className = "" }: Props) {
+  const router = useRouter();
+  const previous = usePreviousPath();
+
+  const href = previous ?? fallbackHref;
+  const label = previous ? labelForPath(previous) : fallbackLabel;
+
+  return (
+    <Link
+      href={href}
+      onClick={(e) => {
+        if (!previous) return;
+        // Plain click: real history back (keeps scroll). Modified clicks
+        // (new tab etc.) keep the normal link behaviour.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        router.back();
+      }}
+      className={`group inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors w-fit min-h-11 py-2 -my-2 ${className}`}
+    >
+      <ChevronLeft
+        size={18}
+        aria-hidden="true"
+        className="transition-transform group-hover:-translate-x-0.5"
+      />
+      <span>Back to {label}</span>
+    </Link>
+  );
+}

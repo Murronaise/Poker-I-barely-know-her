@@ -83,6 +83,15 @@ export default function Footer() {
               — for the games you barely remember.
             </span>
           </div>
+          <div className="hidden md:flex items-center gap-5 shrink-0">
+          {/* Changelog left the top bar to make room for Stats; keep it one
+              click away for signed-out visitors too. */}
+          <Link
+            href="/changelog"
+            className="text-white/25 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+          >
+            What&apos;s new
+          </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}
@@ -93,6 +102,7 @@ export default function Footer() {
             <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">?</kbd>
             for shortcuts
           </button>
+          </div>
         </div>
       </footer>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy, ChevronLeft, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
+import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -8,6 +8,7 @@ import {
   computeLeaderboardCategories,
   leaderboardCategoryOrder,
 } from "@/lib/leaderboard-data";
+import BackLink from "@/components/BackLink";
 
 export default async function LeaderboardsPage({
   searchParams,
@@ -63,13 +64,7 @@ export default async function LeaderboardsPage({
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-4 shrink-0 min-h-11 py-2"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Dashboard</span>
-      </Link>
+      <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-4 shrink-0" />
 
       <div className="flex items-center gap-3 mb-5 shrink-0">
         <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">

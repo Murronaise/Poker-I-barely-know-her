@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  ChevronLeft,
   Coins,
   TrendingUp,
   TrendingDown,
@@ -38,6 +37,7 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency, formatGameDate, parseGameDate } from "@/lib/format";
 import { niceAxis } from "@/components/LifetimeProfitChart";
+import BackLink from "@/components/BackLink";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
 // and falls back to a horizontal scroller with a visible swipe hint.
@@ -204,13 +204,7 @@ export default function StatsPage() {
       className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors w-fit"
-        >
-          <ChevronLeft size={18} aria-hidden="true" />
-          <span>Back to Dashboard</span>
-        </Link>
+        <BackLink fallbackHref="/" fallbackLabel="Dashboard" />
 
         {/* Header */}
         <div className="flex items-center gap-3">

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { useReducedMotion } from "framer-motion";
 // Recharts wiring lives inside LifetimeProfitChart — no direct import here.
 import {
@@ -365,6 +366,7 @@ export default function Dashboard() {
   const [avatarMap, setAvatarMap] = useState<Record<string, string>>({});
   const [avatarsLoading, setAvatarsLoading] = useState(true);
   const liveGameId = useResumableLiveGameId();
+  const isAdminUser = useIsAdmin();
   const reduceMotion = useReducedMotion();
 
   // Load latest effective games asynchronously on mount
@@ -726,14 +728,15 @@ export default function Dashboard() {
     >
       {/* Hero strip — live/start CTA only. Title and date were removed to give
           mobile dashboards more room for the cards below. On mobile we hide
-          the "Start New Game" CTA entirely (admins can still launch a game
+          the "Start New Game" CTA entirely, and players never see it (it
+          only redirected them away) (admins can still launch a game
           from the games list page); the live-session CTA only renders when
           there's an active game today (useLiveGameId enforces the date check
           and returns null on SSR, so no hydration mismatch). */}
       <motion.div
         variants={sectionVariants}
         className={`px-4 md:px-6 xl:px-12 pt-3 pb-2 shrink-0 ${
-          liveGameId ? "" : "hidden md:block"
+          liveGameId ? "" : isAdminUser ? "hidden md:block" : "hidden"
         }`}
       >
           <div className="flex items-center justify-end gap-3">

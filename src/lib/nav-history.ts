@@ -1,0 +1,123 @@
+"use client";
+
+// In-app navigation history, so "Back" links can return people to the page
+// they actually came from (a profile opened from the leaderboard goes back to
+// the leaderboard, not the roster).
+//
+// A small stack of visited paths lives in sessionStorage (per tab, survives a
+// refresh). `useTrackNavigation()` is mounted once (in the NavBar) and pushes
+// every route change; landing on the path just below the top is treated as a
+// back navigation and pops instead.
+
+import { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+
+const KEY = "pt_nav_stack";
+const EVENT = "poker-tracker:nav-stack";
+const MAX = 30;
+
+function read(): string[] {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function write(stack: string[]) {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(stack.slice(-MAX)));
+  } catch {
+    // Private mode / quota: back links just fall back to their default.
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+const pathOnly = (path: string) => path.split("?")[0];
+
+/** Record each route change. Mount once, high in the tree. */
+export function useTrackNavigation() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!pathname) return;
+    const current = pathname + window.location.search;
+    const stack = read();
+    const top = stack[stack.length - 1];
+    if (top && pathOnly(top) === pathname) {
+      // Same page (refresh, or only the query changed): keep the latest query.
+      stack[stack.length - 1] = current;
+    } else if (stack.length >= 2 && pathOnly(stack[stack.length - 2]) === pathname) {
+      stack.pop(); // Went back.
+      stack[stack.length - 1] = current;
+    } else {
+      stack.push(current);
+    }
+    write(stack);
+  }, [pathname]);
+}
+
+function subscribe(cb: () => void) {
+  window.addEventListener(EVENT, cb);
+  return () => window.removeEventListener(EVENT, cb);
+}
+
+/**
+ * The in-app page visited before this one, or null when this page was opened
+ * directly (shared link, home-screen launch, refresh of a first page).
+ */
+export function usePreviousPath(): string | null {
+  const pathname = usePathname();
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    () => sessionStorage.getItem(KEY),
+    () => null,
+  );
+  if (!snapshot) return null;
+  const stack = read();
+  const top = stack[stack.length - 1];
+  // Only trust the stack once it has caught up with the current route.
+  if (!top || pathOnly(top) !== pathname || stack.length < 2) return null;
+  return stack[stack.length - 2];
+}
+
+const titleCase = (slug: string) =>
+  decodeURIComponent(slug)
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Human label for a path, used as "Back to <label>". */
+export function labelForPath(path: string): string {
+  const p = pathOnly(path);
+  if (p === "/") return "Dashboard";
+  const seg = p.split("/").filter(Boolean);
+  switch (seg[0]) {
+    case "games":
+      if (seg.length === 1) return "Games";
+      if (seg[1] === "poll") return seg.length === 2 ? "Polls" : "Poll";
+      if (seg[1] === "history") return "Game";
+      if (seg[1] === "create") return "New Game";
+      return "Live Table";
+    case "players":
+      return seg[1] === "new" ? "New Player" : "Roster";
+    case "profile":
+      return seg[1] ? titleCase(seg[1]) : "Profile";
+    case "leaderboards":
+      return "Leaderboards";
+    case "stats":
+      return "Stats";
+    case "account":
+      return "Account";
+    case "admin":
+      return seg[1] === "visits" ? "Site Activity" : "Admin";
+    case "changelog":
+      return "Changelog";
+    case "recap":
+      return seg[1] ? `${seg[1]} Recap` : "Recap";
+    case "install":
+      return "Install Guide";
+    default:
+      return "Previous Page";
+  }
+}

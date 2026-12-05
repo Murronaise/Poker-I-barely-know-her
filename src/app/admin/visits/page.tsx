@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ChevronLeft, Eye, Clock, Users, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
+import BackLink from "@/components/BackLink";
 
 type SiteVisitRow = {
   id: string;
@@ -103,13 +104,7 @@ function VisitorList({ rows, now }: { rows: SiteVisitRow[]; now: number }) {
 
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-6 w-fit"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Dashboard</span>
-      </Link>
+      <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
       <div className="max-w-5xl">
         <div className="flex items-center gap-3 mb-6">

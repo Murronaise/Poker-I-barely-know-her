@@ -1,12 +1,12 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, GitMerge } from "lucide-react";
+import { GitMerge } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import AliasForm from "@/components/AliasForm";
 import AliasRow from "@/components/AliasRow";
+import BackLink from "@/components/BackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -48,13 +48,7 @@ export default async function AdminMergePage() {
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors mb-6"
-        >
-          <ChevronLeft size={18} />
-          <span>Back to Dashboard</span>
-        </Link>
+        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <div className="flex items-center gap-3 mb-8">
           <div className="p-2.5 bg-purple-400/10 rounded-xl border border-purple-400/30">
