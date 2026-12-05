@@ -503,7 +503,8 @@ function LiveGameBoard({
       players,
       events: serializedEvents,
       // A running level is saved as running with its end time, so a reload
-      // or another device carries on with the right time left.
+      // or another device carries on with the right time left, and
+      // spectators run their clock from `endsAt` between saves.
       timer: {
         maxTime,
         timeLeft,
@@ -527,6 +528,8 @@ function LiveGameBoard({
   useEffect(() => {
     if (showResults || noPlayers) return;
     const flush = () => {
+      // endsAt is a fixed wall-clock time, so the last snapshot is already
+      // accurate; no need to re-stamp the clock on exit.
       const snap = lastSnapshotRef.current;
       if (!snap) return;
       sync.flushOnExit(snap);

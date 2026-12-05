@@ -176,6 +176,12 @@ export type LiveGameSnapshot = {
     maxTime: number;
     timeLeft: number;
     isRunning: boolean;
+    /**
+     * Epoch ms (host clock) when the current level ends, set only while the
+     * clock is running; null or missing when paused. The host restores a
+     * running level from it, and the spectator view (live-spectator.ts) runs
+     * its clock from it between saves.
+     */
     endsAt?: number | null;
     remainingMs?: number;
   };
