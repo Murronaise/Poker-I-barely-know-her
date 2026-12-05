@@ -142,6 +142,14 @@ export type LiveGameSnapshot = {
    */
   meta?: {
     venue?: string;
+    /**
+     * Admin "test game": runs the full live flow but is never written to
+     * `games` / `game_players`, so it can't reach stats, leaderboards,
+     * history, recaps or settlements. See src/lib/test-games.ts.
+     */
+    test?: boolean;
+    /** Epoch ms the test game was ended (results screen reached). */
+    testEndedAt?: number;
   };
   players: {
     name: string;
@@ -191,6 +199,11 @@ export type LiveGameSnapshot = {
     blindLevel: number;
   };
 };
+
+/** True for an admin test game (see `meta.test`). */
+export function isTestSnapshot(s: LiveGameSnapshot | null | undefined): boolean {
+  return s?.meta?.test === true;
+}
 
 function stateKey(id: string): string {
   return `${STATE_KEY_PREFIX}${id}`;

@@ -13,6 +13,7 @@ import {
   Crown,
   Search,
   Vote,
+ FlaskConical,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -232,6 +233,17 @@ export default function GamesIndexPage() {
             <Vote size={18} />
             Polls
           </Link>
+
+          {isAdminUser && (
+            <Link
+              href="/admin/test-games"
+              title="Test games (admin)"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base tracking-wide uppercase transition-colors"
+            >
+              <FlaskConical size={18} />
+              Tests
+            </Link>
+          )}
 
           {/* Admin only. Players used to see a greyed-out, locked copy of
               this button, which read as broken rather than "not for you". */}

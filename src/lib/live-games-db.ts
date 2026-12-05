@@ -216,7 +216,7 @@ export async function loadLiveGameFromCloud(
  * Newest live game that's still plausibly running, for "Resume Live Session"
  * on a device whose sessionStorage has nothing (new tab, phone, iOS relaunch).
  * Skips rows whose id is already in `games` (End Game saved it but the
- * live-row delete didn't land). Never throws; resolves null on any failure.
+ * live-row delete didn't land) and admin test games. Never throws; resolves null on any failure.
  */
 export async function fetchActiveLiveGame(
   client: SupabaseClient,
@@ -225,12 +225,16 @@ export async function fetchActiveLiveGame(
     const since = new Date(Date.now() - ACTIVE_WINDOW_MS).toISOString();
     const { data, error } = await client
       .from(TABLE)
-      .select("id, updated_at")
+      .select("id, updated_at, test:state->meta->test")
       .gte("updated_at", since)
       .order("updated_at", { ascending: false })
       .limit(5);
     if (error || !data || data.length === 0) return null;
-    const rows = data as { id: string; updated_at: string }[];
+    // Admin test games never surface as "the" live game (LIVE badge,
+    // Resume Live Session); they're reached from /admin/test-games.
+    const rows = (data as { id: string; updated_at: string; test?: unknown }[])
+      .filter((r) => r.test !== true);
+    if (rows.length === 0) return null;
     const { data: finished } = await client
       .from("games")
       .select("id")

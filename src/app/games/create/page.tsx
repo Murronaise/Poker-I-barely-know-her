@@ -12,6 +12,7 @@ import {
   Settings,
   MapPin,
   Coins,
+  FlaskConical,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -23,6 +24,8 @@ import { supabase } from "@/lib/supabase";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import BackLink from "@/components/BackLink";
+import { isAdminDb } from "@/lib/auth";
+import { TEST_GAME_PARAM } from "@/lib/test-games";
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -69,6 +72,19 @@ export default function CreateGamePage() {
   }, [games]);
 
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  // Admin-only "test game": full live flow, never saved to stats/history.
+  const [isAdminUser, setIsAdminUser] = useState(false);
+  const [testMode, setTestMode] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const sb = createSupabaseBrowserClient();
+    sb.auth.getUser().then(async ({ data }) => {
+      const admin = await isAdminDb(sb, data.user?.email);
+      if (!cancelled) setIsAdminUser(admin);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const [avatarMap, setAvatarMap] = useState<Record<string, string>>({});
   const [extraPlayers, setExtraPlayers] = useState<string[]>([]);
 
@@ -184,9 +200,11 @@ export default function CreateGamePage() {
       return;
     }
 
+    const isTest = testMode && isAdminUser;
     // Persist the venue so it sticks across sessions — every future game
-    // create form pre-fills with whatever the user last used.
-    setVenue(venue);
+    // create form pre-fills with whatever the user last used. A test game
+    // doesn't change the remembered venue.
+    if (!isTest) setVenue(venue);
 
     const gameId = Math.random().toString(36).substring(2, 9);
     const params = new URLSearchParams();
@@ -196,6 +214,7 @@ export default function CreateGamePage() {
     params.set("timer", blindTimer.toString());
     params.set("venue", venue.trim() || DEFAULT_VENUE);
     if (defaultBuyIn > 0) params.set("buyin", defaultBuyIn.toString());
+    if (isTest) params.set(TEST_GAME_PARAM, "1");
 
     router.push(`/games/${gameId}?${params.toString()}`);
   };
@@ -524,17 +543,44 @@ export default function CreateGamePage() {
       </div>
 
       <div className="flex flex-col gap-2 shrink-0">
+        {isAdminUser && (
+          <label
+            className={`flex items-center gap-3 px-4 py-3 rounded-2xl border cursor-pointer transition-colors ${
+              testMode
+                ? "bg-amber-400/10 border-amber-400/60"
+                : "bg-white/5 border-white/10 hover:border-amber-400/40"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={testMode}
+              onChange={(e) => setTestMode(e.target.checked)}
+              className="w-5 h-5 accent-amber-400 shrink-0"
+            />
+            <FlaskConical className={testMode ? "text-amber-400" : "text-white/40"} size={18} />
+            <span className="flex flex-col min-w-0">
+              <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
+                Test game
+              </span>
+              <span className="text-xs text-white/50">
+                Try features out. Never counts towards stats, history or settlements, and sends no notifications.
+              </span>
+            </span>
+          </label>
+        )}
         <button
           onClick={startGame}
           disabled={selectedPlayers.length < 2}
           className={`w-full py-3.5 rounded-2xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all ${
-            selectedPlayers.length >= 2
-              ? "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
-              : "bg-white/10 text-white/30 cursor-not-allowed"
+            selectedPlayers.length < 2
+              ? "bg-white/10 text-white/30 cursor-not-allowed"
+              : testMode && isAdminUser
+                ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
+                : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
           }`}
         >
-          <Play fill="currentColor" size={18} />
-          Start Session
+          {testMode && isAdminUser ? <FlaskConical size={18} /> : <Play fill="currentColor" size={18} />}
+          {testMode && isAdminUser ? "Start Test Session" : "Start Session"}
         </button>
         {selectedPlayers.length < 2 && (
           <p className="text-center text-xs font-bold tracking-widest uppercase text-red-400/80 animate-pulse mt-1">
