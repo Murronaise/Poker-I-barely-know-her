@@ -1,5 +1,6 @@
 "use client";
 
+import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -106,10 +107,10 @@ export default function NavBar() {
 
     const init = async () => {
       try {
-        const { data } = await supabase.auth.getUser();
+        const me = await getSignedInUser(supabase);
         if (cancelled) return;
-        setUser(data.user ? { id: data.user.id, email: data.user.email } : null);
-        await refreshProfile(data.user?.email);
+        setUser(me);
+        await refreshProfile(me?.email);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -117,7 +118,10 @@ export default function NavBar() {
 
     init();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      // init() above already handled the session we started with; reacting
+      // to INITIAL_SESSION too fetched the profile twice on every page load.
+      if (event === "INITIAL_SESSION") return;
       const next = session?.user
         ? { id: session.user.id, email: session.user.email }
         : null;
@@ -126,7 +130,7 @@ export default function NavBar() {
     });
 
     const offProfile = onProfileUpdated(() => {
-      supabase.auth.getUser().then(({ data }) => refreshProfile(data.user?.email));
+      getSignedInUser(supabase).then((me) => refreshProfile(me?.email));
     });
 
     return () => {

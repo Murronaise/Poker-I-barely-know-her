@@ -33,6 +33,12 @@ type PlayerRow = {
   food: number | string;
 };
 
+type GameRowWithPlayers = GameRow & { game_players: PlayerRow[] | null };
+
+const GAME_COLUMNS =
+  "id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot";
+const PLAYER_COLUMNS = "game_id, player_name, buy_in, cash_out, food";
+
 // Postgres NUMERIC columns come back as strings via PostgREST to preserve
 // precision. Coerce defensively so callers can do arithmetic without
 // thinking about it.
@@ -164,28 +170,17 @@ export async function fetchSavedGames(
   client: SupabaseClient,
 ): Promise<HistoricalGame[]> {
   try {
-    const { data: gameRows, error: gameErr } = await client
+    // One request: PostgREST embeds each game's player rows via the
+    // game_players.game_id foreign key, instead of a second round trip
+    // keyed on the ids from the first.
+    const { data, error } = await client
       .from(GAMES_TABLE)
-      .select("id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot")
+      .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
       .order("played_at", { ascending: false });
-    if (gameErr || !gameRows || gameRows.length === 0) return [];
+    if (error || !data || data.length === 0) return [];
 
-    const ids = gameRows.map((g: GameRow) => g.id);
-    const { data: playerRows, error: playerErr } = await client
-      .from(PLAYERS_TABLE)
-      .select("game_id, player_name, buy_in, cash_out, food")
-      .in("game_id", ids);
-    if (playerErr) return [];
-
-    const byGame = new Map<string, PlayerRow[]>();
-    (playerRows ?? []).forEach((r: PlayerRow) => {
-      const list = byGame.get(r.game_id) ?? [];
-      list.push(r);
-      byGame.set(r.game_id, list);
-    });
-
-    return (gameRows as GameRow[]).map((g) =>
-      rowsToHistoricalGame(g, byGame.get(g.id) ?? []),
+    return (data as GameRowWithPlayers[]).map((g) =>
+      rowsToHistoricalGame(g, g.game_players ?? []),
     );
   } catch {
     return [];
@@ -200,17 +195,13 @@ export async function fetchSavedGame(
   try {
     const { data: game, error: gameErr } = await client
       .from(GAMES_TABLE)
-      .select("id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot")
+      .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
       .eq("id", id)
       .maybeSingle();
     if (gameErr || !game) return null;
 
-    const { data: playerRows } = await client
-      .from(PLAYERS_TABLE)
-      .select("game_id, player_name, buy_in, cash_out, food")
-      .eq("game_id", id);
-
-    return rowsToHistoricalGame(game as GameRow, (playerRows ?? []) as PlayerRow[]);
+    const row = game as GameRowWithPlayers;
+    return rowsToHistoricalGame(row, row.game_players ?? []);
   } catch {
     return null;
   }

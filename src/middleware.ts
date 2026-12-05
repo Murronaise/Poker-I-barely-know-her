@@ -45,13 +45,20 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getUser();
+  // Refreshes an expiring session and writes the new cookies. getClaims()
+  // verifies the JWT locally against the project's (cached) signing keys, so
+  // unlike getUser() it doesn't make a round trip to Supabase Auth on every
+  // page, RSC prefetch and API request. It falls back to the network itself
+  // when the token can't be verified locally.
+  await supabase.auth.getClaims();
 
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Skip static files too: sounds, the service worker and the web manifest
+    // never need the session or a visitor cookie.
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|sounds/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3)$).*)",
   ],
 };

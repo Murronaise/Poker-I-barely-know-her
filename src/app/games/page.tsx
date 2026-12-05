@@ -1,5 +1,6 @@
 "use client";
 
+import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import {
   Plus,
@@ -33,6 +34,7 @@ import { loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { formatCurrency, parseGameDate } from "@/lib/format";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { fetchPlayerAvatars } from "@/lib/player-avatars";
 
 const parseDateParts = (dateStr: string) => {
   const d = parseGameDate(dateStr);
@@ -79,7 +81,7 @@ export default function GamesIndexPage() {
           fetchDeletedGameIds(supabase),
           fetchSavedGames(supabase),
           loadAllSettlements(supabase),
-          supabase.from("players").select("name, avatar_url"),
+          fetchPlayerAvatars(supabase),
         ]);
         if (cancelled) return;
         // Union of local + remote so each surface contributes.
@@ -130,10 +132,13 @@ export default function GamesIndexPage() {
       if (!cancelled) setIsAdminUser(data?.is_admin === true);
     };
 
-    supabase.auth.getUser().then(({ data }) => resolveAdmin(data.user?.email));
+    getSignedInUser(supabase).then((me) => resolveAdmin(me?.email));
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => resolveAdmin(session?.user?.email),
+      (event, session) => {
+        if (event === "INITIAL_SESSION") return; // handled by the call above
+        resolveAdmin(session?.user?.email);
+      },
     );
 
     return () => {
