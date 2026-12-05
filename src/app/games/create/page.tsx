@@ -24,6 +24,7 @@ import { supabase } from "@/lib/supabase";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import BackLink from "@/components/BackLink";
+import MoneySlider from "@/components/MoneySlider";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
 
@@ -135,7 +136,7 @@ export default function CreateGamePage() {
   ];
 
   const timerPresets = [10, 15, 20, 30];
-  const buyInPresets = [0, 20, 50, 100];
+  const buyInPresets = [0, 20, 25, 50, 100];
 
   // Pull avatar URLs once on mount so the player picker shows real photos
   // instead of the initials fallback. Failures (missing env / offline) silently
@@ -517,6 +518,11 @@ export default function CreateGamePage() {
               className="w-full bg-black/40 border border-white/10 rounded-xl pl-7 pr-3 py-2 text-white font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
             />
           </div>
+          <MoneySlider
+            label="Buy-in for every player"
+            value={defaultBuyIn}
+            onChange={setDefaultBuyIn}
+          />
           <div className="mt-3 flex flex-wrap gap-1.5">
             {buyInPresets.map((b) => {
               const active = defaultBuyIn === b;

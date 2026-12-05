@@ -25,6 +25,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import MoneySlider from "@/components/MoneySlider";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import {
@@ -78,7 +79,8 @@ type GameEvent = {
   ts: Date;
 };
 
-const REBUY_PRESETS = [10, 20, 50];
+// £25 is the group's usual buy-in and rebuy.
+const REBUY_PRESETS = [10, 25, 50];
 
 function calculateSessionDuration(events: { type: string; ts: Date | string }[]): number {
   const startEvent = events.find((e) => e.type === "start");
@@ -2006,6 +2008,11 @@ function LiveGameBoard({
                   onChange={(e) => setAddBuyIn(e.target.value)}
                   placeholder="0"
                   className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-[#39FF14] font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all tabular-nums"
+                />
+                <MoneySlider
+                  label="Buy-in for the new player"
+                  value={parseFloat(addBuyIn.replace(",", ".")) || 0}
+                  onChange={(v) => setAddBuyIn(v === 0 ? "" : String(v))}
                 />
               </div>
             </div>
