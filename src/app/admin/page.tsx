@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   ChevronRight,
   Eye,
+  FlaskConical,
   GitMerge,
   Plus,
   Shield,
@@ -53,6 +54,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Put a new face on the roster.",
         icon: UserPlus,
         tone: "text-yellow-400 bg-yellow-400/10 border-yellow-400/25",
+      },
+      {
+        href: "/admin/test-games",
+        title: "Test Games",
+        blurb: "Try new features on a practice table. Never touches stats.",
+        icon: FlaskConical,
+        tone: "text-amber-400 bg-amber-400/10 border-amber-400/25",
       },
     ],
   },
