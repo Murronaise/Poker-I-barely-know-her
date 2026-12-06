@@ -1,0 +1,129 @@
+// Admin-only "Pay winners" screen. Under admin-collects-all the host owes
+// every winner their net; this lists them (one game with ?game=<id>, or every
+// unsettled game) with a PayPal.me button pre-filled with the amount. The app
+// never moves money: the host pays in PayPal, then taps "Mark paid", which
+// records the payout (game_settlements) and pushes the winner.
+
+import { redirect } from "next/navigation";
+import { Banknote } from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAdminDb } from "@/lib/auth";
+import { fetchEffectiveGames } from "@/lib/game-store";
+import { loadAllSettlements } from "@/lib/ledger";
+import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
+import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
+import BackLink from "@/components/BackLink";
+import PayoutsBoard, { type PayoutItem } from "@/components/PayoutsBoard";
+
+export const dynamic = "force-dynamic";
+
+export default async function PayoutsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ game?: string }>;
+}) {
+  const sb = await createSupabaseServerClient();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+
+  const { game: gameParam } = await searchParams;
+  const [allGames, settlements] = await Promise.all([
+    fetchEffectiveGames(sb, true),
+    loadAllSettlements(sb),
+  ]);
+  const games = gameParam ? allGames.filter((g) => g.id === gameParam) : allGames;
+  const singleGame = gameParam ? games[0] ?? null : null;
+
+  // ---- Payouts: every non-admin player with a positive combined net ---------
+  const adminLower = ADMIN_PLAYER.toLowerCase();
+  const foodPayerLower = FOOD_PAYER.toLowerCase();
+  const items: PayoutItem[] = [];
+  games.forEach((g) => {
+    const settled = settlements.get(g.id) ?? new Set<string>();
+    g.players.forEach((p) => {
+      const key = p.name.toLowerCase();
+      if (key === adminLower) return;
+      const net = p.cashOut - p.buyIn - (key === foodPayerLower ? 0 : p.food);
+      const pence = Math.round(net * 100);
+      if (pence <= 0) return;
+      const paid = settled.has(key);
+      // Across all games, only what's still owed; for one game, show the
+      // already-paid winners too so the progress count is complete.
+      if (paid && !singleGame) return;
+      items.push({
+        gameId: g.id,
+        gameLabel: `${g.date} · ${g.location}`,
+        playerName: p.name,
+        pence,
+        paid,
+      });
+    });
+  });
+
+  // ---- Winners' payment handles (roster names may be aliases) ------------------
+  const [usersRes, aliasesRes] = await Promise.all([
+    sb.from("users").select("player_name, revolut_handle, monzo_handle, paypal_handle"),
+    sb.from("player_aliases").select("alias_lower, canonical_name"),
+  ]);
+  const aliases = new Map<string, string>();
+  ((aliasesRes.data ?? []) as { alias_lower: string; canonical_name: string }[]).forEach((a) =>
+    aliases.set(a.alias_lower.trim().toLowerCase(), a.canonical_name.toLowerCase()),
+  );
+  const handlesByCanonical = new Map<string, PaymentHandles>();
+  ((usersRes.data ?? []) as {
+    player_name: string | null;
+    revolut_handle: string | null;
+    monzo_handle: string | null;
+    paypal_handle: string | null;
+  }[]).forEach((u) => {
+    if (!u.player_name) return;
+    const k = u.player_name.toLowerCase();
+    handlesByCanonical.set(aliases.get(k) ?? k, {
+      revolut: u.revolut_handle,
+      monzo: u.monzo_handle,
+      paypal: u.paypal_handle,
+    });
+  });
+  const handles: Record<string, PaymentHandles> = {};
+  items.forEach((i) => {
+    const k = i.playerName.toLowerCase();
+    handles[k] = handlesByCanonical.get(aliases.get(k) ?? k) ?? EMPTY_PAYMENT_HANDLES;
+  });
+
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      <div className="max-w-3xl mx-auto">
+        <BackLink
+          fallbackHref={singleGame ? `/games/history/${encodeURIComponent(singleGame.id)}` : "/admin"}
+          fallbackLabel={singleGame ? "Game" : "Admin"}
+          className="mb-6"
+        />
+
+        <div className="flex items-center gap-3 mb-6 animate-fade-up">
+          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25">
+            <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+              Pay winners
+            </h1>
+            <p className="text-white/50 text-sm md:text-base mt-2">
+              {singleGame
+                ? `${singleGame.date} · ${singleGame.location}`
+                : gameParam
+                  ? "That game wasn't found."
+                  : "Everyone you still owe, across every unsettled game."}
+            </p>
+          </div>
+        </div>
+
+        <PayoutsBoard
+          items={items}
+          handles={handles}
+          singleGame={Boolean(singleGame)}
+          allGamesHref={singleGame ? "/admin/payouts" : null}
+        />
+      </div>
+    </main>
+  );
+}

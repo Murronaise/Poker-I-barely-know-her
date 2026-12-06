@@ -8,6 +8,7 @@ import {
   TrendingDown,
   TrendingUp,
   Pizza,
+  Banknote,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
@@ -473,6 +474,15 @@ export default function GameHistoryDetails({
                     <TrendingUp size={12} className="shrink-0" />
                     Outgoing (Admin Payouts)
                   </h3>
+                  {userIsAdmin && payouts.length > 0 && (
+                    <Link
+                      href={`/admin/payouts?game=${encodeURIComponent(game.id)}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border bg-blue-600/15 border-blue-500/40 text-blue-300 hover:bg-blue-600/25 hover:border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.12)] transition-colors"
+                    >
+                      <Banknote size={14} aria-hidden="true" />
+                      Pay winners with PayPal
+                    </Link>
+                  )}
                   {payouts.length === 0 ? (
                     <p className="text-xs text-white/30 py-6 text-center bg-black/10 border border-dashed border-white/5 rounded-xl">
                       No outgoing payouts pending

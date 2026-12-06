@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Banknote,
   ChevronRight,
   Eye,
   FlaskConical,
@@ -43,6 +44,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Pick players, buy-in and blinds, then open the live table.",
         icon: Plus,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        href: "/admin/payouts",
+        title: "Pay Winners",
+        blurb: "Go through everyone you owe and pay them via PayPal.",
+        icon: Banknote,
+        tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
       },
       {
         href: "/games/poll/new",
