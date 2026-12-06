@@ -12,6 +12,8 @@ import {
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import WhatsAppSettlementButton from "@/components/WhatsAppSettlementButton";
+import PaymentClaimControl from "@/components/PaymentClaimControl";
+import { type PaymentClaim } from "@/lib/payment-claims";
 import {
   activeProviders,
   buildPaymentLink,
@@ -73,6 +75,10 @@ type GameHistoryDetailsProps = {
   settlementRecordsRaw: Record<string, SettlementRecord>;
   totalBuyIn: number;
   totalFood: number;
+  /** Pending "I've paid" claims visible to the viewer, keyed by player key. */
+  pendingClaims: Record<string, PaymentClaim>;
+  /** Lower-cased roster names the signed-in viewer plays under. */
+  viewerKeys: string[];
 };
 
 export default function GameHistoryDetails({
@@ -87,6 +93,8 @@ export default function GameHistoryDetails({
   settlementRecordsRaw,
   totalBuyIn,
   totalFood,
+  pendingClaims,
+  viewerKeys,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">("standings");
   const settledPlayers = new Set(settledPlayersList);
@@ -433,8 +441,17 @@ export default function GameHistoryDetails({
                                 )}
                               </div>
 
-                              {/* Right part: Action button */}
-                              <div className="shrink-0">
+                              {/* Right part: claim control + action button */}
+                              <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
+                                <PaymentClaimControl
+                                  gameId={game.id}
+                                  playerName={s.from}
+                                  amountPence={s.pence}
+                                  initialClaim={pendingClaims[s.from.toLowerCase()] ?? null}
+                                  viewerOwnsRow={viewerKeys.includes(s.from.toLowerCase())}
+                                  isAdmin={userIsAdmin}
+                                  initialSettled={settledPlayers.has(s.from.toLowerCase())}
+                                />
                                 <SettlementSettleButton
                                   gameId={game.id}
                                   playerName={s.from}
