@@ -24,7 +24,16 @@ export async function generateMetadata({
   params: Promise<{ player: string }>;
 }): Promise<Metadata> {
   const { player } = await params;
-  return { title: playerTitle(player) };
+  const title = playerTitle(player);
+  return {
+    title,
+    openGraph: {
+      title: `${title} on Poker Tracker`,
+      description: "Lifetime net, games played and win rate.",
+      type: "website",
+      siteName: "Poker Tracker",
+    },
+  };
 }
 
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
