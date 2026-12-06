@@ -35,7 +35,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
       return { year: lastYear, subtitle: "Year in review" };
     }
     return null;
-  }, []);
+  }, [games]);
 
   if (!target) return null;
 

@@ -4,7 +4,6 @@ import {
   Trophy, Calendar, Coins, Crown,
   TrendingUp, Pizza, Users, Activity, Zap,
 } from "lucide-react";
-import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { createSupabaseServerClient } from "@/lib/supabase/server";

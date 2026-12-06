@@ -4,11 +4,11 @@
 // Now a no-op because the system has migrated to a year-round calendar poll.
 // Triggered from the live game's End Game flow.
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   return NextResponse.json({
     ok: true,
     created: false,

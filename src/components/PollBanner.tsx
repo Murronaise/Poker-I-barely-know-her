@@ -4,9 +4,9 @@ import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, ChevronRight, Crown, AlertTriangle } from "lucide-react";
+import { Calendar, ChevronRight, Crown } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { Poll, PollOption, Rsvp, tallyPoll, OptionTally } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, tallyPoll } from "@/lib/polls";
 
 // Drop-in banner for the dashboard.
 // Checks the yearly calendar for upcoming games (next 14 days).

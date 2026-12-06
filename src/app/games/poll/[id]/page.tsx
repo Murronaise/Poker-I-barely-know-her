@@ -16,7 +16,7 @@ import {
   tallyPoll, suggestWinner,
 } from "@/lib/polls";
 import {
-  buildIcsBody, downloadIcs, googleCalendarUrl, whatsappShareUrl,
+  downloadIcs, googleCalendarUrl, whatsappShareUrl,
 } from "@/lib/calendar-share";
 import BackLink from "@/components/BackLink";
 
@@ -70,7 +70,7 @@ export default function PollDetailPage({
     });
     setUsers(map);
     setLoading(false);
-  }, [supabase, pollId]);
+  }, [supabase, pollId, router]);
 
   useEffect(() => {
     let cancelled = false;

@@ -6,19 +6,27 @@
 // subscribe. The trade-off: it's not a secret-bearing URL. We could add a
 // per-user token later; for a small home game it's fine.
 //
-// "Confirmed" means a poll with status='confirmed' AND a
-// confirmed_option_id. Historical (already-played) games are also folded
+// "Confirmed" means either a poll with status='confirmed' AND a
+// confirmed_option_id, or a date the admin locked in on the year-round
+// calendar ("Confirm this date", recorded as a push_sends "game-confirmed"
+// row with ref = YYYY-MM-DD; see /api/push/game-confirmed). Historical (already-played) games are also folded
 // in so users can scroll back through their own calendar to see when
 // past sessions happened.
 
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { fetchPushSendRefs } from "@/lib/push-sends";
+import { gameDateKey } from "@/lib/format";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 
 export const dynamic = "force-dynamic";
 
 const CRLF = "\r\n";
+
+/** Start time used when a confirmed calendar date has no time recorded. */
+const DEFAULT_START_TIME = "19:30:00";
 
 /** RFC 5545 line folding — long lines must wrap at 75 octets. */
 function foldLine(line: string): string {
@@ -117,20 +125,23 @@ export async function GET(): Promise<NextResponse> {
     "X-WR-TIMEZONE:Europe/London",
   ];
 
-  // Future / confirmed games.
-  for (const poll of polls ?? []) {
-    if (!poll.confirmed_option_id) continue;
-    const opt = optionsById.get(poll.confirmed_option_id);
-    if (!opt) continue;
+  /** Timed 4-hour event starting at a floating local date + time. */
+  function pushTimedEvent(
+    uid: string,
+    date: string,
+    startTime: string,
+    summary: string,
+    description?: string | null,
+  ) {
     // Floating local DTSTART — see toIcsLocalDateTime comment for why.
-    const dtstart = toIcsLocalDateTime(opt.game_date, opt.start_time);
+    const dtstart = toIcsLocalDateTime(date, startTime);
     // Default 4-hour block — actual duration emerges once the game is logged.
     // Add 4h to the same floating time without going through Date.UTC, so
     // a BST start of 19:30 stays a BST end of 23:30 in the user's calendar.
-    const [hh, mm] = opt.start_time.split(":").map((n) => parseInt(n, 10));
+    const [hh, mm] = startTime.split(":").map((n) => parseInt(n, 10));
     const endHour = (hh + 4) % 24;
     const dayCarry = Math.floor((hh + 4) / 24);
-    const endDateParts = opt.game_date.split("-").map((n) => parseInt(n, 10));
+    const endDateParts = date.split("-").map((n) => parseInt(n, 10));
     // Walk the date forward by `dayCarry` days when the end time crosses midnight.
     const endJsDate = new Date(Date.UTC(endDateParts[0], endDateParts[1] - 1, endDateParts[2] + dayCarry));
     const dtend = toIcsLocalDateTime(
@@ -139,19 +150,71 @@ export async function GET(): Promise<NextResponse> {
     );
 
     lines.push("BEGIN:VEVENT");
-    lines.push(`UID:poker-poll-${poll.id}@poker-tracker`);
+    lines.push(`UID:${uid}@poker-tracker`);
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`DTSTART:${dtstart}`);
     lines.push(`DTEND:${dtend}`);
-    lines.push(foldLine(`SUMMARY:${icsEscape(opt.label || "Poker night")}`));
+    lines.push(foldLine(`SUMMARY:${icsEscape(summary)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(DEFAULT_VENUE)}`));
-    if (poll.notes) lines.push(foldLine(`DESCRIPTION:${icsEscape(poll.notes)}`));
+    if (description) lines.push(foldLine(`DESCRIPTION:${icsEscape(description)}`));
     lines.push("END:VEVENT");
+  }
+
+  // Dates already played get an all-day "historical" event below; a
+  // confirmed date that has since been played is left to that one.
+  const games = await fetchEffectiveGames(sb);
+  const playedDates = new Set(games.map((g) => gameDateKey(g.playedAt ?? g.date)));
+  const emittedDates = new Set<string>();
+
+  // Future / confirmed games (one-off polls).
+  for (const poll of polls ?? []) {
+    if (!poll.confirmed_option_id) continue;
+    const opt = optionsById.get(poll.confirmed_option_id);
+    if (!opt) continue;
+    emittedDates.add(opt.game_date);
+    pushTimedEvent(
+      `poker-poll-${poll.id}`,
+      opt.game_date,
+      opt.start_time,
+      opt.label || "Poker night",
+      poll.notes,
+    );
+  }
+
+  // Dates locked in on the year-round calendar. push_sends is service-role
+  // only, so read it with the service client; skip quietly if that isn't
+  // configured or the table is missing.
+  try {
+    const service = createSupabaseServiceClient();
+    const confirmed = await fetchPushSendRefs(service, "game-confirmed");
+    const dates = Array.from(confirmed.refs)
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .filter((d) => !emittedDates.has(d) && !playedDates.has(d))
+      .sort();
+    if (dates.length > 0) {
+      const { data: opts } = await sb
+        .from("poll_options")
+        .select("game_date, start_time")
+        .in("game_date", dates);
+      const startByDate = new Map<string, string>();
+      (opts ?? []).forEach((o: { game_date: string; start_time: string | null }) => {
+        if (o.start_time && !startByDate.has(o.game_date)) startByDate.set(o.game_date, o.start_time);
+      });
+      for (const date of dates) {
+        pushTimedEvent(
+          `poker-confirmed-${date}`,
+          date,
+          startByDate.get(date) ?? DEFAULT_START_TIME,
+          "Poker night (confirmed)",
+        );
+      }
+    }
+  } catch (err) {
+    console.warn("[calendar.ics] couldn't read confirmed dates", err);
   }
 
   // Historical (already-played) sessions — emitted as all-day events so the
   // calendar shows what happened without claiming a specific time.
-  const games = await fetchEffectiveGames(sb);
   for (const g of games) {
     const start = dateOnlyToIcs(g.date);
     if (!start) continue;

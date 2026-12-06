@@ -22,6 +22,7 @@ import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-sto
 import { loadRegisteredPlayers, isRegistered, type RegisteredPlayerMap } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
+import { isAdminDb } from "@/lib/auth";
 
 type PlayerRow = {
   name: string;
@@ -120,6 +121,21 @@ export default function PlayersIndexPage() {
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [isLoading, setIsLoading] = useState(true);
   const [registered, setRegistered] = useState<RegisteredPlayerMap>(new Map());
+  // Only admins can add roster rows (RLS + /players/new layout enforce it);
+  // players don't see the button at all.
+  const [isAdminUser, setIsAdminUser] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const sb = createSupabaseBrowserClient();
+    sb.auth.getUser().then(async ({ data }) => {
+      const admin = await isAdminDb(sb, data.user?.email);
+      if (!cancelled) setIsAdminUser(admin);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Load all required dynamic data (games, registered players, avatars) in a unified mount effect
   useEffect(() => {
@@ -260,7 +276,8 @@ export default function PlayersIndexPage() {
             />
           </div>
 
-          <Link href="/players/new" className="w-full md:w-auto">
+{isAdminUser && (
+                    <Link href="/players/new" className="w-full md:w-auto">
             <button className="w-full md:w-auto relative group overflow-hidden rounded-xl p-[1px]">
               <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
               <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors whitespace-nowrap">
@@ -270,6 +287,7 @@ export default function PlayersIndexPage() {
               </div>
             </button>
           </Link>
+          )}
         </div>
       </div>
 
