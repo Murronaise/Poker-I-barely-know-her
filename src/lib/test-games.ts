@@ -19,7 +19,11 @@
 // covers these rows.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isLiveGameSnapshot, type LiveGameSnapshot } from "./live-game-store";
+import {
+  isLiveGameSnapshot,
+  migrateLiveGameSnapshot,
+  type LiveGameSnapshot,
+} from "./live-game-store";
 import { notifyLiveGamesChanged } from "./live-games-db";
 
 /** Query-string flag the create form adds to the live URL. */
@@ -58,7 +62,7 @@ export async function fetchTestGames(client: SupabaseClient): Promise<TestGameRo
       id: r.id,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
-      state: r.state as LiveGameSnapshot,
+      state: migrateLiveGameSnapshot(r.state as LiveGameSnapshot),
     }));
 }
 

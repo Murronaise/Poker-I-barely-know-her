@@ -20,7 +20,11 @@ import {
   fetchLiveGame,
   type LiveGameRemoteRow,
 } from "./live-games-db";
-import { isLiveGameSnapshot, type LiveGameSnapshot } from "./live-game-store";
+import {
+  isLiveGameSnapshot,
+  migrateLiveGameSnapshot,
+  type LiveGameSnapshot,
+} from "./live-game-store";
 
 const TABLE = "live_games";
 
@@ -62,7 +66,7 @@ function rowFromPayload(r: RowPayload): LiveGameRemoteRow | null {
     id: r.id,
     deviceId: r.device_id ?? null,
     updatedAtMs,
-    state: { ...r.state, updatedAt: updatedAtMs },
+    state: { ...migrateLiveGameSnapshot(r.state), updatedAt: updatedAtMs },
   };
 }
 

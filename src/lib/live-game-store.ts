@@ -13,6 +13,8 @@
 
 import { useSyncExternalStore } from "react";
 import { setSessionItem } from "./use-hydration";
+import { parseSeatDraw, type SeatDraw } from "./seat-draw";
+import { parseChipCountState, type ChipCountState } from "./chip-count";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -125,10 +127,12 @@ export function useLiveGameId(): string | null {
  */
 export type LiveGameSnapshot = {
   /**
-   * Snapshot format version. v2 added `updatedAt` and `meta`; both are
-   * optional so v1 snapshots written by older builds still load.
+   * Snapshot format version. v2 added `updatedAt` and `meta`; v3 added
+   * `seating`, `chips` and the "seats" event. Every addition is optional, so
+   * v1 / v2 snapshots written by older builds still load: readers pass them
+   * through `migrateLiveGameSnapshot`, which brings them up to v3.
    */
-  v: 1 | 2;
+  v: 1 | 2 | 3;
   /**
    * Epoch ms of the last change to the game. Used to pick the newer of the
    * local and cloud copies on restore, and to tell whether there are changes
@@ -161,7 +165,8 @@ export type LiveGameSnapshot = {
   events: {
     id: number;
     /** "join": a player added part way through, `amount` = their buy-in. */
-    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join";
+    /** "seats": the host drew seats (v3+). */
+    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats";
     player?: string;
     amount?: number;
     label: string;
@@ -198,7 +203,32 @@ export type LiveGameSnapshot = {
     bigBlind: number;
     blindLevel: number;
   };
+  /** Latest seat draw (src/lib/seat-draw.ts). v3+, absent until drawn. */
+  seating?: SeatDraw;
+  /**
+   * Chip-counter state: this game's chip values and each player's counted
+   * chips (src/lib/chip-count.ts). v3+, absent until the counter is used.
+   */
+  chips?: ChipCountState;
 };
+
+/** The version this build writes. */
+export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
+
+/**
+ * Bring a snapshot from any supported version up to the current one. v1 and
+ * v2 just gain the version number (the v3 fields are optional); malformed
+ * v3 extras are dropped rather than crashing the board.
+ */
+export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
+  const { seating, chips, ...rest } = s;
+  const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
+  const seat = seating === undefined ? null : parseSeatDraw(seating);
+  if (seat) out.seating = seat;
+  const chipState = chips === undefined ? null : parseChipCountState(chips);
+  if (chipState) out.chips = chipState;
+  return out;
+}
 
 /** True for an admin test game (see `meta.test`). */
 export function isTestSnapshot(s: LiveGameSnapshot | null | undefined): boolean {
@@ -218,7 +248,7 @@ export function isLiveGameSnapshot(value: unknown): value is LiveGameSnapshot {
   if (!value || typeof value !== "object") return false;
   const s = value as Partial<LiveGameSnapshot>;
   return (
-    (s.v === 1 || s.v === 2) &&
+    (s.v === 1 || s.v === 2 || s.v === 3) &&
     Array.isArray(s.players) &&
     Array.isArray(s.events) &&
     !!s.timer &&
@@ -244,7 +274,7 @@ export function loadLiveGameState(id: string): LiveGameSnapshot | null {
     const raw = sessionStorage.getItem(stateKey(id));
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isLiveGameSnapshot(parsed) ? parsed : null;
+    return isLiveGameSnapshot(parsed) ? migrateLiveGameSnapshot(parsed) : null;
   } catch {
     return null;
   }
