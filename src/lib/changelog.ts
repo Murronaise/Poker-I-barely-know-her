@@ -44,6 +44,8 @@ export const changelog: ChangelogEntry[] = [
       { category: "Notifications", type: "feature", text: "New \"Poker tonight\" reminder on the morning of a confirmed game, with how many are in so far." },
       { category: "Live game", type: "feature", text: "Chip counter at cash-out: enter chip counts by colour and it works out each player's £, flagging any difference from the pot before settling.", adminOnly: true },
       { category: "Live game", type: "feature", text: "Seat draw: randomly draws seats and the dealer order with a reveal big enough for the TV, and it shows on the spectator view too." },
+      { category: "Install", type: "improvement", text: "Easier iPhone install: opened the link from WhatsApp, Instagram or another app? An Open in Safari button takes you straight there. Chrome, Edge and Firefox on iPhone get their own steps instead of being sent to Safari." },
+      { category: "Install", type: "improvement", text: "The install guide now shows a little picture of each button to tap, plus a one-off tip that puts Add to Home Screen at the top of the Share menu." },
       { category: "Calendar", type: "improvement", text: "Dates confirmed on the calendar now appear in the subscribable calendar feed." },
       { category: "Admin", type: "fix", text: "Add Player is now admin-only: the button is hidden for everyone else and the page itself is blocked.", adminOnly: true },
       { category: "Admin", type: "fix", text: "The year-in-review banner on the dashboard now appears reliably once games have loaded.", adminOnly: true },

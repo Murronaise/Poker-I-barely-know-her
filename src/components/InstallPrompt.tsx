@@ -5,7 +5,10 @@
 // - iPhone / iPad in Safari: three illustrated steps (menu → Share → View
 //   More → Add to Home Screen → open it and turn on notifications). iOS only delivers web push
 //   to home-screen apps, so this is how friends get game-weekend reminders.
-// - iPhone / iPad in another browser: asks them to reopen the site in Safari.
+// - iPhone / iPad in Chrome, Edge, Firefox…: that browser's own steps (they
+//   can add to the home screen themselves since iOS 16.4).
+// - iPhone / iPad inside another app's built-in browser (WhatsApp, Instagram…):
+//   an "Open in Safari" button, with copy-the-link as the fallback.
 // - Android / Chromium: captures `beforeinstallprompt` and offers a one-tap
 //   "Install app" button instead of Chrome's own mini-infobar.
 // - Desktop, already-installed (standalone) sessions, the live game table
@@ -23,15 +26,20 @@ import {
   ArrowRight,
   BellRing,
   Compass,
-  Copy,
   Download,
   Menu,
+  Share,
   SquarePlus,
   X,
   type LucideProps,
 } from "lucide-react";
 import { toast } from "sonner";
-import { copySiteLink, useInstallEnvironment } from "@/lib/install-platform";
+import {
+  copySiteLink,
+  iosAppName,
+  openInSafari,
+  useInstallEnvironment,
+} from "@/lib/install-platform";
 import { isLiveGameRoute } from "@/components/BottomTabBar";
 
 // ---------------------------------------------------------------------------
@@ -141,7 +149,7 @@ function isQuietRoute(pathname: string) {
 
 // ---------------------------------------------------------------------------
 
-type Variant = "ios-safari" | "ios-other-browser" | "android";
+type Variant = "ios-safari" | "ios-browser" | "ios-in-app" | "android";
 
 type Step = {
   icon: ComponentType<LucideProps>;
@@ -157,10 +165,16 @@ const IOS_SAFARI_STEPS: Step[] = [
   { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
 ];
 
-const IOS_OTHER_BROWSER_STEPS: Step[] = [
-  { icon: Copy, title: "Copy the link", hint: "Tap Copy link" },
-  { icon: Compass, title: "Paste in Safari", hint: "The compass app" },
-  { icon: SquarePlus, title: "Add to Home Screen", hint: "Share → View More" },
+const IOS_BROWSER_STEPS: Step[] = [
+  { icon: Share, title: "Tap Share", hint: "Address bar, or the ••• menu" },
+  { icon: SquarePlus, title: "Add to Home Screen", hint: "View More if it's hidden" },
+  { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
+];
+
+const IOS_IN_APP_STEPS: Step[] = [
+  { icon: Compass, title: "Open in Safari", hint: "Tap the button below" },
+  { icon: Menu, title: "Menu, then Share", hint: "☰ or ••• by the address bar" },
+  { icon: SquarePlus, title: "Add to Home Screen", hint: "Tap View More first" },
 ];
 
 const COPY: Record<Variant, { eyebrow: string; body: string }> = {
@@ -168,9 +182,13 @@ const COPY: Record<Variant, { eyebrow: string; body: string }> = {
     eyebrow: "Get reminders",
     body: "iPhone only sends game-weekend reminders to home-screen apps.",
   },
-  "ios-other-browser": {
+  "ios-browser": {
+    eyebrow: "Get reminders",
+    body: "iPhone only sends game-weekend reminders to home-screen apps. You can add it right from this browser.",
+  },
+  "ios-in-app": {
     eyebrow: "Open in Safari",
-    body: "Home-screen install (and game-weekend reminders) works best from Safari.",
+    body: "This app's built-in browser can't add to your home screen. Open the site in Safari first.",
   },
   android: {
     eyebrow: "Install the app",
@@ -186,7 +204,7 @@ export default function InstallPrompt() {
 
   let variant: Variant | null = null;
   if (env && !dismissed && !isQuietRoute(pathname)) {
-    if (env === "ios-safari" || env === "ios-other-browser") variant = env;
+    if (env === "ios-safari" || env === "ios-browser" || env === "ios-in-app") variant = env;
     else if (env === "android" && installEvent) variant = "android";
   }
 
@@ -203,9 +221,22 @@ function InstallCard({ variant }: { variant: Variant }) {
   const steps =
     variant === "ios-safari"
       ? IOS_SAFARI_STEPS
-      : variant === "ios-other-browser"
-        ? IOS_OTHER_BROWSER_STEPS
-        : null;
+      : variant === "ios-browser"
+        ? IOS_BROWSER_STEPS
+        : variant === "ios-in-app"
+          ? IOS_IN_APP_STEPS
+          : null;
+
+  const onOpenSafari = async () => {
+    if (await openInSafari("/install")) return;
+    const app = iosAppName();
+    toast.message("Safari didn't open", {
+      description: app
+        ? `Tap ••• in ${app} and pick Open in Safari, or copy the link.`
+        : "Look for Open in Safari in this app's ••• menu, or copy the link.",
+      action: { label: "Copy link", onClick: () => void onCopy() },
+    });
+  };
 
   const onCopy = async () => {
     if (await copySiteLink()) {
@@ -316,14 +347,14 @@ function InstallCard({ variant }: { variant: Variant }) {
               </button>
             )}
 
-            {variant === "ios-other-browser" && (
+            {variant === "ios-in-app" && (
               <button
                 type="button"
-                onClick={onCopy}
+                onClick={onOpenSafari}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
-                <Copy size={14} />
-                Copy link
+                <Compass size={14} />
+                Open in Safari
               </button>
             )}
           </div>

@@ -11,10 +11,21 @@ import { useSyncExternalStore } from "react";
 export type InstallEnvironment =
   /** Already running from the home screen (standalone display mode). */
   | "installed"
-  /** iPhone / iPad in Safari: Share → Add to Home Screen. */
+  /** iPhone / iPad in Safari: menu → Share → View More → Add to Home Screen. */
   | "ios-safari"
-  /** iPhone / iPad in Chrome, Firefox, Edge or an in-app browser. */
-  | "ios-other-browser"
+  /**
+   * iPhone / iPad in Chrome, Edge, Firefox, Opera or DuckDuckGo. Since iOS
+   * 16.4 these can add a home-screen web app themselves (it runs on WebKit,
+   * same as Safari's), so they get their own steps instead of "use Safari".
+   */
+  | "ios-browser"
+  /**
+   * iPhone / iPad inside another app's built-in browser (WhatsApp,
+   * Instagram, Facebook, Messenger, Snapchat, TikTok, X, LinkedIn, the
+   * Google app…). These can't add to the home screen at all, so the page
+   * has to be opened in Safari first.
+   */
+  | "ios-in-app"
   /** Android: Chromium's own install prompt (beforeinstallprompt). */
   | "android"
   /** Desktop and anything else. */
@@ -22,10 +33,37 @@ export type InstallEnvironment =
 
 const STANDALONE_QUERY = "(display-mode: standalone)";
 
-// Third-party iOS browsers and in-app web views (Facebook, Instagram, Google
-// app, LINE). Add to Home Screen with working web push is most reliable from
-// Safari itself, so these get told to switch.
-const IOS_NON_SAFARI = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//;
+// Full browsers on iOS that can "Add to Home Screen" (iOS 16.4+).
+const IOS_BROWSERS: [RegExp, string][] = [
+  [/CriOS\//, "Chrome"],
+  [/EdgiOS\//, "Edge"],
+  [/FxiOS\//, "Firefox"],
+  [/OPiOS\/|OPT\//, "Opera"],
+  [/DuckDuckGo\//, "DuckDuckGo"],
+];
+
+// Apps that open links in their own built-in browser. Checked before the
+// browsers above (some in-app views also carry a CriOS-like token).
+const IOS_IN_APPS: [RegExp, string][] = [
+  [/WhatsApp/i, "WhatsApp"],
+  [/Instagram/, "Instagram"],
+  [/FBAN\/MessengerForiOS|FB_IAB\/MESSENGER|MessengerLite/, "Messenger"],
+  [/FBAN|FBAV|FBIOS/, "Facebook"],
+  [/Snapchat/, "Snapchat"],
+  [/musical_ly|BytedanceWebview|TikTok/i, "TikTok"],
+  [/Twitter/, "X"],
+  [/LinkedInApp/, "LinkedIn"],
+  [/Pinterest/, "Pinterest"],
+  [/Line\//, "LINE"],
+  [/Discord/, "Discord"],
+  [/GSA\//, "the Google app"],
+];
+
+function isAppleMobile(ua: string): boolean {
+  // iPadOS 13+ reports a desktop Mac user agent; touch support gives it away.
+  const isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  return /iPhone|iPad|iPod/.test(ua) || isIPadOS;
+}
 
 export function isRunningStandalone(): boolean {
   if (window.matchMedia(STANDALONE_QUERY).matches) return true;
@@ -37,15 +75,53 @@ export function detectInstallEnvironment(): InstallEnvironment {
   if (isRunningStandalone()) return "installed";
 
   const ua = navigator.userAgent;
-  // iPadOS 13+ reports a desktop Mac user agent; touch support gives it away.
-  const isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
-  if (/iPhone|iPad|iPod/.test(ua) || isIPadOS) {
-    // Real Safari always carries a "Safari/" token; bare WKWebViews don't.
-    if (IOS_NON_SAFARI.test(ua) || !/Safari\//.test(ua)) return "ios-other-browser";
+  if (isAppleMobile(ua)) {
+    if (IOS_IN_APPS.some(([re]) => re.test(ua))) return "ios-in-app";
+    if (IOS_BROWSERS.some(([re]) => re.test(ua))) return "ios-browser";
+    // Real Safari always carries a "Safari/" token; bare WKWebViews (most
+    // in-app browsers we don't know by name) don't.
+    if (!/Safari\//.test(ua)) return "ios-in-app";
     return "ios-safari";
   }
   if (/Android/i.test(ua)) return "android";
   return "desktop";
+}
+
+/**
+ * Display name of the iOS browser or app we're in ("Chrome", "WhatsApp"…),
+ * or null when unknown / not iOS. Client only (reads navigator).
+ */
+export function iosAppName(): string | null {
+  const ua = navigator.userAgent;
+  if (!isAppleMobile(ua)) return null;
+  for (const [re, name] of IOS_IN_APPS) if (re.test(ua)) return name;
+  for (const [re, name] of IOS_BROWSERS) if (re.test(ua)) return name;
+  return null;
+}
+
+/**
+ * Ask iOS to open this site in Safari, using the x-safari-https:// link
+ * scheme (iOS 17+). Works from Chrome and the other browsers, and from most
+ * in-app browsers (some show an "Open in Safari?" prompt first). Resolves
+ * false if, after a moment, we're still on this page, which means it was
+ * blocked, so the caller can fall back to copying the link.
+ */
+export function openInSafari(path = "/install"): Promise<boolean> {
+  const url = new URL(path, window.location.origin);
+  return new Promise((resolve) => {
+    let left = false;
+    const onHide = () => {
+      if (document.visibilityState === "hidden") left = true;
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    window.location.href = `x-safari-${url.href}`;
+    window.setTimeout(() => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+      resolve(left);
+    }, 1500);
+  });
 }
 
 function subscribeDisplayMode(onChange: () => void) {

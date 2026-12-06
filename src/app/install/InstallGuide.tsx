@@ -2,10 +2,12 @@
 
 // Body of /install. Static instructions for iPhone and Android, plus a small
 // device-aware layer (added after hydration only): the matching platform card
-// gets a "This device" tag, and people who are already in the installed app,
-// in a non-Safari iOS browser, or on a computer get a banner aimed at them.
+// gets a "This device" tag, iPhone users in Chrome/Edge/Firefox get that
+// browser's steps, and people who are already in the installed app, inside
+// another app's built-in browser (WhatsApp, Instagram…), or on a computer
+// get a banner aimed at them.
 
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -21,6 +23,8 @@ import {
   Globe,
   Menu,
   MonitorSmartphone,
+  Pin,
+  Share,
   Smartphone,
   SquarePlus,
   TabletSmartphone,
@@ -29,15 +33,28 @@ import {
 import { toast } from "sonner";
 import {
   copySiteLink,
+  iosAppName,
+  openInSafari,
   useInstallEnvironment,
   type InstallEnvironment,
 } from "@/lib/install-platform";
+import {
+  AddToHomeVisual,
+  ChromeShareVisual,
+  HomeIconVisual,
+  MenuShareVisual,
+  PinActionVisual,
+  SafariAppVisual,
+  ViewMoreVisual,
+} from "./StepVisuals";
 import BackLink from "@/components/BackLink";
 
 type Step = {
   icon: ComponentType<LucideProps>;
   title: string;
   body: ReactNode;
+  /** Small drawing of the control to tap (see StepVisuals). */
+  visual?: ReactNode;
 };
 
 /** Names of on-screen buttons and menu items, styled so they stand out. */
@@ -51,10 +68,11 @@ const IPHONE_STEPS: Step[] = [
     title: "Open this page in Safari",
     body: (
       <>
-        Safari is the blue compass app. If the link opened in Chrome or inside another app,
-        copy it and paste it into Safari first.
+        Safari is the blue compass app. Opened the link from WhatsApp, Instagram or another
+        app? Use the <Ui>Open in Safari</Ui> button at the top of this page first.
       </>
     ),
+    visual: <SafariAppVisual />,
   },
   // Matches Safari on iOS 26 and 27. iOS 27 moved Share into the menu next to
   // the address bar, and on both versions Add to Home Screen is hidden behind
@@ -70,6 +88,7 @@ const IPHONE_STEPS: Step[] = [
         that instead.
       </>
     ),
+    visual: <MenuShareVisual />,
   },
   {
     icon: CircleChevronDown,
@@ -80,6 +99,7 @@ const IPHONE_STEPS: Step[] = [
         button with a down arrow) to see the full list.
       </>
     ),
+    visual: <ViewMoreVisual />,
   },
   {
     icon: SquarePlus,
@@ -90,13 +110,62 @@ const IPHONE_STEPS: Step[] = [
         the bottom, tap <Ui>Edit Actions</Ui> and add <Ui>Add to Home Screen</Ui>.
       </>
     ),
+    visual: <AddToHomeVisual />,
   },
   {
     icon: Smartphone,
     title: "Open it from your home screen",
     body: <>Look for the green chip icon. It opens full-screen, just like an app.</>,
+    visual: <HomeIconVisual />,
   },
 ];
+
+// Chrome, Edge, Firefox etc. on iPhone (iOS 16.4+) can add to the home
+// screen themselves, so they aren't sent off to Safari.
+function iphoneBrowserSteps(browser: string): Step[] {
+  return [
+    {
+      icon: Share,
+      title: `Tap Share in ${browser}`,
+      body: (
+        <>
+          In Chrome, the <Ui>Share</Ui> button (a square with an up arrow) is at the right of
+          the address bar. In Edge or Firefox, open the menu (<Ui>•••</Ui> or <Ui>☰</Ui>) and
+          tap <Ui>Share</Ui>.
+        </>
+      ),
+      visual: <ChromeShareVisual />,
+    },
+    {
+      icon: CircleChevronDown,
+      title: "Tap View More if you need to",
+      body: (
+        <>
+          If <Ui>Add to Home Screen</Ui> isn&apos;t in the list, tap <Ui>View More</Ui> (the
+          round button with a down arrow) or scroll down.
+        </>
+      ),
+      visual: <ViewMoreVisual />,
+    },
+    {
+      icon: SquarePlus,
+      title: "Tap Add to Home Screen, then Add",
+      body: (
+        <>
+          Leave <Ui>Open as Web App</Ui> on if you see it, then tap <Ui>Add</Ui>. Not there?
+          Your iPhone needs iOS 16.4 or newer, or use Safari instead.
+        </>
+      ),
+      visual: <AddToHomeVisual />,
+    },
+    {
+      icon: Smartphone,
+      title: "Open it from your home screen",
+      body: <>Look for the green chip icon. It opens full-screen, just like an app.</>,
+      visual: <HomeIconVisual />,
+    },
+  ];
+}
 
 const ANDROID_STEPS: Step[] = [
   {
@@ -130,7 +199,10 @@ const NOTIFICATION_FLOW = [
 
 export default function InstallGuide() {
   const env = useInstallEnvironment();
-  const onIOS = env === "ios-safari" || env === "ios-other-browser";
+  const onIOS = env === "ios-safari" || env === "ios-browser" || env === "ios-in-app";
+  // env is only non-null on the client, so navigator is safe to read here.
+  const browser = env === "ios-browser" ? iosAppName() ?? "your browser" : null;
+  const iphoneSteps = browser ? iphoneBrowserSteps(browser) : IPHONE_STEPS;
 
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 safe-pb">
@@ -178,11 +250,12 @@ export default function InstallGuide() {
         <div className="grid gap-4 md:grid-cols-2">
           <PlatformCard
             icon={Smartphone}
-            eyebrow="Safari"
+            eyebrow={browser ?? "Safari"}
             title="iPhone & iPad"
-            steps={IPHONE_STEPS}
+            steps={iphoneSteps}
             thisDevice={onIOS}
             delay={0.15}
+            footer={<PinTip />}
           />
           <PlatformCard
             icon={TabletSmartphone}
@@ -277,6 +350,7 @@ function PlatformCard({
   steps,
   thisDevice,
   delay,
+  footer,
 }: {
   icon: ComponentType<LucideProps>;
   eyebrow: string;
@@ -284,6 +358,7 @@ function PlatformCard({
   steps: Step[];
   thisDevice: boolean;
   delay: number;
+  footer?: ReactNode;
 }) {
   return (
     <motion.section
@@ -343,26 +418,46 @@ function PlatformCard({
               <p className="text-xs md:text-sm text-white/50 leading-relaxed mt-0.5">
                 {step.body}
               </p>
+              {step.visual}
             </div>
           </motion.li>
         ))}
       </ol>
+      {footer}
     </motion.section>
   );
 }
 
-const BANNERS: Partial<
-  Record<
-    InstallEnvironment,
-    {
-      icon: ComponentType<LucideProps>;
-      title: string;
-      body: string;
-      tone: string;
-      iconTone: string;
-    }
-  >
-> = {
+/** One-off tweak that turns five taps into three on every future install. */
+function PinTip() {
+  return (
+    <div className="mt-5 rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-3.5">
+      <div className="flex items-center gap-2">
+        <Pin size={14} className="text-cyan-400 shrink-0" aria-hidden="true" />
+        <p className="text-xs font-black tracking-widest uppercase text-cyan-400">
+          Make it quicker next time
+        </p>
+      </div>
+      <p className="mt-1.5 text-xs md:text-sm text-white/55 leading-relaxed">
+        In the share sheet, tap <Ui>View More</Ui>, scroll to the bottom and tap{" "}
+        <Ui>Edit Actions</Ui>. Tap the green <Ui>+</Ui> next to <Ui>Add to Home Screen</Ui>{" "}
+        to add it to your favourites, then <Ui>Done</Ui>. From then on it&apos;s right at the
+        top of Share, no View More needed.
+      </p>
+      <PinActionVisual />
+    </div>
+  );
+}
+
+type Banner = {
+  icon: ComponentType<LucideProps>;
+  title: string;
+  body: string;
+  tone: string;
+  iconTone: string;
+};
+
+const BANNERS: Partial<Record<InstallEnvironment, Banner>> = {
   installed: {
     icon: CircleCheck,
     title: "You're in the app",
@@ -370,10 +465,10 @@ const BANNERS: Partial<
     tone: "border-[#39FF14]/40 bg-[#39FF14]/10",
     iconTone: "text-[#39FF14]",
   },
-  "ios-other-browser": {
+  "ios-in-app": {
     icon: Compass,
-    title: "Open this page in Safari",
-    body: "You're in another browser. Copy the link, then paste it into Safari's address bar.",
+    title: "Open this page in Safari first",
+    body: "You're in another app's built-in browser, which can't add to your home screen.",
     tone: "border-yellow-400/40 bg-yellow-400/10",
     iconTone: "text-yellow-400",
   },
@@ -387,15 +482,20 @@ const BANNERS: Partial<
 };
 
 function StatusBanner({ env }: { env: InstallEnvironment | null }) {
+  const [safariFailed, setSafariFailed] = useState(false);
   const banner = env ? BANNERS[env] : undefined;
   if (!banner) return null;
   const Icon = banner.icon;
+  const inApp = env === "ios-in-app";
+  // Name the app when we can ("You're in WhatsApp's built-in browser…").
+  const app = inApp ? iosAppName() : null;
+  const body = app ? `You're in ${app}'s built-in browser, which can't add to your home screen.` : banner.body;
 
   const onCopy = async () => {
     if (await copySiteLink("/install")) {
       toast.success("Link copied", {
         description:
-          env === "desktop" ? "Send it to your phone." : "Paste it into Safari's address bar.",
+          env === "desktop" ? "Send it to your phone." : "Open Safari and paste it into the address bar.",
       });
     } else {
       toast.error("Couldn't copy the link", {
@@ -403,6 +503,21 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
       });
     }
   };
+
+  const onOpenSafari = async () => {
+    const opened = await openInSafari("/install");
+    if (!opened) {
+      setSafariFailed(true);
+      toast.message("Safari didn't open", {
+        description: app
+          ? `Tap ••• or the compass in ${app} and pick Open in Safari, or copy the link.`
+          : "Look for Open in Safari in this app's ••• menu, or copy the link.",
+      });
+    }
+  };
+
+  const buttonClass =
+    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[10px] sm:text-xs font-black tracking-widest uppercase shrink-0 transition-colors";
 
   return (
     <motion.div
@@ -417,7 +532,13 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
           <p className="text-xs font-black tracking-widest uppercase text-white/80">
             {banner.title}
           </p>
-          <p className="text-sm text-white/60">{banner.body}</p>
+          <p className="text-sm text-white/60">{body}</p>
+          {inApp && safariFailed && (
+            <p className="text-xs text-white/45 mt-1">
+              Most apps have <Ui>Open in Safari</Ui> (or <Ui>Open in browser</Ui>) in their{" "}
+              <Ui>•••</Ui> or share menu.
+            </p>
+          )}
         </div>
       </div>
       {env === "installed" ? (
@@ -428,12 +549,27 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
           Account
           <ArrowRight size={14} />
         </Link>
+      ) : inApp ? (
+        <div className="flex gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenSafari}
+            className={`${buttonClass} bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400/50 text-yellow-300`}
+          >
+            <Compass size={14} />
+            Open in Safari
+          </button>
+          <button
+            type="button"
+            onClick={onCopy}
+            className={`${buttonClass} border border-white/15 text-white/70 hover:text-white`}
+          >
+            <Copy size={14} />
+            Copy link
+          </button>
+        </div>
       ) : (
-        <button
-          type="button"
-          onClick={onCopy}
-          className={`inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-black tracking-widest uppercase shrink-0 ${banner.iconTone}`}
-        >
+        <button type="button" onClick={onCopy} className={`${buttonClass} ${banner.iconTone}`}>
           <Copy size={14} />
           Copy link
         </button>
