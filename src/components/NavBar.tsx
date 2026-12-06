@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
 import {
-  Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3,
+  Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords,
   type LucideIcon,
 } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
@@ -34,6 +34,7 @@ const links = [
 // Stats, which previously had no menu entry at all.
 type MenuLink = { href: string; label: string; icon: LucideIcon };
 const secondaryLinks: MenuLink[] = [
+  { href: "/rivals", label: "Rivals", icon: Swords },
   { href: "/changelog", label: "What's New", icon: Sparkles },
   { href: "/install", label: "Install the App", icon: Download },
 ];

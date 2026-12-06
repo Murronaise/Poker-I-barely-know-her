@@ -46,6 +46,7 @@ import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
 import BackLink from "@/components/BackLink";
+import ProfileRivals from "@/components/ProfileRivals";
 
 // Storage bucket rejects anything outside this set, but doing the check
 // client-side gives users a fast error message and avoids burning their
@@ -896,6 +897,9 @@ export default function ProfilePage({
             </div>
           )}
         </CollapsibleSection>
+        {/* Rivals — best opponent / nemesis, links to /rivals */}
+        {playerSessions.length > 0 && <ProfileRivals playerName={playerName} games={games} />}
+
         {/* Head-to-Head */}
         {h2hEntries.length > 0 && (
           <CollapsibleSection

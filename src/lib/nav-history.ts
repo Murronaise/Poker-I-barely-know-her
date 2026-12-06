@@ -107,6 +107,8 @@ export function labelForPath(path: string): string {
       return "Leaderboards";
     case "stats":
       return "Stats";
+    case "rivals":
+      return "Rivals";
     case "account":
       return "Account";
     case "admin":

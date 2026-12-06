@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
+import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus, Swords } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -76,6 +76,14 @@ export default async function LeaderboardsPage({
           </h1>
           <p className="text-white/50 text-base mt-2">{category.subtitle}</p>
         </div>
+        <Link
+          href="/rivals"
+          className="ml-auto shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] transition-all"
+        >
+          <Swords size={14} className="text-[#39FF14]" />
+          <span className="hidden sm:inline">Head-to-head</span>
+          <span className="sm:hidden">Rivals</span>
+        </Link>
       </div>
 
       {/* Category Switcher — sticky on mobile so users can change category
