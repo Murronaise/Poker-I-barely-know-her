@@ -23,6 +23,8 @@ import {
   VolumeX,
   Users,
   UserPlus,
+  Armchair,
+  Coins,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
@@ -59,8 +61,12 @@ import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
 import TestGameBanner from "@/components/TestGameBanner";
+import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
+import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
+import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
+import { loadRememberedChipSet, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 type PlayerState = {
   name: string;
@@ -395,6 +401,13 @@ function LiveGameBoard({
   const [showAddPlayer, setShowAddPlayer] = useState(false);
   const [addName, setAddName] = useState("");
   const [addBuyIn, setAddBuyIn] = useState("");
+  // Host tools (src/components/host-tools): seat draw and chip counter.
+  // Both results ride in the snapshot so a reload or spectator sees them.
+  const [seating, setSeating] = useState<SeatDraw | undefined>(restored?.seating);
+  const [chips, setChips] = useState<ChipCountState | undefined>(restored?.chips);
+  const [hostTool, setHostTool] = useState<
+    null | { kind: "seats"; animate: boolean } | { kind: "chips"; initialSet: ChipDenom[] }
+  >(null);
   const [events, setEvents] = useState<GameEvent[]>(() => {
     if (restored) {
       return restored.events.map((e) => ({ ...e, ts: new Date(e.ts) }));
@@ -494,6 +507,8 @@ function LiveGameBoard({
       maxTime,
       endsAt,
       endsAt === null ? remainingMs : null,
+      seating ?? null,
+      chips ?? null,
     ]);
     const prev = lastContentRef.current;
     const changed = !prev || prev.key !== key;
@@ -504,7 +519,7 @@ function LiveGameBoard({
         : prev.updatedAt;
     lastContentRef.current = { key, updatedAt };
     const snapshot: LiveGameSnapshot = {
-      v: 2,
+      v: 3,
       updatedAt,
       meta: isTest ? { venue, test: true } : { venue },
       players,
@@ -520,6 +535,8 @@ function LiveGameBoard({
         remainingMs: endsAt === null ? remainingMs : Math.max(0, timeLeft * 1000),
       },
       blinds,
+      ...(seating ? { seating } : {}),
+      ...(chips ? { chips } : {}),
     };
     lastSnapshotRef.current = snapshot;
     if (changed) saveLiveGameState(gameId, snapshot);
@@ -527,7 +544,7 @@ function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, isTest, restored, sync]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, isTest, restored, sync, seating, chips]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer
@@ -674,7 +691,7 @@ function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer) return;
+      if (showResults || showConfig || showAddPlayer || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -696,7 +713,7 @@ function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, maxTime, smallBlind, bigBlind]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, hostTool, maxTime, smallBlind, bigBlind]);
 
   // When the timer is expired, "Start" auto-advances to the next blind level
   // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
@@ -968,6 +985,32 @@ function LiveGameBoard({
     playRebuySound({ muted: muted() });
     toast.success(`${name} added to the table.`);
     setShowAddPlayer(false);
+  };
+
+  // ---- Host tools ----
+  // Seat draw: everyone still at the table (everyone, before cash-outs).
+  const drawSeatsNow = () => {
+    const seated = players.filter((p) => p.cashOut === null);
+    const names = (seated.length >= 2 ? seated : players).map((p) => p.name);
+    const draw = drawSeats(names);
+    setSeating(draw);
+    setHostTool({ kind: "seats", animate: true });
+    playStartSound({ muted: muted() });
+    addEvent({
+      type: "seats",
+      label: `Seats drawn · ${draw.seats[draw.dealerSeat]} deals first`,
+    });
+  };
+  // Chip counter: a counted stack becomes that player's cash-out.
+  const applyChipCounts = (next: ChipCountState, cashOuts: Record<string, number | null>) => {
+    setChips(next);
+    setPlayers((prev) =>
+      prev.map((p) => (p.name in cashOuts ? { ...p, cashOut: cashOuts[p.name] } : p)),
+    );
+    for (const name of Object.keys(cashOuts)) clearDraft(name, "cashOut");
+    // Keep the cash-out cue tracker in step so blurring the table input
+    // later doesn't replay it.
+    setLastLoggedCashOuts((s) => ({ ...s, ...cashOuts }));
   };
 
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
@@ -1741,7 +1784,7 @@ function LiveGameBoard({
                 ev.type === "join" ? "→" :
                 ev.type === "bust" ? "✕" :
                 ev.type === "level" ? "▲" :
-                ev.type === "undo" ? "↩" : "·";
+                ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : "·";
               return (
                 <div key={ev.id} className="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-white/[0.03] transition-colors">
                   <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
@@ -1757,6 +1800,12 @@ function LiveGameBoard({
           </div>
         </div>
 
+        {chips && (
+          <ChipBalanceFlag
+            players={players}
+            onOpen={() => setHostTool({ kind: "chips", initialSet: chips.set })}
+          />
+        )}
         <button
           onClick={calculateResults}
           className="w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0"
@@ -1778,6 +1827,26 @@ function LiveGameBoard({
             <span className="text-xs font-mono tracking-widest uppercase text-white/30">
               {players.length} players
             </span>
+            <button
+              onClick={() =>
+                seating
+                  ? setHostTool({ kind: "seats", animate: false })
+                  : drawSeatsNow()
+              }
+              title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
+              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              <Armchair size={12} /> Seats
+            </button>
+            <button
+              onClick={() =>
+                setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })
+              }
+              title="Count chips to fill in cash-outs"
+              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              <Coins size={12} /> Chips
+            </button>
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
@@ -2025,6 +2094,29 @@ function LiveGameBoard({
             </button>
           </motion.form>
         </motion.div>
+      )}
+
+      {/* Host tools */}
+      <AnimatePresence>
+        {hostTool?.kind === "seats" && seating && (
+          <SeatDrawReveal
+            key={seating.drawnAt}
+            draw={seating}
+            players={players}
+            animate={hostTool.animate}
+            onRedraw={drawSeatsNow}
+            onClose={() => setHostTool(null)}
+          />
+        )}
+      </AnimatePresence>
+      {hostTool?.kind === "chips" && (
+        <ChipCounter
+          players={players}
+          chips={chips}
+          initialSet={hostTool.initialSet}
+          onChange={applyChipCounts}
+          onClose={() => setHostTool(null)}
+        />
       )}
 
       {/* Help Modal */}

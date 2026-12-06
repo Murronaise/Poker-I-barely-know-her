@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, ChevronRight, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import {
   spectatorTimeLeft,
   summarizeSnapshot,
@@ -308,6 +309,12 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             ))}
           </motion.div>
 
+          {snapshot.seating && (
+            <motion.div {...fade(3)}>
+              <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />
+            </motion.div>
+          )}
+
           <motion.div
             {...fade(3)}
             className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
@@ -329,7 +336,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                           ? "text-yellow-400"
                           : "text-white/40";
                 const icon =
-                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : "·";
+                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : "·";
                 const ts = Date.parse(ev.ts);
                 return (
                   <div key={ev.id} className="flex items-start gap-2 px-2 py-1.5 rounded-lg">

@@ -23,6 +23,7 @@ import { createSupabaseBrowserClient } from "./supabase/client";
 import { isAdminDb } from "./auth";
 import {
   isLiveGameSnapshot,
+  migrateLiveGameSnapshot,
   useLiveGameId,
   type LiveGameSnapshot,
 } from "./live-game-store";
@@ -95,7 +96,7 @@ export async function fetchLiveGame(
   // The column is authoritative for "when"; keep the embedded stamp in step
   // so the restored board doesn't look newer or older than the row it came
   // from.
-  return { ...meta, state: { ...data.state, updatedAt: meta.updatedAtMs } };
+  return { ...meta, state: { ...migrateLiveGameSnapshot(data.state), updatedAt: meta.updatedAtMs } };
 }
 
 /** Lightweight "who wrote last, and when" probe used before each save. */
