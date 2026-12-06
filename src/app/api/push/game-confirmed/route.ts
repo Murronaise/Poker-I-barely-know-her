@@ -163,6 +163,7 @@ export async function POST(req: NextRequest) {
             : "You're in. See you there!",
           url: "/",
           webUrl,
+          type: "game-confirmed",
         })
       : Promise.resolve(empty),
     otherRecipients.length > 0
@@ -171,6 +172,8 @@ export async function POST(req: NextRequest) {
           body: `${when}. ${inCount === 0 ? "Be the first in" : `${inCount} in so far`}. Tap to join.`,
           url: "/",
           webUrl,
+          type: "game-confirmed",
+          rsvp: { optionIds: [optionId], lastDate: date },
         })
       : Promise.resolve(empty),
   ]);

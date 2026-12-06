@@ -21,7 +21,7 @@
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v3";
+const CACHE_VERSION = "poker-tracker-v4";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico"];
 
@@ -176,12 +176,24 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Push: the server (src/lib/web-push.ts) sends JSON { title, body, url }.
+// Push: the server (src/lib/web-push.ts) sends JSON
+//   { title, body, url, type?, rsvpToken? }.
 // iOS revokes a subscription if a push arrives and no notification is shown,
 // so we ALWAYS show one, falling back to a generic message if the payload is
 // missing or malformed.
+//
+// One-tap RSVP: when the payload carries `rsvpToken`, the notification gets
+// "I'm in" / "I'm out" buttons. Tapping one POSTs the token to
+// /api/rsvp/quick (the worker has no session cookie; the signed token is the
+// auth) and replaces the notification with a confirmation. Browsers without
+// notification actions (iPhone) ignore the buttons; a tap on the body opens
+// `url`, which points at that weekend on the calendar.
 const NOTIFICATION_ICON = "/icons/icon-192.png";
 const NOTIFICATION_BADGE = "/icons/badge-96.png";
+const RSVP_ACTIONS = [
+  { action: "rsvp-yes", title: "I'm in" },
+  { action: "rsvp-no", title: "I'm out" },
+];
 
 /** Only same-site paths are allowed as click targets. */
 function safePath(url) {
@@ -197,32 +209,82 @@ self.addEventListener("push", (event) => {
   }
   const title = typeof payload.title === "string" && payload.title ? payload.title : "Poker Tracker";
   const body = typeof payload.body === "string" ? payload.body : "";
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: NOTIFICATION_ICON,
-      badge: NOTIFICATION_BADGE,
-      data: { url: safePath(payload.url) },
-    }),
-  );
+  const rsvpToken =
+    typeof payload.rsvpToken === "string" && payload.rsvpToken.length < 2000 ? payload.rsvpToken : null;
+  const options = {
+    body,
+    icon: NOTIFICATION_ICON,
+    badge: NOTIFICATION_BADGE,
+    data: { url: safePath(payload.url), rsvpToken },
+  };
+  if (rsvpToken) {
+    options.actions = RSVP_ACTIONS;
+    // A later push about the same thing replaces this one.
+    options.tag = "rsvp:" + (typeof payload.type === "string" ? payload.type : "rsvp");
+  }
+  event.waitUntil(self.registration.showNotification(title, options));
 });
+
+async function quickRsvp(token, response, url) {
+  let title;
+  let body;
+  try {
+    const res = await fetch("/api/rsvp/quick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, response }),
+      credentials: "omit",
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.ok) {
+      title = res.status === 410 ? "Too late to answer here" : "Couldn't save your answer";
+      body = "Tap to open the calendar and answer there.";
+    } else if (response === "yes") {
+      title = "You're in ✓";
+      body =
+        typeof json.inCount === "number"
+          ? `${json.inCount} in so far. Tap to see the calendar.`
+          : "Tap to see the calendar.";
+    } else {
+      title = "You're out";
+      body = "Thanks for letting everyone know. Tap to change your mind.";
+    }
+  } catch {
+    title = "Couldn't save your answer";
+    body = "No connection. Tap to open the calendar and answer there.";
+  }
+  await self.registration.showNotification(title, {
+    body,
+    icon: NOTIFICATION_ICON,
+    badge: NOTIFICATION_BADGE,
+    tag: "rsvp-result",
+    data: { url },
+  });
+}
+
+async function openOrFocus(target) {
+  const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const existing = wins.find((w) => w.url.startsWith(self.location.origin));
+  if (existing) {
+    try {
+      await existing.focus();
+      if ("navigate" in existing) return await existing.navigate(target);
+      return;
+    } catch {
+      // Fall through to opening a fresh window.
+    }
+  }
+  return self.clients.openWindow(target);
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(safePath(event.notification.data && event.notification.data.url), self.location.origin).href;
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (wins) => {
-      const existing = wins.find((w) => w.url.startsWith(self.location.origin));
-      if (existing) {
-        try {
-          await existing.focus();
-          if ("navigate" in existing) return await existing.navigate(target);
-          return;
-        } catch {
-          // Fall through to opening a fresh window.
-        }
-      }
-      return self.clients.openWindow(target);
-    }),
-  );
+  const data = event.notification.data || {};
+  const path = safePath(data.url);
+  if ((event.action === "rsvp-yes" || event.action === "rsvp-no") && typeof data.rsvpToken === "string") {
+    event.waitUntil(quickRsvp(data.rsvpToken, event.action === "rsvp-yes" ? "yes" : "no", path));
+    return;
+  }
+  const target = new URL(path, self.location.origin).href;
+  event.waitUntil(openOrFocus(target));
 });

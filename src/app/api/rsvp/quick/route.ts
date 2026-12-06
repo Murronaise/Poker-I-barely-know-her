@@ -1,0 +1,88 @@
+// POST /api/rsvp/quick   body: { token: string, response: "yes" | "no" }
+//
+// One-tap RSVP from a notification's "I'm in" / "I'm out" buttons. Called by
+// the service worker (public/sw.js), which has no session cookie, so the auth
+// is the signed token the push carried (src/lib/rsvp-action-token.ts): it
+// names the user and the calendar options (poll_options ids) it may answer,
+// and expires after the game date (8 days at most).
+//
+// Writes the same rsvps rows the calendar page does (one per option, upsert
+// on (poll_option_id, user_id)). Options whose date has passed are skipped.
+// Replies { ok, response, dates, inCount } so the worker can confirm.
+
+import { NextRequest, NextResponse } from "next/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
+import { todayIsoLondon } from "@/lib/push-sends";
+
+export const dynamic = "force-dynamic";
+
+function fail(status: number, error: string) {
+  return NextResponse.json({ ok: false, error }, { status });
+}
+
+export async function POST(req: NextRequest) {
+  const body = (await req.json().catch(() => null)) as
+    | { token?: unknown; response?: unknown }
+    | null;
+  const response = body?.response;
+  if (response !== "yes" && response !== "no") return fail(400, "response must be yes or no");
+  if (typeof body?.token !== "string") return fail(400, "token is required");
+
+  let verified: ReturnType<typeof verifyRsvpActionToken>;
+  try {
+    verified = verifyRsvpActionToken(body.token);
+  } catch (err) {
+    return fail(500, err instanceof Error ? err.message : String(err));
+  }
+  if (!verified.ok) {
+    return fail(verified.error === "expired" ? 410 : 401, verified.error);
+  }
+  const { u: userId, o: optionIds } = verified.claims;
+
+  let sb: ReturnType<typeof createSupabaseServiceClient>;
+  try {
+    sb = createSupabaseServiceClient();
+  } catch (err) {
+    return fail(500, err instanceof Error ? err.message : String(err));
+  }
+
+  const { data: optionRows, error: optionsErr } = await sb
+    .from("poll_options")
+    .select("id, poll_id, game_date")
+    .in("id", optionIds);
+  if (optionsErr) return fail(500, `options fetch: ${optionsErr.message}`);
+  const today = todayIsoLondon();
+  const options = ((optionRows ?? []) as { id: string; poll_id: string; game_date: string }[]).filter(
+    (o) => o.game_date >= today,
+  );
+  if (options.length === 0) return fail(410, "those dates have passed");
+
+  const { error: upsertErr } = await sb.from("rsvps").upsert(
+    options.map((o) => ({
+      poll_id: o.poll_id,
+      poll_option_id: o.id,
+      user_id: userId,
+      response,
+    })),
+    { onConflict: "poll_option_id,user_id" },
+  );
+  if (upsertErr) return fail(500, `rsvp save: ${upsertErr.message}`);
+
+  // Head count for the confirmation: distinct users in on any of these dates.
+  const dates = Array.from(new Set(options.map((o) => o.game_date))).sort();
+  let inCount: number | null = null;
+  const { data: yesRows, error: yesErr } = await sb
+    .from("rsvps")
+    .select("user_id")
+    .in(
+      "poll_option_id",
+      options.map((o) => o.id),
+    )
+    .eq("response", "yes");
+  if (!yesErr) {
+    inCount = new Set(((yesRows ?? []) as { user_id: string }[]).map((r) => r.user_id)).size;
+  }
+
+  return NextResponse.json({ ok: true, response, dates, inCount });
+}

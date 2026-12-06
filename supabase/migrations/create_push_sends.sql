@@ -13,6 +13,7 @@
 --                                                    page / weekend reminder
 --                                                    read to know it's on)
 --   settlement-reminder   <user id>:<ISO week>       weekly "you owe" nudge
+--   game-day              <YYYY-MM-DD>               "Poker tonight" morning push
 --
 -- Access model:
 --   * Only the server (service role) writes.

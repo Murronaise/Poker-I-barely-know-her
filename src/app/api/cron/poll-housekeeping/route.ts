@@ -15,7 +15,9 @@
 //
 // Also: after the verdict pass, sends the game-weekend push reminder (see
 // src/lib/rsvp-reminders.ts) on the Monday before a first/last weekend of
-// the month. Its result is reported as `summary.reminders`.
+// the month. Its result is reported as `summary.reminders`. Then, on the
+// day of a confirmed game, the "Poker tonight" push
+// (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //
 // What it no longer does:
 //   Auto-create polls. That has moved to the game-end trigger
@@ -39,6 +41,7 @@ import {
   type PollOption,
 } from "@/lib/polls";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
+import { sendGameDayReminders } from "@/lib/game-day-reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -187,10 +190,21 @@ async function runReminders() {
   }
 }
 
+async function runGameDay() {
+  try {
+    return await sendGameDayReminders();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[poll-housekeeping] game-day reminder failed", err);
+    return { skipped: true as const, reason: "error", error: message };
+  }
+}
+
 async function runAll() {
   const summary = await runHousekeeping();
   const reminders = await runReminders();
-  return { ...summary, reminders };
+  const gameDay = await runGameDay();
+  return { ...summary, reminders, gameDay };
 }
 
 export async function GET(req: NextRequest) {

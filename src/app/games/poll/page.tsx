@@ -36,6 +36,32 @@ export default function PollsCalendarPage() {
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
+  // ?date=YYYY-MM-DD (from a notification tap or a link): show that day's
+  // month and scroll to / highlight the day once the calendar has loaded.
+  const [focusIso, setFocusIso] = useState<string | null>(null);
+
+  useEffect(() => {
+    const iso = new URLSearchParams(window.location.search).get("date");
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    const [y, m] = iso.split("-").map((n) => parseInt(n, 10));
+    const id = window.setTimeout(() => {
+      setFocusIso(iso);
+      setBaseDate((prev) => {
+        const end = new Date(prev);
+        end.setMonth(end.getMonth() + 6);
+        const target = new Date(y, m - 1, 1);
+        // Keep the usual window when the date is already in it.
+        return target >= prev && target < end ? prev : target;
+      });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!focusIso || loading || !pollsAggregated) return;
+    const el = document.getElementById(`day-${focusIso}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusIso, loading, pollsAggregated]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -351,6 +377,7 @@ export default function PollsCalendarPage() {
                   onToggleVote={(optId) => handleVote(optId, "yes")}
                   confirmedDates={confirmedDates}
                   onConfirmDate={iAmAdmin ? handleConfirmDate : undefined}
+                  focusIso={focusIso}
                 />
               );
             })}
@@ -450,7 +477,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 }
 
 // --- Day Cell ---
-function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void }) {
+function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, isFocused?: boolean }) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
 
@@ -579,7 +606,9 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
 
   return (
     <button
-      className={btnClass + " select-none touch-manipulation"}
+      id={`day-${iso}`}
+      aria-current={isFocused ? "date" : undefined}
+      className={btnClass + " select-none touch-manipulation scroll-mt-24" + (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "")}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
@@ -617,7 +646,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void }) {
+function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void, focusIso?: string | null }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
   
   // Build calendar days
@@ -664,6 +693,7 @@ function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, 
               onToggleVote={onToggleVote}
               isConfirmed={confirmedDates.has(iso)}
               onConfirmDate={onConfirmDate}
+              isFocused={focusIso === iso}
             />
           );
         })}

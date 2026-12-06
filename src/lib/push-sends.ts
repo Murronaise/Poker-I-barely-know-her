@@ -15,7 +15,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const TABLE = "push_sends";
 
-export type PushSendKind = "game-settled" | "game-confirmed" | "settlement-reminder";
+export type PushSendKind =
+  | "game-settled"
+  | "game-confirmed"
+  | "settlement-reminder"
+  | "game-day";
 
 export type ClaimResult =
   | { status: "claimed" }

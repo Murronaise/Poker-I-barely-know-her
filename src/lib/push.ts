@@ -18,6 +18,9 @@
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendWebPushToUsers } from "@/lib/web-push";
+import { optedOutUserIds } from "@/lib/notification-prefs";
+import { reachablePushUserIds } from "@/lib/push-sends";
+import type { NotificationType } from "@/lib/notification-types";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const CHUNK_SIZE = 100;
@@ -31,6 +34,20 @@ export type PushMessage = {
   url?: string;
   /** Website path to open on tap for home-screen/browser subscribers. Defaults to `url`. */
   webUrl?: string;
+  /**
+   * Which switchable notification this is. When set, users who turned that
+   * type off (notification_preferences) are dropped. Omit for pushes that
+   * always go out (e.g. the test push).
+   */
+  type?: NotificationType;
+  /**
+   * Adds one-tap "I'm in" / "I'm out" buttons (web push on browsers that
+   * support notification actions, e.g. Android Chrome). Each recipient gets
+   * their own signed token for these calendar options (see
+   * src/lib/rsvp-action-token.ts). Browsers without actions (iPhone) just
+   * open `webUrl` on tap.
+   */
+  rsvp?: { optionIds: string[]; lastDate: string };
 };
 
 export type PushResult = {
@@ -168,12 +185,49 @@ export async function sendPushToUsers(
   userIds: string[] | "all",
   message: PushMessage,
 ): Promise<PushResult> {
+  if (message.type) {
+    const filtered = await applyPreferences(userIds, message.type);
+    if ("errors" in filtered) return filtered;
+    userIds = filtered.userIds;
+    if (userIds.length === 0) return { sent: 0, errors: [] };
+  }
   // Phone app (Expo) and website (Web Push) subscribers, in parallel.
   const [expo, web] = await Promise.all([
     sendExpoPush(userIds, message),
     sendWebPushToUsers(userIds, message),
   ]);
   return { sent: expo.sent + web.sent, errors: [...expo.errors, ...web.errors] };
+}
+
+/**
+ * Drop users who switched `type` off. "all" becomes an explicit list of
+ * reachable users. Fails open if the preferences table can't be read.
+ */
+async function applyPreferences(
+  userIds: string[] | "all",
+  type: NotificationType,
+): Promise<{ userIds: string[] } | PushResult> {
+  let sb: ReturnType<typeof createSupabaseServiceClient>;
+  try {
+    sb = createSupabaseServiceClient();
+  } catch (err) {
+    return { sent: 0, errors: [`push: ${errorMessage(err)}`] };
+  }
+  let ids: string[];
+  if (userIds === "all") {
+    try {
+      ids = await reachablePushUserIds(sb);
+    } catch (err) {
+      return { sent: 0, errors: [`push: ${errorMessage(err)}`] };
+    }
+  } else {
+    ids = Array.from(new Set(userIds));
+  }
+  const optedOut = await optedOutUserIds(sb, type);
+  if (optedOut.error) {
+    console.warn(`[push] couldn't read notification preferences (sending to everyone): ${optedOut.error}`);
+  }
+  return { userIds: ids.filter((id) => !optedOut.ids.has(id)) };
 }
 
 async function sendExpoPush(

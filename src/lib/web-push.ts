@@ -13,8 +13,9 @@ import webpush, { type WebPushError } from "web-push";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/web-push-config";
 import type { PushMessage, PushResult } from "@/lib/push";
+import { createRsvpActionToken } from "@/lib/rsvp-action-token";
 
-type SubscriptionRow = { endpoint: string; p256dh: string; auth: string };
+type SubscriptionRow = { endpoint: string; user_id: string; p256dh: string; auth: string };
 
 /** Host only, so logs never contain the full (capability-bearing) endpoint. */
 function endpointHost(endpoint: string): string {
@@ -40,7 +41,7 @@ export async function sendWebPushToUsers(
     return result;
   }
 
-  let query = sb.from("web_push_subscriptions").select("endpoint, p256dh, auth");
+  let query = sb.from("web_push_subscriptions").select("endpoint, user_id, p256dh, auth");
   if (userIds !== "all") query = query.in("user_id", Array.from(new Set(userIds)));
   const { data, error } = await query;
   if (error) {
@@ -56,11 +57,36 @@ export async function sendWebPushToUsers(
     return result;
   }
 
-  const payload = JSON.stringify({
+  const basePayload = {
     title: message.title,
     body: message.body,
     url: message.webUrl ?? message.url ?? "/",
-  });
+    ...(message.type ? { type: message.type } : {}),
+  };
+  // One-tap RSVP: each user gets their own signed token (the service worker
+  // has no session cookie). Payloads stay well under the 4 KB web push cap.
+  const payloadCache = new Map<string, string>();
+  const payloadFor = (userId: string): string => {
+    const hit = payloadCache.get(userId);
+    if (hit) return hit;
+    let payload: string;
+    try {
+      payload = JSON.stringify(
+        message.rsvp
+          ? {
+              ...basePayload,
+              rsvpToken: createRsvpActionToken(userId, message.rsvp.optionIds, message.rsvp.lastDate),
+            }
+          : basePayload,
+      );
+    } catch (err) {
+      // No token secret: send without buttons rather than not at all.
+      result.errors.push(`web push: rsvp token: ${err instanceof Error ? err.message : String(err)}`);
+      payload = JSON.stringify(basePayload);
+    }
+    payloadCache.set(userId, payload);
+    return payload;
+  };
   const options: webpush.RequestOptions = {
     vapidDetails: { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC_KEY, privateKey },
     TTL: 60 * 60 * 24, // keep trying for a day if the phone is offline
@@ -70,7 +96,7 @@ export async function sendWebPushToUsers(
   const dead: string[] = [];
   const outcomes = await Promise.allSettled(
     subs.map((s) =>
-      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, options),
+      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payloadFor(s.user_id), options),
     ),
   );
   outcomes.forEach((outcome, i) => {
