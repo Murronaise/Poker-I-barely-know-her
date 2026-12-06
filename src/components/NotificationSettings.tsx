@@ -8,6 +8,10 @@
 // iPhone rule: web push only exists once the site has been added to the Home
 // Screen (iOS 16.4+), and the permission prompt must come from a tap, so
 // the subscribe call runs straight from the button's click handler.
+//
+// Below that, per-type switches (RSVP reminders, game confirmed, game day,
+// results, money owed) stored in public.notification_preferences. They apply
+// to every device of the account, phone app included; all on by default.
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -15,6 +19,12 @@ import { motion } from "framer-motion";
 import { Bell, BellOff, BellRing, Send, Smartphone } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { VAPID_PUBLIC_KEY } from "@/lib/web-push-config";
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  NOTIFICATION_TYPES,
+  type NotificationPrefColumn,
+  type NotificationPrefs,
+} from "@/lib/notification-types";
 
 type Status =
   | "checking"
@@ -70,6 +80,128 @@ export async function unregisterThisBrowser(): Promise<void> {
   } catch {
     // ignore
   }
+}
+
+type PrefsState =
+  | { status: "loading" }
+  | { status: "signed-out" }
+  | { status: "unavailable" }
+  | { status: "ready"; userId: string; prefs: NotificationPrefs };
+
+function NotificationTypeSwitches() {
+  const supabase = createSupabaseBrowserClient();
+  const [state, setState] = useState<PrefsState>({ status: "loading" });
+  const [saving, setSaving] = useState<NotificationPrefColumn | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      const user = auth.user;
+      if (cancelled) return;
+      if (!user) {
+        setState({ status: "signed-out" });
+        return;
+      }
+      const { data, error: loadErr } = await supabase
+        .from("notification_preferences")
+        .select("rsvp_reminders, game_confirmed, results, money_owed, game_day")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (loadErr) {
+        setState({ status: "unavailable" });
+        return;
+      }
+      setState({
+        status: "ready",
+        userId: user.id,
+        prefs: { ...DEFAULT_NOTIFICATION_PREFS, ...((data ?? {}) as Partial<NotificationPrefs>) },
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase]);
+
+  if (state.status === "signed-out" || state.status === "unavailable") return null;
+
+  const toggle = async (column: NotificationPrefColumn) => {
+    if (state.status !== "ready" || saving) return;
+    const previous = state.prefs;
+    const next = { ...previous, [column]: !previous[column] };
+    setState({ ...state, prefs: next });
+    setSaving(column);
+    setError(null);
+    const { error: saveErr } = await supabase
+      .from("notification_preferences")
+      .upsert({ user_id: state.userId, ...next }, { onConflict: "user_id" });
+    if (saveErr) {
+      setState({ ...state, prefs: previous });
+      setError(`Couldn't save: ${saveErr.message}`);
+    }
+    setSaving(null);
+  };
+
+  return (
+    <div className="mt-6 pt-5 border-t border-white/10">
+      <h3 className="text-xs font-black uppercase tracking-widest text-white/50 mb-1">What to notify me about</h3>
+      <p className="text-xs text-white/40 mb-4">Applies to all your devices.</p>
+      {state.status === "loading" ? (
+        <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {NOTIFICATION_TYPES.map(({ column, label, description }, i) => {
+            const on = state.prefs[column];
+            return (
+              <motion.li
+                key={column}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: i * 0.04 }}
+              >
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() => void toggle(column)}
+                  disabled={saving !== null}
+                  className="w-full flex items-center justify-between gap-4 text-left bg-black/40 hover:bg-black/60 border border-white/10 hover:border-[#39FF14]/30 rounded-lg px-4 py-3 transition-colors disabled:cursor-wait"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-white">{label}</span>
+                    <span className="block text-xs text-white/40">{description}</span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={`relative shrink-0 w-11 h-6 rounded-full border transition-colors ${
+                      on
+                        ? "bg-[#39FF14]/30 border-[#39FF14]/60 shadow-[0_0_12px_rgba(57,255,20,0.35)]"
+                        : "bg-white/5 border-white/15"
+                    }`}
+                  >
+                    <motion.span
+                      layout
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                      className={`absolute top-0.5 size-[18px] rounded-full ${
+                        on ? "right-0.5 bg-[#39FF14]" : "left-0.5 bg-white/40"
+                      }`}
+                    />
+                  </span>
+                </button>
+              </motion.li>
+            );
+          })}
+        </ul>
+      )}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-red-400 mt-3">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function NotificationSettings() {
@@ -200,8 +332,8 @@ export default function NotificationSettings() {
         )}
       </div>
       <p className="text-xs text-white/40 mb-5">
-        A heads-up on the Monday before each game weekend if you haven&apos;t picked your days yet.
-        Nothing during a game.
+        Game-weekend reminders, game confirmations and results. On Android you can answer &quot;I&apos;m in&quot; /
+        &quot;I&apos;m out&quot; straight from the notification. Nothing during a game.
       </p>
 
       {status === "checking" && <div className="h-12 rounded-lg bg-white/5 animate-pulse" />}
@@ -277,6 +409,8 @@ export default function NotificationSettings() {
           </p>
         </div>
       )}
+
+      {status !== "checking" && <NotificationTypeSwitches />}
     </motion.section>
   );
 }

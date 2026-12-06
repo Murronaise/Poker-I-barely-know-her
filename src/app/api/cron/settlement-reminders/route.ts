@@ -238,6 +238,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
           body: outcome.body,
           url: "/",
           webUrl: outcome.webUrl,
+          type: "money-owed",
         });
         if (result.sent === 0) {
           if (result.errors.length === 0) {

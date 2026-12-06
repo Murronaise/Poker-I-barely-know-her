@@ -131,13 +131,15 @@ export async function sendGameWeekendReminders(
 
   const { data: optionRows, error: optionsErr } = await sb
     .from("poll_options")
-    .select("id")
+    .select("id, game_date")
     .in("poll_id", pollIds)
     .in("game_date", weekendIsos);
   if (optionsErr) {
     throw new Error(`calendar options fetch: ${optionsErr.message}`);
   }
-  const optionIds = ((optionRows ?? []) as { id: string }[]).map((o) => o.id);
+  const options = (optionRows ?? []) as { id: string; game_date: string }[];
+  const optionIds = options.map((o) => o.id);
+  const lastOptionDate = options.map((o) => o.game_date).sort().at(-1) ?? weekendIsos[3];
   if (optionIds.length === 0) {
     return { skipped: true, reason: "no calendar dates that weekend", target: fridayIso };
   }
@@ -169,11 +171,17 @@ export async function sendGameWeekendReminders(
   const countText = count === 0 ? "No one's in yet." : `${count} in so far.`;
   const body = `${formatWeekendRange(friday, sunday)}. ${countText} Tap to pick your days.`;
 
+  // Opted-out players are dropped inside sendPushToUsers (type), so
+  // `recipients` below is "reachable and not in yet", before preferences.
+  // The buttons answer every calendar date that weekend at once; tapping
+  // the body opens the calendar at that weekend to pick single days.
   const { sent, errors } = await sendPushToUsers(recipients, {
     title: "Poker weekend coming up",
     body,
     url: "/",
-    webUrl: "/games/poll",
+    webUrl: `/games/poll?date=${fridayIso}`,
+    type: "rsvp-reminder",
+    rsvp: { optionIds, lastDate: lastOptionDate },
   });
 
   return { skipped: false, weekend: fridayIso, recipients: recipients.length, sent, errors };

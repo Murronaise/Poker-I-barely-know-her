@@ -135,6 +135,7 @@ export async function POST(req: NextRequest) {
         body: m.body,
         url: "/",
         webUrl,
+        type: "results",
       }),
     ),
   );
