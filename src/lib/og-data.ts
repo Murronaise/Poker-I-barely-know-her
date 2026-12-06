@@ -1,0 +1,75 @@
+// Server-side data for the link-preview images. Uses the anon client only:
+// games, game_players and players are publicly readable, and the images are
+// fetched by chat-app crawlers with no cookies anyway.
+
+import { supabase } from "@/lib/supabase";
+import { fetchSavedGame } from "@/lib/games-db";
+import { fetchEffectiveGames } from "@/lib/game-store";
+import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+
+export type PlayerRow = { name: string; avatar_url: string | null };
+
+export async function fetchPlayerRows(): Promise<PlayerRow[]> {
+  try {
+    const { data } = await supabase.from("players").select("name, avatar_url");
+    return (data as PlayerRow[] | null) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
+  return (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
+}
+
+export async function fetchAllGamesForOg(): Promise<HistoricalGame[]> {
+  return fetchEffectiveGames(supabase);
+}
+
+/** Same year test the recap page uses. */
+export function yearOfGame(g: HistoricalGame): number | null {
+  const d = new Date(g.playedAt ?? g.date);
+  if (Number.isFinite(d.getTime())) return d.getFullYear();
+  const d2 = new Date(g.date);
+  return Number.isFinite(d2.getTime()) ? d2.getFullYear() : null;
+}
+
+export type PlayerAgg = {
+  name: string;
+  games: number;
+  net: number;
+  wins: number;
+  best: number;
+};
+
+/** Per-player totals over a set of games. Net = cash-out − buy-in (no food). */
+export function aggregatePlayers(games: HistoricalGame[]): PlayerAgg[] {
+  const map = new Map<string, PlayerAgg>();
+  for (const g of games) {
+    for (const p of g.players) {
+      const net = p.cashOut - p.buyIn;
+      const key = p.name.toLowerCase();
+      let a = map.get(key);
+      if (!a) {
+        a = { name: p.name, games: 0, net: 0, wins: 0, best: -Infinity };
+        map.set(key, a);
+      }
+      a.games += 1;
+      a.net += net;
+      if (net >= 0) a.wins += 1; // matches the profile page's win-rate rule
+      if (net > a.best) a.best = net;
+    }
+  }
+  return [...map.values()];
+}
+
+/** /profile/<slug> → display name, the same way the profile page does it. */
+export function playerNameFromSlug(slug: string): string {
+  let s = slug;
+  try {
+    s = decodeURIComponent(slug);
+  } catch {
+    // keep raw slug
+  }
+  return s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
+}

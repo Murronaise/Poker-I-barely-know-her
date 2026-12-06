@@ -8,7 +8,16 @@ export async function generateMetadata({
   params: Promise<{ year: string }>;
 }): Promise<Metadata> {
   const { year } = await params;
-  return { title: /^\d{4}$/.test(year) ? `${year} Recap` : "Recap" };
+  const title = /^\d{4}$/.test(year) ? `${year} Recap` : "Recap";
+  return {
+    title,
+    openGraph: {
+      title: `Poker Tracker: ${title}`,
+      description: "The year's winners, losers and biggest nights.",
+      type: "website",
+      siteName: "Poker Tracker",
+    },
+  };
 }
 
 export default function RecapLayout({ children }: { children: React.ReactNode }) {

@@ -12,6 +12,7 @@ import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import BottomTabBar from "@/components/BottomTabBar";
 import PullToRefresh from "@/components/PullToRefresh";
+import { SITE_URL } from "@/lib/og";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,6 +26,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes og:image / twitter:image URLs absolute, which WhatsApp needs.
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Poker Tracker — Live Session Tracking",
     template: "%s | Poker Tracker",
@@ -52,6 +55,10 @@ export const metadata: Metadata = {
       "Track your home poker games. Live timers, buy-ins, audits, leaderboards.",
     type: "website",
     siteName: "Poker Tracker",
+  },
+  // Large picture card; the image itself comes from opengraph-image.tsx.
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
