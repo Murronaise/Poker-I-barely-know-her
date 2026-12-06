@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Banknote,
   ChevronRight,
   Eye,
   FlaskConical,
@@ -15,6 +16,9 @@ import {
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
+import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
+import { fetchPendingClaims } from "@/lib/payment-claims";
+import { fetchEffectiveGames } from "@/lib/game-store";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +44,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Pick players, buy-in and blinds, then open the live table.",
         icon: Plus,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        href: "/admin/payouts",
+        title: "Pay Winners",
+        blurb: "Go through everyone you owe and pay them via PayPal.",
+        icon: Banknote,
+        tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
       },
       {
         href: "/games/poll/new",
@@ -98,6 +109,18 @@ export default async function AdminHubPage() {
   const userIsAdmin = await isAdminDb(sb, user?.email);
   if (!userIsAdmin) redirect("/");
 
+  // "I've paid" claims waiting for confirmation, labelled with their game.
+  const pending = await fetchPendingClaims(sb);
+  let claimViews: PendingClaimView[] = [];
+  if (pending.length > 0) {
+    const games = await fetchEffectiveGames(sb, true);
+    const byId = new Map(games.map((g) => [g.id, g]));
+    claimViews = pending.map((c) => {
+      const g = byId.get(c.gameId);
+      return { ...c, gameLabel: g ? `${g.date} · ${g.location}` : `Game ${c.gameId}` };
+    });
+  }
+
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
@@ -116,6 +139,8 @@ export default async function AdminHubPage() {
             </p>
           </div>
         </div>
+
+        <PendingPaymentClaims claims={claimViews} />
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">

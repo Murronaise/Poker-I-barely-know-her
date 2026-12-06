@@ -16,6 +16,7 @@ import { supabase } from "@/lib/supabase";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchSettlementRecords } from "@/lib/settlements-db";
+import { accountPlayerKeys, fetchPendingClaimsForGame, type PaymentClaim } from "@/lib/payment-claims";
 import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
@@ -39,6 +40,15 @@ export default async function HistoricalGamePage({
   // Set form used by the existing settled-state checks; the Map form is
   // used to render "paid {time} by {who}" alongside each tick.
   const settledPlayers = new Set(settlementRecords.keys());
+  // "I've paid" claims: RLS returns the viewer's own claims, or every claim
+  // for the admin. viewerKeys = the roster names this account plays under.
+  const [pendingClaimList, viewer] = await Promise.all([
+    user ? fetchPendingClaimsForGame(sb, game.id) : Promise.resolve([] as PaymentClaim[]),
+    user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
+  ]);
+  const pendingClaims: Record<string, PaymentClaim> = Object.fromEntries(
+    pendingClaimList.map((c) => [c.playerKey, c]),
+  );
   // Fetch payment handles for every player on the roster (admin + everyone
   // else, in case the admin → player payout case shows up). The helper
   // tolerates the Phase A migration not being applied yet — it just
@@ -216,6 +226,8 @@ export default async function HistoricalGamePage({
         settlementRecordsRaw={Object.fromEntries(settlementRecords)}
         totalBuyIn={totalBuyIn}
         totalFood={totalFood}
+        pendingClaims={pendingClaims}
+        viewerKeys={viewer.keys}
       />
     </main>
   );

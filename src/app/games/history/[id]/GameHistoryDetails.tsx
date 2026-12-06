@@ -8,10 +8,13 @@ import {
   TrendingDown,
   TrendingUp,
   Pizza,
+  Banknote,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import WhatsAppSettlementButton from "@/components/WhatsAppSettlementButton";
+import PaymentClaimControl from "@/components/PaymentClaimControl";
+import { type PaymentClaim } from "@/lib/payment-claims";
 import {
   activeProviders,
   buildPaymentLink,
@@ -73,6 +76,10 @@ type GameHistoryDetailsProps = {
   settlementRecordsRaw: Record<string, SettlementRecord>;
   totalBuyIn: number;
   totalFood: number;
+  /** Pending "I've paid" claims visible to the viewer, keyed by player key. */
+  pendingClaims: Record<string, PaymentClaim>;
+  /** Lower-cased roster names the signed-in viewer plays under. */
+  viewerKeys: string[];
 };
 
 export default function GameHistoryDetails({
@@ -87,6 +94,8 @@ export default function GameHistoryDetails({
   settlementRecordsRaw,
   totalBuyIn,
   totalFood,
+  pendingClaims,
+  viewerKeys,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">("standings");
   const settledPlayers = new Set(settledPlayersList);
@@ -433,8 +442,17 @@ export default function GameHistoryDetails({
                                 )}
                               </div>
 
-                              {/* Right part: Action button */}
-                              <div className="shrink-0">
+                              {/* Right part: claim control + action button */}
+                              <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
+                                <PaymentClaimControl
+                                  gameId={game.id}
+                                  playerName={s.from}
+                                  amountPence={s.pence}
+                                  initialClaim={pendingClaims[s.from.toLowerCase()] ?? null}
+                                  viewerOwnsRow={viewerKeys.includes(s.from.toLowerCase())}
+                                  isAdmin={userIsAdmin}
+                                  initialSettled={settledPlayers.has(s.from.toLowerCase())}
+                                />
                                 <SettlementSettleButton
                                   gameId={game.id}
                                   playerName={s.from}
@@ -456,6 +474,15 @@ export default function GameHistoryDetails({
                     <TrendingUp size={12} className="shrink-0" />
                     Outgoing (Admin Payouts)
                   </h3>
+                  {userIsAdmin && payouts.length > 0 && (
+                    <Link
+                      href={`/admin/payouts?game=${encodeURIComponent(game.id)}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border bg-blue-600/15 border-blue-500/40 text-blue-300 hover:bg-blue-600/25 hover:border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.12)] transition-colors"
+                    >
+                      <Banknote size={14} aria-hidden="true" />
+                      Pay winners with PayPal
+                    </Link>
+                  )}
                   {payouts.length === 0 ? (
                     <p className="text-xs text-white/30 py-6 text-center bg-black/10 border border-dashed border-white/5 rounded-xl">
                       No outgoing payouts pending

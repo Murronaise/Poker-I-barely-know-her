@@ -1,0 +1,291 @@
+"use client";
+
+// Pay-winners list. One card per winner: total still owed, a "Pay with
+// PayPal" button pre-filled with that total, and one row per game with
+// "Mark paid". The app only opens PayPal; the host pays there, then marks it.
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Check, ExternalLink, Info, Loader2, PartyPopper } from "lucide-react";
+import { toast } from "sonner";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import {
+  buildPaymentLink,
+  normaliseHandle,
+  PROVIDER_LABEL,
+  type PaymentHandles,
+  type PaymentProvider,
+} from "@/lib/payment-links";
+import { notifyGameSettled } from "@/lib/settlements-db";
+import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
+import { formatCurrency } from "@/lib/format";
+
+export type PayoutItem = {
+  gameId: string;
+  gameLabel: string;
+  playerName: string;
+  pence: number;
+  paid: boolean;
+};
+
+type Props = {
+  items: PayoutItem[];
+  /** Lower-cased roster name → that winner's payment handles. */
+  handles: Record<string, PaymentHandles>;
+  singleGame: boolean;
+  allGamesHref: string | null;
+};
+
+const itemKey = (i: PayoutItem) => `${i.gameId}:${i.playerName.toLowerCase()}`;
+
+export default function PayoutsBoard({ items, handles, singleGame, allGamesHref }: Props) {
+  const [paid, setPaid] = useState<Set<string>>(
+    () => new Set(items.filter((i) => i.paid).map(itemKey)),
+  );
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+
+  // Group by winner, biggest total first.
+  const groups = useMemo(() => {
+    const byName = new Map<string, { name: string; items: PayoutItem[] }>();
+    items.forEach((i) => {
+      const k = i.playerName.toLowerCase();
+      const g = byName.get(k) ?? { name: i.playerName, items: [] };
+      g.items.push(i);
+      byName.set(k, g);
+    });
+    return Array.from(byName.values()).sort(
+      (a, b) =>
+        b.items.reduce((n, i) => n + i.pence, 0) - a.items.reduce((n, i) => n + i.pence, 0),
+    );
+  }, [items]);
+
+  const total = items.length;
+  const paidCount = items.filter((i) => paid.has(itemKey(i))).length;
+  const totalPence = items.reduce((n, i) => n + i.pence, 0);
+  const paidPence = items.filter((i) => paid.has(itemKey(i))).reduce((n, i) => n + i.pence, 0);
+  const pct = total === 0 ? 0 : Math.round((paidCount / total) * 100);
+
+  const markPaid = async (item: PayoutItem): Promise<boolean> => {
+    const k = itemKey(item);
+    if (paid.has(k) || busy.has(k)) return true;
+    setBusy((s) => new Set(s).add(k));
+    try {
+      const res = await fetch("/api/payments/payouts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gameId: item.gameId, playerName: item.playerName }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | { ok: boolean; error?: string; gameFullySettled?: boolean }
+        | null;
+      if (!res.ok || !body?.ok) throw new Error(body?.error || `Request failed (${res.status})`);
+      setPaid((s) => new Set(s).add(k));
+      if (body.gameFullySettled && !getLiveGameIdIfFresh()) notifyGameSettled(item.gameId);
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't mark as paid.");
+      return false;
+    } finally {
+      setBusy((s) => {
+        const n = new Set(s);
+        n.delete(k);
+        return n;
+      });
+    }
+  };
+
+  const markAll = async (group: PayoutItem[]) => {
+    for (const item of group) {
+      if (!(await markPaid(item))) return;
+    }
+    toast.success(`${group[0].playerName} marked paid.`);
+  };
+
+  if (total === 0) {
+    return (
+      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center animate-fade-up">
+        <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
+        <p className="text-lg font-black uppercase">No winners to pay</p>
+        <p className="text-sm text-white/50 mt-1">
+          {singleGame ? "Nobody finished up on this game." : "Every winner has been paid."}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Progress */}
+      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 animate-fade-up">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <p className="text-xl md:text-2xl font-black" aria-live="polite">
+            <span className="text-[#39FF14] tabular-nums">{paidCount}</span>
+            <span className="text-white/50"> of </span>
+            <span className="tabular-nums">{total}</span>
+            <span className="text-white/50"> paid</span>
+          </p>
+          <p className="text-sm text-white/50 tabular-nums">
+            {formatCurrency(paidPence / 100)} of {formatCurrency(totalPence / 100)}
+          </p>
+        </div>
+        <div
+          className="mt-3 h-2 rounded-full bg-black/40 border border-white/5 overflow-hidden"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={paidCount}
+          aria-label="Payouts marked paid"
+        >
+          <div
+            className="h-full bg-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.6)] transition-[width] duration-500"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <p className="text-xs text-white/40 mt-3 flex items-start gap-1.5">
+          <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+          The app doesn&apos;t send money. &ldquo;Pay with PayPal&rdquo; opens PayPal with the amount filled in; pay there, then come back and tap &ldquo;Mark paid&rdquo;.
+        </p>
+        {allGamesHref && (
+          <Link href={allGamesHref} className="inline-block text-xs font-bold text-cyan-400 hover:text-cyan-300 mt-2">
+            See winners across all unsettled games →
+          </Link>
+        )}
+      </div>
+
+      {groups.map((g, gi) => {
+        const k = g.name.toLowerCase();
+        const h = handles[k];
+        const unpaid = g.items.filter((i) => !paid.has(itemKey(i)));
+        const unpaidPence = unpaid.reduce((n, i) => n + i.pence, 0);
+        const allPaid = unpaid.length === 0;
+        const paypalHref = unpaidPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, unpaidPence) : null;
+        const others = (["revolut", "monzo"] as PaymentProvider[]).filter((p) => normaliseHandle(h?.[p]));
+        const groupBusy = g.items.some((i) => busy.has(itemKey(i)));
+        return (
+          <section
+            key={k}
+            style={{ animationDelay: `${Math.min(gi, 8) * 50}ms` }}
+            className={`animate-fade-up bg-white/5 backdrop-blur-xl border rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow] ${
+              allPaid
+                ? "border-[#39FF14]/30"
+                : "border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.12)]"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <PlayerAvatar name={g.name} size={40} className="rounded-full border border-white/10 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-base md:text-lg font-black truncate">{g.name}</p>
+                <p className="text-xs text-white/40">
+                  {g.items.length} game{g.items.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              {allPaid ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                  <Check size={12} aria-hidden="true" /> Paid
+                </span>
+              ) : (
+                <p className="text-xl md:text-2xl font-black text-[#39FF14] tabular-nums shrink-0">
+                  {formatCurrency(unpaidPence / 100)}
+                </p>
+              )}
+            </div>
+
+            {!allPaid && (
+              <div className="mt-3 flex items-center gap-2 flex-wrap">
+                {paypalHref ? (
+                  <a
+                    href={paypalHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 rounded-lg text-sm font-black tracking-wide uppercase border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 hover:border-blue-400 hover:text-blue-200 shadow-[0_0_14px_rgba(59,130,246,0.18)] transition-colors"
+                  >
+                    Pay {formatCurrency(unpaidPence / 100)} with PayPal
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
+                    <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      No PayPal link for {g.name} yet. Ask them to open <strong>Account → Payment handles</strong>{" "}
+                      and add their PayPal.me username (the bit after paypal.me/).
+                    </span>
+                  </p>
+                )}
+                {others.map((p) => {
+                  const href = buildPaymentLink(p, h?.[p] ?? null, unpaidPence);
+                  if (!href) return null;
+                  return (
+                    <a
+                      key={p}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center px-2.5 py-1.5 rounded-md text-[10px] font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+                    >
+                      {PROVIDER_LABEL[p]}
+                    </a>
+                  );
+                })}
+                {unpaid.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => markAll(unpaid)}
+                    disabled={groupBusy}
+                    className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/40 hover:bg-[#39FF14]/20 disabled:opacity-60 transition-colors"
+                  >
+                    {groupBusy ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+                    Mark all paid
+                  </button>
+                )}
+              </div>
+            )}
+
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {g.items.map((i) => {
+                const ik = itemKey(i);
+                const isPaid = paid.has(ik);
+                const isBusy = busy.has(ik);
+                return (
+                  <li
+                    key={ik}
+                    className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-xl px-3 py-2"
+                  >
+                    <Link
+                      href={`/games/history/${encodeURIComponent(i.gameId)}`}
+                      className="text-sm text-white/70 hover:text-[#39FF14] truncate min-w-0 transition-colors"
+                    >
+                      {i.gameLabel}
+                    </Link>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`text-sm font-black tabular-nums ${isPaid ? "text-white/40 line-through" : "text-[#39FF14]"}`}>
+                        {formatCurrency(i.pence / 100)}
+                      </span>
+                      {isPaid ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                          <Check size={10} aria-hidden="true" /> Paid
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (await markPaid(i)) toast.success(`${i.playerName} marked paid.`);
+                          }}
+                          disabled={isBusy}
+                          aria-label={`Mark ${formatCurrency(i.pence / 100)} to ${i.playerName} as paid`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-[10px] font-black tracking-widest uppercase border text-white/80 bg-white/5 border-white/20 hover:text-[#39FF14] hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-60 transition-colors"
+                        >
+                          {isBusy ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
+                          Mark paid
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

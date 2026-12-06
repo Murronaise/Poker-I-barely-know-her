@@ -11,6 +11,9 @@
 // several unpaid games the amount is the running total and the link goes to
 // the oldest one.
 //
+// Games with a pending "I've paid" claim (payment_claims) are skipped, as if
+// settled, until the admin confirms or rejects the claim.
+//
 // Who counts as owing: the player's NET outstanding balance across all
 // unsettled games is at least £1 in the admin's favour (so a player who is
 // owed more than they owe isn't nagged), and their oldest unpaid game is
@@ -41,6 +44,7 @@ import { computeLedger, loadAllSettlements, type LedgerEntry } from "@/lib/ledge
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { sendPushToUsers } from "@/lib/push";
+import { loadPendingClaimKeys } from "@/lib/payment-claims";
 import {
   claimPushSend,
   formatGameDateShort,
@@ -125,12 +129,20 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
   const week = isoWeekKey(now);
 
   const sb = createSupabaseServiceClient();
-  const [settlements, games] = await Promise.all([
+  const [settlements, games, pendingClaims] = await Promise.all([
     loadAllSettlements(sb),
     // forceRefresh: game-store keeps a module-level cache, which would go
     // stale across requests on a warm server instance.
     fetchEffectiveGames(sb, true),
+    loadPendingClaimKeys(sb),
   ]);
+  // A game the player has marked "I've paid" (claim pending the admin's
+  // confirmation) is treated as settled here, so they aren't nagged about it.
+  pendingClaims.forEach((keys, gameId) => {
+    const merged = new Set(settlements.get(gameId) ?? []);
+    keys.forEach((k) => merged.add(k));
+    settlements.set(gameId, merged);
+  });
   const ledger = computeLedger(games, settlements);
 
   // ---- Group ledger rows by account -----------------------------------------

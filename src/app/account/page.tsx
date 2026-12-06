@@ -15,6 +15,7 @@ import NotificationSettings, { unregisterThisBrowser } from "@/components/Notifi
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import BackLink from "@/components/BackLink";
+import AccountBalance from "@/components/AccountBalance";
 
 type AccountUser = {
   id: string;
@@ -405,6 +406,9 @@ export default function AccountPage() {
             </div>
           </Link>
         )}
+
+        {/* Running balance across every unsettled game, with "I've paid". */}
+        <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Profile */}
