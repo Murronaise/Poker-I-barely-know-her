@@ -27,6 +27,21 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "December 9, 2026",
+    summary: "Seasons, TV mode and a self-running blind clock",
+    items: [
+      { category: "Leaderboards", type: "feature", text: "Seasons: every quarter and every year now has its own standings, with a Leading badge while it's on and a Champion once it's over. Switch seasons at the top of the Leaderboards." },
+      { category: "Profile", type: "feature", text: "Trophy cabinet: season titles you've won show on your profile, and the yearly recap now crowns each season's champion." },
+      { category: "Home", type: "improvement", text: "The home page now leads with what matters: the live game, or the next game and whether you're in. Then your own stats and the current season race." },
+      { category: "Account", type: "feature", text: "The Me tab is now your dashboard: the next game with one-tap RSVP, what you owe or are owed, and your recent form. Settings are still there underneath." },
+      { category: "Achievements", type: "feature", text: "Badges earned on the night are celebrated on the results screen and the game page, and you'll get a notification when a game you unlocked something in is settled." },
+      { category: "Games", type: "feature", text: "TV mode: a big-screen view of the clock, blinds and who's still in, which keeps the screen awake. Open the TV link on a smart TV, or cast it from Chrome." },
+      { category: "Games", type: "feature", text: "Blind schedules that run themselves: plan the levels (or just double every few minutes up to a cap), add breaks, and the clock moves on by itself, even if the phone was asleep.", adminOnly: true },
+      { category: "Welcome", type: "improvement", text: "New here? Your profile and Me tab now show a proper welcome instead of empty charts." },
+    ],
+  },
+  {
     version: "2.4.0",
     date: "December 9, 2026",
     summary: "Share your results, faster game setup",

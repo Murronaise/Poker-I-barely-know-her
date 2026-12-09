@@ -18,6 +18,7 @@ import HeadlineStats from "@/components/home/HeadlineStats";
 import SuperlativesMarquee from "@/components/home/SuperlativesMarquee";
 import LifetimeProfitPanel from "@/components/home/LifetimeProfitPanel";
 import RecentSessionsPanel from "@/components/home/RecentSessionsPanel";
+import SeasonRace from "@/components/home/SeasonRace";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
 
@@ -158,6 +159,11 @@ export default function Dashboard() {
           <MyStatsStrip playerName={myPlayerName} games={games} stats={lifetimeStats} />
         </motion.div>
       )}
+
+      {/* Current quarter's top three. */}
+      <motion.div variants={sectionVariants} className={`${GUTTER} pb-2`}>
+        <SeasonRace games={games} loading={!loaded} />
+      </motion.div>
 
       {/* 3. Headline metric cards + superlatives carousel. */}
       <HeadlineStats
