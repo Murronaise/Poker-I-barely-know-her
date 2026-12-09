@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/Skeleton";
+
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -672,24 +674,24 @@ export default function AccountPage() {
 
 function AccountSkeleton() {
   return (
-    <main className="flex-1 flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 animate-pulse">
-      <div className="h-5 w-40 bg-white/10 rounded mb-6" />
+    <main className="flex-1 flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      <Skeleton className="h-5 w-40 rounded mb-6" />
       <div className="max-w-3xl">
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-11 h-11 bg-white/10 rounded-xl" />
+          <Skeleton className="w-11 h-11 rounded-xl" />
           <div className="flex-1">
-            <div className="h-8 w-64 bg-white/10 rounded mb-2" />
-            <div className="h-4 w-80 bg-white/5 rounded" />
+            <Skeleton className="h-8 w-64 rounded mb-2" />
+            <Skeleton className="h-4 w-80 rounded" />
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[0, 1].map((i) => (
             <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-6 h-80">
-              <div className="h-5 w-32 bg-white/10 rounded mb-6" />
+              <Skeleton className="h-5 w-32 rounded mb-6" />
               <div className="space-y-4">
-                <div className="h-12 bg-white/5 rounded-lg" />
-                <div className="h-12 bg-white/5 rounded-lg" />
-                <div className="h-12 bg-white/5 rounded-lg" />
+                <Skeleton className="h-12 rounded-lg" />
+                <Skeleton className="h-12 rounded-lg" />
+                <Skeleton className="h-12 rounded-lg" />
               </div>
             </div>
           ))}
