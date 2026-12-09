@@ -1,0 +1,308 @@
+// Server-rendered "at a glance" cards for the admin home. Each card is an
+// async component wrapped in <Suspense> by the page, and catches its own
+// query failure so one bad query shows "Couldn't load" in that card only.
+
+import Link from "next/link";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  CalendarDays,
+  ChevronRight,
+  HandCoins,
+  Play,
+  Plus,
+  type LucideIcon,
+} from "lucide-react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadLedger } from "@/lib/ledger";
+import { fetchEffectiveGames } from "@/lib/game-store";
+import { formatMoneyPence } from "@/lib/money";
+import { fetchPendingClaims } from "@/lib/payment-claims";
+import { fetchActiveLiveGame } from "@/lib/live-games-db";
+import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
+import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
+import { Skeleton } from "@/components/Skeleton";
+
+const CARD =
+  "rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col gap-3 min-w-0";
+
+function CardShell({
+  title,
+  icon: Icon,
+  tone,
+  href,
+  linkLabel,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  tone: string;
+  href?: string;
+  linkLabel?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`${CARD} animate-fade-up`}>
+      <div className="flex items-center gap-2.5">
+        <span className={`p-2 rounded-xl border shrink-0 ${tone}`}>
+          <Icon size={18} aria-hidden="true" />
+        </span>
+        <h2 className="text-[11px] font-black tracking-widest uppercase text-white/50 flex-1">
+          {title}
+        </h2>
+        {href && (
+          <Link
+            href={href}
+            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-xs font-bold uppercase tracking-wide text-white/60 hover:text-[#39FF14] transition-colors"
+          >
+            {linkLabel}
+            <ChevronRight size={14} aria-hidden="true" />
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function CardError({ title, icon, tone }: { title: string; icon: LucideIcon; tone: string }) {
+  return (
+    <CardShell title={title} icon={icon} tone={tone}>
+      <p className="text-sm text-white/50">Couldn&apos;t load. Refresh to try again.</p>
+    </CardShell>
+  );
+}
+
+export function CardSkeleton({ className = "" }: { className?: string }) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      className={`${CARD} ${className}`}
+    >
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-6 w-2/3" />
+      <Skeleton className="h-4 w-full" />
+    </div>
+  );
+}
+
+// ---- Money ------------------------------------------------------------------
+
+async function loadMoney(sb: SupabaseClient) {
+  try {
+    const games = await fetchEffectiveGames(sb, true);
+    const ledger = await loadLedger(sb, games);
+    let owedToYou = 0;
+    let youOwe = 0;
+    let owedCount = 0;
+    let oweCount = 0;
+    ledger.forEach((e) => {
+      if (e.outstandingPence < 0) {
+        owedToYou += -e.outstandingPence;
+        owedCount += 1;
+      } else if (e.outstandingPence > 0) {
+        youOwe += e.outstandingPence;
+        oweCount += 1;
+      }
+    });
+    return { owedToYou, youOwe, owedCount, oweCount };
+  } catch {
+    return null;
+  }
+}
+
+export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
+  const tone = "text-blue-300 bg-blue-500/10 border-blue-400/25";
+  const m = await loadMoney(sb);
+  if (!m) return <CardError title="Money" icon={Banknote} tone={tone} />;
+  const { owedToYou, youOwe, owedCount, oweCount } = m;
+  return (
+    <CardShell title="Money" icon={Banknote} tone={tone} href="/admin/payouts" linkLabel="Payouts">
+      {owedToYou === 0 && youOwe === 0 ? (
+        <p className="text-sm text-white/50">All square. Nobody owes anything.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40">
+              <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
+              They owe you
+            </p>
+            <p className="text-xl font-black text-[#39FF14] tabular-nums">
+              {formatMoneyPence(owedToYou)}
+            </p>
+            <p className="text-xs text-white/40">
+              {owedCount} player{owedCount === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div>
+            <p className="flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40">
+              <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
+              You owe
+            </p>
+            <p className="text-xl font-black text-red-400 tabular-nums">
+              {formatMoneyPence(youOwe)}
+            </p>
+            <p className="text-xs text-white/40">
+              {oweCount} player{oweCount === 1 ? "" : "s"}
+            </p>
+          </div>
+        </div>
+      )}
+    </CardShell>
+  );
+}
+
+// ---- Payment claims -----------------------------------------------------------
+
+async function loadClaims(sb: SupabaseClient): Promise<PendingClaimView[] | null> {
+  try {
+    const pending = await fetchPendingClaims(sb);
+    if (pending.length === 0) return [];
+    const games = await fetchEffectiveGames(sb, true);
+    const byId = new Map(games.map((g) => [g.id, g]));
+    return pending.map((c) => {
+      const g = byId.get(c.gameId);
+      return { ...c, gameLabel: g ? `${g.date} · ${g.location}` : `Game ${c.gameId}` };
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function ClaimsSection({ sb }: { sb: SupabaseClient }) {
+  const views = await loadClaims(sb);
+  if (!views) {
+    return (
+      <div className="mb-8">
+        <CardError
+          title="Payments to confirm"
+          icon={HandCoins}
+          tone="text-amber-300 bg-amber-400/10 border-amber-400/25"
+        />
+      </div>
+    );
+  }
+  return <PendingPaymentClaims claims={views} />;
+}
+
+// ---- Poll ---------------------------------------------------------------------
+
+function fmtDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00`);
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+type PollSummary = {
+  id: string;
+  weekend: string;
+  confirmedDate: string | null;
+  leadDate: string | null;
+  yes: number;
+  minPlayers: number;
+};
+
+async function loadPoll(sb: SupabaseClient): Promise<PollSummary | null | "error"> {
+  try {
+    const since = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    const { data: poll, error } = await sb
+      .from("polls")
+      .select("*")
+      .in("status", ["open", "confirmed"])
+      .gte("weekend_start_date", since)
+      .order("weekend_start_date", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (error) return "error";
+    if (!poll) return null;
+    const [opts, rsvps] = await Promise.all([
+      sb.from("poll_options").select("*").eq("poll_id", poll.id),
+      sb.from("rsvps").select("*").eq("poll_id", poll.id),
+    ]);
+    if (opts.error || rsvps.error) return "error";
+    const full = {
+      ...(poll as Poll),
+      options: (opts.data ?? []) as PollOption[],
+      rsvps: (rsvps.data ?? []) as Rsvp[],
+    };
+    const tallies = tallyPoll(full);
+    const confirmed =
+      full.status === "confirmed"
+        ? full.options.find((o) => o.id === full.confirmed_option_id) ?? null
+        : null;
+    const lead = confirmed ?? suggestWinner(full);
+    return {
+      id: full.id,
+      weekend: full.weekend_start_date,
+      confirmedDate: confirmed?.game_date ?? null,
+      leadDate: lead?.game_date ?? null,
+      yes: lead ? tallies.get(lead.id)?.yes ?? 0 : 0,
+      minPlayers: full.min_players,
+    };
+  } catch {
+    return "error";
+  }
+}
+
+export async function PollCard({ sb }: { sb: SupabaseClient }) {
+  const title = "Poll";
+  const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
+  const p = await loadPoll(sb);
+  if (p === "error") return <CardError title={title} icon={CalendarDays} tone={tone} />;
+  if (!p) {
+    return (
+      <CardShell title={title} icon={CalendarDays} tone={tone} href="/games/poll/new" linkLabel="New poll">
+        <p className="text-sm text-white/50">No open poll. Start one to find a date.</p>
+      </CardShell>
+    );
+  }
+  return (
+    <CardShell title={title} icon={CalendarDays} tone={tone} href={`/games/poll/${p.id}`} linkLabel="Open">
+      <div>
+        <p className="text-lg font-black text-white">
+          {p.confirmedDate ? `Confirmed: ${fmtDate(p.confirmedDate)}` : "Voting open"}
+        </p>
+        <p className="text-sm text-white/50">Weekend of {fmtDate(p.weekend)}</p>
+      </div>
+      <p className="text-sm text-white/70">
+        <span className="font-black text-[#39FF14] tabular-nums">{p.yes}</span> yes
+        {!p.confirmedDate && p.leadDate ? ` for ${fmtDate(p.leadDate)}` : ""}
+        <span className="text-white/40"> · need {p.minPlayers}</span>
+      </p>
+    </CardShell>
+  );
+}
+
+// ---- Live / next game -----------------------------------------------------------
+
+export async function GameCard({ sb }: { sb: SupabaseClient }) {
+  const title = "Game";
+  const tone = "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25";
+  const live = await fetchActiveLiveGame(sb).catch(() => undefined);
+  if (live === undefined) return <CardError title={title} icon={Play} tone={tone} />;
+  const btn =
+    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black uppercase tracking-wide text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
+  if (live) {
+    return (
+      <CardShell title={title} icon={Play} tone={tone}>
+        <p className="text-lg font-black text-white flex items-center gap-2">
+          <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
+          Game in progress
+        </p>
+        <Link href={`/games/${live.id}`} className={btn}>
+          <Play size={16} aria-hidden="true" /> Open live table
+        </Link>
+      </CardShell>
+    );
+  }
+  return (
+    <CardShell title={title} icon={Plus} tone={tone}>
+      <p className="text-sm text-white/50">No game running right now.</p>
+      <Link href="/games/create" className={btn}>
+        <Plus size={16} aria-hidden="true" /> Start new game
+      </Link>
+    </CardShell>
+  );
+}
