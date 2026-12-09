@@ -27,6 +27,7 @@ import BackLink from "@/components/BackLink";
 import MoneySlider from "@/components/MoneySlider";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
+import { formatMoney } from "@/lib/money";
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -310,7 +311,7 @@ export default function CreateGamePage() {
                       </span>
                       {playerStats[player].lastResult !== null && (
                         <span className={`text-[10px] font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#39FF14]/60" : "text-red-400/60"}`}>
-                          {playerStats[player].lastResult! >= 0 ? "+" : ""}£{playerStats[player].lastResult!.toFixed(2)}
+                          {formatMoney(playerStats[player].lastResult!, { signed: true })}
                         </span>
                       )}
                     </div>
@@ -400,7 +401,7 @@ export default function CreateGamePage() {
             <button
               type="button"
               onClick={() => {
-                const templateName = `£${smallBlind.toFixed(2)} / £${bigBlind.toFixed(2)} · ${blindTimer}m`;
+                const templateName = `${formatMoney(smallBlind)} / ${formatMoney(bigBlind)} · ${blindTimer}m`;
                 saveBlindTemplate({ name: templateName, sb: smallBlind, bb: bigBlind, timerMinutes: blindTimer });
                 setTemplates(getBlindTemplates());
                 toast.success(`Saved blind template: ${templateName}`);

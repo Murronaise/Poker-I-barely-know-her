@@ -17,6 +17,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { updateGameAndPlayers } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { formatMoney } from "@/lib/money";
 
 type Props = {
   gameId: string;
@@ -462,24 +463,24 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
             <div className="bg-black/50 border border-white/10 rounded-xl p-3 mb-4 text-xs space-y-1.5 font-semibold text-white/70">
               <div className="flex justify-between">
                 <span>Total Buy-in:</span>
-                <span className="tabular-nums font-bold text-white">£{totalBuyIn.toFixed(2)}</span>
+                <span className="tabular-nums font-bold text-white">{formatMoney(totalBuyIn)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Total Cash-out:</span>
-                <span className="tabular-nums font-bold text-white">£{totalCashOut.toFixed(2)}</span>
+                <span className="tabular-nums font-bold text-white">{formatMoney(totalCashOut)}</span>
               </div>
               <div className="flex justify-between border-t border-white/10 pt-1 text-white/50">
                 <span>Total Food:</span>
-                <span className="tabular-nums font-bold text-yellow-400/90">£{totalFood.toFixed(2)}</span>
+                <span className="tabular-nums font-bold text-yellow-400/90">{formatMoney(totalFood)}</span>
               </div>
               
               {!isZeroSum && (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-red-400 text-[11px] leading-relaxed">
                   ⚠️ Total Buy-in does not equal Total Cash-out.
                   <br />
-                  Buy-in: <span className="font-bold">£{totalBuyIn.toFixed(2)}</span> | Cash-out: <span className="font-bold">£{totalCashOut.toFixed(2)}</span>
+                  Buy-in: <span className="font-bold">{formatMoney(totalBuyIn)}</span> | Cash-out: <span className="font-bold">{formatMoney(totalCashOut)}</span>
                   <br />
-                  Difference: <span className="font-bold">£{Math.abs(totalBuyIn - totalCashOut).toFixed(2)}</span>
+                  Difference: <span className="font-bold">{formatMoney(Math.abs(totalBuyIn - totalCashOut))}</span>
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import { Keyboard, UserPlus, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
+import { formatMoney } from "@/lib/money";
 
 /** Dimmed full-screen overlay with a centred card and a close button. */
 function LiveGameDialog({
@@ -80,7 +81,7 @@ export function AdvanceLevelDialog({
       <h2 id="config-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10">Advance Level</h2>
       <p className="text-white/50 mb-1 text-base">Pre-filled at 2× current blinds.</p>
       <p className="text-xs text-white/30 font-mono uppercase tracking-widest mb-5">
-        currently £{smallBlind.toFixed(2)} / £{bigBlind.toFixed(2)} · level {blindLevel}
+        currently {formatMoney(smallBlind)} / {formatMoney(bigBlind)} · level {blindLevel}
       </p>
 
       <div className="space-y-5">

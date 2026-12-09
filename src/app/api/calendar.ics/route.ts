@@ -20,6 +20,7 @@ import { fetchPushSendRefs } from "@/lib/push-sends";
 import { gameDateKey } from "@/lib/format";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
+import { formatMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -222,7 +223,7 @@ export async function GET(): Promise<NextResponse> {
     lines.push(`UID:poker-historical-${g.id}@poker-tracker`);
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`DTSTART;VALUE=DATE:${start}`);
-    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${g.players.length} players · £${g.totalPot}`)}`));
+    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${g.players.length} players · ${formatMoney(g.totalPot)}`)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(g.location)}`));
     lines.push(foldLine(`DESCRIPTION:${icsEscape(`Duration ${g.duration} · Blinds ${g.blinds}`)}`));
     lines.push("END:VEVENT");

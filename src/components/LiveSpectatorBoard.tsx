@@ -14,13 +14,14 @@ import {
   useLiveGameFeed,
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
+import { formatMoney } from "@/lib/money";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
 // removed. Data comes from useLiveGameFeed (Supabase `live_games` +
 // Realtime); nothing here writes.
 
-const money = (n: number) => `£${n.toFixed(2)}`;
+const money = (n: number) => formatMoney(n);
 
 const clock = (seconds: number) => {
   const m = Math.floor(seconds / 60);

@@ -12,6 +12,7 @@
 // Schema: supabase/migrations/create_push_sends.sql.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatMoneyPence } from "./money";
 
 const TABLE = "push_sends";
 
@@ -179,14 +180,13 @@ export async function reachablePushUserIds(sb: SupabaseClient): Promise<string[]
 /** 1250 → "£12.50", 1200 → "£12". Always unsigned. */
 export function formatPounds(pence: number): string {
   const abs = Math.abs(Math.round(pence));
-  return abs % 100 === 0 ? `£${abs / 100}` : `£${(abs / 100).toFixed(2)}`;
+  return formatMoneyPence(abs);
 }
 
 /** 1250 → "+£12.50", -800 → "−£8", 0 → "£0". */
 export function formatSignedPounds(pence: number): string {
   const rounded = Math.round(pence);
-  if (rounded === 0) return "£0";
-  return `${rounded > 0 ? "+" : "−"}${formatPounds(rounded)}`;
+  return formatMoneyPence(rounded, { signed: true });
 }
 
 /**

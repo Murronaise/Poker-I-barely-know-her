@@ -12,6 +12,7 @@ import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
+import { formatMoneyPence as formatPence } from "@/lib/money";
 import {
   computeLedger,
   loadAllSettlements,
@@ -44,8 +45,6 @@ function totalsFromLedger(ledger: Map<string, LedgerEntry>): Totals {
   return { owedToYouPence, youOwePence, owedToYouCount, youOweCount };
 }
 
-const formatPence = (p: number) =>
-  `£${(p / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[] }) {
   // We resolve admin client-side using the email allow-list first, then DB

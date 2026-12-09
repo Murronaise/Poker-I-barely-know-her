@@ -18,6 +18,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
 import { fetchEffectiveGames } from "./game-store";
+import { formatMoneyPence } from "./money";
 
 
 export type LedgerSessionEntry = {
@@ -142,6 +143,5 @@ export async function loadLedger(
  * negative ⇒ they owe. Returns a sign + £ amount string ready for render.
  */
 export function formatLedgerPence(pence: number): string {
-  const abs = Math.abs(pence) / 100;
-  return `${pence >= 0 ? "+" : "−"}£${abs.toFixed(2)}`;
+  return formatMoneyPence(pence, { signed: true });
 }

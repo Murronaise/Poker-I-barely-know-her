@@ -47,6 +47,7 @@ import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
 import BackLink from "@/components/BackLink";
 import ProfileRivals from "@/components/ProfileRivals";
+import { formatMoney } from "@/lib/money";
 
 // Storage bucket rejects anything outside this set, but doing the check
 // client-side gives users a fast error message and avoids burning their
@@ -311,7 +312,7 @@ export default function ProfilePage({
   }, [playerSessions]);
 
   const formatNet = (n: number) =>
-    `${n >= 0 ? "+" : "-"}£${Math.abs(n).toFixed(2)}`;
+    formatMoney(n, { signed: true });
 
   // Performance chart — running cumulative net across sessions in chronological
   // order (playerSessions is most-recent-first, so reverse for the line).
@@ -569,7 +570,7 @@ export default function ProfilePage({
             { icon: TrendingUp, label: "Profit", value: formatNet(totalNet), color: totalNet >= 0 ? "text-[#39FF14]" : "text-red-400" },
             { icon: Target, label: "Win Rate", value: `${winRatePct}%`, color: "text-cyan-400" },
             { icon: Clock, label: "Sessions", value: String(playerSessions.length), color: "text-yellow-400" },
-            { icon: CircleDollarSign, label: "Avg Buy-In", value: `£${avgBuyIn.toFixed(2)}`, color: "text-emerald-400" },
+            { icon: CircleDollarSign, label: "Avg Buy-In", value: formatMoney(avgBuyIn), color: "text-emerald-400" },
           ].map((m) => (
             // Container query on the card itself: when the card is narrow
             // (2-up on phones, 4-up between md and lg) the icon tucks in
@@ -604,10 +605,10 @@ export default function ProfilePage({
         {playerSessions.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: "Best Session", value: `+£${biggestWin.toFixed(2)}`, color: "text-[#39FF14]", show: biggestWin > 0 },
-              { label: "Worst Session", value: `-£${Math.abs(biggestLoss).toFixed(2)}`, color: "text-red-400", show: biggestLoss < 0 },
+              { label: "Best Session", value: formatMoney(biggestWin, { signed: true }), color: "text-[#39FF14]", show: biggestWin > 0 },
+              { label: "Worst Session", value: formatMoney(biggestLoss, { signed: true }), color: "text-red-400", show: biggestLoss < 0 },
               { label: streakWin ? "Win Streak" : "Loss Streak", value: `${streakCount}`, sub: streakWin ? "in a row" : "in a row", color: streakWin ? "text-[#39FF14]" : "text-red-400", show: streakCount > 0 },
-              { label: "Food Spend", value: `£${totalFoodSpend.toFixed(2)}`, color: "text-yellow-400", show: totalFoodSpend > 0 },
+              { label: "Food Spend", value: formatMoney(totalFoodSpend), color: "text-yellow-400", show: totalFoodSpend > 0 },
             ].filter((s) => s.show).map((s) => (
               <div key={s.label} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex flex-col gap-0.5">
                 <p className="text-xs font-bold tracking-widest uppercase text-white/40">{s.label}</p>
@@ -713,14 +714,13 @@ export default function ProfilePage({
                     labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
                     formatter={(value) => {
                       const n = Number(value);
-                      const sign = n < 0 ? "−" : "+";
                       const label = n < 0 ? "Cumulative Loss" : "Cumulative Profit";
                       return [
                         <span
                           key="v"
                           style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
                         >
-                          {sign}£{Math.abs(n).toFixed(2)}
+                          {formatMoney(n, { signed: true })}
                         </span>,
                         label,
                       ];
@@ -868,15 +868,15 @@ export default function ProfilePage({
                     </div>
                     <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
                       <CircleDollarSign size={11} className="md:hidden text-[#39FF14]/60" />
-                      <span className="text-base font-bold text-white/70">£{s.buyIn.toFixed(2)}</span>
+                      <span className="text-base font-bold text-white/70">{formatMoney(s.buyIn)}</span>
                     </div>
                     <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
                       <ArrowRightSquare size={11} className="md:hidden text-red-400/60" />
-                      <span className="text-base font-bold text-white/70">£{s.cashOut.toFixed(2)}</span>
+                      <span className="text-base font-bold text-white/70">{formatMoney(s.cashOut)}</span>
                     </div>
                     <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
                       <Pizza size={11} className="md:hidden text-yellow-400/60" />
-                      <span className="text-base font-bold text-white/70">£{s.food.toFixed(2)}</span>
+                      <span className="text-base font-bold text-white/70">{formatMoney(s.food)}</span>
                     </div>
                     <div className="col-span-2 md:col-span-3 text-right flex items-center justify-end gap-1">
                       <span
@@ -884,7 +884,7 @@ export default function ProfilePage({
                           positive ? "text-[#39FF14]" : "text-red-400"
                         }`}
                       >
-                        {positive ? "+" : ""}£{s.net.toFixed(2)}
+                        {formatMoney(s.net, { signed: true })}
                       </span>
                       <ChevronRight
                         size={14}
@@ -928,7 +928,7 @@ export default function ProfilePage({
                         {record.draws > 0 && <span className="text-white/30 font-bold"> · {record.draws}D</span>}
                       </p>
                       <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
-                        you&apos;re {record.netVs >= 0 ? "+" : ""}£{record.netVs.toFixed(2)}
+                        you&apos;re {formatMoney(record.netVs, { signed: true })}
                       </p>
                     </div>
                     <div className="text-right shrink-0">

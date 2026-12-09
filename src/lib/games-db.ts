@@ -9,6 +9,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import { formatDuration, formatGameDate } from "./format";
+import { formatMoney } from "./money";
 
 const GAMES_TABLE = "games";
 const PLAYERS_TABLE = "game_players";
@@ -74,7 +75,7 @@ const formatDurationLabel = (mins: number): string => {
 };
 
 const formatBlindsLabel = (sb: number, bb: number): string =>
-  `£${sb.toFixed(2)} / £${bb.toFixed(2)}`;
+  `${formatMoney(sb)} / ${formatMoney(bb)}`;
 
 /**
  * Persist a finalized live game. Writes the parent row + all player rows.
