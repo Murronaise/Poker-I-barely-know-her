@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Crown, Plus, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
+import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
 
@@ -32,12 +33,15 @@ export default function ResultsScreen({
   players,
   venue,
   isTest,
+  saved,
   onBackToTable,
 }: {
   gameId: string;
   players: PlayerState[];
   venue: string;
   isTest: boolean;
+  /** True once the game is in `games` (the share image reads from there). */
+  saved: boolean;
   onBackToTable: () => void;
 }) {
   // Food is intentionally excluded from the finalized ranking — it
@@ -107,7 +111,13 @@ export default function ResultsScreen({
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          {saved && !isTest && (
+            <ShareResultsButton
+              gameId={gameId}
+              className="px-5 py-3 bg-white/5 hover:bg-white/10 disabled:opacity-60 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base inline-flex items-center gap-2"
+            />
+          )}
           <button
             onClick={onBackToTable}
             className="px-5 py-3 bg-white/5 hover:bg-white/10 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base"

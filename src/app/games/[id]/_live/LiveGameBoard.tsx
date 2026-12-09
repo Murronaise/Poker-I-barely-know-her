@@ -204,6 +204,8 @@ export default function LiveGameBoard({
   };
 
   const [showResults, setShowResults] = useState(false);
+  // Set once saveFinalizedGame succeeds; gates the end-screen Share button.
+  const [gameSaved, setGameSaved] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -920,6 +922,7 @@ export default function LiveGameBoard({
         });
         clearGameStoreCache();
         clearLiveGameId();
+        setGameSaved(true);
         toast.success("Game saved to history.");
         // The game is safely in `games`; drop the live cloud copy (retried
         // on reconnect if this fails).
@@ -1292,6 +1295,7 @@ export default function LiveGameBoard({
         players={players}
         venue={venue}
         isTest={isTest}
+        saved={gameSaved}
         onBackToTable={() => {
           setShowResults(false);
           sync.resume();
