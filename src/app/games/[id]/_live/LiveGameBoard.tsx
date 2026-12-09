@@ -12,7 +12,6 @@ import {
   ArrowRightSquare,
   Plus,
   Skull,
-  Crown,
   Keyboard,
   ArrowUp,
   Undo2,
@@ -40,7 +39,7 @@ import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
 import TestGameBanner from "@/components/TestGameBanner";
 import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
-import TvCastButton from "@/components/host-tools/TvCast";
+import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
 import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
 import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
 import { loadRememberedChipSet, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
@@ -55,6 +54,9 @@ import {
 } from "./types";
 import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
+import EventCorrectionSheet from "./EventCorrectionSheet";
+import MobileActionBar from "./MobileActionBar";
+import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney } from "@/lib/money";
@@ -259,12 +261,20 @@ export default function LiveGameBoard({
   const nextEventId = useRef(
     restored ? Math.max(0, ...restored.events.map((e) => e.id)) + 1 : 1,
   );
-  const addEvent = (ev: Omit<GameEvent, "id" | "ts">, ts: Date = new Date()) => {
-    setEvents((prev) => [
-      { ...ev, id: nextEventId.current++, ts },
-      ...prev,
-    ]);
+  const addEvent = (ev: Omit<GameEvent, "id" | "ts">, ts: Date = new Date()): number => {
+    const id = nextEventId.current++;
+    setEvents((prev) => [{ ...ev, id, ts }, ...prev]);
+    return id;
   };
+  // The event whose correction sheet is open (tap a row in the log).
+  const [fixingId, setFixingId] = useState<number | null>(null);
+  const [showTv, setShowTv] = useState(false);
+  // Latest players/events for handlers that outlive a render (the Undo
+  // action on a toast), so they never act on a stale table.
+  const liveRef = useRef({ players: [] as PlayerState[], events: [] as GameEvent[] });
+  useEffect(() => {
+    liveRef.current = { players, events };
+  });
   const [sessionSeconds, setSessionSeconds] = useState(0);
 
   // Sound cues live in lib/sound-pack.ts; mute and volume are a saved
@@ -756,15 +766,25 @@ export default function LiveGameBoard({
     );
   };
 
+  // Bust and rebuy act at once (no confirm dialog); the toast carries an
+  // Undo that goes through the same correction path as the event log.
   const bustPlayer = (name: string) => {
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: 0 } : p)));
     clearDraft(name, "cashOut");
     playSound("bust");
-    toast(`${name} busted out — cash-out set to £0.`, { icon: "💀" });
-    addEvent({ type: "bust", player: name, label: `${name} busted out` });
+    const id = addEvent({ type: "bust", player: name, label: `${name} busted out` });
+    toast(`${name} busted out — cash-out set to £0.`, {
+      icon: "💀",
+      duration: 7000,
+      action: { label: "Undo", onClick: () => applyCorrection(id, "unbust") },
+    });
   };
 
+  /** The Undo button on a cashed-out player. */
   const undoBust = (name: string) => {
+    const player = liveRef.current.players.find((p) => p.name === name);
+    // Link the undo to the bust it reverses, so the log shows it as undone.
+    const bust = player?.cashOut === 0 ? latestOpenBust(name, liveRef.current.events) : null;
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: null } : p)));
     clearDraft(name, "cashOut");
     playSound("undo");
@@ -772,7 +792,12 @@ export default function LiveGameBoard({
     // input to empty, so the next legitimate cashout should fire a
     // fresh sound and not be suppressed as "already logged".
     setLastLoggedCashOuts((s) => ({ ...s, [name]: null }));
-    addEvent({ type: "undo", player: name, label: `${name} bust undone` });
+    addEvent({
+      type: "undo",
+      player: name,
+      label: `${name} bust undone`,
+      ...(bust ? { reverts: bust.id } : {}),
+    });
   };
 
   const rebuyPlayer = (name: string, amount: number) => {
@@ -783,13 +808,51 @@ export default function LiveGameBoard({
     );
     clearDraft(name, "buyIn");
     playSound("rebuy");
-    addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +${formatMoney(amount)}` });
+    const id = addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +${formatMoney(amount)}` });
     // Preset rebuys already log themselves, so the onBlur on the buy-in
     // input must not double-log the same delta. Sync the tracker now.
     setLastLoggedBuyIns((s) => ({
       ...s,
       [name]: Number(((s[name] ?? 0) + amount).toFixed(2)),
     }));
+    toast(`${name} rebought +${formatMoney(amount)}`, {
+      duration: 5000,
+      action: { label: "Undo", onClick: () => applyCorrection(id, "remove") },
+    });
+  };
+
+  /**
+   * Correct an earlier event from the log (or from a toast's Undo): changes
+   * the player, appends an "undo" event that points at the original, plays
+   * the undo cue and syncs like any other change. Returns false, after
+   * telling the host why, when later changes depend on the event.
+   */
+  const applyCorrection = (eventId: number, kind: CorrectionKind, amount?: number): boolean => {
+    const { players: ps, events: evs } = liveRef.current;
+    const ev = evs.find((e) => e.id === eventId);
+    if (!ev) {
+      toast.error("That event is no longer in the log.");
+      return false;
+    }
+    const plan = planCorrection(ev, kind, evs, ps, amount);
+    if (!plan.ok) {
+      toast.error(plan.reason, { duration: 8000 });
+      return false;
+    }
+    const name = plan.player;
+    setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, ...plan.patch } : p)));
+    if (plan.patch.buyIn !== undefined) {
+      clearDraft(name, "buyIn");
+      setLastLoggedBuyIns((s) => ({ ...s, [name]: plan.patch.buyIn as number }));
+    }
+    if (plan.patch.cashOut === null) {
+      clearDraft(name, "cashOut");
+      setLastLoggedCashOuts((s) => ({ ...s, [name]: null }));
+    }
+    addEvent(plan.event);
+    playSound("undo");
+    toast.success(plan.summary);
+    return true;
   };
 
   // Baselines for the per-player onBlur trackers. Computed once at mount
@@ -957,12 +1020,6 @@ export default function LiveGameBoard({
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
   const totalCashOuts = players.reduce((sum, p) => sum + (p.cashOut || 0), 0);
 
-  const stillIn = players.filter((p) => p.cashOut === null);
-  const chipLeader =
-    stillIn.length > 0
-      ? stillIn.reduce((best, p) => (p.buyIn > best.buyIn ? p : best), stillIn[0])
-      : null;
-
   const calculateResults = () => {
     const missing = players.filter((p) => p.cashOut === null);
     if (missing.length > 0) {
@@ -1095,7 +1152,6 @@ export default function LiveGameBoard({
   const mobileCards = useMemo(() => {
     return players.map((p) => {
       const cashedOut = p.cashOut !== null;
-      const isLeader = chipLeader?.name === p.name && stillIn.length > 1;
       const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
       return (
         <div
@@ -1117,17 +1173,6 @@ export default function LiveGameBoard({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-bold truncate">{p.name}</span>
-                {/* Always render the crown so the layout doesn't
-                    reflow when the leader changes — invisible for
-                    everyone except the current leader. */}
-                <Crown
-                  size={12}
-                  className={`shrink-0 ${
-                    isLeader
-                      ? "text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]"
-                      : "invisible"
-                  }`}
-                />
               </div>
               <span className={`text-xs ${cashedOut ? "text-white/40" : "text-[#39FF14]/70"} tabular-nums`}>
                 {cashedOut ? "Cashed out" : `${formatMoney(p.buyIn)} in`}
@@ -1137,17 +1182,17 @@ export default function LiveGameBoard({
               <button
                 onClick={() => undoBust(p.name)}
                 title="Undo cash-out"
-                className="inline-flex items-center gap-1 px-3 min-h-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold text-xs uppercase tracking-widest border border-red-500/30 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 font-bold text-xs uppercase tracking-widest border border-red-500/30 transition-colors shrink-0"
               >
-                <Undo2 size={11} /> Undo
+                <Undo2 size={14} /> Undo
               </button>
             ) : (
               <button
                 onClick={() => bustPlayer(p.name)}
                 title="Mark as busted (cash-out £0)"
-                className="inline-flex items-center gap-1 px-3 min-h-9 rounded-lg bg-white/5 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-white/5 hover:bg-red-500/15 active:bg-red-500/25 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
               >
-                <Skull size={11} /> Bust
+                <Skull size={14} /> Bust
               </button>
             )}
           </div>
@@ -1166,7 +1211,7 @@ export default function LiveGameBoard({
                   onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
                   onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
                   placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md py-2 pl-5 pr-2 font-bold text-base text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
+                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
                 />
               </div>
             </div>
@@ -1184,7 +1229,7 @@ export default function LiveGameBoard({
                   onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
                   onBlur={() => clearDraft(p.name, "foodSpend")}
                   placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md py-2 pl-5 pr-2 font-bold text-base text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
+                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
                 />
               </div>
             </div>
@@ -1200,7 +1245,7 @@ export default function LiveGameBoard({
                   onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
                   onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
                   placeholder="—"
-                  className="w-full bg-black/40 border border-white/10 rounded-md py-2 pl-5 pr-2 font-bold text-base text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
+                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
                 />
               </div>
             </div>
@@ -1216,9 +1261,9 @@ export default function LiveGameBoard({
                     key={amt}
                     onClick={() => rebuyPlayer(p.name, amt)}
                     title={`Add £${amt} to buy-in`}
-                    className="inline-flex items-center gap-0.5 text-xs font-bold tracking-wider uppercase px-2.5 py-1.5 min-h-9 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
+                    className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
                   >
-                    <Plus size={9} />
+                    <Plus size={11} />
                     {amt}
                   </button>
                 ))}
@@ -1247,13 +1292,12 @@ export default function LiveGameBoard({
     // untouched, so without this dep the memo wouldn't recompute and the
     // character would appear to be swallowed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [players, chipLeader?.name, stillIn.length, inputDrafts]);
+  }, [players, inputDrafts]);
 
   // ===================== Spreadsheet ROW (memo) =====================
   const tableBody = useMemo(() => {
     return players.map((p) => {
       const cashedOut = p.cashOut !== null;
-      const isLeader = chipLeader?.name === p.name && stillIn.length > 1;
       const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
       return (
         <tr
@@ -1273,16 +1317,6 @@ export default function LiveGameBoard({
               />
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-lg font-bold truncate">{p.name}</span>
-                {/* Always render the crown so the column width doesn't
-                    jump when the leader changes mid-game. */}
-                <Crown
-                  size={12}
-                  className={`shrink-0 ${
-                    isLeader
-                      ? "text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]"
-                      : "invisible"
-                  }`}
-                />
               </div>
             </div>
           </td>
@@ -1407,7 +1441,7 @@ export default function LiveGameBoard({
     // decimal keystrokes that don't move the parsed number must still trigger
     // a re-render or they get swallowed in the input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [players, chipLeader?.name, stillIn.length, inputDrafts]);
+  }, [players, inputDrafts]);
 
   // The "no players" fallback only fires when the URL is empty AND we don't
   // have a restored snapshot — otherwise a hard refresh that loses the
@@ -1563,7 +1597,7 @@ export default function LiveGameBoard({
 
         <TableAudit players={players} sessionSeconds={sessionSeconds} />
 
-        <EventLog events={events} />
+        <EventLog events={events} onSelect={(ev) => setFixingId(ev.id)} />
 
         {chips && (
           <ChipBalanceFlag
@@ -1599,7 +1633,7 @@ export default function LiveGameBoard({
                   : drawSeatsNow()
               }
               title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
-              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
             >
               <Armchair size={12} /> Seats
             </button>
@@ -1608,15 +1642,17 @@ export default function LiveGameBoard({
                 setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })
               }
               title="Count chips to fill in cash-outs"
-              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
             >
               <Coins size={12} /> Chips
             </button>
-            <TvCastButton gameId={gameId} />
+            <span className="hidden md:inline-flex">
+              <TvCastButton gameId={gameId} />
+            </span>
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
-              className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
             >
               <UserPlus size={12} /> Add
             </button>
@@ -1713,6 +1749,40 @@ export default function LiveGameBoard({
       )}
 
       {showHelp && <ShortcutsDialog onClose={() => setShowHelp(false)} />}
+
+      {/* Tap an event in the log to fix it */}
+      <AnimatePresence>
+        {fixingId !== null && events.some((e) => e.id === fixingId) && (
+          <EventCorrectionSheet
+            key={fixingId}
+            event={events.find((e) => e.id === fixingId)!}
+            events={events}
+            players={players}
+            onApply={(kind, amount) => applyCorrection(fixingId, kind, amount)}
+            onClose={() => setFixingId(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showTv && <TvCastSheet gameId={gameId} onClose={() => setShowTv(false)} />}
+      </AnimatePresence>
+
+      {/* Phones: sticky bottom action bar (the tab bar is hidden on this route) */}
+      <MobileActionBar
+        isRunning={isRunning}
+        expired={expired}
+        lowTime={lowTime}
+        onBreak={onBreak}
+        blindLevel={blindLevel}
+        clock={formatTime(timeLeft)}
+        blinds={`${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`}
+        onToggle={toggleTimer}
+        onAdd={openAddPlayer}
+        onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
+        onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
+        onTv={() => setShowTv(true)}
+      />
     </main>
   );
 }

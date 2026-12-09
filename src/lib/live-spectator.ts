@@ -271,8 +271,13 @@ export type SpectatorSummary = {
 
 export function summarizeSnapshot(s: LiveGameSnapshot): SpectatorSummary {
   const rebuysBy = new Map<string, number>();
+  // A rebuy the host removed from the log afterwards (an "undo" event that
+  // reverses it outright) no longer counts.
+  const removed = new Set(
+    s.events.filter((e) => e.type === "undo" && e.reverts !== undefined && e.delta === undefined).map((e) => e.reverts),
+  );
   for (const e of s.events) {
-    if (e.type === "rebuy" && e.player) rebuysBy.set(e.player, (rebuysBy.get(e.player) ?? 0) + 1);
+    if (e.type === "rebuy" && e.player && !removed.has(e.id)) rebuysBy.set(e.player, (rebuysBy.get(e.player) ?? 0) + 1);
   }
   const players: SpectatorPlayer[] = s.players.map((p) => ({
     name: p.name,

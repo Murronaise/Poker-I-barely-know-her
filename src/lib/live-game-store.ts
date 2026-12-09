@@ -170,6 +170,14 @@ export type LiveGameSnapshot = {
     type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats";
     player?: string;
     amount?: number;
+    /**
+     * Set on an "undo" event that corrects an earlier event: the id of the
+     * event it reverses or adjusts (v3, optional). Without `delta` it
+     * reverses that event completely; with `delta` it changes the original
+     * amount by that (signed) much. Older readers just see a plain undo.
+     */
+    reverts?: number;
+    delta?: number;
     label: string;
     /** ISO string — Date objects don't round-trip through JSON cleanly. */
     ts: string;

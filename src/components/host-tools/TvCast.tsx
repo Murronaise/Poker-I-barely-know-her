@@ -58,7 +58,7 @@ export default function TvCastButton({ gameId }: { gameId: string }) {
   );
 }
 
-function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () => void }) {
+export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () => void }) {
   const [link, setLink] = useState<LinkState>({ status: "loading" });
   const [copied, setCopied] = useState(false);
   const [supported] = useState(() => presentationCtor() !== null);
