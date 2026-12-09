@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   Users,
@@ -13,6 +13,8 @@ import {
   MapPin,
   Coins,
   FlaskConical,
+  History,
+  CalendarCheck,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -27,6 +29,7 @@ import BackLink from "@/components/BackLink";
 import MoneySlider from "@/components/MoneySlider";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
+import { getLastGameSetup, saveLastGameSetup, parseBlinds, type LastGameSetup } from "@/lib/last-game-setup";
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -177,14 +180,124 @@ export default function CreateGamePage() {
     typeof window === "undefined" ? [] : getBlindTemplates()
   );
 
+  // "Same as last time": prefer the setup remembered when a game was last
+  // started on this device; otherwise fall back to the latest saved game
+  // (players + venue, and blinds if its blinds string is parseable).
+  const lastSetup = useMemo<LastGameSetup | null>(() => {
+    const stored = typeof window === "undefined" ? null : getLastGameSetup();
+    if (stored) return stored;
+    const latest = games[0];
+    if (!latest || latest.players.length < 2) return null;
+    const blinds = parseBlinds(latest.blinds);
+    return {
+      players: latest.players.map((p) => p.name),
+      sb: blinds?.sb ?? 0.1,
+      bb: blinds?.bb ?? 0.2,
+      timer: 15,
+      buyIn: 0,
+      venue: latest.location || DEFAULT_VENUE,
+    };
+  }, [games]);
+
+  // Poll pre-tick: players who RSVP'd yes to a confirmed game date today (or
+  // within the next 3 days) are ticked once, unless the user already touched
+  // the selection.
+  const [rsvpNote, setRsvpNote] = useState<string | null>(null);
+  const touchedRef = useRef(false);
+  const rsvpNamesRef = useRef<string[] | null>(null);
+
+  const applyRsvpNames = (names: string[]) => {
+    if (touchedRef.current || names.length === 0) return;
+    const byLower = new Map(availablePlayers.map((p) => [p.toLowerCase(), p]));
+    const matched = names
+      .map((n) => byLower.get(n.toLowerCase()))
+      .filter((n): n is string => !!n);
+    if (matched.length === 0) return;
+    setSelectedPlayers(matched);
+    setRsvpNote(`Pre-selected ${matched.length} player${matched.length === 1 ? "" : "s"} who said they're in`);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const sb = createSupabaseBrowserClient();
+        const now = new Date();
+        const iso = (d: Date) =>
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const limit = new Date(now);
+        limit.setDate(limit.getDate() + 3);
+        const { data: polls } = await sb
+          .from("polls")
+          .select("id, confirmed_option_id")
+          .eq("status", "confirmed")
+          .not("confirmed_option_id", "is", null);
+        const optionIds = (polls ?? []).map((p: { confirmed_option_id: string }) => p.confirmed_option_id);
+        if (optionIds.length === 0) return;
+        const { data: opts } = await sb
+          .from("poll_options")
+          .select("id, game_date")
+          .in("id", optionIds)
+          .gte("game_date", iso(now))
+          .lte("game_date", iso(limit))
+          .order("game_date");
+        const opt = opts?.[0] as { id: string } | undefined;
+        if (!opt) return;
+        const { data: rsvps } = await sb
+          .from("rsvps")
+          .select("user_id")
+          .eq("poll_option_id", opt.id)
+          .eq("response", "yes");
+        const ids = (rsvps ?? []).map((r: { user_id: string }) => r.user_id);
+        if (ids.length === 0) return;
+        const { data: users } = await sb.from("users").select("player_name").in("user_id", ids);
+        const names = (users ?? [])
+          .map((u: { player_name: string | null }) => u.player_name)
+          .filter((n): n is string => !!n);
+        if (cancelled) return;
+        rsvpNamesRef.current = names;
+        applyRsvpNames(names);
+      } catch {
+        // polls unavailable — skip pre-tick silently
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Players list may finish loading after the RSVPs did; retry until applied.
+  useEffect(() => {
+    if (rsvpNote || !rsvpNamesRef.current) return;
+    applyRsvpNames(rsvpNamesRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availablePlayers]);
+
+  const applyLastSetup = () => {
+    if (!lastSetup) return;
+    touchedRef.current = true;
+    const byLower = new Map(availablePlayers.map((p) => [p.toLowerCase(), p]));
+    const names = lastSetup.players
+      .map((n) => byLower.get(n.toLowerCase()) ?? n)
+      .filter((n) => byLower.has(n.toLowerCase()));
+    setSelectedPlayers(names);
+    setSmallBlind(lastSetup.sb);
+    setBigBlind(lastSetup.bb);
+    setBlindTimer(lastSetup.timer);
+    setDefaultBuyIn(lastSetup.buyIn);
+    setVenueState(lastSetup.venue);
+    setRsvpNote(null);
+    toast.success("Loaded last game's setup");
+  };
+
   const togglePlayer = (player: string) => {
+    touchedRef.current = true;
     setSelectedPlayers((prev) =>
       prev.includes(player) ? prev.filter((p) => p !== player) : [...prev, player]
     );
   };
 
-  const selectAll = () => setSelectedPlayers(availablePlayers);
-  const clearAll = () => setSelectedPlayers([]);
+  const selectAll = () => { touchedRef.current = true; setSelectedPlayers(availablePlayers); };
+  const clearAll = () => { touchedRef.current = true; setSelectedPlayers([]); };
 
   const applyBlindPreset = (sb: number, bb: number) => {
     setSmallBlind(sb);
@@ -205,7 +318,17 @@ export default function CreateGamePage() {
     // Persist the venue so it sticks across sessions — every future game
     // create form pre-fills with whatever the user last used. A test game
     // doesn't change the remembered venue.
-    if (!isTest) setVenue(venue);
+    if (!isTest) {
+      setVenue(venue);
+      saveLastGameSetup({
+        players: selectedPlayers,
+        sb: smallBlind,
+        bb: bigBlind,
+        timer: blindTimer,
+        buyIn: defaultBuyIn,
+        venue: venue.trim() || DEFAULT_VENUE,
+      });
+    }
 
     const gameId = Math.random().toString(36).substring(2, 9);
     const params = new URLSearchParams();
@@ -243,6 +366,30 @@ export default function CreateGamePage() {
         </div>
       </div>
 
+      {lastSetup && (
+        <motion.button
+          type="button"
+          onClick={applyLastSetup}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="w-full text-left mb-3 shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#39FF14]/10 hover:bg-[#39FF14]/15 backdrop-blur-xl border border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
+        >
+          <div className="p-2 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
+            <History className="text-[#39FF14]" size={20} />
+          </div>
+          <span className="flex flex-col min-w-0">
+            <span className="text-sm md:text-base font-black tracking-widest uppercase text-[#39FF14]">
+              Same as last time
+            </span>
+            <span className="text-xs md:text-sm text-white/60 truncate">
+              {lastSetup.players.length} players · £{lastSetup.sb}/£{lastSetup.bb} · {lastSetup.timer} min
+              {lastSetup.buyIn > 0 ? ` · £${lastSetup.buyIn} buy-in` : ""} · {lastSetup.venue}
+            </span>
+          </span>
+        </motion.button>
+      )}
+
       {/* Players selection — single horizontal strip; drag-/swipe-scroll if
           there are more cards than fit. Never grows vertically so the rest
           of the form stays on screen. */}
@@ -254,6 +401,11 @@ export default function CreateGamePage() {
             <span className="text-xs font-bold tracking-widest uppercase text-white/40 px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
               {selectedPlayers.length} / {availablePlayers.length}
             </span>
+            {rsvpNote && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#39FF14]/80">
+                <CalendarCheck size={12} /> {rsvpNote}
+              </span>
+            )}
           </div>
           <div className="flex gap-2">
             <button
