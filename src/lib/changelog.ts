@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "December 9, 2026",
+    summary: "One-handed live table, fix-anything event log, admin home",
+    items: [
+      { category: "Games", type: "improvement", text: "The live table is built for one hand on a phone: bigger buttons, a bottom bar with the clock, Add player and a More menu, and every bust or rebuy can be undone straight from the pop-up.", adminOnly: true },
+      { category: "Games", type: "feature", text: "Fix mistakes from the event log: tap any rebuy, buy-in or bust to remove it, change the amount or un-bust. The correction is logged rather than quietly erased.", adminOnly: true },
+      { category: "Games", type: "fix", text: "The crown on the live table is gone. It was going to whoever had bought in the most, which was usually the night's biggest loser.", adminOnly: true },
+      { category: "Admin", type: "feature", text: "The Admin page is now a home screen: money owed both ways, payments waiting for you to confirm, the next poll and its RSVPs, and the live or next game, all in one place.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.5.0",
     date: "December 9, 2026",
     summary: "Seasons, TV mode and a self-running blind clock",
