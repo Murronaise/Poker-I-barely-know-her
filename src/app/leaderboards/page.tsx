@@ -9,17 +9,42 @@ import {
   leaderboardCategoryOrder,
 } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
+import SeasonStandings from "@/components/SeasonStandings";
+import {
+  computeSeason,
+  currentSeasonIds,
+  gamesInSeason,
+  listSeasons,
+  parseSeasonId,
+} from "@/lib/seasons";
 
 export default async function LeaderboardsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; season?: string }>;
 }) {
   const sb = await createSupabaseServerClient();
-  const allGames = await fetchEffectiveGames(sb);
-  const leaderboardCategories = computeLeaderboardCategories(allGames);
+  const effectiveGames = await fetchEffectiveGames(sb);
 
   const resolvedParams = searchParams ? await searchParams : {};
+
+  // ?season=2026-Q4 (a quarter) or ?season=2026 (a year) scopes every board
+  // to that season's games. No/unknown season = All time, exactly as before.
+  const rawSeason = resolvedParams?.season;
+  const seasonParam = Array.isArray(rawSeason) ? rawSeason[0] : rawSeason;
+  const now = new Date();
+  const seasons = listSeasons(effectiveGames);
+  const seasonIds = new Set(seasons.map((s) => s.id));
+  const requestedSeason = parseSeasonId(seasonParam);
+  const activeSeason = requestedSeason && seasonIds.has(requestedSeason.id) ? requestedSeason : null;
+  const allGames = activeSeason ? gamesInSeason(effectiveGames, activeSeason) : effectiveGames;
+  const seasonResult = activeSeason ? computeSeason(effectiveGames, activeSeason, now) : null;
+  const thisYearId = currentSeasonIds(now).year;
+  const hrefFor = (slug: string, seasonId: string | null) =>
+    `/leaderboards?category=${slug}${seasonId ? `&season=${seasonId}` : ""}`;
+
+  const leaderboardCategories = computeLeaderboardCategories(allGames);
+
   // Landing defaults to the chart-only "Overall Winners" view; Money
   // Printer and the rest are reachable via the category switcher.
   const rawCategory = resolvedParams?.category;
@@ -63,7 +88,7 @@ export default async function LeaderboardsPage({
       : podium;
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className={`flex-1 flex flex-col md:min-h-0 ${activeSeason ? "md:overflow-y-auto" : "md:overflow-hidden"} bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5`}>
       <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-4 shrink-0" />
 
       <div className="flex items-center gap-3 mb-5 shrink-0">
@@ -74,7 +99,10 @@ export default async function LeaderboardsPage({
           <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
             {category.title}
           </h1>
-          <p className="text-white/50 text-base mt-2">{category.subtitle}</p>
+          <p className="text-white/50 text-base mt-2">
+            {category.subtitle}
+            {activeSeason ? ` ${activeSeason.name} only.` : ""}
+          </p>
         </div>
         <Link
           href="/rivals"
@@ -85,6 +113,40 @@ export default async function LeaderboardsPage({
           <span className="sm:hidden">Rivals</span>
         </Link>
       </div>
+
+      {/* Season switcher — All time (default) / this year / each year and
+          quarter that has games. URL-driven (?season=2026-Q4), keeps the
+          selected category when switching. */}
+      <nav
+        aria-label="Season"
+        className="mb-3 shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {[{ id: null as string | null, label: "All time", kind: "all" }, ...seasons.map((s) => ({
+          id: s.id as string | null,
+          label: s.kind === "year" && s.id === thisYearId ? "This year" : s.label,
+          kind: s.kind,
+        }))].map((s) => {
+          const active = (s.id ?? null) === (activeSeason?.id ?? null);
+          return (
+            <Link
+              key={s.id ?? "all"}
+              href={hrefFor(category.slug, s.id)}
+              aria-current={active ? "page" : undefined}
+              className={`shrink-0 min-h-9 inline-flex items-center text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border transition-colors ${
+                active
+                  ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25)]"
+                  : s.kind === "quarter"
+                    ? "bg-black/20 border-white/5 text-white/40 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                    : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+              }`}
+            >
+              {s.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} />}
 
       {/* Category Switcher — sticky on mobile so users can change category
           without scrolling back to the top. Becomes static again from md up. */}
@@ -99,7 +161,7 @@ export default async function LeaderboardsPage({
             return (
               <Link
                 key={slug}
-                href={`/leaderboards?category=${slug}`}
+                href={hrefFor(slug, activeSeason?.id ?? null)}
                 aria-current={active ? "page" : undefined}
                 className={`shrink-0 min-h-9 inline-flex items-center text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-md border transition-colors ${
                   active
@@ -124,10 +186,12 @@ export default async function LeaderboardsPage({
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
             <div>
               <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
-                Lifetime Profit
+                {activeSeason ? `${activeSeason.name} Profit` : "Lifetime Profit"}
               </h2>
               <p className="text-sm text-white/40 mt-1">
-                Net per player across every recorded session.
+                {activeSeason
+                  ? "Net per player across this season's sessions."
+                  : "Net per player across every recorded session."}
               </p>
             </div>
           </div>
@@ -298,9 +362,15 @@ export default async function LeaderboardsPage({
         </div>
       )}
 
+      {activeSeason && category.slug !== "overall-winners" && categoryRows.length === 0 && (
+        <p className="text-sm text-white/40 mb-4">
+          Nobody qualifies for this board in {activeSeason.name} yet.
+        </p>
+      )}
+
       {/* Remaining rows */}
       {rest.length > 0 && (
-        <div className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col md:overflow-hidden">
+        <div className={`${activeSeason ? "" : "md:flex-1 md:min-h-0 md:overflow-hidden"} bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col`}>
           {/* Header is hidden under md — phones get a card-row layout below
               and column labels would just be visual noise. */}
           <div
@@ -314,7 +384,7 @@ export default async function LeaderboardsPage({
             <div className="col-span-2 text-center">Sessions</div>
           </div>
 
-          <div className="md:flex-1 md:min-h-0 md:overflow-auto divide-y divide-white/5">
+          <div className={`${activeSeason ? "" : "md:flex-1 md:min-h-0 md:overflow-auto"} divide-y divide-white/5`}>
             {rest.map((row, idx) => {
               const trendLabel =
                 row?.trendDirection === "up"

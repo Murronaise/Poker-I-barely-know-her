@@ -9,6 +9,8 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
+import SeasonChampions from "@/components/SeasonChampions";
+import { yearChampions } from "@/lib/seasons";
 
 
 export const dynamic = "force-dynamic";
@@ -119,6 +121,10 @@ export default async function YearlyRecapPage({
 
   const formatPence = (n: number) => formatCurrency(n, true);
 
+  // Quarter champions + the year champion (derived from all games; a season
+  // is only "champion" once it's over, otherwise "leader").
+  const champions = yearChampions(allGames, year, new Date());
+
   // ---- Render -------------------------------------------------------------
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -199,6 +205,12 @@ export default async function YearlyRecapPage({
             icon={<Pizza className="text-orange-400" size={18} />}
           />
         </div>
+
+        <SeasonChampions
+          year={champions.year}
+          quarters={champions.quarters}
+          avatarMap={avatarMap}
+        />
 
         {/* Single-night peaks */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
