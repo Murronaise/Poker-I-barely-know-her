@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.4.0",
+    date: "December 9, 2026",
+    summary: "Share your results, faster game setup",
+    items: [
+      { category: "Games", type: "feature", text: "Share the night's results as a picture: tap Share results on any finished game to send a ranked results card straight to WhatsApp." },
+      { category: "Design", type: "improvement", text: "Money looks the same everywhere: losses show as −£25.00, wins as +£75.00, and big numbers get commas." },
+      { category: "Design", type: "improvement", text: "Pages show a neat outline of what's coming while they load, instead of flashing loading text." },
+      { category: "Games", type: "feature", text: "Same as last time: set up a new game in one tap with last game's players, blinds, timer, buy-in and venue. Players who RSVP'd yes are ticked automatically.", adminOnly: true },
+      { category: "Games", type: "fix", text: "The live table no longer crowns whoever has bought in the most as the chip leader; it now says who has the most in.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.3.0",
     date: "December 9, 2026",
     summary: "New game-night sounds",
