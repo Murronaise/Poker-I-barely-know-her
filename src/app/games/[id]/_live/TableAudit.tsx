@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { Coins } from "lucide-react";
 import { formatSessionTime, type PlayerState } from "./types";
 
 /** Left-column money check: buy-ins vs cash-outs, chips left, who's in. */
@@ -12,10 +12,14 @@ export default function TableAudit({
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
   const totalCashOuts = players.reduce((sum, p) => sum + (p.cashOut || 0), 0);
   const stillIn = players.filter((p) => p.cashOut === null);
-  const chipLeader =
+  // Stacks aren't tracked during a cash game, so the only honest "leader"
+  // is whoever has put the most money in (it used to wear a crown, which
+  // usually crowned the night's biggest loser).
+  const mostIn =
     stillIn.length > 0
       ? stillIn.reduce((best, p) => (p.buyIn > best.buyIn ? p : best), stillIn[0])
       : null;
+  const showMostIn = !!mostIn && stillIn.some((p) => p.buyIn < mostIn.buyIn);
 
   return (
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 shadow-lg shrink-0">
@@ -23,9 +27,12 @@ export default function TableAudit({
         <h3 className="text-white/50 font-bold tracking-widest uppercase text-xs">
           Table Audit
         </h3>
-        {chipLeader && stillIn.length > 1 && (
-          <span className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-yellow-400">
-            <Crown size={10} /> {chipLeader.name}
+        {showMostIn && mostIn && (
+          <span
+            title="Still in, with the biggest total buy-in"
+            className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50"
+          >
+            <Coins size={10} className="text-yellow-400/80" /> Most in: {mostIn.name}
           </span>
         )}
       </div>
