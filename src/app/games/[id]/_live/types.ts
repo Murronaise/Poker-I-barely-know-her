@@ -16,6 +16,10 @@ export type GameEvent = {
   type: LiveGameSnapshot["events"][number]["type"];
   player?: string;
   amount?: number;
+  /** On an "undo" event that corrects another: that event's id (see corrections.ts). */
+  reverts?: number;
+  /** With `reverts`: the signed change to the original amount. Absent means a full reversal. */
+  delta?: number;
   label: string;
   ts: Date;
 };
