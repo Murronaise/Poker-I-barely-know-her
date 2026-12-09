@@ -14,7 +14,7 @@ import {
 import { evaluatePlayerAchievements, type EvaluatedAchievement } from "@/lib/achievements";
 import { type HistoricalGame } from "@/lib/historical-games";
 
-const ICONS = {
+export const ACHIEVEMENT_ICONS = {
   Trophy, Swords, Flame, Coins, Wallet, Timer,
   Skull, Pizza, TrendingUp, TrendingDown, Star, Award,
   Sparkles, Crown,
@@ -22,7 +22,7 @@ const ICONS = {
 
 // Tailwind classes per theme — kept as plain strings so the JIT picker
 // includes them in the build.
-const THEME_TOKENS: Record<
+export const ACHIEVEMENT_THEME_TOKENS: Record<
   EvaluatedAchievement["theme"],
   { ring: string; iconColor: string; bg: string }
 > = {
@@ -94,8 +94,8 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
         {sorted.map((b) => {
-          const Icon = ICONS[b.iconKey];
-          const tokens = THEME_TOKENS[b.theme];
+          const Icon = ACHIEVEMENT_ICONS[b.iconKey];
+          const tokens = ACHIEVEMENT_THEME_TOKENS[b.theme];
           return (
             <div
               key={b.id}

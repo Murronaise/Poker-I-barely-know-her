@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Crown, Plus, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
+import UnlockedAchievements from "@/components/UnlockedAchievements";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
@@ -135,6 +136,10 @@ export default function ResultsScreen({
             </button>
           </Link>
         </div>
+
+        {saved && !isTest && (
+          <UnlockedAchievements gameId={gameId} players={players} location={venue} />
+        )}
 
         <LeaderboardShifts gameId={gameId} players={players} location={venue} />
       </div>

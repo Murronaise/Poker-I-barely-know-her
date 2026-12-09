@@ -8,8 +8,11 @@ import {
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
+import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { fetchGameNote } from "@/lib/game-notes-db";
+import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
+import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
@@ -71,6 +74,11 @@ export default async function HistoricalGamePage({
     .in("name", game.players.map(p => p.name));
   const avatarMap: Record<string, string> = {};
   (playerRows ?? []).forEach(r => { if (r.avatar_url) avatarMap[r.name] = r.avatar_url; });
+
+  // Achievements this game unlocked: games up to and including it vs before.
+  const allGames = (await fetchEffectiveGames(sb).catch(() => [])).filter((g) => g.id !== game.id);
+  const upToHere = [game, ...allGames.filter((g) => compareGamesNewestFirst(g, game) > 0)];
+  const unlocked = newlyEarned(upToHere.slice(1), upToHere);
 
   // Net = pure poker performance (cash-out minus buy-in). Food is handled
   // separately via the food-settlement section, so we don't subtract it here.
@@ -209,6 +217,8 @@ export default async function HistoricalGamePage({
           </div>
         ))}
       </div>
+
+      <UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />
 
       {/* Admin-only notes — private context for this session. RLS gates the
           server-side fetch, this conditional gates the render. */}
