@@ -6,6 +6,7 @@ import {
   Users,
 } from "lucide-react";
 import HistoryActions from "@/components/HistoryActions";
+import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { fetchGameNote } from "@/lib/game-notes-db";
@@ -159,6 +160,7 @@ export default async function HistoricalGamePage({
       <div className="flex items-center justify-between mb-4 shrink-0">
         <BackLink fallbackHref="/games" fallbackLabel="Games" />
         <div className="flex items-center gap-4">
+          <ShareResultsButton gameId={game.id} />
           <HistoryActions
             gameId={game.id}
             isAdmin={userIsAdmin}
