@@ -15,6 +15,7 @@ import { useSyncExternalStore } from "react";
 import { setSessionItem } from "./use-hydration";
 import { parseSeatDraw, type SeatDraw } from "./seat-draw";
 import { parseChipCountState, type ChipCountState } from "./chip-count";
+import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -210,6 +211,14 @@ export type LiveGameSnapshot = {
    * chips (src/lib/chip-count.ts). v3+, absent until the counter is used.
    */
   chips?: ChipCountState;
+  /**
+   * Blind schedule (src/lib/blind-schedule.ts): the planned levels and which
+   * one is on the clock. Optional and additive within v3 — absent for games
+   * without a schedule and for snapshots from older builds, which keep the
+   * manual "advance level" flow. When present, `blinds` and `timer` still
+   * describe the current level, so readers that ignore it stay correct.
+   */
+  schedule?: BlindScheduleState;
 };
 
 /** The version this build writes. */
@@ -221,12 +230,14 @@ export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
  * v3 extras are dropped rather than crashing the board.
  */
 export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
-  const { seating, chips, ...rest } = s;
+  const { seating, chips, schedule, ...rest } = s;
   const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
   const seat = seating === undefined ? null : parseSeatDraw(seating);
   if (seat) out.seating = seat;
   const chipState = chips === undefined ? null : parseChipCountState(chips);
   if (chipState) out.chips = chipState;
+  const sched = schedule === undefined ? null : parseScheduleState(schedule);
+  if (sched) out.schedule = sched;
   return out;
 }
 

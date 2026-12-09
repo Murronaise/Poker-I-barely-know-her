@@ -15,6 +15,7 @@ import {
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
 import { formatMoney } from "@/lib/money";
+import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
@@ -223,6 +224,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const lowTime = seconds > 0 && seconds < 60;
   const expired = seconds === 0;
   const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
+  // Blind schedule, when the host set one (older snapshots have none).
+  const onBreak = isOnBreak(snapshot.schedule);
   const lastChange = feed.row.updatedAtMs;
   const events = [...snapshot.events].reverse().slice(0, 30);
   const venue = snapshot.meta?.venue;
@@ -321,9 +324,15 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                   {running ? "Running" : "Paused"}
                 </span>
               </div>
-              <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
-                Level {blindLevel}
-              </p>
+              {onBreak ? (
+                <p className="text-2xl font-black tracking-[0.3em] uppercase mb-1 pl-[0.3em] text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
+                  Break
+                </p>
+              ) : (
+                <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
+                  Level {blindLevel}
+                </p>
+              )}
               <div
                 className={`text-5xl md:text-6xl font-black tracking-tighter drop-shadow-lg tabular-nums mb-1 ${
                   expired ? "text-red-500" : lowTime ? "text-yellow-300" : "text-white"
@@ -336,7 +345,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               </p>
               <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
                 <ArrowUp size={9} className="text-cyan-400/70" />
-                Next: {money(smallBlind * 2)} / {money(bigBlind * 2)}
+                Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
               </p>
             </div>
           </motion.div>

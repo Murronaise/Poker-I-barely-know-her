@@ -57,6 +57,17 @@ import EventLog from "./EventLog";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney } from "@/lib/money";
+import {
+  catchUpSchedule,
+  decodeScheduleParam,
+  isOnBreak,
+  levelAt,
+  nextLevelText,
+  nextPlayingIndex,
+  stepLabel,
+  type BlindScheduleState,
+  type CatchUpResult,
+} from "@/lib/blind-schedule";
 
 export default function LiveGameBoard({
   gameId,
@@ -79,7 +90,7 @@ export default function LiveGameBoard({
   const buyInQuery = parseFloat(searchParams.get("buyin") || "0") || 0;
   const venueQuery = searchParams.get("venue") || "";
 
-  const initialMinutes = parseInt(timerQuery, 10);
+  const initialMinutes = parseInt(timerQuery, 10) || 15;
   // A game restored on another device opens as a bare /games/<id>, so the
   // venue travels inside the snapshot too.
   const venue = venueQuery || restored?.meta?.venue || DEFAULT_VENUE;
@@ -90,6 +101,18 @@ export default function LiveGameBoard({
   // state so a refresh, a reopened tab, or another device resumes buy-ins,
   // busts, rebuys, the event log, blinds and the timer instead of resetting.
 
+  // Blind schedule (src/lib/blind-schedule.ts). A restored game keeps
+  // whatever it had (none, for games from older builds); a fresh one reads
+  // the `schedule` URL param from the create page. With a schedule the clock
+  // moves itself onto the next level when one ends.
+  const [schedule, setSchedule] = useState<BlindScheduleState | undefined>(() => {
+    if (restored) return restored.schedule;
+    const levels = decodeScheduleParam(searchParams.get("schedule"));
+    return levels ? { levels, index: 0 } : undefined;
+  });
+  // A fresh scheduled game starts on the schedule's first level.
+  const firstLevel = !restored && schedule ? levelAt(schedule.levels, 0) : null;
+
   // Timer State — wall-clock based (see LiveGameSnapshot.timer). While
   // running, `endsAt` is when the level ends and the display is derived from
   // `endsAt - now`; `now` is just a re-render clock. Phones freeze timers
@@ -97,15 +120,19 @@ export default function LiveGameBoard({
   // from timestamps means the clock is right the moment the screen wakes, a
   // reload resumes a running level, and an expiry that happened while asleep
   // is caught on wake.
-  const [maxTime, setMaxTime] = useState(restored?.timer.maxTime ?? initialMinutes * 60);
+  const [maxTime, setMaxTime] = useState(
+    restored?.timer.maxTime ?? (firstLevel ? firstLevel.minutes : initialMinutes) * 60,
+  );
   const [timerInit] = useState(() => {
     const t = restored?.timer;
     const at = Date.now();
     if (!t) return { endsAt: null, remainingMs: maxTime * 1000, at };
     if (t.isRunning && typeof t.endsAt === "number" && Number.isFinite(t.endsAt)) {
       // Still running: carry on. Already ended while nobody was looking:
-      // land on the expired state ("Next Level") rather than resuming.
-      return t.endsAt > at
+      // without a schedule, land on the expired state ("Next Level") rather
+      // than resuming. With one, keep the past end time: the clock effect
+      // sees it has passed and catches the schedule up from it.
+      return t.endsAt > at || schedule
         ? { endsAt: t.endsAt, remainingMs: 0, at }
         : { endsAt: null, remainingMs: 0, at };
     }
@@ -151,14 +178,17 @@ export default function LiveGameBoard({
   const [editSmallBlind, setEditSmallBlind] = useState<number | string>(parseFloat(sbQuery));
   const [editBigBlind, setEditBigBlind] = useState<number | string>(parseFloat(bbQuery));
   const [editTimerMinutes, setEditTimerMinutes] = useState<number | string>(initialMinutes);
+  // Set while the Advance Level dialog is pre-filled from the schedule: the
+  // schedule index that applying it moves to.
+  const [editScheduleIndex, setEditScheduleIndex] = useState<number | null>(null);
 
   // Blind State
   const [blindLevel, setBlindLevel] = useState(restored?.blinds.blindLevel ?? 1);
   const [smallBlind, setSmallBlind] = useState(
-    restored?.blinds.smallBlind ?? parseFloat(sbQuery),
+    restored?.blinds.smallBlind ?? firstLevel?.sb ?? parseFloat(sbQuery),
   );
   const [bigBlind, setBigBlind] = useState(
-    restored?.blinds.bigBlind ?? parseFloat(bbQuery),
+    restored?.blinds.bigBlind ?? firstLevel?.bb ?? parseFloat(bbQuery),
   );
 
   // Player State — every player starts with the default buy-in supplied on
@@ -228,9 +258,9 @@ export default function LiveGameBoard({
   const nextEventId = useRef(
     restored ? Math.max(0, ...restored.events.map((e) => e.id)) + 1 : 1,
   );
-  const addEvent = (ev: Omit<GameEvent, "id" | "ts">) => {
+  const addEvent = (ev: Omit<GameEvent, "id" | "ts">, ts: Date = new Date()) => {
     setEvents((prev) => [
-      { ...ev, id: nextEventId.current++, ts: new Date() },
+      { ...ev, id: nextEventId.current++, ts },
       ...prev,
     ]);
   };
@@ -316,6 +346,7 @@ export default function LiveGameBoard({
       endsAt === null ? remainingMs : null,
       seating ?? null,
       chips ?? null,
+      schedule ?? null,
     ]);
     const prev = lastContentRef.current;
     const changed = !prev || prev.key !== key;
@@ -344,6 +375,7 @@ export default function LiveGameBoard({
       blinds,
       ...(seating ? { seating } : {}),
       ...(chips ? { chips } : {}),
+      ...(schedule ? { schedule } : {}),
     };
     lastSnapshotRef.current = snapshot;
     if (changed) saveLiveGameState(gameId, snapshot);
@@ -351,7 +383,7 @@ export default function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, isTest, restored, sync, seating, chips]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, isTest, restored, sync, seating, chips, schedule]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer
@@ -395,6 +427,51 @@ export default function LiveGameBoard({
     return () => clearInterval(interval);
   }, [restoredStartMs]);
 
+  /**
+   * Put the result of `catchUpSchedule` on the table: blinds, level number,
+   * clock (running, with the true end time) and one "level" event per new
+   * level entered, stamped with when that level really began. Used by the
+   * automatic advance below and by the manual "next level" tap.
+   */
+  const applyScheduleAdvance = (sched: BlindScheduleState, r: CatchUpResult, at: number) => {
+    setSchedule({ levels: sched.levels, index: r.index });
+    setNow(at);
+    setEndsAt(r.endsAt);
+    playSound("level");
+    if (r.steps.length === 0) {
+      // The schedule has run out: the level on the table (blinds and length
+      // as they are now) just goes round again. Nothing new to log.
+      toast(`Final level again — blinds stay ${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`, {
+        duration: 6000,
+      });
+      return;
+    }
+    const level = r.steps[r.steps.length - 1].level;
+    setSmallBlind(level.sb);
+    setBigBlind(level.bb);
+    setBlindLevel(r.blindLevel);
+    setMaxTime(level.minutes * 60);
+    for (const step of r.steps) {
+      addEvent({ type: "level", label: stepLabel(step, formatMoney) }, new Date(step.startedAt));
+    }
+    const blinds = `${formatMoney(level.sb)} / ${formatMoney(level.bb)}`;
+    const lateMin = r.steps.length > 0 ? Math.floor((at - r.steps[0].startedAt) / 60_000) : 0;
+    const missed = r.steps.length > 1 || lateMin >= 1;
+    if (missed) {
+      const n = r.steps.length;
+      toast.success(
+        level.isBreak
+          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — on a break`
+          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — blinds now ${blinds}`,
+        { duration: 8000 },
+      );
+    } else if (level.isBreak) {
+      toast.success(`Break — ${level.minutes} min`, { duration: 6000 });
+    } else {
+      toast.success(`Level up — blinds now ${blinds}`);
+    }
+  };
+
   // Timer clock. The interval only re-renders; the time itself comes from
   // `endsAt`. Browsers throttle or freeze intervals while the screen is off
   // or the tab is hidden, so also re-check the moment the page is visible
@@ -403,11 +480,15 @@ export default function LiveGameBoard({
   // callbacks, never in the effect body (react-hooks/set-state-in-effect).
   useEffect(() => {
     if (endsAt === null) return;
+    // Set once this level has been handed on, so a tick that lands before
+    // the re-render can't advance the schedule twice.
+    let advanced = false;
     // Countdown cues fire when the time left *crosses* a mark between two
     // checks, so pausing and resuming inside the last minute can't repeat
     // them, and waking a sleeping phone after the level ended skips them.
     let prevLeft = endsAt - Date.now();
     const check = () => {
+      if (advanced) return;
       const t = Date.now();
       if (t < endsAt) {
         const left = endsAt - t;
@@ -419,6 +500,18 @@ export default function LiveGameBoard({
         }
         prevLeft = left;
         setNow(t);
+        return;
+      }
+      advanced = true;
+      if (schedule) {
+        // Scheduled: move straight on, and keep the clock running. After a
+        // long sleep this may cover several levels; catchUpSchedule finds
+        // the one in force now and its real end time.
+        applyScheduleAdvance(
+          schedule,
+          catchUpSchedule(schedule.levels, schedule.index, blindLevel, endsAt, t, maxTime / 60),
+          t,
+        );
         return;
       }
       setEndsAt(null);
@@ -446,9 +539,11 @@ export default function LiveGameBoard({
       window.removeEventListener("pageshow", check);
       window.removeEventListener("focus", check);
     };
-    // Only the level's end time re-arms the clock.
+    // The level's end time re-arms the clock; the schedule and level number
+    // are read when a level ends. The helpers are recreated every render and
+    // only touch state setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endsAt]);
+  }, [endsAt, schedule, blindLevel, maxTime]);
 
   // Keep the screen awake while the game is on the table, so the host's
   // phone doesn't lock mid-level. Wake locks are dropped by the browser
@@ -486,9 +581,10 @@ export default function LiveGameBoard({
   }, [showResults, noPlayers]);
 
   // Keyboard Shortcuts: Space toggle, R reset, B advance level, ? help
-  const timerKeysRef = useRef<{ toggle: () => void; reset: () => void }>({
+  const timerKeysRef = useRef<{ toggle: () => void; reset: () => void; advance: () => void }>({
     toggle: () => {},
     reset: () => {},
+    advance: () => {},
   });
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -514,10 +610,7 @@ export default function LiveGameBoard({
         timerKeysRef.current.reset();
       } else if (e.key === "b" || e.key === "B") {
         e.preventDefault();
-        setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
-        setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
-        setEditTimerMinutes(Math.round(maxTime / 60));
-        setShowConfig(true);
+        timerKeysRef.current.advance();
       } else if (e.key === "?") {
         e.preventDefault();
         setShowHelp((h) => !h);
@@ -525,12 +618,22 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, hostTool, maxTime, smallBlind, bigBlind]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, hostTool]);
 
   // When the timer is expired, "Start" auto-advances to the next blind level
   // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
   // to the config dialog when you just want to keep the game moving.
   const advanceToNextLevel = () => {
+    if (schedule) {
+      // Same step the clock takes on its own, starting now.
+      const t = Date.now();
+      applyScheduleAdvance(
+        schedule,
+        catchUpSchedule(schedule.levels, schedule.index, blindLevel, t, t, maxTime / 60),
+        t,
+      );
+      return;
+    }
     const nextSb = Number((smallBlind * 2).toFixed(2));
     const nextBb = Number((bigBlind * 2).toFixed(2));
     setSmallBlind(nextSb);
@@ -559,18 +662,32 @@ export default function LiveGameBoard({
   };
   const resetTimer = () => loadLevel(maxTime, false);
 
+  // The manual override. With a schedule it pre-fills the next scheduled
+  // playing level (skipping a break); applying it jumps the schedule there.
+  // Once the schedule has run out, or with none, it pre-fills 2x blinds.
+  const openConfig = () => {
+    const target = schedule ? nextPlayingIndex(schedule.levels, schedule.index) : null;
+    if (schedule && target !== null && target < schedule.levels.length) {
+      const l = schedule.levels[target];
+      setEditSmallBlind(l.sb);
+      setEditBigBlind(l.bb);
+      setEditTimerMinutes(l.minutes);
+      setEditScheduleIndex(target);
+    } else {
+      setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
+      setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
+      setEditTimerMinutes(Math.round(maxTime / 60));
+      setEditScheduleIndex(null);
+    }
+    setShowConfig(true);
+  };
+
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
   // a stale `endsAt`.
   useEffect(() => {
-    timerKeysRef.current = { toggle: toggleTimer, reset: resetTimer };
+    timerKeysRef.current = { toggle: toggleTimer, reset: resetTimer, advance: openConfig };
   });
-  const openConfig = () => {
-    setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
-    setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
-    setEditTimerMinutes(Math.round(maxTime / 60));
-    setShowConfig(true);
-  };
 
   const applyConfig = () => {
     const sb = parseFloat(editSmallBlind as string) || 0;
@@ -590,6 +707,14 @@ export default function LiveGameBoard({
     loadLevel(newMax, false);
 
     setBlindLevel((prev) => prev + 1);
+    if (schedule) {
+      // Carry on from the level that was pre-filled (or stay in the repeating
+      // tail); the next automatic step follows the schedule from there.
+      setSchedule({
+        levels: schedule.levels,
+        index: editScheduleIndex ?? schedule.levels.length,
+      });
+    }
     setShowConfig(false);
     toast.success(`Level advanced — now ${formatMoney(sb)} / ${formatMoney(bb)}`);
     addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${formatMoney(sb)}/${formatMoney(bb)}` });
@@ -959,6 +1084,7 @@ export default function LiveGameBoard({
   const fillPct = Math.max(0, Math.min(100, (timeLeft / (maxTime || 1)) * 100));
   const lowTime = timeLeft > 0 && timeLeft < 60;
   const expired = timeLeft === 0;
+  const onBreak = isOnBreak(schedule);
 
   // ===================== Mobile Cards (memo) =====================
   // A per-player card view used on portrait phones. Same handlers as the
@@ -1370,9 +1496,16 @@ export default function LiveGameBoard({
               </button>
             </div>
 
-            <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
-              Level {blindLevel}
-            </p>
+            {onBreak ? (
+              <p className="text-2xl font-black tracking-[0.3em] uppercase mb-1 pl-[0.3em] text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
+                Break
+              </p>
+            ) : (
+              <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
+                Level {blindLevel}
+                {schedule && <span className="text-cyan-400/60"> · Auto</span>}
+              </p>
+            )}
             <div
               className={`text-5xl md:text-6xl font-black tracking-tighter drop-shadow-lg tabular-nums mb-1 ${
                 expired ? "text-red-500 animate-pulse" : lowTime ? "text-yellow-300" : "text-white"
@@ -1380,12 +1513,12 @@ export default function LiveGameBoard({
             >
               {formatTime(timeLeft)}
             </div>
-            <p className="text-lg font-black text-cyan-300 tracking-widest">
+            <p className={`text-lg font-black tracking-widest ${onBreak ? "text-cyan-300/40" : "text-cyan-300"}`}>
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
             <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
-              Next: {formatMoney(smallBlind * 2)} / {formatMoney(bigBlind * 2)}
+              Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
 
             <div className="flex gap-2 w-full mt-4">
@@ -1398,7 +1531,13 @@ export default function LiveGameBoard({
                       ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-400/30"
                       : "bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#39FF14]/30"
                 }`}
-                title={expired ? "Double the blinds and start the next level" : undefined}
+                title={
+                  expired
+                    ? schedule
+                      ? "Start the next scheduled level"
+                      : "Double the blinds and start the next level"
+                    : undefined
+                }
               >
                 {isRunning ? (
                   <Pause size={16} />
@@ -1523,6 +1662,7 @@ export default function LiveGameBoard({
           smallBlind={smallBlind}
           bigBlind={bigBlind}
           blindLevel={blindLevel}
+          fromSchedule={editScheduleIndex !== null}
           editSmallBlind={editSmallBlind}
           editBigBlind={editBigBlind}
           editTimerMinutes={editTimerMinutes}

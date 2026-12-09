@@ -1,6 +1,8 @@
 // Remembers the setup of the last game started from the Create Game page so
 // "Same as last time" can refill the form in one tap. Per-browser only.
 
+import { parseScheduleConfig, type ScheduleConfig } from "./blind-schedule";
+
 export type LastGameSetup = {
   players: string[];
   sb: number;
@@ -8,6 +10,11 @@ export type LastGameSetup = {
   timer: number;
   buyIn: number;
   venue: string;
+  /**
+   * Blind schedule choice (src/lib/blind-schedule.ts). Missing on setups
+   * saved by older builds, which means "off".
+   */
+  schedule?: ScheduleConfig;
 };
 
 const KEY = "pt:lastGameSetup";
@@ -36,6 +43,9 @@ export function getLastGameSetup(): LastGameSetup | null {
       timer: v.timer,
       buyIn: typeof v.buyIn === "number" ? v.buyIn : 0,
       venue: v.venue,
+      ...(v.schedule !== undefined && parseScheduleConfig(v.schedule)
+        ? { schedule: parseScheduleConfig(v.schedule)! }
+        : {}),
     };
   } catch {
     return null;
