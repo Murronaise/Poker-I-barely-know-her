@@ -46,6 +46,7 @@ import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
 import BackLink from "@/components/BackLink";
+import WelcomeCard from "@/components/WelcomeCard";
 import ProfileRivals from "@/components/ProfileRivals";
 import { formatMoney } from "@/lib/money";
 
@@ -311,6 +312,8 @@ export default function ProfilePage({
     return { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn };
   }, [playerSessions]);
 
+  const showWelcome = loaded && isMine && playerSessions.length === 0;
+
   const formatNet = (n: number) =>
     formatMoney(n, { signed: true });
 
@@ -564,7 +567,12 @@ export default function ProfilePage({
 
         </div>
 
+        {/* First-run state: the signed-in owner of an empty profile gets a
+            welcome instead of a wall of zeros and an empty chart. */}
+        {showWelcome && <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />}
+
         {/* Key Metrics Grid */}
+        {!showWelcome && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             { icon: TrendingUp, label: "Profit", value: formatNet(totalNet), color: totalNet >= 0 ? "text-[#39FF14]" : "text-red-400" },
@@ -600,6 +608,7 @@ export default function ProfilePage({
             </div>
           ))}
         </div>
+        )}
 
         {/* Extended stats — biggest win/loss, streak, food */}
         {playerSessions.length > 0 && (
@@ -627,6 +636,7 @@ export default function ProfilePage({
         {/* Lifetime Performance Chart — collapsible. Stroke + fill flip red
             when the player's cumulative net is below £0 so the colour matches
             the financial reality (green-on-loss was misleading). */}
+        {!showWelcome && (
         <CollapsibleSection
           title="Lifetime Performance"
           collapseUnderHeight={900}
@@ -749,6 +759,7 @@ export default function ProfilePage({
             )}
           </div>
         </CollapsibleSection>
+        )}
 
         {/* Achievements grid — always renders so locked badges encourage
             new accounts to keep playing. */}

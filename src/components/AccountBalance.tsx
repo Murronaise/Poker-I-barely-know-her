@@ -29,7 +29,7 @@ import {
   PROVIDER_LABEL,
   type PaymentHandles,
 } from "@/lib/payment-links";
-import { formatCurrency } from "@/lib/format";
+import { formatMoneyPence } from "@/lib/money";
 import PaymentClaimControl from "@/components/PaymentClaimControl";
 
 type Props = {
@@ -119,7 +119,7 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
   return (
     <section
       aria-labelledby="balance-heading"
-      className={`bg-white/5 backdrop-blur-xl border rounded-2xl p-5 md:p-6 mb-6 animate-fade-up ${
+      className={`bg-white/5 backdrop-blur-xl border rounded-2xl p-5 md:p-6 animate-fade-up ${
         loading || square
           ? "border-white/10"
           : owes
@@ -147,15 +147,15 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
         <>
           <p className="mt-2 text-2xl md:text-4xl font-black tracking-tight">
             {owes ? (
-              <>You owe <span className="text-red-400 tabular-nums">{formatCurrency(-total / 100)}</span></>
+              <>You owe <span className="text-red-400 tabular-nums">{formatMoneyPence(-total)}</span></>
             ) : (
-              <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatCurrency(total / 100)}</span></>
+              <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
             )}
           </p>
           <p className="text-xs text-white/40 mt-1">
             Across {rows.length} unsettled game{rows.length === 1 ? "" : "s"}
             {owes ? ` · pay ${ADMIN_PLAYER}` : ` · ${ADMIN_PLAYER} pays you`}
-            {pendingPence > 0 && ` · ${formatCurrency(pendingPence / 100)} awaiting confirmation`}
+            {pendingPence > 0 && ` · ${formatMoneyPence(pendingPence)} awaiting confirmation`}
           </p>
 
           <ul className="mt-4 flex flex-col gap-2">
@@ -183,7 +183,7 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
                         owing ? "text-red-400" : "text-[#39FF14]"
                       }`}
                     >
-                      {owing ? "−" : "+"}{formatCurrency(Math.abs(r.pence) / 100)}
+                      {owing ? "−" : "+"}{formatMoneyPence(Math.abs(r.pence))}
                     </span>
                   </div>
                   {owing && (

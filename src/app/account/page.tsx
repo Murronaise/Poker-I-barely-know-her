@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet } from "lucide-react";
+import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet, UserX, Settings } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePlayerName, validatePassword, PLAYER_NAME_MAX } from "@/lib/validation";
 import { emitProfileUpdated } from "@/lib/profile-events";
@@ -18,6 +18,10 @@ import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/paym
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import BackLink from "@/components/BackLink";
 import AccountBalance from "@/components/AccountBalance";
+import CollapsibleSection from "@/components/CollapsibleSection";
+import WelcomeCard from "@/components/WelcomeCard";
+import { NextGameCard, FormCard } from "@/components/MeDashboard";
+import { accountPlayerKeys } from "@/lib/payment-claims";
 
 type AccountUser = {
   id: string;
@@ -74,13 +78,20 @@ export default function AccountPage() {
   const [pmError, setPmError] = useState("");
   const [pmSuccess, setPmSuccess] = useState("");
 
+  // Roster names this account answers to (player name + admin-set aliases).
+  const [keys, setKeys] = useState<string[] | null>(null);
+  // Whether a `players` roster row exists for the name. The host adds players;
+  // a signed-in name with no roster row and no games isn't linked to anyone.
+  const [rosterRow, setRosterRow] = useState<boolean | null>(null);
+
   const lowerName = (originalName || playerName).toLowerCase();
   const sessionCount = useMemo(() => {
     if (!lowerName) return 0;
+    const names = keys && keys.length > 0 ? keys : [lowerName];
     return games.filter((g) =>
-      g.players.some((p) => p.name.toLowerCase() === lowerName),
+      g.players.some((p) => names.includes(p.name.toLowerCase())),
     ).length;
-  }, [lowerName, games]);
+  }, [lowerName, games, keys]);
   const profileHref = lowerName ? `/profile/${profileSlug(originalName || playerName)}` : null;
 
   const router = useRouter();
@@ -136,12 +147,20 @@ export default function AccountPage() {
         // is shared with the historical-game roster).
         const nameForAvatar = (userProfile?.player_name as string | undefined) ?? null;
         if (nameForAvatar) {
-          const { data: playerRow } = await supabase
-            .from("players")
-            .select("avatar_url")
-            .ilike("name", nameForAvatar)
-            .maybeSingle();
+          const [{ data: playerRow }, acct] = await Promise.all([
+            supabase
+              .from("players")
+              .select("avatar_url")
+              .ilike("name", nameForAvatar)
+              .maybeSingle(),
+            accountPlayerKeys(supabase, data.user.id),
+          ]);
           setAvatarUrl(playerRow?.avatar_url ?? null);
+          setRosterRow(Boolean(playerRow));
+          setKeys(acct.keys);
+        } else {
+          setRosterRow(false);
+          setKeys([]);
         }
       } finally {
         setLoading(false);
@@ -353,6 +372,12 @@ export default function AccountPage() {
 
   if (!user) return null;
 
+  // Signed in, but the name doesn't match anyone on the roster and there's
+  // no history under it (or its aliases) — nothing to build a dashboard from.
+  const unlinked = gamesLoaded && rosterRow === false && sessionCount === 0;
+  // Linked player who hasn't played yet.
+  const firstRun = gamesLoaded && rosterRow !== null && !unlinked && sessionCount === 0;
+
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
@@ -364,15 +389,34 @@ export default function AccountPage() {
           </div>
           <div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Account Settings
+              Me
             </h1>
-            <p className="text-white/50 text-base mt-2">Manage your profile and password</p>
+            <p className="text-white/50 text-base mt-2">Your next game, money and form</p>
           </div>
         </div>
 
         {/* Your Profile — links the auth account to the historical player
             profile by name match. Encourages users to claim their stats. */}
-        {profileHref && (
+        {unlinked && (
+          <section
+            aria-labelledby="unlinked-heading"
+            className="bg-white/5 backdrop-blur-xl border border-yellow-400/30 rounded-2xl p-5 md:p-6 mb-6 animate-fade-up"
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <UserX size={18} className="text-yellow-400" aria-hidden="true" />
+              <h2 id="unlinked-heading" className="text-lg font-black uppercase">Not linked to a player yet</h2>
+            </div>
+            <p className="text-sm text-white/60 max-w-xl">
+              You&apos;re signed in, but there&apos;s no player called{" "}
+              <span className="font-bold text-white">{originalName || playerName || "your name"}</span>{" "}
+              on the roster, so there are no games to show. Ask the host to add you as a player
+              (or link you to your existing name). If your name is just spelled differently,
+              you can change it under Settings below and it will link up automatically.
+            </p>
+          </section>
+        )}
+
+        {!unlinked && profileHref && (
           <Link
             href={profileHref}
             className="block bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 hover:border-[#39FF14]/60 rounded-2xl p-4 md:p-5 mb-6 group transition-colors"
@@ -404,19 +448,49 @@ export default function AccountPage() {
                   <span className="mt-1 block h-4 w-44 rounded bg-white/10 animate-pulse" />
                 )}
               </div>
+              <span className="hidden sm:inline text-xs font-bold tracking-widest uppercase text-white/40 group-hover:text-[#39FF14] transition-colors shrink-0">
+                Full profile
+              </span>
               <ChevronRight size={18} className="text-white/40 group-hover:text-[#39FF14] transition-colors shrink-0" />
             </div>
           </Link>
         )}
 
-        {/* Running balance across every unsettled game, with "I've paid". */}
-        <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
+        {/* Dashboard: next game + RSVP, running balance, recent form. A
+            player with no games yet gets the welcome card instead of the
+            (empty) money and form cards. */}
+        {!unlinked && (
+          <div className="flex flex-col gap-4 mb-8">
+            {firstRun && (
+              <WelcomeCard playerName={originalName || playerName} rsvpHref="#next-game" />
+            )}
+            <NextGameCard userId={user.id} />
+            {!firstRun && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                {/* Running balance across every unsettled game, with "I've paid". */}
+                <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
+                <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
+              </div>
+            )}
+          </div>
+        )}
 
+        <div className="flex items-center gap-2 mb-3">
+          <Settings size={16} className="text-white/40" aria-hidden="true" />
+          <h2 className="text-sm font-black tracking-widest uppercase text-white/50">Settings</h2>
+        </div>
+
+        <CollapsibleSection
+          title="Profile & Password"
+          icon={<UserCircle className="text-[#39FF14]" size={18} />}
+          defaultOpen={unlinked}
+          className="mb-4"
+        >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Profile */}
           <form
             onSubmit={handleSaveProfile}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col"
+            className="bg-black/30 border border-white/5 rounded-xl p-5 flex flex-col"
             noValidate
           >
             <h2 className="text-lg font-black uppercase mb-6">Profile</h2>
@@ -474,7 +548,7 @@ export default function AccountPage() {
           {/* Password */}
           <form
             onSubmit={handleChangePassword}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col"
+            className="bg-black/30 border border-white/5 rounded-xl p-5 flex flex-col"
             noValidate
           >
             <h2 className="text-lg font-black uppercase mb-6">Change Password</h2>
@@ -540,19 +614,21 @@ export default function AccountPage() {
             </button>
           </form>
         </div>
+        </CollapsibleSection>
 
         {/* Payment handles — drives the one-tap pay buttons on each
             settlement row. All three providers are optional; the buttons
             only render for the ones we've got. */}
+        <CollapsibleSection
+          title="Payment handles"
+          icon={<Wallet className="text-[#39FF14]" size={18} />}
+          className="mb-4"
+        >
         <form
           onSubmit={handleSavePaymentHandles}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mt-6 flex flex-col"
+          className="flex flex-col"
           noValidate
         >
-          <div className="flex items-center gap-2 mb-1">
-            <Wallet size={18} className="text-[#39FF14]" />
-            <h2 className="text-lg font-black uppercase">Payment handles</h2>
-          </div>
           <p className="text-xs text-white/40 mb-5">
             Settlement rows show a tap-to-pay button for each handle you fill in.
             Paste your username or the full link — we&apos;ll clean it up.
@@ -634,9 +710,12 @@ export default function AccountPage() {
             {pmSaving ? "Saving..." : "Save Payment Handles"}
           </button>
         </form>
+        </CollapsibleSection>
 
         {/* Push notifications for this browser / home-screen install */}
-        <NotificationSettings />
+        <div className="mb-4">
+          <NotificationSettings />
+        </div>
 
         {/* Session info + logout */}
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mt-6">
