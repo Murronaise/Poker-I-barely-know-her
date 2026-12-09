@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/Skeleton";
+
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Calendar, Save, Sparkles, RefreshCw, AlertTriangle, ChevronDown } from "lucide-react";
@@ -301,7 +303,7 @@ export default function NewPollPage() {
             {bhLoading ? (
               <div className="space-y-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-16 bg-white/5 rounded-lg animate-pulse" />
+                  <Skeleton key={i} className="h-16" />
                 ))}
               </div>
             ) : (

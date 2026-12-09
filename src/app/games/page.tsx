@@ -2,6 +2,7 @@
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
+import { Skeleton, SkeletonList } from "@/components/Skeleton";
 import {
   Plus,
   History,
@@ -285,7 +286,7 @@ export default function GamesIndexPage() {
               {loaded ? (
                 <p className="text-lg md:text-xl font-black text-white truncate">{s.value}</p>
               ) : (
-                <span className="mt-1 block h-5 w-16 rounded bg-white/10 animate-pulse" />
+                <Skeleton className="mt-1 h-5 w-16" />
               )}
             </div>
           </div>
@@ -317,12 +318,7 @@ export default function GamesIndexPage() {
 
         <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4 grid gap-3">
           {!loaded ? (
-            [0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl p-4 border border-white/5 bg-black/20 h-[92px] animate-pulse"
-              />
-            ))
+            <SkeletonList rows={4} />
           ) : filteredGames.length > 0 ? (
             filteredGames.map((game) => {
             const winner = [...game.players]

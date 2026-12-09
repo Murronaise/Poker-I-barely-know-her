@@ -1,5 +1,7 @@
 "use client";
 
+import { SkeletonList } from "@/components/Skeleton";
+
 import Link from "next/link";
 import {
   Users,
@@ -321,16 +323,7 @@ export default function PlayersIndexPage() {
 
         <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4">
           {isLoading ? (
-            <div className="h-full flex flex-col items-center justify-center py-10">
-              <div className="relative w-16 h-16 mb-4">
-                <div className="absolute inset-0 rounded-full border-4 border-white/5"></div>
-                <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#39FF14] animate-spin"></div>
-                <div className="absolute inset-2 rounded-full bg-[#39FF14]/10 animate-pulse-glow"></div>
-              </div>
-              <p className="text-[#39FF14] font-black tracking-[0.3em] uppercase text-xs animate-pulse">
-                Shuffling the deck
-              </p>
-            </div>
+            <SkeletonList rows={6} />
           ) : visiblePlayers.length === 0 ? (
             <div className="h-full flex items-center justify-center text-white/30">
               <p className="text-base font-bold uppercase tracking-widest">
