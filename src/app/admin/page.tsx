@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import {
   Banknote,
@@ -16,9 +17,13 @@ import {
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
-import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
-import { fetchPendingClaims } from "@/lib/payment-claims";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import {
+  CardSkeleton,
+  ClaimsSection,
+  GameCard,
+  MoneyCard,
+  PollCard,
+} from "@/components/admin/AdminHomeCards";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +81,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
     ],
   },
   {
-    title: "Housekeeping",
+    title: "Tools",
     tools: [
       {
         href: "/admin/visits",
@@ -109,18 +114,6 @@ export default async function AdminHubPage() {
   const userIsAdmin = await isAdminDb(sb, user?.email);
   if (!userIsAdmin) redirect("/");
 
-  // "I've paid" claims waiting for confirmation, labelled with their game.
-  const pending = await fetchPendingClaims(sb);
-  let claimViews: PendingClaimView[] = [];
-  if (pending.length > 0) {
-    const games = await fetchEffectiveGames(sb, true);
-    const byId = new Map(games.map((g) => [g.id, g]));
-    claimViews = pending.map((c) => {
-      const g = byId.get(c.gameId);
-      return { ...c, gameLabel: g ? `${g.date} · ${g.location}` : `Game ${c.gameId}` };
-    });
-  }
-
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
@@ -140,7 +133,21 @@ export default async function AdminHubPage() {
           </div>
         </div>
 
-        <PendingPaymentClaims claims={claimViews} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
+          <Suspense fallback={<CardSkeleton />}>
+            <MoneyCard sb={sb} />
+          </Suspense>
+          <Suspense fallback={<CardSkeleton />}>
+            <GameCard sb={sb} />
+          </Suspense>
+          <Suspense fallback={<CardSkeleton />}>
+            <PollCard sb={sb} />
+          </Suspense>
+        </div>
+
+        <Suspense fallback={<CardSkeleton className="mb-8" />}>
+          <ClaimsSection sb={sb} />
+        </Suspense>
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
