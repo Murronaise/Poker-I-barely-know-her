@@ -1,0 +1,91 @@
+// GET /api/tv/<gameId>?k=<token>
+//
+// Read-only feed for the TV page (/games/<id>/tv?k=...). The TV has no login,
+// so access is the HMAC key the host's link carries (src/lib/tv-token.ts).
+// With a valid key we read the live_games row with the service-role client
+// (server-side only) and return a trimmed copy of the state: just what the
+// TV shows, without food spend, chip counts or seating.
+//
+//   200 { status: "live", row: { id, updatedAtMs, state } }
+//   200 { status: "ended" | "missing" }
+//   400 bad id   401 missing / invalid key   500 server misconfigured
+
+import { NextRequest, NextResponse } from "next/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { verifyTvToken } from "@/lib/tv-token";
+
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers: NO_STORE });
+}
+
+function validId(id: string): boolean {
+  return /^[0-9a-zA-Z_-]{1,64}$/.test(id);
+}
+
+type RawSnapshot = {
+  v?: number;
+  meta?: { venue?: unknown };
+  players?: { name?: unknown; avatar_url?: unknown; buyIn?: unknown; cashOut?: unknown }[];
+  events?: unknown;
+  timer?: unknown;
+  blinds?: unknown;
+};
+
+export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
+  const { id } = await ctx.params;
+  if (!validId(id)) return json({ error: "bad game id" }, 400);
+
+  let allowed = false;
+  try {
+    allowed = verifyTvToken(id, req.nextUrl.searchParams.get("k"));
+  } catch (err) {
+    console.error("[tv] token check failed:", err);
+    return json({ error: "TV links are not configured on the server" }, 500);
+  }
+  if (!allowed) return json({ error: "invalid or missing key" }, 401);
+
+  let sb: ReturnType<typeof createSupabaseServiceClient>;
+  try {
+    sb = createSupabaseServiceClient();
+  } catch (err) {
+    console.error("[tv] no service client:", err);
+    return json({ error: "server misconfigured" }, 500);
+  }
+
+  const { data, error } = await sb
+    .from("live_games")
+    .select("id, updated_at, state")
+    .eq("id", id)
+    .maybeSingle<{ id: string; updated_at: string; state: RawSnapshot | null }>();
+  if (error) return json({ error: "could not load the game" }, 500);
+
+  if (!data || !data.state || !Array.isArray(data.state.players) || !data.state.timer || !data.state.blinds) {
+    const { data: done } = await sb.from("games").select("id").eq("id", id).maybeSingle();
+    return json({ status: done ? "ended" : "missing" });
+  }
+
+  const s = data.state;
+  const ms = Date.parse(data.updated_at);
+  const updatedAtMs = Number.isFinite(ms) ? ms : 0;
+  const venue = typeof s.meta?.venue === "string" ? s.meta.venue : undefined;
+  const state = {
+    v: 3,
+    updatedAt: updatedAtMs,
+    meta: venue ? { venue } : {},
+    players: (s.players ?? []).map((p) => ({
+      name: String(p.name ?? ""),
+      avatar_url: typeof p.avatar_url === "string" ? p.avatar_url : undefined,
+      buyIn: Number(p.buyIn) || 0,
+      foodSpend: 0,
+      cashOut: typeof p.cashOut === "number" ? p.cashOut : null,
+    })),
+    events: Array.isArray(s.events) ? s.events : [],
+    timer: s.timer,
+    blinds: s.blinds,
+  };
+  return json({ status: "live", row: { id: data.id, updatedAtMs, state } });
+}

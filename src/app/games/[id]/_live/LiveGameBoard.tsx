@@ -40,6 +40,7 @@ import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
 import TestGameBanner from "@/components/TestGameBanner";
 import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
+import TvCastButton from "@/components/host-tools/TvCast";
 import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
 import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
 import { loadRememberedChipSet, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
@@ -1472,6 +1473,7 @@ export default function LiveGameBoard({
             >
               <Coins size={12} /> Chips
             </button>
+            <TvCastButton gameId={gameId} />
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
