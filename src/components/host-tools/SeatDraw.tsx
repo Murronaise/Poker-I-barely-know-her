@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Armchair, Shuffle, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { dealerOrder, type SeatDraw } from "@/lib/seat-draw";
+import { playSound } from "@/lib/sound-pack";
 
 // Seat draw UI shared by the host's live page and the spectator view:
 //  - <SeatDrawReveal>: full-screen animated reveal, sized for the TV.
@@ -67,6 +68,19 @@ export function SeatDrawReveal({
   const orderDelay = play ? dealerDelay + 0.6 : 0;
   const order = dealerOrder(draw);
   const dealer = draw.seats[draw.dealerSeat];
+
+  // Sound track for the reveal (host TV and spectators alike): a dice
+  // rattle under the shuffle, a card laid down as each seat lands, then the
+  // dealer chip. Scheduled up front on the audio clock so it stays in step
+  // with the animation delays above.
+  useEffect(() => {
+    if (!play) return;
+    playSound("drumroll", { gain: 0.6 });
+    for (let i = 0; i < n; i++) playSound("seat", { delay: i * STEP + 0.12 });
+    playSound("dealer", { delay: dealerDelay + 0.05 });
+    // One reveal per draw.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draw.drawnAt]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

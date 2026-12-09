@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Coins, Minus, Plus, RotateCcw, Settings2, Trash2, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -16,6 +16,7 @@ import {
   type ChipCountState,
   type ChipDenom,
 } from "@/lib/chip-count";
+import { playSound } from "@/lib/sound-pack";
 
 // Chip counter for cash-outs (host only). Per player, the host enters chips
 // by colour; the parent turns each counted stack into that player's £
@@ -51,6 +52,13 @@ function ChipSwatch({ color, size = 22 }: { color: string; size?: number }) {
 function BalanceBar({ players }: { players: CounterPlayer[] }) {
   const { potPence, cashedPence, diffPence, uncounted } = chipBalance(players);
   const balanced = diffPence === 0 && uncounted === 0;
+  // Chime once when the count first comes out right (not on every render,
+  // and not when the counter opens already balanced).
+  const wasBalanced = useRef(balanced);
+  useEffect(() => {
+    if (balanced && !wasBalanced.current) playSound("balanced");
+    wasBalanced.current = balanced;
+  }, [balanced]);
   const tone = balanced
     ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14]"
     : uncounted > 0
@@ -229,7 +237,10 @@ function CountInput({
       <div className="flex items-center">
         <button
           tabIndex={-1}
-          onClick={() => onChange(value && value > 1 ? value - 1 : undefined)}
+          onClick={() => {
+            playSound("count", { gain: 0.7 });
+            onChange(value && value > 1 ? value - 1 : undefined);
+          }}
           className="w-7 h-10 inline-flex items-center justify-center rounded-l-lg bg-white/5 border border-white/10 text-white/50 hover:text-white"
           aria-label={`One fewer ${denom.label}`}
         >
@@ -251,7 +262,10 @@ function CountInput({
         />
         <button
           tabIndex={-1}
-          onClick={() => onChange((value ?? 0) + 1)}
+          onClick={() => {
+            playSound("count");
+            onChange((value ?? 0) + 1);
+          }}
           className="w-7 h-10 inline-flex items-center justify-center rounded-r-lg bg-white/5 border border-white/10 text-white/50 hover:text-white"
           aria-label={`One more ${denom.label}`}
         >

@@ -1,148 +1,285 @@
-// Game-night sound pack. Each cue is a real audio file shipped from
-// `/public/sounds/` (sourced from mixkit.co under their free license) —
-// the synth tones we previously used were thin and Game-Boy-ish, so they
-// got swapped for proper recorded chips/cheers/sad-piano hits.
+// Game-night sound pack, played through the Web Audio API.
 //
-// Callers pass a `muted` flag rather than reading a global; the live
-// game page already owns the mute state, so this module stays
-// stateless aside from a tiny audio-element cache used to avoid
-// re-fetching the same file on every play.
+// Sounds: `/public/sounds/*.wav`, built from Kenney's "Casino Audio" pack
+// (CC0, kenney.nl: real chips, cards and dice recordings) plus the old
+// Mixkit chime / fanfare / piano / buzzer, now trimmed to their actual
+// length instead of being cut off mid-sound. Each file is already trimmed,
+// faded and levelled, so nothing here has to stop a clip early.
+//
+// Why Web Audio rather than <audio> elements:
+//   * no start-up lag: files are decoded once, then play instantly;
+//   * per-cue volume actually works on iPhone (iOS ignores
+//     HTMLMediaElement.volume, so every cue used to play at full blast);
+//   * overlapping cues (two rebuys in a row) just mix.
+//
+// Settings (mute + volume) live here, are saved in localStorage per device,
+// and are shared by every page through useSoundSettings(): the TV can be
+// loud while phones watching the game stay quiet or muted.
 
-type SoundOptions = { muted?: boolean };
+import { useSyncExternalStore } from "react";
 
-const SOUND_SRC = {
-  buyin: "/sounds/buyin.mp3",     // chip/coin clink — buy-ins and rebuys
-  bust: "/sounds/bust.mp3",       // short losing piano — player out
-  level: "/sounds/levelup.mp3",   // achievement bling — blinds advance
-  finalize: "/sounds/finalize.mp3", // jackpot fanfare — game ends
-  start: "/sounds/start.mp3",     // card-deck shuffle — session starts
-  cashout: "/sounds/cashout.mp3", // short video-game win — cashed out in profit
-  mismatch: "/sounds/mismatch.mp3", // game-show buzzer — chip mismatch alert
-  undo: "/sounds/undo.mp3",       // light-switch tap — undo bust
-} as const;
+export type SoundCue =
+  | "start" // card shuffle: session starts
+  | "buyin" // two chips stacked: buy-in
+  | "rebuy" // handful of chips pushed in: rebuy / top-up
+  | "join" // card slid over + chip: late player joins
+  | "bust" // cards mucked + short sad piano: player out
+  | "undo" // light card slide: undo
+  | "cashout" // chip cascade: cashed out in profit
+  | "level" // chime: blinds go up
+  | "warning" // soft two-note bell: one minute left in the level
+  | "tick" // single chip tap: final seconds of the level
+  | "pause" // card placed down: timer paused
+  | "resume" // two chip taps: timer resumed
+  | "drumroll" // dice rattle: seat draw shuffling
+  | "seat" // card placed: each seat revealed
+  | "dealer" // chip + bell: dealer button revealed
+  | "count" // chip tap: chip counter entry
+  | "balanced" // small cascade + bells: chip count matches the pot
+  | "mismatch" // buzzer: chips don't add up
+  | "finalize"; // chip cascade into fanfare: game over
 
-type SoundKey = keyof typeof SOUND_SRC;
-
-// Mixkit "preview" mp3s aren't the bare sound effect — they bundle the
-// useful hit (1-2s) with silence and sometimes a brand watermark, so the
-// raw files run 4-18s. We hard-cap each clip to just its useful slice
-// here so the cues don't overlap into a 30-second wall of noise. Tuned
-// by ear; bump up if a cue gets clipped before its tail decays.
-const MAX_DURATION_S: Record<SoundKey, number> = {
-  buyin: 0.45,
-  bust: 1.3,
-  level: 1.5,
-  finalize: 2.2,
-  start: 1.2,
-  cashout: 1.4,
-  mismatch: 0.9,
-  undo: 0.25, // entire clip is 0.18s — small slack
+// Files per cue. Several variants = picked at random so repeats don't sound
+// robotic.
+const FILES: Record<SoundCue, string[]> = {
+  start: ["start"],
+  buyin: ["buyin-1", "buyin-2", "buyin-3"],
+  rebuy: ["rebuy-1", "rebuy-2", "rebuy-3"],
+  join: ["join"],
+  bust: ["bust"],
+  undo: ["undo"],
+  cashout: ["cashout"],
+  level: ["level"],
+  warning: ["warning"],
+  tick: ["tick"],
+  pause: ["pause"],
+  resume: ["resume"],
+  drumroll: ["drumroll"],
+  seat: ["seat-1", "seat-2", "seat-3"],
+  dealer: ["dealer"],
+  count: ["count"],
+  balanced: ["balanced"],
+  mismatch: ["mismatch"],
+  finalize: ["finalize"],
 };
 
-// One "primed" audio element per cue. We clone it on every play so a
-// rapid back-to-back fire (two rebuys in 200ms) doesn't cut off the
-// previous one — HTMLAudioElement only plays one position at a time,
-// but a fresh clone shares the cached source data so there's no extra
-// network round-trip.
-const primed: Partial<Record<SoundKey, HTMLAudioElement>> = {};
+// Mix level of each cue relative to the master volume. The files are
+// normalised, so this is purely about how prominent each moment should be.
+const CUE_GAIN: Record<SoundCue, number> = {
+  start: 0.8,
+  buyin: 0.75,
+  rebuy: 0.8,
+  join: 0.8,
+  bust: 0.85,
+  undo: 0.6,
+  cashout: 0.85,
+  level: 0.9,
+  warning: 0.75,
+  tick: 0.6,
+  pause: 0.6,
+  resume: 0.6,
+  drumroll: 0.8,
+  seat: 0.75,
+  dealer: 0.85,
+  count: 0.5,
+  balanced: 0.8,
+  mismatch: 0.8,
+  finalize: 1,
+};
 
-function play(key: SoundKey, opts: SoundOptions, volume: number) {
-  if (opts.muted) return;
-  if (typeof window === "undefined") return;
+// ---- Settings ----------------------------------------------------------------
+
+export type SoundSettings = { muted: boolean; volume: number };
+
+const STORAGE_KEY = "poker-tracker:sound";
+const DEFAULT_SETTINGS: SoundSettings = { muted: false, volume: 0.8 };
+const SERVER_SETTINGS: SoundSettings = DEFAULT_SETTINGS;
+
+let settings: SoundSettings | null = null;
+const listeners = new Set<() => void>();
+
+function readSettings(): SoundSettings {
+  if (settings) return settings;
+  settings = DEFAULT_SETTINGS;
   try {
-    let base = primed[key];
-    if (!base) {
-      base = new Audio(SOUND_SRC[key]);
-      base.preload = "auto";
-      primed[key] = base;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SoundSettings>;
+      settings = {
+        muted: parsed.muted === true,
+        volume:
+          typeof parsed.volume === "number" && Number.isFinite(parsed.volume)
+            ? Math.min(1, Math.max(0, parsed.volume))
+            : DEFAULT_SETTINGS.volume,
+      };
     }
-    const el = base.cloneNode(true) as HTMLAudioElement;
-    el.volume = volume;
-    const cap = MAX_DURATION_S[key];
-    // Belt-and-braces clip cutoff: timeupdate fires roughly every
-    // 50-250ms and gives us tight-ish accuracy; the setTimeout is a
-    // hard backstop for browsers that throttle timeupdate when the
-    // tab is backgrounded. Whichever fires first stops the clip.
-    const stop = () => {
-      try {
-        el.pause();
-      } catch {/* already stopped */}
-    };
-    const onTime = () => {
-      if (el.currentTime >= cap) {
-        el.removeEventListener("timeupdate", onTime);
-        stop();
-      }
-    };
-    el.addEventListener("timeupdate", onTime);
-    const backstop = window.setTimeout(stop, Math.ceil(cap * 1000) + 50);
-    el.addEventListener("ended", () => window.clearTimeout(backstop));
-    // `.play()` returns a promise that rejects if the browser blocks
-    // autoplay (no user gesture yet). Swallow — the first click on the
-    // page satisfies the gesture requirement and subsequent plays work.
-    void el.play().catch(() => {
-      window.clearTimeout(backstop);
-    });
   } catch {
-    // Audio constructor or play() blew up — silently swallow rather
-    // than crash the live-game page over a sound effect.
+    /* private mode / bad JSON: defaults */
   }
+  return settings;
+}
+
+export function getSoundSettings(): SoundSettings {
+  if (typeof window === "undefined") return SERVER_SETTINGS;
+  return readSettings();
+}
+
+export function setSoundSettings(patch: Partial<SoundSettings>) {
+  settings = { ...readSettings(), ...patch };
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    /* not persisted, still applies this visit */
+  }
+  if (master && ctx) master.gain.setTargetAtTime(effectiveVolume(), ctx.currentTime, 0.02);
+  listeners.forEach((l) => l());
+}
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== STORAGE_KEY) return;
+    settings = null; // changed in another tab
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** Live mute/volume for React components (same value on every page). */
+export function useSoundSettings(): SoundSettings {
+  return useSyncExternalStore(subscribe, getSoundSettings, () => SERVER_SETTINGS);
+}
+
+function effectiveVolume() {
+  const s = readSettings();
+  // Squared so the slider feels even (loudness is roughly logarithmic).
+  return s.muted ? 0 : s.volume * s.volume;
+}
+
+// ---- Engine ------------------------------------------------------------------
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+
+function getContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (ctx) return ctx;
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    ctx = new Ctor();
+    master = ctx.createGain();
+    master.gain.value = effectiveVolume();
+    master.connect(ctx.destination);
+    unlockOnGesture(ctx);
+  } catch {
+    ctx = null;
+  }
+  return ctx;
+}
+
+// Browsers (iOS especially) start an AudioContext suspended until the user
+// interacts with the page. Resume it on the first tap / key press.
+function unlockOnGesture(c: AudioContext) {
+  const events = ["pointerdown", "touchend", "keydown"] as const;
+  const unlock = () => {
+    void c.resume().catch(() => {});
+    if (c.state === "running") events.forEach((e) => window.removeEventListener(e, unlock, true));
+  };
+  events.forEach((e) => window.addEventListener(e, unlock, true));
+}
+
+function loadFile(name: string): Promise<AudioBuffer | null> {
+  const cached = buffers.get(name);
+  if (cached) return Promise.resolve(cached);
+  const pending = loading.get(name);
+  if (pending) return pending;
+  const c = getContext();
+  if (!c) return Promise.resolve(null);
+  const p = fetch(`/sounds/${name}.wav`)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    // Callback form: older Safari doesn't return a promise here.
+    .then((data) => new Promise<AudioBuffer>((res, rej) => c.decodeAudioData(data, res, rej)))
+    .then((buf) => {
+      buffers.set(name, buf);
+      return buf;
+    })
+    .catch(() => {
+      loading.delete(name); // allow a retry later
+      return null;
+    });
+  loading.set(name, p);
+  return p;
 }
 
 /**
- * Optional warm-up — call once on the live-game page mount so the
- * browser fetches and decodes the files before the first cue fires.
- * Without this the very first rebuy of the night has a noticeable
- * "tap then silence then sound" lag while the file loads.
+ * Fetch and decode sounds ahead of time so the first cue of the night plays
+ * instantly. No argument = every cue.
  */
-export function preloadGameSounds() {
+export function preloadSounds(cues: SoundCue[] = Object.keys(FILES) as SoundCue[]) {
   if (typeof window === "undefined") return;
-  (Object.keys(SOUND_SRC) as SoundKey[]).forEach((k) => {
-    if (!primed[k]) {
-      const a = new Audio(SOUND_SRC[k]);
-      a.preload = "auto";
-      primed[k] = a;
+  cues.forEach((cue) => FILES[cue].forEach((f) => void loadFile(f)));
+}
+
+/** Kept for existing callers: preload everything the live game uses. */
+export const preloadGameSounds = () => preloadSounds();
+
+/**
+ * Play a cue. `delay` (seconds) schedules it slightly in the future, which
+ * keeps sequences (seat reveals) in time. Never throws.
+ */
+export function playSound(cue: SoundCue, opts: { delay?: number; gain?: number } = {}) {
+  if (readSettings().muted) return;
+  const c = getContext();
+  if (!c || !master) return;
+  if (c.state === "suspended") void c.resume().catch(() => {});
+  const files = FILES[cue];
+  const name = files[Math.floor(Math.random() * files.length)];
+  const fire = (buf: AudioBuffer, late = 0) => {
+    try {
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const g = c.createGain();
+      g.gain.value = CUE_GAIN[cue] * (opts.gain ?? 1);
+      src.connect(g).connect(master!);
+      src.start(c.currentTime + Math.max(0, (opts.delay ?? 0) - late));
+    } catch {
+      /* never break the page over a sound */
     }
+  };
+  const ready = buffers.get(name);
+  if (ready) return fire(ready);
+  // Not loaded yet (first play): load, then play if it's still timely.
+  const asked = performance.now();
+  void loadFile(name).then((buf) => {
+    const late = (performance.now() - asked) / 1000;
+    if (buf && late < 1.5) fire(buf, late);
   });
 }
 
-/** Big bright cascade — used when the blind level expires. */
-export function playLevelUpSound(opts?: SoundOptions) {
-  play("level", opts ?? {}, 0.5);
-}
+// ---- Named helpers (existing call sites) --------------------------------------
+// The `muted` option is still honoured so older callers behave, but mute is
+// now a saved, site-wide setting (setSoundSettings / useSoundSettings).
 
-/** Bust: short sad piano. */
-export function playBustSound(opts?: SoundOptions) {
-  play("bust", opts ?? {}, 0.55);
-}
+type LegacyOptions = { muted?: boolean };
+const legacy = (cue: SoundCue) => (opts?: LegacyOptions) => {
+  if (opts?.muted) return;
+  playSound(cue);
+};
 
-/** Rebuy / buy-in: chip clink. */
-export function playRebuySound(opts?: SoundOptions) {
-  play("buyin", opts ?? {}, 0.5);
-}
-
-/** Finalize: triumphant jackpot fanfare. */
-export function playFinalizeSound(opts?: SoundOptions) {
-  play("finalize", opts ?? {}, 0.55);
-}
-
-/** Game start: card-deck shuffle. */
-export function playStartSound(opts?: SoundOptions) {
-  play("start", opts ?? {}, 0.5);
-}
-
-/** Cash-out in profit: short video-game win sting. */
-export function playCashOutSound(opts?: SoundOptions) {
-  play("cashout", opts ?? {}, 0.5);
-}
-
-/** Chip mismatch alert: classic game-show buzzer. */
-export function playMismatchSound(opts?: SoundOptions) {
-  play("mismatch", opts ?? {}, 0.45);
-}
-
-/** Undo: light-switch tap. */
-export function playUndoSound(opts?: SoundOptions) {
-  play("undo", opts ?? {}, 0.5);
-}
-
+export const playLevelUpSound = legacy("level");
+export const playBustSound = legacy("bust");
+export const playRebuySound = legacy("rebuy");
+export const playFinalizeSound = legacy("finalize");
+export const playStartSound = legacy("start");
+export const playCashOutSound = legacy("cashout");
+export const playMismatchSound = legacy("mismatch");
+export const playUndoSound = legacy("undo");

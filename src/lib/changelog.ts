@@ -27,6 +27,20 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.3.0",
+    date: "December 9, 2026",
+    summary: "New game-night sounds",
+    items: [
+      { category: "Sound", type: "improvement", text: "All-new sounds recorded from real chips and cards: stacking chips for buy-ins, a handful pushed in for rebuys, cards mucked when someone busts, a chip cascade when you cash out in profit, and a proper shuffle to start the night." },
+      { category: "Sound", type: "fix", text: "Sounds no longer get cut off part-way through, play instantly instead of lagging, and are no longer all at full blast on iPhone." },
+      { category: "Sound", type: "feature", text: "New sound settings: mute or set the volume per device, and it's remembered. Keep the TV loud and your phone quiet." },
+      { category: "Sound", type: "feature", text: "A soft bell one minute before the blinds go up, and a countdown for the last five seconds." },
+      { category: "Sound", type: "feature", text: "The seat draw has its own soundtrack: a rattle while seats are drawn, a card for each seat and a chime for the dealer." },
+      { category: "Sound", type: "feature", text: "Watching a game live? You'll hear busts, rebuys, players joining and the blinds going up as they happen (tap the speaker to turn it on or off)." },
+      { category: "Sound", type: "feature", text: "Sounds for pausing and resuming the clock, a late player joining, and the chip counter, including a chime when the count balances.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.2.0",
     date: "December 6, 2026",
     summary: "Settle up in the app, rivalries, link previews and new host tools",

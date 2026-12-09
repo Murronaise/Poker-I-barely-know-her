@@ -19,8 +19,6 @@ import {
   Keyboard,
   ArrowUp,
   Undo2,
-  Volume2,
-  VolumeX,
   Users,
   UserPlus,
   Armchair,
@@ -43,17 +41,8 @@ import {
   type LiveSyncConflict,
 } from "@/lib/live-games-db";
 import { useIsMounted } from "@/lib/use-hydration";
-import {
-  playLevelUpSound,
-  playBustSound,
-  playRebuySound,
-  playFinalizeSound,
-  playStartSound,
-  playCashOutSound,
-  playMismatchSound,
-  playUndoSound,
-  preloadGameSounds,
-} from "@/lib/sound-pack";
+import { playSound, preloadGameSounds } from "@/lib/sound-pack";
+import SoundControl from "@/components/SoundControl";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { saveFinalizedGame } from "@/lib/games-db";
@@ -423,14 +412,10 @@ function LiveGameBoard({
       ...prev,
     ]);
   };
-  const isMutedRef = useRef(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(0);
 
-  // All sound cues now live in lib/sound-pack.ts; here we just wrap them
-  // with the mute toggle so the call sites stay terse.
-  const muted = () => isMutedRef.current;
-  const playMoneySound = () => playLevelUpSound({ muted: muted() });
+  // Sound cues live in lib/sound-pack.ts; mute and volume are a saved
+  // per-device setting there (the SoundControl button next to the timer).
 
   // Once-per-session guard so React Strict Mode's effect double-run in
   // dev (and any Fast Refresh remount in dev) can't fire the start cue
@@ -447,7 +432,7 @@ function LiveGameBoard({
     preloadGameSounds();
     if (restored || startSoundPlayedRef.current) return;
     startSoundPlayedRef.current = true;
-    const t = setTimeout(() => playStartSound({ muted: muted() }), 250);
+    const t = setTimeout(() => playSound("start"), 250);
     return () => clearTimeout(t);
   }, [restored]);
 
@@ -603,16 +588,28 @@ function LiveGameBoard({
   // callbacks, never in the effect body (react-hooks/set-state-in-effect).
   useEffect(() => {
     if (endsAt === null) return;
+    // Countdown cues fire when the time left *crosses* a mark between two
+    // checks, so pausing and resuming inside the last minute can't repeat
+    // them, and waking a sleeping phone after the level ended skips them.
+    let prevLeft = endsAt - Date.now();
     const check = () => {
       const t = Date.now();
       if (t < endsAt) {
+        const left = endsAt - t;
+        if (maxTime > 120 && prevLeft > 60_000 && left <= 60_000) {
+          playSound("warning");
+          toast("One minute left in this level", { duration: 4000 });
+        } else if (left <= 5_000 && Math.ceil(left / 1000) < Math.ceil(prevLeft / 1000)) {
+          playSound("tick");
+        }
+        prevLeft = left;
         setNow(t);
         return;
       }
       setEndsAt(null);
       setRemainingMs(0);
       setNow(t);
-      playMoneySound();
+      playSound("level");
       const lateMin = Math.floor((t - endsAt) / 60_000);
       toast.warning(
         lateMin >= 1
@@ -634,7 +631,7 @@ function LiveGameBoard({
       window.removeEventListener("pageshow", check);
       window.removeEventListener("focus", check);
     };
-    // playMoneySound reads the mute ref; it doesn't need to re-arm the clock.
+    // Only the level's end time re-arms the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endsAt]);
 
@@ -737,8 +734,13 @@ function LiveGameBoard({
       advanceToNextLevel();
       return;
     }
-    if (isRunning) pauseTimer();
-    else startTimer();
+    if (isRunning) {
+      pauseTimer();
+      playSound("pause");
+    } else {
+      startTimer();
+      playSound("resume");
+    }
   };
   const resetTimer = () => loadLevel(maxTime, false);
 
@@ -816,7 +818,7 @@ function LiveGameBoard({
   const bustPlayer = (name: string) => {
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: 0 } : p)));
     clearDraft(name, "cashOut");
-    playBustSound({ muted: muted() });
+    playSound("bust");
     toast(`${name} busted out — cash-out set to £0.`, { icon: "💀" });
     addEvent({ type: "bust", player: name, label: `${name} busted out` });
   };
@@ -824,7 +826,7 @@ function LiveGameBoard({
   const undoBust = (name: string) => {
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: null } : p)));
     clearDraft(name, "cashOut");
-    playUndoSound({ muted: muted() });
+    playSound("undo");
     // Keep the cashout tracker in sync — undoing a bust resets the
     // input to empty, so the next legitimate cashout should fire a
     // fresh sound and not be suppressed as "already logged".
@@ -839,7 +841,7 @@ function LiveGameBoard({
       )
     );
     clearDraft(name, "buyIn");
-    playRebuySound({ muted: muted() });
+    playSound("rebuy");
     addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +£${amount}` });
     // Preset rebuys already log themselves, so the onBlur on the buy-in
     // input must not double-log the same delta. Sync the tracker now.
@@ -902,7 +904,7 @@ function LiveGameBoard({
       // First time this player has typed a positive cash-out — they're
       // walking away in profit (or at least with chips). Bust button
       // handles the £0 / negative case with its own cue.
-      playCashOutSound({ muted: muted() });
+      playSound("cashout");
     }
     setLastLoggedCashOuts((s) => ({ ...s, [name]: next }));
   };
@@ -914,7 +916,7 @@ function LiveGameBoard({
     const next = player.buyIn;
     if (Math.abs(next - prev) < 0.005) return;
     const delta = Number((next - prev).toFixed(2));
-    playRebuySound({ muted: muted() });
+    playSound(prev === 0 && next > 0 ? "buyin" : "rebuy");
     if (prev === 0 && next > 0) {
       addEvent({
         type: "buyin",
@@ -982,7 +984,7 @@ function LiveGameBoard({
           ? `${name} joined · bought in for £${amount.toFixed(2)}`
           : `${name} joined the game`,
     });
-    playRebuySound({ muted: muted() });
+    playSound("join");
     toast.success(`${name} added to the table.`);
     setShowAddPlayer(false);
   };
@@ -995,7 +997,6 @@ function LiveGameBoard({
     const draw = drawSeats(names);
     setSeating(draw);
     setHostTool({ kind: "seats", animate: true });
-    playStartSound({ muted: muted() });
     addEvent({
       type: "seats",
       label: `Seats drawn · ${draw.seats[draw.dealerSeat]} deals first`,
@@ -1037,7 +1038,7 @@ function LiveGameBoard({
       // toasts with the same key, and we dismiss after the action fires so
       // a follow-up tap has nothing to click.
       const toastId = "chip-mismatch";
-      playMismatchSound({ muted: muted() });
+      playSound("mismatch");
       toast.error(
         `CHIP MISMATCH ALERT! \nBuy-ins: £${totalBuyIns.toFixed(2)} | Cash Outs: £${totalCashOuts.toFixed(2)} \nDifference: £${Math.abs(totalBuyIns - totalCashOuts).toFixed(2)}`,
         {
@@ -1068,7 +1069,7 @@ function LiveGameBoard({
     }
 
     setShowResults(true);
-    playFinalizeSound({ muted: muted() });
+    playSound("finalize");
 
     // Persist the finalized game to Supabase so it shows up in History.
     // Run BEFORE clearing the live snapshot — on failure we keep the
@@ -1356,11 +1357,6 @@ function LiveGameBoard({
                 pattern="[0-9]*[.,]?[0-9]*"
                 value={displayMoney(p.name, "buyIn", p.buyIn)}
                 onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
-                // The compiler can't tell that this only runs on blur — false
-                // positive. Identical handler in the mobile-card useMemo is
-                // unflagged. Safe because commitBuyInChange's ref touches all
-                // happen inside the actual blur event.
-                // eslint-disable-next-line react-hooks/refs
                 onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
                 placeholder="0"
                 className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
@@ -1375,9 +1371,6 @@ function LiveGameBoard({
                 {REBUY_PRESETS.map((amt) => (
                   <button
                     key={amt}
-                    // Same false positive as the buy-in onBlur above —
-                    // rebuyPlayer's ref touches only run on click.
-                    // eslint-disable-next-line react-hooks/refs
                     onClick={() => rebuyPlayer(p.name, amt)}
                     title={`Add £${amt} to buy-in`}
                     className="text-sm font-bold tracking-wider uppercase px-2 py-1 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors flex items-center gap-0.5"
@@ -1706,17 +1699,7 @@ function LiveGameBoard({
               >
                 <RotateCcw size={16} />
               </button>
-              <button
-                onClick={() => {
-                  const next = !isMutedRef.current;
-                  isMutedRef.current = next;
-                  setIsMuted(next);
-                }}
-                className="w-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
-                title={isMuted ? "Unmute sound" : "Mute sound"}
-              >
-                {isMuted ? <VolumeX size={16} className="text-white/30" /> : <Volume2 size={16} className="text-white/70" />}
-              </button>
+              <SoundControl className="w-12 h-full flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" />
             </div>
           </div>
         </div>

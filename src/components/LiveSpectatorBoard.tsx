@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, ChevronRight, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
+import SoundControl from "@/components/SoundControl";
+import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
   spectatorTimeLeft,
   summarizeSnapshot,
@@ -119,6 +121,44 @@ function StatusPill({ p }: { p: SpectatorPlayer }) {
   );
 }
 
+// Spectator sound cues for what the host just did. The seat draw plays its
+// own soundtrack (SpectatorSeating), and "start" is history by the time
+// anyone is watching.
+const EVENT_CUES: Partial<Record<string, SoundCue>> = {
+  bust: "bust",
+  rebuy: "rebuy",
+  buyin: "buyin",
+  join: "join",
+  level: "level",
+  undo: "undo",
+};
+
+/**
+ * Play a cue for each event that arrives while watching (never for the
+ * backlog that's there when the page opens). Uses the same per-device sound
+ * setting as everywhere else; phones stay silent until tapped once anyway.
+ */
+function useSpectatorSounds(events: { id: number; type: string }[] | undefined) {
+  const lastSeen = useRef<number | null>(null);
+  useEffect(() => {
+    preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "drumroll", "seat", "dealer"]);
+  }, []);
+  useEffect(() => {
+    if (!events) return;
+    const maxId = events.reduce((m, e) => Math.max(m, e.id), 0);
+    if (lastSeen.current === null) {
+      lastSeen.current = maxId;
+      return;
+    }
+    const fresh = events.filter((e) => e.id > (lastSeen.current ?? 0)).slice(-3);
+    fresh.forEach((e, i) => {
+      const cue = EVENT_CUES[e.type];
+      if (cue) playSound(cue, { delay: i * 0.25 });
+    });
+    lastSeen.current = Math.max(lastSeen.current, maxId);
+  }, [events]);
+}
+
 export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
   const now = useNow();
@@ -126,6 +166,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
 
   const snapshot = feed.status === "live" ? feed.row.state : null;
   const summary = useMemo(() => (snapshot ? summarizeSnapshot(snapshot) : null), [snapshot]);
+  useSpectatorSounds(snapshot?.events);
 
   if (feed.status === "loading") {
     return (
@@ -242,6 +283,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             updated {ago(now - lastChange)}
           </span>
         </div>
+        <SoundControl
+          side="bottom"
+          className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+        />
       </motion.div>
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">

@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Game sounds (~1.6 MB of short WAVs) rarely change: let phones and the
+  // TV keep them for a week instead of re-downloading every game night.
+  async headers() {
+    return [
+      {
+        source: "/sounds/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
