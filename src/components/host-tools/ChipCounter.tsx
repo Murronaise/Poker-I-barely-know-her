@@ -181,7 +181,8 @@ function ChipSetEditor({
               }}
               onBlur={() =>
                 setDrafts((s) => {
-                  const { [d.id]: _, ...rest } = s;
+                  const rest = { ...s };
+                  delete rest[d.id];
                   return rest;
                 })
               }

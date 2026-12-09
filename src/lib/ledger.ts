@@ -15,7 +15,7 @@
 // outstanding pool.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { historicalGames, type HistoricalGame } from "./historical-games";
+import type { HistoricalGame } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
 import { fetchEffectiveGames } from "./game-store";
 

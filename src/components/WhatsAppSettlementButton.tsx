@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Send, Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { type HistoricalGame } from "@/lib/historical-games";
-import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
+import { FOOD_PAYER } from "@/lib/local-store";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -15,7 +15,6 @@ export default function WhatsAppSettlementButton({ game }: Props) {
   const [copied, setCopied] = useState(false);
 
   const getWhatsAppMessage = () => {
-    const adminLower = ADMIN_PLAYER.toLowerCase();
     const foodPayerLower = FOOD_PAYER.toLowerCase();
 
     const playerData = game.players.map((p) => {

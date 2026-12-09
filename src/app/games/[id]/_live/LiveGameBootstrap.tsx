@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { saveLiveGameState, loadLiveGameState, type LiveGameSnapshot } from "@/lib/live-game-store";
+import {
+  LiveGameSyncController,
+  getLiveGameDeviceId,
+  loadLiveGameFromCloud,
+  type LiveSyncConflict,
+} from "@/lib/live-games-db";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import LiveGameBoard from "./LiveGameBoard";
+import LoadingSession from "./LoadingSession";
+
+const CONFLICT_TOAST_ID = "live-game-conflict";
+
+type Boot =
+  | { phase: "loading" }
+  | { phase: "ready"; snapshot: LiveGameSnapshot | null; key: number };
+
+/**
+ * Picks the snapshot the live board starts from and owns the cloud autosave.
+ *
+ *  - Local sessionStorage copy present: render it immediately, then compare
+ *    with the cloud in the background. If the cloud copy is newer (edited on
+ *    another device), remount the board with it.
+ *  - Nothing local (closed tab, iOS relaunch, phone): show the loader while
+ *    the cloud is checked (bounded by a timeout), then restore from it, or
+ *    fall back to the URL params for a brand-new game.
+ */
+export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
+  const [initialLocal] = useState(() => loadLiveGameState(gameId));
+  const [boot, setBoot] = useState<Boot>(() =>
+    initialLocal
+      ? { phase: "ready", snapshot: initialLocal, key: 0 }
+      : { phase: "loading" },
+  );
+  const [sync] = useState(
+    () =>
+      new LiveGameSyncController({
+        client: createSupabaseBrowserClient(),
+        gameId,
+        deviceId: getLiveGameDeviceId(),
+      }),
+  );
+
+  useEffect(() => {
+    sync.start();
+    return () => sync.stop();
+  }, [sync]);
+
+  // Swap the board onto a cloud snapshot (restore or "Load latest").
+  const adoptRef = useRef<(row: { state: LiveGameSnapshot; updatedAtMs: number }) => void>(
+    () => {},
+  );
+  useEffect(() => {
+    adoptRef.current = (row) => {
+      saveLiveGameState(gameId, row.state);
+      sync.setBaseline({ known: true, remoteMs: row.updatedAtMs, adopted: true });
+      setBoot((b) => ({
+        phase: "ready",
+        snapshot: row.state,
+        key: b.phase === "ready" ? b.key + 1 : 0,
+      }));
+    };
+  }, [gameId, sync]);
+
+  // Reconcile with the cloud once per open.
+  useEffect(() => {
+    let cancelled = false;
+    const client = createSupabaseBrowserClient();
+    void (async () => {
+      const res = await loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000);
+      if (cancelled) return;
+      if (res.status === "found") {
+        const localStamp = initialLocal?.updatedAt ?? 0;
+        if (!initialLocal || res.row.updatedAtMs > localStamp) {
+          adoptRef.current(res.row);
+          toast.success("Restored your game from the cloud");
+          return;
+        }
+        sync.setBaseline({ known: true, remoteMs: res.row.updatedAtMs });
+      } else {
+        sync.setBaseline({ known: res.status === "none", remoteMs: null });
+      }
+      setBoot((b) => (b.phase === "loading" ? { phase: "ready", snapshot: null, key: 0 } : b));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId, initialLocal, sync]);
+
+  // Another device changed or ended this game: ask, never overwrite silently.
+  useEffect(() => {
+    const client = createSupabaseBrowserClient();
+    const loadLatest = async () => {
+      toast.dismiss(CONFLICT_TOAST_ID);
+      const res = await loadLiveGameFromCloud(client, gameId, 8000);
+      if (res.status === "found") {
+        adoptRef.current(res.row);
+        toast.success("Loaded the latest version from the cloud");
+      } else if (res.status === "none") {
+        toast.error("There's no cloud copy to load. It was ended on another device.");
+      } else {
+        toast.error("Couldn't reach the cloud. Try again in a moment.");
+      }
+    };
+    const prompt = (c: LiveSyncConflict) => {
+      if (c.reason === "changed-elsewhere") {
+        toast.warning("This game was updated on another device", {
+          id: CONFLICT_TOAST_ID,
+          duration: Infinity,
+          description:
+            "Load the latest version, or keep this screen's version and overwrite the cloud copy.",
+          action: { label: "Load latest", onClick: () => void loadLatest() },
+          cancel: { label: "Keep mine", onClick: () => sync.resolveKeepLocal() },
+        });
+      } else {
+        toast.warning("This game was ended on another device", {
+          id: CONFLICT_TOAST_ID,
+          duration: Infinity,
+          description:
+            "Keep saving here to bring it back, or carry on with a copy on this device only.",
+          action: { label: "Keep saving", onClick: () => sync.resolveKeepLocal() },
+          cancel: { label: "Not now", onClick: () => {} },
+        });
+      }
+    };
+    sync.setConflictHandler(prompt);
+    return () => {
+      sync.setConflictHandler(null);
+      toast.dismiss(CONFLICT_TOAST_ID);
+    };
+  }, [gameId, sync]);
+
+  if (boot.phase === "loading") return <LoadingSession />;
+  return (
+    <LiveGameBoard
+      key={boot.key}
+      gameId={gameId}
+      restored={boot.snapshot}
+      sync={sync}
+    />
+  );
+}

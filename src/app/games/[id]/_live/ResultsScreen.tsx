@@ -1,0 +1,132 @@
+import Link from "next/link";
+import { Check, Crown, Plus, Users } from "lucide-react";
+import LeaderboardShifts from "@/components/LeaderboardShifts";
+import TestGameBanner from "@/components/TestGameBanner";
+import type { PlayerState } from "./types";
+
+/** Shown when a game was opened with nobody at the table. */
+export function NoPlayersScreen() {
+  return (
+    <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
+      <div className="max-w-md w-full text-center bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#39FF14]/10 border border-[#39FF14]/20 mb-5">
+          <Users className="text-[#39FF14]" size={28} />
+        </div>
+        <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
+        <p className="text-white/50 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
+        <Link
+          href="/games/create"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[0_0_30px_rgba(57,255,20,0.4)] hover:shadow-[0_0_40px_rgba(57,255,20,0.6)] transition-shadow"
+        >
+          <Plus size={18} />
+          Configure Session
+        </Link>
+      </div>
+    </main>
+  );
+}
+
+/** Final settlement report after "End Game". */
+export default function ResultsScreen({
+  gameId,
+  players,
+  venue,
+  isTest,
+  onBackToTable,
+}: {
+  gameId: string;
+  players: PlayerState[];
+  venue: string;
+  isTest: boolean;
+  onBackToTable: () => void;
+}) {
+  // Food is intentionally excluded from the finalized ranking — it
+  // settles separately at the table, not as part of the chip pot.
+  const ranked = [...players]
+    .map((p) => ({ ...p, net: (p.cashOut || 0) - p.buyIn }))
+    .sort((a, b) => b.net - a.net);
+
+  return (
+    <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
+      {isTest && <TestGameBanner ended />}
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="p-3 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
+            <Check className="text-[#39FF14]" size={24} />
+          </div>
+          <div>
+            <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase leading-none">
+              Game Finalized
+            </h1>
+            <p className="text-white/50 mt-1 text-base">Final settlement report.</p>
+          </div>
+        </div>
+
+        {/* Mobile portrait can't fit the money columns side-by-side.
+            Wrapping in a horizontal scroll container with a min-width
+            keeps every column readable instead of being crushed
+            off-screen. */}
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="overflow-x-auto">
+            <div className="min-w-[560px]">
+              <div className="grid grid-cols-4 gap-4 px-5 py-3 border-b border-white/10 bg-black/40 text-sm font-bold text-white/40 uppercase tracking-wider">
+                <div>Player</div>
+                <div className="text-right">Buy-in</div>
+                <div className="text-right">Cash Out</div>
+                <div className="text-right text-[#39FF14]">Game Profit</div>
+              </div>
+              <div className="divide-y divide-white/5">
+                {ranked.map((p, i) => (
+                  <div
+                    key={p.name}
+                    className="grid grid-cols-4 gap-4 px-5 py-3 items-center hover:bg-white/5 transition-colors"
+                  >
+                    <div className="font-bold flex items-center gap-2">
+                      {/* Crown is always in the DOM so the column
+                          width doesn't jump when the leader changes
+                          between players. */}
+                      <Crown
+                        size={14}
+                        className={`shrink-0 ${i === 0 ? "text-yellow-400" : "invisible"}`}
+                      />
+                      <span>{p.name}</span>
+                    </div>
+                    <div className="text-right text-white/70 text-base">£{p.buyIn.toFixed(2)}</div>
+                    <div className="text-right text-white/70 text-base">£{(p.cashOut || 0).toFixed(2)}</div>
+                    <div
+                      className={`text-right font-black text-xl ${
+                        p.net >= 0 ? "text-[#39FF14]" : "text-red-400"
+                      }`}
+                    >
+                      {p.net > 0 ? "+" : ""}£{p.net.toFixed(2)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            onClick={onBackToTable}
+            className="px-5 py-3 bg-white/5 hover:bg-white/10 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base"
+          >
+            Back to Table
+          </button>
+          {/* The snapshot is cleared on a successful save in
+              calculateResults — if the save failed, we DON'T want to
+              clear here, otherwise the user loses the in-memory data
+              they could otherwise recover via "Resume Live Session". */}
+          <Link href="/">
+            <button className="px-6 py-3 bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 transition-colors rounded-xl font-black tracking-widest uppercase shadow-xl text-base">
+              Return to Dashboard
+            </button>
+          </Link>
+        </div>
+
+        <LeaderboardShifts gameId={gameId} players={players} location={venue} />
+      </div>
+    </main>
+  );
+}

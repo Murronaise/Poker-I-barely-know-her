@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
-import { BadgeCheck, Edit2, Trash2, X, RotateCcw, Plus, Trash } from "lucide-react";
-import { deleteGame, getGamePatch, patchGame } from "@/lib/local-store";
+import { BadgeCheck, Edit2, Trash2, X, RotateCcw, Trash } from "lucide-react";
+import { deleteGame, patchGame } from "@/lib/local-store";
 import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";

@@ -298,7 +298,7 @@ export default function ProfilePage({
       });
   }, [games, playerName]);
 
-  const { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn } = useMemo(() => {
+  const { biggestWin, biggestLoss, totalFoodSpend, totalNet, winRatePct, avgBuyIn } = useMemo(() => {
     const sessions = playerSessions;
     const biggestWin = sessions.length > 0 ? Math.max(...sessions.map((s) => s.net)) : 0;
     const biggestLoss = sessions.length > 0 ? Math.min(...sessions.map((s) => s.net)) : 0;
@@ -330,7 +330,7 @@ export default function ProfilePage({
   // to split the area + line gradients so segments above zero render green and
   // segments below zero render red. For all-positive data the offset is 1
   // (entire gradient is green); all-negative is 0 (entire gradient is red).
-  const { fillZeroOffset, strokeZeroOffset, dataMax, dataMin } = useMemo(() => {
+  const { fillZeroOffset, strokeZeroOffset } = useMemo(() => {
     const profits = performanceData.length > 0 ? performanceData.map((d) => d.profit) : [0];
     const dataMax = Math.max(...profits);
     const dataMin = Math.min(...profits);

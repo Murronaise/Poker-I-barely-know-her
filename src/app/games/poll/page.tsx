@@ -3,10 +3,9 @@
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, ChevronRight, Lock, ShieldAlert,
-  Check, X, HelpCircle, Users, Trophy
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
@@ -249,7 +248,7 @@ export default function PollsCalendarPage() {
            setPollsAggregated((p) => p ? { ...p, rsvps: latestRsvps as Rsvp[] } : p);
          }
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to save vote");
       setPollsAggregated({ ...pollsAggregated, rsvps: previousRsvps }); // Revert
     }
@@ -481,7 +480,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
+  const handlePointerDown = () => {
     if (!option) return;
     isLongPressRef.current = false;
     timerRef.current = setTimeout(() => {
