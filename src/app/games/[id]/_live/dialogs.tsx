@@ -55,6 +55,7 @@ export function AdvanceLevelDialog({
   smallBlind,
   bigBlind,
   blindLevel,
+  fromSchedule = false,
   editSmallBlind,
   editBigBlind,
   editTimerMinutes,
@@ -67,6 +68,8 @@ export function AdvanceLevelDialog({
   smallBlind: number;
   bigBlind: number;
   blindLevel: number;
+  /** Pre-filled from the blind schedule's next level (not 2x). */
+  fromSchedule?: boolean;
   editSmallBlind: number | string;
   editBigBlind: number | string;
   editTimerMinutes: number | string;
@@ -79,7 +82,11 @@ export function AdvanceLevelDialog({
   return (
     <LiveGameDialog titleId="config-dialog-title" onClose={onClose}>
       <h2 id="config-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10">Advance Level</h2>
-      <p className="text-white/50 mb-1 text-base">Pre-filled at 2× current blinds.</p>
+      <p className="text-white/50 mb-1 text-base">
+        {fromSchedule
+          ? "Pre-filled with the next scheduled level. The schedule carries on from here."
+          : "Pre-filled at 2× current blinds."}
+      </p>
       <p className="text-xs text-white/30 font-mono uppercase tracking-widest mb-5">
         currently {formatMoney(smallBlind)} / {formatMoney(bigBlind)} · level {blindLevel}
       </p>

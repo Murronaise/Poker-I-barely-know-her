@@ -31,6 +31,14 @@ import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
 import { getLastGameSetup, saveLastGameSetup, parseBlinds, type LastGameSetup } from "@/lib/last-game-setup";
 import { formatMoney } from "@/lib/money";
+import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
+import {
+  buildScheduleLevels,
+  encodeScheduleParam,
+  roundBlind,
+  type BlindLevel,
+  type ScheduleConfig,
+} from "@/lib/blind-schedule";
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -181,6 +189,50 @@ export default function CreateGamePage() {
     typeof window === "undefined" ? [] : getBlindTemplates()
   );
 
+  // Blind schedule (src/lib/blind-schedule.ts). Off by default: the live
+  // clock then works as it always has. Auto-double starts from the initial
+  // blinds and timer above; Custom is its own list. The cap and custom list
+  // come back from the last game started here, so switching to one of them
+  // picks up where the host left off.
+  const [scheduleMode, setScheduleMode] = useState<ScheduleMode>("off");
+  const [rememberedSchedule] = useState<ScheduleConfig | undefined>(() =>
+    typeof window === "undefined" ? undefined : getLastGameSetup()?.schedule,
+  );
+  const [capBb, setCapBb] = useState<number>(() =>
+    rememberedSchedule?.mode === "double" ? rememberedSchedule.capBb : 3.2,
+  );
+  const [customLevels, setCustomLevels] = useState<BlindLevel[]>(() =>
+    rememberedSchedule?.mode === "custom"
+      ? rememberedSchedule.levels
+      : [
+          { sb: 0.1, bb: 0.2, minutes: 15 },
+          { sb: 0.2, bb: 0.4, minutes: 15 },
+          { sb: 0.4, bb: 0.8, minutes: 15 },
+        ],
+  );
+  const scheduleConfig: ScheduleConfig =
+    scheduleMode === "double"
+      ? { mode: "double", sb: smallBlind, bb: bigBlind, minutes: blindTimer, capBb }
+      : scheduleMode === "custom"
+        ? { mode: "custom", levels: customLevels }
+        : { mode: "off" };
+  const scheduleLevels = useMemo(
+    () => buildScheduleLevels(scheduleConfig),
+    // scheduleConfig is rebuilt every render; its inputs are the real deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, customLevels],
+  );
+  const changeScheduleMode = (m: ScheduleMode) => {
+    // First time into Custom with the default list: start it from the
+    // blinds and timer already on the form.
+    if (m === "custom" && rememberedSchedule?.mode !== "custom" && scheduleMode !== "custom") {
+      setCustomLevels(
+        [1, 2, 4].map((k) => ({ sb: roundBlind(smallBlind * k), bb: roundBlind(bigBlind * k), minutes: blindTimer })),
+      );
+    }
+    setScheduleMode(m);
+  };
+
   // "Same as last time": prefer the setup remembered when a game was last
   // started on this device; otherwise fall back to the latest saved game
   // (players + venue, and blinds if its blinds string is parseable).
@@ -286,6 +338,10 @@ export default function CreateGamePage() {
     setBlindTimer(lastSetup.timer);
     setDefaultBuyIn(lastSetup.buyIn);
     setVenueState(lastSetup.venue);
+    const sched = lastSetup.schedule;
+    if (sched?.mode === "double") setCapBb(sched.capBb);
+    if (sched?.mode === "custom") setCustomLevels(sched.levels);
+    setScheduleMode(sched?.mode ?? "off");
     setRsvpNote(null);
     toast.success("Loaded last game's setup");
   };
@@ -314,6 +370,22 @@ export default function CreateGamePage() {
       toast.error("Big blind must be greater than the small blind.");
       return;
     }
+    if (scheduleMode !== "off" && !scheduleLevels) {
+      toast.error("The blind schedule has no valid levels. Fix it or switch it off.");
+      return;
+    }
+    if (scheduleMode === "custom") {
+      const bad = customLevels.findIndex((l) => !l.isBreak && !(l.sb > 0 && l.bb > l.sb && l.minutes > 0));
+      if (bad >= 0) {
+        toast.error(`Schedule row ${bad + 1}: big blind must be greater than the small blind, with at least 1 minute.`);
+        return;
+      }
+    }
+    const levels = scheduleMode === "off" ? null : scheduleLevels;
+    // The live page starts on the schedule's first level.
+    const startSb = levels ? levels[0].sb : smallBlind;
+    const startBb = levels ? levels[0].bb : bigBlind;
+    const startTimer = levels ? levels[0].minutes : blindTimer;
 
     const isTest = testMode && isAdminUser;
     // Persist the venue so it sticks across sessions — every future game
@@ -328,15 +400,17 @@ export default function CreateGamePage() {
         timer: blindTimer,
         buyIn: defaultBuyIn,
         venue: venue.trim() || DEFAULT_VENUE,
+        schedule: scheduleConfig,
       });
     }
 
     const gameId = Math.random().toString(36).substring(2, 9);
     const params = new URLSearchParams();
     selectedPlayers.forEach((p) => params.append("players", p));
-    params.set("sb", smallBlind.toString());
-    params.set("bb", bigBlind.toString());
-    params.set("timer", blindTimer.toString());
+    params.set("sb", startSb.toString());
+    params.set("bb", startBb.toString());
+    params.set("timer", startTimer.toString());
+    if (levels) params.set("schedule", encodeScheduleParam(levels));
     params.set("venue", venue.trim() || DEFAULT_VENUE);
     if (defaultBuyIn > 0) params.set("buyin", defaultBuyIn.toString());
     if (isTest) params.set(TEST_GAME_PARAM, "1");
@@ -385,7 +459,13 @@ export default function CreateGamePage() {
             </span>
             <span className="text-xs md:text-sm text-white/60 truncate">
               {lastSetup.players.length} players · £{lastSetup.sb}/£{lastSetup.bb} · {lastSetup.timer} min
-              {lastSetup.buyIn > 0 ? ` · £${lastSetup.buyIn} buy-in` : ""} · {lastSetup.venue}
+              {lastSetup.buyIn > 0 ? ` · £${lastSetup.buyIn} buy-in` : ""}
+              {lastSetup.schedule?.mode === "double"
+                ? " · auto-double"
+                : lastSetup.schedule?.mode === "custom"
+                  ? " · custom schedule"
+                  : ""}{" "}
+              · {lastSetup.venue}
             </span>
           </span>
         </motion.button>
@@ -700,6 +780,16 @@ export default function CreateGamePage() {
           </p>
         </div>
       </div>
+
+      <BlindScheduleEditor
+        mode={scheduleMode}
+        onMode={changeScheduleMode}
+        capBb={capBb}
+        onCapBb={setCapBb}
+        customLevels={customLevels}
+        onCustomLevels={setCustomLevels}
+        preview={scheduleMode === "off" ? null : scheduleLevels}
+      />
 
       <div className="flex flex-col gap-2 shrink-0">
         {isAdminUser && (
