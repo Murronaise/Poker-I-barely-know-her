@@ -18,6 +18,7 @@ const TABLE = "push_sends";
 
 export type PushSendKind =
   | "game-settled"
+  | "achievement-unlocked"
   | "game-confirmed"
   | "settlement-reminder"
   | "game-day";

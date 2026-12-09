@@ -23,6 +23,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
+import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
+import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
@@ -151,9 +153,52 @@ export async function POST(req: NextRequest) {
     });
   }
 
+  // ---- Achievement unlocks (separate push, own ledger row) -----------------------
+  // Best effort: never fails the settle response. Honours the "results"
+  // notification preference via sendPushToUsers.
+  let achievementPushes = 0;
+  try {
+    const all = (await fetchEffectiveGames(sb)).filter((g) => g.id !== game.id);
+    const upToHere = [game, ...all.filter((g) => compareGamesNewestFirst(g, game) > 0)];
+    const unlocks = newlyEarned(upToHere.slice(1), upToHere);
+    if (unlocks.length > 0) {
+      const achClaim = await claimPushSend(sb, "achievement-unlocked", game.id);
+      if (achClaim.status === "claimed") {
+        const byPlayer = new Map<string, string[]>();
+        for (const u of unlocks) {
+          const list = byPlayer.get(u.player.toLowerCase()) ?? [];
+          list.push(u.achievement.name);
+          byPlayer.set(u.player.toLowerCase(), list);
+        }
+        const achResults = await Promise.all(
+          messages.flatMap((m) => {
+            const names = byPlayer.get(m.player.toLowerCase());
+            if (!names) return [];
+            return [
+              sendPushToUsers(m.userIds, {
+                title: names.length === 1 ? "Achievement unlocked" : "Achievements unlocked",
+                body: `${names.join(", ")} (${when}). Tap to see the game.`,
+                url: "/",
+                webUrl,
+                type: "results",
+              }),
+            ];
+          }),
+        );
+        achievementPushes = achResults.reduce((n, r) => n + r.sent, 0);
+        if (achievementPushes === 0 && achResults.some((r) => r.errors.length > 0)) {
+          await releasePushSend(sb, "achievement-unlocked", game.id);
+        }
+      }
+    }
+  } catch (err) {
+    console.error("[push/game-settled] achievement push failed", err);
+  }
+
   return NextResponse.json({
     ok: true,
     sent,
+    achievementPushes,
     recipients: messages.length,
     unmatched,
     ...(errors.length > 0 ? { errors } : {}),

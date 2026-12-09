@@ -300,3 +300,51 @@ export function evaluatePlayerAchievements(
     return { ...meta, ...result, unlockedAtKey };
   });
 }
+
+export type NewlyEarned = {
+  /** Player name as written in the latest game. */
+  player: string;
+  achievement: Achievement;
+};
+
+/** Ids of the achievements `playerName` has earned across `games`. */
+export function earnedAchievementIds(
+  playerName: string,
+  games: HistoricalGame[],
+): Set<string> {
+  return new Set(
+    evaluatePlayerAchievements(playerName, games)
+      .filter((a) => a.unlocked)
+      .map((a) => a.id),
+  );
+}
+
+/**
+ * Achievements unlocked by the game(s) present in `gamesAfter` but not in
+ * `gamesBefore` (matched by id) — i.e. "what did the latest game earn".
+ * Only players who played in those new games can unlock anything. Both lists
+ * use the same most-recent-first convention as evaluatePlayerAchievements.
+ */
+export function newlyEarned(
+  gamesBefore: HistoricalGame[],
+  gamesAfter: HistoricalGame[],
+): NewlyEarned[] {
+  const beforeIds = new Set(gamesBefore.map((g) => g.id));
+  const added = gamesAfter.filter((g) => !beforeIds.has(g.id));
+  const players = new Map<string, string>();
+  for (const g of added) {
+    for (const p of g.players) {
+      if (!players.has(p.name.toLowerCase())) players.set(p.name.toLowerCase(), p.name);
+    }
+  }
+  const out: NewlyEarned[] = [];
+  for (const name of players.values()) {
+    const had = earnedAchievementIds(name, gamesBefore);
+    for (const a of evaluatePlayerAchievements(name, gamesAfter)) {
+      if (!a.unlocked || had.has(a.id)) continue;
+      const { id, name: title, description, iconKey, theme } = a;
+      out.push({ player: name, achievement: { id, name: title, description, iconKey, theme } });
+    }
+  }
+  return out;
+}
