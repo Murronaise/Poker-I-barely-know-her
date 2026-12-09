@@ -49,6 +49,8 @@ import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
 import ProfileRivals from "@/components/ProfileRivals";
 import { formatMoney } from "@/lib/money";
+import TrophyCabinet from "@/components/TrophyCabinet";
+import { playerTrophies } from "@/lib/seasons";
 
 // Storage bucket rejects anything outside this set, but doing the check
 // client-side gives users a fast error message and avoids burning their
@@ -280,6 +282,13 @@ export default function ProfilePage({
       setIsUploading(false);
     }
   };
+
+  // Seasons (quarters/years) this player has won. Only finished seasons
+  // count; the cabinet hides itself when empty.
+  const trophies = useMemo(
+    () => playerTrophies(games, playerName, new Date()),
+    [games, playerName],
+  );
 
   // Filter sessions where this player participated and link them to history.
   // `net` here is the *poker* net (cash-out minus buy-in). Food is settled
@@ -764,6 +773,8 @@ export default function ProfilePage({
         {/* Achievements grid — always renders so locked badges encourage
             new accounts to keep playing. */}
         {playerSessions.length > 0 && <AchievementsGrid playerName={playerName} games={games} />}
+
+        <TrophyCabinet trophies={trophies} />
 
         {/* Personal Bests — derived from playerSessions. Self-suppresses
             for accounts with no history so a brand-new signup doesn't see
