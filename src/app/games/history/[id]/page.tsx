@@ -22,6 +22,7 @@ import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
 import BackLink from "@/components/BackLink";
+import { formatMoney } from "@/lib/money";
 
 
 export default async function HistoricalGamePage({
@@ -151,7 +152,7 @@ export default async function HistoricalGamePage({
     { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
     { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
     { label: "Players", value: String(game.players.length), icon: Users, color: "text-purple-400" },
-    { label: "Pot", value: `£${game.totalPot.toLocaleString()}`, icon: CircleDollarSign, color: "text-[#39FF14]" },
+    { label: "Pot", value: formatMoney(game.totalPot), icon: CircleDollarSign, color: "text-[#39FF14]" },
   ];
 
   return (

@@ -17,6 +17,7 @@ import {
   type ChipDenom,
 } from "@/lib/chip-count";
 import { playSound } from "@/lib/sound-pack";
+import { formatMoney, formatMoneyPence } from "@/lib/money";
 
 // Chip counter for cash-outs (host only). Per player, the host enters chips
 // by colour; the parent turns each counted stack into that player's £
@@ -80,7 +81,7 @@ function BalanceBar({ players }: { players: CounterPlayer[] }) {
           {balanced ? "Balanced" : uncounted > 0 ? `${uncounted} to count` : diffPence > 0 ? "Over" : "Short"}
         </p>
         <p className="text-xl md:text-3xl font-black tabular-nums">
-          {diffPence === 0 ? "£0.00" : `${diffPence > 0 ? "+" : "−"}£${(Math.abs(diffPence) / 100).toFixed(2)}`}
+          {formatMoneyPence(diffPence, { signed: true })}
         </p>
       </div>
     </div>
@@ -114,7 +115,7 @@ export function ChipBalanceFlag({
       </span>
       {!balanced && (
         <span className="tabular-nums">
-          {diffPence > 0 ? "+" : "−"}£{(Math.abs(diffPence) / 100).toFixed(2)}
+          {formatMoneyPence(diffPence, { signed: true })}
         </span>
       )}
     </button>
@@ -412,9 +413,9 @@ export default function ChipCounter({
                   <div className="min-w-0">
                     <p className="text-lg md:text-xl font-black truncate">{p.name}</p>
                     <p className="text-xs text-white/40 tabular-nums">
-                      £{p.buyIn.toFixed(2)} in
+                      {formatMoney(p.buyIn)} in
                       {!counted && p.cashOut !== null && (
-                        <> · {p.cashOut === 0 ? "bust" : `out £${p.cashOut.toFixed(2)}`}</>
+                        <> · {p.cashOut === 0 ? "bust" : `out ${formatMoney(p.cashOut)}`}</>
                       )}
                     </p>
                   </div>
@@ -440,7 +441,7 @@ export default function ChipCounter({
                       <span
                         className={`text-sm font-black tabular-nums ${net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
                       >
-                        {net >= 0 ? "+" : "−"}£{(Math.abs(net) / 100).toFixed(2)}
+                        {formatMoneyPence(net, { signed: true })}
                       </span>
                     )}
                     {counted && (

@@ -56,6 +56,7 @@ import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, ShortcutsDialog } from "./dialogs";
+import { formatMoney } from "@/lib/money";
 
 export default function LiveGameBoard({
   gameId,
@@ -536,10 +537,10 @@ export default function LiveGameBoard({
     setBigBlind(nextBb);
     loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
-    toast.success(`Level up — blinds now £${nextSb.toFixed(2)} / £${nextBb.toFixed(2)}`);
+    toast.success(`Level up — blinds now ${formatMoney(nextSb)} / ${formatMoney(nextBb)}`);
     addEvent({
       type: "level",
-      label: `Level ${blindLevel + 1} · £${nextSb.toFixed(2)}/£${nextBb.toFixed(2)}`,
+      label: `Level ${blindLevel + 1} · ${formatMoney(nextSb)}/${formatMoney(nextBb)}`,
     });
   };
 
@@ -590,8 +591,8 @@ export default function LiveGameBoard({
 
     setBlindLevel((prev) => prev + 1);
     setShowConfig(false);
-    toast.success(`Level advanced — now £${sb.toFixed(2)} / £${bb.toFixed(2)}`);
-    addEvent({ type: "level", label: `Level ${blindLevel + 1} · £${sb.toFixed(2)}/£${bb.toFixed(2)}` });
+    toast.success(`Level advanced — now ${formatMoney(sb)} / ${formatMoney(bb)}`);
+    addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${formatMoney(sb)}/${formatMoney(bb)}` });
   };
 
   const formatTime = (seconds: number) => {
@@ -656,7 +657,7 @@ export default function LiveGameBoard({
     );
     clearDraft(name, "buyIn");
     playSound("rebuy");
-    addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +£${amount}` });
+    addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +${formatMoney(amount)}` });
     // Preset rebuys already log themselves, so the onBlur on the buy-in
     // input must not double-log the same delta. Sync the tracker now.
     setLastLoggedBuyIns((s) => ({
@@ -736,15 +737,14 @@ export default function LiveGameBoard({
         type: "buyin",
         player: name,
         amount: next,
-        label: `${name} bought in for £${next.toFixed(2)}`,
+        label: `${name} bought in for ${formatMoney(next)}`,
       });
     } else {
-      const sign = delta > 0 ? "+" : "−";
       addEvent({
         type: "buyin",
         player: name,
         amount: delta,
-        label: `${name} buy-in ${sign}£${Math.abs(delta).toFixed(2)} (now £${next.toFixed(2)})`,
+        label: `${name} buy-in ${formatMoney(delta, { signed: true })} (now ${formatMoney(next)})`,
       });
     }
     setLastLoggedBuyIns((s) => ({ ...s, [name]: next }));
@@ -795,7 +795,7 @@ export default function LiveGameBoard({
       amount,
       label:
         amount > 0
-          ? `${name} joined · bought in for £${amount.toFixed(2)}`
+          ? `${name} joined · bought in for ${formatMoney(amount)}`
           : `${name} joined the game`,
     });
     playSound("join");
@@ -854,7 +854,7 @@ export default function LiveGameBoard({
       const toastId = "chip-mismatch";
       playSound("mismatch");
       toast.error(
-        `CHIP MISMATCH ALERT! \nBuy-ins: £${totalBuyIns.toFixed(2)} | Cash Outs: £${totalCashOuts.toFixed(2)} \nDifference: £${Math.abs(totalBuyIns - totalCashOuts).toFixed(2)}`,
+        `CHIP MISMATCH ALERT! \nBuy-ins: ${formatMoney(totalBuyIns)} | Cash Outs: ${formatMoney(totalCashOuts)} \nDifference: ${formatMoney(Math.abs(totalBuyIns - totalCashOuts))}`,
         {
           id: toastId,
           duration: 12000,
@@ -1003,7 +1003,7 @@ export default function LiveGameBoard({
                 />
               </div>
               <span className={`text-xs ${cashedOut ? "text-white/40" : "text-[#39FF14]/70"} tabular-nums`}>
-                {cashedOut ? "Cashed out" : `£${p.buyIn.toFixed(2)} in`}
+                {cashedOut ? "Cashed out" : `${formatMoney(p.buyIn)} in`}
               </span>
             </div>
             {cashedOut ? (
@@ -1107,8 +1107,8 @@ export default function LiveGameBoard({
               }`}
             >
               {cashedOut
-                ? `${net >= 0 ? "+" : ""}£${net.toFixed(2)}`
-                : `−£${p.buyIn.toFixed(2)}`}
+                ? formatMoney(net, { signed: true })
+                : formatMoney(-p.buyIn)}
             </span>
           </div>
         </div>
@@ -1244,10 +1244,10 @@ export default function LiveGameBoard({
                   net >= 0 ? "text-[#39FF14]" : "text-red-400"
                 }`}
               >
-                {net >= 0 ? "+" : ""}£{net.toFixed(2)}
+                {formatMoney(net, { signed: true })}
               </span>
             ) : (
-              <span className="text-sm font-mono text-white/25 tabular-nums">-£{p.buyIn.toFixed(2)}</span>
+              <span className="text-sm font-mono text-white/25 tabular-nums">{formatMoney(-p.buyIn)}</span>
             )}
           </td>
 
@@ -1381,11 +1381,11 @@ export default function LiveGameBoard({
               {formatTime(timeLeft)}
             </div>
             <p className="text-lg font-black text-cyan-300 tracking-widest">
-              £{smallBlind.toFixed(2)} / £{bigBlind.toFixed(2)}
+              {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
             <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
-              Next: £{(smallBlind * 2).toFixed(2)} / £{(bigBlind * 2).toFixed(2)}
+              Next: {formatMoney(smallBlind * 2)} / {formatMoney(bigBlind * 2)}
             </p>
 
             <div className="flex gap-2 w-full mt-4">

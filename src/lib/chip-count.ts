@@ -1,3 +1,5 @@
+import { formatMoneyPence } from "./money";
+
 // Chip counting at cash-out. The host enters each player's chips by colour
 // and the £ cash-out is worked out from the game's chip values. The chip set
 // and the counts live in the live-game snapshot (`LiveGameSnapshot.chips`),
@@ -50,8 +52,7 @@ const STORAGE_KEY = "poker-tracker:chipSet";
 
 export const toPence = (pounds: number) => Math.round(pounds * 100);
 export const fromPence = (pence: number) => Math.round(pence) / 100;
-export const formatPence = (pence: number) =>
-  `${pence < 0 ? "−" : ""}£${(Math.abs(pence) / 100).toFixed(2)}`;
+export const formatPence = (pence: number) => formatMoneyPence(pence);
 
 export function newDenomId(): string {
   return `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;

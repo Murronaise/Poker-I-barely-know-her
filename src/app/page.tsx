@@ -43,6 +43,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { MIN_SESSIONS_FOR_RATE_AWARDS } from "@/lib/leaderboard-data";
+import { formatMoney } from "@/lib/money";
 
 const pageVariants: Variants = {
   hidden: { opacity: 0 },
@@ -1129,14 +1130,14 @@ export default function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-white truncate">{s.winner.name}</p>
                       <p className="text-base font-black tabular-nums text-white">
-                        £{s.winner.cashOut.toFixed(2)}
+                        {formatMoney(s.winner.cashOut)}
                       </p>
                       <p
                         className={`text-xs font-bold tabular-nums ${
                           positive ? "text-[#39FF14]" : "text-red-400"
                         }`}
                       >
-                        {positive ? "+" : ""}£{s.winner.net.toFixed(2)} profit
+                        {formatMoney(s.winner.net, { signed: true })} profit
                       </p>
                     </div>
                     <ChevronRight
@@ -1148,7 +1149,7 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between text-xs text-white/40">
                     <span className="font-mono">{s.blinds}</span>
                     <span className="flex items-center gap-2">
-                      <span className="text-cyan-400 font-bold">£{s.pot.toFixed(2)}</span>
+                      <span className="text-cyan-400 font-bold">{formatMoney(s.pot)}</span>
                       <span className="text-white/30">·</span>
                       <span>{s.playerCount}p</span>
                     </span>

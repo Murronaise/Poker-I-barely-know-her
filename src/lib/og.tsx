@@ -7,6 +7,7 @@
 // needs `display: flex`.
 
 import type { ReactNode } from "react";
+import { formatMoney } from "./money";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
@@ -157,11 +158,7 @@ export function initials(name: string): string {
 }
 
 export function money(n: number, sign = false): string {
-  const abs = Math.abs(n);
-  const digits = abs % 1 === 0 ? 0 : 2;
-  const s = abs.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  if (n < 0) return `-£${s}`;
-  return `${sign ? "+" : ""}£${s}`;
+  return formatMoney(n, { signed: sign });
 }
 
 export function netColor(n: number): string {

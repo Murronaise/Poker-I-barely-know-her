@@ -1,0 +1,40 @@
+// One place for how money is shown. Everything user-visible (UI, toasts,
+// share/WhatsApp text) goes through these so negatives, signs and thousands
+// separators look the same everywhere.
+//
+//   formatMoney(25)                    -> "£25.00"
+//   formatMoney(2525)                  -> "£2,525.00"
+//   formatMoney(-25)                   -> "−£25.00"   (U+2212 minus)
+//   formatMoney(75, { signed: true })  -> "+£75.00"
+//   formatMoney(0, { signed: true })   -> "£0.00"
+//
+// Intl with a fixed "en-GB" locale keeps server and client output identical
+// (no hydration mismatches).
+
+const MINUS = "\u2212";
+
+const numberFormat = new Intl.NumberFormat("en-GB", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export type FormatMoneyOptions = {
+  /** Prefix positive amounts with "+" (zero stays unsigned). */
+  signed?: boolean;
+};
+
+/** Format an amount in pounds. */
+export function formatMoney(pounds: number, options: FormatMoneyOptions = {}): string {
+  const value = Number.isFinite(pounds) ? pounds : 0;
+  // Round to pennies first so -0.001 shows as "£0.00", not "−£0.00".
+  const cents = Math.round(Math.abs(value) * 100);
+  const body = `£${numberFormat.format(cents / 100)}`;
+  if (cents === 0) return body;
+  if (value < 0) return `${MINUS}${body}`;
+  return options.signed ? `+${body}` : body;
+}
+
+/** Format an amount in integer pence. */
+export function formatMoneyPence(pence: number, options: FormatMoneyOptions = {}): string {
+  return formatMoney((Number.isFinite(pence) ? pence : 0) / 100, options);
+}

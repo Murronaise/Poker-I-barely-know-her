@@ -18,6 +18,7 @@ import {
 import { ArrowRight, Coins, TrendingUp } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
+import { formatMoney } from "@/lib/money";
 
 export type ChipChartPlayer = {
   name: string;
@@ -53,7 +54,7 @@ export function niceAxis(
 
 /** £ tick label without a trailing ".00" on whole numbers. */
 const formatPoundTick = (val: number) =>
-  Number.isInteger(val) ? `£${val}` : `£${val.toFixed(2)}`;
+  Number.isInteger(val) ? `£${val}` : formatMoney(val);
 
 /**
  * Track an element's rendered width. The ResizeObserver callback (not an
@@ -302,14 +303,13 @@ export default function LifetimeProfitChart({ players, games }: Props) {
             // unreadable for protanopia/deuteranopia).
             formatter={(_value, _name, entry) => {
               const n = Number((entry?.payload as { profit?: number } | undefined)?.profit ?? 0);
-              const sign = n < 0 ? "−" : "+";
               const label = n < 0 ? "Loss" : "Profit";
               return [
                 <span
                   key="v"
                   style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
                 >
-                  {sign}£{Math.abs(n).toFixed(2)}
+                  {formatMoney(n, { signed: true })}
                 </span>,
                 label,
               ];

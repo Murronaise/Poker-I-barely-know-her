@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteTestGames, fetchTestGames, type TestGameRow } from "@/lib/test-games";
 import { formatCurrency } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
 
 type Load =
   | { kind: "loading" }
@@ -206,7 +207,7 @@ export default function TestGamesManager() {
                   </div>
                 ))}
                 <p className="text-[10px] text-white/30 mt-2 tracking-widest uppercase">
-                  {s.events.length} events · level {s.blinds.blindLevel} · blinds £{s.blinds.smallBlind} / £{s.blinds.bigBlind}
+                  {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
                 </p>
               </div>
             )}

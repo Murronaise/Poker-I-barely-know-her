@@ -1,5 +1,6 @@
 import { Coins } from "lucide-react";
 import { formatSessionTime, type PlayerState } from "./types";
+import { formatMoney } from "@/lib/money";
 
 /** Left-column money check: buy-ins vs cash-outs, chips left, who's in. */
 export default function TableAudit({
@@ -40,18 +41,18 @@ export default function TableAudit({
       <div className="space-y-1.5">
         <div className="flex justify-between items-center text-sm">
           <span className="text-white/60">Buy-ins</span>
-          <span className="font-bold text-[#39FF14]">£{totalBuyIns.toFixed(2)}</span>
+          <span className="font-bold text-[#39FF14]">{formatMoney(totalBuyIns)}</span>
         </div>
         <div className="flex justify-between items-center text-sm">
           <span className="text-white/60">Cashed Out</span>
-          <span className="font-bold text-white">£{totalCashOuts.toFixed(2)}</span>
+          <span className="font-bold text-white">{formatMoney(totalCashOuts)}</span>
         </div>
         <div className="pt-2 border-t border-white/10 flex justify-between items-center">
           <span className="text-xs font-bold uppercase tracking-wider text-white/50">
             Chips on Table
           </span>
           <span className="font-black text-lg text-cyan-400 tabular-nums">
-            £{(totalBuyIns - totalCashOuts).toFixed(2)}
+            {formatMoney(totalBuyIns - totalCashOuts)}
           </span>
         </div>
         <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/30">

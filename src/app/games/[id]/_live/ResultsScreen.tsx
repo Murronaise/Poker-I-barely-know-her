@@ -4,6 +4,7 @@ import LeaderboardShifts from "@/components/LeaderboardShifts";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
+import { formatMoney } from "@/lib/money";
 
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
@@ -95,14 +96,14 @@ export default function ResultsScreen({
                       />
                       <span>{p.name}</span>
                     </div>
-                    <div className="text-right text-white/70 text-base">£{p.buyIn.toFixed(2)}</div>
-                    <div className="text-right text-white/70 text-base">£{(p.cashOut || 0).toFixed(2)}</div>
+                    <div className="text-right text-white/70 text-base">{formatMoney(p.buyIn)}</div>
+                    <div className="text-right text-white/70 text-base">{formatMoney(p.cashOut || 0)}</div>
                     <div
                       className={`text-right font-black text-xl ${
                         p.net >= 0 ? "text-[#39FF14]" : "text-red-400"
                       }`}
                     >
-                      {p.net > 0 ? "+" : ""}£{p.net.toFixed(2)}
+                      {formatMoney(p.net, { signed: true })}
                     </div>
                   </div>
                 ))}
