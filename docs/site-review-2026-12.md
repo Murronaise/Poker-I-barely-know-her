@@ -1,0 +1,89 @@
+# Poker Tracker: full site review (10 December 2026)
+
+What was checked: every page and API route, the database access rules (Supabase RLS),
+the Supabase security and performance advisors, live page speed, and the phone layout of
+the main pages. Automated checks (71 money-maths tests, type check, lint) all pass.
+
+Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
+
+---
+
+## 1. Fix first: security and privacy
+
+- [ ] **1.1 Hide players' emails and payment handles (S–M, high).**
+  The `users` table can be read by anyone, signed in or not, using the public key that
+  ships in the website. That exposes every player's email address and their Revolut, Monzo
+  and PayPal handles. Pages only need names publicly.
+  Fix: allow each person to read only their own row (admins read all). Give everyone a
+  safe list of `user_id` + `player_name` instead, plus the admin's payment handles so
+  players can still pay you. Update the ~25 places that read `users`. The profile
+  page currently matches owners by email; switch it to user id.
+- [ ] **1.2 Stop fake visits being written straight to the database (S).**
+  `site_visits` accepts inserts from anyone. Only the server's visit tracker should
+  write; anyone else could pad Site Activity.
+- [ ] **1.3 Turn on leaked-password protection (S, you).**
+  Supabase → Authentication → Sign In / Providers → Email → "Prevent use of leaked passwords".
+- [ ] **1.4 Remove dead code (S).** `/api/polls/create-monthly` is a leftover that does nothing.
+
+## 2. Bugs and rough edges
+
+- [ ] **2.1 Lifetime Profit chart is misleading on phones (S).** Losing players are drawn
+  as tall red bars going *up* the same £ axis as winners, and the rotated names under the
+  bars are too small to read. Bars should go below a zero line, with readable names (or a
+  ranked list on phones).
+- [ ] **2.2 Season names don't match (S).** The home page says "Autumn 2026" while
+  Leaderboards say "Q4 2026" for the same season. Pick one.
+- [ ] **2.3 Home page shows zeros before data arrives (S).** For about a second the
+  stats read "0 sessions, £0.00, 0 players" before the real numbers appear. Show
+  placeholders instead (fixed properly by 3.1).
+- [ ] **2.4 Finish the game-night checklist (you).** `docs/game-night-checklist.md`, then
+  send me anything that fails.
+
+## 3. Speed
+
+- [ ] **3.1 Load home, leaderboards, stats and profiles on the server (M–L, biggest win).**
+  These pages arrive empty, then the phone downloads ~450 KB of code and makes ~12
+  database calls before showing numbers (about 1.2 s on fast Wi-Fi, likely 3–4 s on
+  mobile data). Building them on the server, and refreshing when a game is settled, would
+  make them appear almost instantly and cut the database calls.
+- [ ] **3.2 Database tidy-up (S).** Supabase flags 27 access rules that re-check the login
+  on every row, one table without a primary key (`game_players`), and missing indexes.
+  Harmless at your size, quick to fix, and it keeps things fast as history grows.
+- [ ] **3.3 Split the biggest screens (M).** The live table (~1,800 lines), profile (~1,000),
+  create game, account and polls pages are large. Splitting them makes future changes
+  safer and lets phones download less code.
+
+## 4. Reliability
+
+- [ ] **4.1 Run the money checks on every upload (S).** Have GitHub run the 71 tests
+  (plus type check and lint) before Vercel deploys, so a broken change never goes live.
+- [ ] **4.2 Weekly automatic backup (M).** Export all games, players, payments and polls
+  to a file each week (e.g. emailed or stored in Supabase storage).
+- [ ] **4.3 Error alerts (S–M).** Get told when a page crashes for a player (like the
+  Admin page crash) instead of finding out by accident.
+- [ ] **4.4 Keep test runs off the live database (M).** Local copies of the app write to
+  production. A separate test database (Supabase branch) would stop test data leaking in.
+
+## 5. New and improved features
+
+- [ ] **5.1 End-of-year awards night (M).** Builds on the existing `/recap/2026` page:
+  winner, most improved, most rebuys, luckiest night, Q4 champion, with a shareable picture
+  like the game results one. Timely: the season ends this month.
+- [ ] **5.2 Payment reminders as phone notifications (S–M).** A weekly reminder job already
+  exists; make it a push notification to people who still owe, with a one-tap "I've paid".
+- [ ] **5.3 Head-to-head on profiles (M).** "You vs Kai: 5 games, +£23", using the Rivals data.
+- [ ] **5.4 RSVP from the notification (M).** "Game confirmed Friday — In / Out" buttons
+  directly on the push notification.
+- [ ] **5.5 Host "tonight" mode (M).** One screen before a game: who's in, seats, float,
+  buy-ins collected, then straight into the live table.
+
+---
+
+## Suggested order
+
+1. 1.1 + 1.2 privacy fix (now; ask before running database changes).
+2. 2.1–2.3 quick fixes and 4.1 automatic checks (one small release).
+3. 5.1 awards night (before New Year).
+4. 3.1 server-loaded pages, then 3.2 database tidy-up.
+5. 4.2 backups, 4.3 error alerts, 5.2 payment reminders.
+6. The rest as wanted.
