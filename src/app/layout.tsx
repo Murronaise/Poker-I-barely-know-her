@@ -11,6 +11,7 @@ import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import BottomTabBar from "@/components/BottomTabBar";
+import SignInNudge from "@/components/SignInNudge";
 import PullToRefresh from "@/components/PullToRefresh";
 import { SITE_URL } from "@/lib/og";
 import "./globals.css";
@@ -111,6 +112,7 @@ export default function RootLayout({
           </Suspense>
           <ServiceWorkerRegistration />
           <InstallPrompt />
+          <SignInNudge />
           <PullToRefresh />
         </MotionProvider>
       </body>
