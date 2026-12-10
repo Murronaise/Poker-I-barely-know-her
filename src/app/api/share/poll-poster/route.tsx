@@ -515,6 +515,30 @@ function HeroArt({ width, height, scale = 1 }: { width: number; height: number; 
   );
 }
 
+/** Variant B key art: just the fanned A♠ K♥ on a soft neon glow, no chips. */
+function CardsArt({ width, height }: { width: number; height: number }) {
+  const cardW = Math.round(width * 0.5);
+  const cardH = Math.round(cardW * 1.4);
+  const cx = width / 2;
+  const top = Math.round((height - cardH) / 2);
+  return (
+    <div style={{ display: "flex", position: "relative", width, height }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width,
+          height,
+          backgroundImage: "radial-gradient(circle at 50% 55%, rgba(57,255,20,0.30) 0%, rgba(57,255,20,0.10) 38%, rgba(57,255,20,0) 68%)",
+        }}
+      />
+      <Card rank="A" suit={SPADE} red={false} w={cardW} rotate={-13} left={cx - cardW + 12} top={top - 10} />
+      <Card rank="K" suit={HEART} red w={cardW} rotate={10} left={cx - 12} top={top + 12} />
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Headline
 // ---------------------------------------------------------------------------
@@ -617,7 +641,7 @@ function Tile({ t, w }: { t: DateTile; w: number }) {
         flexDirection: "column",
         alignItems: "center",
         width: w,
-        height: 404,
+        height: 436,
         paddingTop: 30,
         borderRadius: 30,
         backgroundImage: bg,
@@ -637,13 +661,13 @@ function Tile({ t, w }: { t: DateTile; w: number }) {
       </div>
       <div style={{ display: "flex", marginTop: 18 }}>
         {confirmed ? (
-          <div style={{ display: "flex", width: 124, height: 124, borderRadius: 124, background: C.ink, alignItems: "center", justifyContent: "center" }}>
+          <div style={{ display: "flex", width: 138, height: 138, borderRadius: 138, background: C.ink, alignItems: "center", justifyContent: "center" }}>
             <svg width={54} height={54} viewBox="0 0 24 24">
               <path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="#39FF14" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
         ) : (
-          <VoteRing yes={Math.min(t.yes, MIN)} size={124} color={accent} lit={gameOn} />
+          <VoteRing yes={Math.min(t.yes, MIN)} size={138} color={accent} lit={gameOn} />
         )}
       </div>
       <div
@@ -709,29 +733,28 @@ function PosterB({ tiles }: { tiles: DateTile[] }) {
   return (
     <Shell>
       <BrandBar right="DATE POLL" />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 40 }}>
+      <div style={{ display: "flex", flex: 1 }} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <Headline size={184} align="flex-start" />
-          <div style={{ display: "flex", fontSize: 44, fontWeight: 600, letterSpacing: -1, color: C.text, marginTop: 26 }}>Get your votes in</div>
+          <div style={{ display: "flex", fontSize: 46, fontWeight: 600, letterSpacing: -1, color: C.text, marginTop: 28 }}>Get your votes in</div>
         </div>
-        <div style={{ display: "flex", width: 380, height: 400 }}>
-          <HeroArt width={380} height={400} scale={0.54} />
+        <div style={{ display: "flex", width: 300, height: 400 }}>
+          <CardsArt width={300} height={400} />
         </div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 40 }}>
-        <div style={{ display: "flex", fontFamily: "Geist Mono", fontSize: 22, fontWeight: 700, letterSpacing: 5, color: C.muted }}>NEXT 4 DATES</div>
-        <VotesPill size={0.72} />
+      <div style={{ display: "flex", flex: 1 }} />
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <VotesPill size={0.78} />
       </div>
-      <div style={{ display: "flex", gap, marginTop: 26 }}>
+      <div style={{ display: "flex", gap, marginTop: 28 }}>
         {tiles.map((t) => (
           <Tile key={t.date} t={t} w={tileW} />
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 32, fontSize: 26, fontWeight: 600, color: C.muted }}>
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 34, fontSize: 28, fontWeight: 600, color: C.muted }}>
         Tap the dates you can make in the app
       </div>
-      <div style={{ display: "flex", flex: 1 }} />
-      <Footer />
     </Shell>
   );
 }
