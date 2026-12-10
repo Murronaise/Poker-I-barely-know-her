@@ -27,13 +27,13 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 ## 2. Bugs and rough edges
 
-- [ ] **2.1 Lifetime Profit chart is misleading on phones (S).** Losing players are drawn
+- [x] **2.1 Lifetime Profit chart is misleading on phones (S).** Losing players are drawn
   as tall red bars going *up* the same £ axis as winners, and the rotated names under the
   bars are too small to read. Bars should go below a zero line, with readable names (or a
   ranked list on phones).
-- [ ] **2.2 Season names don't match (S).** The home page says "Autumn 2026" while
+- [x] **2.2 Season names don't match (S).** The home page says "Autumn 2026" while
   Leaderboards say "Q4 2026" for the same season. Pick one.
-- [ ] **2.3 Home page shows zeros before data arrives (S).** For about a second the
+- [x] **2.3 Home page shows zeros before data arrives (S).** For about a second the
   stats read "0 sessions, £0.00, 0 players" before the real numbers appear. Show
   placeholders instead (fixed properly by 3.1).
 - [ ] **2.4 Finish the game-night checklist (you).** `docs/game-night-checklist.md`, then
@@ -55,7 +55,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 ## 4. Reliability
 
-- [ ] **4.1 Run the money checks on every upload (S).** Have GitHub run the 71 tests
+- [x] **4.1 Run the money checks on every upload (S).** Have GitHub run the 71 tests
   (plus type check and lint) before Vercel deploys, so a broken change never goes live.
 - [ ] **4.2 Weekly automatic backup (M).** Export all games, players, payments and polls
   to a file each week (e.g. emailed or stored in Supabase storage).

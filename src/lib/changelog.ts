@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.7.2",
+    date: "December 10, 2026",
+    summary: "Chart and naming fixes",
+    items: [
+      { category: "Leaderboards", type: "fix", text: "The Lifetime Profit chart now shows losses below the £0 line instead of as tall bars going up, and names under the bars are easier to read on phones." },
+      { category: "Leaderboards", type: "fix", text: "Seasons are named the same everywhere, e.g. \"Q4 2026 · Oct–Dec\" (the home page used to say \"Autumn 2026\")." },
+      { category: "Home", type: "fix", text: "The home page shows loading placeholders instead of briefly flashing zeros." },
+      { category: "App", type: "improvement", text: "Every update now runs the automatic money checks on GitHub before it goes live.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.7.1",
     date: "December 10, 2026",
     summary: "Privacy fix",
