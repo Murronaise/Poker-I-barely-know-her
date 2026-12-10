@@ -7,11 +7,11 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Loader2
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
-import { DEFAULT_MIN_PLAYERS, Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
@@ -313,12 +313,49 @@ export default function PollsCalendarClient() {
     }
   };
 
-  // One tap: open WhatsApp with the reminder already written. WhatsApp
-  // doesn't let websites post on their own, so the host just picks the
-  // group chat and hits send.
-  const openReminder = () => {
-    const text = buildWhatsAppReminder(`${window.location.origin}/games/poll`, DEFAULT_MIN_PLAYERS, new Date());
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  // One tap: build the poster picture and hand it to the phone's share sheet
+  // (pick WhatsApp, then the group). WhatsApp doesn't let websites post on
+  // their own. Where files can't be shared (desktop), save the PNG and copy
+  // the caption + link so the host can paste both into WhatsApp Web.
+  const [posterBusy, setPosterBusy] = useState(false);
+  const shareReminder = async () => {
+    if (posterBusy) return;
+    setPosterBusy(true);
+    try {
+      const now = new Date();
+      const caption = buildWhatsAppReminder(`${window.location.origin}/games/poll`, now);
+      const res = await fetch(`/api/share/poll-poster?v=${now.getTime()}`);
+      if (!res.ok) throw new Error("Couldn't make the poster.");
+      const blob = await res.blob();
+      const file = new File([blob], "poker-night-poll.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: caption });
+        } catch (err) {
+          if (err instanceof DOMException && err.name === "AbortError") return; // cancelled
+          throw err;
+        }
+        return;
+      }
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = "poker-night-poll.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      try {
+        await navigator.clipboard.writeText(caption);
+        toast.success("Poster saved and link copied — paste both into WhatsApp");
+      } catch {
+        toast.warning("Poster saved, but couldn't copy the link. Share /games/poll yourself.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't share the reminder.");
+    } finally {
+      setPosterBusy(false);
+    }
   };
 
   const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
@@ -393,11 +430,12 @@ export default function PollsCalendarClient() {
         {iAmAdmin && pollsAggregated && (
           <div className="self-start md:self-auto flex flex-wrap gap-2">
             <button
-              onClick={openReminder}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all"
+              onClick={shareReminder}
+              disabled={posterBusy}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all disabled:opacity-50"
             >
-              <Send size={13} />
-              Remind on WhatsApp
+              {posterBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+              {posterBusy ? "Making poster…" : "Remind on WhatsApp"}
             </button>
             <button
               onClick={startPushReminder}
