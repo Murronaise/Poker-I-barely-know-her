@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Copy, X
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
@@ -15,6 +15,7 @@ import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tal
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
+import { buildPollReminder } from "@/lib/poll-reminder";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -39,6 +40,7 @@ export default function PollsCalendarPage() {
   const hasLoadedRef = useRef(false);
   const signedInIdRef = useRef<string | null | undefined>(undefined);
   const [initializing, setInitializing] = useState(false);
+  const [reminderText, setReminderText] = useState<string | null>(null);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
@@ -310,6 +312,22 @@ export default function PollsCalendarPage() {
     }
   };
 
+  const openReminder = () => {
+    if (!pollsAggregated) return;
+    const names: Record<string, string> = {};
+    Object.entries(users).forEach(([id, u]) => { names[id] = u.player_name; });
+    setReminderText(
+      buildPollReminder({
+        options: pollsAggregated.options,
+        rsvps: pollsAggregated.rsvps,
+        users: names,
+        confirmedDates,
+        todayIso: toIsoDate(new Date()),
+        pollUrl: `${window.location.origin}/games/poll`,
+      }),
+    );
+  };
+
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
 
   return (
@@ -333,7 +351,61 @@ export default function PollsCalendarPage() {
             </p>
           </div>
         </div>
+        {iAmAdmin && pollsAggregated && (
+          <button
+            onClick={openReminder}
+            className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all"
+          >
+            <Send size={13} />
+            Remind on WhatsApp
+          </button>
+        )}
       </div>
+
+      {reminderText !== null && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-3" onClick={() => setReminderText(null)}>
+          <div
+            className="w-full max-w-md bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="WhatsApp reminder"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-black uppercase text-sm tracking-widest">WhatsApp reminder</h2>
+              <button onClick={() => setReminderText(null)} aria-label="Close" className="p-1 text-white/50 hover:text-white">
+                <X size={18} />
+              </button>
+            </div>
+            <textarea
+              value={reminderText}
+              onChange={(e) => setReminderText(e.target.value)}
+              rows={12}
+              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-base sm:text-sm text-white/90 focus:outline-none focus:border-[#39FF14]/50"
+            />
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(reminderText);
+                    toast.success("Reminder copied to clipboard!");
+                  } catch {
+                    toast.error("Failed to copy message to clipboard");
+                  }
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-xs uppercase transition-all"
+              >
+                <Copy size={13} /> Copy
+              </button>
+              <button
+                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(reminderText)}`, "_blank")}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] font-bold text-xs uppercase transition-all"
+              >
+                <Send size={13} /> Open WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {missingYears.length > 0 && iAmAdmin && (
         <div className="mb-8 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
