@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "December 10, 2026",
+    summary: "Admin page fix",
+    items: [
+      { category: "Admin", type: "fix", text: "The Admin page loads again. The new live-game card was crashing it, which also hid the links to every admin tool.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.6.0",
     date: "December 9, 2026",
     summary: "One-handed live table, fix-anything event log, admin home",

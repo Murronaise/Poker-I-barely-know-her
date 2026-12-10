@@ -19,7 +19,7 @@ import { loadLedger } from "@/lib/ledger";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
 import { fetchPendingClaims } from "@/lib/payment-claims";
-import { fetchActiveLiveGame } from "@/lib/live-games-db";
+import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
 import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
 import { Skeleton } from "@/components/Skeleton";
