@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "December 10, 2026",
+    summary: "Privacy fix",
+    items: [
+      { category: "Security", type: "fix", text: "Your email address and payment details are now private: only you and the host can see them. Everyone else still sees your name and stats as before." },
+      { category: "Security", type: "fix", text: "Only the site itself can record Site Activity visits now, so the numbers can't be padded from outside.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.7.0",
     date: "December 10, 2026",
     summary: "Sign in nudge, TV QR code and money checks",
