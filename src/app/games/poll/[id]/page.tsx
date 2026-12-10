@@ -44,7 +44,7 @@ export default function PollDetailPage({
       supabase.from("polls").select("*").eq("id", pollId).single(),
       supabase.from("poll_options").select("*").eq("poll_id", pollId).order("game_date"),
       supabase.from("rsvps").select("*").eq("poll_id", pollId),
-      supabase.from("users").select("user_id, player_name"),
+      supabase.from("user_directory").select("user_id, player_name"),
     ]);
 
     if (!pollData) {

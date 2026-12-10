@@ -194,10 +194,10 @@ export default function AccountPage() {
     try {
       // Pre-check uniqueness, excluding the current user.
       const { data: existing } = await supabase
-        .from("users")
-        .select("id")
+        .from("user_directory")
+        .select("user_id")
         .ilike("player_name", trimmedName)
-        .neq("email", user.email)
+        .neq("user_id", user.id)
         .maybeSingle();
 
       if (existing) {

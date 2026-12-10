@@ -61,6 +61,7 @@ export default async function HistoricalGamePage({
   const paymentHandles = await loadPaymentHandlesForPlayers(
     sb,
     game.players.map((p) => p.name),
+    userIsAdmin,
   );
   // Admin notes — only fetched (and rendered) when the viewer is admin. The
   // RLS policy on game_notes already rejects non-admin reads, but skipping

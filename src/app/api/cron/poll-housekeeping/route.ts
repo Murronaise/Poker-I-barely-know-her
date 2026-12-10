@@ -20,9 +20,7 @@
 // (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //
 // What it no longer does:
-//   Auto-create polls. That has moved to the game-end trigger
-//   (/api/polls/create-monthly), which fires the next monthly boundary
-//   pair once a live game is wrapped up.
+//   Auto-create polls. Polls are created by an admin from /games/poll/new.
 //
 // Trigger: configure Vercel Cron (or any external scheduler) to POST this
 // endpoint daily. We accept GET too so curl-driven testing is trivial.

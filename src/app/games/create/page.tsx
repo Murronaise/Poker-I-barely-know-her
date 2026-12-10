@@ -303,7 +303,7 @@ export default function CreateGamePage() {
           .eq("response", "yes");
         const ids = (rsvps ?? []).map((r: { user_id: string }) => r.user_id);
         if (ids.length === 0) return;
-        const { data: users } = await sb.from("users").select("player_name").in("user_id", ids);
+        const { data: users } = await sb.from("user_directory").select("player_name").in("user_id", ids);
         const names = (users ?? [])
           .map((u: { player_name: string | null }) => u.player_name)
           .filter((n): n is string => !!n);

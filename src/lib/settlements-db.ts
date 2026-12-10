@@ -65,7 +65,7 @@ export async function fetchSettlementRecords(
     const nameById = new Map<string, string>();
     if (userIds.length > 0) {
       const { data: users } = await client
-        .from("users")
+        .from("user_directory")
         .select("user_id, player_name")
         .in("user_id", userIds);
       (users ?? []).forEach((u: { user_id: string; player_name: string }) => {

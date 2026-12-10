@@ -153,21 +153,24 @@ export default function ProfilePage({
     const check = async () => {
       const sb = createSupabaseBrowserClient();
       const [{ data: matches }, { data: meResp }] = await Promise.all([
-        supabase.from("users").select("email, player_name").ilike("player_name", playerName),
+        supabase.from("user_directory").select("user_id, player_name").ilike("player_name", playerName),
         sb.auth.getUser(),
       ]);
       if (cancelled) return;
-      const ownerEmail = matches?.[0]?.email ?? null;
+      const ownerId = matches?.[0]?.user_id ?? null;
+      const myId = meResp.user?.id ?? null;
       const myEmail = meResp.user?.email ?? null;
-      const mine = Boolean(ownerEmail && myEmail && ownerEmail.toLowerCase() === myEmail.toLowerCase());
-      setIsVerified(Boolean(ownerEmail));
+      const mine = Boolean(ownerId && myId && ownerId === myId);
+      setIsVerified(Boolean(ownerId));
       setIsMine(mine);
 
       // Admin check: email allow-list first (sync), then DB lookup for
       // anyone promoted via the `users.is_admin` flag.
       let admin = isAdmin(myEmail);
       if (!admin && myEmail) {
-        const { data: profile } = await supabase
+        // Own row, read with the signed-in (cookie) client: the plain
+        // `supabase` client is anonymous and can't see the users table.
+        const { data: profile } = await sb
           .from("users")
           .select("is_admin")
           .eq("email", myEmail)

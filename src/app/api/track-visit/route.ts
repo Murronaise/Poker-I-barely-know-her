@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAutomatedUserAgent, isLocalHost } from "@/lib/visit-filter";
 
 const VISITOR_COOKIE = "pt_visitor_id";
@@ -66,7 +67,9 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent") ?? null;
   const referer = request.headers.get("referer") ?? null;
 
-  const { error } = await sb.from("site_visits").insert({
+  // Inserts go through the service client: anon/authenticated clients can't
+  // write to site_visits (visitor identity is derived server-side above).
+  const { error } = await createSupabaseServiceClient().from("site_visits").insert({
     visitor_key: visitorKey,
     // Kept for signed-in visits too, so Site Activity can credit this
     // device's earlier anonymous visits to the person who signed in on it.

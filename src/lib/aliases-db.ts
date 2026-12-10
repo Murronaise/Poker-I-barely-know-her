@@ -70,7 +70,7 @@ export async function fetchAliasRecords(
     const nameById = new Map<string, string>();
     if (actorIds.length > 0) {
       const { data: users } = await client
-        .from("users")
+        .from("user_directory")
         .select("user_id, player_name")
         .in("user_id", actorIds);
       (users ?? []).forEach((u: { user_id: string; player_name: string }) => {

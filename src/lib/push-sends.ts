@@ -120,7 +120,7 @@ export async function resolvePlayerUserIds(
   names: readonly string[],
 ): Promise<Map<string, string[]>> {
   const [usersRes, aliasesRes] = await Promise.all([
-    sb.from("users").select("user_id, player_name"),
+    sb.from("user_directory").select("user_id, player_name"),
     sb.from("player_aliases").select("alias_lower, canonical_name"),
   ]);
   if (usersRes.error) {

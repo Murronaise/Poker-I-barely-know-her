@@ -95,7 +95,7 @@ export default function PollsCalendarPage() {
       const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
-        supabase.from("users").select("user_id, player_name"),
+        supabase.from("user_directory").select("user_id, player_name"),
         fetchPlayerAvatars(supabase),
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),

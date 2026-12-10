@@ -39,7 +39,7 @@ export async function loadRegisteredPlayers(
     const out = new Map<string, string>();
     try {
       const { data, error } = await sb
-        .from("users")
+        .from("user_directory")
         .select("player_name")
         .order("created_at", { ascending: false })
         .limit(REGISTERED_PLAYERS_LIMIT);

@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
   let yesNames: string[] = [];
   if (yes.size > 0) {
     const { data: userRows, error: usersErr } = await sb
-      .from("users")
+      .from("user_directory")
       .select("user_id, player_name")
       .in("user_id", Array.from(yes));
     if (usersErr) errors.push(`names fetch: ${usersErr.message}`);

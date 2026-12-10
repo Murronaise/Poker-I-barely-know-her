@@ -102,8 +102,8 @@ export default function SignupPage() {
       // discover the name is taken. (A DB unique constraint is the real
       // guarantee — this just avoids the wasted signup in the common case.)
       const { data: existingPlayer } = await supabase
-        .from("users")
-        .select("id")
+        .from("user_directory")
+        .select("user_id")
         .ilike("player_name", trimmedName)
         .maybeSingle();
 

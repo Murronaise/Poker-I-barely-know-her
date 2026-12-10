@@ -113,16 +113,21 @@ export function activeProviders(handles: PaymentHandles): PaymentProvider[] {
  * history page to decorate each settlement row with deep-link buttons
  * for the receiver. Players without a registered account simply don't
  * appear in the map — the caller treats their absence as "no links".
+ *
+ * Reads the public `user_directory` view, which only exposes payment handles
+ * for admin accounts (everyone else's come back null). Admin viewers pass
+ * `viewerIsAdmin` to read `users` directly and see every player's handles.
  */
 export async function loadPaymentHandlesForPlayers(
   client: SupabaseClient,
   playerNames: string[],
+  viewerIsAdmin = false,
 ): Promise<Map<string, PaymentHandles>> {
   const out = new Map<string, PaymentHandles>();
   if (playerNames.length === 0) return out;
   try {
     const { data } = await client
-      .from("users")
+      .from(viewerIsAdmin ? "users" : "user_directory")
       .select("player_name, revolut_handle, monzo_handle, paypal_handle")
       .in(
         "player_name",
