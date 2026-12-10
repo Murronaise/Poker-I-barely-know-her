@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.9.5",
+    date: "December 10, 2026",
+    summary: "WhatsApp poster fix",
+    items: [
+      { type: "fix", text: "Remind on WhatsApp no longer errors on phones: the poster is made in advance so the share menu opens straight away.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.9.4",
     date: "December 10, 2026",
     summary: "Poker night poster",

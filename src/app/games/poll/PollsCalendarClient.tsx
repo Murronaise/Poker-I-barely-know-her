@@ -313,49 +313,89 @@ export default function PollsCalendarClient() {
     }
   };
 
-  // One tap: build the poster picture and hand it to the phone's share sheet
-  // (pick WhatsApp, then the group). WhatsApp doesn't let websites post on
-  // their own. Where files can't be shared (desktop), save the PNG and copy
-  // the caption + link so the host can paste both into WhatsApp Web.
+  // One tap: hand the poster picture to the phone's share sheet (pick
+  // WhatsApp, then the group). Phones only open the share sheet straight from
+  // a tap, and making the image takes a few seconds, so the poster is made in
+  // the background as soon as an admin opens the page. Where files can't be
+  // shared (desktop), save the PNG and copy the caption + link instead.
+  const [posterFile, setPosterFile] = useState<File | null>(null);
   const [posterBusy, setPosterBusy] = useState(false);
+  const posterRequestedRef = useRef(false);
+
+  const loadPoster = useCallback(async (): Promise<File> => {
+    const res = await fetch(`/api/share/poll-poster?v=${Date.now()}`);
+    if (!res.ok) throw new Error("Couldn't make the poster.");
+    const blob = await res.blob();
+    const file = new File([blob], "poker-night-poll.png", { type: "image/png" });
+    setPosterFile(file);
+    return file;
+  }, []);
+
+  useEffect(() => {
+    if (!iAmAdmin || !pollsAggregated || posterRequestedRef.current) return;
+    posterRequestedRef.current = true;
+    loadPoster().catch(() => { posterRequestedRef.current = false; });
+  }, [iAmAdmin, pollsAggregated, loadPoster]);
+
+  const saveAndCopy = async (file: File, caption: string) => {
+    const href = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+    try {
+      await navigator.clipboard.writeText(caption);
+      toast.success("Poster saved and link copied — paste both into WhatsApp");
+    } catch {
+      toast.warning("Poster saved, but couldn't copy the link. Share /games/poll yourself.");
+    }
+  };
+
   const shareReminder = async () => {
     if (posterBusy) return;
-    setPosterBusy(true);
-    try {
-      const now = new Date();
-      const caption = buildWhatsAppReminder(`${window.location.origin}/games/poll`, now);
-      const res = await fetch(`/api/share/poll-poster?v=${now.getTime()}`);
-      if (!res.ok) throw new Error("Couldn't make the poster.");
-      const blob = await res.blob();
-      const file = new File([blob], "poker-night-poll.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], text: caption });
-        } catch (err) {
-          if (err instanceof DOMException && err.name === "AbortError") return; // cancelled
-          throw err;
-        }
-        return;
-      }
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = "poker-night-poll.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+    const caption = buildWhatsAppReminder(`${window.location.origin}/games/poll`, new Date());
+
+    if (!posterFile) {
+      // Not ready yet (slow connection): make it now. The tap's permission to
+      // open the share sheet will have run out, so ask for one more tap.
+      setPosterBusy(true);
       try {
-        await navigator.clipboard.writeText(caption);
-        toast.success("Poster saved and link copied — paste both into WhatsApp");
-      } catch {
-        toast.warning("Poster saved, but couldn't copy the link. Share /games/poll yourself.");
+        await loadPoster();
+        toast.success("Poster ready — tap Remind on WhatsApp again");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
+      } finally {
+        setPosterBusy(false);
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't share the reminder.");
-    } finally {
-      setPosterBusy(false);
+      return;
     }
+
+    const canShareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [posterFile] });
+    if (canShareFile) {
+      // No awaits before this call: it must run straight from the tap.
+      try {
+        await navigator.share({ files: [posterFile], text: caption });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return; // cancelled
+        // Some phones refuse a picture plus text together: try the picture
+        // alone, with the caption copied for pasting.
+        try {
+          await navigator.share({ files: [posterFile] });
+          await navigator.clipboard.writeText(caption).then(
+            () => toast.success("Link copied — paste it under the poster"),
+            () => {},
+          );
+          return;
+        } catch (err2) {
+          if (err2 instanceof DOMException && err2.name === "AbortError") return;
+        }
+      }
+    }
+    await saveAndCopy(posterFile, caption);
   };
 
   const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
