@@ -66,7 +66,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 ## 5. New and improved features
 
-- [ ] **5.1 End-of-year awards night (M).** Builds on the existing `/recap/2026` page:
+- [x] **5.1 End-of-year awards night (M).** Builds on the existing `/recap/2026` page:
   winner, most improved, most rebuys, luckiest night, Q4 champion, with a shareable picture
   like the game results one. Timely: the season ends this month.
 - [ ] **5.2 Payment reminders as phone notifications (S–M).** A weekly reminder job already
