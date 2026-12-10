@@ -10,12 +10,14 @@
 //     is why the link carries a key instead of relying on this tab's login.
 //   * Copy link: paste into a smart-TV / Fire TV browser.
 //
-// No QR code: nothing in package.json renders one and a hand-rolled encoder
-// isn't worth the risk; the link is short (~90 chars).
+// A QR code of the same link (generated client-side) lets a TV or phone
+// camera pick it up without typing. If generation fails, the copy link stays.
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { Cast, Check, Copy, ExternalLink, Loader2, MonitorPlay, X } from "lucide-react";
+import QRCode from "qrcode";
 import { toast } from "sonner";
 
 // Presentation API: not in every TS lib.dom, and only Chromium ships it.
@@ -65,6 +67,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
   const [available, setAvailable] = useState<boolean | null>(null);
   const [casting, setCasting] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [qr, setQr] = useState<string | null>(null);
   const requestRef = useRef<PresentationRequestLike | null>(null);
   const connectionRef = useRef<PresentationConnectionLike | null>(null);
 
@@ -98,6 +101,23 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
 
   // Which cast screens are nearby (where the browser can tell us).
   const url = link.status === "ready" ? link.url : null;
+
+  // QR code of the signed link, generated in the browser. Failure just hides it.
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: "#0E1117", light: "#FFFFFF" } })
+      .then((dataUrl) => {
+        if (!cancelled) setQr(dataUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setQr(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
+
   useEffect(() => {
     const Ctor = presentationCtor();
     if (!Ctor || !url) return;
@@ -284,6 +304,15 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
                 </button>
               </div>
             </div>
+
+            {qr && (
+              <div className="flex flex-col items-center gap-2">
+                <div className="bg-white rounded-2xl p-3">
+                  <Image src={qr} alt="QR code for the TV link" width={240} height={240} unoptimized className="block w-44 h-44" />
+                </div>
+                <p className="text-xs text-white/50">Scan with the TV or a phone</p>
+              </div>
+            )}
           </div>
         )}
 
