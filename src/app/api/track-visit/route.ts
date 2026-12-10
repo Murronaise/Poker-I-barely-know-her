@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   // always be populated. Fall back to a one-off uuid just in case.
   const cookieVal = request.headers.get("cookie") ?? "";
   const cookieMatch = cookieVal.match(new RegExp(`(?:^|; )${VISITOR_COOKIE}=([^;]+)`));
-  const anonCookie = cookieMatch?.[1] ?? crypto.randomUUID();
+  const deviceId = cookieMatch?.[1] ?? null;
+  const anonCookie = deviceId ?? crypto.randomUUID();
 
   // Signed-in visitors are keyed by user_id so the same person across two
   // browsers groups together; anon visitors are keyed by their cookie.
@@ -67,6 +68,9 @@ export async function POST(request: Request) {
 
   const { error } = await sb.from("site_visits").insert({
     visitor_key: visitorKey,
+    // Kept for signed-in visits too, so Site Activity can credit this
+    // device's earlier anonymous visits to the person who signed in on it.
+    device_id: deviceId,
     user_id: user?.id ?? null,
     email: user?.email ?? null,
     player_name: playerName,

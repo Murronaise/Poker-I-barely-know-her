@@ -10,10 +10,45 @@
 const AUTOMATED_UA =
   /headless|bot\b|bot\/|crawl|spider|slurp|preview|lighthouse|pagespeed|facebookexternalhit|whatsapp|telegram|discord|curl\/|wget|python-requests|node-fetch|axios|vercel|\bClaude\//i;
 
+// Real Chrome on Android reports every phone as "Android 10; K"; a named
+// Pixel in a Chrome user agent comes from device emulation (DevTools or a
+// test browser's phone mode). App web views ("; wv)") are left alone.
+const EMULATED_ANDROID = /Android \d+; Pixel [^;)]*\)(?!.*; wv\)).*Chrome\//;
+
 /** True for crawlers, link-preview fetchers, headless and test browsers. */
 export function isAutomatedUserAgent(ua: string | null | undefined): boolean {
   if (!ua) return true; // real browsers always send one
-  return AUTOMATED_UA.test(ua);
+  return AUTOMATED_UA.test(ua) || EMULATED_ANDROID.test(ua);
+}
+
+/** Short device description for anonymous visitors, e.g. "iPhone · Safari". */
+export function describeDevice(ua: string | null | undefined): string {
+  if (!ua) return "Unknown device";
+  const device = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android"
+        : /Mac OS X|Macintosh/.test(ua)
+          ? "Mac"
+          : /Windows/.test(ua)
+            ? "Windows PC"
+            : /Linux/.test(ua)
+              ? "Linux PC"
+              : "Device";
+  const browser = /SamsungBrowser/.test(ua)
+    ? "Samsung Internet"
+    : /EdgiOS|Edg\//.test(ua)
+      ? "Edge"
+      : /FxiOS|Firefox\//.test(ua)
+        ? "Firefox"
+        : /CriOS|Chrome\//.test(ua)
+          ? "Chrome"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "app";
+  return `${device} · ${browser}`;
 }
 
 /** True when the site is being served from a local dev/test copy. */

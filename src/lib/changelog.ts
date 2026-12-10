@@ -33,6 +33,7 @@ export const changelog: ChangelogEntry[] = [
     items: [
       { category: "Admin", type: "fix", text: "The Admin page loads again. The new live-game card was crashing it, which also hid the links to every admin tool.", adminOnly: true },
       { category: "Admin", type: "fix", text: "Site Activity counts real people only: bots, link previews and test browsers no longer show up as new visitors (past ones are hidden too).", adminOnly: true },
+      { category: "Admin", type: "improvement", text: "Site Activity groups by person: visits from a phone before someone signed in on it now count towards them, and devices nobody has signed in on are shown separately as \"iPhone · Safari\" and so on.", adminOnly: true },
     ],
   },
   {

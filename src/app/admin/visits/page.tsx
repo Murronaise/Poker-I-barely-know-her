@@ -4,7 +4,7 @@ import { ChevronLeft, Eye, Clock, Users, Link as LinkIcon, ExternalLink } from "
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
-import { isRealVisit } from "@/lib/visit-filter";
+import { describeDevice, isRealVisit } from "@/lib/visit-filter";
 
 type SiteVisitRow = {
   id: string;
@@ -16,7 +16,26 @@ type SiteVisitRow = {
   user_agent: string | null;
   referer: string | null;
   visited_at: string;
+  device_id: string | null;
 };
+
+/**
+ * Who a visit belongs to. Signed-in visits are keyed "u:<user id>". An
+ * anonymous visit ("a:<device id>") is credited to a person when that same
+ * device (browser cookie) has ever been used signed in, so someone browsing
+ * before logging in doesn't show up as an extra visitor.
+ */
+function personKeyResolver(rows: SiteVisitRow[]): (r: SiteVisitRow) => string {
+  const owner = new Map<string, string>();
+  for (const r of rows) {
+    if (r.user_id && r.device_id && !owner.has(r.device_id)) owner.set(r.device_id, r.visitor_key);
+  }
+  return (r) => {
+    if (r.visitor_key.startsWith("u:")) return r.visitor_key;
+    const device = r.device_id ?? r.visitor_key.slice(2);
+    return owner.get(device) ?? r.visitor_key;
+  };
+}
 
 const RECENT_FETCH_LIMIT = 5000;
 
@@ -55,18 +74,30 @@ export default async function AdminVisitsPage({
 
   const now = getCurrentTimestamp();
 
+  const personOf = personKeyResolver(rows);
+
   if (focusedKey) {
-    const visitorRows = rows.filter((r) => r.visitor_key === focusedKey);
+    const visitorRows = rows.filter((r) => personOf(r) === focusedKey);
     if (visitorRows.length === 0) notFound();
     return <VisitorDetail focusedKey={focusedKey} visits={visitorRows} now={now} />;
   }
 
-  return <VisitorList rows={rows} now={now} hiddenCount={hiddenCount} />;
+  return <VisitorList rows={rows} now={now} hiddenCount={hiddenCount} personOf={personOf} />;
 }
 
 // ---------------------------------------------------------------------------
 
-function VisitorList({ rows, now, hiddenCount }: { rows: SiteVisitRow[]; now: number; hiddenCount: number }) {
+function VisitorList({
+  rows,
+  now,
+  hiddenCount,
+  personOf,
+}: {
+  rows: SiteVisitRow[];
+  now: number;
+  hiddenCount: number;
+  personOf: (r: SiteVisitRow) => string;
+}) {
   // Group by visitor_key, keeping the most-recent identifying info per group.
   type Group = {
     key: string;
@@ -76,24 +107,31 @@ function VisitorList({ rows, now, hiddenCount }: { rows: SiteVisitRow[]; now: nu
     latestPlayerName: string | null;
     latestEmail: string | null;
     lastPath: string;
+    device: string;
+    devices: Set<string>;
   };
   const groups = new Map<string, Group>();
   // rows are already sorted desc by visited_at; iterate so the *first* row
   // we see for a key is its most recent visit.
   for (const r of rows) {
-    const existing = groups.get(r.visitor_key);
+    const key = personOf(r);
+    const deviceKey = r.device_id ?? r.visitor_key;
+    const existing = groups.get(key);
     if (!existing) {
-      groups.set(r.visitor_key, {
-        key: r.visitor_key,
+      groups.set(key, {
+        key,
         lastSeen: r.visited_at,
         firstSeen: r.visited_at,
         visitCount: 1,
         latestPlayerName: r.player_name,
         latestEmail: r.email,
         lastPath: r.path,
+        device: describeDevice(r.user_agent),
+        devices: new Set([deviceKey]),
       });
     } else {
       existing.visitCount += 1;
+      existing.devices.add(deviceKey);
       existing.firstSeen = r.visited_at; // keeps overwriting; final value is the oldest seen
       if (!existing.latestPlayerName && r.player_name) existing.latestPlayerName = r.player_name;
       if (!existing.latestEmail && r.email) existing.latestEmail = r.email;
@@ -104,7 +142,8 @@ function VisitorList({ rows, now, hiddenCount }: { rows: SiteVisitRow[]; now: nu
   );
 
   const totalVisits = rows.length;
-  const uniqueVisitors = visitors.length;
+  const people = visitors.filter((v) => v.key.startsWith("u:")).length;
+  const anonDevices = visitors.length - people;
   const last24h = rows.filter((r) => now - new Date(r.visited_at).getTime() < 24 * 3600 * 1000).length;
 
   return (
@@ -131,11 +170,17 @@ function VisitorList({ rows, now, hiddenCount }: { rows: SiteVisitRow[]; now: nu
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-2">
+          <Stat icon={Users} label="Signed-in people" value={people.toLocaleString()} accent="text-[#39FF14]" />
+          <Stat icon={Eye} label="Not signed in" value={`${anonDevices.toLocaleString()} devices`} accent="text-white/60" />
           <Stat icon={Eye} label="Visits" value={totalVisits.toLocaleString()} accent="text-cyan-400" />
-          <Stat icon={Users} label="Unique Visitors" value={uniqueVisitors.toLocaleString()} accent="text-[#39FF14]" />
           <Stat icon={Clock} label="Last 24h" value={last24h.toLocaleString()} accent="text-yellow-400" />
         </div>
+        <p className="text-xs text-white/35 mb-6">
+          Visits from a phone or browser before someone signed in on it count towards that person.
+          A device nobody has signed in on stays separate: links opened from WhatsApp use their own
+          browser, so one person can show up there too.
+        </p>
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
           <div className="grid grid-cols-12 gap-3 px-4 py-3 border-b border-white/10 bg-black/40 text-xs font-bold text-white/40 uppercase tracking-wider">
@@ -200,7 +245,7 @@ function VisitorDetail({ focusedKey, visits, now }: { focusedKey: string; visits
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none truncate">
-              {playerName ?? email ?? `Anonymous · ${focusedKey.slice(-6)}`}
+              {playerName ?? email ?? `${describeDevice(userAgent)} · ${focusedKey.slice(-4)}`}
             </h1>
             <p className="text-white/50 text-base mt-2">
               {isAnon ? "Anonymous visitor" : "Signed-in user"}
@@ -274,16 +319,24 @@ function Stat({ icon: Icon, label, value, accent }: { icon: typeof Eye; label: s
   );
 }
 
-function visitorLabel(v: { latestPlayerName: string | null; latestEmail: string | null; key: string }): string {
+type VisitorSummary = {
+  latestPlayerName: string | null;
+  latestEmail: string | null;
+  key: string;
+  device: string;
+  devices: Set<string>;
+};
+
+function visitorLabel(v: VisitorSummary): string {
   if (v.latestPlayerName) return v.latestPlayerName;
   if (v.latestEmail) return v.latestEmail;
-  return `Anonymous · ${v.key.slice(-6)}`;
+  return `${v.device} · ${v.key.slice(-4)}`;
 }
 
-function visitorSubLabel(v: { latestPlayerName: string | null; latestEmail: string | null; key: string }): string {
-  if (v.latestPlayerName && v.latestEmail) return v.latestEmail;
-  if (v.key.startsWith("a:")) return "Anonymous";
-  return v.key;
+function visitorSubLabel(v: VisitorSummary): string {
+  if (v.key.startsWith("a:")) return "Not signed in";
+  const devices = v.devices.size === 1 ? "1 device" : `${v.devices.size} devices`;
+  return v.latestPlayerName && v.latestEmail ? `${v.latestEmail} · ${devices}` : devices;
 }
 
 function shortenReferer(referer: string): string {
