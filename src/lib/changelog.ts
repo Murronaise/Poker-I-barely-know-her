@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "December 10, 2026",
+    summary: "Sign in nudge, TV QR code and money checks",
+    items: [
+      { category: "Account", type: "feature", text: "If you're not signed in, a small card now offers to sign you in so you can vote, RSVP, see what you owe and track your stats. After signing in you land back on the page you were on. \"Not now\" hides it for a week." },
+      { category: "Live Game", type: "feature", text: "The TV sheet shows a QR code of the TV link: scan it with the TV's browser or a phone to open the big-screen view.", adminOnly: true },
+      { category: "Money", type: "improvement", text: "Behind the scenes: 71 automatic checks now cover the money maths (who owes whom, chip counts, buy-in corrections, blind schedules and season standings), so future updates can't quietly get the numbers wrong." },
+    ],
+  },
+  {
     version: "2.6.1",
     date: "December 10, 2026",
     summary: "Admin page fix",
