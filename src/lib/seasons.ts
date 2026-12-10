@@ -27,10 +27,10 @@ export type Season = {
   year: number;
   /** 1..4 for quarters, null for a whole year. */
   quarter: 1 | 2 | 3 | 4 | null;
-  /** "Autumn 2026" / "2026". */
-  name: string;
-  /** Short chip label: "Q4 2026" / "2026". */
+  /** The one label used everywhere: "Q4 2026" / "2026". */
   label: string;
+  /** Months covered: "Oct–Dec" for a quarter, null for a whole year. */
+  months: string | null;
   /** First day, "YYYY-MM-DD". */
   start: string;
   /** Last day (inclusive), "YYYY-MM-DD". */
@@ -61,7 +61,7 @@ export type SeasonResult = {
   finished: boolean;
 };
 
-const QUARTER_SEASONS = ["Winter", "Spring", "Summer", "Autumn"] as const;
+const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 function quarterSeason(year: number, quarter: 1 | 2 | 3 | 4): Season {
@@ -73,8 +73,8 @@ function quarterSeason(year: number, quarter: 1 | 2 | 3 | 4): Season {
     kind: "quarter",
     year,
     quarter,
-    name: `${QUARTER_SEASONS[quarter - 1]} ${year}`,
     label: `Q${quarter} ${year}`,
+    months: `${MONTH_ABBR[startMonth - 1]}–${MONTH_ABBR[endMonth - 1]}`,
     start: `${year}-${pad(startMonth)}-01`,
     end: `${year}-${pad(endMonth)}-${pad(lastDay)}`,
   };
@@ -86,8 +86,8 @@ function yearSeason(year: number): Season {
     kind: "year",
     year,
     quarter: null,
-    name: String(year),
     label: String(year),
+    months: null,
     start: `${year}-01-01`,
     end: `${year}-12-31`,
   };
@@ -255,8 +255,8 @@ export function playerTrophies(games: HistoricalGame[], player: string, now: Dat
 /** A season's champion row with the season it belongs to, for display. */
 export type SeasonChampionEntry = {
   id: string;
-  name: string;
   label: string;
+  months: string | null;
   kind: SeasonKind;
   finished: boolean;
   /** Null when no one qualified. */
@@ -271,8 +271,8 @@ export function yearChampions(
 ): { year: SeasonChampionEntry; quarters: SeasonChampionEntry[] } {
   const toEntry = (r: SeasonResult): SeasonChampionEntry => ({
     id: r.season.id,
-    name: r.season.name,
     label: r.season.label,
+    months: r.season.months,
     kind: r.season.kind,
     finished: r.finished,
     champion: r.champion

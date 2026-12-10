@@ -46,7 +46,7 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
             >
               <Link
                 href={`/leaderboards?season=${t.season.id}`}
-                aria-label={`${t.season.name} ${isYear ? "year" : "quarter"} champion, ${formatMoney(t.net, { signed: true })}`}
+                aria-label={`${t.season.label} ${isYear ? "year" : "quarter"} champion, ${formatMoney(t.net, { signed: true })}`}
                 className={`flex items-center gap-2.5 min-h-11 rounded-xl border px-3 py-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] hover:border-[#39FF14]/60 ${
                   isYear
                     ? "border-yellow-400/40 bg-yellow-400/10 shadow-[0_0_16px_rgba(250,204,21,0.15)]"
@@ -64,7 +64,7 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-black tracking-widest uppercase text-white leading-tight whitespace-nowrap">
-                    {t.season.name}
+                    {t.season.label}
                   </p>
                   <p className="text-[10px] font-bold tracking-widest uppercase text-white/40 leading-tight whitespace-nowrap tabular-nums">
                     {isYear ? "Year" : t.season.label.split(" ")[0]} · {formatMoney(t.net, { signed: true })}

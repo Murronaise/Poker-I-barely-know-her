@@ -24,9 +24,17 @@ export default function LifetimeProfitPanel({ players, loaded, variants }: Props
               <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
                 Lifetime Profit
               </h2>
-              <p className="text-sm text-white/40 mt-1">
-                All sessions · {loaded ? players.length : "…"} players
-              </p>
+              <div className="text-sm text-white/40 mt-1 flex items-center gap-1">
+                <span>All sessions ·</span>
+                {loaded ? (
+                  <span>{players.length} players</span>
+                ) : (
+                  <>
+                    <Skeleton className="inline-block h-3.5 w-14 rounded-md" />
+                    <span>players</span>
+                  </>
+                )}
+              </div>
             </div>
             <Link
               href="/leaderboards"

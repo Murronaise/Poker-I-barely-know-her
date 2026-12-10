@@ -105,26 +105,37 @@ export default function Dashboard() {
 
   // Extra players that exist on /players but aren't in seed history — fresh
   // signups (Supabase `users` table) and locally-added test accounts.
+  // Waits for the games to load first so the count is computed once against
+  // the real seed roster (not an empty one), then flags itself done.
   const [extraPlayerCount, setExtraPlayerCount] = useState(0);
+  const [extraPlayersLoaded, setExtraPlayersLoaded] = useState(false);
   useEffect(() => {
+    if (!loaded) return;
     let cancelled = false;
     (async () => {
-      const sb = createSupabaseBrowserClient();
-      const registered = await loadRegisteredPlayers(sb);
-      if (cancelled) return;
-      const extraNames = new Set<string>();
-      registered.forEach((_displayName, lower) => {
-        if (!seedPlayerNamesLower.has(lower)) extraNames.add(lower);
-      });
-      getStoredPlayers().forEach((p) => {
-        const lower = p.name.toLowerCase();
-        if (!seedPlayerNamesLower.has(lower)) extraNames.add(lower);
-      });
-      setExtraPlayerCount(extraNames.size);
+      try {
+        const sb = createSupabaseBrowserClient();
+        const registered = await loadRegisteredPlayers(sb);
+        if (cancelled) return;
+        const extraNames = new Set<string>();
+        registered.forEach((_displayName, lower) => {
+          if (!seedPlayerNamesLower.has(lower)) extraNames.add(lower);
+        });
+        getStoredPlayers().forEach((p) => {
+          const lower = p.name.toLowerCase();
+          if (!seedPlayerNamesLower.has(lower)) extraNames.add(lower);
+        });
+        setExtraPlayerCount(extraNames.size);
+      } catch {
+        // Offline or RLS failure: fall back to the seed roster count.
+      } finally {
+        if (!cancelled) setExtraPlayersLoaded(true);
+      }
     })();
     return () => { cancelled = true; };
-  }, [seedPlayerNamesLower]);
+  }, [loaded, seedPlayerNamesLower]);
 
+  const playersLoaded = loaded && extraPlayersLoaded;
   const totalPlayerCount = seedPlayerNamesLower.size + extraPlayerCount;
 
   // With `prefers-reduced-motion`, skip the staggered page-level entrance.
@@ -169,6 +180,7 @@ export default function Dashboard() {
       <HeadlineStats
         games={games}
         loaded={loaded}
+        playersLoaded={playersLoaded}
         totalPlayerCount={totalPlayerCount}
         variants={sectionVariants}
       />
