@@ -121,7 +121,12 @@ function subscribePrompt(onChange: () => void) {
 const getPrompt = () => deferredPrompt;
 const getServerPrompt = () => null;
 
-async function runInstallPrompt() {
+/** True once Chromium has offered a one-tap install (used by /install too). */
+export function useCanOneTapInstall(): boolean {
+  return useSyncExternalStore(subscribePrompt, getPrompt, getServerPrompt) !== null;
+}
+
+export async function runInstallPrompt() {
   const ev = deferredPrompt;
   if (!ev) return;
   // The event is single-use; clearing it also slides the card away while
