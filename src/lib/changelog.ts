@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.8.2",
+    date: "December 10, 2026",
+    summary: "Funnier leaderboards and a simpler Get the app page",
+    items: [
+      { category: "Leaderboards", type: "improvement", text: "Every leaderboard now has a cheekier description, and a few got new names: Overall Winners is now The Rich List, In Form is Purple Patch, The Rock is Ice in the Veins and Cursed is Walked Under a Ladder. Each one still says exactly what it measures, and old links still work." },
+      { category: "Get the app", type: "improvement", text: "The Get the app page now starts with two big buttons, iPhone and Android, and only shows the steps for your phone. It picks your phone for you, and you can switch with one tap." },
+    ],
+  },
+  {
     version: "2.8.1",
     date: "December 10, 2026",
     summary: "Faster pages",

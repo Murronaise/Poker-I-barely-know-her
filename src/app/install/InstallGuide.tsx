@@ -180,7 +180,7 @@ const ANDROID_STEPS: Step[] = [
     title: "Tap Install app",
     body: (
       <>
-        Tap the green <Ui>Install app</Ui> button above if you see one. No button?
+        Tap the green <Ui>Install app</Ui>{" "}button above if you see one. No button?
         Open Chrome&apos;s <Ui>⋮</Ui> menu and pick <Ui>Add to Home screen</Ui>, then{" "}
         <Ui>Install</Ui>.
       </>
