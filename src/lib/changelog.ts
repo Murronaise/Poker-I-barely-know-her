@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.8.3",
+    date: "December 10, 2026",
+    summary: "Polls stay put when you vote",
+    items: [
+      { category: "Polls", type: "fix", text: "Voting on a date no longer throws the calendar back to the top (or back to the date you were linked to). The page stays where you are." },
+    ],
+  },
+  {
     version: "2.8.2",
     date: "December 10, 2026",
     summary: "Funnier leaderboards and a simpler Get the app page",

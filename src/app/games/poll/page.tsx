@@ -33,6 +33,11 @@ export default function PollsCalendarPage() {
   const [me, setMe] = useState<{ id: string } | null>(null);
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  // Only the first load shows skeletons. Later reloads (sign-in changes,
+  // initialising a year) keep the calendar on screen; swapping it for
+  // placeholders shrank the page and threw people back to the top.
+  const hasLoadedRef = useRef(false);
+  const signedInIdRef = useRef<string | null | undefined>(undefined);
   const [initializing, setInitializing] = useState(false);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
@@ -58,14 +63,18 @@ export default function PollsCalendarPage() {
     return () => window.clearTimeout(id);
   }, []);
 
+  // Scroll to a linked date (?date=) once, when the calendar first appears.
+  // Re-running this on every vote yanked the page back to that date.
+  const scrolledToFocusRef = useRef(false);
   useEffect(() => {
-    if (!focusIso || loading || !pollsAggregated) return;
+    if (!focusIso || loading || !pollsAggregated || scrolledToFocusRef.current) return;
+    scrolledToFocusRef.current = true;
     const el = document.getElementById(`day-${focusIso}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [focusIso, loading, pollsAggregated]);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
+    if (!hasLoadedRef.current) setLoading(true);
     try {
       const startYear = baseDate.getFullYear();
       const endMonth = new Date(baseDate);
@@ -122,6 +131,7 @@ export default function PollsCalendarPage() {
     } catch (err) {
       console.error("[polls] load failed:", err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   }, [supabase, baseDate]);
@@ -131,6 +141,7 @@ export default function PollsCalendarPage() {
     const init = async () => {
       const user = await getSignedInUser(supabase);
       if (cancelled) return;
+      signedInIdRef.current = user?.id ?? null;
       setMe(user ? { id: user.id } : null);
 
       if (user?.email) {
@@ -155,7 +166,13 @@ export default function PollsCalendarPage() {
         // init() already loaded everything for the starting session;
         // reacting to INITIAL_SESSION as well loaded the whole page twice.
         if (cancelled || event === "INITIAL_SESSION") return;
-        setMe(session?.user ? { id: session.user.id } : null);
+        // Token refreshes (and Supabase re-announcing the same sign-in when
+        // the tab regains focus) don't change who's voting; reloading on
+        // them redrew the page mid-vote.
+        const nextId = session?.user?.id ?? null;
+        if (event === "TOKEN_REFRESHED" || nextId === signedInIdRef.current) return;
+        signedInIdRef.current = nextId;
+        setMe(nextId ? { id: nextId } : null);
         loadData();
       },
     );
