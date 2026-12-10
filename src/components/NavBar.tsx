@@ -4,7 +4,7 @@ import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords,
   type LucideIcon,
@@ -204,8 +204,31 @@ export default function NavBar() {
 
   const displayName = playerName || user?.email?.split("@")[0] || "Account";
 
+  // Phone menu: tapping anywhere outside it closes it (and that tap doesn't
+  // also press whatever was underneath). Escape closes it too.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onOutside = (e: Event) => {
+      if (navRef.current?.contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setMobileMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("click", onOutside, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onOutside, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <motion.nav
+      ref={navRef}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.9.2",
+    date: "December 10, 2026",
+    summary: "Easier phone menu",
+    items: [
+      { category: "Navigation", type: "improvement", text: "On phones, tap anywhere outside the menu to close it. No need to aim for the X." },
+    ],
+  },
+  {
     version: "2.9.1",
     date: "December 10, 2026",
     summary: "Simpler vote reminders",
