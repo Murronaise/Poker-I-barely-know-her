@@ -10,7 +10,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 ## 1. Fix first: security and privacy
 
-- [ ] **1.1 Hide players' emails and payment handles (S–M, high).**
+- [x] **1.1 Hide players' emails and payment handles (S–M, high).**
   The `users` table can be read by anyone, signed in or not, using the public key that
   ships in the website. That exposes every player's email address and their Revolut, Monzo
   and PayPal handles. Pages only need names publicly.
@@ -18,12 +18,12 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   safe list of `user_id` + `player_name` instead, plus the admin's payment handles so
   players can still pay you. Update the ~25 places that read `users`. The profile
   page currently matches owners by email; switch it to user id.
-- [ ] **1.2 Stop fake visits being written straight to the database (S).**
+- [x] **1.2 Stop fake visits being written straight to the database (S).**
   `site_visits` accepts inserts from anyone. Only the server's visit tracker should
   write; anyone else could pad Site Activity.
 - [ ] **1.3 Turn on leaked-password protection (S, you).**
   Supabase → Authentication → Sign In / Providers → Email → "Prevent use of leaked passwords".
-- [ ] **1.4 Remove dead code (S).** `/api/polls/create-monthly` is a leftover that does nothing.
+- [x] **1.4 Remove dead code (S).** `/api/polls/create-monthly` is a leftover that does nothing.
 
 ## 2. Bugs and rough edges
 
