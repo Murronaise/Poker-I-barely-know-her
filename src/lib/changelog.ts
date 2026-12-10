@@ -32,6 +32,7 @@ export const changelog: ChangelogEntry[] = [
     summary: "Admin page fix",
     items: [
       { category: "Admin", type: "fix", text: "The Admin page loads again. The new live-game card was crashing it, which also hid the links to every admin tool.", adminOnly: true },
+      { category: "Admin", type: "fix", text: "Site Activity counts real people only: bots, link previews and test browsers no longer show up as new visitors (past ones are hidden too).", adminOnly: true },
     ],
   },
   {

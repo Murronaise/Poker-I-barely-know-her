@@ -4,6 +4,7 @@ import { ChevronLeft, Eye, Clock, Users, Link as LinkIcon, ExternalLink } from "
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
+import { isRealVisit } from "@/lib/visit-filter";
 
 type SiteVisitRow = {
   id: string;
@@ -46,7 +47,11 @@ export default async function AdminVisitsPage({
   if (error) {
     console.error("[admin/visits] fetch failed", error);
   }
-  const rows: SiteVisitRow[] = (rowsRaw ?? []) as SiteVisitRow[];
+  // Hide bots, link previews and test browsers, including rows recorded
+  // before the tracker started skipping them.
+  const allRows: SiteVisitRow[] = (rowsRaw ?? []) as SiteVisitRow[];
+  const rows = allRows.filter(isRealVisit);
+  const hiddenCount = allRows.length - rows.length;
 
   const now = getCurrentTimestamp();
 
@@ -56,12 +61,12 @@ export default async function AdminVisitsPage({
     return <VisitorDetail focusedKey={focusedKey} visits={visitorRows} now={now} />;
   }
 
-  return <VisitorList rows={rows} now={now} />;
+  return <VisitorList rows={rows} now={now} hiddenCount={hiddenCount} />;
 }
 
 // ---------------------------------------------------------------------------
 
-function VisitorList({ rows, now }: { rows: SiteVisitRow[]; now: number }) {
+function VisitorList({ rows, now, hiddenCount }: { rows: SiteVisitRow[]; now: number; hiddenCount: number }) {
   // Group by visitor_key, keeping the most-recent identifying info per group.
   type Group = {
     key: string;
@@ -118,6 +123,11 @@ function VisitorList({ rows, now }: { rows: SiteVisitRow[]; now: number }) {
             <p className="text-white/50 text-base mt-2">
               Last {RECENT_FETCH_LIMIT.toLocaleString()} visits, grouped by visitor.
             </p>
+            {hiddenCount > 0 && (
+              <p className="text-white/30 text-xs mt-1">
+                {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
+              </p>
+            )}
           </div>
         </div>
 

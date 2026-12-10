@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAutomatedUserAgent, isLocalHost } from "@/lib/visit-filter";
 
 const VISITOR_COOKIE = "pt_visitor_id";
 
@@ -24,6 +25,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "missing path" }, { status: 400 });
   }
   if (SKIP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p))) {
+    return NextResponse.json({ ok: true, skipped: true });
+  }
+  // Bots, link previews, headless and test browsers each look like a new
+  // visitor, and local copies of the app share the live database. Neither is
+  // a real person visiting the site (see lib/visit-filter.ts).
+  if (
+    isAutomatedUserAgent(request.headers.get("user-agent")) ||
+    isLocalHost(request.headers.get("host"))
+  ) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
