@@ -21,7 +21,8 @@ export type PushSendKind =
   | "achievement-unlocked"
   | "game-confirmed"
   | "settlement-reminder"
-  | "game-day";
+  | "game-day"
+  | "vote-reminder";
 
 export type ClaimResult =
   | { status: "claimed" }

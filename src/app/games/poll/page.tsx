@@ -11,11 +11,11 @@ import {
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
-import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
+import { DEFAULT_MIN_PLAYERS, Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
-import { buildPollReminder } from "@/lib/poll-reminder";
+import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -41,6 +41,8 @@ export default function PollsCalendarPage() {
   const signedInIdRef = useRef<string | null | undefined>(undefined);
   const [initializing, setInitializing] = useState(false);
   const [reminderText, setReminderText] = useState<string | null>(null);
+  const [pushConfirm, setPushConfirm] = useState<{ toSend: number; recentlySentAt: string | null } | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
@@ -313,19 +315,53 @@ export default function PollsCalendarPage() {
   };
 
   const openReminder = () => {
-    if (!pollsAggregated) return;
-    const names: Record<string, string> = {};
-    Object.entries(users).forEach(([id, u]) => { names[id] = u.player_name; });
-    setReminderText(
-      buildPollReminder({
-        options: pollsAggregated.options,
-        rsvps: pollsAggregated.rsvps,
-        users: names,
-        confirmedDates,
-        todayIso: toIsoDate(new Date()),
-        pollUrl: `${window.location.origin}/games/poll`,
-      }),
-    );
+    setReminderText(buildWhatsAppReminder(`${window.location.origin}/games/poll`, DEFAULT_MIN_PLAYERS));
+  };
+
+  const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
+    const res = await fetch("/api/push/vote-reminder", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    return { res, json };
+  };
+
+  const startPushReminder = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      const { res, json } = await callVoteReminder({ dryRun: true });
+      if (!res.ok) throw new Error(json.error ?? "Couldn't check who to remind.");
+      if (json.toSend === 0) {
+        toast.info("Everyone with the app has already voted.");
+        return;
+      }
+      setPushConfirm({ toSend: json.toSend, recentlySentAt: json.recentlySentAt ?? null });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't check who to remind.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const sendPushReminder = async () => {
+    const force = pushConfirm?.recentlySentAt != null;
+    setPushConfirm(null);
+    setPushBusy(true);
+    try {
+      const { res, json } = await callVoteReminder({ force });
+      if (!res.ok) throw new Error(json.error ?? "Couldn't send the reminder.");
+      toast.success(
+        `Reminder sent to ${json.sent} device${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
+      );
+      if (json.errors?.length) toast.warning(`Some notifications failed: ${json.errors[0]}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't send the reminder.");
+    } finally {
+      setPushBusy(false);
+    }
   };
 
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
@@ -352,15 +388,59 @@ export default function PollsCalendarPage() {
           </div>
         </div>
         {iAmAdmin && pollsAggregated && (
-          <button
-            onClick={openReminder}
-            className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all"
-          >
-            <Send size={13} />
-            Remind on WhatsApp
-          </button>
+          <div className="self-start md:self-auto flex flex-wrap gap-2">
+            <button
+              onClick={openReminder}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all"
+            >
+              <Send size={13} />
+              Remind on WhatsApp
+            </button>
+            <button
+              onClick={startPushReminder}
+              disabled={pushBusy}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs uppercase transition-all disabled:opacity-50"
+            >
+              <Send size={13} />
+              Send push reminder
+            </button>
+          </div>
         )}
       </div>
+
+      {pushConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => setPushConfirm(null)}>
+          <div
+            className="w-full max-w-sm bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Confirm push reminder"
+          >
+            <p className="font-bold mb-1">
+              Send a reminder to {pushConfirm.toSend} {pushConfirm.toSend === 1 ? "person" : "people"} who haven&apos;t voted?
+            </p>
+            {pushConfirm.recentlySentAt && (
+              <p className="text-yellow-400/80 text-sm mb-1">
+                A reminder already went out in the last 12 hours. Sending again anyway.
+              </p>
+            )}
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={() => setPushConfirm(null)}
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={sendPushReminder}
+                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase"
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {reminderText !== null && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-3" onClick={() => setReminderText(null)}>
@@ -379,7 +459,7 @@ export default function PollsCalendarPage() {
             <textarea
               value={reminderText}
               onChange={(e) => setReminderText(e.target.value)}
-              rows={12}
+              rows={6}
               className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-base sm:text-sm text-white/90 focus:outline-none focus:border-[#39FF14]/50"
             />
             <div className="flex gap-2 mt-3">

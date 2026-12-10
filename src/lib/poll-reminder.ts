@@ -1,79 +1,42 @@
-// Pure builder for the admin "Remind on WhatsApp" poll nudge.
+// Pure helpers for the admin poll "go vote" reminders (WhatsApp text + push).
 
-export type ReminderOption = { id: string; game_date: string };
-export type ReminderRsvp = { poll_option_id: string; user_id: string; response: string };
+export const VOTE_REMINDER_TITLE = "Poker night — get your votes in 🃏";
 
-export type ReminderInput = {
-  options: ReminderOption[];
-  rsvps: ReminderRsvp[];
-  /** user_id -> player name (registered players with an account). */
-  users: Record<string, string>;
-  /** Confirmed dates, YYYY-MM-DD. */
-  confirmedDates: ReadonlySet<string>;
-  /** Today, YYYY-MM-DD (dates before this are ignored). */
-  todayIso: string;
-  pollUrl: string;
-};
-
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "2026-01-08" -> "Fri 8 Jan" (timezone-safe). */
-export function formatReminderDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${DAYS[dow]} ${d} ${MONTHS[m - 1]}`;
+export function voteReminderPushBody(minPlayers: number): string {
+  return `Pick the dates you can make. Any date with ${minPlayers}+ votes becomes a game.`;
 }
 
-export function buildPollReminder(input: ReminderInput): string {
-  const { options, rsvps, users, confirmedDates, todayIso, pollUrl } = input;
-  const upcoming = options.filter((o) => o.game_date >= todayIso);
-  const upcomingIds = new Set(upcoming.map((o) => o.id));
+/** Default WhatsApp message: a general nudge, no dates or names. */
+export function buildWhatsAppReminder(pollUrl: string, minPlayers: number): string {
+  return [
+    "🃏 Poker night reminder — get your votes in for the next game!",
+    "Pick every date you can make. " +
+      `Any date with ${minPlayers}+ votes becomes a game.`,
+    `👉 ${pollUrl}`,
+  ].join("\n");
+}
 
-  const yesByOption = new Map<string, string[]>();
+export type VoteRow = { poll_option_id: string; user_id: string; response: string };
+
+/** Users who have a yes/maybe on one of `upcomingOptionIds`. */
+export function collectVoters(
+  rsvps: readonly VoteRow[],
+  upcomingOptionIds: ReadonlySet<string>,
+): Set<string> {
   const voted = new Set<string>();
   for (const r of rsvps) {
-    if (!upcomingIds.has(r.poll_option_id)) continue;
-    voted.add(r.user_id);
-    if (r.response === "yes") {
-      const list = yesByOption.get(r.poll_option_id) ?? [];
-      list.push(r.user_id);
-      yesByOption.set(r.poll_option_id, list);
-    }
+    if (!upcomingOptionIds.has(r.poll_option_id)) continue;
+    if (r.response === "yes" || r.response === "maybe") voted.add(r.user_id);
   }
+  return voted;
+}
 
-  const top = upcoming
-    .map((o) => ({ o, yes: yesByOption.get(o.id) ?? [] }))
-    .filter((x) => x.yes.length > 0)
-    .sort((a, b) => b.yes.length - a.yes.length || a.o.game_date.localeCompare(b.o.game_date))
-    .slice(0, 3);
-
-  const lines: string[] = ["🃏 Poker poll — get your votes in!", ""];
-
-  if (top.length > 0) {
-    lines.push("Top dates so far:");
-    for (const { o, yes } of top) {
-      let line = `• ${formatReminderDate(o.game_date)} — ${yes.length} yes`;
-      if (yes.length <= 4) {
-        const names = yes.map((id) => users[id]).filter(Boolean);
-        if (names.length > 0) line += ` (${names.join(", ")})`;
-      }
-      if (confirmedDates.has(o.game_date)) line += " ✅ confirmed";
-      lines.push(line);
-    }
-  } else {
-    lines.push("No yes votes yet, be the first!");
-  }
-
-  const missing = Object.entries(users)
-    .filter(([id]) => !voted.has(id))
-    .map(([, name]) => name)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b));
-  if (missing.length > 0) {
-    lines.push("", `Still to vote: ${missing.join(", ")}`);
-  }
-
-  lines.push("", `Tap your dates here 👉 ${pollUrl}`);
-  return lines.join("\n");
+/** Reachable users who haven't voted, plus how many were skipped for having voted. */
+export function splitByVoted(
+  reachable: readonly string[],
+  voted: ReadonlySet<string>,
+): { recipients: string[]; skippedVoted: number } {
+  const unique = Array.from(new Set(reachable));
+  const recipients = unique.filter((id) => !voted.has(id));
+  return { recipients, skippedVoted: unique.length - recipients.length };
 }
