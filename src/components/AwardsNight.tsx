@@ -42,13 +42,13 @@ export default function AwardsNight({
 
   return (
     <section id="awards" className="mb-6 scroll-mt-4">
-      <div className="flex items-center justify-between gap-3 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30 shrink-0 relative">
             <Trophy className="text-yellow-400" size={20} />
             <Sparkles className="text-[#39FF14] absolute -top-1.5 -right-1.5" size={12} />
           </div>
-          <h2 className="text-lg md:text-2xl font-black tracking-tight uppercase truncate">
+          <h2 className="text-lg md:text-2xl font-black tracking-tight uppercase leading-tight">
             {year} Awards Night
           </h2>
         </div>
