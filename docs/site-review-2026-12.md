@@ -82,6 +82,11 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   all-time winner."), and "Overall Winners" / "In Form" / "The Rock" are plain throughout.
   All live in `src/lib/leaderboard-data.ts` (~line 254). Keep each description clear about
   what's being measured. Do after the faster-pages work, which also touches leaderboards.
+- [ ] **5.7 Simpler "Get the app" page (S, Toby's request).** `/install`
+  (`src/app/install/InstallGuide.tsx`, ~580 lines) shows every platform's steps at once.
+  Instead, start with two big choices, **iPhone** and **Android**, then show only that
+  phone's steps. Pre-select the one matching the visitor's device (with a way to switch),
+  and keep the one-tap install button where the browser supports it.
 
 ---
 
