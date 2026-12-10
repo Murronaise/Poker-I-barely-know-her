@@ -102,6 +102,9 @@ export default function SignInNudge() {
     }
     const timer = setTimeout(() => {
       if (dismissedRecently()) return;
+      // Both cards sit in the same spot on phones; let the install card
+      // have it and try again on a later page view.
+      if (document.querySelector("[data-install-prompt]")) return;
       try {
         if (sessionStorage.getItem(SHOWN_KEY)) return;
         sessionStorage.setItem(SHOWN_KEY, "1");
