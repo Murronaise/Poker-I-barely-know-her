@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.9.1",
+    date: "December 10, 2026",
+    summary: "Simpler vote reminders",
+    items: [
+      { category: "Polls", type: "improvement", text: "Vote reminders are now two simple buttons on the polls page: \"Send push reminder\" notifies everyone with the app who hasn't voted yet (at most once every 12 hours), and \"Remind on WhatsApp\" opens a short general reminder to send to the group.", adminOnly: true },
+      { category: "Notifications", type: "feature", text: "If you haven't voted on the poll yet, you may get a nudge to pick the dates you can make. Any date with 4+ votes becomes a game." },
+    ],
+  },
+  {
     version: "2.9.0",
     date: "December 10, 2026",
     summary: "WhatsApp vote reminders",
