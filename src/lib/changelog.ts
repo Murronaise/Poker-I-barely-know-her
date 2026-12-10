@@ -34,6 +34,7 @@ export const changelog: ChangelogEntry[] = [
       { category: "Speed", type: "improvement", text: "Home, Stats and player profiles now arrive with the numbers already filled in, instead of loading them after the page opens. On a phone they appear a lot sooner, especially on mobile data." },
       { category: "Speed", type: "improvement", text: "Leaderboards open quicker too, and the whole site makes far fewer trips to the database." },
       { category: "Speed", type: "improvement", text: "Saving, editing, deleting or settling a game updates these pages straight away.", adminOnly: true },
+      { category: "Speed", type: "improvement", text: "Database tidy-up: access rules check the login once per request instead of once per row, and missing indexes were added. No change to who can see or edit what.", adminOnly: true },
     ],
   },
   {

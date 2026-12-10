@@ -6,7 +6,7 @@
 -- DELETE admin policies (admin-only, as before) and keeps the single `true`
 -- SELECT policy. Both original policies applied to role public, so the new ones
 -- do too. Admin check is wrapped as (select ...) for one evaluation per query.
--- Changes NO behaviour: every role gets exactly the same access. Not applied automatically.
+-- Changes NO behaviour: every role gets exactly the same access. Applied to the live database 2026-12-10.
 
 begin;
 

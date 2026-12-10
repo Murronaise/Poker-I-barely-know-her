@@ -46,7 +46,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   database calls before showing numbers (about 1.2 s on fast Wi-Fi, likely 3–4 s on
   mobile data). Building them on the server, and refreshing when a game is settled, would
   make them appear almost instantly and cut the database calls.
-- [ ] **3.2 Database tidy-up (S).** Supabase flags 27 access rules that re-check the login
+- [x] **3.2 Database tidy-up (S).** Supabase flags 27 access rules that re-check the login
   on every row, one table without a primary key (`game_players`), and missing indexes.
   Harmless at your size, quick to fix, and it keeps things fast as history grows.
 - [ ] **3.3 Split the biggest screens (M).** The live table (~1,800 lines), profile (~1,000),

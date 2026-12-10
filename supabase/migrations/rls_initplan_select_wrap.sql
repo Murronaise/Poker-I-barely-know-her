@@ -3,7 +3,7 @@
 -- Each policy is dropped and recreated with the same name, table, command,
 -- roles (public), permissive type and logically identical USING / WITH CHECK.
 -- Changes NO behaviour: same rows allowed/denied for every role, only faster.
--- Not applied automatically; run when ready.
+-- Applied to the live database 2026-12-10.
 
 begin;
 

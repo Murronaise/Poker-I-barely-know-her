@@ -5,7 +5,7 @@
 --     no_primary_key). Existing code inserts/selects by explicit column names,
 --     so the extra auto-filled column does not affect it. The existing unique
 --     index on (game_id, lower(player_name)) is left untouched.
--- Changes no data and no access rules. Not applied automatically.
+-- Changes no data and no access rules. Applied to the live database 2026-12-10.
 
 begin;
 
