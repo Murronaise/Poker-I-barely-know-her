@@ -51,7 +51,7 @@ export default function SeasonRace({
     >
       <Link
         href={`/leaderboards?season=${season.id}`}
-        aria-label={`Season race, ${season.name}. Open the standings.`}
+        aria-label={`Season race, ${season.label}. Open the standings.`}
         className="block bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] rounded-2xl p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
       >
         <div className="flex items-center gap-2 mb-3">
@@ -61,7 +61,7 @@ export default function SeasonRace({
           <div className="min-w-0">
             <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
             <p className="text-[10px] font-bold tracking-widest uppercase text-white/40 truncate">
-              {season.name} · {left} day{left === 1 ? "" : "s"} left
+              {season.label}{season.months ? ` · ${season.months}` : ""} · {left} day{left === 1 ? "" : "s"} left
             </p>
           </div>
           <ArrowRight size={14} className="ml-auto text-white/40 shrink-0" aria-hidden="true" />

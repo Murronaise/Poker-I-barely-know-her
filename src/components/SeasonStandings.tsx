@@ -24,7 +24,7 @@ export default function SeasonStandings({
 
   return (
     <motion.section
-      aria-label={`${season.name} standings`}
+      aria-label={`${season.label} standings`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
@@ -40,7 +40,7 @@ export default function SeasonStandings({
               Season standings
             </h2>
             <p className="text-xs text-white/40 truncate">
-              {season.name} · {gameCount} night{gameCount === 1 ? "" : "s"}
+              {season.label}{season.months ? ` · ${season.months}` : ""} · {gameCount} night{gameCount === 1 ? "" : "s"}
               {finished ? " · finished" : " · in progress"}
             </p>
           </div>

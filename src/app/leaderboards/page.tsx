@@ -101,7 +101,7 @@ export default async function LeaderboardsPage({
           </h1>
           <p className="text-white/50 text-base mt-2">
             {category.subtitle}
-            {activeSeason ? ` ${activeSeason.name} only.` : ""}
+            {activeSeason ? ` ${activeSeason.label} only.` : ""}
           </p>
         </div>
         <Link
@@ -186,7 +186,7 @@ export default async function LeaderboardsPage({
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
             <div>
               <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
-                {activeSeason ? `${activeSeason.name} Profit` : "Lifetime Profit"}
+                {activeSeason ? `${activeSeason.label} Profit` : "Lifetime Profit"}
               </h2>
               <p className="text-sm text-white/40 mt-1">
                 {activeSeason
@@ -364,7 +364,7 @@ export default async function LeaderboardsPage({
 
       {activeSeason && category.slug !== "overall-winners" && categoryRows.length === 0 && (
         <p className="text-sm text-white/40 mb-4">
-          Nobody qualifies for this board in {activeSeason.name} yet.
+          Nobody qualifies for this board in {activeSeason.label} yet.
         </p>
       )}
 

@@ -33,6 +33,14 @@ describe("seasons: ids and boundaries", () => {
     expect(parseSeasonId("2026-Q5")).toBeNull();
     expect(parseSeasonId(null)).toBeNull();
   });
+  it("one label per season: Q4 2026 with its months, years plain", () => {
+    expect(q4.label).toBe("Q4 2026");
+    expect(q4.months).toBe("Oct–Dec");
+    expect(season("2026-Q1").label).toBe("Q1 2026");
+    expect(season("2026-Q1").months).toBe("Jan–Mar");
+    expect(season("2026").label).toBe("2026");
+    expect(season("2026").months).toBeNull();
+  });
   it("quarter start/end days", () => {
     expect([season("2026-Q1").start, season("2026-Q1").end]).toEqual(["2026-01-01", "2026-03-31"]);
     expect(season("2026-Q2").end).toBe("2026-06-30");
@@ -49,7 +57,7 @@ describe("seasons: ids and boundaries", () => {
     // 23:30 UTC on 30 Sep is 00:30 BST on 1 Oct: Q4.
     expect(currentSeasonIds(new Date("2026-09-30T23:30:00Z")).quarter).toBe("2026-Q4");
     expect(currentSeasonIds(new Date("2026-09-30T22:30:00Z")).quarter).toBe("2026-Q3");
-    // Winter: 31 Dec 23:30 UTC is still 31 Dec; 1 Jan 00:30 UTC is 2027.
+    // Q4: 31 Dec 23:30 UTC is still 31 Dec; 1 Jan 00:30 UTC is 2027.
     expect(currentSeasonIds(new Date("2026-12-31T23:30:00Z")).quarter).toBe("2026-Q4");
     expect(currentSeasonIds(new Date("2027-01-01T00:30:00Z")).quarter).toBe("2027-Q1");
     // Late-night game stored as UTC timestamp counts as London day.
