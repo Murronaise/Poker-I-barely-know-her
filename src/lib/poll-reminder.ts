@@ -21,25 +21,13 @@ export function pollPreviewVersion(now: Date = new Date()): string {
 }
 
 /**
- * Default WhatsApp message: a general nudge, no dates or names. Short lines
- * (WhatsApp *bold* / _italic_) so nothing wraps on a phone; only the link
- * line is longer.
+ * Caption that goes with the poster picture: two short lines (the poster
+ * itself carries the threshold and dates). The link gets a per-minute `v` so
+ * WhatsApp's link preview is fresh too.
  */
-export function buildWhatsAppReminder(
-  pollUrl: string,
-  minPlayers: number,
-  now: Date = new Date(),
-): string {
+export function buildWhatsAppReminder(pollUrl: string, now: Date = new Date()): string {
   const link = `${pollUrl}${pollUrl.includes("?") ? "&" : "?"}v=${pollPreviewVersion(now)}`;
-  return [
-    "*🃏 POKER NIGHT*",
-    "_Get your votes in!_",
-    "",
-    "📅 Tap the dates you can make",
-    `✅ ${minPlayers}+ votes = game on`,
-    "",
-    `👉 ${link}`,
-  ].join("\n");
+  return ["🃏 Get your votes in", `👉 ${link}`].join("\n");
 }
 
 export type VoteRow = { poll_option_id: string; user_id: string; response: string };

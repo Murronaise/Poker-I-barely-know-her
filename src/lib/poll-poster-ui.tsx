@@ -1,0 +1,542 @@
+// Shared building blocks for the poster-style poll images:
+//   /api/share/poll-poster  (1080x1350 portrait, for sharing straight to WhatsApp)
+//   /api/share/poll         (1200x630 landscape link-preview card)
+//
+// Satori (ImageResponse) rules apply: flexbox only, inline styles, every
+// <div> with more than one child needs display:flex. Inline <svg> is handed
+// to resvg, so SVG gradients and blur filters work there.
+import type { ReactNode } from "react";
+import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
+import type { PollTile } from "@/lib/poll-og-data";
+
+export const POSTER_COLORS = {
+  bg: "#0E1117",
+  neon: "#39FF14",
+  cyan: "#22D3EE",
+  text: "#FAFAFA",
+  muted: "rgba(250,250,250,0.62)",
+  faint: "rgba(250,250,250,0.38)",
+  ink: "#0E1117",
+};
+const C = POSTER_COLORS;
+
+// ---------------------------------------------------------------------------
+// Fonts: the app's own Geist (next/font/google in layout.tsx) + Geist Mono.
+// Satori can't read woff2, and Google Fonts serves TTF to a UA-less request.
+// ---------------------------------------------------------------------------
+
+type Weight = 400 | 500 | 600 | 700 | 800 | 900;
+export type PosterFont = { name: string; data: ArrayBuffer; weight: Weight; style: "normal" };
+
+let fontsPromise: Promise<PosterFont[]> | null = null;
+
+async function fetchTimeout(url: string, ms: number): Promise<Response> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal, cache: "force-cache" });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function googleFont(family: string, weight: Weight): Promise<PosterFont> {
+  const css = await (
+    await fetchTimeout(`https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weight}`, 3000)
+  ).text();
+  const m = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/);
+  if (!m) throw new Error(`no ttf for ${family} ${weight}`);
+  const res = await fetchTimeout(m[1], 3000);
+  if (!res.ok) throw new Error(`font ${res.status}`);
+  return { name: family, data: await res.arrayBuffer(), weight, style: "normal" };
+}
+
+export function loadPosterFonts(): Promise<PosterFont[]> {
+  if (!fontsPromise) {
+    fontsPromise = Promise.all([
+      googleFont("Geist", 400),
+      googleFont("Geist", 600),
+      googleFont("Geist", 800),
+      googleFont("Geist", 900),
+      googleFont("Geist Mono", 500),
+      googleFont("Geist Mono", 700),
+    ]).catch((err) => {
+      console.warn("[poll-poster-ui] font fetch failed:", err);
+      fontsPromise = null;
+      return [];
+    });
+  }
+  return fontsPromise;
+}
+
+// ---------------------------------------------------------------------------
+// Suits (SVG paths in a 100x100 box)
+// ---------------------------------------------------------------------------
+
+export const SPADE =
+  "M50 4 C36 24 8 38 8 61 C8 77 21 87 35 84 C41 83 45 79 47 75 C46 84 41 92 32 96 L68 96 C59 92 54 84 53 75 C55 79 59 83 65 84 C79 87 92 77 92 61 C92 38 64 24 50 4 Z";
+export const HEART =
+  "M50 93 C20 69 5 53 5 32 C5 17 16 7 30 7 C40 7 46 13 50 21 C54 13 60 7 70 7 C84 7 95 17 95 32 C95 53 80 69 50 93 Z";
+
+function Suit({ d, size, color }: { d: string; size: number; color: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100">
+      <path d={d} fill={color} />
+    </svg>
+  );
+}
+
+function f(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+// ---------------------------------------------------------------------------
+// Playing cards
+// ---------------------------------------------------------------------------
+
+function CardIndex({ rank, suit, ink, w, flip }: { rank: string; suit: string; ink: string; w: number; flip?: boolean }) {
+  const idx = Math.round(w * 0.22);
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        position: "absolute",
+        ...(flip
+          ? { right: w * 0.07, bottom: w * 0.06, transform: "rotate(180deg)" }
+          : { left: w * 0.07, top: w * 0.06 }),
+      }}
+    >
+      <div style={{ display: "flex", fontSize: idx, fontWeight: 900, color: ink, lineHeight: 1, letterSpacing: -1 }}>{rank}</div>
+      <div style={{ display: "flex", marginTop: 4 }}>
+        <Suit d={suit} size={Math.round(idx * 0.7)} color={ink} />
+      </div>
+    </div>
+  );
+}
+
+function Card({ rank, suit, red, w, rotate, left, top }: { rank: string; suit: string; red: boolean; w: number; rotate: number; left: number; top: number }) {
+  const h = Math.round(w * 1.4);
+  const ink = red ? "#E11D48" : "#0E1117";
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left,
+        top,
+        width: w,
+        height: h,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: Math.round(w * 0.09),
+        background: "linear-gradient(155deg, #FFFFFF 0%, #F1F2F4 55%, #DADDE3 100%)",
+        border: "2px solid rgba(255,255,255,0.9)",
+        boxShadow: "0 40px 70px rgba(0,0,0,0.65), 0 0 50px rgba(57,255,20,0.22)",
+        transform: `rotate(${rotate}deg)`,
+      }}
+    >
+      <CardIndex rank={rank} suit={suit} ink={ink} w={w} />
+      <Suit d={suit} size={Math.round(w * 0.5)} color={ink} />
+      <CardIndex rank={rank} suit={suit} ink={ink} w={w} flip />
+    </div>
+  );
+}
+// ---------------------------------------------------------------------------
+// Brand bits
+// ---------------------------------------------------------------------------
+
+/** The NavBar logo: dark chip, neon→cyan rim, 8 edge dashes, spade pip. */
+function Logo({ size }: { size: number }) {
+  const navSpade =
+    "M20 12 C 16 16, 14 18, 14 21 C 14 23, 16 24, 18 23 C 17.5 25, 17 26, 16 27 H 24 C 23 26, 22.5 25, 22 23 C 24 24, 26 23, 26 21 C 26 18, 24 16, 20 12 Z";
+  return (
+    <div style={{ display: "flex", width: size, height: size, borderRadius: size, boxShadow: "0 0 28px rgba(57,255,20,0.55)" }}>
+      <svg width={size} height={size} viewBox="0 0 40 40">
+        <defs>
+          <linearGradient id="lr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#39FF14" />
+            <stop offset="100%" stopColor="#00e5ff" />
+          </linearGradient>
+          <linearGradient id="lf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1a1f29" />
+            <stop offset="100%" stopColor="#0E1117" />
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="20" r="18" fill="url(#lf)" stroke="url(#lr)" strokeWidth="2" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+          <rect key={deg} x="19" y="2" width="2" height="4.5" rx="0.5" fill="#39FF14" transform={`rotate(${deg} 20 20)`} />
+        ))}
+        <circle cx="20" cy="20" r="11" fill="none" stroke="url(#lr)" strokeWidth="1" opacity="0.55" />
+        <path d={navSpade} fill="#39FF14" />
+      </svg>
+    </div>
+  );
+}
+
+export function BrandBar({ right }: { right: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <Logo size={58} />
+        <div
+          style={{
+            display: "flex",
+            fontSize: 30,
+            fontWeight: 900,
+            letterSpacing: 6,
+            color: "transparent",
+            backgroundImage: "linear-gradient(100deg, #39FF14 0%, #00e5ff 55%, #39FF14 100%)",
+            backgroundClip: "text",
+          }}
+        >
+          POKER TRACKER
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontFamily: "Geist Mono",
+          fontSize: 20,
+          fontWeight: 700,
+          letterSpacing: 4,
+          color: C.muted,
+          padding: "10px 20px",
+          borderRadius: 999,
+          border: "1.5px solid rgba(255,255,255,0.16)",
+          background: "rgba(255,255,255,0.04)",
+        }}
+      >
+        {right}
+      </div>
+    </div>
+  );
+}
+export function VotesPill({ size = 1, min = DEFAULT_MIN_PLAYERS }: { size?: number; min?: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 14 * size,
+        padding: `${16 * size}px ${30 * size}px`,
+        borderRadius: 999,
+        background: "linear-gradient(90deg, #39FF14 0%, #7DFF5A 100%)",
+        boxShadow: "0 0 30px rgba(57,255,20,0.6), 0 0 80px rgba(57,255,20,0.3)",
+        color: C.ink,
+      }}
+    >
+      <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>{min}+ votes</div>
+      <div style={{ display: "flex", width: 8 * size, height: 8 * size, borderRadius: 8, background: C.ink }} />
+      <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>game on</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Background
+// ---------------------------------------------------------------------------
+
+export function Backdrop({ w, h, frameInset = 28 }: { w: number; h: number; frameInset?: number }) {
+  const k = h / 1350;
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, display: "flex" }}>
+      {/* colour glows */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: w,
+          height: h,
+          backgroundImage: [
+            "radial-gradient(circle at 50% 30%, rgba(57,255,20,0.26) 0%, rgba(57,255,20,0) 42%)",
+            "radial-gradient(circle at 0% 0%, rgba(57,255,20,0.20) 0%, rgba(57,255,20,0) 40%)",
+            "radial-gradient(circle at 100% 85%, rgba(34,211,238,0.24) 0%, rgba(34,211,238,0) 45%)",
+            "radial-gradient(circle at 10% 100%, rgba(34,211,238,0.10) 0%, rgba(34,211,238,0) 35%)",
+          ].join(", "),
+        }}
+      />
+      {/* felt dot texture */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: w,
+          height: h,
+          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.07) 18%, rgba(255,255,255,0) 22%)",
+          backgroundSize: "18px 18px",
+        }}
+      />
+      {/* diagonal light streaks */}
+      {[
+        { top: 120, o: 0.07, h: 180 },
+        { top: 520, o: 0.05, h: 90 },
+        { top: 860, o: 0.04, h: 240 },
+      ].map((s, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: -400,
+            top: Math.round(s.top * k),
+            width: 1900,
+            height: Math.round(s.h * k),
+            transform: "rotate(-24deg)",
+            backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,${s.o}) 50%, rgba(255,255,255,0) 100%)`,
+          }}
+        />
+      ))}
+      {/* vignette */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: w,
+          height: h,
+          backgroundImage: "radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)",
+        }}
+      />
+      {/* inner frame */}
+      <div
+        style={{
+          position: "absolute",
+          left: frameInset,
+          top: frameInset,
+          width: w - frameInset * 2,
+          height: h - frameInset * 2,
+          borderRadius: 36,
+          border: "1.5px solid rgba(255,255,255,0.09)",
+        }}
+      />
+    </div>
+  );
+}
+
+/** Canvas + backdrop + padded content column. */
+export function PosterShell({ w, h, pad, frameInset, children }: { w: number; h: number; pad: number; frameInset?: number; children: ReactNode }) {
+  return (
+    <div style={{ width: w, height: h, display: "flex", position: "relative", background: C.bg, color: C.text, fontFamily: "Geist" }}>
+      <Backdrop w={w} h={h} frameInset={frameInset} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, display: "flex", flexDirection: "column", padding: pad }}>{children}</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Key art + headline
+// ---------------------------------------------------------------------------
+
+/** Fanned A♠ K♥ on a soft neon glow. */
+export function CardsArt({ width, height, cardW: cardWidth }: { width: number; height: number; cardW?: number }) {
+  const cardW = cardWidth ?? Math.round(width * 0.5);
+  const cardH = Math.round(cardW * 1.4);
+  const cx = width / 2;
+  const top = Math.round((height - cardH) / 2);
+  return (
+    <div style={{ display: "flex", position: "relative", width, height }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width,
+          height,
+          backgroundImage: "radial-gradient(circle at 50% 55%, rgba(57,255,20,0.30) 0%, rgba(57,255,20,0.10) 38%, rgba(57,255,20,0) 68%)",
+        }}
+      />
+      <Card rank="A" suit={SPADE} red={false} w={cardW} rotate={-13} left={cx - cardW + 12} top={top - 10} />
+      <Card rank="K" suit={HEART} red w={cardW} rotate={10} left={cx - 12} top={top + 12} />
+    </div>
+  );
+}
+
+export function Headline({ size, align = "center" }: { size: number; align?: "center" | "flex-start" }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: align }}>
+      <div style={{ display: "flex", fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 0.86, color: "transparent", backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 45%, #C9CED8 100%)", backgroundClip: "text" }}>
+        POKER
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontSize: size,
+          fontWeight: 900,
+          letterSpacing: -size * 0.045,
+          lineHeight: 0.86,
+          color: C.neon,
+          textShadow: "0 0 24px rgba(57,255,20,0.75), 0 0 70px rgba(57,255,20,0.45)",
+        }}
+      >
+        NIGHT
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Date tiles
+// ---------------------------------------------------------------------------
+
+/** Four fixed slots; a missing date is null (drawn dimmed with dashes). */
+export function pollSlots(tiles: readonly PollTile[], count = 4): (PollTile | null)[] {
+  return Array.from({ length: count }, (_, i) => tiles[i] ?? null);
+}
+
+/** "Fri 8 Jan" -> FRI / 8 / JAN */
+export function tileParts(label: string): { day: string; date: string; mon: string } {
+  const [day = "", d = "", mon = ""] = label.split(" ");
+  return { day: day.toUpperCase(), date: d, mon: mon.toUpperCase() };
+}
+
+function VoteRing({ yes, min, size, color, lit, empty }: { yes: number; min: number; size: number; color: string; lit: boolean; empty?: boolean }) {
+  // One arc segment per vote needed.
+  const r = 42;
+  const segs = Math.max(1, min);
+  const gapDeg = segs > 1 ? 14 : 0;
+  const arcs: ReactNode[] = [];
+  for (let i = 0; i < segs; i++) {
+    const a1 = ((-90 + (360 / segs) * i + gapDeg / 2) * Math.PI) / 180;
+    // a single full-circle arc can't be drawn with one SVG arc command
+    const a2 = ((-90 + (360 / segs) * (i + 1) - gapDeg / 2 - (segs === 1 ? 0.5 : 0)) * Math.PI) / 180;
+    const p1 = [50 + r * Math.cos(a1), 50 + r * Math.sin(a1)];
+    const p2 = [50 + r * Math.cos(a2), 50 + r * Math.sin(a2)];
+    const on = i < yes;
+    arcs.push(
+      <path
+        key={i}
+        d={`M${f(p1[0])} ${f(p1[1])} A${r} ${r} 0 ${segs === 1 ? 1 : 0} 1 ${f(p2[0])} ${f(p2[1])}`}
+        fill="none"
+        stroke={on ? color : "rgba(255,255,255,0.12)"}
+        strokeWidth={8}
+        strokeLinecap="round"
+      />,
+    );
+  }
+  return (
+    <div style={{ display: "flex", position: "relative", width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", left: 0, top: 0 }}>
+        <defs>
+          <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+        </defs>
+        <g filter="url(#ringGlow)" opacity={lit ? 0.9 : 0}>{arcs}</g>
+        {arcs}
+      </svg>
+      {empty ? (
+        <div style={{ display: "flex", fontSize: size * 0.34, fontWeight: 900, color: C.faint }}>—</div>
+      ) : (
+        <div style={{ display: "flex", alignItems: "baseline" }}>
+          <div style={{ display: "flex", fontSize: size * 0.34, fontWeight: 900, color: yes > 0 ? C.text : C.faint, letterSpacing: -1 }}>{yes}</div>
+          <div style={{ display: "flex", fontSize: size * 0.17, fontWeight: 600, color: C.faint, marginLeft: 2 }}>/{min}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Glass date tile: day, date number, month, progress ring, status label.
+ * `compact` is the landscape variant (shorter, ring beside the date).
+ */
+export function PollDateTile({ tile, w, compact = false }: { tile: PollTile | null; w: number; compact?: boolean }) {
+  const min = tile?.min ?? DEFAULT_MIN_PLAYERS;
+  const yes = tile?.yes ?? 0;
+  const confirmed = !!tile?.confirmed;
+  const gameOn = !!tile && tile.gameOn && !confirmed;
+  const empty = !tile;
+  const accent = confirmed || gameOn ? C.neon : C.cyan;
+  const need = Math.max(0, min - yes);
+  const label = empty ? "—" : confirmed ? "CONFIRMED" : gameOn ? "GAME ON" : yes === 0 ? "BE FIRST" : `${need} MORE`;
+  const { day, date, mon } = tile ? tileParts(tile.label) : { day: "—", date: "—", mon: "" };
+  const bg = confirmed
+    ? "linear-gradient(165deg, #39FF14 0%, #22D3A0 100%)"
+    : gameOn
+      ? "linear-gradient(165deg, rgba(57,255,20,0.26) 0%, rgba(57,255,20,0.06) 60%, rgba(255,255,255,0.03) 100%)"
+      : "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%)";
+  const ink = confirmed ? C.ink : C.text;
+  const ringSize = compact ? 104 : 138;
+  const ring = confirmed ? (
+    <div style={{ display: "flex", width: ringSize, height: ringSize, borderRadius: ringSize, background: C.ink, alignItems: "center", justifyContent: "center" }}>
+      <svg width={ringSize * 0.39} height={ringSize * 0.39} viewBox="0 0 24 24">
+        <path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="#39FF14" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  ) : (
+    <VoteRing yes={Math.min(yes, min)} min={min} size={ringSize} color={accent} lit={gameOn} empty={empty} />
+  );
+  const dayEl = (
+    <div style={{ display: "flex", fontFamily: "Geist Mono", fontSize: compact ? 20 : 22, fontWeight: 700, letterSpacing: compact ? 4 : 5, color: confirmed ? C.ink : gameOn ? C.neon : C.muted }}>
+      {day}
+    </div>
+  );
+  const dateEl = (
+    <div style={{ display: "flex", fontSize: compact ? 66 : 92, fontWeight: 900, letterSpacing: compact ? -3 : -4, lineHeight: 1, marginTop: compact ? 2 : 6, color: ink }}>{date}</div>
+  );
+  const monEl = (
+    <div style={{ display: "flex", fontFamily: "Geist Mono", fontSize: compact ? 17 : 18, fontWeight: 500, letterSpacing: 5, height: compact ? 22 : 24, color: confirmed ? "rgba(14,17,23,0.7)" : C.faint, marginTop: 4 }}>
+      {mon}
+    </div>
+  );
+  const pill = (
+    <div
+      style={{
+        display: "flex",
+        marginTop: compact ? 12 : 16,
+        fontSize: compact ? 17 : 19,
+        fontWeight: 800,
+        letterSpacing: 2.5,
+        padding: compact ? "5px 14px" : "7px 16px",
+        borderRadius: 999,
+        color: confirmed ? C.neon : gameOn ? C.ink : C.muted,
+        background: confirmed ? C.ink : gameOn ? C.neon : "rgba(255,255,255,0.06)",
+        boxShadow: gameOn ? "0 0 22px rgba(57,255,20,0.7)" : "0 0 0 rgba(0,0,0,0)",
+      }}
+    >
+      {label}
+    </div>
+  );
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: w,
+        height: compact ? 214 : 436,
+        paddingTop: compact ? 18 : 30,
+        borderRadius: compact ? 26 : 30,
+        backgroundImage: bg,
+        opacity: empty ? 0.45 : 1,
+        border: confirmed ? "2px solid rgba(255,255,255,0.6)" : gameOn ? "2px solid rgba(57,255,20,0.85)" : "1.5px solid rgba(255,255,255,0.14)",
+        boxShadow:
+          confirmed || gameOn
+            ? "0 0 40px rgba(57,255,20,0.45), 0 20px 50px rgba(0,0,0,0.5)"
+            : "0 20px 50px rgba(0,0,0,0.45)",
+      }}
+    >
+      {compact ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            {dayEl}
+            {dateEl}
+            {monEl}
+          </div>
+          {ring}
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          {dayEl}
+          {dateEl}
+          {monEl}
+          <div style={{ display: "flex", marginTop: 18 }}>{ring}</div>
+        </div>
+      )}
+      {pill}
+    </div>
+  );
+}

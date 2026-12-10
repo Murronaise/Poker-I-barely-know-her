@@ -12,42 +12,25 @@ describe("buildWhatsAppReminder", () => {
   const now = new Date("2026-12-10T14:32:09Z");
   const url = "https://x.test/games/poll";
 
-  it("is a short, formatted nudge with the threshold and a versioned link", () => {
-    expect(buildWhatsAppReminder(url, 4, now)).toBe(
-      "*🃏 POKER NIGHT*\n" +
-        "_Get your votes in!_\n" +
-        "\n" +
-        "📅 Tap the dates you can make\n" +
-        "✅ 4+ votes = game on\n" +
-        "\n" +
-        "👉 https://x.test/games/poll?v=20261210-1432",
+  it("is a two-line caption with a versioned link", () => {
+    expect(buildWhatsAppReminder(url, now)).toBe(
+      ["🃏 Get your votes in", "👉 https://x.test/games/poll?v=20261210-1432"].join("\n"),
     );
   });
-  it("uses WhatsApp bold and italic", () => {
-    const text = buildWhatsAppReminder(url, 4, now);
-    expect(text).toMatch(/^\*[^*]+\*\n_[^_]+_\n/);
-  });
-  it("keeps every line except the link short enough not to wrap", () => {
-    for (const min of [4, 6, 10]) {
-      const lines = buildWhatsAppReminder(url, min, now).split("\n");
-      for (const line of lines) {
-        if (line.startsWith("👉")) continue;
-        expect([...line].length).toBeLessThanOrEqual(28);
-      }
-    }
-  });
   it("adds a per-minute v param so each reminder gets a fresh preview", () => {
-    const a = buildWhatsAppReminder(url, 4, new Date("2026-12-10T14:32:00Z"));
-    const b = buildWhatsAppReminder(url, 4, new Date("2026-12-10T14:33:00Z"));
+    const a = buildWhatsAppReminder(url, new Date("2026-12-10T14:32:00Z"));
+    const b = buildWhatsAppReminder(url, new Date("2026-12-10T14:33:00Z"));
     expect(a).toContain("?v=20261210-1432");
     expect(b).toContain("?v=20261210-1433");
     expect(pollPreviewVersion(now)).toBe("20261210-1432");
   });
   it("appends with & when the link already has a query", () => {
-    expect(buildWhatsAppReminder("https://x.test/p?a=1", 4, now)).toContain("/p?a=1&v=20261210-1432");
+    expect(buildWhatsAppReminder("https://x.test/p?a=1", now)).toContain("/p?a=1&v=20261210-1432");
   });
+});
+
+describe("push copy", () => {
   it("uses the given threshold", () => {
-    expect(buildWhatsAppReminder("u", 6, now)).toContain("6+ votes");
     expect(voteReminderPushBody(5)).toBe("Tap the dates you can make. 5+ votes = game on.");
     expect(VOTE_REMINDER_TITLE).toBe("🃏 Poker night — get your votes in");
   });
