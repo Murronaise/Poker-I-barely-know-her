@@ -6,7 +6,6 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import { Swords, ChevronRight, Smile, Skull } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { HistoricalGame } from "@/lib/historical-games";
@@ -68,11 +67,8 @@ export default function ProfileRivals({ playerName, games }: { playerName: strin
   const { best, nemesis } = useMemo(() => computePlayerRivals(games, playerName), [games, playerName]);
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5"
+    <section
+      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5"
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
@@ -93,6 +89,6 @@ export default function ProfileRivals({ playerName, games }: { playerName: strin
         <RivalTile player={playerName} record={nemesis} kind="nemesis" />
       </div>
       <p className="text-[11px] text-white/30 mt-2">Your net in the games you both played.</p>
-    </motion.section>
+    </section>
   );
 }

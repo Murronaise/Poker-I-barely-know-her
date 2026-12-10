@@ -8,7 +8,7 @@
 // Renders nothing when the player is all-square or has no history — we
 // don't want a "£0 outstanding" stub cluttering profiles for new accounts.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -17,6 +17,7 @@ import {
   computeLedger,
   formatLedgerPence,
   type LedgerEntry,
+  type SettlementsByGame,
 } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGames } from "@/lib/game-store";
@@ -26,36 +27,50 @@ import { Coins, Receipt } from "lucide-react";
 export default function PlayerOutstandingBalance({
   playerName,
   games,
+  settlements,
 }: {
   playerName: string;
   games?: HistoricalGame[];
+  /** When given together with `games` (e.g. from the server), nothing is
+   *  fetched and the tile renders straight away. */
+  settlements?: SettlementsByGame;
 }) {
-  const [entry, setEntry] = useState<LedgerEntry | null>(null);
+  const [fetched, setFetched] = useState<LedgerEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const haveProps = Boolean(games && settlements);
 
   useEffect(() => {
+    if (haveProps) return;
     let cancelled = false;
     (async () => {
       const sb = createSupabaseBrowserClient();
-      const [settlements, fetchedGames] = await Promise.all([
-        loadAllSettlements(sb),
+      const [loadedSettlements, fetchedGames] = await Promise.all([
+        settlements ? Promise.resolve(settlements) : loadAllSettlements(sb),
         games ? Promise.resolve(games) : fetchEffectiveGames(sb),
       ]);
       if (cancelled) return;
-      const ledger = computeLedger(fetchedGames, settlements);
+      const ledger = computeLedger(fetchedGames, loadedSettlements);
       const e = ledgerEntryFor(ledger, playerName);
-      if (cancelled) return;
-      setEntry(e);
+      setFetched(e);
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [playerName, games]);
+  }, [playerName, games, settlements, haveProps]);
+
+  const propEntry = useMemo(
+    () =>
+      games && settlements
+        ? ledgerEntryFor(computeLedger(games, settlements), playerName)
+        : null,
+    [games, settlements, playerName],
+  );
+  const entry = haveProps ? propEntry : fetched;
 
   // Suppress the tile entirely for the admin profile (no outstanding to
   // surface — they're the hub) and for genuinely-clean players. Loading
   // and zero-balance both return nothing so the layout doesn't jump.
   if (playerName.toLowerCase() === ADMIN_PLAYER.toLowerCase()) return null;
-  if (loading) return null;
+  if (!haveProps && loading) return null;
   if (!entry || Math.abs(entry.outstandingPence) < 0.5) return null;
 
   const owesAdmin = entry.outstandingPence < 0;

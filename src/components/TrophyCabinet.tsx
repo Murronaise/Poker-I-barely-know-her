@@ -4,7 +4,7 @@
 // Renders nothing when they have none.
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
 import { Trophy } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import type { SeasonTrophy } from "@/lib/seasons";
@@ -15,12 +15,9 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
   const quarters = trophies.length - years;
 
   return (
-    <motion.section
+    <section
       aria-label="Trophy cabinet"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4"
+      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4"
     >
       <div className="flex items-center gap-2 mb-3">
         <div className="p-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
@@ -37,12 +34,10 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
         {trophies.map((t, i) => {
           const isYear = t.season.kind === "year";
           return (
-            <motion.div
+            <div
               key={t.season.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25, delay: Math.min(i, 8) * 0.05 }}
-              className="shrink-0"
+              className="rise-in shrink-0"
+              style={{ "--rise-delay": `${Math.min(i, 8) * 50}ms` } as CSSProperties}
             >
               <Link
                 href={`/leaderboards?season=${t.season.id}`}
@@ -71,10 +66,10 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
                   </p>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           );
         })}
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
 import { Spade, CalendarCheck, Download, Trophy } from "lucide-react";
 
 type Props = {
@@ -19,12 +19,9 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
     { href: "/leaderboards", label: "See leaderboards", icon: Trophy, tone: "ghost" as const },
   ];
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+    <section
       aria-labelledby="welcome-heading"
-      className={`bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)] rounded-2xl p-5 md:p-6 ${className}`}
+      className={`rise-in bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)] rounded-2xl p-5 md:p-6 ${className}`}
     >
       <div className="flex items-center gap-3 mb-3">
         <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
@@ -41,12 +38,10 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
       </p>
       <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
         {actions.map((a, i) => (
-          <motion.div
+          <div
             key={a.label}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.07, duration: 0.3 }}
-            className="sm:flex-1"
+            className="rise-in sm:flex-1"
+            style={{ "--rise-delay": `${100 + i * 70}ms` } as CSSProperties}
           >
             <Link
               href={a.href}
@@ -59,9 +54,9 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
               <a.icon size={16} aria-hidden="true" />
               {a.label}
             </Link>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
