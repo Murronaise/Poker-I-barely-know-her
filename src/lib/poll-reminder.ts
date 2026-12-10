@@ -1,18 +1,44 @@
 // Pure helpers for the admin poll "go vote" reminders (WhatsApp text + push).
 
-export const VOTE_REMINDER_TITLE = "Poker night — get your votes in 🃏";
+export const VOTE_REMINDER_TITLE = "🃏 Poker night — get your votes in";
 
+/** Push notifications can't render bold/italic, so this is plain text. */
 export function voteReminderPushBody(minPlayers: number): string {
-  return `Pick the dates you can make. Any date with ${minPlayers}+ votes becomes a game.`;
+  return `Tap the dates you can make. ${minPlayers}+ votes = game on.`;
 }
 
-/** Default WhatsApp message: a general nudge, no dates or names. */
-export function buildWhatsAppReminder(pollUrl: string, minPlayers: number): string {
+/**
+ * Cache-buster for the poll link, e.g. "20261210-1432" (UTC, to the minute).
+ * WhatsApp caches link previews per URL, so each reminder gets its own `v`
+ * and therefore a fresh preview with the current vote counts.
+ */
+export function pollPreviewVersion(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}` +
+    `-${p(now.getUTCHours())}${p(now.getUTCMinutes())}`
+  );
+}
+
+/**
+ * Default WhatsApp message: a general nudge, no dates or names. Short lines
+ * (WhatsApp *bold* / _italic_) so nothing wraps on a phone; only the link
+ * line is longer.
+ */
+export function buildWhatsAppReminder(
+  pollUrl: string,
+  minPlayers: number,
+  now: Date = new Date(),
+): string {
+  const link = `${pollUrl}${pollUrl.includes("?") ? "&" : "?"}v=${pollPreviewVersion(now)}`;
   return [
-    "🃏 Poker night reminder — get your votes in for the next game!",
-    "Pick every date you can make. " +
-      `Any date with ${minPlayers}+ votes becomes a game.`,
-    `👉 ${pollUrl}`,
+    "*🃏 POKER NIGHT*",
+    "_Get your votes in!_",
+    "",
+    "📅 Tap the dates you can make",
+    `✅ ${minPlayers}+ votes = game on`,
+    "",
+    `👉 ${link}`,
   ].join("\n");
 }
 

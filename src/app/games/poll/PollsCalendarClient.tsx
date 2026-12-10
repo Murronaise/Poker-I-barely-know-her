@@ -1,0 +1,845 @@
+"use client";
+
+import { SkeletonCard } from "@/components/Skeleton";
+
+import { getSignedInUser } from "@/lib/supabase/current-user";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send
+} from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isAdmin } from "@/lib/auth";
+import { DEFAULT_MIN_PLAYERS, Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
+import { toast } from "sonner";
+import { fetchPlayerAvatars } from "@/lib/player-avatars";
+import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
+import { buildWhatsAppReminder } from "@/lib/poll-reminder";
+
+type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
+
+export default function PollsCalendarClient() {
+  const supabase = createSupabaseBrowserClient();
+
+  const [baseDate, setBaseDate] = useState(() => {
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(1);
+    return d;
+  });
+  const [pollsAggregated, setPollsAggregated] = useState<PollWithDetails | null>(null);
+  const [missingYears, setMissingYears] = useState<number[]>([]);
+  const [users, setUsers] = useState<UserMap>({});
+  const [me, setMe] = useState<{ id: string } | null>(null);
+  const [iAmAdmin, setIAmAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+  // Only the first load shows skeletons. Later reloads (sign-in changes,
+  // initialising a year) keep the calendar on screen; swapping it for
+  // placeholders shrank the page and threw people back to the top.
+  const hasLoadedRef = useRef(false);
+  const signedInIdRef = useRef<string | null | undefined>(undefined);
+  const [initializing, setInitializing] = useState(false);
+  const [pushConfirm, setPushConfirm] = useState<{ toSend: number; recentlySentAt: string | null } | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
+  // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
+  const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
+  // ?date=YYYY-MM-DD (from a notification tap or a link): show that day's
+  // month and scroll to / highlight the day once the calendar has loaded.
+  const [focusIso, setFocusIso] = useState<string | null>(null);
+
+  useEffect(() => {
+    const iso = new URLSearchParams(window.location.search).get("date");
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    const [y, m] = iso.split("-").map((n) => parseInt(n, 10));
+    const id = window.setTimeout(() => {
+      setFocusIso(iso);
+      setBaseDate((prev) => {
+        const end = new Date(prev);
+        end.setMonth(end.getMonth() + 6);
+        const target = new Date(y, m - 1, 1);
+        // Keep the usual window when the date is already in it.
+        return target >= prev && target < end ? prev : target;
+      });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  // Scroll to a linked date (?date=) once, when the calendar first appears.
+  // Re-running this on every vote yanked the page back to that date.
+  const scrolledToFocusRef = useRef(false);
+  useEffect(() => {
+    if (!focusIso || loading || !pollsAggregated || scrolledToFocusRef.current) return;
+    scrolledToFocusRef.current = true;
+    const el = document.getElementById(`day-${focusIso}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusIso, loading, pollsAggregated]);
+
+  const loadData = useCallback(async () => {
+    if (!hasLoadedRef.current) setLoading(true);
+    try {
+      const startYear = baseDate.getFullYear();
+      const endMonth = new Date(baseDate);
+      endMonth.setMonth(endMonth.getMonth() + 5);
+      const endYear = endMonth.getFullYear();
+
+      const requiredYears = Array.from(new Set([startYear, endYear]));
+      const requiredIsos = requiredYears.map(y => `${y}-01-01`);
+
+      const { data: pollsData } = await supabase
+        .from("polls")
+        .select("*")
+        .in("weekend_start_date", requiredIsos);
+
+      const foundYears = (pollsData || []).map(p => new Date(p.weekend_start_date).getFullYear());
+      const missing = requiredYears.filter(y => !foundYears.includes(y));
+      setMissingYears(missing);
+
+      if (!pollsData || pollsData.length === 0) {
+        setPollsAggregated(null);
+        setLoading(false);
+        return;
+      }
+
+      const pollIds = pollsData.map(p => p.id);
+
+      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData }] = await Promise.all([
+        supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
+        supabase.from("rsvps").select("*").in("poll_id", pollIds),
+        supabase.from("user_directory").select("user_id, player_name"),
+        fetchPlayerAvatars(supabase),
+        // Missing table (migration not applied) just means nothing confirmed.
+        supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
+      ]);
+      setConfirmedDates(new Set(((confirmedData ?? []) as { ref: string }[]).map((r) => r.ref)));
+
+      setPollsAggregated({
+        ...(pollsData[0] as Poll),
+        id: "aggregated",
+        options: (optionsData as PollOption[]) ?? [],
+        rsvps: (rsvpsData as Rsvp[]) ?? [],
+      });
+
+      const map: UserMap = {};
+      const playerAvatars: Record<string, string | null> = {};
+      (playersData ?? []).forEach((p: { name: string; avatar_url: string | null }) => {
+        playerAvatars[p.name] = p.avatar_url;
+      });
+
+      (usersData ?? []).forEach((u: { user_id: string; player_name: string }) => {
+        map[u.user_id] = { player_name: u.player_name, avatar_url: playerAvatars[u.player_name] || null };
+      });
+      setUsers(map);
+    } catch (err) {
+      console.error("[polls] load failed:", err);
+    } finally {
+      hasLoadedRef.current = true;
+      setLoading(false);
+    }
+  }, [supabase, baseDate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const init = async () => {
+      const user = await getSignedInUser(supabase);
+      if (cancelled) return;
+      signedInIdRef.current = user?.id ?? null;
+      setMe(user ? { id: user.id } : null);
+
+      if (user?.email) {
+        if (isAdmin(user.email)) {
+          setIAmAdmin(true);
+        } else {
+          const { data: profile } = await supabase
+            .from("users")
+            .select("is_admin")
+            .eq("email", user.email)
+            .maybeSingle();
+          if (!cancelled) setIAmAdmin(profile?.is_admin === true);
+        }
+      }
+
+      await loadData();
+    };
+    init();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        // init() already loaded everything for the starting session;
+        // reacting to INITIAL_SESSION as well loaded the whole page twice.
+        if (cancelled || event === "INITIAL_SESSION") return;
+        // Token refreshes (and Supabase re-announcing the same sign-in when
+        // the tab regains focus) don't change who's voting; reloading on
+        // them redrew the page mid-vote.
+        const nextId = session?.user?.id ?? null;
+        if (event === "TOKEN_REFRESHED" || nextId === signedInIdRef.current) return;
+        signedInIdRef.current = nextId;
+        setMe(nextId ? { id: nextId } : null);
+        loadData();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      authListener?.subscription.unsubscribe();
+    };
+  }, [supabase, loadData]);
+
+  const handleInitialize = async (yearToInit: number) => {
+    setInitializing(true);
+    try {
+      const res = await fetch("/api/polls/initialize-calendar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year: yearToInit }),
+      });
+      if (!res.ok) throw new Error("Failed to initialize");
+      toast.success(`Calendar for ${yearToInit} initialized!`);
+      await loadData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error initializing calendar");
+    } finally {
+      setInitializing(false);
+    }
+  };
+
+  const handleVote = async (optionId: string, response: RsvpResponse) => {
+    if (!me || !pollsAggregated) {
+      toast.error("You must be logged in to vote.");
+      return;
+    }
+    const option = pollsAggregated.options.find(o => o.id === optionId);
+    if (!option) return;
+    const targetPollId = option.poll_id;
+    
+    // Optimistic update
+    const previousRsvps = [...pollsAggregated.rsvps];
+    const existingIndex = previousRsvps.findIndex((r) => r.user_id === me.id && r.poll_option_id === optionId);
+    const newRsvps = [...previousRsvps];
+    
+    if (existingIndex >= 0 && newRsvps[existingIndex].response === response) {
+      // Toggle off
+      newRsvps.splice(existingIndex, 1);
+    } else if (existingIndex >= 0) {
+      // Change vote
+      newRsvps[existingIndex] = { ...newRsvps[existingIndex], response };
+    } else {
+      // New vote
+      newRsvps.push({
+        id: `temp-${Date.now()}`,
+        poll_id: targetPollId,
+        poll_option_id: optionId,
+        user_id: me.id,
+        response,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+    }
+    setPollsAggregated({ ...pollsAggregated, rsvps: newRsvps });
+
+    try {
+      if (existingIndex >= 0 && previousRsvps[existingIndex].response === response) {
+        const { error } = await supabase.from("rsvps").delete().eq("id", previousRsvps[existingIndex].id);
+        if (error) throw error;
+      } else if (existingIndex >= 0) {
+        const { error } = await supabase.from("rsvps").update({ response }).eq("id", previousRsvps[existingIndex].id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("rsvps").insert({
+          poll_id: targetPollId,
+          poll_option_id: optionId,
+          user_id: me.id,
+          response,
+        });
+        if (error) throw error;
+      }
+      
+      // Re-fetch RSVPs
+      const startYear = baseDate.getFullYear();
+      const endMonth = new Date(baseDate);
+      endMonth.setMonth(endMonth.getMonth() + 5);
+      const requiredYears = Array.from(new Set([startYear, endMonth.getFullYear()]));
+      const requiredIsos = requiredYears.map(y => `${y}-01-01`);
+      
+      const { data: pollsData } = await supabase.from("polls").select("id").in("weekend_start_date", requiredIsos);
+      if (pollsData) {
+         const pIds = pollsData.map(p => p.id);
+         const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pIds);
+         if (latestRsvps) {
+           setPollsAggregated((p) => p ? { ...p, rsvps: latestRsvps as Rsvp[] } : p);
+         }
+      }
+    } catch {
+      toast.error("Failed to save vote");
+      setPollsAggregated({ ...pollsAggregated, rsvps: previousRsvps }); // Revert
+    }
+  };
+
+  // Admin: lock in a date and notify everyone (yes-voters get "Game on",
+  // everyone else "Game on, are you in?"). The server is idempotent per date.
+  const handleConfirmDate = async (option: PollOption) => {
+    const when = `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}`;
+    if (!window.confirm(`Lock in ${when}?\n\nEveryone with notifications on gets a "Game on" message.`)) return;
+    try {
+      const res = await fetch("/api/push/game-confirmed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ optionId: option.id }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        alreadyConfirmed?: boolean;
+        yes?: { sent: number };
+        others?: { sent: number };
+        errors?: string[];
+      } | null;
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error ?? `Couldn't confirm (HTTP ${res.status})`);
+      }
+      setConfirmedDates((prev) => new Set(prev).add(option.game_date));
+      if (json.alreadyConfirmed) {
+        toast.info("That date was already confirmed.");
+        return;
+      }
+      const sent = (json.yes?.sent ?? 0) + (json.others?.sent ?? 0);
+      toast.success(`Game on! ${sent} notification${sent === 1 ? "" : "s"} sent.`);
+      if (json.errors && json.errors.length > 0) {
+        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't confirm that date.");
+    }
+  };
+
+  // One tap: open WhatsApp with the reminder already written. WhatsApp
+  // doesn't let websites post on their own, so the host just picks the
+  // group chat and hits send.
+  const openReminder = () => {
+    const text = buildWhatsAppReminder(`${window.location.origin}/games/poll`, DEFAULT_MIN_PLAYERS, new Date());
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  };
+
+  const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
+    const res = await fetch("/api/push/vote-reminder", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    return { res, json };
+  };
+
+  const startPushReminder = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      const { res, json } = await callVoteReminder({ dryRun: true });
+      if (!res.ok) throw new Error(json.error ?? "Couldn't check who to remind.");
+      if (json.toSend === 0) {
+        toast.info("Everyone with the app has already voted.");
+        return;
+      }
+      setPushConfirm({ toSend: json.toSend, recentlySentAt: json.recentlySentAt ?? null });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't check who to remind.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const sendPushReminder = async () => {
+    const force = pushConfirm?.recentlySentAt != null;
+    setPushConfirm(null);
+    setPushBusy(true);
+    try {
+      const { res, json } = await callVoteReminder({ force });
+      if (!res.ok) throw new Error(json.error ?? "Couldn't send the reminder.");
+      toast.success(
+        `Reminder sent to ${json.sent} device${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
+      );
+      if (json.errors?.length) toast.warning(`Some notifications failed: ${json.errors[0]}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't send the reminder.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
+
+  return (
+    <motion.main
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+    >
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
+            <CalendarIcon className="text-[#39FF14]" size={22} />
+          </div>
+          <div>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+              Rolling Poll
+            </h1>
+            <p className="text-white/50 text-base mt-2">
+              Plan and vote on upcoming games
+            </p>
+          </div>
+        </div>
+        {iAmAdmin && pollsAggregated && (
+          <div className="self-start md:self-auto flex flex-wrap gap-2">
+            <button
+              onClick={openReminder}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all"
+            >
+              <Send size={13} />
+              Remind on WhatsApp
+            </button>
+            <button
+              onClick={startPushReminder}
+              disabled={pushBusy}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs uppercase transition-all disabled:opacity-50"
+            >
+              <Send size={13} />
+              Send push reminder
+            </button>
+          </div>
+        )}
+      </div>
+
+      {pushConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => setPushConfirm(null)}>
+          <div
+            className="w-full max-w-sm bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Confirm push reminder"
+          >
+            <p className="font-bold mb-1">
+              Send a reminder to {pushConfirm.toSend} {pushConfirm.toSend === 1 ? "person" : "people"} who haven&apos;t voted?
+            </p>
+            {pushConfirm.recentlySentAt && (
+              <p className="text-yellow-400/80 text-sm mb-1">
+                A reminder already went out in the last 12 hours. Sending again anyway.
+              </p>
+            )}
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={() => setPushConfirm(null)}
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={sendPushReminder}
+                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase"
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {missingYears.length > 0 && iAmAdmin && (
+        <div className="mb-8 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h3 className="text-yellow-400 font-bold tracking-widest uppercase mb-1 flex items-center gap-2">
+              <ShieldAlert size={18} />
+              Action Required
+            </h3>
+            <p className="text-yellow-400/70 text-sm font-semibold">
+              The calendar for {missingYears.join(" and ")} has not been initialized yet.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {missingYears.map(y => (
+              <button
+                key={y}
+                onClick={() => handleInitialize(y)}
+                disabled={initializing}
+                className="px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black uppercase text-xs tracking-widest transition-colors disabled:opacity-50"
+              >
+                {initializing ? "Wait..." : `Init ${y}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} className="h-64" lines={5} />
+          ))}
+        </div>
+      ) : !pollsAggregated ? (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
+          <CalendarIcon className="text-white/20 mx-auto mb-4" size={48} />
+          <h2 className="text-2xl font-black uppercase mb-2">No Calendar Data</h2>
+          <p className="text-white/50 text-base mb-6">
+            There are no initialized polls for this 6-month window.
+          </p>
+        </div>
+      ) : (
+        <>
+          <TopSummaryBanner poll={pollsAggregated} tallies={tallies} users={users} />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, idx) => {
+              const mDate = new Date(baseDate);
+              mDate.setMonth(mDate.getMonth() + idx);
+              return (
+                <MonthGrid
+                  key={mDate.toISOString()}
+                  year={mDate.getFullYear()}
+                  month={mDate.getMonth()}
+                  poll={pollsAggregated}
+                  tallies={tallies}
+                  users={users}
+                  myUserId={me?.id}
+                  onToggleVote={(optId) => handleVote(optId, "yes")}
+                  confirmedDates={confirmedDates}
+                  onConfirmDate={iAmAdmin ? handleConfirmDate : undefined}
+                  focusIso={focusIso}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
+    </motion.main>
+  );
+}
+
+// --- Top Summary Banner ---
+function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap }) {
+  const leaderInfo = useMemo(() => {
+    // We want the most votes out of the upcoming last weekend and first weekend of the month.
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const bounds = nextMonthlyBoundaryPair(today);
+    
+    // Collect all options that belong to these two boundary weekends
+    const boundaryIsos = new Set<string>();
+    
+    // Last weekend dates
+    const lwFriday = new Date(bounds.lastFriday);
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(lwFriday);
+      d.setDate(d.getDate() + i);
+      boundaryIsos.add(toIsoDate(d));
+    }
+    // Also include Monday if it's a bank holiday (will be caught if it exists as an option)
+    const lwMon = new Date(lwFriday); lwMon.setDate(lwMon.getDate() + 3);
+    boundaryIsos.add(toIsoDate(lwMon));
+
+    // First weekend dates
+    const fwFriday = new Date(bounds.firstFridayNext);
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(fwFriday);
+      d.setDate(d.getDate() + i);
+      boundaryIsos.add(toIsoDate(d));
+    }
+    const fwMon = new Date(fwFriday); fwMon.setDate(fwMon.getDate() + 3);
+    boundaryIsos.add(toIsoDate(fwMon));
+
+    // Filter viable options
+    const viableOptions = poll.options.filter(o => 
+      boundaryIsos.has(o.game_date) && o.game_date >= toIsoDate(today)
+    );
+
+    if (viableOptions.length === 0) return null;
+
+    // Find the one with most votes
+    const leader = [...viableOptions].sort((a, b) => {
+      const ta = tallies.get(a.id);
+      const tb = tallies.get(b.id);
+      const yesA = ta?.yes ?? 0;
+      const yesB = tb?.yes ?? 0;
+      if (yesB !== yesA) return yesB - yesA;
+      return a.game_date.localeCompare(b.game_date);
+    })[0];
+
+    const tally = tallies.get(leader.id);
+    if (!tally || tally.yes === 0) return null; // No votes at all yet
+
+    return { leader, tally };
+  }, [poll, tallies]);
+
+  if (!leaderInfo) return null;
+
+  return (
+    <div className="mb-8 bg-gradient-to-r from-[#39FF14]/10 to-transparent border border-[#39FF14]/30 rounded-2xl p-5 md:p-6 shadow-[0_0_30px_rgba(57,255,20,0.05)]">
+      <div className="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <Trophy className="text-[#39FF14]" size={18} />
+            <span className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
+              Upcoming Weekend Leader
+            </span>
+          </div>
+          <p className="text-2xl font-black uppercase tracking-tight text-white mb-1">
+            {formatDateLong(leaderInfo.leader.game_date)}
+          </p>
+          <p className="text-sm font-semibold text-white/60">
+            {leaderInfo.leader.label} · {leaderInfo.tally.yes} ({leaderInfo.tally.voters.yes.map(uid => users[uid]?.player_name || "Unknown").join(", ")})
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/games/poll?date=${leaderInfo.leader.game_date}`}
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
+          >
+            RSVP
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- Day Cell ---
+function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, isFocused?: boolean }) {
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const isLongPressRef = useRef(false);
+
+  const handlePointerDown = () => {
+    if (!option) return;
+    isLongPressRef.current = false;
+    timerRef.current = setTimeout(() => {
+      isLongPressRef.current = true;
+      const yesUsers = tally?.voters.yes.map(uid => users[uid] || { player_name: "Unknown", avatar_url: null }) || [];
+      // Admin-only "Confirm this date" for today or later, not yet locked in.
+      const isPastDay = date < new Date(new Date().setHours(0, 0, 0, 0));
+      const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
+
+      toast.custom((t) => (
+        <div className="bg-[#1a1f29] border border-[#39FF14]/30 rounded-2xl p-6 shadow-2xl text-white w-full min-w-[240px] max-w-[340px]">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-3">
+              <Users size={24} className="text-[#39FF14]" />
+              <h4 className="font-black tracking-widest uppercase text-[#39FF14] text-2xl">Players</h4>
+            </div>
+            {isConfirmed && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                <Lock size={10} />
+                Confirmed
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-4 max-h-72 overflow-y-auto pr-2">
+            {yesUsers.length > 0 ? (
+              yesUsers.map((u, i) => (
+                <div key={i} className="flex items-center gap-4">
+                  {u.avatar_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img {...optimizedAvatarSrc(u.avatar_url, 48)} alt={u.player_name} className="w-12 h-12 rounded-full object-cover border border-white/10 bg-white/5 shadow-md" />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/10 shadow-md">
+                      <span className="text-lg font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
+                    </div>
+                  )}
+                  <span className="text-xl font-bold tracking-tight">{u.player_name}</span>
+                </div>
+              ))
+            ) : (
+              <span className="text-white/50 text-lg italic">No votes yet</span>
+            )}
+          </div>
+          {canConfirm && option && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t);
+                onConfirmDate?.(option);
+              }}
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
+            >
+              <Lock size={14} />
+              Confirm this date
+            </button>
+          )}
+        </div>
+      ), { duration: canConfirm ? 8000 : 4000 });
+
+      if (window.navigator && window.navigator.vibrate) {
+        window.navigator.vibrate(50);
+      }
+    }, 500);
+  };
+
+  const handlePointerUp = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (isLongPressRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (option) onToggleVote(option.id);
+  };
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    if (option) e.preventDefault();
+  };
+
+  let btnClass = "aspect-square rounded-lg flex flex-col items-center justify-center relative transition-all border text-sm font-semibold ";
+  
+  if (option) {
+    if (myVote === "yes") {
+      if (option.is_bank_holiday) {
+        btnClass += "border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.4)] cursor-pointer";
+      } else {
+        btnClass += "border-[#39FF14] bg-[#39FF14] text-black hover:bg-[#32e612] shadow-[0_0_15px_rgba(57,255,20,0.4)] cursor-pointer";
+      }
+    } else {
+      if (option.is_bank_holiday) {
+        btnClass += "border-yellow-500/40 bg-yellow-500/10 text-yellow-400 hover:border-yellow-400 hover:shadow-[0_0_10px_rgba(234,179,8,0.3)] cursor-pointer";
+      } else {
+        btnClass += "border-[#39FF14]/30 bg-[#39FF14]/5 text-[#39FF14] hover:border-[#39FF14] hover:shadow-[0_0_10px_rgba(57,255,20,0.3)] cursor-pointer";
+      }
+    }
+  } else {
+    btnClass += "border-transparent text-white/30 cursor-default";
+  }
+
+  const isPast = date < new Date(new Date().setHours(0,0,0,0));
+  if (isPast && option) {
+    if (myVote === "yes") {
+      btnClass = btnClass.replace("border-[#39FF14]", "border-white/20").replace("bg-[#39FF14]", "bg-white/20").replace("text-black", "text-white").replace("shadow-[0_0_15px_rgba(57,255,20,0.4)]", "");
+      btnClass = btnClass.replace("border-yellow-400", "border-white/20").replace("bg-yellow-400", "bg-white/20").replace("text-black", "text-white").replace("shadow-[0_0_15px_rgba(234,179,8,0.4)]", "");
+    } else {
+      btnClass = btnClass.replace("border-[#39FF14]/30", "border-white/10").replace("bg-[#39FF14]/5", "bg-black/20").replace("text-[#39FF14]", "text-white/40");
+      btnClass = btnClass.replace("border-yellow-500/40", "border-white/10").replace("bg-yellow-500/10", "bg-black/20").replace("text-yellow-400", "text-white/40");
+    }
+  }
+
+  const yesVoters = tally?.voters.yes.map(uid => users[uid]?.player_name || "Unknown").join(", ") || "";
+  let tooltip = "";
+  if (option) {
+    tooltip = `${option.label}`;
+    if (isConfirmed) tooltip += `\nConfirmed`;
+    if (yesVoters) tooltip += `\nYes: ${yesVoters}`;
+    else tooltip += `\nNo votes yet`;
+  }
+
+  return (
+    <button
+      id={`day-${iso}`}
+      aria-current={isFocused ? "date" : undefined}
+      className={btnClass + " select-none touch-manipulation scroll-mt-24" + (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "")}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onClick={handleClick}
+      onContextMenu={handleContextMenu}
+      disabled={!option}
+      title={tooltip}
+      style={{ WebkitTouchCallout: "none" }}
+    >
+      <span>{date.getDate()}</span>
+      {isConfirmed && option && (
+        <Lock
+          size={9}
+          aria-label="Confirmed"
+          className={`absolute top-1 right-1 ${myVote === "yes" && !isPast ? "text-black/60" : "text-[#39FF14]"}`}
+        />
+      )}
+      {tally && tally.yes > 0 && myVote !== "yes" && (
+        <div className="absolute bottom-1 w-full flex justify-center gap-0.5">
+          <span className={`text-[10px] leading-none font-bold ${option?.is_bank_holiday ? 'text-yellow-400' : 'text-[#39FF14]'}`}>
+            {tally.yes}
+          </span>
+        </div>
+      )}
+      {tally && tally.yes > 0 && myVote === "yes" && (
+        <div className="absolute bottom-1 w-full flex justify-center gap-0.5">
+          <span className="text-[10px] leading-none font-bold text-black/60">
+            {tally.yes}
+          </span>
+        </div>
+      )}
+    </button>
+  );
+}
+
+// --- Month Grid ---
+function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void, focusIso?: string | null }) {
+  const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
+  
+  // Build calendar days
+  const days = useMemo(() => {
+    const start = new Date(year, month, 1);
+    const end = new Date(year, month + 1, 0);
+    
+    // Pad start (0=Sun, 1=Mon)
+    let startOffset = start.getDay() - 1;
+    if (startOffset === -1) startOffset = 6; // Sunday is 6th index in Mon-first week
+    
+    const paddedDays: (Date | null)[] = Array(startOffset).fill(null);
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      paddedDays.push(new Date(d));
+    }
+    return paddedDays;
+  }, [year, month]);
+
+  return (
+    <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+      <h3 className="text-lg font-black uppercase tracking-widest text-[#39FF14] mb-4 text-center">{monthName}</h3>
+      <div className="grid grid-cols-7 gap-1 text-center mb-2">
+        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+          <div key={i} className="text-[10px] font-bold text-white/30 uppercase">{d}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {days.map((date, i) => {
+          if (!date) return <div key={`empty-${i}`} className="aspect-square" />;
+          
+          const iso = toIsoDate(date);
+          const option = poll.options.find(o => o.game_date === iso);
+          const tally = option ? tallies.get(option.id) : null;
+          const myVote = (myUserId && option) ? poll.rsvps.find(r => r.poll_option_id === option.id && r.user_id === myUserId)?.response : null;
+          return (
+            <DayCell
+              key={iso}
+              date={date}
+              iso={iso}
+              option={option}
+              tally={tally}
+              myVote={myVote}
+              users={users}
+              onToggleVote={onToggleVote}
+              isConfirmed={confirmedDates.has(iso)}
+              onConfirmDate={onConfirmDate}
+              isFocused={focusIso === iso}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// --- Utils ---
+function formatDateLong(iso: string): string {
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+}
+
+function toIsoDate(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
