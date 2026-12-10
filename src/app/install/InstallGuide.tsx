@@ -1,16 +1,17 @@
 "use client";
 
-// Body of /install. Static instructions for iPhone and Android, plus a small
-// device-aware layer (added after hydration only): the matching platform card
-// gets a "This device" tag, iPhone users in Chrome/Edge/Firefox get that
-// browser's steps, and people who are already in the installed app, inside
-// another app's built-in browser (WhatsApp, Instagram…), or on a computer
-// get a banner aimed at them.
+// Body of /install. Two big choices, iPhone or Android, and only that phone's
+// steps are shown. After hydration the visitor's device pre-selects one (a
+// computer gets neither, just the two choices), and a segmented toggle stays
+// at the top to switch. iPhone users in Chrome/Edge/Firefox get that browser's
+// steps, Chromium shows a one-tap Install button, and people who are already
+// in the installed app, inside another app's built-in browser (WhatsApp,
+// Instagram…), or on a computer get a banner aimed at them.
 
 import { useState, type ComponentType, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   BellRing,
@@ -47,6 +48,7 @@ import {
   SafariAppVisual,
   ViewMoreVisual,
 } from "./StepVisuals";
+import { runInstallPrompt, useCanOneTapInstall } from "@/components/InstallPrompt";
 import BackLink from "@/components/BackLink";
 
 type Step = {
@@ -178,7 +180,7 @@ const ANDROID_STEPS: Step[] = [
     title: "Tap Install app",
     body: (
       <>
-        Use the <Ui>Install app</Ui> button that pops up at the bottom of the site. No button?
+        Tap the green <Ui>Install app</Ui> button above if you see one. No button?
         Open Chrome&apos;s <Ui>⋮</Ui> menu and pick <Ui>Add to Home screen</Ui>, then{" "}
         <Ui>Install</Ui>.
       </>
@@ -197,10 +199,25 @@ const NOTIFICATION_FLOW = [
   { icon: CircleCheck, label: "Allow" },
 ];
 
+type Platform = "iphone" | "android";
+
+const PLATFORMS: { id: Platform; label: string; hint: string; icon: ComponentType<LucideProps> }[] = [
+  { id: "iphone", label: "iPhone", hint: "Safari or iPad", icon: Smartphone },
+  { id: "android", label: "Android", hint: "Chrome", icon: TabletSmartphone },
+];
+
 export default function InstallGuide() {
   const env = useInstallEnvironment();
-  const onIOS = env === "ios-safari" || env === "ios-browser" || env === "ios-in-app";
-  // env is only non-null on the client, so navigator is safe to read here.
+  const [picked, setPicked] = useState<Platform | null>(null);
+  // env is only non-null on the client, so this is null on the server and
+  // during hydration: nothing is pre-selected until after mount.
+  const detected: Platform | null =
+    env === "ios-safari" || env === "ios-browser" || env === "ios-in-app"
+      ? "iphone"
+      : env === "android"
+        ? "android"
+        : null;
+  const platform = picked ?? detected;
   const browser = env === "ios-browser" ? iosAppName() ?? "your browser" : null;
   const iphoneSteps = browser ? iphoneBrowserSteps(browser) : IPHONE_STEPS;
 
@@ -208,7 +225,6 @@ export default function InstallGuide() {
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 safe-pb">
       <div className="max-w-3xl mx-auto pb-8">
         <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
-
         {/* Hero */}
         <motion.header
           initial={{ opacity: 0, y: 12 }}
@@ -246,32 +262,41 @@ export default function InstallGuide() {
 
         <StatusBanner env={env} />
 
-        {/* Platform instructions */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <PlatformCard
-            icon={Smartphone}
-            eyebrow={browser ?? "Safari"}
-            title="iPhone & iPad"
-            steps={iphoneSteps}
-            thisDevice={onIOS}
-            delay={0.15}
-            footer={<PinTip />}
-          />
-          <PlatformCard
-            icon={TabletSmartphone}
-            eyebrow="Chrome"
-            title="Android"
-            steps={ANDROID_STEPS}
-            thisDevice={env === "android"}
-            delay={0.25}
-          />
-        </div>
+        {/* Platform choice: big cards until one is picked, then a compact toggle */}
+        <PlatformSwitch value={platform} detected={detected} onChange={setPicked} />
+
+        <AnimatePresence mode="wait" initial={false}>
+          {platform === "iphone" && (
+            <PlatformPanel
+              key="iphone"
+              eyebrow={browser ?? "Safari"}
+              title="iPhone & iPad"
+              steps={iphoneSteps}
+              thisDevice={detected === "iphone"}
+              footer={<PinTip />}
+              other={{ label: "Not on an iPhone? Switch to Android", to: "android" }}
+              onSwitch={setPicked}
+            />
+          )}
+          {platform === "android" && (
+            <PlatformPanel
+              key="android"
+              eyebrow="Chrome"
+              title="Android"
+              steps={ANDROID_STEPS}
+              thisDevice={detected === "android"}
+              action={<OneTapInstall />}
+              other={{ label: "Not on Android? Switch to iPhone", to: "iphone" }}
+              onSwitch={setPicked}
+            />
+          )}
+        </AnimatePresence>
 
         {/* Notifications */}
         <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut", delay: 0.35 }}
+          transition={{ duration: 0.4, ease: "easeOut", delay: 0.2 }}
           aria-labelledby="install-notifications"
           className="relative mt-4 overflow-hidden rounded-2xl border border-[#39FF14]/30 bg-white/5 backdrop-blur-xl p-5 md:p-6 shadow-[0_0_40px_rgba(57,255,20,0.08)]"
         >
@@ -343,38 +368,111 @@ export default function InstallGuide() {
   );
 }
 
-function PlatformCard({
-  icon: Icon,
+function PlatformSwitch({
+  value,
+  detected,
+  onChange,
+}: {
+  value: Platform | null;
+  detected: Platform | null;
+  onChange: (p: Platform) => void;
+}) {
+  const compact = value !== null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
+      className="mb-4"
+    >
+      {!compact && (
+        <p className="mb-3 text-sm text-white/60">Which phone do you have?</p>
+      )}
+      <div role="group" aria-label="Choose your phone" className="grid grid-cols-2 gap-3">
+        {PLATFORMS.map((p) => {
+          const active = value === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(p.id)}
+              className={`relative flex items-center justify-center gap-2 rounded-2xl border backdrop-blur-xl font-black uppercase tracking-tight transition-[border-color,box-shadow,background-color,padding] duration-300 ${
+                compact ? "min-h-14 px-3 py-3 text-base" : "min-h-32 flex-col px-3 py-6 text-xl"
+              } ${
+                active
+                  ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] shadow-[0_0_30px_rgba(57,255,20,0.18)]"
+                  : "border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:text-white"
+              }`}
+            >
+              <p.icon size={compact ? 20 : 32} className="text-[#39FF14]" aria-hidden="true" />
+              <span>{p.label}</span>
+              {!compact && (
+                <span className="text-[10px] font-bold tracking-widest text-white/40">{p.hint}</span>
+              )}
+              {detected === p.id && !compact && (
+                <span className="absolute top-2 right-2 text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                  This device
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+}
+
+/** Chromium's one-tap install; renders nothing until the browser offers it. */
+function OneTapInstall() {
+  const available = useCanOneTapInstall();
+  if (!available) return null;
+  return (
+    <motion.button
+      type="button"
+      onClick={runInstallPrompt}
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+    >
+      <Download size={18} aria-hidden="true" />
+      Install app
+    </motion.button>
+  );
+}
+
+function PlatformPanel({
   eyebrow,
   title,
   steps,
   thisDevice,
-  delay,
   footer,
+  action,
+  other,
+  onSwitch,
 }: {
-  icon: ComponentType<LucideProps>;
   eyebrow: string;
   title: string;
   steps: Step[];
   thisDevice: boolean;
-  delay: number;
   footer?: ReactNode;
+  action?: ReactNode;
+  other: { label: string; to: Platform };
+  onSwitch: (p: Platform) => void;
 }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut", delay }}
-      className={`relative rounded-2xl border bg-white/5 backdrop-blur-xl p-5 md:p-6 transition-[border-color,box-shadow] duration-500 ${
+      exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className={`relative rounded-2xl border bg-white/5 backdrop-blur-xl p-5 md:p-6 ${
         thisDevice
           ? "border-[#39FF14]/40 shadow-[0_0_30px_rgba(57,255,20,0.12)]"
           : "border-white/10"
       }`}
     >
       <div className="flex items-center gap-3 mb-5">
-        <div className="p-2.5 rounded-xl border border-white/10 bg-white/5 shrink-0">
-          <Icon className="text-[#39FF14]" size={20} />
-        </div>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-black tracking-widest uppercase text-white/40">
             {eyebrow}
@@ -384,15 +482,13 @@ function PlatformCard({
           </h2>
         </div>
         {thisDevice && (
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0"
-          >
+          <span className="text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
             This device
-          </motion.span>
+          </span>
         )}
       </div>
+
+      {action}
 
       <ol className="space-y-4">
         {steps.map((step, i) => (
@@ -400,7 +496,7 @@ function PlatformCard({
             key={step.title}
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: delay + 0.1 + i * 0.06 }}
+            transition={{ delay: 0.08 + i * 0.06 }}
             className="flex items-start gap-3"
           >
             <div className="relative shrink-0">
@@ -424,6 +520,13 @@ function PlatformCard({
         ))}
       </ol>
       {footer}
+      <button
+        type="button"
+        onClick={() => onSwitch(other.to)}
+        className="mt-5 w-full min-h-12 rounded-xl border border-white/10 text-xs font-bold text-white/55 hover:text-white hover:border-white/25 transition-colors"
+      >
+        {other.label}
+      </button>
     </motion.section>
   );
 }
