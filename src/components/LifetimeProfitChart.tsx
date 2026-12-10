@@ -13,7 +13,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
 import { ArrowRight, Coins, TrendingUp } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -52,9 +52,38 @@ export function niceAxis(
   return { max: ticks[ticks.length - 1], ticks };
 }
 
+/**
+ * Signed variant of `niceAxis`: evenly spaced nice ticks spanning the lowest
+ * loss to the highest win, always including 0. Falls back to `niceAxis` when
+ * nothing is negative.
+ */
+export function niceSignedAxis(
+  minValue: number,
+  maxValue: number,
+  targetSteps = 4,
+  headroom = 1.15,
+): { min: number; max: number; ticks: number[] } {
+  const lo = Number.isFinite(minValue) ? Math.min(0, minValue) : 0;
+  const hi = Number.isFinite(maxValue) ? Math.max(0, maxValue) : 0;
+  if (lo === 0) {
+    const { max, ticks } = niceAxis(hi, targetSteps, headroom);
+    return { min: 0, max, ticks };
+  }
+  const span = (hi - lo) * headroom;
+  const rough = span / (targetSteps + 1);
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const f = rough / magnitude;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * magnitude;
+  const first = Math.floor((lo * headroom) / step);
+  const last = Math.max(1, Math.ceil((hi * headroom) / step));
+  const ticks: number[] = [];
+  for (let i = first; i <= last; i++) ticks.push(Number((i * step).toFixed(2)));
+  return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
+}
+
 /** £ tick label without a trailing ".00" on whole numbers. */
 const formatPoundTick = (val: number) =>
-  Number.isInteger(val) ? `£${val}` : formatMoney(val);
+  Number.isInteger(val) && val >= 0 ? `£${val}` : formatMoney(val);
 
 /**
  * Track an element's rendered width. The ResizeObserver callback (not an
@@ -81,7 +110,7 @@ const DEFAULT_Y_AXIS_WIDTH = 60;
 // and falls back to a horizontal scroller with a visible swipe hint.
 const MIN_CATEGORY_SLOT = 24;
 // Rotated labels longer than this get an ellipsis so the axis stays short.
-const COMPACT_NAME_MAX = 9;
+const COMPACT_NAME_MAX = 8;
 
 // =========================================================================
 // Chip-stack SVG shape — drop-in custom shape for Recharts <Bar>.
@@ -99,9 +128,14 @@ const ChipStackShape = (props: ChipStackProps) => {
   const { x = 0, y = 0, width = 0, height = 0, payload } = props;
   if (!payload || height === 0 || isNaN(height)) return null;
 
+  // Recharts reports a negative bar either as (y = zero line, height > 0) or
+  // (y = bar end, height < 0) depending on version; normalise to the top edge.
+  const top = Math.min(y, y + height);
+  const barHeight = Math.abs(height);
+
   const isPositive = payload.profit >= 0;
   const chipThickness = 10;
-  const numChips = Math.max(1, Math.ceil(Math.abs(height) / chipThickness));
+  const numChips = Math.max(1, Math.ceil(barHeight / chipThickness));
 
   const cx = x + width / 2;
   // Bars wider than 50px keep the original 6px inset. Narrow phone-width
@@ -109,7 +143,10 @@ const ChipStackShape = (props: ChipStackProps) => {
   // shrinking to slivers.
   const rx = width / 2 - Math.min(6, width * 0.12);
   const ry = rx * 0.35;
-  const baseLine = y + height;
+  // Positive stacks grow up from the zero line (bar bottom); negative stacks
+  // hang down from it (bar top).
+  const baseLine = top + barHeight;
+  const zeroLine = top;
   const baseColor = isPositive ? "#22c55e" : "#ef4444";
   const darkColor = isPositive ? "#14532d" : "#7f1d1d";
 
@@ -117,7 +154,9 @@ const ChipStackShape = (props: ChipStackProps) => {
   // animation per chip, GPU-composited, suppressed by prefers-reduced-motion.
   const chips = [];
   for (let i = 0; i < numChips; i++) {
-    const chipY = baseLine - chipThickness * (i + 1);
+    const chipY = isPositive
+      ? baseLine - chipThickness * (i + 1)
+      : zeroLine + chipThickness * i;
     const delay = `${i * 60}ms`;
     chips.push(
       <g
@@ -137,7 +176,9 @@ const ChipStackShape = (props: ChipStackProps) => {
     );
   }
 
-  return <g>{chips}</g>;
+  // Negative stacks hang down: paint the deepest chip first so the chips
+  // nearer the zero line overlap it, keeping the 3D perspective correct.
+  return <g>{isPositive ? chips : chips.reverse()}</g>;
 };
 
 // =========================================================================
@@ -180,15 +221,13 @@ export default function LifetimeProfitChart({ players, games }: Props) {
   const [measureRef, boxWidth] = useElementWidth<HTMLDivElement>();
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
 
-  // Recharts uses `magnitude` for bar height so positive and negative bars
-  // both grow up from £0; `profit` keeps the sign so the chip colours and
-  // the tooltip read correctly.
+  // `profit` is signed: the y-axis spans negative to positive so losers hang
+  // below the £0 line.
   const chartData = useMemo(() => {
     const source = players ?? (games ? buildDefaultDataWith(games) : buildDefaultData());
     return source.map((p) => ({
       name: p.name,
       profit: p.profit,
-      magnitude: Math.abs(p.profit),
     }));
   }, [players, games]);
 
@@ -197,23 +236,30 @@ export default function LifetimeProfitChart({ players, games }: Props) {
   // its category slot: names rotate -45°, drop to 10px, and the y-axis
   // narrows to just fit its labels, so all players fit the card width.
   const count = Math.max(1, chartData.length);
-  const { max: yMax, ticks: yTicks } = niceAxis(
-    Math.max(0, ...chartData.map((d) => d.magnitude)),
+  const {
+    min: yMin,
+    max: yMax,
+    ticks: yTicks,
+  } = niceSignedAxis(
+    Math.min(0, ...chartData.map((d) => d.profit)),
+    Math.max(0, ...chartData.map((d) => d.profit)),
   );
   const longestName = Math.max(1, ...chartData.map((d) => d.name.length));
   const flatLabelPx = longestName * 7.5 + 12;
   const compact =
     boxWidth > 0 && (boxWidth - DEFAULT_Y_AXIS_WIDTH) / count < flatLabelPx;
 
-  const xTickFont = compact ? 10 : 12;
+  const xTickFont = compact ? 12 : 12;
   const shownNameChars = compact ? Math.min(longestName, COMPACT_NAME_MAX) : longestName;
   // Rotated label footprint: (length + font height) × sin 45°, plus the tick
   // offset. The desktop height matches Recharts' default (30).
   const xAxisHeight = compact
-    ? Math.ceil((shownNameChars * 6.2 + xTickFont) * Math.SQRT1_2) + 12
+    ? Math.ceil((shownNameChars * 7 + xTickFont) * Math.SQRT1_2) + 12
     : 30;
   const yAxisWidth = compact
-    ? Math.ceil(formatPoundTick(yMax).length * 6.6 + 14)
+    ? Math.ceil(
+        Math.max(formatPoundTick(yMax).length, formatPoundTick(yMin).length) * 6.6 + 14,
+      )
     : DEFAULT_Y_AXIS_WIDTH;
 
   // Only a very large roster on a very narrow screen needs to scroll.
@@ -284,10 +330,11 @@ export default function LifetimeProfitChart({ players, games }: Props) {
             tickLine={false}
             dx={compact ? -2 : -8}
             width={yAxisWidth}
-            domain={[0, yMax]}
+            domain={[yMin, yMax]}
             ticks={yTicks}
             interval={0}
           />
+          <ReferenceLine y={0} stroke="#ffffff55" strokeWidth={1} />
           <Tooltip
             cursor={{ fill: "rgba(57,255,20,0.05)" }}
             contentStyle={{
@@ -315,7 +362,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
               ];
             }}
           />
-          <Bar dataKey="magnitude" shape={<ChipStackShape />} isAnimationActive={false} />
+          <Bar dataKey="profit" shape={<ChipStackShape />} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     );
