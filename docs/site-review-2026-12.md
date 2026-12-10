@@ -41,7 +41,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 ## 3. Speed
 
-- [ ] **3.1 Load home, leaderboards, stats and profiles on the server (M–L, biggest win).**
+- [x] **3.1 Load home, leaderboards, stats and profiles on the server (M–L, biggest win).**
   These pages arrive empty, then the phone downloads ~450 KB of code and makes ~12
   database calls before showing numbers (about 1.2 s on fast Wi-Fi, likely 3–4 s on
   mobile data). Building them on the server, and refreshing when a game is settled, would

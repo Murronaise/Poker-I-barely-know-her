@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.8.1",
+    date: "December 10, 2026",
+    summary: "Faster pages",
+    items: [
+      { category: "Speed", type: "improvement", text: "Home, Stats and player profiles now arrive with the numbers already filled in, instead of loading them after the page opens. On a phone they appear a lot sooner, especially on mobile data." },
+      { category: "Speed", type: "improvement", text: "Leaderboards open quicker too, and the whole site makes far fewer trips to the database." },
+      { category: "Speed", type: "improvement", text: "Saving, editing, deleting or settling a game updates these pages straight away.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.8.0",
     date: "December 10, 2026",
     summary: "2026 Awards Night",
