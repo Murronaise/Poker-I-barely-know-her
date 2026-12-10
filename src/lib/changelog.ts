@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "December 10, 2026",
+    summary: "WhatsApp vote reminders",
+    items: [
+      { category: "Polls", type: "feature", text: "\"Remind on WhatsApp\" on the polls page writes a ready-made nudge: the top dates so far, who's in, who still hasn't voted and the link. Tweak the wording, then open WhatsApp and pick the group.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.8.3",
     date: "December 10, 2026",
     summary: "Polls stay put when you vote",
