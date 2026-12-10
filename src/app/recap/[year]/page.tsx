@@ -11,6 +11,8 @@ import { formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
 import SeasonChampions from "@/components/SeasonChampions";
 import { yearChampions } from "@/lib/seasons";
+import AwardsNight from "@/components/AwardsNight";
+import { computeAwards } from "@/lib/awards";
 
 
 export const dynamic = "force-dynamic";
@@ -125,6 +127,8 @@ export default async function YearlyRecapPage({
   // is only "champion" once it's over, otherwise "leader").
   const champions = yearChampions(allGames, year, new Date());
 
+  const awardsNight = computeAwards(allGames, year, new Date());
+
   // ---- Render -------------------------------------------------------------
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -169,6 +173,8 @@ export default async function YearlyRecapPage({
             </div>
           ))}
         </div>
+
+        <AwardsNight year={year} awards={awardsNight.awards} avatarMap={avatarMap} />
 
         {/* Player-of-the-year style cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">

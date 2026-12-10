@@ -40,6 +40,8 @@ export default async function LeaderboardsPage({
   const allGames = activeSeason ? gamesInSeason(effectiveGames, activeSeason) : effectiveGames;
   const seasonResult = activeSeason ? computeSeason(effectiveGames, activeSeason, now) : null;
   const thisYearId = currentSeasonIds(now).year;
+  const awardsYear = now.getFullYear();
+  const hasAwardsYear = seasons.some((s) => s.id === String(awardsYear));
   const hrefFor = (slug: string, seasonId: string | null) =>
     `/leaderboards?category=${slug}${seasonId ? `&season=${seasonId}` : ""}`;
 
@@ -113,6 +115,18 @@ export default async function LeaderboardsPage({
           <span className="sm:hidden">Rivals</span>
         </Link>
       </div>
+
+      {hasAwardsYear && (
+        <div className="mb-3 shrink-0 flex">
+          <Link
+            href={`/recap/${awardsYear}#awards`}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 hover:bg-yellow-400/20 transition-colors font-bold text-xs tracking-widest uppercase"
+          >
+            <Trophy size={14} />
+            {awardsYear} Awards
+          </Link>
+        </div>
+      )}
 
       {/* Season switcher — All time (default) / this year / each year and
           quarter that has games. URL-driven (?season=2026-Q4), keeps the

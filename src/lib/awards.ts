@@ -1,0 +1,340 @@
+import { type HistoricalGame } from "./historical-games";
+import { formatCurrency, gameDateKey } from "./format";
+import { computeSeason, parseSeasonId } from "./seasons";
+
+// ---------------------------------------------------------------------------
+// End-of-year awards night
+// ---------------------------------------------------------------------------
+// Pure: every award is derived from the effective games list (game-store.ts),
+// the same source as the recap page and the seasons. Nothing is stored.
+//
+// "Net" is poker net only (cash-out minus buy-in); food never counts.
+//
+// Rebuys and busts are not logged for finished games (game_players only has
+// total buy-in and cash-out), so they are estimated from the money:
+// - a night's "standard buy-in" is the most common buy-in among its players
+//   (ties go to the smaller amount);
+// - a player's rebuys that night = ceil((buyIn - standard) / standard) when
+//   buyIn is more than the standard (a partial top-up counts as one);
+// - a "bust" (for Felt Collector) is a night finished with nothing left
+//   (cash-out under 1p).
+//
+// Tie-breaks are documented on computeAwards; the final fallback is always
+// the player's name, A-Z, so the result is fully deterministic.
+
+export type AwardId =
+  | "biggest-winner"
+  | "most-improved"
+  | "most-rebuys"
+  | "luckiest-night"
+  | "iron-man"
+  | "season-champion"
+  | "comeback-kid"
+  | "felt-collector";
+
+export type Award = {
+  id: AwardId;
+  /** "Biggest Winner" */
+  title: string;
+  /** Display name with the casing from the player's latest game. */
+  player: string;
+  /** Headline stat, already formatted: "+£182.40", "7 nights", "5 rebuys". */
+  stat: string;
+  /** Smaller supporting detail: "across 7 nights", "on 5 Dec 2026". */
+  detail: string;
+  /** Short witty line, UK English. */
+  quip: string;
+  /** Raw number behind `stat`, handy for tests and sorting. */
+  value: number;
+};
+
+export type AwardsNight = {
+  year: number;
+  /** Games in the year. */
+  gameCount: number;
+  /** Awards in presentation order; an award nobody qualifies for is left out. */
+  awards: Award[];
+};
+
+const EPS = 0.005;
+const MIN_NIGHTS_IMPROVED = 4;
+
+type Night = {
+  key: string;
+  /** Position of the game in the input list (stable ordering for same-day games). */
+  order: number;
+  gameDate: string;
+  net: number;
+  buyIn: number;
+  cashOut: number;
+  rebuys: number;
+  topUp: number;
+};
+
+type Player = { lower: string; name: string; latestKey: string; latestOrder: number; nights: Night[] };
+
+const clean = (n: number) => (Math.abs(n) < EPS ? 0 : n);
+
+function gameKey(g: HistoricalGame): string {
+  return gameDateKey(g.playedAt ?? g.date) || gameDateKey(g.date);
+}
+
+/** Most common buy-in (> 0) among a game's players; ties go to the smaller. 0 if none. */
+export function standardBuyIn(game: HistoricalGame): number {
+  const counts = new Map<number, number>();
+  for (const p of game.players ?? []) {
+    const b = p?.buyIn ?? 0;
+    if (b > 0) counts.set(b, (counts.get(b) ?? 0) + 1);
+  }
+  let best = 0;
+  let bestCount = 0;
+  for (const [amount, count] of counts) {
+    if (count > bestCount || (count === bestCount && amount < best)) {
+      best = amount;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/** Estimated rebuys for one buy-in against the night's standard buy-in. */
+export function rebuysFor(buyIn: number, standard: number): number {
+  if (standard <= 0 || buyIn <= standard + EPS) return 0;
+  return Math.ceil((buyIn - standard) / standard - 1e-9);
+}
+
+/** Estimated rebuys per player of a game, in the same order as `game.players`. */
+export function estimateRebuys(game: HistoricalGame): number[] {
+  const standard = standardBuyIn(game);
+  return (game.players ?? []).map((p) => rebuysFor(p?.buyIn ?? 0, standard));
+}
+
+function hash(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+function pick(options: string[], name: string): string {
+  return options[hash(name.toLowerCase()) % options.length];
+}
+
+const QUIPS: Record<AwardId, string[]> = {
+  "biggest-winner": [
+    "Other people's money has never looked so comfortable in a pocket.",
+    "Pays for the pizza and still goes home up.",
+    "Suspiciously good, and we are keeping an eye on them.",
+  ],
+  "season-champion": [
+    "Wears the crown, and has promised not to let it go to their head.",
+    "Q4 belongs to them. The rest of us are just visiting.",
+  ],
+  "luckiest-night": [
+    "The cards fell in their favour and stayed there.",
+    "One night, one very kind deck.",
+  ],
+  "most-improved": [
+    "Learned from the early losses, which is more than can be said for some.",
+    "A glow-up worthy of a film montage.",
+  ],
+  "iron-man": [
+    "Never misses a night. The chair has taken their shape.",
+    "Attendance record intact, snacks presumably also.",
+  ],
+  "most-rebuys": [
+    "Believes in the product enough to keep investing in it.",
+    "Generous to the prize pot, bless them.",
+  ],
+  "comeback-kid": [
+    "Dug a hole, then climbed out of it with style.",
+    "Proof that the night is never over until the last chip.",
+  ],
+  "felt-collector": [
+    "Has seen the bottom of the stack more often than anyone, and keeps coming back.",
+    "Gave the felt a lot of attention this year.",
+  ],
+};
+
+type Candidate = { p: Player; value: number; tie: number[] };
+
+/**
+ * Best candidate: higher `value` first, then each `tie` entry in turn (higher
+ * wins), then name A-Z. Values within EPS count as equal.
+ */
+function best(cands: Candidate[]): Candidate | null {
+  if (cands.length === 0) return null;
+  return [...cands].sort((a, b) => {
+    if (Math.abs(a.value - b.value) > EPS) return b.value - a.value;
+    for (let i = 0; i < a.tie.length; i++) {
+      if (Math.abs(a.tie[i] - b.tie[i]) > EPS) return b.tie[i] - a.tie[i];
+    }
+    return a.p.name.localeCompare(b.p.name);
+  })[0];
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const sum = (xs: Night[], f: (n: Night) => number) => xs.reduce((t, n) => t + f(n), 0);
+
+/**
+ * All awards for `year`. `now` decides whether the Q4 champion is final
+ * ("Q4 2026 Champion") or still the leader ("Q4 2026 Leader").
+ *
+ * Tie-breaks (then name A-Z): Biggest Winner - fewer nights; Luckiest Night -
+ * earlier game, then more nights; Most Improved - more nights; Iron Man -
+ * higher net; Rebuy Royalty - more money topped up; Comeback Kid - bigger
+ * final net; Felt Collector - fewer nights (higher bust rate).
+ */
+export function computeAwards(games: HistoricalGame[], year: number, now: Date): AwardsNight {
+  const prefix = `${year}-`;
+  const yearGames = (games ?? [])
+    .map((g, order) => ({ g, order, key: g ? gameKey(g) : "" }))
+    .filter((x) => x.g && x.key.startsWith(prefix));
+
+  const players = new Map<string, Player>();
+  yearGames.forEach(({ g, order, key }) => {
+    const standard = standardBuyIn(g);
+    for (const p of g.players ?? []) {
+      if (!p || !p.name) continue;
+      const buyIn = p.buyIn ?? 0;
+      const cashOut = p.cashOut ?? 0;
+      const rebuys = rebuysFor(buyIn, standard);
+      const night: Night = {
+        key,
+        order,
+        gameDate: g.date,
+        net: clean(cashOut - buyIn),
+        buyIn,
+        cashOut,
+        rebuys,
+        topUp: rebuys > 0 ? buyIn - standard : 0,
+      };
+      const lower = p.name.toLowerCase();
+      let pl = players.get(lower);
+      if (!pl) {
+        pl = { lower, name: p.name, latestKey: key, latestOrder: order, nights: [] };
+        players.set(lower, pl);
+      }
+      // Casing from the latest game (later date wins; same day, later in list).
+      if (key > pl.latestKey || (key === pl.latestKey && order >= pl.latestOrder)) {
+        pl.latestKey = key;
+        pl.latestOrder = order;
+        pl.name = p.name;
+      }
+      pl.nights.push(night);
+    }
+  });
+
+  const all = [...players.values()];
+  for (const pl of all) pl.nights.sort((a, b) => a.key.localeCompare(b.key) || a.order - b.order);
+  const netOf = (pl: Player) => clean(sum(pl.nights, (n) => n.net));
+
+  const awards: Award[] = [];
+  const add = (id: AwardId, title: string, player: string, stat: string, detail: string, value: number) =>
+    awards.push({ id, title, player, stat, detail, quip: pick(QUIPS[id], player), value });
+
+  // 1. Biggest Winner
+  {
+    const w = best(all.filter((p) => netOf(p) > 0).map((p) => ({ p, value: netOf(p), tie: [-p.nights.length] })));
+    if (w) {
+      add("biggest-winner", "Biggest Winner", w.p.name, formatCurrency(w.value, true),
+        `across ${plural(w.p.nights.length, "night", "nights")}`, w.value);
+    }
+  }
+
+  // 2. Season champion (Q4)
+  {
+    const season = parseSeasonId(`${year}-Q4`);
+    if (season) {
+      const r = computeSeason(games, season, now);
+      if (r.champion) {
+        add("season-champion", `Q4 ${year} ${r.finished ? "Champion" : "Leader"}`, r.champion.player,
+          formatCurrency(r.champion.net, true),
+          `${plural(r.champion.nights, "night", "nights")} in ${season.months ?? "Oct–Dec"}`, r.champion.net);
+      }
+    }
+  }
+
+  // 3. Luckiest Night
+  {
+    type L = { p: Player; n: Night };
+    const cands: L[] = [];
+    for (const p of all) for (const n of p.nights) if (n.net > EPS) cands.push({ p, n });
+    cands.sort((a, b) =>
+      Math.abs(a.n.net - b.n.net) > EPS ? b.n.net - a.n.net
+        : a.n.key.localeCompare(b.n.key) || a.n.order - b.n.order || a.p.name.localeCompare(b.p.name));
+    const w = cands[0];
+    if (w) add("luckiest-night", "Luckiest Night", w.p.name, formatCurrency(w.n.net, true), w.n.gameDate, w.n.net);
+  }
+
+  // 4. Most Improved
+  {
+    const cands: (Candidate & { first: number; second: number })[] = [];
+    for (const p of all) {
+      const n = p.nights.length;
+      if (n < MIN_NIGHTS_IMPROVED) continue;
+      const half = Math.floor(n / 2);
+      const first = sum(p.nights.slice(0, half), (x) => x.net) / half;
+      const second = sum(p.nights.slice(half), (x) => x.net) / (n - half);
+      const value = second - first;
+      if (value > EPS) cands.push({ p, value, tie: [n], first, second });
+    }
+    const w = best(cands) as (Candidate & { first: number; second: number }) | null;
+    if (w) {
+      add("most-improved", "Most Improved", w.p.name, `${formatCurrency(w.value, true)} a night`,
+        `from ${formatCurrency(w.first, true)} to ${formatCurrency(w.second, true)} per night`, w.value);
+    }
+  }
+
+  // 5. Iron Man
+  {
+    const w = best(all.map((p) => ({ p, value: p.nights.length, tie: [netOf(p)] })));
+    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} games`, w.value);
+  }
+
+  // 6. Rebuy Royalty
+  {
+    const cands = all
+      .map((p) => ({ p, value: sum(p.nights, (n) => n.rebuys), tie: [sum(p.nights, (n) => n.topUp)] }))
+      .filter((c) => c.value >= 1);
+    const w = best(cands);
+    if (w) {
+      add("most-rebuys", "Rebuy Royalty", w.p.name, plural(w.value, "rebuy", "rebuys"),
+        `${formatCurrency(w.tie[0])} topped up`, w.value);
+    }
+  }
+
+  // 7. Comeback Kid
+  {
+    const cands: (Candidate & { low: number; final: number })[] = [];
+    for (const p of all) {
+      let run = 0;
+      let low = 0;
+      for (const n of p.nights) {
+        run += n.net;
+        if (run < low) low = run;
+      }
+      const final = clean(run);
+      const value = final - low;
+      if (low < -EPS && value > EPS) cands.push({ p, value, tie: [final], low, final });
+    }
+    const w = best(cands) as (Candidate & { low: number; final: number }) | null;
+    if (w) {
+      add("comeback-kid", "Comeback Kid", w.p.name, `${formatCurrency(w.value, true)} climb`,
+        `from ${formatCurrency(w.low, true)} to ${formatCurrency(w.final, true)}`, w.value);
+    }
+  }
+
+  // 8. Felt Collector
+  {
+    const cands = all
+      .map((p) => ({ p, value: p.nights.filter((n) => n.cashOut < 0.01).length, tie: [-p.nights.length] }))
+      .filter((c) => c.value >= 1);
+    const w = best(cands);
+    if (w) {
+      add("felt-collector", "Felt Collector", w.p.name, plural(w.value, "bust", "busts"),
+        `out of ${plural(w.p.nights.length, "night", "nights")}`, w.value);
+    }
+  }
+
+  return { year, gameCount: yearGames.length, awards };
+}

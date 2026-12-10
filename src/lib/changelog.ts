@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "December 10, 2026",
+    summary: "2026 Awards Night",
+    items: [
+      { category: "Awards", type: "feature", text: "The 2026 recap is now an Awards Night: Biggest Winner, Q4 2026 Champion, Luckiest Night, Most Improved, Iron Man, Rebuy Royalty, Comeback Kid and Felt Collector, each with a photo, the numbers and a cheeky line." },
+      { category: "Awards", type: "feature", text: "Tap \"Share awards\" to send a picture of all the winners to WhatsApp." },
+      { category: "Awards", type: "improvement", text: "Find it from the \"2026 in Poker\" card on the home page or the button on the Leaderboards." },
+      { category: "Awards", type: "improvement", text: "Rebuys and busts are worked out from the money in and out each night, so they're a close estimate rather than an exact count." },
+    ],
+  },
+  {
     version: "2.7.2",
     date: "December 10, 2026",
     summary: "Chart and naming fixes",

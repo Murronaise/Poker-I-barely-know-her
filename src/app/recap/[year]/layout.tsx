@@ -13,7 +13,7 @@ export async function generateMetadata({
     title,
     openGraph: {
       title: `Poker Tracker: ${title}`,
-      description: "The year's winners, losers and biggest nights.",
+      description: "The year's awards night, winners, losers and biggest nights.",
       type: "website",
       siteName: "Poker Tracker",
     },
