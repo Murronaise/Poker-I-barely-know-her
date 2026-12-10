@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.9.4",
+    date: "December 10, 2026",
+    summary: "Poker night poster",
+    items: [
+      { type: "feature", text: "Poll links shared in WhatsApp now show a proper poker-night poster with the next four dates and how close each one is to game on." },
+      { type: "feature", text: "Remind on WhatsApp now shares a poster picture with the poll link, ready to send to the group.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.9.3",
     date: "December 10, 2026",
     summary: "Better poll links in WhatsApp",
