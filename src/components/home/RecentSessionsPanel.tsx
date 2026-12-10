@@ -2,8 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import type { Variants } from "framer-motion";
+import type { CSSProperties } from "react";
 import { Calendar, Crown, ChevronRight, History } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
@@ -15,10 +14,11 @@ type Props = {
   loaded: boolean;
   avatarsLoading: boolean;
   avatarMap: Record<string, string>;
-  variants: Variants;
+  /** Delay for the CSS entrance (`rise-in`), in ms. */
+  riseDelayMs?: number;
 };
 
-export default function RecentSessionsPanel({ games, loaded, avatarsLoading, avatarMap, variants }: Props) {
+export default function RecentSessionsPanel({ games, loaded, avatarsLoading, avatarMap, riseDelayMs = 0 }: Props) {
   const recentSessions = useMemo(() => {
     return games.slice(0, 4).map((g) => {
       const ranked = [...g.players]
@@ -38,10 +38,10 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
   }, [games]);
 
   return (
-        <motion.aside
-          variants={variants}
+        <aside
+          style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}
           aria-label="Recent sessions"
-          className="flex flex-col bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 min-h-0 max-h-[420px] lg:max-h-none"
+          className="rise-in flex flex-col bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 min-h-0 max-h-[420px] lg:max-h-none"
         >
           <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-3">
@@ -136,6 +136,6 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
               );
             })}
           </div>
-        </motion.aside>
+        </aside>
   );
 }

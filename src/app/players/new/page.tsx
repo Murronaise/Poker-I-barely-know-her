@@ -1,6 +1,7 @@
 "use client";
 
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
+import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, User, Save, UserPlus } from "lucide-react";
@@ -71,6 +72,7 @@ export default function NewPlayerPage() {
         if (!dbError) {
           dbSucceeded = true;
           clearPlayerAvatarsCache();
+          void refreshSharedDataSafely();
         }
         // 42501 = RLS rejection: the viewer isn't an admin.
         else if (dbError.code === "42501") dbDenied = true;

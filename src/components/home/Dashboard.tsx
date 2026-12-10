@@ -1,0 +1,167 @@
+"use client";
+
+// The home dashboard. Shared numbers (games, avatars, who has an account)
+// arrive as props from the server page (src/app/page.tsx), so they are in
+// the HTML on first paint with no Supabase calls from the phone. Personal
+// bits — the signed-in player's strip, the admin ledger, the next-game /
+// RSVP hero — still load in the browser, inside their own components.
+//
+// Section entrances use the CSS `rise-in` class rather than Framer Motion,
+// so they play as soon as the HTML paints instead of waiting for the
+// JavaScript. The chip-stack chart, superlatives drag-to-scroll and card
+// hover effects are unchanged.
+
+import { useEffect, useMemo, type CSSProperties } from "react";
+import { useIsMounted } from "@/lib/use-hydration";
+import AdminLedgerSummary from "@/components/AdminLedgerSummary";
+import YearlyRecapBanner from "@/components/YearlyRecapBanner";
+import { type HistoricalGame } from "@/lib/historical-games";
+import { setGameStoreCache } from "@/lib/game-store";
+import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
+import HomeHero from "@/components/home/HomeHero";
+import MyStatsStrip from "@/components/home/MyStatsStrip";
+import HeadlineStats from "@/components/home/HeadlineStats";
+import SuperlativesMarquee from "@/components/home/SuperlativesMarquee";
+import LifetimeProfitPanel from "@/components/home/LifetimeProfitPanel";
+import RecentSessionsPanel from "@/components/home/RecentSessionsPanel";
+import SeasonRace from "@/components/home/SeasonRace";
+import { useMyPlayerName } from "@/components/home/use-my-player-name";
+import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
+
+const GUTTER = "px-4 md:px-6 xl:px-12 shrink-0";
+
+/** Staggered CSS entrance (see `.rise-in` in globals.css). */
+export const rise = (delayMs: number): { className: string; style: CSSProperties } => ({
+  className: "rise-in",
+  style: { "--rise-delay": `${delayMs}ms` } as CSSProperties,
+});
+
+type Props = {
+  /** Effective games, newest first, from the server cache. */
+  initialGames: HistoricalGame[];
+  avatarMap: Record<string, string>;
+  /** Player names that have an account (user_directory). */
+  registeredNames: string[];
+  /** When the server rendered this (ISO), so the first client render matches. */
+  renderedAt: string;
+};
+
+export default function Dashboard({ initialGames, avatarMap, registeredNames, renderedAt }: Props) {
+  const myPlayerName = useMyPlayerName();
+  // False for the server render and the first (hydrating) client render, so
+  // both match exactly; browser-only extras apply from the next render.
+  const mounted = useIsMounted();
+
+  // Same clock as the server until mounted, then the real time.
+  const now = useMemo(() => (mounted ? new Date() : new Date(renderedAt)), [mounted, renderedAt]);
+
+  // Legacy per-browser "deleted" list from before deletions were stored in
+  // the database; empty for almost everyone.
+  const games = useMemo(() => {
+    if (!mounted) return initialGames;
+    const localDeleted = getDeletedGameIds();
+    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
+  }, [mounted, initialGames]);
+
+  // Warm the browser-side games cache so other pages that still read it
+  // (games list, history) open instantly.
+  useEffect(() => {
+    setGameStoreCache(games);
+  }, [games]);
+
+  const lifetimeStats = useMemo(() => computeLifetimeStats(games), [games]);
+  const metrics = useMemo(() => computeMetrics(lifetimeStats), [lifetimeStats]);
+
+  const chartData = useMemo(() => {
+    return lifetimeStats
+      .map((p) => ({
+        name: p.name,
+        profit: p.netLifetime,
+        magnitude: Math.abs(p.netLifetime),
+      }))
+      .sort((a, b) => b.profit - a.profit);
+  }, [lifetimeStats]);
+
+  const seedPlayerNamesLower = useMemo(() => {
+    return new Set(games.flatMap((g) => g.players.map((p) => p.name.toLowerCase())));
+  }, [games]);
+
+  // Extra players that exist on /players but aren't in game history — fresh
+  // signups (from the server) and, after mount, locally-added test accounts.
+  const registeredExtra = useMemo(() => {
+    const extra = new Set<string>();
+    registeredNames.forEach((n) => {
+      const lower = n.toLowerCase();
+      if (!seedPlayerNamesLower.has(lower)) extra.add(lower);
+    });
+    return extra;
+  }, [registeredNames, seedPlayerNamesLower]);
+  const localExtraCount = useMemo(() => {
+    if (!mounted) return 0;
+    let count = 0;
+    getStoredPlayers().forEach((p) => {
+      const lower = p.name.toLowerCase();
+      if (!seedPlayerNamesLower.has(lower) && !registeredExtra.has(lower)) count++;
+    });
+    return count;
+  }, [mounted, seedPlayerNamesLower, registeredExtra]);
+
+  const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
+
+  return (
+    <div className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+      {/* 1. Happening now / next — live game, next date, or open poll. Also
+          replaces the old LiveWatchBanner and PollBanner (same data). */}
+      <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
+        <HomeHero />
+      </div>
+
+      {/* Admin-only outstanding-balance summary — self-suppresses. */}
+      <div className={GUTTER}>
+        <AdminLedgerSummary games={games} />
+      </div>
+
+      {/* Yearly recap banner — self-suppresses outside its windows. */}
+      <div className={GUTTER}>
+        <YearlyRecapBanner games={games} />
+      </div>
+
+      {/* 2. Signed-in player's quick stats (hidden unless linked). */}
+      {myPlayerName && (
+        <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
+          <MyStatsStrip playerName={myPlayerName} games={games} stats={lifetimeStats} />
+        </div>
+      )}
+
+      {/* Current quarter's top three. */}
+      <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
+        <SeasonRace games={games} now={now} />
+      </div>
+
+      {/* 3. Headline metric cards + superlatives carousel. */}
+      <HeadlineStats
+        games={games}
+        loaded
+        playersLoaded
+        totalPlayerCount={totalPlayerCount}
+        riseDelayMs={240}
+      />
+      <div className="relative shrink-0">
+        <SuperlativesMarquee metrics={metrics} loaded avatarMap={avatarMap} />
+      </div>
+
+      {/* 4. Lifetime profit chart + recent sessions. The recent panel
+          surfaces from `lg`; stacks below the chart on mobile. */}
+      <div className="md:flex-1 md:min-h-0 px-4 md:px-6 xl:px-12 pb-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28rem)] gap-3">
+        <LifetimeProfitPanel players={chartData} loaded riseDelayMs={360} />
+        <RecentSessionsPanel
+          games={games}
+          loaded
+          avatarsLoading={false}
+          avatarMap={avatarMap}
+          riseDelayMs={480}
+        />
+      </div>
+    </div>
+  );
+}

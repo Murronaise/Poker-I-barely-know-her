@@ -5,11 +5,11 @@
 // order). Renders a skeleton while `loading`, and nothing if the quarter has
 // no games yet.
 //
-// Not wired into src/app/page.tsx yet:
-//   <SeasonRace games={games} loading={!loaded} />
+// Used by the home dashboard (components/home/Dashboard.tsx); the wrapper
+// there gives the card its CSS entrance.
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
 import { Trophy, ArrowRight } from "lucide-react";
 import { SkeletonCard } from "@/components/Skeleton";
 import { formatMoney } from "@/lib/money";
@@ -44,11 +44,7 @@ export default function SeasonRace({
   const leaderNet = top[0].net;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-    >
+    <div>
       <Link
         href={`/leaderboards?season=${season.id}`}
         aria-label={`Season race, ${season.label}. Open the standings.`}
@@ -68,12 +64,10 @@ export default function SeasonRace({
         </div>
         <ol className="space-y-1.5">
           {top.map((row, i) => (
-            <motion.li
+            <li
               key={row.player}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.25, delay: 0.1 + i * 0.06 }}
-              className="flex items-center gap-2 text-sm"
+              style={{ "--rise-delay": `${220 + i * 60}ms` } as CSSProperties}
+              className="rise-in flex items-center gap-2 text-sm"
             >
               <span className="w-5 text-white/40 font-black tabular-nums">#{row.rank}</span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
@@ -85,7 +79,7 @@ export default function SeasonRace({
               >
                 {formatMoney(row.net, { signed: true })}
               </span>
-            </motion.li>
+            </li>
           ))}
         </ol>
         {top.length > 1 && (
@@ -94,6 +88,6 @@ export default function SeasonRace({
           </p>
         )}
       </Link>
-    </motion.div>
+    </div>
   );
 }

@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus, Swords } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { getSharedData } from "@/lib/shared-data";
 import {
   computeLeaderboardCategories,
   leaderboardCategoryOrder,
@@ -23,8 +22,9 @@ export default async function LeaderboardsPage({
 }: {
   searchParams: Promise<{ category?: string; season?: string }>;
 }) {
-  const sb = await createSupabaseServerClient();
-  const effectiveGames = await fetchEffectiveGames(sb);
+  // Games and avatars come from the shared server cache (no database call
+  // on a warm cache); see src/lib/shared-data.ts.
+  const { games: effectiveGames, avatarMap } = await getSharedData();
 
   const resolvedParams = searchParams ? await searchParams : {};
 
@@ -60,18 +60,6 @@ export default async function LeaderboardsPage({
     rows: [],
   };
   const category = (leaderboardCategories && leaderboardCategories[requested]) || leaderboardCategories?.["overall-winners"] || fallbackCategory;
-
-  const avatarMap: Record<string, string> = {};
-  try {
-    const { data } = await sb.from("players").select("name, avatar_url");
-    if (data) {
-      data.forEach((p) => {
-        if (p.avatar_url) avatarMap[p.name] = p.avatar_url;
-      });
-    }
-  } catch {
-    // ignore
-  }
 
   const categoryRows = category?.rows || [];
   const podium = categoryRows.slice(0, 3);

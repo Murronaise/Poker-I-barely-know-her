@@ -12,6 +12,8 @@
 //
 // All writes use the caller's cookie session, so RLS is the real guard.
 
+import { revalidateTag } from "next/cache";
+import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
@@ -71,6 +73,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/payments/c
     if (settleErr && settleErr.code !== "23505") {
       return fail(500, `Couldn't mark as settled: ${settleErr.message}`);
     }
+    revalidateTag(SHARED_DATA_TAG, { expire: 0 });
   }
 
   const { data: updated, error: updErr } = await sb

@@ -10,6 +10,8 @@
 // Responds with gameFullySettled so the caller can fire the usual
 // "Results are in" push.
 
+import { revalidateTag } from "next/cache";
+import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
@@ -64,6 +66,7 @@ export async function POST(req: NextRequest) {
     settled_by: user.id,
   });
   if (error && error.code !== "23505") return fail(500, `Couldn't record the payout: ${error.message}`);
+  revalidateTag(SHARED_DATA_TAG, { expire: 0 });
 
   const after = computeLedger([game], new Map([[game.id, new Set([...settled, key])]]));
   const gameFullySettled = after.size === 0;

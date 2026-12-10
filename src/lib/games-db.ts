@@ -10,6 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import { formatDuration, formatGameDate } from "./format";
 import { formatMoney } from "./money";
+import { refreshSharedDataSafely } from "./refresh-shared-data";
 
 const GAMES_TABLE = "games";
 const PLAYERS_TABLE = "game_players";
@@ -135,6 +136,7 @@ export async function saveFinalizedGame(
     if (insErr) throw insErr;
   }
 
+  await refreshSharedDataSafely();
   return input.id;
 }
 
@@ -171,21 +173,33 @@ export async function fetchSavedGames(
   client: SupabaseClient,
 ): Promise<HistoricalGame[]> {
   try {
-    // One request: PostgREST embeds each game's player rows via the
-    // game_players.game_id foreign key, instead of a second round trip
-    // keyed on the ids from the first.
-    const { data, error } = await client
-      .from(GAMES_TABLE)
-      .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
-      .order("played_at", { ascending: false });
-    if (error || !data || data.length === 0) return [];
-
-    return (data as GameRowWithPlayers[]).map((g) =>
-      rowsToHistoricalGame(g, g.game_players ?? []),
-    );
+    return await fetchSavedGamesOrThrow(client);
   } catch {
     return [];
   }
+}
+
+/**
+ * Same as `fetchSavedGames`, but a database or network error throws instead
+ * of resolving to `[]`. The server-side cache (shared-data.ts) uses this so
+ * a failed read is never cached as "no games".
+ */
+export async function fetchSavedGamesOrThrow(
+  client: SupabaseClient,
+): Promise<HistoricalGame[]> {
+  // One request: PostgREST embeds each game's player rows via the
+  // game_players.game_id foreign key, instead of a second round trip
+  // keyed on the ids from the first.
+  const { data, error } = await client
+    .from(GAMES_TABLE)
+    .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
+    .order("played_at", { ascending: false });
+  if (error) throw error;
+  if (!data || data.length === 0) return [];
+
+  return (data as GameRowWithPlayers[]).map((g) =>
+    rowsToHistoricalGame(g, g.game_players ?? []),
+  );
 }
 
 /** Single-game lookup used by the history detail page. */
@@ -299,5 +313,7 @@ export async function updateGameAndPlayers(
       .insert(playerPayload);
     if (insErr) throw insErr;
   }
+
+  await refreshSharedDataSafely();
 }
 

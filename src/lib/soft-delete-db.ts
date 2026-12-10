@@ -9,6 +9,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { recordAudit } from "./audit-log";
+import { refreshSharedDataSafely } from "./refresh-shared-data";
 
 const TABLE = "deleted_games";
 
@@ -70,6 +71,7 @@ export async function softDeleteGame(
     reason: reason ?? null,
   });
   if (error) throw error;
+  await refreshSharedDataSafely();
   // Best-effort audit. Fire-and-forget so a slow audit insert doesn't
   // delay the UI update.
   void recordAudit("game", gameId, "soft_delete", reason ? { reason } : undefined);
@@ -79,5 +81,6 @@ export async function restoreGame(gameId: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
   const { error } = await sb.from(TABLE).delete().eq("game_id", gameId);
   if (error) throw error;
+  await refreshSharedDataSafely();
   void recordAudit("game", gameId, "restore");
 }

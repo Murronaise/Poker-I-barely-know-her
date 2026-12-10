@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import type { Variants } from "framer-motion";
 import { Activity, Coins, Users, TrendingUp, ChevronRight } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { Skeleton } from "@/components/Skeleton";
@@ -16,10 +15,11 @@ type Props = {
   /** The Players count has been resolved (seed roster + registered extras). */
   playersLoaded: boolean;
   totalPlayerCount: number;
-  variants: Variants;
+  /** Delay for the CSS entrance (`rise-in`), in ms. */
+  riseDelayMs?: number;
 };
 
-export default function HeadlineStats({ games, loaded, playersLoaded, totalPlayerCount, variants }: Props) {
+export default function HeadlineStats({ games, loaded, playersLoaded, totalPlayerCount, riseDelayMs = 0 }: Props) {
   const totalVolume = useMemo(() => games.reduce((sum, g) => sum + g.totalPot, 0), [games]);
   const biggestGame = useMemo(() => {
     if (games.length === 0) return null;
@@ -89,15 +89,22 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
   }, [games, loaded, playersLoaded, totalVolume, totalPlayerCount, biggestGame]);
 
   return (
-      <motion.div variants={variants} className="px-4 md:px-6 xl:px-12 shrink-0">
+      <div className="px-4 md:px-6 xl:px-12 shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {headlineStats.map((s, i) => (
-            <motion.div
+            // Entrance is CSS (`rise-in`, on this wrapper) so it plays before
+            // the JS loads; Framer only handles the hover lift inside it (a
+            // CSS animation's end state would override Framer's transform if
+            // both sat on one element).
+            <div
               key={s.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
+              className="rise-in"
+              style={{ "--rise-delay": `${riseDelayMs + 80 + i * 60}ms` } as CSSProperties}
+            >
+            <motion.div
+              className="h-full"
               whileHover={{ scale: 1.02, y: -2 }}
-              transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: "easeOut" }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
             >
               <Link
                 href={s.href}
@@ -138,8 +145,9 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
                 />
               </Link>
             </motion.div>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </div>
   );
 }

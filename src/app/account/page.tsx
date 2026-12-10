@@ -16,6 +16,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import NotificationSettings, { unregisterThisBrowser } from "@/components/NotificationSettings";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
+import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
 import AccountBalance from "@/components/AccountBalance";
 import CollapsibleSection from "@/components/CollapsibleSection";
@@ -130,6 +131,7 @@ export default function AccountPage() {
             is_admin: false,
           });
           clearRegisteredPlayersCache();
+          void refreshSharedDataSafely();
           setPlayerName(fallbackName);
           setOriginalName(fallbackName);
         } else if (!error && userProfile?.player_name) {
@@ -220,6 +222,7 @@ export default function AccountPage() {
       setOriginalName(trimmedName);
       setPlayerName(trimmedName);
       clearRegisteredPlayersCache();
+      void refreshSharedDataSafely();
       setProfileSuccess("Profile updated.");
       emitProfileUpdated();
       setTimeout(() => setProfileSuccess(""), 3000);

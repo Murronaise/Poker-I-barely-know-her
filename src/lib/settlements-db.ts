@@ -7,6 +7,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
+import { refreshSharedDataSafely } from "./refresh-shared-data";
 
 const TABLE = "game_settlements";
 
@@ -113,6 +114,7 @@ export async function togglePlayerSettledDb(
       .eq("game_id", gameId)
       .eq("player_key", playerKey);
     if (error) throw error;
+    await refreshSharedDataSafely();
     return false;
   }
   const { data: { user } } = await sb.auth.getUser();
@@ -123,6 +125,7 @@ export async function togglePlayerSettledDb(
     settled_by: user?.id ?? null,
   });
   if (error) throw error;
+  await refreshSharedDataSafely();
   return true;
 }
 
@@ -164,4 +167,5 @@ export async function clearGameSettlementDb(gameId: string): Promise<void> {
     .delete()
     .eq("game_id", gameId);
   if (error) throw error;
+  await refreshSharedDataSafely();
 }

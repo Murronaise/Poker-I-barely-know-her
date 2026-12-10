@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import type { Variants } from "framer-motion";
+import type { CSSProperties } from "react";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
 import LifetimeProfitChart from "@/components/LifetimeProfitChart";
@@ -10,14 +9,15 @@ import LifetimeProfitChart from "@/components/LifetimeProfitChart";
 type Props = {
   players: { name: string; profit: number; magnitude: number }[];
   loaded: boolean;
-  variants: Variants;
+  /** Delay for the CSS entrance (`rise-in`), in ms. */
+  riseDelayMs?: number;
 };
 
-export default function LifetimeProfitPanel({ players, loaded, variants }: Props) {
+export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }: Props) {
   return (
-        <motion.div
-          variants={variants}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 flex flex-col min-h-[320px] md:min-h-0"
+        <div
+          style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}
+          className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 flex flex-col min-h-[320px] md:min-h-0"
         >
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
             <div>
@@ -57,6 +57,6 @@ export default function LifetimeProfitPanel({ players, loaded, variants }: Props
               )}
             </div>
           </div>
-        </motion.div>
+        </div>
   );
 }
