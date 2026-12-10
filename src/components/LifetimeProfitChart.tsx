@@ -83,7 +83,7 @@ export function niceSignedAxis(
 
 /** £ tick label without a trailing ".00" on whole numbers. */
 const formatPoundTick = (val: number) =>
-  Number.isInteger(val) ? `${val < 0 ? "2212" : ""}£${Math.abs(val)}` : formatMoney(val);
+  Number.isInteger(val) ? `${val < 0 ? "−" : ""}£${Math.abs(val)}` : formatMoney(val);
 
 /**
  * Track an element's rendered width. The ResizeObserver callback (not an
