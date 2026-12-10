@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Copy, X
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
@@ -40,7 +40,6 @@ export default function PollsCalendarPage() {
   const hasLoadedRef = useRef(false);
   const signedInIdRef = useRef<string | null | undefined>(undefined);
   const [initializing, setInitializing] = useState(false);
-  const [reminderText, setReminderText] = useState<string | null>(null);
   const [pushConfirm, setPushConfirm] = useState<{ toSend: number; recentlySentAt: string | null } | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
@@ -314,8 +313,12 @@ export default function PollsCalendarPage() {
     }
   };
 
+  // One tap: open WhatsApp with the reminder already written. WhatsApp
+  // doesn't let websites post on their own, so the host just picks the
+  // group chat and hits send.
   const openReminder = () => {
-    setReminderText(buildWhatsAppReminder(`${window.location.origin}/games/poll`, DEFAULT_MIN_PLAYERS));
+    const text = buildWhatsAppReminder(`${window.location.origin}/games/poll`, DEFAULT_MIN_PLAYERS);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
   const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
@@ -436,51 +439,6 @@ export default function PollsCalendarPage() {
                 className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase"
               >
                 Send
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {reminderText !== null && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-3" onClick={() => setReminderText(null)}>
-          <div
-            className="w-full max-w-md bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label="WhatsApp reminder"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-black uppercase text-sm tracking-widest">WhatsApp reminder</h2>
-              <button onClick={() => setReminderText(null)} aria-label="Close" className="p-1 text-white/50 hover:text-white">
-                <X size={18} />
-              </button>
-            </div>
-            <textarea
-              value={reminderText}
-              onChange={(e) => setReminderText(e.target.value)}
-              rows={6}
-              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-base sm:text-sm text-white/90 focus:outline-none focus:border-[#39FF14]/50"
-            />
-            <div className="flex gap-2 mt-3">
-              <button
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(reminderText);
-                    toast.success("Reminder copied to clipboard!");
-                  } catch {
-                    toast.error("Failed to copy message to clipboard");
-                  }
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-xs uppercase transition-all"
-              >
-                <Copy size={13} /> Copy
-              </button>
-              <button
-                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(reminderText)}`, "_blank")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] font-bold text-xs uppercase transition-all"
-              >
-                <Send size={13} /> Open WhatsApp
               </button>
             </div>
           </div>
