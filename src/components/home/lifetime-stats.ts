@@ -188,7 +188,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
 
   return [
     {
-      id: 1, title: "Money Printer", subtext: "The biggest all-time winner.",
+      id: 1, title: "Money Printer", subtext: "Biggest lifetime profit. The Bank of England would like a word.",
       categorySlug: "overall-leader",
       player: overall.leader.name,
       value: formatSigned(overall.leader.netLifetime),
@@ -205,7 +205,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
     },
     ...(shark
       ? [{
-          id: 2, title: "Probably Cheating", subtext: "Wins so consistently it raises eyebrows.",
+          id: 2, title: "Probably Cheating", subtext: "Highest share of nights finished up. Statistically suspicious.",
           categorySlug: "the-shark",
           player: shark.leader.name,
           value: `${shark.leader.winRate}%`,
@@ -224,7 +224,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
         } satisfies MetricCard]
       : []),
     {
-      id: 3, title: "Mortgage Material", subtext: "Has pushed the most chips across the table.",
+      id: 3, title: "Mortgage Material", subtext: "Most money bought in, all time. The bank manager is sweating.",
       categorySlug: "the-whale",
       player: whale.leader.name,
       value: formatCurrency(whale.leader.totalBuyIn),
@@ -240,7 +240,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
       trendPositive: true,
     },
     {
-      id: 4, title: "The Pit", subtext: "Took the worst beating in a single night.",
+      id: 4, title: "The Pit", subtext: "Worst loss in a single night. We don't talk about that night.",
       categorySlug: "the-tank",
       player: tank.leader.name,
       value: formatSigned(tank.leader.worstSingleNet),
@@ -254,7 +254,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
       trendPositive: false,
     },
     {
-      id: 5, title: "Food Gremlin", subtext: "Eats more than they play.",
+      id: 5, title: "Food Gremlin", subtext: "Most spent on food, all time. Here for the pizza, stayed for the pizza.",
       categorySlug: "the-vacuum",
       player: vacuum.leader.name,
       value: formatCurrency(vacuum.leader.totalFood),
@@ -270,7 +270,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
       trendPositive: true,
     },
     {
-      id: 6, title: "Part of the Furniture", subtext: "Never misses a session — practically lives at the table.",
+      id: 6, title: "Part of the Furniture", subtext: "Most nights played. We've started forwarding their post here.",
       categorySlug: "the-grinder",
       player: grinder.leader.name,
       value: `${grinder.leader.sessions} Session${grinder.leader.sessions === 1 ? "" : "s"}`,
@@ -292,7 +292,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
       trendPositive: true,
     },
     {
-      id: 7, title: "Cardiac Episode", subtext: "Wild swings between best and worst nights.",
+      id: 7, title: "Cardiac Episode", subtext: "Biggest gap between best and worst night. Someone fetch the defibrillator.",
       categorySlug: "the-maniac",
       player: maniac.leader.name,
       value: `${formatCurrency(maniac.leader.swing)} Swing`,

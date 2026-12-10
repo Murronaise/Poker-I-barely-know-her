@@ -47,15 +47,15 @@ export default async function LeaderboardsPage({
 
   const leaderboardCategories = computeLeaderboardCategories(allGames);
 
-  // Landing defaults to the chart-only "Overall Winners" view; Money
+  // Landing defaults to the chart-only "The Rich List" view; Money
   // Printer and the rest are reachable via the category switcher.
   const rawCategory = resolvedParams?.category;
   const requested = typeof rawCategory === "string" ? rawCategory : (Array.isArray(rawCategory) ? rawCategory[0] : "overall-winners");
   
   const fallbackCategory = {
     slug: "overall-winners",
-    title: "Overall Winners",
-    subtitle: "Lifetime net profit at a glance.",
+    title: "The Rich List",
+    subtitle: "Lifetime profit, top to bottom. Who's minted and who's skint.",
     metricLabel: "Profit",
     rows: [],
   };
@@ -178,7 +178,7 @@ export default async function LeaderboardsPage({
         </div>
       </nav>
 
-      {/* "Overall Winners" landing: lead with the dashboard's chip-stack
+      {/* "The Rich List" landing: lead with the dashboard's chip-stack
           chart instead of a podium so every player is visible at once.
           The named categories (Money Printer, The Pit, etc.) keep their
           podium + ranked-table layout because their metrics don't share

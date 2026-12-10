@@ -32,7 +32,7 @@ export type LeaderboardCategory = {
  */
 export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 
-/** "In Form" looks at each player's last this-many sessions. */
+/** "Purple Patch" looks at each player's last this-many sessions. */
 export const FORM_WINDOW = 5;
 
 export const leaderboardCategoryOrder: string[] = [
@@ -233,16 +233,16 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     (p) => plural(p.winStreak, "night"),
   );
 
-  // 12. In Form — net over each player's last FORM_WINDOW sessions
+  // 12. Purple Patch — net over each player's last FORM_WINDOW sessions
   const formRows = rankBy(playerStats, desc((p) => p.formNet), (p) => formatCurrency(p.formNet, true));
 
   // 13. Lazarus — biggest climb back from a lifetime low
   const lazarusRows = rankBy(playerStats.filter((p) => p.comeback > EPS), desc((p) => p.comeback), (p) => formatCurrency(p.comeback, true));
 
-  // 14. The Rock — smallest spread of results (std dev of session nets)
+  // 14. Ice in the Veins — smallest spread of results (std dev of session nets)
   const rockRows = rankBy(rated, asc((p) => p.stdDev), (p) => `±${formatCurrency(p.stdDev)}`);
 
-  // 15. Cursed — longest run of losing sessions (ties → bigger lifetime loss)
+  // 15. Walked Under a Ladder — longest run of losing sessions (ties → bigger lifetime loss)
   const cursedRows = rankBy(
     playerStats.filter((p) => p.lossStreak > 0),
     (a, b) => b.lossStreak - a.lossStreak || a.netLifetime - b.netLifetime,
@@ -251,22 +251,22 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
 
   const minNote = `Minimum ${MIN_SESSIONS_FOR_RATE_AWARDS} sessions.`;
   const cats: LeaderboardCategory[] = [
-    { slug: "overall-winners", title: "Overall Winners", subtitle: "Lifetime net profit at a glance.", metricLabel: "Profit", signed: true, rows: [] },
-    { slug: "overall-leader", title: "Money Printer", subtitle: "The biggest all-time winner.", metricLabel: "Profit", signed: true, rows: overallLeaderRows },
-    { slug: "the-shark", title: "Probably Cheating", subtitle: `Wins so consistently it raises eyebrows. ${minNote}`, metricLabel: "Win Rate", rows: sharkRows },
-    { slug: "the-jackpot", title: "Jackpot Night", subtitle: "The single biggest night at the table.", metricLabel: "Best Night", signed: true, rows: jackpotRows },
-    { slug: "the-hedge-fund", title: "Hedge Fund", subtitle: `Best return on every pound bought in. ${minNote}`, metricLabel: "ROI", signed: true, rows: hedgeRows },
-    { slug: "the-bread-winner", title: "Bread Winner", subtitle: `Most profit per night, on average. ${minNote}`, metricLabel: "Avg / Night", signed: true, rows: breadRows },
-    { slug: "the-heater", title: "On a Heater", subtitle: "Longest run of winning nights in a row.", metricLabel: "Win Streak", rows: heaterRows },
-    { slug: "the-in-form", title: "In Form", subtitle: `Profit over each player's last ${FORM_WINDOW} sessions.`, metricLabel: `Last ${FORM_WINDOW}`, signed: true, rows: formRows },
-    { slug: "the-lazarus", title: "Lazarus", subtitle: "Biggest climb back from a lifetime low.", metricLabel: "Comeback", signed: true, rows: lazarusRows },
-    { slug: "the-rock", title: "The Rock", subtitle: `Steadiest results — the smallest swings night to night. ${minNote}`, metricLabel: "Spread", rows: rockRows },
-    { slug: "the-whale", title: "Mortgage Material", subtitle: "Has pushed the most chips across the table.", metricLabel: "Total Invested", rows: whaleRows },
-    { slug: "the-tank", title: "The Pit", subtitle: "Took the worst beating in a single night.", metricLabel: "Worst Loss", signed: true, rows: tankRows },
-    { slug: "the-cursed", title: "Cursed", subtitle: "Longest run of losing nights in a row.", metricLabel: "Loss Streak", rows: cursedRows },
-    { slug: "the-vacuum", title: "Food Gremlin", subtitle: "Eats more than they play.", metricLabel: "Food Spend", rows: vacuumRows },
-    { slug: "the-grinder", title: "Part of the Furniture", subtitle: "Never misses a session — practically lives at the table.", metricLabel: "Sessions", rows: grinderRows },
-    { slug: "the-maniac", title: "Cardiac Episode", subtitle: "Wild swings between best and worst nights.", metricLabel: "Max Swing", rows: maniacRows },
+    { slug: "overall-winners", title: "The Rich List", subtitle: "Lifetime profit, top to bottom. Who's minted and who's skint.", metricLabel: "Profit", signed: true, rows: [] },
+    { slug: "overall-leader", title: "Money Printer", subtitle: "Biggest lifetime profit. The Bank of England would like a word.", metricLabel: "Profit", signed: true, rows: overallLeaderRows },
+    { slug: "the-shark", title: "Probably Cheating", subtitle: `Highest share of nights finished up. Statistically suspicious. ${minNote}`, metricLabel: "Win Rate", rows: sharkRows },
+    { slug: "the-jackpot", title: "Jackpot Night", subtitle: "Biggest profit in a single night. Still hasn't bought a round.", metricLabel: "Best Night", signed: true, rows: jackpotRows },
+    { slug: "the-hedge-fund", title: "Hedge Fund", subtitle: `Best return on every pound bought in. Should be running our pensions. ${minNote}`, metricLabel: "ROI", signed: true, rows: hedgeRows },
+    { slug: "the-bread-winner", title: "Bread Winner", subtitle: `Highest average profit per night. Puts food on the table — usually ours. ${minNote}`, metricLabel: "Avg / Night", signed: true, rows: breadRows },
+    { slug: "the-heater", title: "On a Heater", subtitle: "Longest run of winning nights in a row. Someone check the deck.", metricLabel: "Win Streak", rows: heaterRows },
+    { slug: "the-in-form", title: "Purple Patch", subtitle: `Profit over each player's last ${FORM_WINDOW} sessions. Past glories don't count here.`, metricLabel: `Last ${FORM_WINDOW}`, signed: true, rows: formRows },
+    { slug: "the-lazarus", title: "Lazarus", subtitle: "Biggest climb back from their lowest point. Rose from the dead, wallet first.", metricLabel: "Comeback", signed: true, rows: lazarusRows },
+    { slug: "the-rock", title: "Ice in the Veins", subtitle: `Smallest swings night to night. Results flatter than a pint left out overnight. ${minNote}`, metricLabel: "Spread", rows: rockRows },
+    { slug: "the-whale", title: "Mortgage Material", subtitle: "Most money bought in, all time. The bank manager is sweating.", metricLabel: "Total Invested", rows: whaleRows },
+    { slug: "the-tank", title: "The Pit", subtitle: "Worst loss in a single night. We don't talk about that night.", metricLabel: "Worst Loss", signed: true, rows: tankRows },
+    { slug: "the-cursed", title: "Walked Under a Ladder", subtitle: "Longest run of losing nights in a row. Has tried turning their chair round.", metricLabel: "Loss Streak", rows: cursedRows },
+    { slug: "the-vacuum", title: "Food Gremlin", subtitle: "Most spent on food, all time. Here for the pizza, stayed for the pizza.", metricLabel: "Food Spend", rows: vacuumRows },
+    { slug: "the-grinder", title: "Part of the Furniture", subtitle: "Most nights played. We've started forwarding their post here.", metricLabel: "Sessions", rows: grinderRows },
+    { slug: "the-maniac", title: "Cardiac Episode", subtitle: "Biggest gap between best and worst night. Someone fetch the defibrillator.", metricLabel: "Max Swing", rows: maniacRows },
   ];
   return Object.fromEntries(cats.map((c) => [c.slug, c]));
 }
