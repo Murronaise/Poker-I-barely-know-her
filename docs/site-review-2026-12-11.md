@@ -59,20 +59,23 @@
 
 - [ ] **A5. The reset-password page can be misused on an unlocked phone** · S · Should · DB: no (one Supabase setting) · Visual: no · [SEC-8]
   Anyone holding a friend's phone, while it's signed in to the app, can open the reset-password page and set a new password without knowing the old one. Fix: show that form only when someone arrives from a real reset email. In Supabase settings, turn on "Secure password change" and the 8-character rule so the server enforces them as well (whether these are currently off needs checking).
+  **Shipped in v2.12.0 (11 Dec 2026):** the page-side fix (only show the form from a real reset-email link) is live. **Still open:** the two Supabase dashboard settings ("Secure password change", 8-character rule) haven't been checked/turned on — needs Toby.
 
-- [ ] **A6. Take your email out of the public website code** · S · Should · DB: no · Visual: no · [SEC-6, CFG-1]
+- [x] **A6. Take your email out of the public website code** · S · Should · DB: no · Visual: no · [SEC-6, CFG-1]
   Your personal email is written into the code every visitor downloads, which invites phishing and password-reset spam. It is also a back door: that email counts as admin whatever the database says. Fix: decide who is admin only from the admin flag on the account, and keep any email fallback in a hidden server setting. *The reports disagree on severity (SEC: low, CFG: medium). I've rated it Should.* Pairs well with D5.
+  Shipped in v2.12.0 (11 Dec 2026). Every admin check in the code now reads only `users.is_admin`; no email is hard-coded anywhere.
 
-- [ ] **A7. Standard website protections, and keeping out of Google** · S · Should · DB: no · Visual: no · [SEC-9, CFG-3 (needs checking)]
+- [x] **A7. Standard website protections, and keeping out of Google** · S · Should · DB: no · Visual: no · [SEC-9, CFG-3 (needs checking)]
   The site doesn't send the standard browser protections. So another website could show your app invisibly inside its own page and trick you into tapping admin buttons such as "Confirm payment". Also, nothing tells Google not to list pages showing players' names and results. Fix: add the standard protection settings, and add a "please don't index" rule if you want the site kept private (question I8).
+  Shipped in v2.12.0 (11 Dec 2026).
 
 - [ ] **A8. Small hardening batch** · M (all together) · Nice · DB: yes (the last three) · Visual: no · [SEC-7, SEC-13, SEC-10, SEC-12]
   Each of these is low risk:
-  - The scheduled jobs' password can be passed in the web address, which ends up in logs. Remove that option.
-  - The login page shows any text from a link as an official green message. Allow only a fixed set of messages.
-  - Profile photo links can point to any website. Allow only your own storage.
-  - Notification sign-up accepts any web address. Allow only real phone notification services.
-  - Any signed-in player can write fake entries "as Toby" in the (currently unused) activity log. Require their own identity on every entry.
+  - [x] The scheduled jobs' password can be passed in the web address, which ends up in logs. Remove that option. *(shipped v2.12.0)*
+  - [x] The login page shows any text from a link as an official green message. Allow only a fixed set of messages. *(shipped v2.12.0)*
+  - [ ] Profile photo links can point to any website. Allow only your own storage. *(not started — needs a migration)*
+  - [ ] Notification sign-up accepts any web address. Allow only real phone notification services. *(not started — needs a migration)*
+  - [ ] Any signed-in player can write fake entries "as Toby" in the (currently unused) activity log. Require their own identity on every entry. *(not started — needs a migration)*
 
 ## B. Money and game-saving correctness
 
