@@ -120,8 +120,8 @@ export default function AccountPage() {
         if (error && error.code === "PGRST116") {
           // No profile row — usually means the auth.users → users trigger
           // hasn't been installed, or this account predates it. Self-heal by
-          // creating one with a neutral name (not the email's first part,
-          // which could be a roster player's name). Toby can rename it.
+          // creating one with a neutral name (the email's first part often
+          // breaks the player-name rule, e.g. "john.smith"). Toby can rename it.
           const fallbackName = fallbackPlayerName(data.user.id);
           await supabase.from("users").insert({
             user_id: data.user.id,
