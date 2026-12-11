@@ -11,14 +11,15 @@ import AdminGameNotes from "@/components/AdminGameNotes";
 import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { fetchGameNote } from "@/lib/game-notes-db";
-import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
+import { compareGamesNewestFirst } from "@/lib/game-store";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
-import { supabase } from "@/lib/supabase";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
+import { getSignedInUser } from "@/lib/supabase/current-user";
+import { getSharedData } from "@/lib/shared-data";
 import { fetchSettlementRecords } from "@/lib/settlements-db";
 import { accountPlayerKeys, fetchPendingClaimsForGame, type PaymentClaim } from "@/lib/payment-claims";
 import {
@@ -43,47 +44,59 @@ export default async function HistoricalGamePage({
   const sb = await createSupabaseServerClient();
   // Prioritize the DB copy so that dynamic overrides/edits (including seed games overridden in the DB)
   // are loaded immediately, falling back to the hardcoded seed array.
-  const game = (await fetchSavedGame(sb, id)) ?? getHistoricalGame(id);
+  // The game itself, who is signed in (claims check, no network call) and the
+  // shared cached data (all games + avatars) are independent: fetch together.
+  const [savedGame, user, shared] = await Promise.all([
+    fetchSavedGame(sb, id),
+    getSignedInUser(sb),
+    getSharedData(),
+  ]);
+  const game = savedGame ?? getHistoricalGame(id);
   if (!game) notFound();
-  const { data: { user } } = await sb.auth.getUser();
-  const userIsAdmin = await isAdminDb(sb, user?.email);
-  const settlementRecords = await fetchSettlementRecords(sb, game.id);
+
+  // Everything below only needs the game and the user, so run it side by side
+  // instead of one round trip after another. The handles and the admin note
+  // wait only for the admin check.
+  const adminP = isAdminDb(sb, user?.email);
+  const [
+    userIsAdmin,
+    settlementRecords,
+    pendingClaimList,
+    viewer,
+    paymentHandles,
+    adminNote,
+  ] = await Promise.all([
+    adminP,
+    fetchSettlementRecords(sb, game.id),
+    // "I've paid" claims: RLS returns the viewer's own claims, or every claim
+    // for the admin. viewerKeys = the roster names this account plays under.
+    user ? fetchPendingClaimsForGame(sb, game.id) : Promise.resolve([] as PaymentClaim[]),
+    user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
+    // Payment handles for every player on the roster. The helper tolerates the
+    // Phase A migration not being applied yet (returns an empty map).
+    adminP.then((isAdmin) =>
+      loadPaymentHandlesForPlayers(sb, game.players.map((p) => p.name), isAdmin),
+    ),
+    // Admin notes: only fetched when the viewer is admin (RLS rejects others
+    // anyway; skipping the call saves a round trip).
+    adminP.then((isAdmin) => (isAdmin ? fetchGameNote(sb, game.id) : null)),
+  ]);
   // Set form used by the existing settled-state checks; the Map form is
   // used to render "paid {time} by {who}" alongside each tick.
   const settledPlayers = new Set(settlementRecords.keys());
-  // "I've paid" claims: RLS returns the viewer's own claims, or every claim
-  // for the admin. viewerKeys = the roster names this account plays under.
-  const [pendingClaimList, viewer] = await Promise.all([
-    user ? fetchPendingClaimsForGame(sb, game.id) : Promise.resolve([] as PaymentClaim[]),
-    user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
-  ]);
   const pendingClaims: Record<string, PaymentClaim> = Object.fromEntries(
     pendingClaimList.map((c) => [c.playerKey, c]),
   );
-  // Fetch payment handles for every player on the roster (admin + everyone
-  // else, in case the admin → player payout case shows up). The helper
-  // tolerates the Phase A migration not being applied yet — it just
-  // returns an empty map and the deep-link chips don't render.
-  const paymentHandles = await loadPaymentHandlesForPlayers(
-    sb,
-    game.players.map((p) => p.name),
-    userIsAdmin,
-  );
-  // Admin notes — only fetched (and rendered) when the viewer is admin. The
-  // RLS policy on game_notes already rejects non-admin reads, but skipping
-  // the call entirely saves a round-trip for everyone else.
-  const adminNote = userIsAdmin ? await fetchGameNote(sb, game.id) : null;
 
-  // Fetch avatar URLs from Supabase
-  const { data: playerRows } = await supabase
-    .from("players")
-    .select("name, avatar_url")
-    .in("name", game.players.map(p => p.name));
+  // Avatar URLs for this roster, from the shared cache (no database call).
   const avatarMap: Record<string, string> = {};
-  (playerRows ?? []).forEach(r => { if (r.avatar_url) avatarMap[r.name] = r.avatar_url; });
+  for (const p of game.players) {
+    const url = shared.avatarMap[p.name];
+    if (url) avatarMap[p.name] = url;
+  }
 
   // Achievements this game unlocked: games up to and including it vs before.
-  const allGames = (await fetchEffectiveGames(sb).catch(() => [])).filter((g) => g.id !== game.id);
+  const allGames = shared.games.filter((g) => g.id !== game.id);
   const upToHere = [game, ...allGames.filter((g) => compareGamesNewestFirst(g, game) > 0)];
   const unlocked = newlyEarned(upToHere.slice(1), upToHere);
 

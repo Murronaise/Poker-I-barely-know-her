@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkAvatar } from "@/lib/shrink-avatar";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef } from "react";
@@ -53,11 +54,13 @@ export default function NewPlayerPage() {
 
       // 1. Try Supabase storage upload (best effort)
       if (selectedFile) {
-        const fileExt = selectedFile.name.split(".").pop();
+        // Shrink big photos in the browser first (256 px is plenty for an avatar).
+        const toUpload = await shrinkAvatar(selectedFile);
+        const fileExt = toUpload.name.split(".").pop();
         const fileName = `${trimmed.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${fileExt}`;
         const { error: uploadError } = await sb.storage
           .from("avatars")
-          .upload(fileName, selectedFile);
+          .upload(fileName, toUpload);
         if (!uploadError) {
           const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
           finalAvatarUrl = data.publicUrl;

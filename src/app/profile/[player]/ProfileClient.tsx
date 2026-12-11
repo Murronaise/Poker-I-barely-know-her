@@ -5,6 +5,7 @@
 // numbers are in the HTML. Only the personal checks (who is signed in, are
 // they the owner / an admin) run in the browser.
 
+import { shrinkAvatar } from "@/lib/shrink-avatar";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -244,6 +245,9 @@ export default function ProfileClient({
 
     try {
       setIsUploading(true);
+      // Shrink big photos in the browser first (256 px is plenty for an avatar).
+      const toUpload = await shrinkAvatar(file);
+      const uploadExt = toUpload.name.split(".").pop()?.toLowerCase() ?? ext;
 
       // Use the SSR-aware client so the upload + upsert carry the user's
       // auth cookie. Storage RLS and the players-table policy reject
@@ -253,11 +257,11 @@ export default function ProfileClient({
       // Use the validated extension rather than blindly trusting whatever
       // the filename ended in — a "totally-safe.png.exe" would otherwise
       // sneak through.
-      const fileName = `${playerName.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${ext}`;
+      const fileName = `${playerName.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${uploadExt}`;
 
       const { error: uploadError } = await sb.storage
         .from("avatars")
-        .upload(fileName, file, { contentType: file.type });
+        .upload(fileName, toUpload, { contentType: toUpload.type });
 
       if (uploadError) {
         console.error("Error uploading avatar:", uploadError);

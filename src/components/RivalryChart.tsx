@@ -17,9 +17,8 @@ import {
 } from "recharts";
 import type { SharedGame } from "@/lib/rivalries";
 import { formatCurrency, formatGameDate } from "@/lib/format";
+import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
 
-export const RIVAL_A_COLOR = "#39FF14";
-export const RIVAL_B_COLOR = "#E879F9";
 
 function poundTick(v: number): string {
   const abs = Math.abs(v);

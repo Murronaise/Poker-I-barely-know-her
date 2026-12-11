@@ -2,7 +2,8 @@
 
 // Feed for the TV page when it's opened with a signed key (?k=) and no login:
 // polls /api/tv/<id> (service-role read, server-side) every couple of
-// seconds. Without a key the page uses the normal signed-in feed
+// seconds while the game is live, then once a minute after it has ended.
+// Without a key the page uses the normal signed-in feed
 // (useLiveGameFeed) instead.
 
 import { useEffect, useState } from "react";
@@ -12,6 +13,8 @@ import type { SpectatorFeed } from "./live-spectator";
 export type TvFeed = SpectatorFeed | { status: "bad-link" };
 
 const POLL_MS = 2000;
+// Once the game has ended (or is missing) nothing changes quickly: check rarely.
+const IDLE_POLL_MS = 60_000;
 
 type ApiBody = {
   status?: string;
@@ -27,6 +30,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let ctl: AbortController | null = null;
     let haveRow = false;
+    let nextPollMs = POLL_MS;
 
     const tick = async () => {
       ctl = new AbortController();
@@ -48,6 +52,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
         if (body.status === "live" && body.row && isLiveGameSnapshot(body.row.state)) {
           const updatedAtMs = Number(body.row.updatedAtMs) || 0;
           haveRow = true;
+          nextPollMs = POLL_MS;
           setFeed({
             status: "live",
             realtime: false,
@@ -61,6 +66,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
           });
         } else if (body.status === "ended" || body.status === "missing") {
           haveRow = false;
+          nextPollMs = IDLE_POLL_MS;
           setFeed({ status: body.status });
         } else {
           throw new Error("unexpected response");
@@ -71,7 +77,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
       } finally {
         clearTimeout(abortTimer);
       }
-      if (!cancelled) timer = setTimeout(() => void tick(), POLL_MS);
+      if (!cancelled) timer = setTimeout(() => void tick(), nextPollMs);
     };
 
     void tick();

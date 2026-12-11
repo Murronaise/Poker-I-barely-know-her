@@ -11,8 +11,9 @@
 // Where files can't be shared (desktop), save the PNG and copy the caption.
 //
 // The poster is tied to a fingerprint of the game's players and nets: when an
-// edit changes it, the old picture is dropped and a new one is made. A poster
-// older than POSTER_MAX_AGE_MS at tap time is also remade ("tap again").
+// edit changes it, the old picture is dropped and a new one is made. The URL's
+// version is a hash of that fingerprint, so the same game state is served from
+// the CDN copy and an edit gets a fresh URL.
 // The route marks data failures with the x-poster-empty header (and
 // Cache-Control: no-store); that counts as a failure here.
 
@@ -20,10 +21,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { buildResultsCaption } from "@/lib/game-share";
+import { posterVersion } from "@/lib/poster-version";
 
-const POSTER_MAX_AGE_MS = 10 * 60 * 1000;
-
-type MadePoster = { file: File; fingerprint: string; madeAt: number };
+type MadePoster = { file: File; fingerprint: string };
 
 export function useResultsPosterShare(
   gameId: string,
@@ -39,13 +39,13 @@ export function useResultsPosterShare(
 
   const loadPoster = useCallback(async (): Promise<File> => {
     const requestId = ++latestRequestRef.current;
-    const res = await fetch(`/api/share/game-poster/${encodeURIComponent(gameId)}?v=${Date.now()}`);
+    const res = await fetch(`/api/share/game-poster/${encodeURIComponent(gameId)}?v=${posterVersion(fingerprint)}`);
     if (!res.ok || res.headers.get("x-poster-empty")) throw new Error("Couldn't make the poster.");
     const blob = await res.blob();
     const file = new File([blob], `poker-results-${gameId}.png`, { type: "image/png" });
     // A newer request (the game was edited meanwhile) owns the state.
     if (requestId === latestRequestRef.current) {
-      setPoster({ file, fingerprint, madeAt: Date.now() });
+      setPoster({ file, fingerprint });
     }
     return file;
   }, [gameId, fingerprint]);
@@ -77,15 +77,14 @@ export function useResultsPosterShare(
     if (posterBusy) return;
     const caption = buildResultsCaption(window.location.origin, gameId);
 
-    const stale = poster ? Date.now() - poster.madeAt > POSTER_MAX_AGE_MS : false;
-    if (!posterFile || stale) {
-      // Not ready yet (slow connection), or too old to trust: make it now.
+    if (!posterFile) {
+      // Not ready yet (slow connection): make it now.
       // The tap's permission to open the share sheet will have run out, so
       // ask for one more tap.
       setPosterBusy(true);
       try {
         await loadPoster();
-        toast.success(posterFile ? "Poster refreshed — tap Share results again" : "Poster ready — tap Share results again");
+        toast.success("Poster ready — tap Share results again");
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
       } finally {

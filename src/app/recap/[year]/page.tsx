@@ -4,9 +4,8 @@ import {
   Trophy, Calendar, Coins, Crown,
   TrendingUp, Pizza, Users, Activity, Zap,
 } from "lucide-react";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { getSharedData } from "@/lib/shared-data";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
 import SeasonChampions from "@/components/SeasonChampions";
@@ -15,7 +14,9 @@ import AwardsNight from "@/components/AwardsNight";
 import { computeAwards } from "@/lib/awards";
 
 
-export const dynamic = "force-dynamic";
+// Public data from the shared cache (src/lib/shared-data.ts); keep equal to
+// SAFETY_REVALIDATE_SECONDS. The cache itself is dropped on every edit.
+export const revalidate = 300;
 
 function parseYear(input: string): number | null {
   const n = parseInt(input, 10);
@@ -38,19 +39,9 @@ export default async function YearlyRecapPage({
   const year = parseYear(yearParam);
   if (!year) notFound();
 
-  const sb = await createSupabaseServerClient();
-  const allGames = await fetchEffectiveGames(sb);
+  const { games: allGames, avatarMap } = await getSharedData();
   const games = allGames.filter((g) => yearOfDate(g.date) === year);
   if (games.length === 0) notFound();
-
-  // Avatars for the leaders we end up surfacing.
-  const { data: playerRows } = await sb
-    .from("players")
-    .select("name, avatar_url");
-  const avatarMap: Record<string, string> = {};
-  (playerRows ?? []).forEach((p: { name: string; avatar_url?: string | null }) => {
-    if (p.avatar_url) avatarMap[p.name] = p.avatar_url;
-  });
 
   // ---- Derived stats ------------------------------------------------------
   const totalGames = games.length;

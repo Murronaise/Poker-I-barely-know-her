@@ -1,5 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { getSharedData } from "@/lib/shared-data";
 import {
   computeHeadToHead,
   computeRivalRecords,
@@ -18,8 +17,8 @@ export default async function RivalsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const sb = await createSupabaseServerClient();
-  const games = await fetchEffectiveGames(sb);
+  // Public data only: read from the shared server cache, no database call.
+  const { games } = await getSharedData();
   const params = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 

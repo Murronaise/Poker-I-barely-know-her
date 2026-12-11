@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus, Swords } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import LifetimeProfitChart from "@/components/LifetimeProfitChart";
+import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 import { getSharedData } from "@/lib/shared-data";
 import {
   computeLeaderboardCategories,

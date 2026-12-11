@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
+import { posterVersion } from "@/lib/poster-version";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -376,7 +377,7 @@ export default function PollsCalendarClient() {
     const startedAt = Date.now();
     posterLoadingSigRef.current = sig;
     try {
-      const res = await fetch(`/api/share/poll-poster?v=${startedAt}`);
+      const res = await fetch(`/api/share/poll-poster?v=${posterVersion(sig)}`);
       if (!res.ok) throw new Error("Couldn't make the poster.");
       // The route draws an empty card (and says so) when it couldn't read the poll.
       if (res.headers.get("x-poster-empty")) throw new Error(POSTER_LOAD_FAILED);

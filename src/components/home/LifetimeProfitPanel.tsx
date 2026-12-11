@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
-import LifetimeProfitChart from "@/components/LifetimeProfitChart";
+import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 
 type Props = {
   players: { name: string; profit: number; magnitude: number }[];
