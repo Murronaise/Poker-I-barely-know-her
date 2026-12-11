@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261203180653.
 -- ============================================================================
 -- Seed the hardcoded historical games into games / game_players
 -- ----------------------------------------------------------------------------

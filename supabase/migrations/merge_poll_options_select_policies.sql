@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210144808.
 -- poll_options had two permissive policies both covering SELECT for everyone:
 --   poll_options_select       (SELECT, USING true)
 --   poll_options_write_admin  (ALL, USING/WITH CHECK current_user_is_admin())

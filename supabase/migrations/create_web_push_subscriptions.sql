@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261202201635.
 -- ============================================================================
 -- Web push subscriptions for the website installed to a home screen (PWA)
 -- ----------------------------------------------------------------------------

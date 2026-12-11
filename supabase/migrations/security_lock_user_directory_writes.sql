@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261211160600.
 -- Security fix (review 2026-12-11).
 --
 -- 1. user_directory is a simple view over public.users, so Postgres made it

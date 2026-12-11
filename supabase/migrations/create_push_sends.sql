@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261203180651.
 -- ============================================================================
 -- push_sends: idempotency ledger for server-sent push notifications
 -- ----------------------------------------------------------------------------

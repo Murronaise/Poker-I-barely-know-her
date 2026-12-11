@@ -1,3 +1,4 @@
+-- STATUS: NOT APPLIED - game_photos.player_name is missing from the live DB (checked 2026-12-11). Needs Toby's approval before running.
 -- ============================================================================
 -- Phase E.2 — Per-player photo tags
 -- ----------------------------------------------------------------------------

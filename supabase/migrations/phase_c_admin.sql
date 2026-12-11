@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - applied by hand before migration tracking began; its objects exist in the live DB (checked 2026-12-11).
 -- ============================================================================
 -- Phase C — Admin tooling tables
 -- ----------------------------------------------------------------------------

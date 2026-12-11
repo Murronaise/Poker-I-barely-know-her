@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210144742.
 -- Wrap auth.uid() in (select ...) inside 27 RLS policies so Postgres evaluates it
 -- once per query instead of once per row (advisor: auth_rls_initplan).
 -- Each policy is dropped and recreated with the same name, table, command,

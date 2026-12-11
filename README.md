@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Poker Tracker
 
-## Getting Started
+Poker Tracker is a private web app (a PWA) for a home poker game. It records games and
+results, works out who owes whom, keeps the leaderboards and player history, runs the
+weekend game poll, and sends push notifications.
 
-First, run the development server:
+- **Live site:** https://poker-i-barely-know-her.vercel.app (deployed by Vercel)
+- **Stack:** Next.js 16 (App Router), React 19, Tailwind v4, Framer Motion, Recharts,
+  Supabase (Postgres, auth, storage, realtime), Vitest and ESLint.
+- **Node.js:** use Node 22 or newer (CI runs Node 22).
+
+## Documentation
+
+Read **[docs/HANDOFF.md](docs/HANDOFF.md)** first. It covers the rules, the privacy and
+security model, and how to ship. Also useful:
+
+- [AGENTS.md](AGENTS.md): notes for AI coding sessions
+- [AUTH_SETUP.md](AUTH_SETUP.md): accounts, roles and permissions
+- [supabase/migrations/](supabase/migrations/): database migrations. The header of each
+  file says whether it is applied.
+
+## Environment variables
+
+The code reads these variables (names only). Set them in `.env.local` for local work and
+in the Vercel project for the live site:
+
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `RSVP_ACTION_SECRET`,
+`TV_TOKEN_SECRET`, `REMINDER_AFTER_DAYS`, `REMINDER_MAX_PLAYERS`, `REMINDER_WEBHOOK_URL`,
+`EXPO_ACCESS_TOKEN`.
+
+Never commit real values. `.env*` files are git-ignored.
+
+## Running locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run these before pushing:
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx vitest run          # unit tests
+npx eslint src          # lint
+npx next build --webpack
+npx tsc --noEmit -p .   # type check
+```

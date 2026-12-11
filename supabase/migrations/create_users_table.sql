@@ -1,3 +1,5 @@
+-- STATUS: APPLIED - applied by hand before migration tracking began; users table exists in the live DB (checked 2026-12-11).
+-- WARNING: re-running this file restores the public users_select_all policy (USING true) and undoes privacy_b_lock_users.sql. Do not re-run.
 -- ============================================================================
 -- Users table + RLS + auto-create trigger
 -- ----------------------------------------------------------------------------

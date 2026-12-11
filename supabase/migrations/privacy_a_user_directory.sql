@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210130840.
 -- Privacy step A (additive, safe to apply before the code ships).
 -- A public directory of accounts with only what other people need:
 -- who someone is (user id <-> player name) and whether they're an admin.

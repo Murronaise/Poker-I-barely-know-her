@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261205213454.
 -- ============================================================================
 -- Live games: Realtime for spectators
 -- ----------------------------------------------------------------------------

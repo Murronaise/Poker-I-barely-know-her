@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261202174711.
 -- ============================================================================
 -- Push tokens for the companion phone app (Expo / React Native)
 -- ----------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210130018.
 -- Supabase security advisor fixes (no behaviour change):
 -- pin search_path on the updated_at trigger functions, and stop the
 -- sign-up trigger function being callable through the public API

@@ -1,3 +1,4 @@
+-- STATUS: NEVER APPLIED - superseded by 20261211 storage/name migrations; do not run
 -- ============================================================================
 -- Security advisor fixes — RLS, function search_path, SECURITY DEFINER perms
 -- ----------------------------------------------------------------------------

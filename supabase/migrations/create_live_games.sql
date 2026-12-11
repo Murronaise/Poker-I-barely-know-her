@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261203180649.
 -- ============================================================================
 -- Live games: cloud autosave for in-progress sessions
 -- ----------------------------------------------------------------------------

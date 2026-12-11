@@ -20,9 +20,9 @@ This creates the `users` profile table and:
 - A trigger on `auth.users` so a profile row is created automatically on signup (no orphan auth users).
 - A unique index on `lower(player_name)` so player names are case-insensitive unique.
 - A trigger that keeps `updated_at` fresh.
-- RLS policies — anyone can read, only owners can insert/update, and a user **cannot** flip their own `is_admin` from the client.
+- RLS policies — each person reads only their own row, admins read all, and everyone else gets public names from the `user_directory` view (see the "Privacy and security model" section of [`docs/HANDOFF.md`](docs/HANDOFF.md)). Owners can insert/update their own row, and a user **cannot** flip their own `is_admin` from the client. Which migrations are applied is recorded in the header of each file in [`supabase/migrations/`](supabase/migrations/).
 
-The migration is idempotent — re-run it any time to update policies or triggers.
+This migration is already applied. Do not re-run it: it would restore the old public read policy on `users` (see the warning in the file header).
 
 ### 2. Promote yourself to admin
 
@@ -90,6 +90,5 @@ users
 ```
 
 ## Future Enhancements
-- RSVP system for upcoming games
 - Per-user avatar upload from the account page
 - Email notifications for game updates / settlement reminders
