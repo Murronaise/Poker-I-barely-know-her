@@ -2,7 +2,8 @@
 //
 // Admin "Send push reminder" on /games/poll: a general "go vote" push to
 // everyone who has the app (phone-app token or website push subscription)
-// and has NOT voted (yes/maybe) on any upcoming date of a still-open poll.
+// and has NOT voted (yes/maybe) on any of the next four dates shown on the
+// poll poster (the same dates as the WhatsApp poster).
 //
 // dryRun returns the counts without sending or recording anything.
 // Double-send guard: refuses with 409 if one went out in the last 12 hours,
@@ -17,7 +18,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { sendPushToUsers } from "@/lib/push";
-import { claimPushSend, releasePushSend, reachablePushUserIds, todayIsoLondon } from "@/lib/push-sends";
+import { claimPushSend, releasePushSend, reachablePushUserIds } from "@/lib/push-sends";
+import { fetchPollTiles } from "@/lib/poll-og-data";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import {
   VOTE_REMINDER_TITLE,
@@ -63,21 +65,12 @@ export async function POST(req: NextRequest) {
   if (lastErr) return fail(500, `last send check: ${lastErr.message}`);
   const recentlySentAt = (lastRows?.[0] as { sent_at: string } | undefined)?.sent_at ?? null;
 
-  // ---- Upcoming options in open polls ---------------------------------------------
-  const { data: openPolls, error: pollsErr } = await sb.from("polls").select("id").eq("status", "open");
-  if (pollsErr) return fail(500, `polls fetch: ${pollsErr.message}`);
-  const pollIds = ((openPolls ?? []) as { id: string }[]).map((p) => p.id);
-
-  let upcomingIds = new Set<string>();
-  if (pollIds.length > 0) {
-    const { data: opts, error: optsErr } = await sb
-      .from("poll_options")
-      .select("id")
-      .in("poll_id", pollIds)
-      .gte("game_date", todayIsoLondon());
-    if (optsErr) return fail(500, `options fetch: ${optsErr.message}`);
-    upcomingIds = new Set(((opts ?? []) as { id: string }[]).map((o) => o.id));
-  }
+  // ---- The dates the poster shows ------------------------------------------------
+  // "Has voted" means a yes/maybe on one of the next four dates on the poster
+  // (src/lib/poll-og-data.ts), not on any future date of any open poll.
+  const tilesRes = await fetchPollTiles(sb);
+  if (!tilesRes.ok) return fail(500, "poll dates fetch failed");
+  const upcomingIds = tilesRes.optionIds;
 
   let voted = new Set<string>();
   if (upcomingIds.size > 0) {

@@ -19,7 +19,8 @@ import {
 // A fixed template: only the four date tiles carry data (date, yes-vote
 // COUNT, confirmed state; never names). Fewer than four upcoming dates, or any
 // data error, leaves dimmed "—" tiles in the same frame, and the route never
-// returns an error status. `v` is ignored: it only gives each share a fresh URL.
+// returns an error status. On a data error the empty frame is sent with
+// `Cache-Control: no-store` and `x-poster-empty: 1` so the app can refuse to share it. `v` is ignored: it only gives each share a fresh URL.
 export const dynamic = "force-dynamic";
 
 const W = 1080;
@@ -62,11 +63,16 @@ function Poster({ tiles }: { tiles: PollTile[] }) {
 }
 
 export async function GET() {
-  const [fonts, tiles] = await Promise.all([loadPosterFonts(), fetchPollTiles()]); // tiles: [] on any error
-  return new ImageResponse(<Poster tiles={tiles} />, {
+  const [fonts, data] = await Promise.all([loadPosterFonts(), fetchPollTiles()]);
+  // A data error still renders the (empty) frame, but must not be cached and is flagged so
+  // the app can tell it apart from a genuinely empty poll.
+  const headers: Record<string, string> = data.ok
+    ? { "Cache-Control": CACHE }
+    : { "Cache-Control": "no-store", "x-poster-empty": "1" };
+  return new ImageResponse(<Poster tiles={data.tiles} />, {
     width: W,
     height: H,
     ...(fonts.length ? { fonts } : {}),
-    headers: { "Cache-Control": CACHE },
+    headers,
   });
 }

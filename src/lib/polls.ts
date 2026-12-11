@@ -68,6 +68,32 @@ export function tallyPoll(poll: PollWithDetails): Map<string, OptionTally> {
   return out;
 }
 
+/** A signed-in user's optimistic vote that hasn't been confirmed by the database yet. */
+export type PendingVote = {
+  userId: string;
+  /** The vote the user wants on this option, or null when they toggled it off. */
+  rsvp: Rsvp | null;
+};
+
+/**
+ * Re-apply optimistic votes on top of freshly fetched rsvps, so a refetch that
+ * was answered before a write landed can't undo a newer vote. Keys of
+ * `pending` are option ids. Other people's rsvps and untouched options pass
+ * through unchanged.
+ */
+export function overlayPendingVotes(
+  fetched: readonly Rsvp[],
+  pending: ReadonlyMap<string, PendingVote>,
+): Rsvp[] {
+  if (pending.size === 0) return fetched.slice();
+  const out = fetched.filter((r) => {
+    const p = pending.get(r.poll_option_id);
+    return !(p && p.userId === r.user_id);
+  });
+  for (const p of pending.values()) if (p.rsvp) out.push(p.rsvp);
+  return out;
+}
+
 /** Suggested winner = option with most yes votes; ties broken by maybe count. */
 export function suggestWinner(poll: PollWithDetails): PollOption | null {
   if (poll.options.length === 0) return null;
@@ -228,6 +254,22 @@ export function nextMonthlyBoundaryPair(after: Date): {
     nextMonth.getMonth(),
   );
   return { lastFriday, firstFridayNext };
+}
+
+/**
+ * The boundary pair to highlight for "today". `nextMonthlyBoundaryPair` needs
+ * the last Friday to be strictly after its input, so passing today on the last
+ * Friday/Saturday/Sunday of a month skipped the weekend being played right now.
+ * Anchor on the day before this weekend's Friday instead (Mon-Thu already
+ * resolve to the upcoming Friday, so those days are unchanged).
+ */
+export function currentOrNextBoundaryPair(today: Date): {
+  lastFriday: Date;
+  firstFridayNext: Date;
+} {
+  const after = fridayOf(today);
+  after.setDate(after.getDate() - 1);
+  return nextMonthlyBoundaryPair(after);
 }
 
 /** Is `friday` the first OR last Friday of its month? */
