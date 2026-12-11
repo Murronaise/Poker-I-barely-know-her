@@ -27,6 +27,23 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.10.2",
+    date: "December 11, 2026",
+    summary: "Site check-up: fixes and auto game-on",
+    items: [
+      { type: "feature", text: "Dates with 4+ yes votes in the coming week now lock in automatically each morning, and everyone gets the game-on notification." },
+      { type: "fix", text: "Tapping a day twice quickly on the polls page no longer loses your vote." },
+      { type: "fix", text: "Locked-in dates now show as confirmed on shared poll pictures." },
+      { type: "fix", text: "Signing in from a payments link now takes you back to the Payments tab." },
+      { type: "fix", text: "The phone menu closes when you change page, and Awards Night shows everyone's photo." },
+      { type: "fix", text: "The results poster shows poker winnings, matching the Standings tab." },
+      { type: "improvement", text: "Shared posters are made faster." },
+      { type: "fix", text: "Security: player profiles can no longer be edited through the player list, and sign-in links can't redirect to other sites.", adminOnly: true },
+      { type: "fix", text: "Remind unpaid: the 12-hour limit now works, and a database hiccup can no longer remind people who've paid.", adminOnly: true },
+      { type: "fix", text: "Vote reminders now go to anyone who hasn't voted on the next four dates, and shared posters refresh when votes change.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.10.1",
     date: "December 11, 2026",
     summary: "Payment reminders",
