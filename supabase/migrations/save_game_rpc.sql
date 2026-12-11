@@ -1,7 +1,7 @@
 -- ============================================================================
 -- save_game(p_game jsonb, p_players jsonb): save a game all-or-nothing
 -- ----------------------------------------------------------------------------
--- NOT YET APPLIED — needs Toby's approval.
+-- APPLIED 11 Dec 2026.
 --
 -- What it does
 --   Saving or editing a game used to be three separate requests from the
