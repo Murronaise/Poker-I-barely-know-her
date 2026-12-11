@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — needs Toby's approval
+-- STATUS: APPLIED 11 Dec 2026 (approved by Toby)
 --
 -- Review item A1 (findings SEC-1 and SEC-3): lock down photo storage.
 --

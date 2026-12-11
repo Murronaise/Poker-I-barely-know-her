@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — needs Toby's approval
+-- STATUS: APPLIED 11 Dec 2026 (approved by Toby)
 --
 -- Review item A8, database parts only (findings SEC-13, SEC-10, SEC-12).
 -- Each part is low risk on its own; they are grouped to save a round trip.
