@@ -13,7 +13,32 @@ const SKIP_PATH_PREFIXES = [
   "/admin/visits",
 ];
 
+// Best-effort per-instance throttle: 60 requests/minute per IP.
+const THROTTLE_MAX = 60;
+const THROTTLE_WINDOW_MS = 60_000;
+const hits = new Map<string, { count: number; reset: number }>();
+
+function overLimit(ip: string): boolean {
+  const now = Date.now();
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (v.reset <= now) hits.delete(k);
+  }
+  const e = hits.get(ip);
+  if (!e || e.reset <= now) {
+    hits.set(ip, { count: 1, reset: now + THROTTLE_WINDOW_MS });
+    return false;
+  }
+  e.count += 1;
+  return e.count > THROTTLE_MAX;
+}
+
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  if (overLimit(ip)) return new Response(null, { status: 204 });
+
   let body: { path?: unknown };
   try {
     body = await request.json();
@@ -22,8 +47,8 @@ export async function POST(request: Request) {
   }
 
   const path = typeof body.path === "string" ? body.path : null;
-  if (!path) {
-    return NextResponse.json({ ok: false, error: "missing path" }, { status: 400 });
+  if (!path || !path.startsWith("/") || path.length > 300) {
+    return NextResponse.json({ ok: false, error: "invalid path" }, { status: 400 });
   }
   if (SKIP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p))) {
     return NextResponse.json({ ok: true, skipped: true });
@@ -57,7 +82,7 @@ export async function POST(request: Request) {
   // always be populated. Fall back to a one-off uuid just in case.
   const cookieVal = request.headers.get("cookie") ?? "";
   const cookieMatch = cookieVal.match(new RegExp(`(?:^|; )${VISITOR_COOKIE}=([^;]+)`));
-  const deviceId = cookieMatch?.[1] ?? null;
+  const deviceId = cookieMatch?.[1]?.slice(0, 100) ?? null;
   const anonCookie = deviceId ?? crypto.randomUUID();
 
   // Signed-in visitors are keyed by user_id so the same person across two
@@ -78,8 +103,8 @@ export async function POST(request: Request) {
     email: user?.email ?? null,
     player_name: playerName,
     path,
-    user_agent: userAgent?.slice(0, 500) ?? null,
-    referer: referer?.slice(0, 500) ?? null,
+    user_agent: userAgent?.slice(0, 300) ?? null,
+    referer: referer?.slice(0, 300) ?? null,
   });
 
   if (error) {

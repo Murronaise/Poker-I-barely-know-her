@@ -207,6 +207,24 @@ export default function NavBar() {
   // Phone menu: tapping anywhere outside it closes it (and that tap doesn't
   // also press whatever was underneath). Escape closes it too.
   const navRef = useRef<HTMLElement>(null);
+
+  // Close on route change.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMobileMenuOpen(false);
+  }
+
+  // Close when the viewport reaches the desktop layout (md+).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onOutside = (e: Event) => {

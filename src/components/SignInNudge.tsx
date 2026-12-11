@@ -125,8 +125,20 @@ export default function SignInNudge() {
     setShownOn(null);
   };
 
+  // Hide while the install card is on screen (they share the same spot),
+  // reacting to it appearing after the nudge is already visible.
+  const [installPromptUp, setInstallPromptUp] = useState(false);
+  useEffect(() => {
+    const check = () => setInstallPromptUp(Boolean(document.querySelector("[data-install-prompt]")));
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+
   const { text } = copyFor(pathname);
-  const show = shownOn === pathname && signedIn === false && !isQuietRoute(pathname);
+  const show =
+    shownOn === pathname && signedIn === false && !isQuietRoute(pathname) && !installPromptUp;
 
   return (
     <AnimatePresence>
@@ -152,7 +164,7 @@ export default function SignInNudge() {
             <p className="text-sm font-semibold text-white/90">{text}</p>
             <div className="mt-3 flex items-center gap-2">
               <Link
-                href={`/login?next=${encodeURIComponent(pathname)}`}
+                href={`/login?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}
                 onClick={() => setShownOn(null)}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-xs font-black uppercase tracking-widest text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
               >
