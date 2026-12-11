@@ -1,17 +1,17 @@
-// Data for the "results / pay up" poster (/api/share/game-poster/<id>).
+// Data for the results poster (/api/share/game-poster/<id>).
 //
 // Money model is host-collects-all: every loser pays the host, and the host
 // pays the winners once MORE THAN HALF of the losers have paid.
 //
-// Amounts are the same "combined" figure the ledger (ledger.ts) and the
+// Nets are the same "combined" figure the ledger (ledger.ts) and the
 // Pay-winners screen (admin/payouts) settle on: poker net minus the player's
-// food share (the food payer doesn't pay themselves). So "−£12" on the poster
-// is exactly what that player has to send the host.
+// food share (the food payer doesn't pay themselves). The poster shows the
+// winners' amounts only; losers are shown by name, never with a debt.
 //
 // "Paid" comes from game_settlements (one row per ticked player, player_key =
 // lower-cased name). For a loser a row means "paid the host"; for a winner it
-// means "the host has paid them out". The host is the hub: shown with their
-// result but never counted as owing or being owed.
+// means "the host has paid them out". The host is the hub: they can appear
+// as a winner, but never as a loser or break-even, and never in the count.
 
 import type { HistoricalGame } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
@@ -28,9 +28,11 @@ export type PosterPlayer = {
 
 export type PosterResult = {
   winners: PosterPlayer[]; // biggest win first
-  losers: PosterPlayer[]; // biggest loss first
+  /** Players who owe the host, biggest loss first (never the host). */
+  losers: PosterPlayer[];
+  /** Broke even (never the host). */
   evens: PosterPlayer[];
-  /** Losers who owe the host (host excluded). */
+  /** losers.length. */
   owing: number;
   paidCount: number;
   /** Losers that must have paid before winners get paid: more than half. */
@@ -63,17 +65,16 @@ export function computePosterResult(
     .filter((p) => p.net > 0.005)
     .sort((a, b) => b.net - a.net);
   const losers = all
-    .filter((p) => p.net < -0.005)
+    .filter((p) => !p.host && p.net < -0.005)
     .sort((a, b) => a.net - b.net);
-  const evens = all.filter((p) => Math.abs(p.net) <= 0.005);
-  const counted = losers.filter((p) => !p.host);
-  const paidCount = counted.filter((p) => p.paid).length;
-  const threshold = majorityOf(counted.length);
+  const evens = all.filter((p) => !p.host && Math.abs(p.net) <= 0.005);
+  const paidCount = losers.filter((p) => p.paid).length;
+  const threshold = majorityOf(losers.length);
   return {
     winners,
     losers,
     evens,
-    owing: counted.length,
+    owing: losers.length,
     paidCount,
     threshold,
     reached: paidCount >= threshold,

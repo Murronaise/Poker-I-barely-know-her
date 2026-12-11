@@ -354,22 +354,11 @@ export function CardsArt({ width, height, cardW: cardWidth }: { width: number; h
   );
 }
 
-/** Two stacked lines: metallic white over neon green ("POKER" / "NIGHT" by default). */
-export function Headline({
-  size,
-  align = "center",
-  top = "POKER",
-  bottom = "NIGHT",
-}: {
-  size: number;
-  align?: "center" | "flex-start";
-  top?: string;
-  bottom?: string;
-}) {
+export function Headline({ size, align = "center" }: { size: number; align?: "center" | "flex-start" }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: align }}>
       <div style={{ display: "flex", fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 0.86, color: "transparent", backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 45%, #C9CED8 100%)", backgroundClip: "text" }}>
-        {top}
+        POKER
       </div>
       <div
         style={{
@@ -382,7 +371,7 @@ export function Headline({
           textShadow: "0 0 24px rgba(57,255,20,0.75), 0 0 70px rgba(57,255,20,0.45)",
         }}
       >
-        {bottom}
+        NIGHT
       </div>
     </div>
   );
