@@ -5,8 +5,9 @@
 //
 // Nets are the same "combined" figure the ledger (ledger.ts) and the
 // Pay-winners screen (admin/payouts) settle on: poker net minus the player's
-// food share (the food payer doesn't pay themselves). The poster shows the
-// winners' amounts only; losers are shown by name, never with a debt.
+// food share (the food payer doesn't pay themselves). The poster itself only
+// draws the winners and never reads paid status; the loser / paid fields are
+// kept for callers that want them.
 //
 // "Paid" comes from game_settlements (one row per ticked player, player_key =
 // lower-cased name). For a loser a row means "paid the host"; for a winner it
