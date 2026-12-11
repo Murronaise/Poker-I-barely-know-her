@@ -316,17 +316,21 @@
 
 ## I. Questions only Toby can answer
 
-- [ ] **I1.** Do you still create weekend-by-weekend polls, or only use the yearly calendar? (G1)
-- [ ] **I2.** Who has notifications turned on? The database shows only 1 registered phone. Is it yours? (F1, C4)
-- [ ] **I3.** On 4 Dec a first table (6 players, £225 of buy-ins, started 21:02) was abandoned, and a new one (7 players, £335) was started a minute later and saved. Were all of the first table's buy-ins carried into the saved game? If not, some of that night's money isn't recorded. Can the leftover be discarded? (B9, MON-10)
+- [x] **I1.** Do you still create weekend-by-weekend polls, or only use the yearly calendar? (G1)
+  **Answered 11 Dec: only the Yearly Calendar now.** The weekly-poll code can be removed when picked up (see G1).
+- [x] **I2.** Who has notifications turned on? The database shows only 1 registered phone. Is it yours? (F1, C4)
+  **Answered 11 Dec: yes, that's Toby.** No one else has turned notifications on — worth a nudge to the group.
+- [x] **I3.** 4 Dec game: the first (abandoned) table was never saved to the database at all — only the second table (7 players, £335, buy-ins = cash-outs) exists for that night. **Checked 11 Dec: nothing to merge or discard; the £225 was simply never recorded.** (B9, MON-10)
 - [ ] **I4.** Signed-out visitors can see the list of account names and your payment handles. Are you happy to keep that? My recommendation is yes (H2).
 - [ ] **I5.** Should players be able to change their own player name, or only you? I recommend only you (A2).
-- [ ] **I6.** When someone signs up with an existing player's name, should you just get an alert, or should they wait for your approval? (A3)
+- [x] **I6.** When someone signs up with an existing player's name, should you just get an alert, or should they wait for your approval? (A3)
+  **Answered 11 Dec: just alert Toby**, no approval gate. (Note: since I5/A2 shipped as "lock only taken names", an existing name can't actually be claimed by someone else anyway — this only matters if that policy changes.)
 - [ ] **I7.** For auto-confirm, if Friday and Saturday tie on votes, which night should win? (C1)
 - [ ] **I8.** Should the site be hidden from Google and other search engines? (A7)
-- [ ] **I9.** Do friends mostly pay you in cash or by bank transfer? Is "I've paid" worth keeping? (G5)
-- [ ] **I10.** Can I correct the two existing games' dates (30 Aug to 29 Aug, and 5 Dec to 4 Dec)? Neither change moves a game into a different season. (B2)
-- [ ] **I11.** Does anyone else ever host or pay for the food? If so, Create Game needs "host" and "food payer" choices. Food and venue are currently fixed to you. (FEAT-12)
+- [x] **I9.** Do friends mostly pay you in cash or by bank transfer? Is "I've paid" worth keeping? (G5)
+  **Answered 11 Dec: remove it.** This is a real build/removal task (payment-claims feature, `payment_claims` table, the Remind Unpaid flow, settlement-reminder copy) — not done yet, needs its own pass.
+- [x] **I10.** Correct two existing games' dates (30 Aug → 29 Aug, 5 Dec → 4 Dec). **Applied 11 Dec** (migration `i10_fix_two_game_dates`, backed up first; neither change moves a game into a different season). (B2)
+- [x] **I11.** Does anyone else ever host or pay for food? **Answered 11 Dec: no, leave fixed to Toby.** No build needed; revisit if this changes. (FEAT-12)
 - [ ] **I12.** Should people who voted "maybe" get the "Poker tonight" alert? (C3)
 
 ---

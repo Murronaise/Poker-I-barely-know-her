@@ -8,6 +8,23 @@
 > - Not done from the table below: B3 and B10, plus the drafts `wip/sec-app`, `wip/money-flow`, `wip/bugs`, `wip/perf` and `wip/housekeeping` (all still unreviewed).
 > - Untested, because they need Toby's login: saving a game via the RPC, the Edit date picker, and the read-only name box.
 > - Supabase `apply_migration` prompts Toby on screen and expires after 10 minutes. Apply only while he's present, and do it yourself: helpers won't accept relayed approval.
+>
+> **Update 11 Dec 2026, later (same session, now Sonnet 5):** efficiency setup done
+> (`npm run check`, trimmed `AGENTS.md`, "Working efficiently" section in this file's
+> parent — see `docs/HANDOFF.md`) and pushed. Toby also answered all 7 open I-questions
+> in `docs/site-review-2026-12-11.md` section I (each now ticked with his answer):
+> - **I1** only Yearly Calendar now — the weekly-poll code (G1) can be removed.
+> - **I2** the 1 registered phone is Toby's.
+> - **I3** checked: the 4 Dec abandoned table was never saved; nothing to merge/discard.
+> - **I6** name claims just alert Toby, no approval gate.
+> - **I9** remove "I've paid" — **not done yet**, real build: `payment_claims` table,
+>   the Remind Unpaid button/flow, settlement-reminder copy all reference it.
+> - **I10** APPLIED: corrected game dates 30 Aug→29 Aug and 5 Dec→4 Dec (migration
+>   `i10_fix_two_game_dates`, a one-off data fix, not in `supabase/migrations/`).
+> - **I11** leave food/host fixed to Toby, no build needed.
+>
+> Not pushed/shipped: removing "I've paid" (I9) and removing the weekly-poll code (I1)
+> are real follow-up tasks, not yet started.
 
 
 **When / who:** 11 Dec 2026, ~18:10, Claude Opus 5.5 on Toby's SECOND account, stopped at 97% usage.
