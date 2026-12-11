@@ -1,5 +1,21 @@
 # Where things stand
 
+> **Update 11 Dec 2026, later still (same session, Sonnet 5) — interrupted mid-task:**
+> Toby's "What's next" question led to reviewing `wip/sec-app` next (it's the
+> biggest remaining ready-to-review item: SEC-8 reset-password misuse, SEC-6 the
+> admin-email fallback, SEC-9 clickjacking/robots, plus the rest of A8). I had just:
+> - ticked A1, A2, B1, B2 in `docs/site-review-2026-12-11.md` (shipped in v2.11.0
+>   but never marked) — **committed locally, NOT pushed** (push needs Toby's "push it").
+> - created `../wt-sec-app` (worktree on branch `wip/sec-app`, junction + `.env.local`
+>   copied in) to review that branch. **No review has started yet** — the diff
+>   (25 files) is unread. Read it fresh: don't assume anything about it from this
+>   note.
+>
+> Next step: review `wip/sec-app`'s diff against A5/A6/A7/A8 in
+> `docs/site-review-2026-12-11.md`, run `npm run check` on it, then report findings
+> to Toby before merging anything. If you don't need the worktree, it's safe to
+> `git worktree remove ../wt-sec-app` and start over from the branch instead.
+
 > **Update 11 Dec 2026, evening (first account, Opus 5.5):** v2.11.0 is LIVE (be229f8, checks green).
 > - Shipped: A1 photo lockdown, A8 hardening (DB parts), B1 all-or-nothing save (`save_game` RPC), B2 London-time dates and Edit date picker, A2 app side (read-only name box).
 > - Applied to production with Toby's OK: `20261211_storage_lockdown.sql`, `20261211_hardening_batch.sql` and `save_game_rpc.sql`.

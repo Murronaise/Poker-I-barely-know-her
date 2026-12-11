@@ -45,10 +45,10 @@
 
 ## A. Fix now (security and data safety)
 
-- [ ] **A1. Lock down the photo storage** · S · Must · DB: yes · Visual: no · [SEC-1, SEC-3; confirmed on the live database]
+- [x] **A1. Lock down the photo storage** · S · Must · DB: yes · Visual: no · [SEC-1, SEC-3; confirmed on the live database]
   Anyone, even without signing in, can delete or replace any of the 18 profile photos. Because the web address stays the same, a replaced photo shows up on every page and poster. They can also dump unlimited files of any type or size into your storage. The unused "game photos" folder lets any signed-in player do the same. Fix: only signed-in people can upload, only the photo's owner or you can replace or delete it, files are limited to 5 MB and images only, and the unused game-photos folder stays shut until that feature exists.
 
-- [ ] **A2. Stop people taking or changing player names** · M · Must · DB: yes · Visual: small (the name box on Account becomes "ask Toby to rename") · [SEC-2 parts 1-2, SEC-4, BUG-5]
+- [x] **A2. Stop people taking or changing player names** · M · Must · DB: yes · Visual: small (the name box on Account becomes "ask Toby to rename") · [SEC-2 parts 1-2, SEC-4, BUG-5]
   Anyone with the link can sign up as one of the 9 roster players who has no account, or rename themselves to someone else. From then on they get that person's "you owe £x" alerts and can press "I've paid" in their name. Honest renames are risky too: they silently cut a player off from their own history and balance. A player can also put a friend's email on their own account row, which then makes the friend's signup fail. Fix: the database enforces tidy, unique names (2-24 letters or numbers, no stray spaces), only you can rename a player once the name is set, and players can edit only their own payment handles.
 
 - [ ] **A3. Alert Toby when a new account claims an existing player** · S (alert) / M (approval step) · Should · DB: only for the approval step · Visual: small · [SEC-2 part 3, UX-11 part]
@@ -76,10 +76,10 @@
 
 ## B. Money and game-saving correctness
 
-- [ ] **B1. Make saving a game all-or-nothing** · M · Must · DB: yes (a new "save game" step in the database) · Visual: no · [MON-1, BUG-12; code checked: src/lib/games-db.ts:112-137]
+- [x] **B1. Make saving a game all-or-nothing** · M · Must · DB: yes (a new "save game" step in the database) · Visual: no · [MON-1, BUG-12; code checked: src/lib/games-db.ts:112-137]
   Saving or editing a game deletes all its players and then adds them back, as separate steps. If the phone loses signal in between, the game is left with nobody in it and drops out of every balance and leaderboard. From the History "Edit" screen there is no way back. A double-tap on End Game also runs two saves at once. Fix: one database step that either completes fully or changes nothing, and refuses to save unless buy-ins equal cash-outs to the penny. Grey out End Game while it is saving. *This hasn't happened yet. The reports disagree on severity (MON: high, BUG: medium). I've rated it Must because it is real money.*
 
-- [ ] **B2. Put games on the right date** · S · Must · DB: no · Visual: small (a date picker) · [MON-3, BUG-3, MON-4; code checked: LiveGameBoard.tsx:1094, games-db.ts:238-244]
+- [x] **B2. Put games on the right date** · S · Must · DB: no · Visual: small (a date picker) · [MON-3, BUG-3, MON-4; code checked: LiveGameBoard.tsx:1094, games-db.ts:238-244]
   A game is dated when End Game is tapped, so a Saturday game that ends at 2am is saved as Sunday. This has already happened twice (the 29 Aug and 4 Dec games). A New Year's Eve game that finishes after midnight would count towards 2027 and change the Q4 champion. Separately, typing "05/12/2026" in the Edit box can store 12 May while the page shows 5 Dec. Fix: date games by their start time, and replace the free-text Edit date box with a date picker. Do this before 31 Dec, then correct the two existing games (question I10).
 
 - [ ] **B3. Editing a game after people have paid** · S (quick step) / M (full fix) · Should · DB: only for the full fix · Visual: small · [MON-2, SEC-5, MON-7 claim part]
