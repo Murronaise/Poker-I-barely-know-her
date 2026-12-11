@@ -13,6 +13,20 @@
 //   can lock the early or late option independently as the calendar
 //   approaches each.
 //
+// Auto-confirm (year-round calendar poll): the verdict pass above never
+// touches the "Yearly Calendar" poll's own status. Instead, every calendar
+// date that is within the next 7 days (UK date, today included) and has at
+// least DEFAULT_MIN_PLAYERS yes voters, and isn't already confirmed, is
+// locked in via confirmDate (src/lib/game-confirm.ts), exactly as if the
+// admin had pressed "Confirm this date" (push_sends "game-confirmed" row +
+// "Game on" pushes), with no one excluded. Reported as `summary.autoConfirm`.
+// Since the cron runs once a day (08:00 UTC), a date that reaches quorum
+// later in the day is picked up the next morning.
+//
+// ?dryRun=1: only the auto-confirm step runs, read-only — it lists what would
+// be confirmed (and how many would be notified). No verdicts, no writes, no
+// pushes, no reminders.
+//
 // Also: after the verdict pass, sends the game-weekend push reminder (see
 // src/lib/rsvp-reminders.ts) on the Monday before a first/last weekend of
 // the month. Its result is reported as `summary.reminders`. Then, on the
@@ -40,6 +54,9 @@ import {
 } from "@/lib/polls";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
+import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
+import { addDaysIso, AUTO_CONFIRM_WINDOW_DAYS, selectAutoConfirmDates } from "@/lib/auto-confirm";
+import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +118,7 @@ async function runHousekeeping() {
     if (poll.options.length === 0) continue;
 
     // Skip the yearly calendar poll — it should never be confirmed or cancelled by cron.
+    // (Its individual dates are auto-confirmed separately, see runAutoConfirm.)
     if (poll.notes && poll.notes.includes("Yearly Calendar")) continue;
 
     const threshold = poll.min_players ?? DEFAULT_MIN_PLAYERS;
@@ -176,6 +194,84 @@ async function runHousekeeping() {
   return summary;
 }
 
+// Auto-confirm calendar dates that reached quorum within the next 7 days.
+// Never changes any poll's status. Never throws.
+async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
+  const today = todayIsoLondon(now);
+  const cutoff = addDaysIso(today, AUTO_CONFIRM_WINDOW_DAYS);
+  const threshold = DEFAULT_MIN_PLAYERS;
+  const out = {
+    dryRun,
+    window: { from: today, to: cutoff },
+    threshold,
+    candidates: [] as { date: string; optionId: string; yes: number }[],
+    results: [] as ConfirmDateResult[],
+    errors: [] as string[],
+  };
+  try {
+    const sb = createSupabaseServiceClient();
+
+    // The yearly poll(s) covering the window (it can cross New Year).
+    const yearIsos = Array.from(new Set([today, cutoff].map((d) => `${d.slice(0, 4)}-01-01`)));
+    const { data: pollRows, error: pollsErr } = await sb
+      .from("polls")
+      .select("id, notes")
+      .in("weekend_start_date", yearIsos);
+    if (pollsErr) throw new Error(`calendar polls fetch: ${pollsErr.message}`);
+    const pollIds = ((pollRows ?? []) as { id: string; notes: string | null }[])
+      .filter((p) => p.notes?.includes("Yearly Calendar"))
+      .map((p) => p.id);
+    if (pollIds.length === 0) return out;
+
+    const { data: optionRows, error: optionsErr } = await sb
+      .from("poll_options")
+      .select("id, game_date")
+      .in("poll_id", pollIds)
+      .gte("game_date", today)
+      .lte("game_date", cutoff)
+      .order("game_date")
+      .order("id");
+    if (optionsErr) throw new Error(`calendar options fetch: ${optionsErr.message}`);
+    const options = (optionRows ?? []) as { id: string; game_date: string }[];
+    if (options.length === 0) return out;
+
+    const { data: rsvpRows, error: rsvpErr } = await sb
+      .from("rsvps")
+      .select("poll_option_id, user_id, response")
+      .in(
+        "poll_option_id",
+        options.map((o) => o.id),
+      );
+    if (rsvpErr) throw new Error(`rsvps fetch: ${rsvpErr.message}`);
+
+    const confirmed = await fetchPushSendRefs(
+      sb,
+      "game-confirmed",
+      options.map((o) => o.game_date),
+    );
+    if (confirmed.error) throw new Error(`confirmed dates: ${confirmed.error}`);
+
+    out.candidates = selectAutoConfirmDates({
+      options,
+      rsvps: (rsvpRows ?? []) as { poll_option_id: string; user_id: string; response: string }[],
+      confirmedDates: confirmed.refs,
+      today,
+      threshold,
+    });
+
+    for (const pick of out.candidates) {
+      const result = await confirmDate(sb, pick.optionId, { actorUserId: null, dryRun });
+      out.results.push(result);
+      if (!result.ok) out.errors.push(`confirm ${pick.date}: ${result.error}`);
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[poll-housekeeping] auto-confirm failed", err);
+    out.errors.push(message);
+  }
+  return out;
+}
+
 // Game-weekend push reminders ride along on this daily cron. Runs AFTER the
 // verdict pass and never throws, so a push failure can't affect verdicts.
 async function runReminders() {
@@ -200,21 +296,34 @@ async function runGameDay() {
 
 async function runAll() {
   const summary = await runHousekeeping();
+  // Before the reminders, so a freshly confirmed weekend doesn't also get a
+  // "get your votes in" nudge.
+  const autoConfirm = await runAutoConfirm(false);
   const reminders = await runReminders();
   const gameDay = await runGameDay();
-  return { ...summary, reminders, gameDay };
+  return { ...summary, autoConfirm, reminders, gameDay };
+}
+
+function isDryRun(req: NextRequest): boolean {
+  const v = req.nextUrl.searchParams.get("dryRun");
+  return v === "1" || v === "true";
+}
+
+async function handle(req: NextRequest) {
+  const auth = requireCronAuth(req);
+  if (auth) return auth;
+  if (isDryRun(req)) {
+    const autoConfirm = await runAutoConfirm(true);
+    return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
+  }
+  const summary = await runAll();
+  return NextResponse.json({ ok: true, summary });
 }
 
 export async function GET(req: NextRequest) {
-  const auth = requireCronAuth(req);
-  if (auth) return auth;
-  const summary = await runAll();
-  return NextResponse.json({ ok: true, summary });
+  return handle(req);
 }
 
 export async function POST(req: NextRequest) {
-  const auth = requireCronAuth(req);
-  if (auth) return auth;
-  const summary = await runAll();
-  return NextResponse.json({ ok: true, summary });
+  return handle(req);
 }

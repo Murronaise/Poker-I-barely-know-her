@@ -1,14 +1,13 @@
 // POST /api/push/game-confirmed   body: { optionId: string }
 //
 // Admin locks in a date on the year-round calendar poll (/games/poll, long-
-// press a day → "Confirm this date"). Records the confirmation and notifies:
+// press a day → "Confirm this date"). Records the confirmation and notifies
+// everyone who said yes plus everyone else with notifications on (except
+// anyone who said no). The admin who confirms is not notified.
 //
-//   * everyone who said yes to that date:
-//       "Game on: Sat 6 Dec at 7:30pm" / "5 playing so far: Toby, Harry, …"
-//   * everyone else with notifications on (except anyone who said no):
-//       "Game on, are you in?" / "Sat 6 Dec at 7:30pm. 5 in so far. Tap to join."
-//
-// The admin who confirms is not notified.
+// The confirm-and-notify core lives in src/lib/game-confirm.ts (confirmDate),
+// shared with the daily poll-housekeeping cron, which auto-confirms calendar
+// dates within 7 days that reach the minimum number of players.
 //
 // The confirmation itself is the push_sends row (kind "game-confirmed",
 // ref = the YYYY-MM-DD date). It doubles as the idempotency key (confirming
@@ -22,33 +21,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
-import { sendPushToUsers, type PushResult } from "@/lib/push";
-import {
-  claimPushSend,
-  formatIsoDateShort,
-  formatStartTime,
-  reachablePushUserIds,
-  todayIsoLondon,
-} from "@/lib/push-sends";
+import { confirmDate } from "@/lib/game-confirm";
 
 export const dynamic = "force-dynamic";
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 function fail(status: number, error: string) {
   return NextResponse.json({ ok: false, error }, { status });
-}
-
-/** "Toby, Harry and Sam" / "Toby, Harry, Sam and 3 others". */
-function namesPreview(names: string[], max = 3): string {
-  if (names.length === 0) return "";
-  if (names.length <= max) {
-    return names.length === 1
-      ? names[0]
-      : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  }
-  const rest = names.length - max;
-  return `${names.slice(0, max).join(", ")} and ${rest} other${rest === 1 ? "" : "s"}`;
 }
 
 export async function POST(req: NextRequest) {
@@ -71,121 +49,7 @@ export async function POST(req: NextRequest) {
     return fail(500, err instanceof Error ? err.message : String(err));
   }
 
-  const { data: option, error: optionErr } = await sb
-    .from("poll_options")
-    .select("id, game_date, start_time")
-    .eq("id", optionId)
-    .maybeSingle();
-  if (optionErr) return fail(500, `option fetch: ${optionErr.message}`);
-  if (!option) return fail(404, "calendar date not found");
-
-  const { game_date: date, start_time: startTime } = option as {
-    id: string;
-    game_date: string;
-    start_time: string | null;
-  };
-  if (!ISO_DATE.test(date)) return fail(500, "calendar date is malformed");
-  if (date < todayIsoLondon()) return fail(400, "that date has already passed");
-
-  // ---- Who's in? (every option on that date, in case two polls share it) -----
-  const { data: sameDay, error: sameDayErr } = await sb
-    .from("poll_options")
-    .select("id")
-    .eq("game_date", date);
-  if (sameDayErr) return fail(500, `options fetch: ${sameDayErr.message}`);
-  const optionIds = Array.from(
-    new Set([optionId, ...((sameDay ?? []) as { id: string }[]).map((o) => o.id)]),
-  );
-
-  const { data: rsvpRows, error: rsvpErr } = await sb
-    .from("rsvps")
-    .select("user_id, response")
-    .in("poll_option_id", optionIds);
-  if (rsvpErr) return fail(500, `rsvps fetch: ${rsvpErr.message}`);
-  const rsvps = (rsvpRows ?? []) as { user_id: string; response: string }[];
-  const yes = new Set(rsvps.filter((r) => r.response === "yes").map((r) => r.user_id));
-  const no = new Set(
-    rsvps.filter((r) => r.response === "no" && !yes.has(r.user_id)).map((r) => r.user_id),
-  );
-
-  // ---- Record the confirmation (idempotency key) ------------------------------
-  const claim = await claimPushSend(sb, "game-confirmed", date);
-  if (claim.status === "duplicate") {
-    return NextResponse.json({ ok: true, date, alreadyConfirmed: true });
-  }
-  if (claim.status === "error") {
-    console.error("[push/game-confirmed] claim failed", claim.error);
-    return fail(503, `couldn't record the confirmation: ${claim.error}`);
-  }
-
-  // ---- Build messages ------------------------------------------------------------
-  const errors: string[] = [];
-
-  let yesNames: string[] = [];
-  if (yes.size > 0) {
-    const { data: userRows, error: usersErr } = await sb
-      .from("user_directory")
-      .select("user_id, player_name")
-      .in("user_id", Array.from(yes));
-    if (usersErr) errors.push(`names fetch: ${usersErr.message}`);
-    yesNames = ((userRows ?? []) as { user_id: string; player_name: string }[])
-      .map((u) => u.player_name)
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b));
-  }
-
-  let reachable: string[] = [];
-  try {
-    reachable = await reachablePushUserIds(sb);
-  } catch (err) {
-    errors.push(err instanceof Error ? err.message : String(err));
-  }
-
-  const yesRecipients = Array.from(yes).filter((id) => id !== user.id);
-  const otherRecipients = reachable.filter(
-    (id) => id !== user.id && !yes.has(id) && !no.has(id),
-  );
-
-  const day = formatIsoDateShort(date);
-  const time = formatStartTime(startTime);
-  const when = time ? `${day} at ${time}` : day;
-  const webUrl = `/games/poll?date=${date}`;
-  const inCount = yes.size;
-  const preview = namesPreview(yesNames);
-
-  const empty: PushResult = { sent: 0, errors: [] };
-  const [yesResult, othersResult] = await Promise.all([
-    yesRecipients.length > 0
-      ? sendPushToUsers(yesRecipients, {
-          title: `Game on: ${when}`,
-          body: preview
-            ? `${inCount} playing so far: ${preview}. See you there!`
-            : "You're in. See you there!",
-          url: "/",
-          webUrl,
-          type: "game-confirmed",
-        })
-      : Promise.resolve(empty),
-    otherRecipients.length > 0
-      ? sendPushToUsers(otherRecipients, {
-          title: "Game on, are you in?",
-          body: `${when}. ${inCount === 0 ? "Be the first in" : `${inCount} in so far`}. Tap to join.`,
-          url: "/",
-          webUrl,
-          type: "game-confirmed",
-          rsvp: { optionIds: [optionId], lastDate: date },
-        })
-      : Promise.resolve(empty),
-  ]);
-  errors.push(...yesResult.errors, ...othersResult.errors);
-  if (errors.length > 0) console.error("[push/game-confirmed] send errors", errors);
-
-  return NextResponse.json({
-    ok: true,
-    confirmed: true,
-    date,
-    yes: { recipients: yesRecipients.length, sent: yesResult.sent },
-    others: { recipients: otherRecipients.length, sent: othersResult.sent },
-    ...(errors.length > 0 ? { errors } : {}),
-  });
+  const result = await confirmDate(sb, optionId, { actorUserId: user.id });
+  if (!result.ok) return fail(result.status, result.error);
+  return NextResponse.json(result);
 }
