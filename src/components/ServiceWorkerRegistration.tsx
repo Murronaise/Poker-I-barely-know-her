@@ -11,11 +11,19 @@
 // Updates are also checked whenever the app returns to the foreground, which
 // is how a home-screen app that stays open for days still finds them.
 //
+// Push: on every app load, if this browser already holds a push subscription
+// (notifications switched On), it is re-saved on the server through the
+// idempotent register_web_push call, so a phone whose first save failed or
+// whose push address changed starts receiving alerts again. The service worker
+// also tells open pages when it had to re-subscribe (pushsubscriptionchange).
+//
 // Suppressed in development to avoid stale service workers caching a
 // half-broken bundle while iterating.
 
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ensureWebPushRegistered } from "@/lib/web-push-client";
 
 const UPDATE_TOAST_ID = "sw-update-available";
 // Don't re-check for an update more often than this when the app is
@@ -81,6 +89,15 @@ export default function ServiceWorkerRegistration() {
       });
     };
 
+    const resaveWebPush = () => {
+      if (cancelled) return;
+      void ensureWebPushRegistered(createSupabaseBrowserClient());
+    };
+
+    const onWorkerMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === "PUSH_SUBSCRIPTION_CHANGED") resaveWebPush();
+    };
+
     const register = async () => {
       try {
         // updateViaCache "none": always re-check sw.js itself so push
@@ -91,6 +108,7 @@ export default function ServiceWorkerRegistration() {
         if (reg.waiting) promptUpdate();
         watchInstalling(reg.installing);
         reg.addEventListener("updatefound", onUpdateFound);
+        resaveWebPush();
       } catch (err) {
         // Failures here are non-fatal — the app works without the SW;
         // only PWA install, push and the offline screen are affected.
@@ -99,6 +117,7 @@ export default function ServiceWorkerRegistration() {
     };
 
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    navigator.serviceWorker.addEventListener("message", onWorkerMessage);
     document.addEventListener("visibilitychange", onVisibilityChange);
     register();
 
@@ -106,6 +125,7 @@ export default function ServiceWorkerRegistration() {
       cancelled = true;
       registration?.removeEventListener("updatefound", onUpdateFound);
       navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      navigator.serviceWorker.removeEventListener("message", onWorkerMessage);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);

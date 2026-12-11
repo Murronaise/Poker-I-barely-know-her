@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { Bell, BellOff, BellRing, Send, Smartphone } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { VAPID_PUBLIC_KEY } from "@/lib/web-push-config";
+import { ensureWebPushRegistered } from "@/lib/web-push-client";
 import {
   DEFAULT_NOTIFICATION_PREFS,
   NOTIFICATION_TYPES,
@@ -222,11 +223,27 @@ export default function NotificationSettings() {
     try {
       const reg = await getRegistration();
       const sub = await reg.pushManager.getSubscription();
-      setStatus(sub && Notification.permission === "granted" ? "on" : "off");
+      if (!sub || Notification.permission !== "granted") {
+        setStatus("off");
+        return;
+      }
+      // The browser holds a subscription, but the server may not know about
+      // it (a save that half-failed, or a rotated address). Re-save it, and
+      // only show "On" once the server has it.
+      const saved = await ensureWebPushRegistered(supabase);
+      if (saved.status === "registered") {
+        setStatus("on");
+      } else {
+        setStatus("off");
+        setMessage({
+          kind: "error",
+          text: "Couldn't confirm this device with the server. Tap Turn on to try again.",
+        });
+      }
     } catch {
       setStatus("off");
     }
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     // Browser-only checks; deferred so it never runs during SSR/hydration.
@@ -267,7 +284,9 @@ export default function NotificationSettings() {
         kind: "error",
         text: err instanceof Error ? `Couldn't turn on notifications: ${err.message}` : "Couldn't turn on notifications.",
       });
-      await refresh();
+      // The browser may hold a subscription the server never saved, so do
+      // not let a status re-check report "On" here.
+      setStatus("off");
     } finally {
       setBusy(null);
     }

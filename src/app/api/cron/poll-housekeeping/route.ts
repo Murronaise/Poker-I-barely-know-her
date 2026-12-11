@@ -212,7 +212,14 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     const sb = createSupabaseServiceClient();
 
     // The yearly poll(s) covering the window (it can cross New Year).
-    const yearIsos = Array.from(new Set([today, cutoff].map((d) => `${d.slice(0, 4)}-01-01`)));
+    // One night per weekend: look at whole Fri-Mon weekends, including the
+    // days just before today and just after the window, so a night that is
+    // already confirmed (or still to come) is taken into account.
+    const rangeStart = addDaysIso(today, -3);
+    const rangeEnd = addDaysIso(cutoff, 3);
+    const yearIsos = Array.from(
+      new Set([rangeStart, today, cutoff, rangeEnd].map((d) => `${d.slice(0, 4)}-01-01`)),
+    );
     const { data: pollRows, error: pollsErr } = await sb
       .from("polls")
       .select("id, notes")
@@ -227,8 +234,8 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
       .from("poll_options")
       .select("id, game_date")
       .in("poll_id", pollIds)
-      .gte("game_date", today)
-      .lte("game_date", cutoff)
+      .gte("game_date", rangeStart)
+      .lte("game_date", rangeEnd)
       .order("game_date")
       .order("id");
     if (optionsErr) throw new Error(`calendar options fetch: ${optionsErr.message}`);
@@ -244,11 +251,11 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
       );
     if (rsvpErr) throw new Error(`rsvps fetch: ${rsvpErr.message}`);
 
-    const confirmed = await fetchPushSendRefs(
-      sb,
-      "game-confirmed",
-      options.map((o) => o.game_date),
-    );
+    // Every date in the range, not just calendar-option dates: a night
+    // confirmed by hand counts even if it has no option row here.
+    const rangeDates: string[] = [];
+    for (let d = rangeStart; d <= rangeEnd; d = addDaysIso(d, 1)) rangeDates.push(d);
+    const confirmed = await fetchPushSendRefs(sb, "game-confirmed", rangeDates);
     if (confirmed.error) throw new Error(`confirmed dates: ${confirmed.error}`);
 
     out.candidates = selectAutoConfirmDates({

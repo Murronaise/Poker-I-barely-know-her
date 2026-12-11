@@ -2,10 +2,11 @@
 //
 // Called once a day from the poll-housekeeping cron (08:00 UTC). When today
 // (UK date) is a confirmed game date (a push_sends "game-confirmed" row, see
-// /api/push/game-confirmed), everyone reachable who said yes, or hasn't
-// answered, gets "Poker tonight — N in so far". Anyone who said no is left
-// alone. Players who haven't answered also get the one-tap "I'm in" /
-// "I'm out" buttons.
+// /api/push/game-confirmed), everyone reachable who said yes, maybe, or
+// hasn't answered, gets "Poker tonight — N in so far". Anyone who said no is
+// left alone. Players who said maybe ("You said maybe. Are you in?") or
+// haven't answered ("Are you in?") also get the one-tap "I'm in" / "I'm out"
+// buttons.
 //
 // Once per date: a push_sends "game-day" row (ref = YYYY-MM-DD) is claimed
 // before sending and released again if nothing at all could be delivered,
@@ -15,6 +16,7 @@
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers, type PushResult } from "@/lib/push";
+import { selectGameDayGroups } from "@/lib/reminder-recipients";
 import {
   claimPushSend,
   fetchPushSendRefs,
@@ -30,7 +32,7 @@ export type GameDayReminderResult =
       skipped: false;
       date: string;
       inCount: number;
-      recipients: { in: number; unanswered: number };
+      recipients: { in: number; maybe: number; unanswered: number };
       sent: number;
       errors: string[];
     };
@@ -59,18 +61,18 @@ export async function sendGameDayReminders(now: Date = new Date()): Promise<Game
     .in("poll_option_id", optionIds);
   if (rsvpErr) throw new Error(`rsvps fetch: ${rsvpErr.message}`);
   const rsvps = (rsvpRows ?? []) as { user_id: string; response: string }[];
-  const yes = new Set(rsvps.filter((r) => r.response === "yes").map((r) => r.user_id));
-  const answered = new Set(rsvps.map((r) => r.user_id));
 
   const reachable = await reachablePushUserIds(sb);
-  const inRecipients = reachable.filter((id) => yes.has(id));
-  const unanswered = reachable.filter((id) => !answered.has(id));
-  if (inRecipients.length + unanswered.length === 0) {
+  const groups = selectGameDayGroups({ reachableUserIds: reachable, rsvps });
+  const inRecipients = groups.in;
+  const maybeRecipients = groups.maybe;
+  const unanswered = groups.unanswered;
+  if (inRecipients.length + maybeRecipients.length + unanswered.length === 0) {
     return {
       skipped: false,
       date,
-      inCount: yes.size,
-      recipients: { in: 0, unanswered: 0 },
+      inCount: groups.inCount,
+      recipients: { in: 0, maybe: 0, unanswered: 0 },
       sent: 0,
       errors: [],
     };
@@ -83,38 +85,56 @@ export async function sendGameDayReminders(now: Date = new Date()): Promise<Game
 
   // ---- Send -----------------------------------------------------------------
   const time = formatStartTime(options.find((o) => o.start_time)?.start_time);
-  const inCount = yes.size;
+  const inCount = groups.inCount;
   const title = `Poker tonight — ${inCount} in so far`;
   const starts = time ? `Starts ${time}. ` : "";
   const webUrl = `/games/poll?date=${date}`;
   const optionId = optionIds.length === 1 ? optionIds[0] : null;
+  // Buttons only when the date maps to a single calendar option, so
+  // "I'm in" can't land on a stray duplicate poll.
+  const buttons = optionId ? { rsvp: { optionIds: [optionId], lastDate: date } } : {};
 
   const empty: PushResult = { sent: 0, errors: [] };
-  const [inResult, openResult] = await Promise.all([
-    inRecipients.length > 0
-      ? sendPushToUsers(inRecipients, {
+  const sendGroup = (users: string[], body: string, withButtons: boolean): Promise<PushResult> =>
+    users.length === 0
+      ? Promise.resolve(empty)
+      : sendPushToUsers(users, {
           title,
-          body: `${starts}See you there!`,
+          body,
           url: "/",
           webUrl,
           type: "game-day",
-        })
-      : Promise.resolve(empty),
-    unanswered.length > 0
-      ? sendPushToUsers(unanswered, {
-          title,
-          body: `${starts}Are you in?`,
-          url: "/",
-          webUrl,
-          type: "game-day",
-          // Buttons only when the date maps to a single calendar option, so
-          // "I'm in" can't land on a stray duplicate poll.
-          ...(optionId ? { rsvp: { optionIds: [optionId], lastDate: date } } : {}),
-        })
-      : Promise.resolve(empty),
-  ]);
-  const sent = inResult.sent + openResult.sent;
-  const errors = [...inResult.errors, ...openResult.errors];
+          ...(withButtons ? buttons : {}),
+        });
+
+  // sendPushToUsers is meant never to throw, but if it does after the claim
+  // above, the reminder must not be lost for the day: release and report.
+  let results: PushResult[];
+  try {
+    results = await Promise.all([
+      sendGroup(inRecipients, `${starts}See you there!`, false),
+      sendGroup(maybeRecipients, `${starts}You said maybe. Are you in?`, true),
+      sendGroup(unanswered, `${starts}Are you in?`, true),
+    ]);
+  } catch (err) {
+    const errors = [`send: ${err instanceof Error ? err.message : String(err)}`];
+    const releaseErr = await releasePushSend(sb, "game-day", date);
+    if (releaseErr) errors.push(`release: ${releaseErr}`);
+    return {
+      skipped: false,
+      date,
+      inCount,
+      recipients: {
+        in: inRecipients.length,
+        maybe: maybeRecipients.length,
+        unanswered: unanswered.length,
+      },
+      sent: 0,
+      errors,
+    };
+  }
+  const sent = results.reduce((n, r) => n + r.sent, 0);
+  const errors = results.flatMap((r) => r.errors);
 
   if (sent === 0 && errors.length > 0) {
     const releaseErr = await releasePushSend(sb, "game-day", date);
@@ -125,7 +145,11 @@ export async function sendGameDayReminders(now: Date = new Date()): Promise<Game
     skipped: false,
     date,
     inCount,
-    recipients: { in: inRecipients.length, unanswered: unanswered.length },
+    recipients: {
+      in: inRecipients.length,
+      maybe: maybeRecipients.length,
+      unanswered: unanswered.length,
+    },
     sent,
     errors,
   };

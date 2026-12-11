@@ -177,7 +177,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Push: the server (src/lib/web-push.ts) sends JSON
-//   { title, body, url, type?, rsvpToken? }.
+//   { title, body, url, type?, rsvpToken?, rsvpDate? }.
 // iOS revokes a subscription if a push arrives and no notification is shown,
 // so we ALWAYS show one, falling back to a generic message if the payload is
 // missing or malformed.
@@ -219,10 +219,44 @@ self.addEventListener("push", (event) => {
   };
   if (rsvpToken) {
     options.actions = RSVP_ACTIONS;
-    // A later push about the same thing replaces this one.
-    options.tag = "rsvp:" + (typeof payload.type === "string" ? payload.type : "rsvp");
+    // A later push about the same thing (same type AND same date) replaces
+    // this one; a different date gets its own notification. renotify makes the
+    // replacement buzz instead of landing silently.
+    const kind = typeof payload.type === "string" ? payload.type : "rsvp";
+    const date = typeof payload.rsvpDate === "string" ? payload.rsvpDate.slice(0, 10) : "";
+    options.tag = "rsvp:" + kind + (date ? ":" + date : "");
+    options.renotify = true;
   }
   event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// The push service rotated or expired this phone's subscription. Re-subscribe
+// with the same key, then tell any open page to save the new address on the
+// server (the worker has no login). If no page is open, the app does the same
+// on its next load (src/components/ServiceWorkerRegistration.tsx), because it
+// re-saves whatever subscription the browser currently holds.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const oldKey =
+          event.oldSubscription && event.oldSubscription.options
+            ? event.oldSubscription.options.applicationServerKey
+            : null;
+        const current = await self.registration.pushManager.getSubscription();
+        if (!current && oldKey) {
+          await self.registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: oldKey,
+          });
+        }
+      } catch {
+        // Couldn't re-subscribe here; the app will do it on next open.
+      }
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      wins.forEach((w) => w.postMessage({ type: "PUSH_SUBSCRIPTION_CHANGED" }));
+    })(),
+  );
 });
 
 async function quickRsvp(token, response, url) {
