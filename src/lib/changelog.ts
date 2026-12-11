@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.10.1",
+    date: "December 11, 2026",
+    summary: "Payment reminders",
+    items: [
+      { type: "improvement", text: "Payment reminder notifications now open the game's Payments tab, so you can mark it paid in one tap." },
+      { type: "feature", text: "Remind unpaid on a game's Payments tab sends a push to losers who haven't paid, and lists who isn't on the app so you can chase them on WhatsApp.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.10.0",
     date: "December 11, 2026",
     summary: "Winners poster and quicker payments",
