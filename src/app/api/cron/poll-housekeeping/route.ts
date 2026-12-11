@@ -39,13 +39,14 @@
 // Trigger: configure Vercel Cron (or any external scheduler) to POST this
 // endpoint daily. We accept GET too so curl-driven testing is trivial.
 //
-// Auth: the endpoint expects a shared secret in either the `Authorization`
-// header (`Bearer <token>`) or the `?token=<token>` query param. The
-// secret is read from `CRON_SECRET` env var. Missing secret OR mismatched
-// token = 401. Skip this gating only in development — never in prod.
+// Auth: the endpoint expects the shared secret in the `Authorization`
+// header (`Bearer <token>`), which Vercel Cron sends automatically. It is
+// NOT accepted in the URL. The secret is read from the `CRON_SECRET` env var
+// (see src/lib/cron-auth.ts). Missing secret = 500, mismatched token = 401.
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { requireCronAuth } from "@/lib/cron-auth";
 import {
   DEFAULT_MIN_PLAYERS,
   tallyPoll,
@@ -59,26 +60,6 @@ import { addDaysIso, AUTO_CONFIRM_WINDOW_DAYS, selectAutoConfirmDates } from "@/
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 
 export const dynamic = "force-dynamic";
-
-function requireCronAuth(req: NextRequest): NextResponse | null {
-  const expected = process.env.CRON_SECRET;
-  if (!expected) {
-    return NextResponse.json(
-      { ok: false, error: "CRON_SECRET not configured on the server" },
-      { status: 500 },
-    );
-  }
-  const header = req.headers.get("authorization") ?? "";
-  const bearer = header.toLowerCase().startsWith("bearer ")
-    ? header.slice(7).trim()
-    : null;
-  const query = req.nextUrl.searchParams.get("token");
-  const provided = bearer ?? query;
-  if (!provided || provided !== expected) {
-    return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
-  }
-  return null;
-}
 
 async function runHousekeeping() {
   // The service client bypasses RLS — required because cron runs anonymous

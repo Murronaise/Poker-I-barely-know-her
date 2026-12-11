@@ -17,26 +17,64 @@ export default function ResetPasswordPage() {
   const router = useRouter();
   const supabase = createSupabaseBrowserClient();
 
-  // Supabase parses the recovery token from the URL hash and emits a
-  // PASSWORD_RECOVERY event when the user lands here. Until that fires we
-  // don't know whether the link is valid.
+  // The new-password form is shown ONLY for a genuine recovery session: the
+  // visitor arrived through the link in a reset email, which makes Supabase
+  // fire a PASSWORD_RECOVERY event. Merely being signed in is not enough,
+  // otherwise anyone holding a friend's unlocked phone could open this page
+  // and set a new password without knowing the old one.
+  //
+  // A refresh mid-flow loses the link's code from the URL, so once the event
+  // has fired we remember that in this tab only (sessionStorage) and accept
+  // the still-open recovery session after a reload.
   useEffect(() => {
+    let cancelled = false;
+    const FLAG = "pt-password-recovery";
+
     const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
-        setTokenValid(true);
+        try { sessionStorage.setItem(FLAG, "1"); } catch { /* private mode */ }
+        if (!cancelled) setTokenValid(true);
       }
     });
 
-    // Fallback — if there's already a session (e.g. user refreshed the page
-    // mid-flow), allow them to proceed.
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setTokenValid(true);
-      else if (tokenValid === null) setTokenValid(false);
-    });
+    // Did the visitor arrive from an email link at all? (code for the PKCE
+    // flow, hash tokens for the older flow, or an error from an expired link)
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const hasLinkError = url.searchParams.has("error") || hash.has("error");
+    const arrivedFromLink =
+      url.searchParams.has("code") ||
+      url.searchParams.has("token_hash") ||
+      hash.get("type") === "recovery";
 
-    return () => subscription.subscription.unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (hasLinkError) {
+      setTokenValid(false);
+    } else if (arrivedFromLink) {
+      // Give Supabase time to swap the link's code for a session and fire
+      // PASSWORD_RECOVERY; if it never does, the link was bad or used.
+      timer = setTimeout(() => {
+        if (!cancelled) setTokenValid((v) => (v === null ? false : v));
+      }, 10000);
+    } else {
+      let remembered = false;
+      try { remembered = sessionStorage.getItem(FLAG) === "1"; } catch { /* ignore */ }
+      if (!remembered) {
+        setTokenValid(false);
+      } else {
+        supabase.auth.getSession().then(({ data }) => {
+          if (cancelled) return;
+          setTokenValid(data.session ? true : false);
+        });
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      subscription.subscription.unsubscribe();
+    };
+  }, [supabase]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,9 +104,10 @@ export default function ResetPasswordPage() {
       // (previously the 2s timeout sometimes fired with the old session
       // still active).
       await supabase.auth.signOut();
+      try { sessionStorage.removeItem("pt-password-recovery"); } catch { /* ignore */ }
       setDone(true);
       setLoading(false);
-      setTimeout(() => router.push("/login?message=Password+updated.+Please+log+in."), 1500);
+      setTimeout(() => router.push("/login?message=password-updated"), 1500);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setLoading(false);
@@ -97,7 +136,9 @@ export default function ResetPasswordPage() {
           {tokenValid === false ? (
             <div className="space-y-4 text-center">
               <p className="text-white/70 text-sm">
-                This reset link is invalid or has expired. Request a new one.
+                You can only set a new password from the link in a password-reset
+                email, and this page wasn&apos;t opened from one (or the link has
+                expired or was already used). Request a new link to continue.
               </p>
               <Link
                 href="/forgot-password"

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { use } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import {
   Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally,
   tallyPoll, suggestWinner,
@@ -80,18 +80,10 @@ export default function PollDetailPage({
       const u = data.user ? { id: data.user.id, email: data.user.email } : null;
       setMe(u);
 
-      // Resolve admin status (email allow-list first, then DB).
+      // Resolve admin status from users.is_admin.
       if (u?.email) {
-        if (isAdmin(u.email)) {
-          setIAmAdmin(true);
-        } else {
-          const { data: profile } = await supabase
-            .from("users")
-            .select("is_admin")
-            .eq("email", u.email)
-            .maybeSingle();
-          if (!cancelled) setIAmAdmin(profile?.is_admin === true);
-        }
+        const admin = await lookupIsAdmin(supabase, u.email);
+        if (!cancelled) setIAmAdmin(admin);
       }
 
       await loadPoll();

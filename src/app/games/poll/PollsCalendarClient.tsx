@@ -10,7 +10,7 @@ import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Loader2
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, currentOrNextBoundaryPair, overlayPendingVotes, type PendingVote } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
@@ -172,16 +172,8 @@ export default function PollsCalendarClient() {
       setMe(user ? { id: user.id } : null);
 
       if (user?.email) {
-        if (isAdmin(user.email)) {
-          setIAmAdmin(true);
-        } else {
-          const { data: profile } = await supabase
-            .from("users")
-            .select("is_admin")
-            .eq("email", user.email)
-            .maybeSingle();
-          if (!cancelled) setIAmAdmin(profile?.is_admin === true);
-        }
+        const admin = await lookupIsAdmin(supabase, user.email);
+        if (!cancelled) setIAmAdmin(admin);
       }
 
       await loadData();

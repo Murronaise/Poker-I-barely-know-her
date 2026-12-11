@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 
 /**
  * Whether the signed-in user is an admin, for hiding admin-only UI from
@@ -17,16 +17,7 @@ export function useIsAdmin(): boolean {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
 
-    const resolve = async (email?: string | null) => {
-      if (!email) return false;
-      if (isAdmin(email)) return true;
-      const { data } = await sb
-        .from("users")
-        .select("is_admin")
-        .eq("email", email)
-        .maybeSingle();
-      return data?.is_admin === true;
-    };
+    const resolve = (email?: string | null) => lookupIsAdmin(sb, email);
 
     const { data } = sb.auth.onAuthStateChange((_event, session) => {
       const email = session?.user?.email;
