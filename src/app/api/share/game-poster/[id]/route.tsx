@@ -14,7 +14,8 @@ import { BrandBar, Headline, POSTER_COLORS, PosterShell, loadPosterFonts } from 
 // A winners celebration (crowned podium for the top 3, a strip for the rest)
 // plus one generic "settle up in the app" card. Nothing on it depends on who
 // has paid, so a copy forwarded days later is never out of date: the only
-// data is each winner's net (poker − food share, as the ledger settles it).
+// data is each winner's POKER net (cash-out − buy-in, same as the Standings
+// tab and /api/share/game/<id>; food is not part of it).
 //
 // Public on purpose, like /api/share/game: the game page shows the same nets
 // to anyone with the link. `v` is ignored: it only gives each share a fresh
@@ -26,6 +27,9 @@ const H = 1350;
 const PAD = 72;
 const INNER = W - PAD * 2;
 const CACHE = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400";
+// Data errors and blank posters must never be cached: the share button treats
+// x-poster-empty as a failure and retries.
+const EMPTY_HEADERS = { "Cache-Control": "no-store", "x-poster-empty": "1" };
 const MAX_EXTRAS = 8;
 
 const C = POSTER_COLORS;
@@ -305,14 +309,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const demo = new URL(req.url).searchParams.get("demo");
 
+  const isDemo = demo === "1" || demo === "big";
   const fontsP = loadPosterFonts();
-  const game =
-    demo === "1" || demo === "big" ? demoGame(demo === "big").game : await fetchGameForOg(id).catch(() => null);
-  if (!game || game.players.length === 0) return new Response("Not found", { status: 404 });
+  let game: Awaited<ReturnType<typeof fetchGameForOg>>;
+  try {
+    game = isDemo ? demoGame(demo === "big").game : await fetchGameForOg(id);
+  } catch {
+    return new Response("Couldn't load the game", { status: 503, headers: EMPTY_HEADERS });
+  }
+  if (!game || game.players.length === 0) return new Response("Not found", { status: 404, headers: EMPTY_HEADERS });
 
   // No settlement data on purpose: the poster must not depend on who has paid.
   const { winners } = computePosterResult(game, new Set());
   const [fonts, rows] = await Promise.all([fontsP, fetchPlayerRows()]);
+  // Players table unreadable (fetchPlayerRows swallows errors into []): the
+  // poster would have no photos. Don't cache that.
+  const blank = winners.length === 0 || (!isDemo && rows.length === 0);
   const avatars = await loadAvatars(rows, winners.map((p) => p.name));
   const date = (formatGameDate(game.playedAt ?? game.date, { weekday: true, year: false }) || game.date).toUpperCase();
 
@@ -320,6 +332,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     width: W,
     height: H,
     ...(fonts.length ? { fonts } : {}),
-    headers: { "Cache-Control": CACHE },
+    headers: blank ? EMPTY_HEADERS : { "Cache-Control": CACHE },
   });
 }

@@ -130,11 +130,11 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
 
   const sb = createSupabaseServiceClient();
   const [settlements, games, pendingClaims] = await Promise.all([
-    loadAllSettlements(sb),
+    loadAllSettlements(sb, { throwOnError: true }),
     // forceRefresh: game-store keeps a module-level cache, which would go
     // stale across requests on a warm server instance.
     fetchEffectiveGames(sb, true),
-    loadPendingClaimKeys(sb),
+    loadPendingClaimKeys(sb, { throwOnError: true }),
   ]);
   // A game the player has marked "I've paid" (claim pending the admin's
   // confirmation) is treated as settled here, so they aren't nagged about it.

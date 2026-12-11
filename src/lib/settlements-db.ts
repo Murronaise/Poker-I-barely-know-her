@@ -27,20 +27,25 @@ export type SettlementRecord = {
 export async function fetchSettledPlayers(
   client: SupabaseClient,
   gameId: string,
+  options?: { throwOnError?: boolean },
 ): Promise<Set<string>> {
-  const records = await fetchSettlementRecords(client, gameId);
+  const records = await fetchSettlementRecords(client, gameId, options);
   return new Set(records.keys());
 }
 
 /**
  * Richer fetch returning a map of player_key → settlement metadata, so the
  * UI can render "paid {time} by {admin}" badges alongside the tick. Falls
- * back to an empty map on RLS rejection / missing table.
+ * back to an empty map on RLS rejection / missing table, unless
+ * `throwOnError` is set (server jobs that must not treat a failed read as
+ * "nobody paid").
  */
 export async function fetchSettlementRecords(
   client: SupabaseClient,
   gameId: string,
+  options?: { throwOnError?: boolean },
 ): Promise<Map<string, SettlementRecord>> {
+  const strict = options?.throwOnError === true;
   const out = new Map<string, SettlementRecord>();
   // Embed the joined user row's player_name when available so we can label
   // the tick with who marked it. Supabase resolves this via the
@@ -51,7 +56,11 @@ export async function fetchSettlementRecords(
       .from(TABLE)
       .select("player_key, settled_at, settled_by")
       .eq("game_id", gameId);
-    if (error || !data) return out;
+    if (error) {
+      if (strict) throw new Error(`settlements read: ${error.message}`);
+      return out;
+    }
+    if (!data) return out;
 
     // Bulk-resolve the user_ids → player_name in a second round trip so we
     // don't trigger a slow N+1 of per-row joins on a fresh deploy where
@@ -85,9 +94,10 @@ export async function fetchSettlementRecords(
         settledByName: row.settled_by ? (nameById.get(row.settled_by) ?? null) : null,
       });
     });
-  } catch {
+  } catch (err) {
+    if (strict) throw err;
     // Table missing or RLS rejection — treat as nothing-settled, which is
-    // the safe failure mode for read paths.
+    // the safe failure mode for display-only read paths.
   }
   return out;
 }

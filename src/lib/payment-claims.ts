@@ -91,22 +91,33 @@ export async function fetchPendingClaims(client: SupabaseClient): Promise<Paymen
   }
 }
 
-/** game_id → set of player keys with a pending claim. Used by the reminder cron. */
+/**
+ * game_id → set of player keys with a pending claim. Used by the reminder
+ * cron and the admin reminder push. Pass `throwOnError` there: an empty map
+ * from a failed read would make people who already claimed look unpaid.
+ */
 export async function loadPendingClaimKeys(
   client: SupabaseClient,
+  options?: { throwOnError?: boolean },
 ): Promise<Map<string, Set<string>>> {
+  const strict = options?.throwOnError === true;
   const out = new Map<string, Set<string>>();
   try {
     const { data, error } = await client
       .from(TABLE)
       .select("game_id, player_key")
       .eq("status", "pending");
-    if (error || !data) return out;
+    if (error) {
+      if (strict) throw new Error(`payment claims read: ${error.message}`);
+      return out;
+    }
+    if (!data) return out;
     (data as { game_id: string; player_key: string }[]).forEach((r) => {
       if (!out.has(r.game_id)) out.set(r.game_id, new Set());
       out.get(r.game_id)!.add(r.player_key);
     });
-  } catch {
+  } catch (err) {
+    if (strict) throw err;
     // Table missing — nothing pending.
   }
   return out;

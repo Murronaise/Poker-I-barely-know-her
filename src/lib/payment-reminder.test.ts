@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   paymentReminderBody,
   paymentReminderRef,
-  paymentReminderRefRange,
+  escapeLike,
+  paymentReminderRefLike,
   paymentReminderUrl,
   selectPaymentReminderRecipients,
 } from "./payment-reminder";
@@ -129,7 +130,37 @@ describe("copy and refs", () => {
     expect(a).toBe(b);
     expect(a).not.toBe(c);
     expect(a.startsWith("g1:")).toBe(true);
-    const { gte, lt } = paymentReminderRefRange("g1");
-    expect(a >= gte && a < lt).toBe(true);
+    const pattern = paymentReminderRefLike("g1");
+    expect(pattern).toBe("g1:%");
+    expect(a.startsWith(pattern.slice(0, -1))).toBe(true);
+  });
+
+  it("escapes LIKE wildcards in the game id", () => {
+    expect(escapeLike("a%b_c\\d")).toBe("a\\%b\\_c\\\\d");
+    expect(paymentReminderRefLike("g_1%")).toBe("g\\_1\\%:%");
+  });
+
+  it("matches stamped force refs too, via LIKE semantics", () => {
+    // Emulate Postgres LIKE with backslash escape.
+    const like = (value: string, pattern: string) =>
+      new RegExp(
+        "^" +
+          pattern.replace(/\\(.)|(.)/g, (_m, esc: string | undefined, ch: string | undefined) =>
+            esc !== undefined
+              ? esc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+              : ch === "%"
+                ? ".*"
+                : ch === "_"
+                  ? "."
+                  : ch!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          ) +
+          "$",
+      ).test(value);
+    const now = new Date("2026-12-05T10:00:00Z");
+    const bucket = paymentReminderRef("g_1", now);
+    const pattern = paymentReminderRefLike("g_1");
+    expect(like(bucket, pattern)).toBe(true);
+    expect(like(`${bucket}:${now.getTime()}`, pattern)).toBe(true);
+    expect(like(paymentReminderRef("gX1", now), pattern)).toBe(false);
   });
 });

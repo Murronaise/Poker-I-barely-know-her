@@ -24,9 +24,18 @@ export function paymentReminderRef(gameId: string, now: Date = new Date()): stri
   return `${gameId}:${Math.floor(now.getTime() / PAYMENT_REMINDER_COOLDOWN_MS)}`;
 }
 
-/** Range bounds matching every ref of a game ("<id>:" up to, excluding, "<id>;"). */
-export function paymentReminderRefRange(gameId: string): { gte: string; lt: string } {
-  return { gte: `${gameId}:`, lt: `${gameId};` };
+/** Escape LIKE wildcards (and the escape char itself) in a literal. */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+/**
+ * LIKE pattern matching every payment-reminder ref of a game ("<id>:%").
+ * Not a range: with an ICU collation ';' sorts before ':', so a
+ * gte "<id>:" / lt "<id>;" range is always empty.
+ */
+export function paymentReminderRefLike(gameId: string): string {
+  return `${escapeLike(gameId)}:%`;
 }
 
 export type PaymentReminderSelection = {

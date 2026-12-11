@@ -94,16 +94,24 @@ export async function POST(req: NextRequest) {
   // ---- Tell the admin(s). Best effort: the claim stands even if this fails.
   try {
     const svc = createSupabaseServiceClient();
-    // Small table: read it whole and apply the same rule as isAdminDb
-    // (is_admin flag, or the hard-coded admin email).
-    const { data: users } = await svc.from("users").select("user_id, email, is_admin");
-    const adminIds = Array.from(
-      new Set(
-        ((users ?? []) as { user_id: string; email: string | null; is_admin: boolean | null }[])
-          .filter((u) => u.is_admin === true || isAdmin(u.email))
-          .map((u) => u.user_id),
-      ),
-    ).filter((id) => id !== user.id);
+    // users.email is editable by the player themselves, so never decide
+    // "admin" from it. Use the is_admin flag, plus the hard-coded admin's
+    // auth account (auth emails are verified, unlike the users row).
+    const { data: adminRows, error: adminErr } = await svc
+      .from("users")
+      .select("user_id")
+      .eq("is_admin", true);
+    if (adminErr) throw adminErr;
+    const adminIdSet = new Set(((adminRows ?? []) as { user_id: string }[]).map((u) => u.user_id));
+    try {
+      const { data: authUsers } = await svc.auth.admin.listUsers({ perPage: 1000 });
+      authUsers?.users.forEach((u) => {
+        if (isAdmin(u.email)) adminIdSet.add(u.id);
+      });
+    } catch (err) {
+      console.warn("[payments/claims] couldn't look up the hard-coded admin account", err);
+    }
+    const adminIds = Array.from(adminIdSet).filter((id) => id !== user.id);
     if (adminIds.length > 0) {
       const when = formatGameDateShort(game.date, game.id);
       const result = await sendPushToUsers(adminIds, {
