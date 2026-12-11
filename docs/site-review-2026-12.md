@@ -21,7 +21,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **1.2 Stop fake visits being written straight to the database (S).**
   `site_visits` accepts inserts from anyone. Only the server's visit tracker should
   write; anyone else could pad Site Activity.
-- [ ] **1.3 Turn on leaked-password protection (S, you).**
+- [x] **1.3 Turn on leaked-password protection (S, you).** Pro-plan only, so instead passwords now need 8+ characters with letters and digits (11 Dec).
   Supabase → Authentication → Sign In / Providers → Email → "Prevent use of leaked passwords".
 - [x] **1.4 Remove dead code (S).** `/api/polls/create-monthly` is a leftover that does nothing.
 
@@ -69,7 +69,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **5.1 End-of-year awards night (M).** Builds on the existing `/recap/2026` page:
   winner, most improved, most rebuys, luckiest night, Q4 champion, with a shareable picture
   like the game results one. Timely: the season ends this month.
-- [ ] **5.2 Payment reminders as phone notifications (S–M).** A weekly reminder job already
+- [x] **5.2 Payment reminders as phone notifications (S–M).** A weekly reminder job already
   exists; make it a push notification to people who still owe, with a one-tap "I've paid".
 - [ ] **5.3 Head-to-head on profiles (M).** "You vs Kai: 5 games, +£23", using the Rivals data.
 - [ ] **5.4 RSVP from the notification (M).** "Game confirmed Friday — In / Out" buttons
