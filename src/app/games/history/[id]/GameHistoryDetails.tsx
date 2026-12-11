@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Crown,
@@ -9,10 +9,11 @@ import {
   TrendingUp,
   Pizza,
   Banknote,
+  LogIn,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
-import WhatsAppSettlementButton from "@/components/WhatsAppSettlementButton";
+import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
 import PaymentClaimControl from "@/components/PaymentClaimControl";
 import { type PaymentClaim } from "@/lib/payment-claims";
 import {
@@ -26,6 +27,7 @@ import {
 import { type HistoricalGame } from "@/lib/historical-games";
 import { type SettlementRecord } from "@/lib/settlements-db";
 import { formatCurrency } from "@/lib/format";
+import { gamePaymentsLoginHref } from "@/lib/game-share";
 
 const getProviderStyle = (provider: PaymentProvider): string => {
   switch (provider) {
@@ -80,6 +82,10 @@ type GameHistoryDetailsProps = {
   pendingClaims: Record<string, PaymentClaim>;
   /** Lower-cased roster names the signed-in viewer plays under. */
   viewerKeys: string[];
+  /** Tab to open on (from ?tab=payments, read by the server page). */
+  initialTab?: "standings" | "payments";
+  /** A signed-in visitor (any role). Signed-out visitors get a sign-in banner. */
+  signedIn: boolean;
 };
 
 export default function GameHistoryDetails({
@@ -96,9 +102,29 @@ export default function GameHistoryDetails({
   totalFood,
   pendingClaims,
   viewerKeys,
+  initialTab = "standings",
+  signedIn,
 }: GameHistoryDetailsProps) {
-  const [activeTab, setActiveTab] = useState<"standings" | "payments">("standings");
+  const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
+  // Made when an admin opens the page, so the share sheet can open on the tap.
+  const posterShare = useResultsPosterShare(game.id, userIsAdmin);
+
+  // A signed-in player who still owes on this game: bring their own row (the
+  // one with the "I've paid" control) into view on the Payments tab.
+  const myOwedRow = settlements.find(
+    (s) => viewerKeys.includes(s.from.toLowerCase()) && !settledPlayers.has(s.from.toLowerCase()),
+  )?.from;
+  const myRowRef = useRef<HTMLDivElement | null>(null);
+  const scrolledRef = useRef(false);
+  useEffect(() => {
+    if (activeTab !== "payments" || !myOwedRow || scrolledRef.current) return;
+    scrolledRef.current = true;
+    const t = window.setTimeout(() => {
+      myRowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [activeTab, myOwedRow]);
 
   const [now, setNow] = useState<number | null>(null);
 
@@ -343,10 +369,31 @@ export default function GameHistoryDetails({
               </div>
               {userIsAdmin && (
                 <div className="shrink-0">
-                  <WhatsAppSettlementButton game={game} />
+                  <ShareGamePosterButton share={posterShare.share} busy={posterShare.busy} />
                 </div>
               )}
             </div>
+
+            {!signedIn && settlements.length > 0 && (
+              <div className="relative overflow-hidden rounded-2xl border border-[#39FF14]/35 bg-[#39FF14]/[0.06] backdrop-blur-xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 shadow-[0_0_24px_rgba(57,255,20,0.12)] animate-fade-up">
+                <div className="pointer-events-none absolute -top-16 -left-10 w-48 h-48 rounded-full bg-[radial-gradient(circle,_rgba(57,255,20,0.22)_0%,_transparent_70%)]" aria-hidden="true" />
+                <div className="relative flex items-center gap-3 min-w-0 flex-1">
+                  <div className="p-2.5 rounded-xl bg-black/30 border border-[#39FF14]/30 shrink-0">
+                    <LogIn className="text-[#39FF14]" size={18} aria-hidden="true" />
+                  </div>
+                  <p className="text-sm md:text-base font-black text-white leading-snug">
+                    Sign in to mark your payment as paid
+                  </p>
+                </div>
+                <Link
+                  href={gamePaymentsLoginHref(game.id)}
+                  className="relative inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 rounded-xl bg-[#39FF14] text-[#0E1117] text-xs md:text-sm font-black tracking-widest uppercase shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_28px_rgba(57,255,20,0.6)] transition-shadow shrink-0"
+                >
+                  <LogIn size={15} aria-hidden="true" />
+                  Sign in
+                </Link>
+              </div>
+            )}
 
             {settlements.length === 0 && payouts.length === 0 ? (
               <p className="text-sm text-white/40 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
@@ -370,10 +417,16 @@ export default function GameHistoryDetails({
                         const receiverHandles = getHandlesFor(paymentHandles, s.to);
                         const providers = activeProviders(receiverHandles);
                         const meta = settlementMetaFor(s.from);
+                        const mine = s.from === myOwedRow;
                         return (
                           <div
                             key={`owe-${i}`}
-                            className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 flex flex-col gap-3 hover:border-white/10 transition-all duration-200"
+                            ref={mine ? myRowRef : undefined}
+                            className={`rounded-xl p-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
+                              mine
+                                ? "bg-[#39FF14]/[0.05] border border-[#39FF14]/45 shadow-[0_0_20px_rgba(57,255,20,0.18)]"
+                                : "bg-white/[0.02] border border-white/5 hover:border-white/10"
+                            }`}
                           >
                             {/* Top row: avatar/name + amount */}
                             <div className="flex items-center justify-between gap-3">

@@ -30,10 +30,16 @@ import { formatMoney } from "@/lib/money";
 
 export default async function HistoricalGamePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { id } = await params;
+  // ?tab=payments (the link in the WhatsApp results caption) opens the
+  // Payments tab directly. Read here so the client needs no useSearchParams.
+  const { tab } = await searchParams;
+  const initialTab = tab === "payments" ? "payments" : "standings";
   const sb = await createSupabaseServerClient();
   // Prioritize the DB copy so that dynamic overrides/edits (including seed games overridden in the DB)
   // are loaded immediately, falling back to the hardcoded seed array.
@@ -242,6 +248,8 @@ export default async function HistoricalGamePage({
         totalFood={totalFood}
         pendingClaims={pendingClaims}
         viewerKeys={viewer.keys}
+        initialTab={initialTab}
+        signedIn={Boolean(user)}
       />
     </main>
   );
