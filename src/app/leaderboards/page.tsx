@@ -59,7 +59,7 @@ export default async function LeaderboardsPage({
     metricLabel: "Profit",
     rows: [],
   };
-  const category = (leaderboardCategories && leaderboardCategories[requested]) || leaderboardCategories?.["overall-winners"] || fallbackCategory;
+  const category = (leaderboardCategories && Object.hasOwn(leaderboardCategories, requested) && leaderboardCategories[requested]) || leaderboardCategories?.["overall-winners"] || fallbackCategory;
 
   const categoryRows = category?.rows || [];
   const podium = categoryRows.slice(0, 3);

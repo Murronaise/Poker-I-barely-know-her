@@ -29,6 +29,9 @@ export default function AwardsNight({
   avatarMap: Record<string, string>;
 }) {
   const reduce = useReducedMotion();
+  const avatarByLower: Record<string, string> = Object.fromEntries(
+    Object.entries(avatarMap).map(([k, v]) => [k.toLowerCase(), v]),
+  );
   if (awards.length === 0) return null;
 
   const container: Variants = {
@@ -81,7 +84,7 @@ export default function AwardsNight({
                 <div className="flex items-center gap-4 min-w-0">
                   <PlayerAvatar
                     name={a.player}
-                    avatarUrl={avatarMap[a.player]}
+                    avatarUrl={avatarByLower[a.player.toLowerCase()]}
                     size={hero ? 80 : 64}
                     className="rounded-full border-2 border-white/10 shrink-0"
                   />

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNext } from "@/lib/safe-next";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,11 +24,8 @@ function friendlyAuthError(message: string): string {
   return message;
 }
 
-// Only same-site relative paths are honoured for ?next=, never other origins.
-function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return "/";
-  if (/^\/(login|signup)(\/|\?|$)/.test(raw)) return "/";
-  return raw;
+function nextTarget(raw: string | null): string {
+  return safeNext(raw, window.location.origin);
 }
 
 export default function LoginPage() {
@@ -49,7 +47,7 @@ export default function LoginPage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
-        router.replace(safeNext(searchParams.get("next")));
+        router.replace(nextTarget(searchParams.get("next")));
       } else {
         setAuthChecked(true);
       }
@@ -87,7 +85,7 @@ export default function LoginPage() {
       // the manual `refresh()` — the Supabase auth listener already triggers
       // a re-render of server-component data on cookie change, and the
       // extra refresh occasionally double-renders the dashboard.
-      router.replace(safeNext(searchParams.get("next")));
+      router.replace(nextTarget(searchParams.get("next")));
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
       setError(errorMsg);
