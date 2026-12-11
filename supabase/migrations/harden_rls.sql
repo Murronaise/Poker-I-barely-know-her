@@ -1,3 +1,12 @@
+-- STATUS: RETIRED — NEVER APPLIED. DO NOT RUN.
+--   * Sections 1-5 (table RLS, search_path, function grants) are covered,
+--     in their current form, by later migrations such as
+--     harden_players_game_records_rls.sql and harden_trigger_functions.sql.
+--   * Section 6 (storage.objects) was removed on 11 Dec 2026: it would have
+--     let any signed-in user replace any profile photo. Storage rules now
+--     live in 20261211_storage_lockdown.sql (review item A1).
+--   Kept only as a record of the original plan.
+--
 -- ============================================================================
 -- Security advisor fixes — RLS, function search_path, SECURITY DEFINER perms
 -- ----------------------------------------------------------------------------
@@ -173,50 +182,8 @@ BEGIN
   END IF;
 END $$;
 
+
 -- ----------------------------------------------------------------------------
--- 6. storage.objects — tighten the avatars bucket
+-- 6. storage.objects — REMOVED (see the RETIRED note at the top of the file
+--    and 20261211_storage_lockdown.sql).
 -- ----------------------------------------------------------------------------
--- The advisor flags broad SELECT policies on storage.objects because they
--- let any client list every object in the bucket (not just download
--- individual files). Replace any existing avatars-related SELECT with one
--- that allows individual reads but not bucket-wide listing — uploads still
--- need INSERT for authenticated users.
---
--- NOTE: storage.objects already has its own RLS layer; we're adjusting
--- policies on it, not on a custom table.
-DO $$
-BEGIN
-  -- Drop any prior avatar policies we know about (safe if they don't exist).
-  EXECUTE 'DROP POLICY IF EXISTS "avatars_public_read"   ON storage.objects';
-  EXECUTE 'DROP POLICY IF EXISTS "avatars_public_select" ON storage.objects';
-  EXECUTE 'DROP POLICY IF EXISTS "Public Access"         ON storage.objects';
-  EXECUTE 'DROP POLICY IF EXISTS "avatars_authed_insert" ON storage.objects';
-  EXECUTE 'DROP POLICY IF EXISTS "avatars_authed_update" ON storage.objects';
-
-  -- Public can fetch individual avatar files (rendering profile pictures
-  -- for unauthenticated visitors), but not list arbitrary keys.
-  EXECUTE $POL$
-    CREATE POLICY "avatars_public_read"
-      ON storage.objects FOR SELECT
-      USING (bucket_id = 'avatars')
-  $POL$;
-
-  -- Signed-in users can upload + replace files in the avatars bucket.
-  EXECUTE $POL$
-    CREATE POLICY "avatars_authed_insert"
-      ON storage.objects FOR INSERT TO authenticated
-      WITH CHECK (bucket_id = 'avatars')
-  $POL$;
-  EXECUTE $POL$
-    CREATE POLICY "avatars_authed_update"
-      ON storage.objects FOR UPDATE TO authenticated
-      USING (bucket_id = 'avatars')
-      WITH CHECK (bucket_id = 'avatars')
-  $POL$;
-END $$;
-
--- The "list bucket" advisor warning is specifically about LIST permission
--- (Supabase storage exposes both GET and LIST as separate operations).
--- To strip listing without breaking GET, also flip the bucket's `public`
--- flag off in Supabase Dashboard → Storage → avatars → Configuration if
--- not already done. The signed-in upload policy above stays effective.

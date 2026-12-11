@@ -27,6 +27,19 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "December 11, 2026",
+    summary: "Safer photos, safer game saves",
+    items: [
+      { type: "fix", text: "Profile photos are now protected: only you (or Toby) can change or remove yours." },
+      { type: "fix", text: "Games that finish after midnight now count for the night they started." },
+      { type: "improvement", text: "Player names are now changed by Toby. Ask him if yours needs fixing." },
+      { type: "fix", text: "Saving a game is now all-or-nothing: a dropped connection can't leave a game half-saved, and buy-ins must match cash-outs to the penny.", adminOnly: true },
+      { type: "improvement", text: "Editing a game now has a proper date picker.", adminOnly: true },
+      { type: "fix", text: "Security: photo uploads are images only (up to 5 MB), the activity log can't be faked, and phone-alert sign-ups only accept real notification services.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.10.2",
     date: "December 11, 2026",
     summary: "Site check-up: fixes and auto game-on",

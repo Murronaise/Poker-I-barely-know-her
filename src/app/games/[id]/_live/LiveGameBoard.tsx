@@ -33,7 +33,7 @@ import { playSound, preloadGameSounds } from "@/lib/sound-pack";
 import SoundControl from "@/components/SoundControl";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { saveFinalizedGame } from "@/lib/games-db";
+import { playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
@@ -240,6 +240,10 @@ export default function LiveGameBoard({
   const [showResults, setShowResults] = useState(false);
   // Set once saveFinalizedGame succeeds; gates the end-screen Share button.
   const [gameSaved, setGameSaved] = useState(false);
+  // True while End Game's save is in flight. The ref blocks a double tap in
+  // the same tick (before React re-renders); the state greys the button.
+  const [finalizing, setFinalizing] = useState(false);
+  const finalizingRef = useRef(false);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -1029,7 +1033,9 @@ export default function LiveGameBoard({
       return;
     }
 
-    if (Math.abs(totalBuyIns - totalCashOuts) > 0.01) {
+    // Compare in whole pence: the database refuses a save unless buy-ins and
+    // cash-outs match to the penny.
+    if (Math.round(totalBuyIns * 100) !== Math.round(totalCashOuts * 100)) {
       // Stable toast id so a rapid double-tap of the "Auto-Balance" action
       // can't run the rescale twice — sonner's `id` deduplicates concurrent
       // toasts with the same key, and we dismiss after the action fires so
@@ -1049,13 +1055,35 @@ export default function LiveGameBoard({
               const currentCashOut = totalCashOuts;
               if (currentCashOut <= 0) return;
               const scale = targetCashOut / currentCashOut;
-              setPlayers((prev) =>
-                prev.map((p) =>
+              setPlayers((prev) => {
+                const scaled = prev.map((p) =>
                   p.cashOut !== null
                     ? { ...p, cashOut: Number((p.cashOut * scale).toFixed(2)) }
                     : p
-                )
-              );
+                );
+                // Rounding each share to pence can leave the total a penny or
+                // two off; put the remainder on the biggest cash-out so the
+                // totals match exactly.
+                const buyCents = Math.round(targetCashOut * 100);
+                const outCents = scaled.reduce(
+                  (sum, p) => sum + Math.round((p.cashOut ?? 0) * 100),
+                  0,
+                );
+                const diffCents = buyCents - outCents;
+                if (diffCents === 0) return scaled;
+                let biggest = -1;
+                scaled.forEach((p, i) => {
+                  if (p.cashOut !== null && (biggest < 0 || p.cashOut > (scaled[biggest].cashOut ?? 0))) {
+                    biggest = i;
+                  }
+                });
+                if (biggest < 0) return scaled;
+                return scaled.map((p, i) =>
+                  i === biggest
+                    ? { ...p, cashOut: Math.round((p.cashOut ?? 0) * 100 + diffCents) / 100 }
+                    : p
+                );
+              });
               toast.dismiss(toastId);
               toast.success("Cash-outs auto-balanced — please verify and re-finalize.");
             },
@@ -1065,6 +1093,8 @@ export default function LiveGameBoard({
       return;
     }
 
+    // A second tap while a save is already running would start a second save.
+    if (finalizingRef.current) return;
     setShowResults(true);
     playSound("finalize");
 
@@ -1081,6 +1111,8 @@ export default function LiveGameBoard({
       toast.success("Test game ended. Not saved to history or stats.");
       return;
     }
+    finalizingRef.current = true;
+    setFinalizing(true);
     const browserClient = createSupabaseBrowserClient();
     const durationMinutes = calculateSessionDuration(events);
     void (async () => {
@@ -1091,7 +1123,9 @@ export default function LiveGameBoard({
       try {
         await saveFinalizedGame(browserClient, {
           id: gameId,
-          playedAt: new Date(),
+          // Dated by when the game STARTED, so a game that runs past
+          // midnight stays on the night it was played.
+          playedAt: playedAtFromEvents(events),
           durationMinutes,
           smallBlind,
           bigBlind,
@@ -1117,6 +1151,9 @@ export default function LiveGameBoard({
           "Couldn't save the game — the live session is still recoverable from the dashboard. Try End Game again.",
           { duration: 10000 },
         );
+      } finally {
+        finalizingRef.current = false;
+        setFinalizing(false);
       }
     })();
   };
@@ -1589,7 +1626,8 @@ export default function LiveGameBoard({
         )}
         <button
           onClick={calculateResults}
-          className="w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0"
+          disabled={finalizing}
+          className="w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
         >
           End Game
         </button>

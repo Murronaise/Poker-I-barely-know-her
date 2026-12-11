@@ -54,15 +54,47 @@ its limit, run `scripts/handoff-snapshot.ps1` in a terminal instead (see the end
 7. **Watch usage.** Before a big task, check the plan usage. At about 90% of the
    5-hour limit, finish the current step, then run `/handoff`.
 
+## Working efficiently (don't burn Toby's usage)
+
+The biggest cost by far is a long conversation: every message re-reads everything
+said so far, so a session that's 80%+ full costs many times what the same request
+costs fresh. Everything below exists to keep sessions short and sessions' own
+output small.
+
+- **One task per session.** When a piece of work ships (or is clearly blocked on
+  Toby), stop there — don't pull the next item into the same conversation. Start
+  a new session and type `/pickup`; the handover notes carry everything forward,
+  so nothing is lost by switching.
+- **Use `npm run check`, not individual commands.** It prints one PASS/FAIL line
+  per step; only paste full tool output into the conversation when a step fails.
+- **Don't drive the browser preview to prove something the automated checks
+  already prove.** Screenshots and page-reads are expensive. Reach for them only
+  when something looks wrong, or for a genuinely visual change (and even then,
+  one check is usually enough — not a screenshot after every tweak).
+- **Batch requests.** Several independent asks in one message ("do X, Y and Z,
+  then ask me to push") cost one re-read of the conversation, not three.
+- **Approve database prompts promptly.** Supabase's on-screen approval expires
+  after 10 minutes; a missed prompt means redoing the round trip.
+- **Default to Sonnet for the main session**, via the model picker in the app.
+  Switch to Opus only for hard design work, security review, or tricky money
+  logic — see rule 1 above for helper agents.
+- **Keep `AGENTS.md` and this file short and current.** Both are read by every
+  session and every helper agent, so stale or bloated content costs tokens on
+  every single message, not just once.
+
 ## How work is done
 
 - **Worktree per task:**
   `git worktree add -b <branch> ../wt-<name> main`, then
   `cmd //c mklink //J "..\wt-<name>\node_modules" "node_modules"` and
   copy `.env.local` into the worktree. Build with `npx next build --webpack`.
-- **Checks before shipping:** `npx vitest run`, `npx eslint src` (0 problems),
-  `npx next build --webpack`, then `npx tsc --noEmit -p .`. If tsc reports RouteContext
-  errors, build first. After deleting routes, clear `.next/types` and `.next/dev/types`.
+- **Checks before shipping:** `npm run check` runs vitest, eslint, the build and
+  tsc and prints one PASS/FAIL line per step (`--skip-build` skips the slow
+  build+tsc steps for a quick lint/test-only pass). Read only that summary —
+  don't also run each tool separately and paste its full output into the
+  conversation; that's the single biggest token cost of a work session.
+  If tsc reports RouteContext errors, build first. After deleting routes,
+  clear `.next/types` and `.next/dev/types`.
 - **Local preview:** the production build on port 3200, via "poker-tracker-prod" in the
   PARENT folder's `.claude/launch.json` (`...\Poker I barely know her\.claude\launch.json`).
   The preview tool only finds it when the session's folder is that parent folder; it
