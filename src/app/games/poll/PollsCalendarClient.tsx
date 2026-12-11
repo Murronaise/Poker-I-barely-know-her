@@ -11,11 +11,25 @@ import {
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/auth";
-import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, nextMonthlyBoundaryPair } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, currentOrNextBoundaryPair, overlayPendingVotes, type PendingVote } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
+
+/** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
+function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
+  const idx = rsvps.findIndex((r) => r.user_id === userId && r.poll_option_id === optionId);
+  if (idx < 0) return next ? [...rsvps, next] : rsvps;
+  const out = rsvps.slice();
+  if (next) out[idx] = next;
+  else out.splice(idx, 1);
+  return out;
+}
+
+const POSTER_REGEN_DEBOUNCE_MS = 2000;
+const POSTER_MAX_AGE_MS = 60_000;
+const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -40,6 +54,11 @@ export default function PollsCalendarClient() {
   const hasLoadedRef = useRef(false);
   const signedInIdRef = useRef<string | null | undefined>(undefined);
   const [initializing, setInitializing] = useState(false);
+  // Optimistic votes the database hasn't confirmed yet (by option id). A tap on an option that is in
+  // here is ignored, and any refetch re-applies these on top of what it read.
+  const pendingVotesRef = useRef(new Map<string, PendingVote>());
+  // Bumped whenever a vote starts or an rsvp refetch begins; a refetch only applies if it is still the latest.
+  const rsvpSeqRef = useRef(0);
   const [pushConfirm, setPushConfirm] = useState<{ toSend: number; recentlySentAt: string | null } | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
@@ -78,6 +97,7 @@ export default function PollsCalendarClient() {
 
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
+    const seqAtStart = rsvpSeqRef.current;
     try {
       const startYear = baseDate.getFullYear();
       const endMonth = new Date(baseDate);
@@ -114,12 +134,16 @@ export default function PollsCalendarClient() {
       ]);
       setConfirmedDates(new Set(((confirmedData ?? []) as { ref: string }[]).map((r) => r.ref)));
 
-      setPollsAggregated({
+      // A vote tapped while this load was in flight must survive it: keep what's on screen when a newer
+      // vote started, and put back any vote that hasn't reached the database yet.
+      const votedMeanwhile = rsvpSeqRef.current !== seqAtStart;
+      const freshRsvps = overlayPendingVotes((rsvpsData as Rsvp[]) ?? [], pendingVotesRef.current);
+      setPollsAggregated((prev) => ({
         ...(pollsData[0] as Poll),
         id: "aggregated",
         options: (optionsData as PollOption[]) ?? [],
-        rsvps: (rsvpsData as Rsvp[]) ?? [],
-      });
+        rsvps: votedMeanwhile && prev ? prev.rsvps : freshRsvps,
+      }));
 
       const map: UserMap = {};
       const playerAvatars: Record<string, string | null> = {};
@@ -209,70 +233,83 @@ export default function PollsCalendarClient() {
       toast.error("You must be logged in to vote.");
       return;
     }
+    // A second tap while this day's request is still running would act on the temporary id.
+    if (pendingVotesRef.current.has(optionId)) return;
     const option = pollsAggregated.options.find(o => o.id === optionId);
     if (!option) return;
+    const myId = me.id;
     const targetPollId = option.poll_id;
-    
-    // Optimistic update
-    const previousRsvps = [...pollsAggregated.rsvps];
-    const existingIndex = previousRsvps.findIndex((r) => r.user_id === me.id && r.poll_option_id === optionId);
-    const newRsvps = [...previousRsvps];
-    
-    if (existingIndex >= 0 && newRsvps[existingIndex].response === response) {
-      // Toggle off
-      newRsvps.splice(existingIndex, 1);
-    } else if (existingIndex >= 0) {
-      // Change vote
-      newRsvps[existingIndex] = { ...newRsvps[existingIndex], response };
-    } else {
-      // New vote
-      newRsvps.push({
-        id: `temp-${Date.now()}`,
-        poll_id: targetPollId,
-        poll_option_id: optionId,
-        user_id: me.id,
-        response,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      });
-    }
-    setPollsAggregated({ ...pollsAggregated, rsvps: newRsvps });
+
+    const existing = pollsAggregated.rsvps.find((r) => r.user_id === myId && r.poll_option_id === optionId) ?? null;
+    if (existing?.id.startsWith("temp-")) return;
+    const toggleOff = existing?.response === response;
+    const now = new Date().toISOString();
+    const optimistic: Rsvp | null = toggleOff
+      ? null
+      : existing
+        ? { ...existing, response }
+        : {
+            id: `temp-${Date.now()}`,
+            poll_id: targetPollId,
+            poll_option_id: optionId,
+            user_id: myId,
+            response,
+            created_at: now,
+            updated_at: now,
+          };
+
+    pendingVotesRef.current.set(optionId, { userId: myId, rsvp: optimistic });
+    rsvpSeqRef.current++; // any refetch already on its way is now out of date
+    setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, optimistic) } : p));
 
     try {
-      if (existingIndex >= 0 && previousRsvps[existingIndex].response === response) {
-        const { error } = await supabase.from("rsvps").delete().eq("id", previousRsvps[existingIndex].id);
+      if (toggleOff && existing) {
+        const { error } = await supabase.from("rsvps").delete().eq("id", existing.id);
         if (error) throw error;
-      } else if (existingIndex >= 0) {
-        const { error } = await supabase.from("rsvps").update({ response }).eq("id", previousRsvps[existingIndex].id);
+      } else if (existing) {
+        const { error } = await supabase.from("rsvps").update({ response }).eq("id", existing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("rsvps").insert({
-          poll_id: targetPollId,
-          poll_option_id: optionId,
-          user_id: me.id,
-          response,
-        });
+        const { data, error } = await supabase
+          .from("rsvps")
+          .insert({ poll_id: targetPollId, poll_option_id: optionId, user_id: myId, response })
+          .select("id")
+          .maybeSingle();
         if (error) throw error;
+        // Swap the temporary id for the real one so the next tap on this day updates/deletes the right row.
+        if (data?.id && optimistic) {
+          const saved: Rsvp = { ...optimistic, id: data.id as string };
+          setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
+        }
       }
-      
-      // Re-fetch RSVPs
+    } catch {
+      toast.error("Failed to save vote");
+      // Undo just this day; other votes still in flight are left alone.
+      setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, existing) } : p));
+      pendingVotesRef.current.delete(optionId);
+      return;
+    }
+    pendingVotesRef.current.delete(optionId);
+
+    // Re-fetch RSVPs (others may have voted too). A failure here doesn't mean the vote failed.
+    const seq = ++rsvpSeqRef.current;
+    try {
       const startYear = baseDate.getFullYear();
       const endMonth = new Date(baseDate);
       endMonth.setMonth(endMonth.getMonth() + 5);
       const requiredYears = Array.from(new Set([startYear, endMonth.getFullYear()]));
       const requiredIsos = requiredYears.map(y => `${y}-01-01`);
-      
+
       const { data: pollsData } = await supabase.from("polls").select("id").in("weekend_start_date", requiredIsos);
-      if (pollsData) {
-         const pIds = pollsData.map(p => p.id);
-         const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pIds);
-         if (latestRsvps) {
-           setPollsAggregated((p) => p ? { ...p, rsvps: latestRsvps as Rsvp[] } : p);
-         }
-      }
-    } catch {
-      toast.error("Failed to save vote");
-      setPollsAggregated({ ...pollsAggregated, rsvps: previousRsvps }); // Revert
+      if (!pollsData) return;
+      const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pollsData.map(p => p.id));
+      // Skip if another vote or refetch started meanwhile; it brings its own, newer read.
+      if (!latestRsvps || seq !== rsvpSeqRef.current) return;
+      setPollsAggregated((p) =>
+        p ? { ...p, rsvps: overlayPendingVotes(latestRsvps as Rsvp[], pendingVotesRef.current) } : p,
+      );
+    } catch (err) {
+      console.warn("[polls] rsvp refetch failed:", err);
     }
   };
 
@@ -320,22 +357,55 @@ export default function PollsCalendarClient() {
   // shared (desktop), save the PNG and copy the caption + link instead.
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [posterBusy, setPosterBusy] = useState(false);
-  const posterRequestedRef = useRef(false);
+  // When (and for which tallies/confirmed dates) the poster in `posterFile` was generated.
+  const posterMetaRef = useRef<{ at: number; sig: string } | null>(null);
+  const posterGenRef = useRef(0);
+  const posterLoadingSigRef = useRef<string | null>(null);
 
-  const loadPoster = useCallback(async (): Promise<File> => {
-    const res = await fetch(`/api/share/poll-poster?v=${Date.now()}`);
-    if (!res.ok) throw new Error("Couldn't make the poster.");
-    const blob = await res.blob();
-    const file = new File([blob], "poker-night-poll.png", { type: "image/png" });
-    setPosterFile(file);
-    return file;
+  // Changes whenever the poster's content would: yes-counts per date, or a newly locked-in date.
+  const posterSig = useMemo(() => {
+    if (!pollsAggregated) return "";
+    const yes = pollsAggregated.rsvps
+      .filter((r) => r.response === "yes")
+      .reduce((m, r) => m.set(r.poll_option_id, (m.get(r.poll_option_id) ?? 0) + 1), new Map<string, number>());
+    return `${[...yes].map(([id, n]) => `${id}:${n}`).sort().join(",")}|${[...confirmedDates].sort().join(",")}`;
+  }, [pollsAggregated, confirmedDates]);
+
+  const loadPoster = useCallback(async (sig: string): Promise<File> => {
+    const gen = ++posterGenRef.current;
+    const startedAt = Date.now();
+    posterLoadingSigRef.current = sig;
+    try {
+      const res = await fetch(`/api/share/poll-poster?v=${startedAt}`);
+      if (!res.ok) throw new Error("Couldn't make the poster.");
+      // The route draws an empty card (and says so) when it couldn't read the poll.
+      if (res.headers.get("x-poster-empty")) throw new Error(POSTER_LOAD_FAILED);
+      const blob = await res.blob();
+      const file = new File([blob], "poker-night-poll.png", { type: "image/png" });
+      if (gen === posterGenRef.current) {
+        posterMetaRef.current = { at: startedAt, sig };
+        setPosterFile(file);
+      }
+      return file;
+    } finally {
+      if (gen === posterGenRef.current) posterLoadingSigRef.current = null;
+    }
   }, []);
 
+  // Make the poster in the background once the admin has the page, then again (after a short pause, so
+  // a run of taps makes one poster) whenever the vote counts or confirmed dates change.
+  const hasPollData = pollsAggregated != null;
   useEffect(() => {
-    if (!iAmAdmin || !pollsAggregated || posterRequestedRef.current) return;
-    posterRequestedRef.current = true;
-    loadPoster().catch(() => { posterRequestedRef.current = false; });
-  }, [iAmAdmin, pollsAggregated, loadPoster]);
+    if (!iAmAdmin || !hasPollData) return;
+    if (posterMetaRef.current?.sig === posterSig || posterLoadingSigRef.current === posterSig) return;
+    const first = posterMetaRef.current == null;
+    const id = window.setTimeout(() => {
+      // A tap on the share button may have made a fresh one while we waited.
+      if (posterMetaRef.current?.sig === posterSig || posterLoadingSigRef.current === posterSig) return;
+      loadPoster(posterSig).catch(() => {});
+    }, first ? 0 : POSTER_REGEN_DEBOUNCE_MS);
+    return () => window.clearTimeout(id);
+  }, [iAmAdmin, hasPollData, posterSig, loadPoster]);
 
   const saveAndCopy = async (file: File, caption: string) => {
     const href = URL.createObjectURL(file);
@@ -358,12 +428,14 @@ export default function PollsCalendarClient() {
     if (posterBusy) return;
     const caption = buildWhatsAppReminder(`${window.location.origin}/games/poll`, new Date());
 
-    if (!posterFile) {
-      // Not ready yet (slow connection): make it now. The tap's permission to
-      // open the share sheet will have run out, so ask for one more tap.
+    const meta = posterMetaRef.current;
+    const stale = !meta || meta.sig !== posterSig || Date.now() - meta.at > POSTER_MAX_AGE_MS;
+    if (!posterFile || stale) {
+      // Not ready yet (slow connection), or the numbers have moved on since it was made: make it now.
+      // The tap's permission to open the share sheet will have run out, so ask for one more tap.
       setPosterBusy(true);
       try {
-        await loadPoster();
+        await loadPoster(posterSig);
         toast.success("Poster ready — tap Remind on WhatsApp again");
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
@@ -600,7 +672,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
     // We want the most votes out of the upcoming last weekend and first weekend of the month.
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const bounds = nextMonthlyBoundaryPair(today);
+    const bounds = currentOrNextBoundaryPair(today);
     
     // Collect all options that belong to these two boundary weekends
     const boundaryIsos = new Set<string>();

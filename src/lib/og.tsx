@@ -8,6 +8,7 @@
 
 import type { ReactNode } from "react";
 import { formatMoney } from "./money";
+import { fetchGoogleFonts, type LoadedFont } from "./google-fonts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
@@ -33,12 +34,24 @@ export const OG = {
 // ---------------------------------------------------------------------------
 // next/og only bundles Geist Regular, and passing `fonts` replaces that
 // default, so fetch both weights from Google Fonts (TTF: Satori can't read
-// woff2). Cached per server instance. If the fetch fails we pass no fonts and
-// the image still renders in the bundled Geist Regular.
+// woff2) in one CSS request (src/lib/google-fonts.ts). Cached per server instance.
+// If the fetch fails we pass no fonts and the image still renders in the bundled Geist Regular.
 
-type OgFont = { name: string; data: ArrayBuffer; weight: 400 | 800; style: "normal" };
+type OgFont = LoadedFont;
 
 let fontsPromise: Promise<OgFont[]> | null = null;
+
+export async function loadOgFonts(): Promise<OgFont[]> {
+  if (!fontsPromise) {
+    // One CSS request for both weights, then the two TTFs in parallel.
+    fontsPromise = fetchGoogleFonts([{ family: "Geist", weights: [400, 800] }], 2500).catch((err) => {
+      console.warn("[og] font fetch failed, using default font:", err);
+      fontsPromise = null; // retry on the next request
+      return [];
+    });
+  }
+  return fontsPromise;
+}
 
 async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Promise<Response> {
   const ctrl = new AbortController();
@@ -48,33 +61,6 @@ async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Pr
   } finally {
     clearTimeout(t);
   }
-}
-
-async function loadGoogleFont(weight: 400 | 800): Promise<ArrayBuffer> {
-  const css = await (
-    await fetchWithTimeout(`https://fonts.googleapis.com/css2?family=Geist:wght@${weight}`, 2500)
-  ).text();
-  const match = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/);
-  if (!match) throw new Error("no ttf in Google Fonts CSS");
-  const res = await fetchWithTimeout(match[1], 2500);
-  if (!res.ok) throw new Error(`font ${res.status}`);
-  return res.arrayBuffer();
-}
-
-export async function loadOgFonts(): Promise<OgFont[]> {
-  if (!fontsPromise) {
-    fontsPromise = Promise.all([loadGoogleFont(400), loadGoogleFont(800)])
-      .then(([regular, black]) => [
-        { name: "Geist", data: regular, weight: 400 as const, style: "normal" as const },
-        { name: "Geist", data: black, weight: 800 as const, style: "normal" as const },
-      ])
-      .catch((err) => {
-        console.warn("[og] font fetch failed, using default font:", err);
-        fontsPromise = null; // retry on the next request
-        return [];
-      });
-  }
-  return fontsPromise;
 }
 
 /** Options for `new ImageResponse(el, await ogOptions())`. */

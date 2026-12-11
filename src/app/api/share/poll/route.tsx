@@ -24,7 +24,8 @@ import {
 // with the data. Tiles show date and yes-vote COUNT only; no player names or
 // per-person data (see poll-og-data.ts). With fewer than four upcoming dates
 // (or on any error) the spare tiles show "—" in the same frame, and the
-// route never returns an error status so the preview always renders. `v` is
+// route never returns an error status so the preview always renders (on a data error it is sent
+// `no-store` with `x-poster-empty: 1`). `v` is
 // ignored here: it only gives each shared link a fresh URL.
 export const dynamic = "force-dynamic";
 
@@ -62,11 +63,16 @@ function PollCard({ tiles }: { tiles: PollTile[] }) {
 }
 
 export async function GET() {
-  const [fonts, tiles] = await Promise.all([loadPosterFonts(), fetchPollTiles()]); // tiles: [] on any error
-  return new ImageResponse(<PollCard tiles={tiles} />, {
+  const [fonts, data] = await Promise.all([loadPosterFonts(), fetchPollTiles()]);
+  // A data error still renders the (empty) frame, but must not be cached and is flagged so
+  // the app can tell it apart from a genuinely empty poll.
+  const headers: Record<string, string> = data.ok
+    ? { "Cache-Control": CACHE }
+    : { "Cache-Control": "no-store", "x-poster-empty": "1" };
+  return new ImageResponse(<PollCard tiles={data.tiles} />, {
     width: W,
     height: H,
     ...(fonts.length ? { fonts } : {}),
-    headers: { "Cache-Control": CACHE },
+    headers,
   });
 }

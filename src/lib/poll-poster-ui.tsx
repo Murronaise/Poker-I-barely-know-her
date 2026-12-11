@@ -8,6 +8,7 @@
 import type { ReactNode } from "react";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import type { PollTile } from "@/lib/poll-og-data";
+import { fetchGoogleFonts, type LoadedFont } from "@/lib/google-fonts";
 
 export const POSTER_COLORS = {
   bg: "#0E1117",
@@ -25,41 +26,19 @@ const C = POSTER_COLORS;
 // Satori can't read woff2, and Google Fonts serves TTF to a UA-less request.
 // ---------------------------------------------------------------------------
 
-type Weight = 400 | 500 | 600 | 700 | 800 | 900;
-export type PosterFont = { name: string; data: ArrayBuffer; weight: Weight; style: "normal" };
+export type PosterFont = LoadedFont;
 
 let fontsPromise: Promise<PosterFont[]> | null = null;
 
-async function fetchTimeout(url: string, ms: number): Promise<Response> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms);
-  try {
-    return await fetch(url, { signal: ctrl.signal, cache: "force-cache" });
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function googleFont(family: string, weight: Weight): Promise<PosterFont> {
-  const css = await (
-    await fetchTimeout(`https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weight}`, 3000)
-  ).text();
-  const m = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/);
-  if (!m) throw new Error(`no ttf for ${family} ${weight}`);
-  const res = await fetchTimeout(m[1], 3000);
-  if (!res.ok) throw new Error(`font ${res.status}`);
-  return { name: family, data: await res.arrayBuffer(), weight, style: "normal" };
-}
-
+/**
+ * Only the weights the poster templates use (Geist 600/800/900, Geist Mono 500/700), fetched once per
+ * server instance in parallel and kept in a module-level promise.
+ */
 export function loadPosterFonts(): Promise<PosterFont[]> {
   if (!fontsPromise) {
-    fontsPromise = Promise.all([
-      googleFont("Geist", 400),
-      googleFont("Geist", 600),
-      googleFont("Geist", 800),
-      googleFont("Geist", 900),
-      googleFont("Geist Mono", 500),
-      googleFont("Geist Mono", 700),
+    fontsPromise = fetchGoogleFonts([
+      { family: "Geist", weights: [600, 800, 900] },
+      { family: "Geist Mono", weights: [500, 700] },
     ]).catch((err) => {
       console.warn("[poll-poster-ui] font fetch failed:", err);
       fontsPromise = null;
@@ -120,27 +99,42 @@ function Card({ rank, suit, red, w, rotate, left, top }: { rank: string; suit: s
   const h = Math.round(w * 1.4);
   const ink = red ? "#E11D48" : "#0E1117";
   return (
-    <div
-      style={{
-        position: "absolute",
-        left,
-        top,
-        width: w,
-        height: h,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: Math.round(w * 0.09),
-        background: "linear-gradient(155deg, #FFFFFF 0%, #F1F2F4 55%, #DADDE3 100%)",
-        border: "2px solid rgba(255,255,255,0.9)",
-        boxShadow: "0 40px 70px rgba(0,0,0,0.65), 0 0 50px rgba(57,255,20,0.22)",
-        transform: `rotate(${rotate}deg)`,
-      }}
-    >
-      <CardIndex rank={rank} suit={suit} ink={ink} w={w} />
-      <Suit d={suit} size={Math.round(w * 0.5)} color={ink} />
-      <CardIndex rank={rank} suit={suit} ink={ink} w={w} flip />
-    </div>
+    <>
+      {/* Drop shadow as a soft gradient: a 70px-blur box-shadow was the single costliest thing to rasterise. */}
+      <div
+        style={{
+          position: "absolute",
+          left: left - w * 0.22,
+          top: top + h * 0.02,
+          width: w * 1.44,
+          height: h * 1.34,
+          backgroundImage: [
+            "radial-gradient(ellipse at 50% 56%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 27%, rgba(0,0,0,0.12) 44%, rgba(0,0,0,0) 66%)",
+            "radial-gradient(ellipse at 50% 50%, rgba(57,255,20,0.2) 0%, rgba(57,255,20,0.16) 38%, rgba(57,255,20,0) 68%)",
+          ].join(", "),
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left,
+          top,
+          width: w,
+          height: h,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: Math.round(w * 0.09),
+          background: "linear-gradient(155deg, #FFFFFF 0%, #F1F2F4 55%, #DADDE3 100%)",
+          border: "2px solid rgba(255,255,255,0.9)",
+          transform: `rotate(${rotate}deg)`,
+        }}
+      >
+        <CardIndex rank={rank} suit={suit} ink={ink} w={w} />
+        <Suit d={suit} size={Math.round(w * 0.5)} color={ink} />
+        <CardIndex rank={rank} suit={suit} ink={ink} w={w} flip />
+      </div>
+    </>
   );
 }
 // ---------------------------------------------------------------------------
@@ -215,7 +209,20 @@ export function BrandBar({ right }: { right: string }) {
 }
 export function VotesPill({ size = 1, min = DEFAULT_MIN_PLAYERS }: { size?: number; min?: number }) {
   return (
-    <div
+    <div style={{ display: "flex", position: "relative" }}>
+      {/* neon halo as a gradient (two big blurred box-shadows were slow to rasterise) */}
+      <div
+        style={{
+          position: "absolute",
+          left: -48 * size,
+          right: -48 * size,
+          top: -40 * size,
+          bottom: -40 * size,
+          backgroundImage:
+            "radial-gradient(ellipse at 50% 50%, rgba(57,255,20,0.6) 0%, rgba(57,255,20,0.45) 36%, rgba(57,255,20,0.14) 51%, rgba(57,255,20,0) 66%)",
+        }}
+      />
+      <div
       style={{
         display: "flex",
         alignItems: "center",
@@ -223,13 +230,14 @@ export function VotesPill({ size = 1, min = DEFAULT_MIN_PLAYERS }: { size?: numb
         padding: `${16 * size}px ${30 * size}px`,
         borderRadius: 999,
         background: "linear-gradient(90deg, #39FF14 0%, #7DFF5A 100%)",
-        boxShadow: "0 0 30px rgba(57,255,20,0.6), 0 0 80px rgba(57,255,20,0.3)",
         color: C.ink,
+        position: "relative",
       }}
     >
       <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>{min}+ votes</div>
       <div style={{ display: "flex", width: 8 * size, height: 8 * size, borderRadius: 8, background: C.ink }} />
       <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>game on</div>
+      </div>
     </div>
   );
 }
@@ -371,18 +379,32 @@ export function Headline({
       <div style={{ display: "flex", fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 0.86, color: "transparent", backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 45%, #C9CED8 100%)", backgroundClip: "text" }}>
         {top}
       </div>
-      <div
-        style={{
-          display: "flex",
-          fontSize: size,
-          fontWeight: 900,
-          letterSpacing: -size * 0.045,
-          lineHeight: 0.86,
-          color: C.neon,
-          textShadow: "0 0 24px rgba(57,255,20,0.75), 0 0 70px rgba(57,255,20,0.45)",
-        }}
-      >
-        {bottom}
+      <div style={{ display: "flex", position: "relative" }}>
+        {/* glow behind the green line, a gradient instead of a 70px text-shadow blur */}
+        <div
+          style={{
+            position: "absolute",
+            left: -size * 0.22,
+            right: -size * 0.22,
+            top: -size * 0.18,
+            bottom: -size * 0.18,
+            backgroundImage:
+              "radial-gradient(ellipse at 50% 50%, rgba(57,255,20,0.55) 0%, rgba(57,255,20,0.5) 36%, rgba(57,255,20,0.2) 51%, rgba(57,255,20,0) 68%)",
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            position: "relative",
+            fontSize: size,
+            fontWeight: 900,
+            letterSpacing: -size * 0.045,
+            lineHeight: 0.86,
+            color: C.neon,
+          }}
+        >
+          {bottom}
+        </div>
       </div>
     </div>
   );
