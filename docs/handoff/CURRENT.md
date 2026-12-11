@@ -1,53 +1,46 @@
 # Where things stand
 
-**When / who:** 11 Dec 2026, about 17:00, written by Claude Opus 5.5 on Toby's first
-account at 88% of its 5-hour limit.
+**When / who:** 11 Dec 2026, ~18:10, Claude Opus 5.5 on Toby's SECOND account, stopped at 97% usage.
 
 ## Live state
+- Live: v2.10.2 (unchanged). origin/main = 08c6299; local main is 1 docs commit ahead (not pushed).
+- No database changes were made this session. Supabase connector now works on this account too.
 
-- **Live version:** v2.10.2 (commit 2864691), pushed and deployed, with checks green.
-- **Database:** the security fix (`security_lock_user_directory_writes.sql`) is
-  applied to production.
-- **Supabase auth:** passwords need 8+ characters with letters and digits. Leaked-
-  password protection is Pro-only and stays off.
+## What happened
+1. Full app review (7 specialist reviews + merge). Toby approved the whole list.
+   - The list (tick boxes, plain English): `docs/site-review-2026-12-11.md` (also a Claude Doc on the 2nd account).
+   - Specialist reports with file:line evidence: `docs/review-2026-12-11/*.md`.
+   - Helper brief used for building: `docs/review-2026-12-11/BUILD-BRIEF.md` (adapt paths: it was written for a Linux sandbox).
+2. Building started with 7 helpers, then STOPPED at the usage limit. Their unfinished work is saved as
+   branches in this repo, **all UNREVIEWED and UNTESTED (WIP)**. Treat as drafts: review the diff
+   against the item in the list, finish, run checks, then merge.
 
-## In progress
+| Branch | Items | State |
+|---|---|---|
+| wip/sec-db | A1 photo storage, A2 name lock, A8 DB | 1 migration file only (107 lines); app changes not started |
+| wip/sec-app | A5 reset-password, A6 email out, A7 headers+noindex, A8 code | 25 files, probably near done |
+| wip/money-save | B1 atomic save, B2 dates, B10, B3 quick | NOTHING saved; start again |
+| wip/money-flow | B4 tick history, B7 load errors, B8 deleted games | 18 files |
+| wip/bugs | C1 one night/weekend, C3, C4, C5 | 13 files; was wiring reminders when stopped |
+| wip/perf | D1 fra1, D2 poster hash, D4 lazy charts, D6, D7, avatar shrink | 24 files, big (server-loaded pages) - review carefully |
+| wip/housekeeping | H1 migration headers, H3 docs, G3 dead code | 40 files |
+| claude/node-test-runner | `scripts/node-test/` plain-Node test runner for Linux sandboxes | done (148 tests pass); optional |
 
-Nothing is half-built. All helper worktrees from this session were merged and
-removed. The only uncommitted work was the handover kit itself (HANDOFF.md, the
-/handoff and /pickup commands, scripts/handoff-snapshot.ps1, CLAUDE.md and the
-.gitignore update), which is committed to `main` along with this note.
+## Decisions made with Toby's approval (he agreed to the whole list)
+- Only Toby renames players (I5). Public player list stays (I4). Site hidden from search engines (I8).
+- Auto-confirm: one night per weekend, ties go to the EARLIER night (I7). "Maybe" voters get the game-day alert (I12).
+- Still unanswered: I1 (weekend polls still used? - blocks G1), I2, I3 (4 Dec leftover live game), I6, I9, I10 (correct 2 game dates - needs DB write approval), I11.
 
-## Waiting on Toby
+## Rules still in force
+Designs before anything visual (E1, E2, E4, E9, F1, C2, B9 need mockups first - a design helper was stopped before saving).
+Ask before every push, every DB migration on production, and the date corrections. Changelog entry with each release.
 
-- Pushing the handover-kit commit to GitHub. Not urgent: the other account uses the
-  same folder.
-
-## Next steps (from docs/site-review-2026-12.md, not yet requested)
-
-1. 4.2 Weekly automatic backup
-2. 4.3 Error alerts
-3. 4.4 Keep test runs off the live database
-4. 5.3 Head-to-head on profiles
-5. 5.4 RSVP from the notification
-6. 5.5 Host "tonight" mode
-7. 3.3 Split the biggest screens
-
-Toby picks what's next. Ask him.
+## Next steps (in order)
+1. Review + finish wip/sec-db (A1 is the one real security hole) and wip/money-save (B1, B2 before New Year's Eve).
+2. Review/merge sec-app, bugs, money-flow, housekeeping, perf; run vitest, eslint, build, tsc.
+3. Ask Toby to apply the migrations and to push; add the changelog entry.
+4. Then designs for the visual items, Release 2/3 per the list.
 
 ## Watch out
-
-- **Unverified, because each needs Toby's login or phone:** WhatsApp sharing on a
-  phone (polls and results posters), the Remind unpaid and vote-reminder buttons,
-  the highlighted "I've paid" row, and auto-confirm's first real send (the first
-  morning a date reaches 4 yes votes).
-- **Poster cold render is about 4.5–6.5s on Vercel.** It's cached after that. Every
-  share uses a fresh `?v=`, so shares always pay the cold cost.
-- **The DB collation is ICU en_US.** Don't use `gte/lt` string ranges on refs; use
-  `like 'prefix:%'`.
-
-## Leftover worktrees/branches
-
-Many old `../wt-*` folders and `.claude/worktrees/*` from earlier work are still on
-disk. They're all merged long ago, so they're safe to clean up when convenient. Ask
-Toby before deleting anything.
+- The cloud "Linux workspace" can't run next build/vitest (Windows-only native parts) and has no internet. Work from Windows (Claude Code) for building and pushing.
+- Running two copies of Claude Desktop (the acct-second script) broke the Linux workspace until the other copy was closed.
