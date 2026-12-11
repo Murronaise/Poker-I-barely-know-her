@@ -22,7 +22,8 @@ export type PushSendKind =
   | "game-confirmed"
   | "settlement-reminder"
   | "game-day"
-  | "vote-reminder";
+  | "vote-reminder"
+  | "payment-reminder";
 
 export type ClaimResult =
   | { status: "claimed" }
