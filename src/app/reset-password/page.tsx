@@ -49,7 +49,10 @@ export default function ResetPasswordPage() {
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     if (hasLinkError) {
-      setTokenValid(false);
+      // Resolve on a microtask rather than synchronously in the effect body
+      // (avoids cascading renders; matches the other branches below, which
+      // all resolve from a callback).
+      queueMicrotask(() => { if (!cancelled) setTokenValid(false); });
     } else if (arrivedFromLink) {
       // Give Supabase time to swap the link's code for a session and fire
       // PASSWORD_RECOVERY; if it never does, the link was bad or used.
@@ -60,7 +63,7 @@ export default function ResetPasswordPage() {
       let remembered = false;
       try { remembered = sessionStorage.getItem(FLAG) === "1"; } catch { /* ignore */ }
       if (!remembered) {
-        setTokenValid(false);
+        queueMicrotask(() => { if (!cancelled) setTokenValid(false); });
       } else {
         supabase.auth.getSession().then(({ data }) => {
           if (cancelled) return;
