@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ChevronLeft, CheckCircle, BadgeCheck, Info } from "lucide-react";
+import { ChevronLeft, CheckCircle, Info, AlertTriangle } from "lucide-react";
 import {
   validateEmail,
   validatePassword,
@@ -13,6 +13,12 @@ import {
 } from "@/lib/validation";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-store";
+import {
+  buildRosterNameSet,
+  isRosterName,
+  rosterNameMessage,
+  isSignupDbRefusal,
+} from "@/lib/player-name-claims";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -37,26 +43,44 @@ export default function SignupPage() {
     return () => { cancelled = true; };
   }, [supabase]);
 
-  // Pre-compute the set of player names that show up in historical games so
-  // we can tell the user "we found X sessions for that name" before they
-  // commit to the signup.
-  const historicalPlayerNames = useMemo(() => {
-    const set = new Set<string>();
-    for (const g of games) {
-      for (const p of g.players) set.add(p.name.toLowerCase());
-    }
-    return set;
-  }, [games]);
+  // Roster rows and admin aliases (both readable signed out). With the
+  // game names below they make up every name that already belongs to a
+  // player. Only Toby can hand one of those to a new account (review A2).
+  const [rosterExtras, setRosterExtras] = useState<{
+    playerNames: string[];
+    aliases: { alias_lower: string | null; canonical_name: string | null }[];
+  }>({ playerNames: [], aliases: [] });
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      supabase.from("players").select("name"),
+      supabase.from("player_aliases").select("alias_lower, canonical_name"),
+    ])
+      .then(([players, aliases]) => {
+        if (cancelled) return;
+        setRosterExtras({
+          playerNames: ((players.data ?? []) as { name: string }[]).map((p) => p.name),
+          aliases: (aliases.data ?? []) as { alias_lower: string | null; canonical_name: string | null }[],
+        });
+      })
+      .catch(() => {
+        /* The database check still applies; this only drives the hint. */
+      });
+    return () => { cancelled = true; };
+  }, [supabase]);
+
+  const rosterNames = useMemo(
+    () =>
+      buildRosterNameSet({
+        playerNames: rosterExtras.playerNames,
+        gamePlayerNames: games.flatMap((g) => g.players.map((p) => p.name)),
+        aliases: rosterExtras.aliases,
+      }),
+    [games, rosterExtras],
+  );
 
   const trimmedName = playerName.trim();
-  const historicalSessions = useMemo(() => {
-    if (!trimmedName) return 0;
-    const lower = trimmedName.toLowerCase();
-    return games.filter((g) =>
-      g.players.some((p) => p.name.toLowerCase() === lower),
-    ).length;
-  }, [trimmedName, games]);
-  const nameHasHistory = trimmedName.length >= 2 && historicalPlayerNames.has(trimmedName.toLowerCase());
+  const nameOnRoster = trimmedName.length >= 2 && isRosterName(trimmedName, rosterNames);
 
   // If a logged-in user lands here, send them home — signup makes no sense.
   useEffect(() => {
@@ -113,6 +137,14 @@ export default function SignupPage() {
         return;
       }
 
+      // A roster player's name can't be claimed by a new account: the
+      // database refuses it too. Explain before trying.
+      if (isRosterName(trimmedName, rosterNames)) {
+        setError(rosterNameMessage(trimmedName));
+        setLoading(false);
+        return;
+      }
+
       // The DB trigger on auth.users will create the matching row in `users`
       // using player_name from raw_user_meta_data, so signup is atomic — no
       // orphan auth users on profile-insert failure.
@@ -139,7 +171,9 @@ export default function SignupPage() {
         setError(
           isDuplicateName
             ? "That name was just taken by someone else — please pick a different one."
-            : raw || "Signup failed. Please try again.",
+            : isSignupDbRefusal(raw)
+              ? "We couldn't create an account with that name. Try a different player name, or ask Toby."
+              : raw || "Signup failed. Please try again.",
         );
         setLoading(false);
         return;
@@ -232,10 +266,10 @@ export default function SignupPage() {
                   placeholder="Your player name"
                 />
                 {trimmedName.length >= 2 && (
-                  nameHasHistory ? (
-                    <p className="mt-2 text-xs text-[#39FF14] flex items-center gap-1.5">
-                      <BadgeCheck size={12} />
-                      Found {historicalSessions} session{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.
+                  nameOnRoster ? (
+                    <p className="mt-2 text-xs text-yellow-400 flex items-start gap-1.5">
+                      <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+                      {rosterNameMessage(trimmedName)}
                     </p>
                   ) : (
                     <p className="mt-2 text-xs text-white/40 flex items-center gap-1.5">
