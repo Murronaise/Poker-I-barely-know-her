@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "December 11, 2026",
+    summary: "Winners poster and quicker payments",
+    items: [
+      { type: "feature", text: "After a game, the results now go out as a winners poster with a link straight to that game's payments." },
+      { type: "feature", text: "Game payment links open the Payments tab directly. Sign in to mark your payment as paid, and your own row is highlighted so it's easy to find." },
+      { type: "feature", text: "Share results on WhatsApp sends the winners poster with the payments link, replacing the old text message.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.9.5",
     date: "December 10, 2026",
     summary: "WhatsApp poster fix",
