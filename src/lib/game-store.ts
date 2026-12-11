@@ -12,8 +12,8 @@
 import { historicalGames, type HistoricalGame } from "./historical-games";
 import { getDeletedGameIds, getGamePatch } from "./local-store";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { fetchDeletedGameIds } from "./soft-delete-db";
-import { fetchSavedGames } from "./games-db";
+import { fetchDeletedGameIdsOrThrow } from "./soft-delete-db";
+import { fetchSavedGamesOrThrow } from "./games-db";
 import { formatDuration, formatGameDate, gameDateKey } from "./format";
 
 const isBrowser = (): boolean => typeof window !== "undefined";
@@ -136,7 +136,13 @@ export function getEffectiveHistoricalGamesWith(
   return finalizeGames([...savedFiltered, ...seed]);
 }
 
-export async function fetchEffectiveGames(
+/**
+ * Strict version of `fetchEffectiveGames`: if either database read fails
+ * (games or deleted ids) it throws, so the caller can show "Couldn't load,
+ * tap to retry" instead of numbers built from the 6 built-in seed games. A
+ * failed load is never cached.
+ */
+export async function fetchEffectiveGamesOrThrow(
   supabase: SupabaseClient,
   forceRefresh = false,
 ): Promise<HistoricalGame[]> {
@@ -147,25 +153,21 @@ export async function fetchEffectiveGames(
   }
 
   const load = async (): Promise<HistoricalGame[]> => {
-    try {
-      const [remoteDeleted, savedGames] = await Promise.all([
-        fetchDeletedGameIds(supabase),
-        fetchSavedGames(supabase),
-      ]);
-      const deleted = new Set<string>([
-        ...remoteDeleted,
-        ...(browser ? getDeletedGameIds() : []),
-      ]);
-      const result = getEffectiveHistoricalGamesWith(deleted, savedGames);
-      if (browser) cachedEffectiveGames = result;
-      return result;
-    } catch (error) {
-      console.error("Error fetching effective games:", error);
-      return getEffectiveHistoricalGames();
-    }
+    const [remoteDeleted, savedGames] = await Promise.all([
+      fetchDeletedGameIdsOrThrow(supabase),
+      fetchSavedGamesOrThrow(supabase),
+    ]);
+    const deleted = new Set<string>([
+      ...remoteDeleted,
+      ...(browser ? getDeletedGameIds() : []),
+    ]);
+    const result = getEffectiveHistoricalGamesWith(deleted, savedGames);
+    // Only a fully successful load is cached for the session.
+    if (browser) cachedEffectiveGames = result;
+    return result;
   };
 
-  // Server: no shared state between requests — just fetch.
+  // Server: no shared state between requests - just fetch.
   if (!browser) return load();
 
   const promise = load().finally(() => {
@@ -173,4 +175,22 @@ export async function fetchEffectiveGames(
   });
   activeFetchPromise = promise;
   return promise;
+}
+
+/**
+ * Fail-soft version for screens that are not about money: on a failed read it
+ * logs and returns the built-in seed games, and does NOT cache that
+ * degraded list (so the next call tries the database again). Screens that
+ * show balances or send anything should use `fetchEffectiveGamesOrThrow`.
+ */
+export async function fetchEffectiveGames(
+  supabase: SupabaseClient,
+  forceRefresh = false,
+): Promise<HistoricalGame[]> {
+  try {
+    return await fetchEffectiveGamesOrThrow(supabase, forceRefresh);
+  } catch (error) {
+    console.error("Error fetching effective games:", error);
+    return getEffectiveHistoricalGames();
+  }
 }

@@ -52,8 +52,7 @@ function anonClient(): SupabaseClient {
   );
 }
 
-// Throws on any read error so a failed read is never cached; the caller
-// falls back to an uncached, fail-soft read.
+// Throws on any read error so a failed read is never cached.
 async function loadSharedData(): Promise<SharedData> {
   const sb = anonClient();
   const [saved, deleted, players, directory, settlements] = await Promise.all([
@@ -100,21 +99,20 @@ const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v1"], {
 });
 
 /**
- * The shared data, from the server cache when warm. Never throws: if
- * Supabase is unreachable it returns the hardcoded seed games and empty
- * extras (what the pages showed before when a fetch failed), uncached, so
- * the next request tries again.
+ * The shared data, from the server cache when warm.
+ *
+ * THROWS if Supabase can't be read. It used to fall back to the 6 built-in
+ * seed games, which made leaderboards, stats and profiles look plausible but
+ * wrong. A thrown error is never cached (unstable_cache and the page's
+ * revalidate both skip failures), so the next request tries again, and the
+ * route's error boundary (src/app/error.tsx) shows "Couldn't load, tap to
+ * retry".
  */
 export async function getSharedData(): Promise<SharedData> {
   try {
     return await getCachedSharedData();
   } catch (err) {
-    console.error("[shared-data] falling back to seed data:", err);
-    return {
-      games: getEffectiveHistoricalGamesWith(new Set()),
-      avatarMap: {},
-      directory: [],
-      settlements: [],
-    };
+    console.error("[shared-data] database read failed:", err);
+    throw new Error("Couldn't load the latest games from the database.");
   }
 }

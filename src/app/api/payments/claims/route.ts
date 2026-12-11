@@ -18,6 +18,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdmin } from "@/lib/auth";
 import { fetchSavedGame } from "@/lib/games-db";
+import { gameActionBlock } from "@/lib/game-guards";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { fetchSettledPlayers } from "@/lib/settlements-db";
@@ -53,6 +54,8 @@ export async function POST(req: NextRequest) {
 
   const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
   if (!game) return fail(404, "Game not found.");
+  const blocked = await gameActionBlock(sb, game.id);
+  if (blocked) return fail(blocked.status, blocked.error);
 
   const { keys } = await accountPlayerKeys(sb, user.id);
   if (keys.length === 0) return fail(403, "Your account isn't linked to a player name yet.");

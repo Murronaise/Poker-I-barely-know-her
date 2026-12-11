@@ -33,6 +33,36 @@ export async function fetchDeletedGameIds(
   }
 }
 
+/**
+ * Same as `fetchDeletedGameIds`, but a failed read throws instead of
+ * resolving to "nothing is deleted". Server paths that decide what to show,
+ * push or remind about use this so a blip can't bring deleted games back.
+ */
+export async function fetchDeletedGameIdsOrThrow(
+  client: SupabaseClient,
+): Promise<Set<string>> {
+  const { data, error } = await client.from(TABLE).select("game_id");
+  if (error) throw new Error(`deleted games read: ${error.message}`);
+  return new Set((data ?? []).map((r: { game_id: string }) => r.game_id));
+}
+
+/**
+ * Is this one game soft-deleted? Throws if the read fails, so callers can
+ * refuse (or show a retry) rather than treat "couldn't check" as "fine".
+ */
+export async function isGameDeletedOrThrow(
+  client: SupabaseClient,
+  gameId: string,
+): Promise<boolean> {
+  const { data, error } = await client
+    .from(TABLE)
+    .select("game_id")
+    .eq("game_id", gameId)
+    .maybeSingle();
+  if (error) throw new Error(`deleted games read: ${error.message}`);
+  return Boolean(data);
+}
+
 /** Richer listing for the admin restore page — includes timestamps. */
 export async function fetchDeletedGameRecords(
   client: SupabaseClient,

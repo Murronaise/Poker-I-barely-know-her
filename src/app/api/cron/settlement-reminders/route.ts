@@ -41,7 +41,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { computeLedger, loadAllSettlements, type LedgerEntry } from "@/lib/ledger";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { sendPushToUsers } from "@/lib/push";
 import { loadPendingClaimKeys } from "@/lib/payment-claims";
@@ -131,9 +131,11 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
   const sb = createSupabaseServiceClient();
   const [settlements, games, pendingClaims] = await Promise.all([
     loadAllSettlements(sb, { throwOnError: true }),
-    // forceRefresh: game-store keeps a module-level cache, which would go
-    // stale across requests on a warm server instance.
-    fetchEffectiveGames(sb, true),
+    // Strict: if the games or deleted-games read fails, abort the run (the
+    // route returns a 500 error) instead of reminding from seed games or
+    // about deleted games. forceRefresh: game-store keeps a module-level
+    // cache, which would go stale across requests on a warm server instance.
+    fetchEffectiveGamesOrThrow(sb, true),
     loadPendingClaimKeys(sb, { throwOnError: true }),
   ]);
   // A game the player has marked "I've paid" (claim pending the admin's

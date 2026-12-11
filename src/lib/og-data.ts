@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 export type PlayerRow = { name: string; avatar_url: string | null };
 
@@ -18,7 +19,14 @@ export async function fetchPlayerRows(): Promise<PlayerRow[]> {
   }
 }
 
+/**
+ * The game for a share image / poster / link preview. Returns null for a
+ * soft-deleted game, and throws if "is it deleted?" can't be read - every
+ * caller already treats both as "no image", so a deleted game's names and
+ * results are never handed out.
+ */
 export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
+  if (await isGameDeletedOrThrow(supabase, id)) return null;
   return (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
 }
 
