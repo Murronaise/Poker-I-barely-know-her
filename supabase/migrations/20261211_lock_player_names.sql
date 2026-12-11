@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — needs Toby's approval
+-- STATUS: APPLIED 11 Dec 2026 (approved by Toby)
 --
 -- Review item A2 (findings SEC-2 parts 1-2, SEC-4, BUG-5; decision I5:
 -- only Toby renames players). Toby's choice: "lock only taken names".

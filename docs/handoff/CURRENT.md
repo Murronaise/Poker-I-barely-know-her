@@ -3,7 +3,7 @@
 > **Update 11 Dec 2026, evening (first account, Opus 5.5):** v2.11.0 is LIVE (be229f8, checks green).
 > - Shipped: A1 photo lockdown, A8 hardening (DB parts), B1 all-or-nothing save (`save_game` RPC), B2 London-time dates and Edit date picker, A2 app side (read-only name box).
 > - Applied to production with Toby's OK: `20261211_storage_lockdown.sql`, `20261211_hardening_batch.sql` and `save_game_rpc.sql`.
-> - **NOT applied:** `20261211_lock_player_names.sql` (A2, reworked to Toby's choice "lock only taken names"; unclaimed roster names stay open). Ask Toby before applying it.
+> - `20261211_lock_player_names.sql` (A2, "lock only taken names") APPLIED 11 Dec too.
 > - Branches merged: `fix/money-save` and `wip/sec-db`. Worktrees `../wt-money-save` and `../wt-sec-db` can be removed.
 > - Not done from the table below: B3 and B10, plus the drafts `wip/sec-app`, `wip/money-flow`, `wip/bugs`, `wip/perf` and `wip/housekeeping` (all still unreviewed).
 > - Untested, because they need Toby's login: saving a game via the RPC, the Edit date picker, and the read-only name box.
