@@ -15,6 +15,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
 import PaymentClaimControl from "@/components/PaymentClaimControl";
+import RemindUnpaidButton from "@/components/RemindUnpaidButton";
 import { type PaymentClaim } from "@/lib/payment-claims";
 import {
   activeProviders,
@@ -115,6 +116,11 @@ export default function GameHistoryDetails({
   const myOwedRow = settlements.find(
     (s) => viewerKeys.includes(s.from.toLowerCase()) && !settledPlayers.has(s.from.toLowerCase()),
   )?.from;
+  // Losers who haven't paid and have no pending "I've paid" claim (admins see
+  // every claim): who the "Remind unpaid" button would chase.
+  const unpaidCount = settlements.filter(
+    (s) => !settledPlayers.has(s.from.toLowerCase()) && !pendingClaims[s.from.toLowerCase()],
+  ).length;
   const myRowRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
   useEffect(() => {
@@ -368,7 +374,8 @@ export default function GameHistoryDetails({
                 <p className="text-xs text-white/50 mt-0.5">Admin-collects-all settlements</p>
               </div>
               {userIsAdmin && (
-                <div className="shrink-0">
+                <div className="shrink-0 flex flex-wrap items-center gap-2">
+                  <RemindUnpaidButton gameId={game.id} unpaidCount={unpaidCount} />
                   <ShareGamePosterButton share={posterShare.share} busy={posterShare.busy} />
                 </div>
               )}

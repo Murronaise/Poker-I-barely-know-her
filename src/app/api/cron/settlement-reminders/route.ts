@@ -207,7 +207,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
       debts.length === 1
         ? `You owe ${amount} from ${when} — tap to pay.`
         : `You owe ${amount} from ${debts.length} games, oldest ${when} — tap to pay.`;
-    const webUrl = `/games/history/${encodeURIComponent(oldest.gameId)}`;
+    const webUrl = `/games/history/${encodeURIComponent(oldest.gameId)}?tab=payments`;
     due.push({
       balance,
       title: "Poker settle-up",
