@@ -3,11 +3,12 @@
 // Money model is host-collects-all: every loser pays the host, and the host
 // pays the winners once MORE THAN HALF of the losers have paid.
 //
-// Nets are the same "combined" figure the ledger (ledger.ts) and the
-// Pay-winners screen (admin/payouts) settle on: poker net minus the player's
-// food share (the food payer doesn't pay themselves). The poster itself only
-// draws the winners and never reads paid status; the loser / paid fields are
-// kept for callers that want them.
+// Nets here are POKER nets (cashOut - buyIn), the same figure as the
+// Standings tab and /api/share/game/<id>: the poster celebrates poker
+// winnings. The Payments tab and ledger (ledger.ts) stay food-inclusive; this
+// module never feeds money maths. The poster itself only draws the winners
+// and never reads paid status; the loser / paid fields are kept for callers
+// that want them.
 //
 // "Paid" comes from game_settlements (one row per ticked player, player_key =
 // lower-cased name). For a loser a row means "paid the host"; for a winner it
@@ -15,11 +16,11 @@
 // as a winner, but never as a loser or break-even, and never in the count.
 
 import type { HistoricalGame } from "./historical-games";
-import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
+import { ADMIN_PLAYER } from "./local-store";
 
 export type PosterPlayer = {
   name: string;
-  /** Combined net in pounds (poker − food share). */
+  /** Poker net in pounds (cashOut − buyIn). No food share. */
   net: number;
   /** Settlement row exists for this game. */
   paid: boolean;
@@ -51,10 +52,9 @@ export function computePosterResult(
   settledKeys: ReadonlySet<string>,
 ): PosterResult {
   const admin = ADMIN_PLAYER.toLowerCase();
-  const foodPayer = FOOD_PAYER.toLowerCase();
   const all: PosterPlayer[] = game.players.map((p) => {
     const key = p.name.toLowerCase();
-    const net = p.cashOut - p.buyIn - (key === foodPayer ? 0 : p.food);
+    const net = p.cashOut - p.buyIn;
     return {
       name: p.name,
       net: Math.round(net * 100) / 100,

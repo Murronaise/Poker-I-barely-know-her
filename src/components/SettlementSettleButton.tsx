@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { togglePlayerSettledDb } from "@/lib/settlements-db";
@@ -18,6 +19,7 @@ type Props = {
 
 export default function SettlementSettleButton({ gameId, playerName, isAdmin, initialSettled }: Props) {
   const isMounted = useIsMounted();
+  const router = useRouter();
   const [settled, setSettled] = useState(initialSettled);
   const [pending, setPending] = useState(false);
 
@@ -65,6 +67,9 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
       const next = await togglePlayerSettledDb(gameId, playerName, previous);
       setSettled(next);
       emitSettlementToggled({ gameId, playerName, settled: next });
+      // Re-render the server page so "Remind unpaid" counts and the viewer's
+      // own-row highlight follow the new ticks.
+      router.refresh();
     } catch (err) {
       // Revert on failure (most likely RLS rejection or network blip).
       // Surface a toast so the user knows the tick they just made didn't

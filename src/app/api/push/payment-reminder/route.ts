@@ -37,7 +37,7 @@ import {
   PAYMENT_REMINDER_TITLE,
   paymentReminderBody,
   paymentReminderRef,
-  paymentReminderRefRange,
+  paymentReminderRefLike,
   paymentReminderUrl,
   selectPaymentReminderRecipients,
 } from "@/lib/payment-reminder";
@@ -77,8 +77,9 @@ export async function POST(req: NextRequest) {
   let selection: ReturnType<typeof selectPaymentReminderRecipients>;
   try {
     const [settledKeys, pendingByGame, reachable] = await Promise.all([
-      fetchSettledPlayers(sb, game.id),
-      loadPendingClaimKeys(sb),
+      // Throwing variants: a failed read must not look like "nobody paid".
+      fetchSettledPlayers(sb, game.id, { throwOnError: true }),
+      loadPendingClaimKeys(sb, { throwOnError: true }),
       reachablePushUserIds(sb),
     ]);
     const userIdsByName = await resolvePlayerUserIds(
@@ -103,13 +104,11 @@ export async function POST(req: NextRequest) {
   };
 
   // ---- Last send for this game (rate limit) --------------------------------------
-  const range = paymentReminderRefRange(game.id);
   const { data: lastRows, error: lastErr } = await sb
     .from("push_sends")
     .select("sent_at")
     .eq("kind", "payment-reminder")
-    .gte("ref", range.gte)
-    .lt("ref", range.lt)
+    .like("ref", paymentReminderRefLike(game.id))
     .gte("sent_at", new Date(Date.now() - PAYMENT_REMINDER_COOLDOWN_MS).toISOString())
     .order("sent_at", { ascending: false })
     .limit(1);
@@ -137,14 +136,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ...counts, sent: 0, recentlySentAt });
   }
 
-  // A forced re-send needs its own row: the bucket ref is already taken.
+  // Claim before sending. The bucket ref is free unless a send already went
+  // out in this 12h bucket; a forced re-send then takes its own timestamped row.
   const now = new Date();
   const bucketRef = paymentReminderRef(game.id, now);
-  const ref = recentlySentAt ? `${bucketRef}:${now.getTime()}` : bucketRef;
-  const claim = await claimPushSend(sb, "payment-reminder", ref);
-  if (claim.status !== "claimed") {
-    return fail(claim.status === "duplicate" ? 409 : 503, claim.status === "error" ? claim.error : "already sending");
+  const stampedRef = `${bucketRef}:${now.getTime()}`;
+  let ref = recentlySentAt ? stampedRef : bucketRef;
+  let claim = await claimPushSend(sb, "payment-reminder", ref);
+  if (claim.status === "duplicate" && force && ref === bucketRef) {
+    // Raced another send into the bucket: forced, so take a row of our own.
+    ref = stampedRef;
+    claim = await claimPushSend(sb, "payment-reminder", ref);
   }
+  if (claim.status === "duplicate") {
+    // Someone else's send landed first (double-tap / second admin). Same
+    // answer as the rate limit so the UI can offer "send again anyway".
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "A payment reminder for this game already went out in the last 12 hours. Send again anyway?",
+        recentlySentAt: now.toISOString(),
+        canForce: true,
+        ...counts,
+      },
+      { status: 409 },
+    );
+  }
+  if (claim.status !== "claimed") return fail(503, claim.error);
 
   const result = await sendPushToUsers(recipientUserIds, {
     title: PAYMENT_REMINDER_TITLE,

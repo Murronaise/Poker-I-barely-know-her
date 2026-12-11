@@ -109,12 +109,19 @@ export default function GameHistoryDetails({
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
   // Made when an admin opens the page, so the share sheet can open on the tap.
-  const posterShare = useResultsPosterShare(game.id, userIsAdmin);
+  // The fingerprint (players + poker nets) makes it remake the poster after an edit.
+  const posterFingerprint = game.players
+    .map((p) => `${p.name}:${p.buyIn}:${p.cashOut}`)
+    .join("|");
+  const posterShare = useResultsPosterShare(game.id, userIsAdmin, posterFingerprint);
 
   // A signed-in player who still owes on this game: bring their own row (the
   // one with the "I've paid" control) into view on the Payments tab.
   const myOwedRow = settlements.find(
-    (s) => viewerKeys.includes(s.from.toLowerCase()) && !settledPlayers.has(s.from.toLowerCase()),
+    (s) =>
+      viewerKeys.includes(s.from.toLowerCase()) &&
+      !settledPlayers.has(s.from.toLowerCase()) &&
+      !pendingClaims[s.from.toLowerCase()],
   )?.from;
   // Losers who haven't paid and have no pending "I've paid" claim (admins see
   // every claim): who the "Remind unpaid" button would chase.
@@ -125,8 +132,8 @@ export default function GameHistoryDetails({
   const scrolledRef = useRef(false);
   useEffect(() => {
     if (activeTab !== "payments" || !myOwedRow || scrolledRef.current) return;
-    scrolledRef.current = true;
     const t = window.setTimeout(() => {
+      scrolledRef.current = true;
       myRowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 150);
     return () => window.clearTimeout(t);

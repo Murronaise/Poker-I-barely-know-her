@@ -31,10 +31,15 @@ describe("computePosterResult", () => {
     const r = computePosterResult(game([[ADMIN_PLAYER, 0], ["Sam", 0], ["Kai", 5], ["Ben", -5]]), new Set());
     expect(r.evens.map((p) => p.name)).toEqual(["Sam"]);
   });
-  it("folds the food share into the net, like the ledger", () => {
-    // Won £3 at poker but owes £8 food: a loser.
-    const r = computePosterResult(game([["Tony", 3, 8], ["Kai", 5]]), new Set());
-    expect(r.losers.map((p) => [p.name, p.net])).toEqual([["Tony", -5]]);
+  it("uses the poker net (no food share), like Standings", () => {
+    // Won £3 at poker but owes £8 food: still a poker winner, ranked by £3.
+    const r = computePosterResult(game([["Tony", 3, 8], ["Kai", 5], ["Ben", -2, 6]]), new Set());
+    expect(r.winners.map((p) => [p.name, p.net])).toEqual([["Kai", 5], ["Tony", 3]]);
+    expect(r.losers.map((p) => [p.name, p.net])).toEqual([["Ben", -2]]);
+  });
+  it("ranks winners by poker net and excludes break-even", () => {
+    const r = computePosterResult(game([["A", 10, 30], ["B", 20], ["C", 0, 5], ["D", -4]]), new Set());
+    expect(r.winners.map((p) => p.name)).toEqual(["B", "A"]);
   });
   it("counts paid losers against the majority", () => {
     const { game: g, settled } = demoGame();

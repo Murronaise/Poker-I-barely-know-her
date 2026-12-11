@@ -47,19 +47,27 @@ export type SettlementsByGame = Map<string, Set<string>>;
  */
 export async function loadAllSettlements(
   client: SupabaseClient,
+  options?: { throwOnError?: boolean },
 ): Promise<SettlementsByGame> {
+  const strict = options?.throwOnError === true;
   const out: SettlementsByGame = new Map();
   try {
     const { data, error } = await client
       .from("game_settlements")
       .select("game_id, player_key");
-    if (error || !data) return out;
+    if (error) {
+      if (strict) throw new Error(`settlements read: ${error.message}`);
+      return out;
+    }
+    if (!data) return out;
     data.forEach((row: { game_id: string; player_key: string }) => {
       if (!out.has(row.game_id)) out.set(row.game_id, new Set());
       out.get(row.game_id)!.add(row.player_key);
     });
-  } catch {
-    // Migration may not be applied — empty map is the safe failure mode.
+  } catch (err) {
+    if (strict) throw err;
+    // Migration may not be applied — empty map is the safe failure mode for
+    // display-only callers; server jobs pass `throwOnError`.
   }
   return out;
 }
