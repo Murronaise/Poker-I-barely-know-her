@@ -63,8 +63,11 @@ its limit, run `scripts/handoff-snapshot.ps1` in a terminal instead (see the end
 - **Checks before shipping:** `npx vitest run`, `npx eslint src` (0 problems),
   `npx next build --webpack`, then `npx tsc --noEmit -p .`. If tsc reports RouteContext
   errors, build first. After deleting routes, clear `.next/types` and `.next/dev/types`.
-- **Local preview:** the production build on port 3200, via `.claude/launch.json`
-  "poker-tracker-prod". Restart it after a rebuild.
+- **Local preview:** the production build on port 3200, via "poker-tracker-prod" in the
+  PARENT folder's `.claude/launch.json` (`...\Poker I barely know her\.claude\launch.json`).
+  The preview tool only finds it when the session's folder is that parent folder; it
+  runs `npm --prefix poker-tracker run start`. Run `npx next build --webpack` in
+  poker-tracker first, and restart the preview after each rebuild.
 - **Ship:** merge into `main`, add the changelog entry, commit (ending
   `Co-Authored-By: Claude <model> <noreply@anthropic.com>`), then
   `GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git push origin main`.
