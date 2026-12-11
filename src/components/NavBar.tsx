@@ -209,9 +209,11 @@ export default function NavBar() {
   const navRef = useRef<HTMLElement>(null);
 
   // Close on route change.
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Close when the viewport reaches the desktop layout (md+).
   useEffect(() => {
