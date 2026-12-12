@@ -26,8 +26,8 @@ describe("pence conversion", () => {
 
 describe("stackPence", () => {
   it("totals chips by denomination", () => {
-    // 10 white (100p) + 5 red (100p) + 2 blue (100p) + 3 green (300p) + 1 black (500p)
-    expect(stackPence(DEFAULT_CHIP_SET, { white: 10, red: 5, blue: 2, green: 3, black: 1 })).toBe(1100);
+    // 10 white (100p) + 5 red (100p) + 2 blue (200p) + 3 green (150p) + 1 black (200p)
+    expect(stackPence(DEFAULT_CHIP_SET, { white: 10, red: 5, blue: 2, green: 3, black: 1 })).toBe(750);
   });
   it("is 0 for missing row, empty row", () => {
     expect(stackPence(DEFAULT_CHIP_SET, undefined)).toBe(0);
@@ -41,19 +41,19 @@ describe("stackPence", () => {
     expect(stackPence(set, { a: 1, b: 1 })).toBe(30);
   });
   it("balance vs pot: stacks summing to the pot leave zero difference", () => {
-    const potPence = toPence(25 + 25 + 50);
+    const potPence = toPence(81.5);
     const stacks: Record<string, number>[] = [
-      { white: 50, red: 25, blue: 20, green: 10 }, // 500+500+1000+1000 = 3000
-      { black: 4 }, // 2000
-      { black: 3, green: 25, blue: 20 }, // 1500+2500+1000 = 5000
+      { white: 50, red: 25, blue: 20, green: 10 }, // 500+500+2000+500 = 3500
+      { black: 4 }, // 800
+      { black: 3, green: 25, blue: 20 }, // 600+1250+2000 = 3850
     ];
     const total = stacks.reduce((sum, r) => sum + stackPence(DEFAULT_CHIP_SET, r), 0);
-    expect(total).toBe(10000);
+    expect(total).toBe(8150);
     expect(total - potPence).toBe(0);
   });
   it("balance vs pot: a missing chip shows as a negative difference", () => {
     const total = stackPence(DEFAULT_CHIP_SET, { black: 4 }) + stackPence(DEFAULT_CHIP_SET, { black: 4 });
-    expect(total - toPence(50)).toBe(-1000);
+    expect(total - toPence(50)).toBe(-3400);
   });
 });
 

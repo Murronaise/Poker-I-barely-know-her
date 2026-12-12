@@ -3,6 +3,8 @@
 // (`LiveGameSnapshot.seating`) so it survives a reload and reaches the
 // spectator view through the cloud autosave.
 
+import { ADMIN_PLAYER } from "@/lib/local-store";
+
 export type SeatDraw = {
   /** Epoch ms of the draw. Spectators replay the reveal when this changes. */
   drawnAt: number;
@@ -28,14 +30,31 @@ function randomInt(n: number): number {
   return Math.floor(Math.random() * n);
 }
 
-/** Shuffle `names` into seats and pick a dealer, both uniformly at random. */
+/**
+ * Shuffle `names` into seats and pick a dealer. If `ADMIN_PLAYER` (Toby) is
+ * one of the names, he always runs the game in real life, so he's pinned to
+ * seat 1 (index 0) and dealt the first button (`dealerSeat: 0`) — everyone
+ * else is still shuffled uniformly at random into the remaining seats. When
+ * he's not playing (a test game, or a session someone else runs), seats and
+ * dealer are both uniformly random, same as before.
+ */
 export function drawSeats(names: string[], now: number = Date.now()): SeatDraw {
-  const seats = [...names];
-  for (let i = seats.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [seats[i], seats[j]] = [seats[j], seats[i]];
+  const adminIdx = names.indexOf(ADMIN_PLAYER);
+  if (adminIdx === -1) {
+    const seats = [...names];
+    for (let i = seats.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [seats[i], seats[j]] = [seats[j], seats[i]];
+    }
+    return { drawnAt: now, seats, dealerSeat: randomInt(seats.length) };
   }
-  return { drawnAt: now, seats, dealerSeat: randomInt(seats.length) };
+
+  const rest = names.filter((_, i) => i !== adminIdx);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return { drawnAt: now, seats: [ADMIN_PLAYER, ...rest], dealerSeat: 0 };
 }
 
 /**

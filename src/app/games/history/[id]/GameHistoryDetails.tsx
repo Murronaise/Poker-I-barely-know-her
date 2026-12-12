@@ -38,9 +38,6 @@ const getProviderStyle = (provider: PaymentProvider): string => {
     case "monzo":
       // Hot coral / orange Monzo theme
       return "bg-[#ff4f5a]/10 border-[#ff4f5a]/30 text-[#ff4f5a] hover:bg-[#ff4f5a]/20 hover:border-[#ff4f5a] hover:text-[#ff7880] shadow-[0_0_12px_rgba(255,79,90,0.08)]";
-    case "revolut":
-      // Sleek clean white/slate theme
-      return "bg-white/5 border-white/20 text-white/80 hover:bg-white/10 hover:border-white hover:text-white";
     default:
       return "bg-white/5 border-white/10 text-white/50 hover:bg-white/10";
   }

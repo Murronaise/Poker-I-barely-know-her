@@ -43,9 +43,9 @@ export const CHIP_COLOURS: { label: string; color: string }[] = [
 export const DEFAULT_CHIP_SET: ChipDenom[] = [
   { id: "white", label: "White", color: "#F4F4F5", pence: 10 },
   { id: "red", label: "Red", color: "#EF4444", pence: 20 },
-  { id: "blue", label: "Blue", color: "#3B82F6", pence: 50 },
-  { id: "green", label: "Green", color: "#22C55E", pence: 100 },
-  { id: "black", label: "Black", color: "#27272A", pence: 500 },
+  { id: "green", label: "Green", color: "#22C55E", pence: 50 },
+  { id: "blue", label: "Blue", color: "#3B82F6", pence: 100 },
+  { id: "black", label: "Black", color: "#27272A", pence: 200 },
 ];
 
 const STORAGE_KEY = "poker-tracker:chipSet";

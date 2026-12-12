@@ -176,10 +176,11 @@ export default function CreateGamePage() {
   }, []);
   const [smallBlind, setSmallBlind] = useState<number>(0.10);
   const [bigBlind, setBigBlind] = useState<number>(0.20);
-  const [blindTimer, setBlindTimer] = useState<number>(15);
-  // Default buy-in applied to every selected player on game start. 0 means
-  // "leave blank, players type their own buy-in on the spreadsheet."
-  const [defaultBuyIn, setDefaultBuyIn] = useState<number>(0);
+  const [blindTimer, setBlindTimer] = useState<number>(60);
+  // Default buy-in applied to every selected player on game start. Starts at
+  // £25, the group's standard buy-in. 0 means "leave blank, players type their
+  // own buy-in on the spreadsheet."
+  const [defaultBuyIn, setDefaultBuyIn] = useState<number>(25);
   // Venue defaults to whatever the user last saved (or "Toby's House" on first
   // run). Read lazily so SSR markup matches client.
   const [venue, setVenueState] = useState<string>(() =>
@@ -205,9 +206,11 @@ export default function CreateGamePage() {
     rememberedSchedule?.mode === "custom"
       ? rememberedSchedule.levels
       : [
-          { sb: 0.1, bb: 0.2, minutes: 15 },
-          { sb: 0.2, bb: 0.4, minutes: 15 },
-          { sb: 0.4, bb: 0.8, minutes: 15 },
+          { sb: 0.1, bb: 0.2, minutes: 60 },
+          { sb: 0.2, bb: 0.4, minutes: 60 },
+          { sb: 0.3, bb: 0.6, minutes: 60 },
+          { sb: 0.4, bb: 0.8, minutes: 60 },
+          { sb: 0.5, bb: 1.0, minutes: 60 },
         ],
   );
   const scheduleConfig: ScheduleConfig =

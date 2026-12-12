@@ -751,6 +751,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, isFocused?: boolean }) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
+  const activeToastIdRef = useRef<string | number | null>(null);
 
   const handlePointerDown = () => {
     if (!option) return;
@@ -762,7 +763,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
       const isPastDay = date < new Date(new Date().setHours(0, 0, 0, 0));
       const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
 
-      toast.custom((t) => (
+      activeToastIdRef.current = toast.custom((t) => (
         <div className="bg-[#1a1f29] border border-[#39FF14]/30 rounded-2xl p-6 shadow-2xl text-white w-full min-w-[240px] max-w-[340px]">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
@@ -819,6 +820,10 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
 
   const handlePointerUp = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (isLongPressRef.current && activeToastIdRef.current !== null) {
+      toast.dismiss(activeToastIdRef.current);
+      activeToastIdRef.current = null;
+    }
   };
 
   const handleClick = (e: React.MouseEvent) => {

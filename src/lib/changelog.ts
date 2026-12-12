@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.4",
+    date: "December 12, 2026",
+    summary: "Chip values, seat draw and payment handles",
+    items: [
+      { type: "fix", text: "Chip colours now match what's actually on the table: white 10p, red 20p, green 50p, blue £1, black £2." },
+      { type: "improvement", text: "Starting a new game now defaults to a £25 buy-in and 60-minute blind levels, and the custom blind schedule now starts pre-filled with the group's usual five levels up to 50p/£1 instead of three quick ones.", adminOnly: true },
+      { type: "improvement", text: "The seat draw now always deals the host in first — seat 1 and the first button — with everyone else still shuffled at random." },
+      { type: "fix", text: "The \"who voted\" preview on the poll calendar now closes as soon as you let go, instead of staying on screen for several more seconds." },
+      { type: "improvement", text: "Removed Revolut as a payment option — nobody was using it. Monzo and PayPal links are unaffected." },
+    ],
+  },
+  {
     version: "2.12.3",
     date: "December 12, 2026",
     summary: "Faster pages",

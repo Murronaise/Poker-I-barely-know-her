@@ -159,7 +159,7 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
         const unpaidPence = unpaid.reduce((n, i) => n + i.pence, 0);
         const allPaid = unpaid.length === 0;
         const paypalHref = unpaidPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, unpaidPence) : null;
-        const others = (["revolut", "monzo"] as PaymentProvider[]).filter((p) => normaliseHandle(h?.[p]));
+        const others = (["monzo"] as PaymentProvider[]).filter((p) => normaliseHandle(h?.[p]));
         const groupBusy = g.items.some((i) => busy.has(itemKey(i)));
         return (
           <section
