@@ -36,6 +36,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", text: "The seat draw now always deals the host in first — seat 1 and the first button — with everyone else still shuffled at random." },
       { type: "fix", text: "The \"who voted\" preview on the poll calendar now closes as soon as you let go, instead of staying on screen for several more seconds." },
       { type: "improvement", text: "Removed Revolut as a payment option — nobody was using it. Monzo and PayPal links are unaffected." },
+      { type: "fix", text: "The yearly poll now offers a night before every bank holiday, not just a Sunday before a Monday one — this caught two missing dates on the 2026 and 2027 calendars, now added." },
+      { type: "fix", text: "Install instructions now mention that Safari's toolbar can sit at the top or bottom of the screen, so the Share button is wherever your address bar is." },
     ],
   },
   {
