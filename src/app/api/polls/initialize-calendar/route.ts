@@ -83,26 +83,35 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Generate all playable days (Fri, Sat, Sun if Mon is BH)
+  // Generate all playable days: Fri, Sat, always, plus any day (Sun-Thu)
+  // whose following day is a bank holiday — not just Sunday-before-a-Monday.
+  // Most UK bank holidays are Mondays (so this is usually a Sunday), but
+  // Christmas Day / Boxing Day / New Year's Day can land on any weekday, and
+  // a substitute-day holiday can follow another holiday (e.g. 2027: Christmas
+  // Day substitute Mon 27th, Boxing Day substitute Tue 28th — the 27th's own
+  // eve, Mon the 27th night itself, needs the 28th check to show up).
   const optionRows = [];
   const start = new Date(year, 0, 1);
   const end = new Date(year, 11, 31);
-  
+  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const iso = toIsoDate(d);
-    const isFri = d.getDay() === 5;
-    const isSat = d.getDay() === 6;
-    const isSun = d.getDay() === 0;
+    const dow = d.getDay();
+    const isFri = dow === 5;
+    const isSat = dow === 6;
 
     const nextDay = new Date(d);
     nextDay.setDate(nextDay.getDate() + 1);
     const nextIso = toIsoDate(nextDay);
-    const nextDayBankHolidayName = isSun ? bankHolidays.get(nextIso) : null;
+    // Fri/Sat nights don't need the holiday-eve explanation — the next day
+    // (Sat/Sun) is never a workday anyway, so only flag it for the rest.
+    const holidayEve = !isFri && !isSat ? bankHolidays.get(nextIso) : null;
 
-    if (isFri || isSat || (isSun && nextDayBankHolidayName)) {
+    if (isFri || isSat || holidayEve) {
       let label = "";
-      if (isSun && nextDayBankHolidayName) {
-        label = `Sunday (${nextDayBankHolidayName} Mon)`;
+      if (holidayEve) {
+        label = `${dayNames[dow]} (${holidayEve} ${dayNames[(dow + 1) % 7].slice(0, 3)})`;
       } else {
         label = isFri ? "Friday" : "Saturday";
       }
@@ -112,7 +121,7 @@ export async function POST(req: NextRequest) {
         game_date: iso,
         start_time: "19:30:00",
         label,
-        is_bank_holiday: isSun && !!nextDayBankHolidayName,
+        is_bank_holiday: !!holidayEve,
       });
     }
   }
