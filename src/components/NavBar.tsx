@@ -14,7 +14,6 @@ import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
-import { isAdmin as isAdminEmail } from "@/lib/auth";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { unregisterThisBrowser } from "@/components/NotificationSettings";
@@ -87,7 +86,7 @@ export default function NavBar() {
         .maybeSingle();
       const name = data?.player_name ?? "";
       setPlayerName(name);
-      setIAmAdmin(data?.is_admin === true || isAdminEmail(email));
+      setIAmAdmin(data?.is_admin === true);
 
       if (name) {
         const { data: playerRow } = await supabase

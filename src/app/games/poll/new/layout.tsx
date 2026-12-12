@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/auth";
+import { isAdminDb } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "New Poll",
@@ -18,19 +18,11 @@ export default async function NewPollLayout({
   const { data: { user } } = await sb.auth.getUser();
 
   if (!user) {
-    redirect("/login?message=Please+log+in+to+create+polls.");
+    redirect("/login?message=login-required");
   }
 
-  if (!isAdmin(user.email)) {
-    const { data: profile } = await sb
-      .from("users")
-      .select("is_admin")
-      .eq("email", user.email!)
-      .maybeSingle();
-
-    if (!profile?.is_admin) {
-      redirect("/games?message=Admin+access+required.");
-    }
+  if (!(await isAdminDb(sb, user.email))) {
+    redirect("/games?message=Admin+access+required.");
   }
 
   return <>{children}</>;

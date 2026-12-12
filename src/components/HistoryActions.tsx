@@ -18,6 +18,7 @@ import { updateGameAndPlayers } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
+import { formatGameDate, gameDateKey } from "@/lib/format";
 
 type Props = {
   gameId: string;
@@ -175,6 +176,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
       return;
     }
 
+    if (!gameDateKey(editData.date)) {
+      toast.error("Pick the date the game was played.");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const sb = createSupabaseBrowserClient();
@@ -187,7 +193,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
       });
       // Local backup sync
       patchGame(gameId, {
-        date: editData.date,
+        date: formatGameDate(editData.date),
         duration: editData.duration,
         location: editData.location,
         blinds: editData.blinds,
@@ -310,8 +316,8 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   Date
                 </label>
                 <input
-                  type="text"
-                  value={editData.date}
+                  type="date"
+                  value={gameDateKey(editData.date)}
                   onChange={(e) => setEditData({ ...editData, date: e.target.value })}
                   className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-base md:text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
                 />
