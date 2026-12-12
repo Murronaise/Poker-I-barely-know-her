@@ -30,7 +30,7 @@ export type Achievement = {
   iconKey:
     | "Trophy" | "Swords" | "Flame" | "Coins" | "Wallet" | "Timer"
     | "Skull" | "Pizza" | "TrendingUp" | "TrendingDown" | "Star"
-    | "Award" | "Sparkles" | "Crown";
+    | "Award" | "Sparkles" | "Crown" | "Zap" | "Target" | "Medal";
   /** Tailwind colour token for the badge body (text + bg accent). */
   theme: "green" | "cyan" | "yellow" | "orange" | "red" | "purple" | "blue";
 };
@@ -157,20 +157,141 @@ const evalFoodie: Eval = (s) => {
   };
 };
 
-const evalTank: Eval = (s) => {
+function loseStreak(sessions: PlayerSession[], length: number): { unlocked: boolean; unlockedAt: string | null; progress: number } {
   let run = 0;
   let best = 0;
   let unlockedAt: string | null = null;
-  for (const sess of s) {
+  for (const sess of sessions) {
     if (sess.net < 0) {
       run += 1;
       if (run > best) best = run;
-      if (run === 3 && !unlockedAt) unlockedAt = sess.date;
+      if (run === length && !unlockedAt) unlockedAt = sess.date;
     } else {
       run = 0;
     }
   }
-  return { unlocked: best >= 3, unlockedAt, progress: Math.min(1, best / 3) };
+  return {
+    unlocked: best >= length,
+    unlockedAt,
+    progress: Math.min(1, best / length),
+  };
+}
+
+const evalTank: Eval = (s) => loseStreak(s, 3);
+
+const evalGrandSlam: Eval = (s) => {
+  const hit = s.find((x) => x.net >= 100);
+  return {
+    unlocked: Boolean(hit),
+    unlockedAt: hit?.date ?? null,
+    progress: Math.min(1, (Math.max(0, ...s.map((x) => x.net)) || 0) / 100),
+  };
+};
+
+const evalBadBeat: Eval = (s) => {
+  const hit = s.find((x) => x.net <= -50);
+  const worst = Math.min(0, ...s.map((x) => x.net));
+  return {
+    unlocked: Boolean(hit),
+    unlockedAt: hit?.date ?? null,
+    progress: Math.min(1, worst / -50),
+  };
+};
+
+const evalDeathMarch: Eval = (s) => loseStreak(s, 5);
+
+const evalTheRegular: Eval = (s) => ({
+  unlocked: s.length >= 50,
+  unlockedAt: s[49]?.date ?? null,
+  progress: Math.min(1, s.length / 50),
+});
+
+const evalDinnersOnMe: Eval = (s) => {
+  const hit = s.find((x) => x.food > 0 && x.food > x.buyIn);
+  const ratios = s.filter((x) => x.buyIn > 0).map((x) => x.food / x.buyIn);
+  const bestRatio = ratios.length ? Math.max(...ratios) : 0;
+  return {
+    unlocked: Boolean(hit),
+    unlockedAt: hit?.date ?? null,
+    progress: hit ? 1 : Math.min(1, bestRatio),
+  };
+};
+
+const evalSteadyHand: Eval = (s) => {
+  let count = 0;
+  let unlockedAt: string | null = null;
+  for (const sess of s) {
+    if (Math.abs(sess.net) <= 1) {
+      count += 1;
+      if (count === 3 && !unlockedAt) unlockedAt = sess.date;
+    }
+  }
+  return {
+    unlocked: count >= 3,
+    unlockedAt,
+    progress: Math.min(1, count / 3),
+  };
+};
+
+const evalTheWhale: Eval = (s) => {
+  let running = 0;
+  let hitAt: string | null = null;
+  for (const sess of s) {
+    running += sess.buyIn;
+    if (running >= 1000 && !hitAt) hitAt = sess.date;
+  }
+  return {
+    unlocked: running >= 1000,
+    unlockedAt: hitAt,
+    progress: Math.min(1, running / 1000),
+  };
+};
+
+const evalMarathonMan: Eval = (s) => ({
+  unlocked: s.length >= 100,
+  unlockedAt: s[99]?.date ?? null,
+  progress: Math.min(1, s.length / 100),
+});
+
+const evalCleanSweep: Eval = (s) => {
+  const byYear = new Map<string, PlayerSession[]>();
+  for (const sess of s) {
+    if (!sess.dateKey) continue;
+    const year = sess.dateKey.slice(0, 4);
+    const list = byYear.get(year);
+    if (list) list.push(sess);
+    else byYear.set(year, [sess]);
+  }
+  // s is oldest-first, so years appear in chronological order here too.
+  let unlockedAt: string | null = null;
+  let bestRatio = 0;
+  for (const yearSessions of byYear.values()) {
+    const wins = yearSessions.filter((x) => x.net >= 0).length;
+    const ratio = wins / yearSessions.length;
+    if (ratio > bestRatio) bestRatio = ratio;
+    if (!unlockedAt && yearSessions.length >= 3 && wins === yearSessions.length) {
+      unlockedAt = yearSessions[yearSessions.length - 1].date;
+    }
+  }
+  return {
+    unlocked: unlockedAt !== null,
+    unlockedAt,
+    progress: Math.min(1, bestRatio),
+  };
+};
+
+const evalThePhilanthropist: Eval = (s) => {
+  let running = 0;
+  let hitAt: string | null = null;
+  for (const sess of s) {
+    running += sess.food;
+    if (running >= 200 && !hitAt) hitAt = sess.date;
+  }
+  return {
+    unlocked: running >= 200,
+    unlockedAt: hitAt,
+    progress: Math.min(1, running / 200),
+  };
 };
 
 const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
@@ -261,6 +382,86 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
     iconKey: "Skull",
     theme: "red",
     evaluate: evalTank,
+  },
+  {
+    id: "grand-slam",
+    name: "Grand Slam",
+    description: "Net £100 or more in a single session.",
+    iconKey: "Zap",
+    theme: "yellow",
+    evaluate: evalGrandSlam,
+  },
+  {
+    id: "bad-beat",
+    name: "Bad Beat",
+    description: "Net £50 or worse in a single session.",
+    iconKey: "TrendingDown",
+    theme: "red",
+    evaluate: evalBadBeat,
+  },
+  {
+    id: "death-march",
+    name: "Death March",
+    description: "Lose five sessions in a row.",
+    iconKey: "Skull",
+    theme: "purple",
+    evaluate: evalDeathMarch,
+  },
+  {
+    id: "the-regular",
+    name: "The Regular",
+    description: "Play 50 tracked sessions.",
+    iconKey: "Swords",
+    theme: "blue",
+    evaluate: evalTheRegular,
+  },
+  {
+    id: "dinners-on-me",
+    name: "Dinner's On Me",
+    description: "Spend more on food than you bought in for, in a single session.",
+    iconKey: "Pizza",
+    theme: "yellow",
+    evaluate: evalDinnersOnMe,
+  },
+  {
+    id: "steady-hand",
+    name: "Steady Hand",
+    description: "Finish within £1 of break-even in three separate sessions.",
+    iconKey: "Target",
+    theme: "cyan",
+    evaluate: evalSteadyHand,
+  },
+  {
+    id: "the-whale",
+    name: "The Whale",
+    description: "Push £1,000 of buy-ins across the table over your career.",
+    iconKey: "Wallet",
+    theme: "blue",
+    evaluate: evalTheWhale,
+  },
+  {
+    id: "marathon-man",
+    name: "Marathon Man",
+    description: "Play 100 tracked sessions.",
+    iconKey: "Crown",
+    theme: "orange",
+    evaluate: evalMarathonMan,
+  },
+  {
+    id: "clean-sweep",
+    name: "Clean Sweep",
+    description: "Win every session you played in a calendar year (3+ sessions).",
+    iconKey: "Medal",
+    theme: "green",
+    evaluate: evalCleanSweep,
+  },
+  {
+    id: "the-philanthropist",
+    name: "The Philanthropist",
+    description: "Spend £200 on game-night food over your career.",
+    iconKey: "Star",
+    theme: "purple",
+    evaluate: evalThePhilanthropist,
   },
 ];
 

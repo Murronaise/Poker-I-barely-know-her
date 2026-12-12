@@ -9,7 +9,7 @@
 import {
   Trophy, Swords, Flame, Coins, Wallet, Timer,
   Skull, Pizza, TrendingUp, TrendingDown, Star, Award,
-  Sparkles, Crown, Lock,
+  Sparkles, Crown, Lock, Zap, Target, Medal,
 } from "lucide-react";
 import { evaluatePlayerAchievements, type EvaluatedAchievement } from "@/lib/achievements";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -17,7 +17,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 export const ACHIEVEMENT_ICONS = {
   Trophy, Swords, Flame, Coins, Wallet, Timer,
   Skull, Pizza, TrendingUp, TrendingDown, Star, Award,
-  Sparkles, Crown,
+  Sparkles, Crown, Zap, Target, Medal,
 } as const;
 
 // Tailwind classes per theme — kept as plain strings so the JIT picker
