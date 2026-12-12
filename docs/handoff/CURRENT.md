@@ -1,89 +1,104 @@
 # Where things stand
 
-> **Update 11 Dec 2026, later still (same session, Sonnet 5) — interrupted mid-task:**
-> Toby's "What's next" question led to reviewing `wip/sec-app` next (it's the
-> biggest remaining ready-to-review item: SEC-8 reset-password misuse, SEC-6 the
-> admin-email fallback, SEC-9 clickjacking/robots, plus the rest of A8). I had just:
-> - ticked A1, A2, B1, B2 in `docs/site-review-2026-12-11.md` (shipped in v2.11.0
->   but never marked) — **committed locally, NOT pushed** (push needs Toby's "push it").
-> - created `../wt-sec-app` (worktree on branch `wip/sec-app`, junction + `.env.local`
->   copied in) to review that branch. **No review has started yet** — the diff
->   (25 files) is unread. Read it fresh: don't assume anything about it from this
->   note.
->
-> Next step: review `wip/sec-app`'s diff against A5/A6/A7/A8 in
-> `docs/site-review-2026-12-11.md`, run `npm run check` on it, then report findings
-> to Toby before merging anything. If you don't need the worktree, it's safe to
-> `git worktree remove ../wt-sec-app` and start over from the branch instead.
-
-> **Update 11 Dec 2026, evening (first account, Opus 5.5):** v2.11.0 is LIVE (be229f8, checks green).
-> - Shipped: A1 photo lockdown, A8 hardening (DB parts), B1 all-or-nothing save (`save_game` RPC), B2 London-time dates and Edit date picker, A2 app side (read-only name box).
-> - Applied to production with Toby's OK: `20261211_storage_lockdown.sql`, `20261211_hardening_batch.sql` and `save_game_rpc.sql`.
-> - `20261211_lock_player_names.sql` (A2, "lock only taken names") APPLIED 11 Dec too.
-> - Branches merged: `fix/money-save` and `wip/sec-db`. Worktrees `../wt-money-save` and `../wt-sec-db` can be removed.
-> - Not done from the table below: B3 and B10, plus the drafts `wip/sec-app`, `wip/money-flow`, `wip/bugs`, `wip/perf` and `wip/housekeeping` (all still unreviewed).
-> - Untested, because they need Toby's login: saving a game via the RPC, the Edit date picker, and the read-only name box.
-> - Supabase `apply_migration` prompts Toby on screen and expires after 10 minutes. Apply only while he's present, and do it yourself: helpers won't accept relayed approval.
->
-> **Update 11 Dec 2026, later (same session, now Sonnet 5):** efficiency setup done
-> (`npm run check`, trimmed `AGENTS.md`, "Working efficiently" section in this file's
-> parent — see `docs/HANDOFF.md`) and pushed. Toby also answered all 7 open I-questions
-> in `docs/site-review-2026-12-11.md` section I (each now ticked with his answer):
-> - **I1** only Yearly Calendar now — the weekly-poll code (G1) can be removed.
-> - **I2** the 1 registered phone is Toby's.
-> - **I3** checked: the 4 Dec abandoned table was never saved; nothing to merge/discard.
-> - **I6** name claims just alert Toby, no approval gate.
-> - **I9** remove "I've paid" — **not done yet**, real build: `payment_claims` table,
->   the Remind Unpaid button/flow, settlement-reminder copy all reference it.
-> - **I10** APPLIED: corrected game dates 30 Aug→29 Aug and 5 Dec→4 Dec (migration
->   `i10_fix_two_game_dates`, a one-off data fix, not in `supabase/migrations/`).
-> - **I11** leave food/host fixed to Toby, no build needed.
->
-> Not pushed/shipped: removing "I've paid" (I9) and removing the weekly-poll code (I1)
-> are real follow-up tasks, not yet started.
-
-
-**When / who:** 11 Dec 2026, ~18:10, Claude Opus 5.5 on Toby's SECOND account, stopped at 97% usage.
+**When / who:** 12 Dec 2026, ~11:15 UTC, Claude Sonnet 5 on Toby's account (the
+`/pickup` session that continued the sec-app review from 11 Dec).
 
 ## Live state
-- Live: v2.10.2 (unchanged). origin/main = 08c6299; local main is 1 docs commit ahead (not pushed).
-- No database changes were made this session. Supabase connector now works on this account too.
+- **Live: v2.12.0** (commit `23d88a1`), pushed and deployed today. GitHub "checks"
+  workflow green; spot-checked the live site — security headers, `robots.txt` and
+  the changelog page all serve correctly.
+- What shipped: merged `wip/sec-app` — A5 (reset-password page-side fix), A6
+  (hard-coded admin email removed everywhere), A7 (clickjacking headers + robots),
+  and 2 of A8's 5 hardening items (cron secret header-only, login message
+  whitelist). Ticked A6/A7/the 2 A8 items in `docs/site-review-2026-12-11.md`.
+- No database changes this session.
 
-## What happened
-1. Full app review (7 specialist reviews + merge). Toby approved the whole list.
-   - The list (tick boxes, plain English): `docs/site-review-2026-12-11.md` (also a Claude Doc on the 2nd account).
-   - Specialist reports with file:line evidence: `docs/review-2026-12-11/*.md`.
-   - Helper brief used for building: `docs/review-2026-12-11/BUILD-BRIEF.md` (adapt paths: it was written for a Linux sandbox).
-2. Building started with 7 helpers, then STOPPED at the usage limit. Their unfinished work is saved as
-   branches in this repo, **all UNREVIEWED and UNTESTED (WIP)**. Treat as drafts: review the diff
-   against the item in the list, finish, run checks, then merge.
+## Waiting on Toby
+- **A5, Supabase dashboard (code is done, these two settings aren't):**
+  "Secure password change" (require recent sign-in before a password change) and
+  minimum password length → 8, both in Authentication settings. I can't read or
+  set these — no tool reaches that part of the dashboard.
+- **Bonus find while checking the above:** the Supabase security advisor says
+  "Leaked Password Protection" (checks new passwords against HaveIBeenPwned) is
+  **disabled**. Not part of A5, but worth turning on at the same time.
 
-| Branch | Items | State |
+## In progress — the real remaining work
+Four branches, each one commit, still unreviewed and untested (no worktree
+currently checked out for any of them — make one the same way as before:
+`git worktree add -b <name> ../wt-<name> main`, junction `node_modules`, copy
+`.env.local`, then `git merge main` inside it before testing, same as sec-app):
+
+| Branch | True diff vs current main | Covers (from the Dec-11 review) |
 |---|---|---|
-| wip/sec-db | A1 photo storage, A2 name lock, A8 DB | 1 migration file only (107 lines); app changes not started |
-| wip/sec-app | A5 reset-password, A6 email out, A7 headers+noindex, A8 code | 25 files, probably near done |
-| wip/money-save | B1 atomic save, B2 dates, B10, B3 quick | NOTHING saved; start again |
-| wip/money-flow | B4 tick history, B7 load errors, B8 deleted games | 18 files |
-| wip/bugs | C1 one night/weekend, C3, C4, C5 | 13 files; was wiring reminders when stopped |
-| wip/perf | D1 fra1, D2 poster hash, D4 lazy charts, D6, D7, avatar shrink | 24 files, big (server-loaded pages) - review carefully |
-| wip/housekeeping | H1 migration headers, H3 docs, G3 dead code | 40 files |
-| claude/node-test-runner | `scripts/node-test/` plain-Node test runner for Linux sandboxes | done (148 tests pass); optional |
+| `wip/bugs` | 13 files, +598/-77 | C1 one night/weekend, C3, C4, C5 |
+| `wip/money-flow` | 18 files, +368/-86 | B4 tick history, B7 load errors, B8 deleted games |
+| `wip/perf` | 24 files, +1099/-969 | D1 fra1, D2 poster hash, D4 lazy charts, D6, D7, avatar shrink — big, review carefully |
+| `wip/housekeeping` | 40 files, +73/-353 | H1 migration headers, H3 docs, G3 dead code |
 
-## Decisions made with Toby's approval (he agreed to the whole list)
-- Only Toby renames players (I5). Public player list stays (I4). Site hidden from search engines (I8).
-- Auto-confirm: one night per weekend, ties go to the EARLIER night (I7). "Maybe" voters get the game-day alert (I12).
-- Still unanswered: I1 (weekend polls still used? - blocks G1), I2, I3 (4 Dec leftover live game), I6, I9, I10 (correct 2 game dates - needs DB write approval), I11.
+Also still open from A8 (needs a DB migration, nobody's started it): locking
+profile-photo URLs to our own storage, locking notification sign-up to real push
+services, and requiring a player's own identity on activity-log entries.
 
-## Rules still in force
-Designs before anything visual (E1, E2, E4, E9, F1, C2, B9 need mockups first - a design helper was stopped before saving).
-Ask before every push, every DB migration on production, and the date corrections. Changelog entry with each release.
+## Investigated and closed out (nothing lost, nothing to do)
+Toby said the other account had been generating "a long list of things to do" —
+I audited every worktree and branch on disk to find out what's real:
+
+- **17 branches/worktrees are already fully merged into `main`** (confirmed with
+  `git rev-list --count main..<branch>` = 0 for each): `ios-install`,
+  `leaderboards`, `live-spectator`, `fix/live-timer-add-player`, `navigation`,
+  `og-images`, `perf` *(this one, not `wip/perf` above)*, `combined-post-game`,
+  `test-games`, `feat/awards-night`, `host-tools`, `fix/money-save`,
+  `notifications`, `payments`, `rivalries`, `wip/sec-db`, `feat/server-pages`.
+  Their worktrees sit under `.claude/worktrees/` and as `../wt-*` siblings. **I
+  didn't delete them** — flagging for you or the next session to confirm first,
+  since it's 17 branches at once. Safe to `git worktree remove` each, then
+  `git branch -d` the branch (plain `-d`, not `-D` — git itself will refuse if
+  any turn out not to be fully merged, as a safety check).
+- **One branch, `worktree-rls-players-game-records` (2 Dec, "enable RLS on
+  players and game_records"), is obsolete.** I checked: the live database
+  already has RLS on both tables (`relrowsecurity = true`, confirmed via SQL),
+  shipped separately as `supabase/migrations/harden_players_game_records_rls.sql`
+  on `main` (different commit, same fix). Safe to `git branch -D` (force, since
+  it's not a fast-forward of the superseding commit) — nothing in it is missing
+  from `main`.
+- **~19 top-level `wt-*` folders are not git worktrees at all** — just leftover
+  `node_modules` junctions (and one plain, non-git file copy, `wt-server-profile`,
+  which I checked file-by-file: its one "unique" file,
+  `WhatsAppSettlementButton.tsx`, was deliberately replaced by the poster-based
+  WhatsApp share already on `main` — nothing of value). Debris from worktrees
+  that were removed without `--force` (git won't delete a worktree dir with
+  untracked files in it) or that never finished being set up. Safe to delete the
+  whole folder for each: `wt-b6-schedule`, `wt-e1-signin`, `wt-e2-tests`,
+  `wt-e3-qr`, `wt-f1-privacy`, `wt-fix-auto`, `wt-fix-pay`, `wt-fix-polls`,
+  `wt-fix-ui`, `wt-g1-chart`, `wt-g2-polish`, `wt-g3-ci`, `wt-h1-wa`, `wt-h2-vr`,
+  `wt-h3-pp`, `wt-pay`, `wt-poster`, `wt-results`, `wt-server-profile`.
+
+**Bottom line for Toby:** the "long list" is mostly already shipped or dead
+weight. The genuinely unfinished work is just the 4 branches in the table above,
+plus the Supabase settings and the 3 leftover A8 items.
 
 ## Next steps (in order)
-1. Review + finish wip/sec-db (A1 is the one real security hole) and wip/money-save (B1, B2 before New Year's Eve).
-2. Review/merge sec-app, bugs, money-flow, housekeeping, perf; run vitest, eslint, build, tsc.
-3. Ask Toby to apply the migrations and to push; add the changelog entry.
-4. Then designs for the visual items, Release 2/3 per the list.
+1. Toby: check/set the 3 Supabase dashboard settings above.
+2. Review + merge `wip/bugs` and `wip/money-flow` (both moderate size).
+3. Review + merge `wip/perf` carefully (big: server-loaded pages, caching).
+4. Review + merge `wip/housekeeping` (mostly docs/dead-code, low risk).
+5. Build the 3 remaining A8 items (needs a migration) once something else needs
+   a DB change too, to batch it.
+6. Clean up the merged branches/worktrees and the orphaned folders above, once
+   Toby or a session confirms it's fine to do in bulk.
+7. Designs for the visual review items (E1, E2, E4, E9, F1, C2, B9) — still need
+   mockups before building, per the standing rule.
+
+## Rules still in force
+Ask before every push, every DB migration on production, and before the bulk
+branch/folder cleanup above. Changelog entry with each release (done for
+v2.12.0).
 
 ## Watch out
-- The cloud "Linux workspace" can't run next build/vitest (Windows-only native parts) and has no internet. Work from Windows (Claude Code) for building and pushing.
-- Running two copies of Claude Desktop (the acct-second script) broke the Linux workspace until the other copy was closed.
+- `npm run check`'s build step can fail with a bogus `webpack bundle5.js`
+  TypeError if `.next/cache` is stale (saw this today after merging) — not a
+  real bug; `rm -rf .next/cache` and rebuild.
+- Any WIP branch older than a day or two will show a huge, misleading
+  `git diff main --stat` because it predates later merges to `main`. Always diff
+  against `git merge-base main <branch>` instead, like the table above does, or
+  just `git merge main` into the worktree before reading the diff.
