@@ -42,11 +42,9 @@ Then open http://localhost:3000.
 
 ## Checks
 
-Run these before pushing:
+Run before pushing — runs vitest, eslint, a webpack build, and `tsc`, and prints one
+PASS/FAIL line per step:
 
 ```bash
-npx vitest run          # unit tests
-npx eslint src          # lint
-npx next build --webpack
-npx tsc --noEmit -p .   # type check
+npm run check
 ```
