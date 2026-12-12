@@ -10,6 +10,7 @@
 // can work out the amount and send the push notifications.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { escapeIlike } from "@/lib/sql-escape";
 
 const TABLE = "payment_claims";
 const COLUMNS =
@@ -144,7 +145,7 @@ export async function accountPlayerKeys(
     const { data: aliases } = await client
       .from("player_aliases")
       .select("alias_lower, canonical_name")
-      .ilike("canonical_name", playerName);
+      .ilike("canonical_name", escapeIlike(playerName));
     ((aliases ?? []) as { alias_lower: string; canonical_name: string }[]).forEach((a) => {
       if (a.canonical_name.toLowerCase() === playerName.toLowerCase()) {
         keys.add(a.alias_lower.trim().toLowerCase());

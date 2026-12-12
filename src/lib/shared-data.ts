@@ -42,6 +42,10 @@ export type SharedData = {
   directory: DirectoryEntry[];
   /** [game_id, player_key] pairs ticked off as paid. */
   settlements: [string, string][];
+  /** Every known player name (players table + registered accounts + anyone who
+   *  has appeared in a game), for resolving a profile-page slug back to the
+   *  real stored name. */
+  allPlayerNames: string[];
 };
 
 function anonClient(): SupabaseClient {
@@ -79,18 +83,29 @@ async function loadSharedData(): Promise<SharedData> {
     if (p.avatar_url) avatarMap[p.name] = p.avatar_url;
   });
 
+  const games = getEffectiveHistoricalGamesWith(deletedIds, saved);
+  const directoryEntries: DirectoryEntry[] = (directory.data ?? [])
+    .filter((r: { user_id: string | null; player_name: string | null }) => r.user_id && r.player_name)
+    .map((r: { user_id: string; player_name: string }) => ({
+      userId: r.user_id,
+      playerName: r.player_name,
+    }));
+
+  // Union of every name we know about, deduped case-sensitively (we need the
+  // real stored casing to resolve a profile-page slug back to the real name).
+  const allPlayerNamesSet = new Set<string>();
+  (players.data ?? []).forEach((p: { name: string }) => allPlayerNamesSet.add(p.name));
+  directoryEntries.forEach((d) => allPlayerNamesSet.add(d.playerName));
+  games.forEach((g) => g.players.forEach((p) => allPlayerNamesSet.add(p.name)));
+
   return {
-    games: getEffectiveHistoricalGamesWith(deletedIds, saved),
+    games,
     avatarMap,
-    directory: (directory.data ?? [])
-      .filter((r: { user_id: string | null; player_name: string | null }) => r.user_id && r.player_name)
-      .map((r: { user_id: string; player_name: string }) => ({
-        userId: r.user_id,
-        playerName: r.player_name,
-      })),
+    directory: directoryEntries,
     settlements: (settlements.data ?? []).map(
       (r: { game_id: string; player_key: string }) => [r.game_id, r.player_key] as [string, string],
     ),
+    allPlayerNames: Array.from(allPlayerNamesSet),
   };
 }
 
@@ -110,11 +125,15 @@ export async function getSharedData(): Promise<SharedData> {
     return await getCachedSharedData();
   } catch (err) {
     console.error("[shared-data] falling back to seed data:", err);
+    const fallbackGames = getEffectiveHistoricalGamesWith(new Set());
     return {
-      games: getEffectiveHistoricalGamesWith(new Set()),
+      games: fallbackGames,
       avatarMap: {},
       directory: [],
       settlements: [],
+      allPlayerNames: Array.from(
+        new Set(fallbackGames.flatMap((g) => g.players.map((p) => p.name))),
+      ),
     };
   }
 }

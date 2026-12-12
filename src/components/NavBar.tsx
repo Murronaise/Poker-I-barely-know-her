@@ -18,6 +18,7 @@ import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { unregisterThisBrowser } from "@/components/NotificationSettings";
 import { useTrackNavigation } from "@/lib/nav-history";
+import { escapeIlike } from "@/lib/sql-escape";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -92,7 +93,7 @@ export default function NavBar() {
         const { data: playerRow } = await supabase
           .from("players")
           .select("avatar_url")
-          .ilike("name", name)
+          .ilike("name", escapeIlike(name))
           .maybeSingle();
         setAvatarUrl(playerRow?.avatar_url ?? null);
       } else {

@@ -24,6 +24,7 @@ import CollapsibleSection from "@/components/CollapsibleSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
 import { accountPlayerKeys } from "@/lib/payment-claims";
+import { escapeIlike } from "@/lib/sql-escape";
 
 type AccountUser = {
   id: string;
@@ -152,7 +153,7 @@ export default function AccountPage() {
             supabase
               .from("players")
               .select("avatar_url")
-              .ilike("name", nameForAvatar)
+              .ilike("name", escapeIlike(nameForAvatar))
               .maybeSingle(),
             accountPlayerKeys(supabase, data.user.id),
           ]);

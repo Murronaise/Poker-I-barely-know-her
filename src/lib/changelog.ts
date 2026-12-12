@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.1",
+    date: "December 12, 2026",
+    summary: "Profile link fixes",
+    items: [
+      { type: "fix", text: "Profile links for names with a hyphen, underscore or capital letter (like \"Jo-Jo\" or \"DJ\") now find the right player instead of showing \"no games found\", and uploading a profile photo on one of these profiles no longer creates a duplicate player." },
+      { type: "fix", text: "Security: a handful of exact-name lookups (account linking, sign-up, the navbar avatar, and payment claims) no longer treat an underscore or percent sign in a player's name as a wildcard that could match a different name.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.0",
     date: "December 11, 2026",
     summary: "Security hardening",
