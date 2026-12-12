@@ -11,7 +11,9 @@ import {
   Banknote,
   LogIn,
   Scale,
+  MessageCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
@@ -127,9 +129,33 @@ export default function GameHistoryDetails({
   )?.from;
   // Losers who haven't paid and have no pending "I've paid" claim (admins see
   // every claim): who the "Remind unpaid" button would chase.
-  const unpaidCount = settlements.filter(
+  const unpaidRows = settlements.filter(
     (s) => !settledPlayers.has(s.from.toLowerCase()) && !pendingClaims[s.from.toLowerCase()],
-  ).length;
+  );
+  const unpaidCount = unpaidRows.length;
+
+  // Builds a plain-text WhatsApp chase message (names, amounts, the admin's
+  // payment links) and copies it. No server call.
+  const copyWhatsAppReminder = async () => {
+    if (unpaidRows.length === 0) return;
+    const receiver = unpaidRows[0].to;
+    const handles = getHandlesFor(paymentHandles, receiver);
+    const links = activeProviders(handles).flatMap((provider) => {
+      const href = buildPaymentLink(provider, handles[provider]);
+      return href ? [`${PROVIDER_LABEL[provider]} ${href}`] : [];
+    });
+    const lines = [
+      `Still owe from poker at ${game.location} on ${game.date}:`,
+      ...unpaidRows.map((s) => `- ${s.from}: ${formatMoneyPence(s.pence)}`),
+    ];
+    if (links.length > 0) lines.push(`Pay ${receiver}: ${links.join(" / ")}`);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      toast.success("Copied — paste into WhatsApp.");
+    } catch {
+      toast.error("Couldn't copy. Try again.");
+    }
+  };
   const myRowRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
   useEffect(() => {
@@ -412,6 +438,17 @@ export default function GameHistoryDetails({
               {userIsAdmin && (
                 <div className="shrink-0 flex flex-wrap items-center gap-2">
                   {!isDeleted && <RemindUnpaidButton gameId={game.id} unpaidCount={unpaidCount} />}
+                  {!isDeleted && unpaidCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={copyWhatsAppReminder}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs uppercase transition-all disabled:opacity-50"
+                      title="Copy a chase message for the unpaid players, ready to paste into WhatsApp"
+                    >
+                      <MessageCircle size={13} />
+                      Copy WhatsApp reminder
+                    </button>
+                  )}
                   <ShareGamePosterButton share={posterShare.share} busy={posterShare.busy} />
                 </div>
               )}

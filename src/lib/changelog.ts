@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.10",
+    date: "December 12, 2026",
+    summary: "WhatsApp chase message",
+    items: [
+      { type: "feature", text: "New admin button, \"Copy WhatsApp reminder\", on a game's Payments tab. It copies a ready-to-paste message listing who still owes and how much, with your payment links, so you can paste it straight into WhatsApp.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.9",
     date: "December 12, 2026",
     summary: "Bigger, safer settle-up buttons",
