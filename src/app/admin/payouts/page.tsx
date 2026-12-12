@@ -62,7 +62,7 @@ export default async function PayoutsPage({
 
   // ---- Winners' payment handles (roster names may be aliases) ------------------
   const [usersRes, aliasesRes] = await Promise.all([
-    sb.from("users").select("player_name, revolut_handle, monzo_handle, paypal_handle"),
+    sb.from("users").select("player_name, monzo_handle, paypal_handle"),
     sb.from("player_aliases").select("alias_lower, canonical_name"),
   ]);
   const aliases = new Map<string, string>();
@@ -72,14 +72,12 @@ export default async function PayoutsPage({
   const handlesByCanonical = new Map<string, PaymentHandles>();
   ((usersRes.data ?? []) as {
     player_name: string | null;
-    revolut_handle: string | null;
     monzo_handle: string | null;
     paypal_handle: string | null;
   }[]).forEach((u) => {
     if (!u.player_name) return;
     const k = u.player_name.toLowerCase();
     handlesByCanonical.set(aliases.get(k) ?? k, {
-      revolut: u.revolut_handle,
       monzo: u.monzo_handle,
       paypal: u.paypal_handle,
     });

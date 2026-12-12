@@ -1,7 +1,7 @@
 // Payment-handle helpers used by the account-page form and the history-page
-// settlement renderer. Three providers are supported today (Revolut, Monzo,
-// PayPal); adding another is a matter of dropping in another entry in
-// PROVIDERS plus a column on `users`.
+// settlement renderer. Two providers are supported today (Monzo, PayPal);
+// adding another is a matter of dropping in another entry in PROVIDERS plus
+// a column on `users`.
 //
 // We persist only the user's handle (no URL) — the renderer reconstructs the
 // link with the right host + amount on demand. That keeps the data tidy and
@@ -9,16 +9,14 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type PaymentProvider = "revolut" | "monzo" | "paypal";
+export type PaymentProvider = "monzo" | "paypal";
 
 export type PaymentHandles = {
-  revolut: string | null;
   monzo: string | null;
   paypal: string | null;
 };
 
 export const EMPTY_PAYMENT_HANDLES: PaymentHandles = {
-  revolut: null,
   monzo: null,
   paypal: null,
 };
@@ -28,7 +26,6 @@ export const EMPTY_PAYMENT_HANDLES: PaymentHandles = {
  * and the account-page form. Kept tiny so it works on mobile chips.
  */
 export const PROVIDER_LABEL: Record<PaymentProvider, string> = {
-  revolut: "Revolut",
   monzo: "Monzo",
   paypal: "PayPal",
 };
@@ -38,7 +35,6 @@ export const PROVIDER_LABEL: Record<PaymentProvider, string> = {
  * fitting the dark/neon aesthetic. Used by the settlement chips.
  */
 export const PROVIDER_ACCENT: Record<PaymentProvider, string> = {
-  revolut: "from-sky-500/30 to-cyan-400/30 border-cyan-400/40 text-cyan-300 hover:bg-cyan-400/15",
   monzo: "from-rose-500/30 to-orange-400/30 border-orange-400/40 text-orange-300 hover:bg-orange-400/15",
   paypal: "from-blue-500/30 to-blue-300/30 border-blue-400/40 text-blue-300 hover:bg-blue-400/15",
 };
@@ -57,7 +53,7 @@ export function normaliseHandle(input: string | null | undefined): string | null
   // Drop common URL prefixes / paths.
   h = h
     .replace(/^https?:\/\//i, "")
-    .replace(/^(?:revolut\.me|monzo\.me|paypal\.me)\//i, "")
+    .replace(/^(?:monzo\.me|paypal\.me)\//i, "")
     .replace(/^@/, "")
     .replace(/\/.*$/, "");
   if (!HANDLE_REGEX.test(h)) return null;
@@ -81,11 +77,6 @@ export function buildPaymentLink(
   if (!cleaned) return null;
   const amount = amountPence && amountPence > 0 ? (amountPence / 100).toFixed(2) : null;
   switch (provider) {
-    case "revolut":
-      // Revolut accepts `revolut.me/<handle>/<amount>` (no currency).
-      return amount
-        ? `https://revolut.me/${cleaned}/${amount}`
-        : `https://revolut.me/${cleaned}`;
     case "monzo":
       // Monzo.me uses the same `/handle/amount` form.
       return amount
@@ -102,7 +93,6 @@ export function buildPaymentLink(
 /** Provider keys present + valid in a handles object. */
 export function activeProviders(handles: PaymentHandles): PaymentProvider[] {
   const out: PaymentProvider[] = [];
-  if (normaliseHandle(handles.revolut)) out.push("revolut");
   if (normaliseHandle(handles.monzo)) out.push("monzo");
   if (normaliseHandle(handles.paypal)) out.push("paypal");
   return out;
@@ -128,7 +118,7 @@ export async function loadPaymentHandlesForPlayers(
   try {
     const { data } = await client
       .from(viewerIsAdmin ? "users" : "user_directory")
-      .select("player_name, revolut_handle, monzo_handle, paypal_handle")
+      .select("player_name, monzo_handle, paypal_handle")
       .in(
         "player_name",
         // Case-insensitive lookup is enforced by the lower(player_name) unique
@@ -139,12 +129,10 @@ export async function loadPaymentHandlesForPlayers(
       );
     (data ?? []).forEach((row: {
       player_name: string;
-      revolut_handle: string | null;
       monzo_handle: string | null;
       paypal_handle: string | null;
     }) => {
       out.set(row.player_name.toLowerCase(), {
-        revolut: row.revolut_handle,
         monzo: row.monzo_handle,
         paypal: row.paypal_handle,
       });

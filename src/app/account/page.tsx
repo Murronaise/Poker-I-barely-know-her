@@ -71,7 +71,6 @@ export default function AccountPage() {
   // Payment handles — used by the history page to render tap-to-pay
   // deep-links next to each settlement row. Stored without a URL prefix or
   // @ sign; normaliseHandle() strips both on input.
-  const [revolutHandle, setRevolutHandle] = useState("");
   const [monzoHandle, setMonzoHandle] = useState("");
   const [paypalHandle, setPaypalHandle] = useState("");
   const [pmSaving, setPmSaving] = useState(false);
@@ -114,7 +113,7 @@ export default function AccountPage() {
 
         const { data: userProfile, error } = await supabase
           .from("users")
-          .select("player_name, revolut_handle, monzo_handle, paypal_handle")
+          .select("player_name, monzo_handle, paypal_handle")
           .eq("email", data.user.email)
           .single();
 
@@ -140,7 +139,6 @@ export default function AccountPage() {
           // Pre-fill payment handles if they're set. We tolerate the columns
           // being missing — that's the state before the Phase A migration is
           // applied, in which case `select(...)` returns undefined keys.
-          setRevolutHandle((userProfile as { revolut_handle?: string | null }).revolut_handle ?? "");
           setMonzoHandle((userProfile as { monzo_handle?: string | null }).monzo_handle ?? "");
           setPaypalHandle((userProfile as { paypal_handle?: string | null }).paypal_handle ?? "");
         }
@@ -238,7 +236,7 @@ export default function AccountPage() {
   // Validate each non-empty handle, then UPDATE the columns. We deliberately
   // write back the *normalised* value (no @ prefix, no URL) so the row
   // converges on a clean canonical form even when the user pastes a full
-  // revolut.me link.
+  // monzo.me link.
   const handleSavePaymentHandles = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -246,7 +244,6 @@ export default function AccountPage() {
     setPmSuccess("");
 
     const toCheck: { value: string; label: string }[] = [
-      { value: revolutHandle, label: PROVIDER_LABEL.revolut },
       { value: monzoHandle, label: PROVIDER_LABEL.monzo },
       { value: paypalHandle, label: PROVIDER_LABEL.paypal },
     ];
@@ -261,7 +258,6 @@ export default function AccountPage() {
     setPmSaving(true);
     try {
       const update: Partial<PaymentHandles> & { updated_at: string } = {
-        revolut: revolutHandle.trim() ? normaliseHandle(revolutHandle) : null,
         monzo: monzoHandle.trim() ? normaliseHandle(monzoHandle) : null,
         paypal: paypalHandle.trim() ? normaliseHandle(paypalHandle) : null,
         updated_at: new Date().toISOString(),
@@ -270,7 +266,6 @@ export default function AccountPage() {
       const { error } = await supabase
         .from("users")
         .update({
-          revolut_handle: update.revolut,
           monzo_handle: update.monzo,
           paypal_handle: update.paypal,
           updated_at: update.updated_at,
@@ -288,7 +283,6 @@ export default function AccountPage() {
         );
         return;
       }
-      setRevolutHandle(update.revolut ?? "");
       setMonzoHandle(update.monzo ?? "");
       setPaypalHandle(update.paypal ?? "");
       setPmSuccess("Payment handles saved.");
@@ -553,25 +547,7 @@ export default function AccountPage() {
             Paste your username or the full link — we&apos;ll clean it up.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                Revolut
-              </label>
-              <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 focus-within:border-[#39FF14] focus-within:ring-1 focus-within:ring-[#39FF14]/50 transition-colors">
-                <span className="text-white/30 text-sm shrink-0">revolut.me/</span>
-                <input
-                  type="text"
-                  value={revolutHandle}
-                  onChange={(e) => { setRevolutHandle(e.target.value); setPmError(""); }}
-                  placeholder="handle"
-                  maxLength={64}
-                  autoComplete="off"
-                  className="flex-1 bg-transparent text-white placeholder-white/30 focus:outline-none"
-                />
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                 Monzo
