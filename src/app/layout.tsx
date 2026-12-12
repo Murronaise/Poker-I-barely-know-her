@@ -38,6 +38,9 @@ export const metadata: Metadata = {
   applicationName: "Poker Tracker",
   keywords: ["poker", "tracker", "session", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",
+  // Private club site: keep it out of search engines. Link previews (share
+  // images / Open Graph tags) are unaffected.
+  robots: { index: false, follow: false },
   // Only `apple` is set here: the app/favicon.ico file convention still adds
   // the favicon <link> on top of this.
   icons: {

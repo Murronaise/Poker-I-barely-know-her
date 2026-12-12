@@ -7,9 +7,12 @@ import { AlertTriangle, RefreshCw, ChevronLeft } from "lucide-react";
 export default function GlobalError({
   error,
   reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
+  /** Re-fetches the server data and re-renders (plain reset() would not). */
+  unstable_retry?: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -25,7 +28,7 @@ export default function GlobalError({
         <h1 className="text-3xl font-black uppercase tracking-widest text-white/90 mb-2">
           Hand Misdealt
         </h1>
-        <p className="text-white/50 mb-2">Something went wrong rendering this view.</p>
+        <p className="text-white/50 mb-2">Couldn&apos;t load this page. Tap Try Again to retry.</p>
         {error?.message && (
           <p className="text-xs text-red-400/70 font-mono mb-8 break-words">
             {error.message}
@@ -34,7 +37,7 @@ export default function GlobalError({
 
         <div className="flex gap-3 justify-center flex-wrap">
           <button
-            onClick={reset}
+            onClick={() => (unstable_retry ?? reset)()}
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-black tracking-widest uppercase rounded-2xl hover:bg-[#39FF14]/20 transition-all"
           >
             <RefreshCw size={18} />

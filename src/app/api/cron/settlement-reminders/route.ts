@@ -28,7 +28,7 @@
 // (who owes / who is owed) is also posted there (Discord / Slack shape).
 //
 // Auth: same model as poll-housekeeping — `Authorization: Bearer
-// <CRON_SECRET>` or `?token=`. Add `?dryRun=1` to see who would be reminded
+// <CRON_SECRET>` only (no `?token=`). Add `?dryRun=1` to see who would be reminded
 // without sending anything or recording any sends.
 //
 // Env vars:
@@ -40,8 +40,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { requireCronAuth } from "@/lib/cron-auth";
 import { computeLedger, loadAllSettlements, type LedgerEntry } from "@/lib/ledger";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { sendPushToUsers } from "@/lib/push";
 import { loadPendingClaimKeys } from "@/lib/payment-claims";
@@ -60,26 +61,6 @@ export const dynamic = "force-dynamic";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Don't nag over pennies of food rounding. */
 const MIN_REMINDER_PENCE = 100;
-
-function requireCronAuth(req: NextRequest): NextResponse | null {
-  const expected = process.env.CRON_SECRET;
-  if (!expected) {
-    return NextResponse.json(
-      { ok: false, error: "CRON_SECRET not configured on the server" },
-      { status: 500 },
-    );
-  }
-  const header = req.headers.get("authorization") ?? "";
-  const bearer = header.toLowerCase().startsWith("bearer ")
-    ? header.slice(7).trim()
-    : null;
-  const query = req.nextUrl.searchParams.get("token");
-  const provided = bearer ?? query;
-  if (!provided || provided !== expected) {
-    return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
-  }
-  return null;
-}
 
 function readNonNegative(raw: string | undefined, fallback: number): number {
   if (raw === undefined || raw.trim() === "") return fallback;
@@ -131,9 +112,11 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
   const sb = createSupabaseServiceClient();
   const [settlements, games, pendingClaims] = await Promise.all([
     loadAllSettlements(sb, { throwOnError: true }),
-    // forceRefresh: game-store keeps a module-level cache, which would go
-    // stale across requests on a warm server instance.
-    fetchEffectiveGames(sb, true),
+    // Strict: if the games or deleted-games read fails, abort the run (the
+    // route returns a 500 error) instead of reminding from seed games or
+    // about deleted games. forceRefresh: game-store keeps a module-level
+    // cache, which would go stale across requests on a warm server instance.
+    fetchEffectiveGamesOrThrow(sb, true),
     loadPendingClaimKeys(sb, { throwOnError: true }),
   ]);
   // A game the player has marked "I've paid" (claim pending the admin's

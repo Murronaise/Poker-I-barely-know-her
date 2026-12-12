@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ChevronLeft, CheckCircle } from "lucide-react";
+import { loginMessageFor } from "@/lib/login-messages";
 import { markFreshLogin } from "@/components/PollLoginPrompt";
 
 // Map Supabase's terse error strings into something the user can act on.
@@ -38,9 +39,9 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const supabase = createSupabaseBrowserClient();
 
-  const success = searchParams.get("message")
-    ? decodeURIComponent(searchParams.get("message") || "")
-    : "";
+  // Only a fixed set of known notices is ever shown (looked up by code), never
+  // free text from the URL.
+  const success = loginMessageFor(searchParams.get("message"));
 
   // If a logged-in user lands here, send them home rather than show a form
   // they don't need.

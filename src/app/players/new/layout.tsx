@@ -21,7 +21,7 @@ export default async function NewPlayerLayout({
   } = await sb.auth.getUser();
 
   if (!user) {
-    redirect("/login?message=Please+log+in+to+add+players.");
+    redirect("/login?message=login-required");
   }
   if (!(await isAdminDb(sb, user.email))) {
     redirect("/players?message=Admin+access+required.");

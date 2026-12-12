@@ -34,7 +34,7 @@ UPDATE users SET is_admin = true WHERE email = 'you@example.com';
 
 After that, you can promote anyone else the same way.
 
-There is also a hard-coded fallback admin in [`src/lib/auth.ts`](src/lib/auth.ts) (`ADMIN_EMAIL`) that is treated as admin even without a `users.is_admin = true` row, so the project can't lock itself out. Edit that constant if you need to change it.
+Admin status comes only from `users.is_admin = true` in the database; there is no hard-coded admin email in the code. To make someone an admin (or to recover if the admin flag is lost), set `is_admin` on their `users` row in the Supabase dashboard.
 
 ### 3. Email confirmation (Supabase setting)
 

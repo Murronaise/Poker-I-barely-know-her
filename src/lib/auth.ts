@@ -1,35 +1,42 @@
-// Admin checks come in two flavours:
+// Admin status lives in one place only: `users.is_admin` in the database.
+// There is deliberately no hard-coded admin email anywhere in the code, so
+// nothing sensitive ships to the browser and ownership can change with a
+// database edit alone.
 //
-//  1. `isAdmin(email)` — synchronous email allow-list check, safe to use
-//     anywhere (client or server). Used for fast-path UI gating.
+//  - `lookupIsAdmin(sb, email)`: reads the flag for the signed-in user. Safe
+//    to use in client components for showing or hiding admin UI. Row-level
+//    security means a player can only ever see their own row, so this can
+//    only come back true for an actual admin.
+//  - `isAdminDb(sb, email)`: the same check, used on the server before any
+//    admin action. Both are fail-closed: any error means "not admin".
 //
-//  2. `isAdminDb(supabase, email)` — async DB lookup against `users.is_admin`.
-//     Used on the server when we need authoritative permission to mutate
-//     state. Falls back to the email check if the DB query fails.
+// Every admin route and mutation also re-checks on the server (and RLS).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export const ADMIN_EMAIL = "rebelpie@gmail.com";
-
-export function isAdmin(email?: string | null): boolean {
-  return !!email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+export async function lookupIsAdmin(
+  sb: SupabaseClient,
+  email?: string | null,
+): Promise<boolean> {
+  if (!email) return false;
+  try {
+    // Filtering on is_admin = true (and taking the first match) keeps this
+    // working even if another account edited its own users.email to match.
+    const { data } = await sb
+      .from("users")
+      .select("is_admin")
+      .eq("email", email)
+      .eq("is_admin", true)
+      .limit(1);
+    return Array.isArray(data) && data[0]?.is_admin === true;
+  } catch {
+    return false;
+  }
 }
 
 export async function isAdminDb(
   sb: SupabaseClient,
   email?: string | null,
 ): Promise<boolean> {
-  if (!email) return false;
-  if (isAdmin(email)) return true;
-
-  try {
-    const { data } = await sb
-      .from("users")
-      .select("is_admin")
-      .eq("email", email)
-      .maybeSingle();
-    return data?.is_admin === true;
-  } catch {
-    return false;
-  }
+  return lookupIsAdmin(sb, email);
 }

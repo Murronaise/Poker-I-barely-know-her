@@ -79,3 +79,19 @@ export function isRegistered(
 export function profileSlug(playerName: string): string {
   return encodeURIComponent(playerName.toLowerCase().replace(/ /g, "-"));
 }
+
+/**
+ * The real stored player name whose `profileSlug()` matches `slug`, or null
+ * if none of `knownNames` produces that slug. Use this instead of rebuilding
+ * a name from a slug (replacing "-" with " " etc.), which breaks names that
+ * contain a hyphen, underscore or capital letter (e.g. "Jo-Jo", "DJ").
+ */
+export function resolvePlayerNameFromSlug(
+  slug: string,
+  knownNames: readonly string[],
+): string | null {
+  for (const name of knownNames) {
+    if (profileSlug(name) === slug) return name;
+  }
+  return null;
+}

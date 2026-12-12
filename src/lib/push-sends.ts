@@ -23,6 +23,7 @@ export type PushSendKind =
   | "settlement-reminder"
   | "game-day"
   | "vote-reminder"
+  | "weekend-reminder"
   | "payment-reminder";
 
 export type ClaimResult =

@@ -59,6 +59,8 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
 
   const handleClick = async () => {
     if (pending) return;
+    // One tap on a green "Paid" must not silently un-pay someone.
+    if (settled && !window.confirm(`Un-mark ${playerName} as paid?`)) return;
     const previous = settled;
     const optimistic = !previous;
     setSettled(optimistic);
