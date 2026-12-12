@@ -8,7 +8,13 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
-import { formatDuration, formatGameDate } from "./format";
+import {
+  formatDuration,
+  formatGameDate,
+  gameDateKey,
+  londonWallTimeToDate,
+  parseGameDate,
+} from "./format";
 import { formatMoney } from "./money";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
 
@@ -65,9 +71,6 @@ export type SaveFinalizedGameInput = {
   }[];
 };
 
-const formatDateLabel = (d: Date): string =>
-  d.toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" });
-
 const formatDurationLabel = (mins: number): string => {
   const safe = Math.max(0, Math.round(mins));
   const h = Math.floor(safe / 60);
@@ -78,31 +81,120 @@ const formatDurationLabel = (mins: number): string => {
 const formatBlindsLabel = (sb: number, bb: number): string =>
   `${formatMoney(sb)} / ${formatMoney(bb)}`;
 
+export type GamePlayerWrite = {
+  name: string;
+  buyIn: number;
+  cashOut: number;
+  food: number;
+};
+
+/** Everything one save writes: the game row plus its complete player list. */
+type GameWrite = {
+  id: string;
+  playedAt: Date;
+  dateLabel: string;
+  durationLabel: string;
+  blindsLabel: string;
+  smallBlind: number;
+  bigBlind: number;
+  location: string;
+  players: GamePlayerWrite[];
+};
+
+const toCents = (n: number): number => Math.round(n * 100);
+
 /**
- * Persist a finalized live game. Writes the parent row + all player rows.
- * Caller (the live-game finalize handler) should run this BEFORE clearing
- * the sessionStorage snapshot so a failed write leaves the session
- * recoverable on refresh.
- *
- * Returns the saved record's id on success, throws on failure so the caller
- * can show a toast and keep the snapshot alive.
+ * Same rules as the `save_game` database function, checked here too so the
+ * fallback path (and a clear message before any network call) behaves the
+ * same: at least one player, a name for each, no duplicates, no negative or
+ * non-numeric money, and buy-ins equal to cash-outs to the penny.
  */
-export async function saveFinalizedGame(
-  client: SupabaseClient,
-  input: SaveFinalizedGameInput,
-): Promise<string> {
-  const totalPot = input.players.reduce((sum, p) => sum + (p.buyIn || 0), 0);
+export function validateGameWrite(players: GamePlayerWrite[]): void {
+  if (players.length === 0) throw new Error("A game needs at least one player.");
+  const seen = new Set<string>();
+  let buyCents = 0;
+  let cashCents = 0;
+  for (const p of players) {
+    const name = (p.name ?? "").trim();
+    if (!name) throw new Error("Every player needs a name.");
+    const key = name.toLowerCase();
+    if (seen.has(key)) throw new Error(`${name} is in the game twice.`);
+    seen.add(key);
+    for (const v of [p.buyIn, p.cashOut, p.food]) {
+      if (!Number.isFinite(v) || v < 0) {
+        throw new Error(`${name} has an invalid amount.`);
+      }
+    }
+    buyCents += toCents(p.buyIn);
+    cashCents += toCents(p.cashOut);
+  }
+  if (buyCents !== cashCents) {
+    throw new Error(
+      `Buy-ins (${formatMoney(buyCents / 100)}) must equal cash-outs (${formatMoney(cashCents / 100)}).`,
+    );
+  }
+}
+
+/**
+ * True when the error means the `save_game` database function has not been
+ * created yet (migration not applied): PostgREST says PGRST202 when the
+ * function is not in its schema cache, Postgres says 42883 for an undefined
+ * function. Anything else is a real failure and must not fall back.
+ */
+export function isMissingSaveGameRpc(
+  error: { code?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "PGRST202" || error?.code === "42883";
+}
+
+/**
+ * Write a game and replace its players. Preferred path: one `save_game`
+ * database call, which is all-or-nothing (see
+ * supabase/migrations/save_game_rpc.sql). Until that migration is applied the
+ * call reports the function missing and we fall back to the older three-step
+ * write (game row, delete players, insert players).
+ */
+async function persistGame(client: SupabaseClient, w: GameWrite): Promise<void> {
+  validateGameWrite(w.players);
+
+  const { error } = await client.rpc("save_game", {
+    p_game: {
+      id: w.id,
+      played_at: w.playedAt.toISOString(),
+      date_label: w.dateLabel,
+      duration_label: w.durationLabel,
+      blinds_label: w.blindsLabel,
+      small_blind: w.smallBlind,
+      big_blind: w.bigBlind,
+      location: w.location,
+    },
+    p_players: w.players.map((p) => ({
+      player_name: p.name,
+      buy_in: p.buyIn,
+      cash_out: p.cashOut,
+      food: p.food,
+    })),
+  });
+  if (!error) return;
+  if (!isMissingSaveGameRpc(error)) throw error;
+
+  await persistGameLegacy(client, w);
+}
+
+/** The original multi-step write. Not atomic; kept only as a fallback. */
+async function persistGameLegacy(client: SupabaseClient, w: GameWrite): Promise<void> {
+  const totalPot = w.players.reduce((sum, p) => sum + (p.buyIn || 0), 0);
   const { data: { user } } = await client.auth.getUser();
 
   const gamePayload = {
-    id: input.id,
-    played_at: input.playedAt.toISOString(),
-    date_label: formatDateLabel(input.playedAt),
-    duration_label: formatDurationLabel(input.durationMinutes),
-    blinds_label: formatBlindsLabel(input.smallBlind, input.bigBlind),
-    small_blind: input.smallBlind,
-    big_blind: input.bigBlind,
-    location: input.location,
+    id: w.id,
+    played_at: w.playedAt.toISOString(),
+    date_label: w.dateLabel,
+    duration_label: w.durationLabel,
+    blinds_label: w.blindsLabel,
+    small_blind: w.smallBlind,
+    big_blind: w.bigBlind,
+    location: w.location,
     total_pot: totalPot,
     created_by: user?.id ?? null,
   };
@@ -114,27 +206,96 @@ export async function saveFinalizedGame(
     .upsert(gamePayload, { onConflict: "id" });
   if (gameErr) throw gameErr;
 
-  // Replace player rows wholesale — simpler than diffing and matches the
-  // semantics of "re-finalizing": whatever's on screen now is the truth.
+  // Replace player rows wholesale: whatever's on screen now is the truth.
   const { error: delErr } = await client
     .from(PLAYERS_TABLE)
     .delete()
-    .eq("game_id", input.id);
+    .eq("game_id", w.id);
   if (delErr) throw delErr;
 
-  if (input.players.length > 0) {
-    const playerPayload = input.players.map((p) => ({
-      game_id: input.id,
-      player_name: p.name,
-      buy_in: p.buyIn,
-      cash_out: p.cashOut,
-      food: p.food,
-    }));
-    const { error: insErr } = await client
-      .from(PLAYERS_TABLE)
-      .insert(playerPayload);
-    if (insErr) throw insErr;
+  const playerPayload = w.players.map((p) => ({
+    game_id: w.id,
+    player_name: p.name,
+    buy_in: p.buyIn,
+    cash_out: p.cashOut,
+    food: p.food,
+  }));
+  const { error: insErr } = await client
+    .from(PLAYERS_TABLE)
+    .insert(playerPayload);
+  if (insErr) throw insErr;
+}
+
+/**
+ * Date a game by when it STARTED, not when End Game was tapped: a Saturday
+ * game that ends at 2am still belongs to Saturday (and to that season). Takes
+ * the live game's event list (any order) and falls back to `fallback` (now)
+ * when there is no readable "start" event.
+ */
+export function playedAtFromEvents(
+  events: { type: string; ts: Date | string }[],
+  fallback: Date = new Date(),
+): Date {
+  const start = events.find((e) => e.type === "start");
+  const d = start ? new Date(start.ts) : null;
+  return d && Number.isFinite(d.getTime()) ? d : fallback;
+}
+
+/**
+ * The `played_at` to store after an edit. The date comes from the edit form
+ * (date picker, "2026-12-05", or any date the app can read, UK order). If it
+ * is still the same London day as the stored time, the stored time is kept
+ * untouched; otherwise the game is placed at 20:00 London time on the new
+ * day. Unreadable input throws instead of silently keeping the old date.
+ */
+export function resolveEditedPlayedAt(
+  dateInput: string,
+  existingPlayedAt?: string | null,
+): Date {
+  const day = parseGameDate(dateInput);
+  if (!day) {
+    throw new Error(`Use a date like 5 Dec 2026 (couldn't read "${dateInput}").`);
   }
+  if (existingPlayedAt) {
+    const existing = new Date(existingPlayedAt);
+    if (
+      Number.isFinite(existing.getTime()) &&
+      gameDateKey(existing) === gameDateKey(`${day.year}-${day.month}-${day.day}`)
+    ) {
+      return existing;
+    }
+  }
+  return londonWallTimeToDate(day, 20, 0);
+}
+
+/**
+ * Persist a finalized live game. Writes the parent row + all player rows in
+ * one all-or-nothing step (falling back to separate writes until the
+ * `save_game` migration is applied).
+ * Caller (the live-game finalize handler) should run this BEFORE clearing
+ * the sessionStorage snapshot so a failed write leaves the session
+ * recoverable on refresh.
+ *
+ * Returns the saved record's id on success, throws on failure so the caller
+ * can show a toast and keep the snapshot alive.
+ */
+export async function saveFinalizedGame(
+  client: SupabaseClient,
+  input: SaveFinalizedGameInput,
+): Promise<string> {
+  await persistGame(client, {
+    id: input.id,
+    playedAt: input.playedAt,
+    // London calendar day, so the label matches how the date is read
+    // everywhere else (not the phone's own time zone).
+    dateLabel: formatGameDate(input.playedAt),
+    durationLabel: formatDurationLabel(input.durationMinutes),
+    blindsLabel: formatBlindsLabel(input.smallBlind, input.bigBlind),
+    smallBlind: input.smallBlind,
+    bigBlind: input.bigBlind,
+    location: input.location,
+    players: input.players,
+  });
 
   await refreshSharedDataSafely();
   return input.id;
@@ -235,14 +396,6 @@ function parseBlinds(blindsStr: string): { sb: number; bb: number } {
   return { sb: 0, bb: 0 };
 }
 
-function parseDate(dateStr: string, fallbackIso?: string): string {
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) {
-    return d.toISOString();
-  }
-  return fallbackIso || new Date().toISOString();
-}
-
 /**
  * Edit a game's metadata and its player list. Overwrites/upserts the game row in
  * Supabase and replaces player rows. Enforces zero-sum rules at the db layer if needed.
@@ -263,57 +416,28 @@ export async function updateGameAndPlayers(
     }[];
   }
 ): Promise<void> {
-  const totalPot = input.players.reduce((sum, p) => sum + (p.buyIn || 0), 0);
   const { sb, bb } = parseBlinds(input.blinds);
-  
-  // Get existing game to check fallback played_at
+
+  // Get the existing game so an unchanged date keeps its stored time.
   const { data: existingGame } = await client
     .from(GAMES_TABLE)
     .select("played_at")
     .eq("id", gameId)
     .maybeSingle();
-    
-  const playedAtIso = parseDate(input.date, existingGame?.played_at);
-  const { data: { user } } = await client.auth.getUser();
 
-  const gamePayload = {
+  const playedAt = resolveEditedPlayedAt(input.date, existingGame?.played_at);
+
+  await persistGame(client, {
     id: gameId,
-    played_at: playedAtIso,
-    date_label: formatGameDate(input.date),
-    duration_label: formatDuration(input.duration),
-    blinds_label: input.blinds.trim(),
-    small_blind: sb,
-    big_blind: bb,
+    playedAt,
+    dateLabel: formatGameDate(playedAt),
+    durationLabel: formatDuration(input.duration),
+    blindsLabel: input.blinds.trim(),
+    smallBlind: sb,
+    bigBlind: bb,
     location: input.location.trim(),
-    total_pot: totalPot,
-    created_by: user?.id ?? null,
-  };
-
-  const { error: gameErr } = await client
-    .from(GAMES_TABLE)
-    .upsert(gamePayload, { onConflict: "id" });
-  if (gameErr) throw gameErr;
-
-  const { error: delErr } = await client
-    .from(PLAYERS_TABLE)
-    .delete()
-    .eq("game_id", gameId);
-  if (delErr) throw delErr;
-
-  if (input.players.length > 0) {
-    const playerPayload = input.players.map((p) => ({
-      game_id: gameId,
-      player_name: p.name,
-      buy_in: p.buyIn,
-      cash_out: p.cashOut,
-      food: p.food,
-    }));
-    const { error: insErr } = await client
-      .from(PLAYERS_TABLE)
-      .insert(playerPayload);
-    if (insErr) throw insErr;
-  }
+    players: input.players,
+  });
 
   await refreshSharedDataSafely();
 }
-

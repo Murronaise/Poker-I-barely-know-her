@@ -18,6 +18,7 @@ import { updateGameAndPlayers } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
+import { formatGameDate, gameDateKey } from "@/lib/format";
 
 type Props = {
   gameId: string;
@@ -34,9 +35,11 @@ type Props = {
    * so non-admins see the correct state on first paint.
    */
   initialSettledKeys: string[];
+  /** Soft-deleted game: hide the settlement-reset control (a money action). */
+  isDeleted: boolean;
 };
 
-export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys }: Props) {
+export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys, isDeleted }: Props) {
   const isMounted = useIsMounted();
   const router = useRouter();
 
@@ -175,6 +178,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
       return;
     }
 
+    if (!gameDateKey(editData.date)) {
+      toast.error("Pick the date the game was played.");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const sb = createSupabaseBrowserClient();
@@ -187,7 +195,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
       });
       // Local backup sync
       patchGame(gameId, {
-        date: editData.date,
+        date: formatGameDate(editData.date),
         duration: editData.duration,
         location: editData.location,
         blinds: editData.blinds,
@@ -233,7 +241,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
           <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-bold text-xs tracking-widest uppercase">
             <BadgeCheck size={14} />
             Settled
-            {isAdmin && (
+            {isAdmin && !isDeleted && (
               <button
                 onClick={async () => {
                   if (!confirm("Reset this game's settlement? Everyone will be marked as unpaid again.")) return;
@@ -310,8 +318,8 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   Date
                 </label>
                 <input
-                  type="text"
-                  value={editData.date}
+                  type="date"
+                  value={gameDateKey(editData.date)}
                   onChange={(e) => setEditData({ ...editData, date: e.target.value })}
                   className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-base md:text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
                 />

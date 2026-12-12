@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261203202048.
 -- ============================================================================
 -- RLS for public.players and public.game_records
 -- ----------------------------------------------------------------------------

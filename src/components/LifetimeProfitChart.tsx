@@ -410,11 +410,3 @@ export default function LifetimeProfitChart({ players, games }: Props) {
     </div>
   );
 }
-
-/**
- * Convenience export — the default dataset used by the dashboard. Exposed
- * so callers don't have to import historicalGames + recompute.
- */
-export function getDefaultLifetimeChartData(games?: HistoricalGame[]): ChipChartPlayer[] {
-  return games ? buildDefaultDataWith(games) : buildDefaultData();
-}

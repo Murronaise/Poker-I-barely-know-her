@@ -14,11 +14,11 @@ import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
-import { isAdmin as isAdminEmail } from "@/lib/auth";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { unregisterThisBrowser } from "@/components/NotificationSettings";
 import { useTrackNavigation } from "@/lib/nav-history";
+import { escapeIlike } from "@/lib/sql-escape";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -87,13 +87,13 @@ export default function NavBar() {
         .maybeSingle();
       const name = data?.player_name ?? "";
       setPlayerName(name);
-      setIAmAdmin(data?.is_admin === true || isAdminEmail(email));
+      setIAmAdmin(data?.is_admin === true);
 
       if (name) {
         const { data: playerRow } = await supabase
           .from("players")
           .select("avatar_url")
-          .ilike("name", name)
+          .ilike("name", escapeIlike(name))
           .maybeSingle();
         setAvatarUrl(playerRow?.avatar_url ?? null);
       } else {

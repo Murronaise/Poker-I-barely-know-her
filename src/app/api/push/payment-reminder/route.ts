@@ -21,6 +21,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { fetchSavedGame } from "@/lib/games-db";
+import { gameActionBlock } from "@/lib/game-guards";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { fetchSettledPlayers } from "@/lib/settlements-db";
 import { loadPendingClaimKeys } from "@/lib/payment-claims";
@@ -72,6 +73,8 @@ export async function POST(req: NextRequest) {
 
   const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
   if (!game) return fail(404, "Game not found.");
+  const blocked = await gameActionBlock(sb, game.id);
+  if (blocked) return fail(blocked.status, blocked.error);
 
   // ---- Who is unpaid, and who can we reach? ---------------------------------------
   let selection: ReturnType<typeof selectPaymentReminderRecipients>;

@@ -39,13 +39,14 @@
 // Trigger: configure Vercel Cron (or any external scheduler) to POST this
 // endpoint daily. We accept GET too so curl-driven testing is trivial.
 //
-// Auth: the endpoint expects a shared secret in either the `Authorization`
-// header (`Bearer <token>`) or the `?token=<token>` query param. The
-// secret is read from `CRON_SECRET` env var. Missing secret OR mismatched
-// token = 401. Skip this gating only in development — never in prod.
+// Auth: the endpoint expects the shared secret in the `Authorization`
+// header (`Bearer <token>`), which Vercel Cron sends automatically. It is
+// NOT accepted in the URL. The secret is read from the `CRON_SECRET` env var
+// (see src/lib/cron-auth.ts). Missing secret = 500, mismatched token = 401.
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { requireCronAuth } from "@/lib/cron-auth";
 import {
   DEFAULT_MIN_PLAYERS,
   tallyPoll,
@@ -59,26 +60,6 @@ import { addDaysIso, AUTO_CONFIRM_WINDOW_DAYS, selectAutoConfirmDates } from "@/
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 
 export const dynamic = "force-dynamic";
-
-function requireCronAuth(req: NextRequest): NextResponse | null {
-  const expected = process.env.CRON_SECRET;
-  if (!expected) {
-    return NextResponse.json(
-      { ok: false, error: "CRON_SECRET not configured on the server" },
-      { status: 500 },
-    );
-  }
-  const header = req.headers.get("authorization") ?? "";
-  const bearer = header.toLowerCase().startsWith("bearer ")
-    ? header.slice(7).trim()
-    : null;
-  const query = req.nextUrl.searchParams.get("token");
-  const provided = bearer ?? query;
-  if (!provided || provided !== expected) {
-    return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
-  }
-  return null;
-}
 
 async function runHousekeeping() {
   // The service client bypasses RLS — required because cron runs anonymous
@@ -212,7 +193,14 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     const sb = createSupabaseServiceClient();
 
     // The yearly poll(s) covering the window (it can cross New Year).
-    const yearIsos = Array.from(new Set([today, cutoff].map((d) => `${d.slice(0, 4)}-01-01`)));
+    // One night per weekend: look at whole Fri-Mon weekends, including the
+    // days just before today and just after the window, so a night that is
+    // already confirmed (or still to come) is taken into account.
+    const rangeStart = addDaysIso(today, -3);
+    const rangeEnd = addDaysIso(cutoff, 3);
+    const yearIsos = Array.from(
+      new Set([rangeStart, today, cutoff, rangeEnd].map((d) => `${d.slice(0, 4)}-01-01`)),
+    );
     const { data: pollRows, error: pollsErr } = await sb
       .from("polls")
       .select("id, notes")
@@ -227,8 +215,8 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
       .from("poll_options")
       .select("id, game_date")
       .in("poll_id", pollIds)
-      .gte("game_date", today)
-      .lte("game_date", cutoff)
+      .gte("game_date", rangeStart)
+      .lte("game_date", rangeEnd)
       .order("game_date")
       .order("id");
     if (optionsErr) throw new Error(`calendar options fetch: ${optionsErr.message}`);
@@ -244,11 +232,11 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
       );
     if (rsvpErr) throw new Error(`rsvps fetch: ${rsvpErr.message}`);
 
-    const confirmed = await fetchPushSendRefs(
-      sb,
-      "game-confirmed",
-      options.map((o) => o.game_date),
-    );
+    // Every date in the range, not just calendar-option dates: a night
+    // confirmed by hand counts even if it has no option row here.
+    const rangeDates: string[] = [];
+    for (let d = rangeStart; d <= rangeEnd; d = addDaysIso(d, 1)) rangeDates.push(d);
+    const confirmed = await fetchPushSendRefs(sb, "game-confirmed", rangeDates);
     if (confirmed.error) throw new Error(`confirmed dates: ${confirmed.error}`);
 
     out.candidates = selectAutoConfirmDates({

@@ -15,6 +15,7 @@ import { Scale, ChevronRight } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { computeLedger, loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import {
   accountPlayerKeys,
@@ -31,11 +32,13 @@ import {
 } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
 import PaymentClaimControl from "@/components/PaymentClaimControl";
+import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 type Props = {
   userId: string;
-  games: HistoricalGame[];
-  gamesLoaded: boolean;
+  /** Unused: this component loads games itself with the strict reader. */
+  games?: HistoricalGame[];
+  gamesLoaded?: boolean;
 };
 
 type Row = {
@@ -46,27 +49,46 @@ type Row = {
   pence: number;
 };
 
-export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
+// `games` / `gamesLoaded` come from the account page, which reads fail-soft
+// (a failed read gives the 6 built-in games). Money must not be worked out
+// from that, so this component loads games and ticks itself with the strict
+// readers and shows "Couldn't load your balance" if either read fails.
+export default function AccountBalance({ userId }: Props) {
   const [keys, setKeys] = useState<string[] | null>(null);
   const [playerName, setPlayerName] = useState<string | null>(null);
   const [settlements, setSettlements] = useState<SettlementsByGame | null>(null);
+  const [games, setGames] = useState<HistoricalGame[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [claims, setClaims] = useState<PaymentClaim[]>([]);
   const [hostHandles, setHostHandles] = useState<Map<string, PaymentHandles>>(new Map());
 
   const load = useCallback(async () => {
     const sb = createSupabaseBrowserClient();
-    const [acct, settled, pending, handles] = await Promise.all([
-      accountPlayerKeys(sb, userId),
-      loadAllSettlements(sb),
-      fetchPendingClaims(sb),
-      loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
-    ]);
-    setKeys(acct.keys);
-    setPlayerName(acct.playerName);
-    setSettlements(settled);
-    setClaims(pending.filter((c) => c.claimedBy === userId));
-    setHostHandles(handles);
+    try {
+      const [acct, settled, loadedGames, pending, handles] = await Promise.all([
+        accountPlayerKeys(sb, userId),
+        loadAllSettlements(sb, { throwOnError: true }),
+        fetchEffectiveGamesOrThrow(sb),
+        fetchPendingClaims(sb),
+        loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
+      ]);
+      setKeys(acct.keys);
+      setPlayerName(acct.playerName);
+      setSettlements(settled);
+      setGames(loadedGames);
+      setClaims(pending.filter((c) => c.claimedBy === userId));
+      setHostHandles(handles);
+      setLoadFailed(false);
+    } catch (err) {
+      console.error("[account-balance] load failed", err);
+      setLoadFailed(true);
+    }
   }, [userId]);
+
+  const retry = () => {
+    setLoadFailed(false);
+    void load();
+  };
 
   useEffect(() => {
     const t = setTimeout(() => { void load(); }, 0);
@@ -74,7 +96,7 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
   }, [load]);
 
   const rows = useMemo<Row[]>(() => {
-    if (!keys || !settlements) return [];
+    if (!keys || !settlements || !games) return [];
     const ledger = computeLedger(games, settlements);
     const byId = new Map(games.map((g) => [g.id, g]));
     const out: Row[] = [];
@@ -105,7 +127,7 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
   const isHost = playerName?.toLowerCase() === ADMIN_PLAYER.toLowerCase();
   if (isHost) return null;
 
-  const loading = !gamesLoaded || keys === null || settlements === null;
+  const loading = !loadFailed && (games === null || keys === null || settlements === null);
   const total = rows.reduce((n, r) => n + r.pence, 0);
   const pendingPence = rows
     .filter((r) => r.pence < 0 && claimFor(r.gameId, r.playerName))
@@ -115,12 +137,13 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
 
   const owes = total < 0;
   const square = rows.length === 0 || Math.abs(total) < 1;
+  const neutralBorder = loading || loadFailed || square;
 
   return (
     <section
       aria-labelledby="balance-heading"
       className={`bg-white/5 backdrop-blur-xl border rounded-2xl p-5 md:p-6 animate-fade-up ${
-        loading || square
+        neutralBorder
           ? "border-white/10"
           : owes
             ? "border-red-500/30 shadow-[0_0_24px_rgba(239,68,68,0.08)]"
@@ -132,12 +155,14 @@ export default function AccountBalance({ userId, games, gamesLoaded }: Props) {
         <h2 id="balance-heading" className="text-lg font-black uppercase">Balance</h2>
       </div>
 
-      {loading ? (
+      {loadFailed ? (
+        <LoadErrorNotice what="your balance" onRetry={retry} className="mt-3" />
+      ) : loading ? (
         <div className="mt-3 space-y-2" aria-busy="true">
           <div className="h-9 w-48 bg-white/10 rounded animate-pulse" />
           <div className="h-12 bg-white/5 rounded-xl animate-pulse" />
         </div>
-      ) : keys!.length === 0 ? (
+      ) : (keys ?? []).length === 0 ? (
         <p className="text-sm text-white/50 mt-2">
           Set your player name above to see what you owe or are owed.
         </p>

@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210144806.
 -- Performance tidy-up, no behaviour change:
 --  1. Adds indexes covering 14 foreign keys that had none (advisor:
 --     unindexed_foreign_keys), so deletes/joins on the parent tables stay fast.

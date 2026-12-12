@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261210124105.
 -- Browser/device id (the pt_visitor_id cookie) on every visit, signed in or
 -- not, so anonymous visits from a device can be credited to whoever later
 -- signs in on it. Anonymous rows already carry it in visitor_key ("a:<id>").

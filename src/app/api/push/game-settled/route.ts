@@ -26,6 +26,7 @@ import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
+import { gameActionBlock } from "@/lib/game-guards";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { fetchSettledPlayers } from "@/lib/settlements-db";
@@ -67,6 +68,8 @@ export async function POST(req: NextRequest) {
   // ---- Load the game (DB copy first, like the history page) ---------------------
   const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
   if (!game) return fail(404, "game not found");
+  const blocked = await gameActionBlock(sb, game.id);
+  if (blocked) return fail(blocked.status, blocked.error);
 
   // ---- Is it really settled? ----------------------------------------------------
   // Same rule as the history page's "Settled" badge: every non-admin player

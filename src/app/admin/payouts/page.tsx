@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { Banknote } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { loadAllSettlements } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
@@ -28,8 +28,8 @@ export default async function PayoutsPage({
 
   const { game: gameParam } = await searchParams;
   const [allGames, settlements] = await Promise.all([
-    fetchEffectiveGames(sb, true),
-    loadAllSettlements(sb),
+    fetchEffectiveGamesOrThrow(sb, true),
+    loadAllSettlements(sb, { throwOnError: true }),
   ]);
   const games = gameParam ? allGames.filter((g) => g.id === gameParam) : allGames;
   const singleGame = gameParam ? games[0] ?? null : null;

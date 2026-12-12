@@ -15,7 +15,13 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers } from "@/lib/push";
 import { isFirstOrLastWeekend } from "@/lib/polls";
-import { fetchPushSendRefs, reachablePushUserIds } from "@/lib/push-sends";
+import {
+  claimPushSend,
+  fetchPushSendRefs,
+  reachablePushUserIds,
+  releasePushSend,
+} from "@/lib/push-sends";
+import { selectWeekendReminderRecipients } from "@/lib/reminder-recipients";
 
 /** 4 days before the Friday = the Monday before the game weekend. */
 export const REMINDER_DAYS_BEFORE = 4;
@@ -144,30 +150,37 @@ export async function sendGameWeekendReminders(
     return { skipped: true, reason: "no calendar dates that weekend", target: fridayIso };
   }
 
-  // ---- Who's already in? ---------------------------------------------------
+  // ---- Who's already in (or out)? ------------------------------------------
   const { data: rsvpRows, error: rsvpsErr } = await sb
     .from("rsvps")
-    .select("user_id")
-    .in("poll_option_id", optionIds)
-    .eq("response", "yes");
+    .select("user_id, poll_option_id, response")
+    .in("poll_option_id", optionIds);
   if (rsvpsErr) {
     throw new Error(`rsvps fetch: ${rsvpsErr.message}`);
   }
-  const inUsers = new Set(
-    ((rsvpRows ?? []) as { user_id: string }[]).map((r) => r.user_id),
-  );
 
   // ---- Who can we reach? ---------------------------------------------------
   // Phone-app tokens and website (home-screen) subscriptions both count.
   const reachable = await reachablePushUserIds(sb);
-  const recipients = reachable.filter((uid) => !inUsers.has(uid));
+  const { recipients, inCount } = selectWeekendReminderRecipients({
+    reachableUserIds: reachable,
+    optionIds,
+    rsvps: (rsvpRows ?? []) as { user_id: string; poll_option_id: string; response: string }[],
+  });
 
   if (recipients.length === 0) {
     return { skipped: false, weekend: fridayIso, recipients: 0, sent: 0, errors: [] };
   }
 
+  // ---- Once per weekend ----------------------------------------------------
+  const claim = await claimPushSend(sb, "weekend-reminder", fridayIso);
+  if (claim.status === "duplicate") {
+    return { skipped: true, reason: "already sent for this weekend", target: fridayIso };
+  }
+  if (claim.status === "error") throw new Error(`claim: ${claim.error}`);
+
   // ---- Send ----------------------------------------------------------------
-  const count = inUsers.size;
+  const count = inCount;
   const countText = count === 0 ? "No one's in yet." : `${count} in so far.`;
   const body = `${formatWeekendRange(friday, sunday)}. ${countText} Tap to pick your days.`;
 
@@ -175,14 +188,28 @@ export async function sendGameWeekendReminders(
   // `recipients` below is "reachable and not in yet", before preferences.
   // The buttons answer every calendar date that weekend at once; tapping
   // the body opens the calendar at that weekend to pick single days.
-  const { sent, errors } = await sendPushToUsers(recipients, {
-    title: "Poker weekend coming up",
-    body,
-    url: "/",
-    webUrl: `/games/poll?date=${fridayIso}`,
-    type: "rsvp-reminder",
-    rsvp: { optionIds, lastDate: lastOptionDate },
-  });
+  let sent = 0;
+  const errors: string[] = [];
+  try {
+    const res = await sendPushToUsers(recipients, {
+      title: "Poker weekend coming up",
+      body,
+      url: "/",
+      webUrl: `/games/poll?date=${fridayIso}`,
+      type: "rsvp-reminder",
+      rsvp: { optionIds, lastDate: lastOptionDate },
+    });
+    sent = res.sent;
+    errors.push(...res.errors);
+  } catch (err) {
+    errors.push(`send: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  // Nothing got through: free the claim so a re-run can try again.
+  if (sent === 0 && errors.length > 0) {
+    const releaseErr = await releasePushSend(sb, "weekend-reminder", fridayIso);
+    if (releaseErr) errors.push(`release: ${releaseErr}`);
+  }
 
   return { skipped: false, weekend: fridayIso, recipients: recipients.length, sent, errors };
 }

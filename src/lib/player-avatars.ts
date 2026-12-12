@@ -49,12 +49,3 @@ export async function fetchPlayerAvatars(
   inFlight = p;
   return p;
 }
-
-/** name -> avatar_url, skipping players without one. */
-export function toAvatarMap(rows: PlayerAvatarRow[] | null | undefined): Record<string, string> {
-  const map: Record<string, string> = {};
-  (rows ?? []).forEach((p) => {
-    if (p.avatar_url) map[p.name] = p.avatar_url;
-  });
-  return map;
-}

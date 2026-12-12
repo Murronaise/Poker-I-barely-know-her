@@ -48,7 +48,7 @@ import { getSignedInUser } from "@/lib/supabase/current-user";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
 import { getStoredPlayers, getDeletedGameIds } from "@/lib/local-store";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
@@ -162,19 +162,10 @@ export default function ProfileClient({
       const mine = Boolean(ownerUserId && myId && ownerUserId === myId);
       setIsMine(mine);
 
-      // Admin check: email allow-list first (sync), then DB lookup for
-      // anyone promoted via the `users.is_admin` flag.
-      let admin = isAdmin(myEmail);
-      if (!admin && myEmail) {
-        // Own row, read with the signed-in (cookie) client: the plain
-        // `supabase` client is anonymous and can't see the users table.
-        const { data: profile } = await sb
-          .from("users")
-          .select("is_admin")
-          .eq("email", myEmail)
-          .maybeSingle();
-        admin = profile?.is_admin === true;
-      }
+      // Admin check: the users.is_admin flag on the viewer's own row, read
+      // with the signed-in (cookie) client (the plain `supabase` client is
+      // anonymous and can't see the users table).
+      const admin = await lookupIsAdmin(sb, myEmail);
       if (cancelled) return;
       setCanEdit(mine || admin);
       setIAmAdmin(admin);

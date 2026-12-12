@@ -8,6 +8,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { recordAudit } from "./audit-log";
 
 const TABLE = "game_settlements";
 
@@ -118,13 +119,23 @@ export async function togglePlayerSettledDb(
   const sb = createSupabaseBrowserClient();
   const playerKey = playerName.toLowerCase();
   if (currentlySettled) {
-    const { error } = await sb
+    // Return the removed row so the audit entry can say when it was ticked
+    // and by whom.
+    const { data: removed, error } = await sb
       .from(TABLE)
       .delete()
       .eq("game_id", gameId)
-      .eq("player_key", playerKey);
+      .eq("player_key", playerKey)
+      .select("settled_at, settled_by");
     if (error) throw error;
     await refreshSharedDataSafely();
+    const was = removed?.[0] as { settled_at?: string; settled_by?: string | null } | undefined;
+    await recordAudit("settlement", gameId, "unmark", {
+      player: playerName,
+      playerKey,
+      previouslyMarkedAt: was?.settled_at ?? null,
+      previouslyMarkedBy: was?.settled_by ?? null,
+    });
     return false;
   }
   const { data: { user } } = await sb.auth.getUser();
@@ -136,6 +147,7 @@ export async function togglePlayerSettledDb(
   });
   if (error) throw error;
   await refreshSharedDataSafely();
+  await recordAudit("settlement", gameId, "mark_paid", { player: playerName, playerKey });
   return true;
 }
 
@@ -172,10 +184,13 @@ export function notifyGameSettled(gameId: string): void {
 /** Wipe every per-player tick for a game. Admin-only via RLS. */
 export async function clearGameSettlementDb(gameId: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
-  const { error } = await sb
+  const { data: removed, error } = await sb
     .from(TABLE)
     .delete()
-    .eq("game_id", gameId);
+    .eq("game_id", gameId)
+    .select("player_name");
   if (error) throw error;
   await refreshSharedDataSafely();
+  const players = (removed ?? []).map((r: { player_name: string }) => r.player_name);
+  await recordAudit("settlement", gameId, "reset", { players, count: players.length });
 }

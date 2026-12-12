@@ -18,6 +18,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchSavedGame } from "@/lib/games-db";
+import { gameActionBlock } from "@/lib/game-guards";
+import { recordAuditServer } from "@/lib/audit-log-server";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { ADMIN_PLAYER } from "@/lib/local-store";
@@ -62,20 +64,15 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/payments/c
   const existing = rowToClaim(row as Parameters<typeof rowToClaim>[0]);
   if (existing.status !== "pending") return fail(409, `Claim is already ${existing.status}.`);
 
+  // A deleted game can't be settled any more (rejecting a stray claim is fine).
   if (action === "confirm") {
-    // Same insert as togglePlayerSettledDb. Already ticked by hand → fine.
-    const { error: settleErr } = await sb.from("game_settlements").insert({
-      game_id: existing.gameId,
-      player_key: existing.playerKey,
-      player_name: existing.playerName,
-      settled_by: user.id,
-    });
-    if (settleErr && settleErr.code !== "23505") {
-      return fail(500, `Couldn't mark as settled: ${settleErr.message}`);
-    }
-    revalidateTag(SHARED_DATA_TAG, { expire: 0 });
+    const blocked = await gameActionBlock(sb, existing.gameId);
+    if (blocked) return fail(blocked.status, blocked.error);
   }
 
+  // Resolve the claim FIRST (only while it is still pending), then write the
+  // tick, so a player withdrawing their claim at the moment of confirming
+  // can't leave a tick behind with the confirm reporting "already resolved".
   const { data: updated, error: updErr } = await sb
     .from("payment_claims")
     .update({
@@ -90,6 +87,34 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/payments/c
   if (updErr) return fail(500, updErr.message);
   if (!updated) return fail(409, "Claim was already resolved.");
   const claim = rowToClaim(updated as Parameters<typeof rowToClaim>[0]);
+
+  if (action === "confirm") {
+    // Same insert as togglePlayerSettledDb. Already ticked by hand → fine.
+    const { error: settleErr } = await sb.from("game_settlements").insert({
+      game_id: claim.gameId,
+      player_key: claim.playerKey,
+      player_name: claim.playerName,
+      settled_by: user.id,
+    });
+    if (settleErr && settleErr.code !== "23505") {
+      // Put the claim back to pending so the admin can try again.
+      const { error: undoErr } = await sb
+        .from("payment_claims")
+        .update({ status: "pending", resolved_at: null, resolved_by: null })
+        .eq("id", id)
+        .eq("status", "confirmed");
+      if (undoErr) console.error("[payments/claims] couldn't reopen claim", undoErr);
+      return fail(500, `Couldn't mark as settled: ${settleErr.message}`);
+    }
+    revalidateTag(SHARED_DATA_TAG, { expire: 0 });
+    await recordAuditServer(sb, user, "settlement", claim.gameId, "mark_paid", {
+      player: claim.playerName,
+      playerKey: claim.playerKey,
+      amountPence: claim.amountPence,
+      via: "claim",
+      claimId: claim.id,
+    });
+  }
 
   // ---- Is the whole game settled now? ---------------------------------------
   const game = (await fetchSavedGame(sb, claim.gameId)) ?? getHistoricalGame(claim.gameId);

@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet, UserX, Settings } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { validatePlayerName, validatePassword, PLAYER_NAME_MAX } from "@/lib/validation";
+import { validatePassword } from "@/lib/validation";
+import { fallbackPlayerName, RENAME_HINT } from "@/lib/player-name-claims";
 import { emitProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -23,6 +24,7 @@ import CollapsibleSection from "@/components/CollapsibleSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
 import { accountPlayerKeys } from "@/lib/payment-claims";
+import { escapeIlike } from "@/lib/sql-escape";
 
 type AccountUser = {
   id: string;
@@ -36,9 +38,6 @@ export default function AccountPage() {
   const [originalName, setOriginalName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [profileError, setProfileError] = useState("");
-  const [profileSuccess, setProfileSuccess] = useState("");
 
   const [games, setGames] = useState<HistoricalGame[]>(() =>
     hasGameStoreCache() ? getEffectiveHistoricalGames() : [],
@@ -122,8 +121,9 @@ export default function AccountPage() {
         if (error && error.code === "PGRST116") {
           // No profile row — usually means the auth.users → users trigger
           // hasn't been installed, or this account predates it. Self-heal by
-          // creating one with a name derived from the email.
-          const fallbackName = data.user.email.split("@")[0] || "Player";
+          // creating one with a neutral name (the email's first part often
+          // breaks the player-name rule, e.g. "john.smith"). Toby can rename it.
+          const fallbackName = fallbackPlayerName(data.user.id);
           await supabase.from("users").insert({
             user_id: data.user.id,
             email: data.user.email,
@@ -153,7 +153,7 @@ export default function AccountPage() {
             supabase
               .from("players")
               .select("avatar_url")
-              .ilike("name", nameForAvatar)
+              .ilike("name", escapeIlike(nameForAvatar))
               .maybeSingle(),
             accountPlayerKeys(supabase, data.user.id),
           ]);
@@ -171,67 +171,6 @@ export default function AccountPage() {
 
     load();
   }, [supabase, router]);
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-
-    setProfileError("");
-    setProfileSuccess("");
-
-    const trimmedName = playerName.trim();
-    const nameError = validatePlayerName(trimmedName);
-    if (nameError) {
-      setProfileError(nameError);
-      return;
-    }
-
-    if (trimmedName === originalName) {
-      setProfileSuccess("No changes to save.");
-      setTimeout(() => setProfileSuccess(""), 2000);
-      return;
-    }
-
-    setSaving(true);
-    try {
-      // Pre-check uniqueness, excluding the current user.
-      const { data: existing } = await supabase
-        .from("user_directory")
-        .select("user_id")
-        .ilike("player_name", trimmedName)
-        .neq("user_id", user.id)
-        .maybeSingle();
-
-      if (existing) {
-        setProfileError("This player name is already taken. Please choose a different name.");
-        setSaving(false);
-        return;
-      }
-
-      const { error: updateError } = await supabase
-        .from("users")
-        .update({ player_name: trimmedName, updated_at: new Date().toISOString() })
-        .eq("email", user.email);
-
-      if (updateError) {
-        setProfileError(updateError.message || "Failed to update profile.");
-        setSaving(false);
-        return;
-      }
-
-      setOriginalName(trimmedName);
-      setPlayerName(trimmedName);
-      clearRegisteredPlayersCache();
-      void refreshSharedDataSafely();
-      setProfileSuccess("Profile updated.");
-      emitProfileUpdated();
-      setTimeout(() => setProfileSuccess(""), 3000);
-    } catch (err) {
-      setProfileError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -412,9 +351,8 @@ export default function AccountPage() {
             <p className="text-sm text-white/60 max-w-xl">
               You&apos;re signed in, but there&apos;s no player called{" "}
               <span className="font-bold text-white">{originalName || playerName || "your name"}</span>{" "}
-              on the roster, so there are no games to show. Ask the host to add you as a player
-              (or link you to your existing name). If your name is just spelled differently,
-              you can change it under Settings below and it will link up automatically.
+              on the roster, so there are no games to show. Ask Toby to add you as a player,
+              or to rename your account if you already play under a different name.
             </p>
           </section>
         )}
@@ -490,12 +428,9 @@ export default function AccountPage() {
           className="mb-4"
         >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Profile */}
-          <form
-            onSubmit={handleSaveProfile}
-            className="bg-black/30 border border-white/5 rounded-xl p-5 flex flex-col"
-            noValidate
-          >
+          {/* Profile. Player names are locked (review A2): history, alerts
+              and payments follow the name, so only Toby renames. */}
+          <div className="bg-black/30 border border-white/5 rounded-xl p-5 flex flex-col">
             <h2 className="text-lg font-black uppercase mb-6">Profile</h2>
 
             <div className="space-y-4 flex-1">
@@ -506,10 +441,12 @@ export default function AccountPage() {
                 <input
                   type="text"
                   value={playerName}
-                  onChange={(e) => { setPlayerName(e.target.value); setProfileError(""); }}
-                  maxLength={PLAYER_NAME_MAX}
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
+                  readOnly
+                  aria-readonly="true"
+                  aria-describedby="player-name-hint"
+                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white/50 cursor-not-allowed"
                 />
+                <p id="player-name-hint" className="text-xs text-white/60 mt-2">{RENAME_HINT}</p>
               </div>
 
               <div>
@@ -524,29 +461,8 @@ export default function AccountPage() {
                 />
                 <p className="text-xs text-white/60 mt-2">Email cannot be changed</p>
               </div>
-
-              {profileError && (
-                <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
-                  <p className="text-sm font-semibold text-red-400">{profileError}</p>
-                </div>
-              )}
-
-              {profileSuccess && (
-                <div className="bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-lg px-4 py-3">
-                  <p className="text-sm font-semibold text-[#39FF14]">{profileSuccess}</p>
-                </div>
-              )}
             </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
-            >
-              <Save size={16} />
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </form>
+          </div>
 
           {/* Password */}
           <form

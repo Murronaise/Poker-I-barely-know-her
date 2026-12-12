@@ -17,6 +17,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { fetchSavedGame } from "@/lib/games-db";
+import { gameActionBlock } from "@/lib/game-guards";
+import { recordAuditServer } from "@/lib/audit-log-server";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { ADMIN_PLAYER } from "@/lib/local-store";
@@ -48,10 +50,19 @@ export async function POST(req: NextRequest) {
 
   const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
   if (!game) return fail(404, "Game not found.");
+  const blocked = await gameActionBlock(sb, game.id);
+  if (blocked) return fail(blocked.status, blocked.error);
   const rosterName = game.players.find((p) => p.name.toLowerCase() === key)?.name;
   if (!rosterName) return fail(404, `${playerName} didn't play in this game.`);
 
-  const settled = await fetchSettledPlayers(sb, game.id);
+  // Strict read: a failed read must not look like "nobody paid yet".
+  let settled: Set<string>;
+  try {
+    settled = await fetchSettledPlayers(sb, game.id, { throwOnError: true });
+  } catch (err) {
+    console.error("[payments/payouts] settlements read failed", err);
+    return fail(503, "Couldn't check who has been paid. Please try again.");
+  }
   if (settled.has(key)) return NextResponse.json({ ok: true, alreadyPaid: true, gameFullySettled: false });
 
   const owed = computeLedger([game], new Map()).get(key);
@@ -67,6 +78,14 @@ export async function POST(req: NextRequest) {
   });
   if (error && error.code !== "23505") return fail(500, `Couldn't record the payout: ${error.message}`);
   revalidateTag(SHARED_DATA_TAG, { expire: 0 });
+  if (!error) {
+    await recordAuditServer(sb, user, "settlement", game.id, "mark_paid", {
+      player: rosterName,
+      playerKey: key,
+      amountPence: owed.outstandingPence,
+      via: "payout",
+    });
+  }
 
   const after = computeLedger([game], new Map([[game.id, new Set([...settled, key])]]));
   const gameFullySettled = after.size === 0;

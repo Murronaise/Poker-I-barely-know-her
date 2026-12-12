@@ -1,4 +1,5 @@
 import { getSharedData } from "@/lib/shared-data";
+import { resolvePlayerNameFromSlug } from "@/lib/registered-players";
 import ProfileClient from "./ProfileClient";
 
 // Built on the server from the shared cache (src/lib/shared-data.ts), so the
@@ -13,10 +14,19 @@ export default async function ProfilePage({
   params: Promise<{ player: string }>;
 }) {
   const { player } = await params;
-  const playerName = player.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const lower = playerName.toLowerCase();
 
-  const { games, avatarMap, directory, settlements } = await getSharedData();
+  const { games, avatarMap, directory, settlements, allPlayerNames } = await getSharedData();
+
+  // Find the real stored name whose profileSlug() matches this URL slug
+  // (e.g. "jo-jo" -> "Jo-Jo", "dj" -> "DJ") instead of guessing it by
+  // rebuilding the slug — that guess breaks any name with a hyphen,
+  // underscore or capital letter. Falls back to the old naive rebuild only
+  // for a slug that matches nothing we know about yet (e.g. a typo'd URL, or
+  // a brand-new player with zero games/avatar/account so far).
+  const resolvedName = resolvePlayerNameFromSlug(player, allPlayerNames);
+  const playerName =
+    resolvedName ?? player.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const lower = playerName.toLowerCase();
 
   // Case-insensitive, like the old `ilike` lookups.
   const avatarKey = Object.keys(avatarMap).find((n) => n.toLowerCase() === lower);

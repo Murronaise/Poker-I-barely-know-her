@@ -23,7 +23,7 @@ import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import { useState, useEffect, useMemo } from "react";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -86,26 +86,14 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     }
   }, []);
 
-  // Check if user is admin — fast email allow-list first, then DB lookup so
-  // users promoted via the `users.is_admin` column also see the admin UI.
+  // Admin status lives only in users.is_admin — no hard-coded email (see
+  // src/lib/auth.ts).
   useEffect(() => {
     let cancelled = false;
 
     const resolveAdmin = async (email?: string | null) => {
-      if (!email) {
-        if (!cancelled) setIsAdminUser(false);
-        return;
-      }
-      if (isAdmin(email)) {
-        if (!cancelled) setIsAdminUser(true);
-        return;
-      }
-      const { data } = await supabase
-        .from("users")
-        .select("is_admin")
-        .eq("email", email)
-        .maybeSingle();
-      if (!cancelled) setIsAdminUser(data?.is_admin === true);
+      const admin = await lookupIsAdmin(supabase, email);
+      if (!cancelled) setIsAdminUser(admin);
     };
 
     getSignedInUser(supabase).then((me) => resolveAdmin(me?.email));

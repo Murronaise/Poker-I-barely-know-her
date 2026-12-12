@@ -20,7 +20,8 @@ import {
   type SettlementsByGame,
 } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { Coins, Receipt } from "lucide-react";
 
@@ -37,25 +38,36 @@ export default function PlayerOutstandingBalance({
 }) {
   const [fetched, setFetched] = useState<LedgerEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const haveProps = Boolean(games && settlements);
 
   useEffect(() => {
     if (haveProps) return;
     let cancelled = false;
     (async () => {
-      const sb = createSupabaseBrowserClient();
-      const [loadedSettlements, fetchedGames] = await Promise.all([
-        settlements ? Promise.resolve(settlements) : loadAllSettlements(sb),
-        games ? Promise.resolve(games) : fetchEffectiveGames(sb),
-      ]);
-      if (cancelled) return;
-      const ledger = computeLedger(fetchedGames, loadedSettlements);
-      const e = ledgerEntryFor(ledger, playerName);
-      setFetched(e);
-      setLoading(false);
+      try {
+        const sb = createSupabaseBrowserClient();
+        // Strict reads: a failed read must not look like "nobody has paid".
+        const [loadedSettlements, fetchedGames] = await Promise.all([
+          settlements ? Promise.resolve(settlements) : loadAllSettlements(sb, { throwOnError: true }),
+          games ? Promise.resolve(games) : fetchEffectiveGamesOrThrow(sb),
+        ]);
+        if (cancelled) return;
+        const ledger = computeLedger(fetchedGames, loadedSettlements);
+        const e = ledgerEntryFor(ledger, playerName);
+        setFetched(e);
+        setFailed(false);
+        setLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[outstanding-balance] load failed", err);
+        setFailed(true);
+        setLoading(false);
+      }
     })();
     return () => { cancelled = true; };
-  }, [playerName, games, settlements, haveProps]);
+  }, [playerName, games, settlements, haveProps, attempt]);
 
   const propEntry = useMemo(
     () =>
@@ -70,6 +82,15 @@ export default function PlayerOutstandingBalance({
   // surface — they're the hub) and for genuinely-clean players. Loading
   // and zero-balance both return nothing so the layout doesn't jump.
   if (playerName.toLowerCase() === ADMIN_PLAYER.toLowerCase()) return null;
+  if (!haveProps && failed) {
+    return (
+      <LoadErrorNotice
+        what="your running balance"
+        className="mb-4"
+        onRetry={() => { setFailed(false); setLoading(true); setAttempt((n) => n + 1); }}
+      />
+    );
+  }
   if (!haveProps && loading) return null;
   if (!entry || Math.abs(entry.outstandingPence) < 0.5) return null;
 

@@ -1,3 +1,4 @@
+-- STATUS: APPLIED - recorded in the live migration history as version 20261206192844.
 -- ============================================================================
 -- notification_preferences: which push notification types each player gets
 -- ----------------------------------------------------------------------------

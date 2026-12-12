@@ -43,6 +43,10 @@ export default function NewPlayerPage() {
     try {
       setIsUploading(true);
       let finalAvatarUrl: string | null = avatarUrl;
+      // Only a real storage link goes to the database (it refuses anything
+      // else); a failed upload leaves the shared row without a photo
+      // rather than saving this browser's temporary blob: preview link.
+      let uploadedUrl: string | null = null;
       let dbSucceeded = false;
       let dbDenied = false;
 
@@ -64,6 +68,7 @@ export default function NewPlayerPage() {
         if (!uploadError) {
           const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
           finalAvatarUrl = data.publicUrl;
+          uploadedUrl = data.publicUrl;
         }
       }
 
@@ -71,7 +76,7 @@ export default function NewPlayerPage() {
       try {
         const { error: dbError } = await sb
           .from("players")
-          .insert([{ name: trimmed, avatar_url: finalAvatarUrl }]);
+          .insert([{ name: trimmed, avatar_url: uploadedUrl }]);
         if (!dbError) {
           dbSucceeded = true;
           clearPlayerAvatarsCache();
