@@ -18,60 +18,30 @@ weekly limit.
 
 ## In progress — the real remaining work
 
-**One branch, one task, uncommitted, very close to done:**
+**Done.** The chip-discrepancy feature landed after all (the agent finished
+right as this session was writing the handoff) — reviewed, migration applied
+to live Supabase (`xoieumkfbuslquqgkeox`), merged into `main` as commit
+`b500011` ("Merge feat/chip-discrepancy"), worktree/branch cleaned up. One
+thing still to confirm: `npm run check` was re-run on `main` after the merge
+but this session hit its usage limit before the result came back — **check
+`npm run check` passes on current `main` before pushing** (it passed in the
+worktree pre-merge and the merge was clean, so this should just be a
+formality, but confirm).
 
-- **`feat/chip-discrepancy`**, worktree `../wt-discrepancy` (node_modules
-  junctioned, `.env.local` copied, same pattern as always). Branched from
-  `main` at `5d70987`.
-- **What Toby asked for:** when the live table's chip count doesn't match the
-  buy-in pot, the "Auto-Balance" button used to scale every player's cash-out
-  *proportionally* to their own stack — so winners ate the biggest share of any
-  shortfall. Toby wants it split as an **equal £ amount across every player**
-  instead, and the results page to explain when/how much it happened for a
-  given game.
-- **What's done:** a subagent implemented this full-stack — rewrote the
-  Auto-Balance math to an exact-pence even split (with floor-clamping at £0 and
-  leftover redistribution, so it still always balances to the penny the
-  database requires); added a `chipDiscrepancyPence` state that's set by
-  Auto-Balance and reset to `null` by every other path that changes a
-  cash-out; threaded it through `games-db.ts` (`SaveFinalizedGameInput`,
-  `GameWrite`, both the `save_game` RPC path and the legacy fallback write,
-  and the read-back into `HistoricalGame`); wrote
-  `supabase/migrations/chip_discrepancy.sql` (adds `games.chip_discrepancy_pence`,
-  nullable integer, signed — positive = over, negative = short — and a
-  `create or replace` of `save_game` that accepts/stores it); and added an
-  explainer note to both `ResultsScreen.tsx` (live) and
-  `GameHistoryDetails.tsx` (history) for when the field is non-null.
-- **What's left — do this first:**
-  1. Check `git -C ../wt-discrepancy log --oneline -3` and `git -C
-     ../wt-discrepancy status --short` — when I handed off, the agent had
-     edited every file but not yet committed (it was mid-way through running
-     `npm run check` / writing the changelog entry / committing). It may have
-     finished since; if there's a commit, read the agent's final report (if
-     this session is still open, it's earlier in this transcript) or just
-     review the diff fresh.
-  2. **Read the migration file (`supabase/migrations/chip_discrepancy.sql`)
-     carefully before applying it** — check it against the existing
-     `supabase/migrations/save_game_rpc.sql` (same function, `create or
-     replace` with the new field added, nothing else changed: same
-     validation, same locking, same grants). Apply it to the live Supabase
-     project (`xoieumkfbuslquqgkeox`) yourself via the Supabase MCP
-     (`execute_sql` or `apply_migration`) — this is a real schema change to
-     production, additive and low-risk (nullable column, `create or replace`
-     function), but still apply it deliberately, not blindly.
-  3. Spot-check the even-split algorithm actually does what it's supposed to
-     (exact-pence, clamps at £0, redistributes remainder, never leaves cents
-     unbalanced) — the exact pseudocode Toby's session specified is in this
-     conversation's history if you need to compare; otherwise just read
-     `LiveGameBoard.tsx`'s Auto-Balance handler and reason through a couple of
-     cases by hand (e.g. 3 players, £7 over, one near £0).
-  4. Run `npm run check` in the worktree if not already green.
-  5. Merge `feat/chip-discrepancy` into `main` (`--no-ff`, like the other
-     merges this session), run `npm run check` on `main` again, remove the
-     worktree and branch.
-  6. Everything (Group 1 + achievements + this) is then ready to push. **Ask
-     Toby before pushing** — he said "good to go once we've done these last
-     changes," which should cover this, but confirm rather than assume.
+What shipped, for the record: the "Auto-Balance" button (fires when a live
+game's chip count doesn't match the buy-in pot) now splits the gap as an
+equal £ amount across every player instead of scaling proportionally to
+stack size; a new `games.chip_discrepancy_pence` column (nullable, signed:
+positive = over, negative = short) records when this happened; and both the
+live Results screen and the historical game-detail page show a short
+explainer note when it's non-null. One judgment call worth knowing about:
+editing an already-saved historical game (`updateGameAndPlayers`, the admin
+"edit game" flow) preserves the existing stored discrepancy rather than
+wiping it to null — wiping it on an unrelated metadata edit would erase a
+real record.
+
+**Everything is now merged into local `main`, nothing pushed.** Push is the
+only thing left — see Waiting on Toby below.
 
 ## Already shipped this session (merged into local `main`, not yet pushed)
 
@@ -107,9 +77,11 @@ it. **Ask him if he's retested casting yet** — if it still fails, that's a
 real investigation, not a quick fix.
 
 ## Waiting on Toby
-- **Push to origin/main**, once the chip-discrepancy merge above is done and
-  tested — he's pre-approved this ("good to go once we've done these last
-  changes") but confirm at the moment of pushing per house rules.
+- **Push to origin/main** — everything (Group 1, achievements, chip-discrepancy)
+  is merged into local `main` and ready. He's pre-approved this ("good to go
+  once we've done these last changes") but confirm `npm run check` is green on
+  `main` first (see above), and confirm with him at the moment of pushing per
+  house rules.
 - **Whether cast-to-TV now works** after he enabled Chrome's local-network
   permission.
 
