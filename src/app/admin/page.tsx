@@ -19,6 +19,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
 import {
+  AlertsSection,
   CardSkeleton,
   ClaimsSection,
   GameCard,
@@ -162,6 +163,10 @@ export default async function AdminHubPage() {
 
         <Suspense fallback={<CardSkeleton className="mb-8" />}>
           <ClaimsSection sb={sb} />
+        </Suspense>
+
+        <Suspense fallback={<CardSkeleton className="mb-8" />}>
+          <AlertsSection sb={sb} />
         </Suspense>
 
         {SECTIONS.map((section, sectionIndex) => (

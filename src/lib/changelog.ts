@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.8",
+    date: "December 12, 2026",
+    summary: "Turn on game alerts",
+    items: [
+      { type: "feature", text: "A \"Turn on game alerts\" card now appears on the home screen for signed-in players who don't have push notifications on yet — one tap (plus the iPhone home-screen steps if you need them). Dismiss it and it won't ask again on that device; you can still turn alerts on anytime from your profile." },
+      { type: "feature", text: "Admin home now shows \"Alerts on: X of Y players\", expandable to see who has them on or off.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.7",
     date: "December 12, 2026",
     summary: "Full backup export",

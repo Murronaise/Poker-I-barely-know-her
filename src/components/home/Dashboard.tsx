@@ -19,6 +19,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
 import HomeHero from "@/components/home/HomeHero";
+import GameAlertsCard from "@/components/home/GameAlertsCard";
 import MyStatsStrip from "@/components/home/MyStatsStrip";
 import HeadlineStats from "@/components/home/HeadlineStats";
 import SuperlativesMarquee from "@/components/home/SuperlativesMarquee";
@@ -126,7 +127,15 @@ export default function Dashboard({ initialGames, avatarMap, registeredNames, re
         <YearlyRecapBanner games={games} />
       </div>
 
-      {/* 2. Signed-in player's quick stats (hidden unless linked). */}
+      {/* 2. One-time "turn on game alerts" nudge — same signed-in check as
+          the stats strip below; self-suppresses once on/denied/dismissed. */}
+      {myPlayerName && (
+        <div className={`${GUTTER} pb-2 ${rise(80).className}`} style={rise(80).style}>
+          <GameAlertsCard />
+        </div>
+      )}
+
+      {/* Signed-in player's quick stats (hidden unless linked). */}
       {myPlayerName && (
         <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
           <MyStatsStrip playerName={myPlayerName} games={games} stats={lifetimeStats} />

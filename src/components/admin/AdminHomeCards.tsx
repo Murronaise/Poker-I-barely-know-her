@@ -7,6 +7,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Banknote,
+  Bell,
   CalendarDays,
   ChevronRight,
   HandCoins,
@@ -21,7 +22,9 @@ import { formatMoneyPence } from "@/lib/money";
 import { fetchPendingClaims } from "@/lib/payment-claims";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
+import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
 import { Skeleton } from "@/components/Skeleton";
 
 const CARD =
@@ -186,6 +189,63 @@ export async function ClaimsSection({ sb }: { sb: SupabaseClient }) {
     );
   }
   return <PendingPaymentClaims claims={views} />;
+}
+
+// ---- Game alerts (F1) -----------------------------------------------------------
+//
+// X = distinct user_id with at least one row in web_push_subscriptions.
+// Y = total row count of `users` (an account, not the player roster — only
+// someone with an actual account can hold a push subscription).
+//
+// `sb` (the cookie-bound admin session) can read every `users` row under its
+// own RLS ("select own or admin"), but web_push_subscriptions only grants
+// SELECT on a user's own row — there is no admin-read-all policy for it (see
+// supabase/migrations/create_web_push_subscriptions.sql), so reading every
+// subscription needs the service-role client, same as the reminder sender
+// (src/lib/web-push.ts). This is read-only and touches no other table.
+
+type AlertsStatus = { onCount: number; totalCount: number; players: AlertsPlayerView[] };
+
+async function loadAlertsStatus(sb: SupabaseClient): Promise<AlertsStatus | null> {
+  try {
+    const { data: users, error: usersErr } = await sb
+      .from("users")
+      .select("user_id, player_name")
+      .order("player_name", { ascending: true });
+    if (usersErr) return null;
+    const rows = (users ?? []) as { user_id: string; player_name: string }[];
+
+    const service = createSupabaseServiceClient();
+    const { data: subs, error: subsErr } = await service
+      .from("web_push_subscriptions")
+      .select("user_id");
+    if (subsErr) return null;
+    const onIds = new Set((subs ?? []).map((s) => (s as { user_id: string }).user_id));
+
+    const players: AlertsPlayerView[] = rows.map((u) => ({
+      name: u.player_name,
+      on: onIds.has(u.user_id),
+    }));
+    return { onCount: onIds.size, totalCount: rows.length, players };
+  } catch {
+    return null;
+  }
+}
+
+export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
+  const status = await loadAlertsStatus(sb);
+  if (!status) {
+    return (
+      <div className="mb-8">
+        <CardError
+          title="Alerts"
+          icon={Bell}
+          tone="text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25"
+        />
+      </div>
+    );
+  }
+  return <AlertsStatusCard onCount={status.onCount} totalCount={status.totalCount} players={status.players} />;
 }
 
 // ---- Poll ---------------------------------------------------------------------

@@ -16,7 +16,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { unregisterThisBrowser } from "@/components/NotificationSettings";
+import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
 import { escapeIlike } from "@/lib/sql-escape";
 

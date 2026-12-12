@@ -13,75 +13,19 @@
 // results, money owed) stored in public.notification_preferences. They apply
 // to every device of the account, phone app included; all on by default.
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Bell, BellOff, BellRing, Send, Smartphone } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { VAPID_PUBLIC_KEY } from "@/lib/web-push-config";
-import { ensureWebPushRegistered } from "@/lib/web-push-client";
+import { subscribeToPush, unregisterThisBrowser } from "@/lib/web-push-client";
+import { usePushStatus } from "@/lib/use-push-status";
 import {
   DEFAULT_NOTIFICATION_PREFS,
   NOTIFICATION_TYPES,
   type NotificationPrefColumn,
   type NotificationPrefs,
 } from "@/lib/notification-types";
-
-type Status =
-  | "checking"
-  | "needs-install" // iPhone/iPad in a browser tab: must add to Home Screen first
-  | "unsupported"
-  | "denied"
-  | "off"
-  | "on";
-
-function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const raw = window.atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
-  const out = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
-
-function isIOS(): boolean {
-  const ua = navigator.userAgent;
-  return /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-}
-
-function isStandalone(): boolean {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
-function pushSupported(): boolean {
-  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-}
-
-async function getRegistration(): Promise<ServiceWorkerRegistration> {
-  const existing = await navigator.serviceWorker.getRegistration("/");
-  if (existing) return existing;
-  return navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
-}
-
-/**
- * Remove this browser's subscription for the signed-in user. Call before
- * signing out so the next person on this device doesn't get our reminders.
- * Best effort: never throws.
- */
-export async function unregisterThisBrowser(): Promise<void> {
-  try {
-    if (!pushSupported()) return;
-    const reg = await navigator.serviceWorker.getRegistration("/");
-    const sub = await reg?.pushManager.getSubscription();
-    if (!sub) return;
-    await createSupabaseBrowserClient().rpc("unregister_web_push", { p_endpoint: sub.endpoint });
-    await sub.unsubscribe();
-  } catch {
-    // ignore
-  }
-}
 
 type PrefsState =
   | { status: "loading" }
@@ -207,78 +151,31 @@ function NotificationTypeSwitches() {
 
 export default function NotificationSettings() {
   const supabase = createSupabaseBrowserClient();
-  const [status, setStatus] = useState<Status>("checking");
+  const { status, resaveFailed, refresh, setStatus } = usePushStatus();
   const [busy, setBusy] = useState<"on" | "off" | "test" | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!pushSupported()) {
-      setStatus(isIOS() && !isStandalone() ? "needs-install" : "unsupported");
-      return;
-    }
-    if (Notification.permission === "denied") {
-      setStatus("denied");
-      return;
-    }
-    try {
-      const reg = await getRegistration();
-      const sub = await reg.pushManager.getSubscription();
-      if (!sub || Notification.permission !== "granted") {
-        setStatus("off");
-        return;
-      }
-      // The browser holds a subscription, but the server may not know about
-      // it (a save that half-failed, or a rotated address). Re-save it, and
-      // only show "On" once the server has it.
-      const saved = await ensureWebPushRegistered(supabase);
-      if (saved.status === "registered") {
-        setStatus("on");
-      } else {
-        setStatus("off");
-        setMessage({
-          kind: "error",
+  // The browser holds a subscription the server failed to re-save on the
+  // last status check — derived, not stored, so it clears itself the moment
+  // a later refresh succeeds, same as before the shared-hook refactor.
+  const shownMessage =
+    message ??
+    (resaveFailed
+      ? {
+          kind: "error" as const,
           text: "Couldn't confirm this device with the server. Tap Turn on to try again.",
-        });
-      }
-    } catch {
-      setStatus("off");
-    }
-  }, [supabase]);
-
-  useEffect(() => {
-    // Browser-only checks; deferred so it never runs during SSR/hydration.
-    const id = window.setTimeout(() => void refresh(), 0);
-    return () => window.clearTimeout(id);
-  }, [refresh]);
+        }
+      : null);
 
   const turnOn = async () => {
     setBusy("on");
     setMessage(null);
     try {
-      // Must be the first await after the tap on iOS.
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setStatus(permission === "denied" ? "denied" : "off");
-        return;
+      const result = await subscribeToPush(supabase);
+      setStatus(result);
+      if (result === "on") {
+        setMessage({ kind: "ok", text: "Notifications are on for this device." });
       }
-      const reg = await getRegistration();
-      await navigator.serviceWorker.ready;
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-        }));
-      const json = sub.toJSON();
-      const { error } = await supabase.rpc("register_web_push", {
-        p_endpoint: sub.endpoint,
-        p_p256dh: json.keys?.p256dh ?? "",
-        p_auth: json.keys?.auth ?? "",
-        p_user_agent: navigator.userAgent,
-      });
-      if (error) throw new Error(error.message);
-      setStatus("on");
-      setMessage({ kind: "ok", text: "Notifications are on for this device." });
     } catch (err) {
       setMessage({
         kind: "error",
@@ -413,18 +310,18 @@ export default function NotificationSettings() {
         </div>
       )}
 
-      {message && (
+      {shownMessage && (
         <div
-          role={message.kind === "error" ? "alert" : "status"}
+          role={shownMessage.kind === "error" ? "alert" : "status"}
           aria-live="polite"
           className={
-            message.kind === "error"
+            shownMessage.kind === "error"
               ? "bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3 mt-4"
               : "bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-lg px-4 py-3 mt-4"
           }
         >
-          <p className={`text-sm font-semibold ${message.kind === "error" ? "text-red-400" : "text-[#39FF14]"}`}>
-            {message.text}
+          <p className={`text-sm font-semibold ${shownMessage.kind === "error" ? "text-red-400" : "text-[#39FF14]"}`}>
+            {shownMessage.text}
           </p>
         </div>
       )}
