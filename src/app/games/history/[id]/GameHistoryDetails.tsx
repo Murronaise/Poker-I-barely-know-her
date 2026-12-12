@@ -522,7 +522,7 @@ export default function GameHistoryDetails({
                                           href={href}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase border transition-all duration-200 ${getProviderStyle(provider)}`}
+                                          className={`inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-[11px] font-black tracking-widest uppercase border transition-all duration-200 ${getProviderStyle(provider)}`}
                                         >
                                           {PROVIDER_LABEL[provider]}
                                         </a>
@@ -653,7 +653,7 @@ export default function GameHistoryDetails({
                                           href={href}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase border transition-all duration-200 ${getProviderStyle(provider)}`}
+                                          className={`inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-[11px] font-black tracking-widest uppercase border transition-all duration-200 ${getProviderStyle(provider)}`}
                                         >
                                           {PROVIDER_LABEL[provider]}
                                         </a>

@@ -226,7 +226,7 @@ export default function AccountBalance({ userId }: Props) {
                                   href={href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/80 hover:bg-white/10 hover:border-white/40 hover:text-white transition-colors"
+                                  className="inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-[11px] font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/80 hover:bg-white/10 hover:border-white/40 hover:text-white transition-colors"
                                 >
                                   {PROVIDER_LABEL[provider]}
                                 </a>
