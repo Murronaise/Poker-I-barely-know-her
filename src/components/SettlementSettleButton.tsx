@@ -54,7 +54,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   }
 
   if (!isMounted) {
-    return <div aria-hidden="true" className="w-[88px] h-7 shrink-0" />;
+    return <div aria-hidden="true" className="w-[108px] min-h-10 shrink-0" />;
   }
 
   const handleClick = async () => {
@@ -95,16 +95,16 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
       disabled={pending}
       aria-pressed={settled}
       aria-label={settled ? `Mark ${playerName} as not settled` : `Mark ${playerName} as settled`}
-      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase border transition-colors shrink-0 disabled:opacity-60 ${
+      className={`inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-xl text-xs font-black tracking-widest uppercase border transition-colors shrink-0 disabled:opacity-60 ${
         settled
           ? "text-[#39FF14] bg-[#39FF14]/15 border-[#39FF14]/40 hover:bg-[#39FF14]/25"
           : "text-white/60 bg-white/5 border-white/15 hover:bg-white/10 hover:text-white"
       }`}
     >
       {pending ? (
-        <Loader2 size={10} className="animate-spin" />
+        <Loader2 size={14} className="animate-spin" />
       ) : (
-        <Check size={10} className={settled ? "" : "opacity-40"} />
+        <Check size={14} className={settled ? "" : "opacity-40"} />
       )}
       {settled ? "Paid" : "Mark Paid"}
     </button>

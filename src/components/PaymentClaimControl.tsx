@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Clock, Loader2, Undo2, X, HandCoins } from "lucide-react";
+import { Check, Clock, Loader2, Undo2, HandCoins } from "lucide-react";
 import { toast } from "sonner";
 import {
   resolvePaymentClaim,
@@ -22,7 +22,7 @@ import {
 } from "@/lib/payment-claims";
 import { emitSettlementToggled, onSettlementToggled } from "@/lib/settlement-events";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
-import { notifyGameSettled } from "@/lib/settlements-db";
+import { notifyGameSettled, togglePlayerSettledDb } from "@/lib/settlements-db";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -110,7 +110,23 @@ export default function PaymentClaimControl({
         if (action === "confirm") {
           setSettled(true);
           emitSettlementToggled({ gameId, playerName, settled: true });
-          toast.success(`${playerName}'s payment confirmed.`);
+          // A confirm is one tap away from a real payment being marked
+          // settled — give the admin a real window to undo a mis-tap rather
+          // than making them re-find the row and un-tick it manually.
+          const undoConfirm = async () => {
+            try {
+              const next = await togglePlayerSettledDb(gameId, playerName, true);
+              emitSettlementToggled({ gameId, playerName, settled: next });
+              toast.success(`${playerName}'s payment un-confirmed.`);
+              changed();
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Couldn't undo.");
+            }
+          };
+          toast.success(`${playerName}'s payment confirmed.`, {
+            duration: 7000,
+            action: { label: "Undo", onClick: () => { void undoConfirm(); } },
+          });
           // On the game page HistoryActions fires this from the toggle event;
           // elsewhere (no listener) we fire it here. The server is idempotent.
           if (res.gameFullySettled && !onChanged && !getLiveGameIdIfFresh()) {
@@ -126,8 +142,12 @@ export default function PaymentClaimControl({
         setBusy(null);
       }
     };
+    // Confirm is the big, obvious action here — real money, so it gets a
+    // real touch target and the amount in its label. Reject is deliberately
+    // a small plain-text link underneath (not a same-weight twin button):
+    // red only on hover, separated enough that a mis-tap can't land on it.
     return (
-      <div className="flex items-center gap-1.5 flex-wrap">
+      <div className={size === "md" ? "w-full flex flex-col gap-2" : "flex flex-col gap-1.5"}>
         <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-amber-300">
           <Clock size={10} />
           Says paid{since ? ` ${since}` : ""}
@@ -137,20 +157,24 @@ export default function PaymentClaimControl({
           onClick={() => resolve("confirm")}
           disabled={busy !== null}
           aria-label={`Confirm ${playerName}'s payment of ${formatCurrency(amountPence / 100)}`}
-          className={`${base} text-[#39FF14] bg-[#39FF14]/15 border-[#39FF14]/40 hover:bg-[#39FF14]/25 hover:shadow-[0_0_12px_rgba(57,255,20,0.25)]`}
+          className={`inline-flex items-center justify-center gap-2 rounded-xl border font-black tracking-widest uppercase transition-colors disabled:opacity-60 text-[#39FF14] bg-[#39FF14]/20 border-[#39FF14]/50 hover:bg-[#39FF14]/30 hover:shadow-[0_0_14px_rgba(57,255,20,0.3)] ${
+            size === "md" ? "w-full min-h-11 text-sm px-5" : "min-h-10 text-xs px-4 whitespace-nowrap"
+          }`}
         >
-          {busy === "confirm" ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
-          Confirm
+          {busy === "confirm" ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+          Confirm {formatCurrency(amountPence / 100)} paid
         </button>
         <button
           type="button"
           onClick={() => resolve("reject")}
           disabled={busy !== null}
           aria-label={`Reject ${playerName}'s payment claim`}
-          className={`${base} text-red-400 bg-red-500/10 border-red-500/30 hover:bg-red-500/20`}
+          className={`w-full min-h-10 flex items-center justify-center gap-1 text-center font-bold tracking-wide uppercase text-white/35 hover:text-red-400 underline underline-offset-2 transition-colors disabled:opacity-60 ${
+            size === "md" ? "text-xs" : "text-[11px]"
+          }`}
         >
-          {busy === "reject" ? <Loader2 size={10} className="animate-spin" /> : <X size={10} />}
-          Reject
+          {busy === "reject" && <Loader2 size={10} className="animate-spin" />}
+          That&apos;s not right — reject
         </button>
       </div>
     );
@@ -216,9 +240,11 @@ export default function PaymentClaimControl({
       type="button"
       onClick={claimPaid}
       disabled={busy !== null}
-      className={`${base} text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/40 hover:bg-[#39FF14]/20 hover:shadow-[0_0_14px_rgba(57,255,20,0.3)]`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-black tracking-widest uppercase border transition-colors disabled:opacity-60 shrink-0 text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/40 hover:bg-[#39FF14]/20 hover:shadow-[0_0_14px_rgba(57,255,20,0.3)] ${
+        size === "md" ? "min-h-11 px-4 text-xs" : "min-h-10 px-3.5 text-[11px]"
+      }`}
     >
-      {busy === "claim" ? <Loader2 size={10} className="animate-spin" /> : <HandCoins size={10} />}
+      {busy === "claim" ? <Loader2 size={14} className="animate-spin" /> : <HandCoins size={14} />}
       I&apos;ve paid
     </button>
   );

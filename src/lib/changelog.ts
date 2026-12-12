@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.9",
+    date: "December 12, 2026",
+    summary: "Bigger, safer settle-up buttons",
+    items: [
+      { type: "improvement", text: "\"I've paid\", Confirm and \"Mark Paid\" are now full-size buttons with readable text, so they're much easier to tap accurately, especially on a phone." },
+      { type: "fix", text: "Reject is now a small link underneath Confirm instead of sitting right next to it, so a mis-tap can no longer reject a real payment by accident." },
+      { type: "feature", text: "Confirming a payment now offers an \"Undo\" on the toast for a few seconds, in case it was tapped by mistake." },
+    ],
+  },
+  {
     version: "2.12.8",
     date: "December 12, 2026",
     summary: "Turn on game alerts",
