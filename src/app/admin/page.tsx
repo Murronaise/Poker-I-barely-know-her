@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   Banknote,
   ChevronRight,
+  Download,
   Eye,
   FlaskConical,
   GitMerge,
@@ -34,6 +35,12 @@ type Tool = {
   icon: LucideIcon;
   /** Tailwind text colour for the icon, plus matching tint/border. */
   tone: string;
+  /**
+   * File download (e.g. a generated zip) rather than a page to navigate
+   * to — rendered as a plain anchor with `download` instead of a Next
+   * `Link`, since there's no route to prefetch or client-navigate to.
+   */
+  download?: boolean;
 };
 
 // Every admin-only destination in one place. Before this page, Merge and
@@ -104,6 +111,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         icon: Undo2,
         tone: "text-orange-400 bg-orange-400/10 border-orange-400/25",
       },
+      {
+        href: "/api/admin/export",
+        title: "Export Everything",
+        blurb: "Download every game, player, payment and poll as a zip.",
+        icon: Download,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        download: true,
+      },
     ],
   },
 ];
@@ -158,13 +173,10 @@ export default async function AdminHubPage() {
               {section.tools.map((tool, toolIndex) => {
                 const Icon = tool.icon;
                 const delay = `${(sectionIndex * 3 + toolIndex) * 50}ms`;
-                return (
-                  <Link
-                    key={tool.href}
-                    href={tool.href}
-                    style={{ animationDelay: delay }}
-                    className="group animate-fade-up flex items-center gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(57,255,20,0.15)] transition-[border-color,background-color,box-shadow] min-h-11"
-                  >
+                const className =
+                  "group animate-fade-up flex items-center gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(57,255,20,0.15)] transition-[border-color,background-color,box-shadow] min-h-11";
+                const content = (
+                  <>
                     <span className={`p-2.5 rounded-xl border shrink-0 ${tool.tone}`}>
                       <Icon size={20} aria-hidden="true" />
                     </span>
@@ -174,11 +186,43 @@ export default async function AdminHubPage() {
                       </span>
                       <span className="block text-sm text-white/50">{tool.blurb}</span>
                     </span>
-                    <ChevronRight
-                      size={18}
-                      aria-hidden="true"
-                      className="text-white/30 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
-                    />
+                    {tool.download ? (
+                      <Download
+                        size={18}
+                        aria-hidden="true"
+                        className="text-white/30 group-hover:text-[#39FF14] transition-colors shrink-0"
+                      />
+                    ) : (
+                      <ChevronRight
+                        size={18}
+                        aria-hidden="true"
+                        className="text-white/30 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
+                      />
+                    )}
+                  </>
+                );
+                // A download has no page to navigate to — a plain anchor
+                // with `download` triggers the browser's save flow for a
+                // GET response; the route itself enforces admin-only
+                // server-side (see src/app/api/admin/export/route.ts).
+                return tool.download ? (
+                  <a
+                    key={tool.href}
+                    href={tool.href}
+                    download
+                    style={{ animationDelay: delay }}
+                    className={className}
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    style={{ animationDelay: delay }}
+                    className={className}
+                  >
+                    {content}
                   </Link>
                 );
               })}

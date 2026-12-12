@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.7",
+    date: "December 12, 2026",
+    summary: "Full backup export",
+    items: [
+      { type: "feature", text: "New admin button, \"Export Everything\", downloads a zip with every game, player, payment and poll as a spreadsheet (one CSV per table) — a full backup you can keep yourself.", adminOnly: true },
+      { type: "feature", text: "A weekly copy of the same backup is now saved automatically on the server, with the 8 most recent kept.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.6",
     date: "December 12, 2026",
     summary: "Fairer chip-mismatch fix",
