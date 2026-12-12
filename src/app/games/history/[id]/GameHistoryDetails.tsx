@@ -87,6 +87,8 @@ type GameHistoryDetailsProps = {
   initialTab?: "standings" | "payments";
   /** A signed-in visitor (any role). Signed-out visitors get a sign-in banner. */
   signedIn: boolean;
+  /** Soft-deleted game: hide every control that pays, claims or reminds. */
+  isDeleted: boolean;
 };
 
 export default function GameHistoryDetails({
@@ -105,6 +107,7 @@ export default function GameHistoryDetails({
   viewerKeys,
   initialTab = "standings",
   signedIn,
+  isDeleted,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -382,7 +385,7 @@ export default function GameHistoryDetails({
               </div>
               {userIsAdmin && (
                 <div className="shrink-0 flex flex-wrap items-center gap-2">
-                  <RemindUnpaidButton gameId={game.id} unpaidCount={unpaidCount} />
+                  {!isDeleted && <RemindUnpaidButton gameId={game.id} unpaidCount={unpaidCount} />}
                   <ShareGamePosterButton share={posterShare.share} busy={posterShare.busy} />
                 </div>
               )}
@@ -511,21 +514,29 @@ export default function GameHistoryDetails({
 
                               {/* Right part: claim control + action button */}
                               <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
-                                <PaymentClaimControl
-                                  gameId={game.id}
-                                  playerName={s.from}
-                                  amountPence={s.pence}
-                                  initialClaim={pendingClaims[s.from.toLowerCase()] ?? null}
-                                  viewerOwnsRow={viewerKeys.includes(s.from.toLowerCase())}
-                                  isAdmin={userIsAdmin}
-                                  initialSettled={settledPlayers.has(s.from.toLowerCase())}
-                                />
-                                <SettlementSettleButton
-                                  gameId={game.id}
-                                  playerName={s.from}
-                                  isAdmin={userIsAdmin}
-                                  initialSettled={settledPlayers.has(s.from.toLowerCase())}
-                                />
+                                {isDeleted ? (
+                                  <span className="text-[9px] font-black tracking-widest uppercase text-white/30">
+                                    Payments locked — game deleted
+                                  </span>
+                                ) : (
+                                  <>
+                                    <PaymentClaimControl
+                                      gameId={game.id}
+                                      playerName={s.from}
+                                      amountPence={s.pence}
+                                      initialClaim={pendingClaims[s.from.toLowerCase()] ?? null}
+                                      viewerOwnsRow={viewerKeys.includes(s.from.toLowerCase())}
+                                      isAdmin={userIsAdmin}
+                                      initialSettled={settledPlayers.has(s.from.toLowerCase())}
+                                    />
+                                    <SettlementSettleButton
+                                      gameId={game.id}
+                                      playerName={s.from}
+                                      isAdmin={userIsAdmin}
+                                      initialSettled={settledPlayers.has(s.from.toLowerCase())}
+                                    />
+                                  </>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -634,12 +645,18 @@ export default function GameHistoryDetails({
 
                               {/* Right part: Action button */}
                               <div className="shrink-0">
-                                <SettlementSettleButton
-                                  gameId={game.id}
-                                  playerName={p.to}
-                                  isAdmin={userIsAdmin}
-                                  initialSettled={settledPlayers.has(p.to.toLowerCase())}
-                                />
+                                {isDeleted ? (
+                                  <span className="text-[9px] font-black tracking-widest uppercase text-white/30">
+                                    Payments locked — game deleted
+                                  </span>
+                                ) : (
+                                  <SettlementSettleButton
+                                    gameId={game.id}
+                                    playerName={p.to}
+                                    isAdmin={userIsAdmin}
+                                    initialSettled={settledPlayers.has(p.to.toLowerCase())}
+                                  />
+                                )}
                               </div>
                             </div>
                           </div>

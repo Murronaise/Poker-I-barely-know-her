@@ -100,8 +100,9 @@
 - [ ] **B7. Don't show wrong balances when the database has a hiccup** · M · Should · DB: no · Visual: small · [MON-8, BUG-7]
   If a read fails, some pages quietly fall back to the 6 old built-in games, or treat "couldn't load payments" as "nobody has paid". A player could then see themselves owing on every game since 2020. The weekly reminder job could nag about deleted games or miss real ones, and still report success. Fix: show "Couldn't load, tap to retry", don't keep the bad result for the rest of the visit, and make the reminder job stop on errors.
 
-- [ ] **B8. Deleted games can still be reached** · S · Should · DB: no · Visual: small · [MON-11, BUG-4]
+- [x] **B8. Deleted games can still be reached** · S · Should · DB: no · Visual: small · [MON-11, BUG-4]
   Deleting a game hides it from the lists, but old WhatsApp links, alerts and share pictures still show it. People can also still press "I've paid", and you can still tick payments, against it. Fix: show "This game was deleted" with no pay buttons (you can still view it), and block share pictures and alerts for deleted games.
+  Shipped in v2.12.2 (12 Dec 2026). The share-pictures/alerts half shipped earlier in this branch (`og-data.ts` returns no preview for a deleted game; `game-guards.ts` 404s any claim/payout/push against one). This commit finishes the page-UI half: the game's own page now shows a "This game was deleted" banner and hides the settle, "I've paid" and "Remind unpaid" controls — standings, payments history and admin edit/delete/restore still work.
 
 - [ ] **B9. Guard against a second or abandoned live game** · S-M · Should · DB: no · Visual: yes · [MON-10, UX-9]
   During a live game, "Start New Game" stays prominent on the Games page, and starting another replaces the live game. Abandoned live tables are never cleaned up: one from 4 Dec is still there (question I3). Fix: put a "Game in progress, Resume" card on the Games page, warn before starting a second game, and add a "leftover live games" list with a Discard button on Admin.

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.2",
+    date: "December 12, 2026",
+    summary: "Deleted games are clearly marked",
+    items: [
+      { type: "fix", text: "Opening a deleted game now shows \"This game was deleted\" and hides the pay, \"I've paid\" and reminder buttons — standings and payment history are still there to view." },
+    ],
+  },
+  {
     version: "2.12.1",
     date: "December 12, 2026",
     summary: "Profile link fixes",

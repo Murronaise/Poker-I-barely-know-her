@@ -4,6 +4,7 @@ import {
   Clock,
   CircleDollarSign,
   Users,
+  AlertTriangle,
 } from "lucide-react";
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
@@ -26,6 +27,7 @@ import {
 } from "@/lib/payment-links";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
+import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 
 export default async function HistoricalGamePage({
@@ -45,6 +47,16 @@ export default async function HistoricalGamePage({
   // are loaded immediately, falling back to the hardcoded seed array.
   const game = (await fetchSavedGame(sb, id)) ?? getHistoricalGame(id);
   if (!game) notFound();
+  // Viewing a deleted game is allowed (just not acting on it) — a failed
+  // check here fails OPEN (assume not deleted) so a blip never blocks the
+  // page itself; the stricter backend guard (gameActionBlock) still refuses
+  // any real mutation if this is wrong.
+  let isDeleted = false;
+  try {
+    isDeleted = await isGameDeletedOrThrow(sb, game.id);
+  } catch (err) {
+    console.error("[games/history] deleted-game check failed", err);
+  }
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
   const settlementRecords = await fetchSettlementRecords(sb, game.id);
@@ -186,12 +198,25 @@ export default async function HistoricalGamePage({
               ...payouts.map((p) => p.to),
             ]}
             initialSettledKeys={Array.from(settledPlayers)}
+            isDeleted={isDeleted}
           />
           <span className="font-mono text-xs tracking-widest uppercase text-white/30">
             session #{game.id}
           </span>
         </div>
       </div>
+
+      {isDeleted && (
+        <div
+          role="alert"
+          className="flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/5 px-3.5 py-2.5 mb-4 shrink-0"
+        >
+          <AlertTriangle size={16} className="text-red-400 shrink-0" aria-hidden="true" />
+          <p className="text-sm text-white/70">
+            This game was deleted — you can still view it, but no payments can be made or changed.
+          </p>
+        </div>
+      )}
 
       <div className="flex items-center gap-3 mb-5 shrink-0">
         <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
@@ -250,6 +275,7 @@ export default async function HistoricalGamePage({
         viewerKeys={viewer.keys}
         initialTab={initialTab}
         signedIn={Boolean(user)}
+        isDeleted={isDeleted}
       />
     </main>
   );

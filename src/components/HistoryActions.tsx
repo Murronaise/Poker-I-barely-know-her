@@ -35,9 +35,11 @@ type Props = {
    * so non-admins see the correct state on first paint.
    */
   initialSettledKeys: string[];
+  /** Soft-deleted game: hide the settlement-reset control (a money action). */
+  isDeleted: boolean;
 };
 
-export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys }: Props) {
+export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys, isDeleted }: Props) {
   const isMounted = useIsMounted();
   const router = useRouter();
 
@@ -239,7 +241,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
           <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-bold text-xs tracking-widest uppercase">
             <BadgeCheck size={14} />
             Settled
-            {isAdmin && (
+            {isAdmin && !isDeleted && (
               <button
                 onClick={async () => {
                   if (!confirm("Reset this game's settlement? Everyone will be marked as unpaid again.")) return;
