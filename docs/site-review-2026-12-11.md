@@ -117,20 +117,24 @@
 
 ## C. Bugs
 
-- [ ] **C1. Auto-confirm can lock in two nights of the same weekend** · S · Must · DB: no · Visual: no · [BUG-1, BUG-26; code checked: src/lib/auto-confirm.ts:64-70]
+- [x] **C1. Auto-confirm can lock in two nights of the same weekend** · S · Must · DB: no · Visual: no · [BUG-1, BUG-26; code checked: src/lib/auto-confirm.ts:64-70]
   The daily 8am job confirms every night in the coming week that has 4 or more "yes" votes, one night at a time. People usually vote yes for both Friday and Saturday, so both get confirmed: two "Game on" alerts, two calendar entries and two "Poker tonight" reminders. That can happen even after you've confirmed one night yourself. Fix: one night per weekend. Skip weekends already confirmed, and pick the night with the most yes votes (for ties, see question I7). Also make a second "Game on" alert buzz rather than silently replacing the first.
+  Shipped in v2.12.1 (12 Dec 2026). The "Game on" push already had no tag (so it never silently replaced a second alert) — nothing extra needed there.
 
 - [ ] **C2. There's no way to cancel a confirmed night** · M · Should · DB: no · Visual: yes · [BUG-2]
   Once a night is confirmed, by you or automatically, nothing in the app can undo it. The calendar keeps showing it, the calendar feed keeps publishing it, and "Poker tonight" still goes out. Today the only fix is editing the database. Fix: a "Cancel this game night" button on the calendar day, with an optional "Game's off" alert.
 
-- [ ] **C3. Reminder alerts: duplicates, and "maybe" voters missed** · S · Should · DB: no · Visual: no · [BUG-8, BUG-17]
+- [x] **C3. Reminder alerts: duplicates, and "maybe" voters missed** · S · Should · DB: no · Visual: no · [BUG-8, BUG-17]
   The Monday "Poker weekend coming up" reminder has no once-only guard, so a repeat run sends it to everyone twice. It also nags people who said no to every night. The game-day "Poker tonight" alert skips anyone who said "maybe", and an error while sending can lose that day's reminder for good. Fix: add a once-only guard, skip people who said no to everything, decide about maybes (question I12), and catch the sending error.
+  Shipped in v2.12.1 (12 Dec 2026).
 
-- [ ] **C4. Notifications can say "On" when they aren't** · S-M · Should · DB: no · Visual: no · [BUG-9]
+- [x] **C4. Notifications can say "On" when they aren't** · S-M · Should · DB: no · Visual: no · [BUG-9]
   If turning notifications on half-fails (weak signal, expired login), the switch still shows "On", but the server never saved that phone, so it gets nothing. Phones that change their notification address also drop out silently. This may be part of why only 1 phone is registered (F1). Fix: re-save the phone whenever the setting shows "On", and re-subscribe automatically when a phone changes its address.
+  Shipped in v2.12.1 (12 Dec 2026).
 
-- [ ] **C5. Names with hyphens, underscores or capitals break profiles** · M · Should · DB: no · Visual: no · [BUG-10, BUG-18]
+- [x] **C5. Names with hyphens, underscores or capitals break profiles** · M · Should · DB: no · Visual: no · [BUG-10, BUG-18]
   Profile links turn "Jo-Jo" into "Jo Jo" (no games found) and "DJ" into "Dj". Uploading a photo on that profile then creates a duplicate roster player called "Dj". Name lookups also treat "_" as "any letter". Fix: find the real stored name from the link instead of rebuilding it, and match names exactly.
+  Shipped in v2.12.1 (12 Dec 2026).
 
 - [ ] **C6. The live table won't reopen on bad signal (needs checking)** · M · Should · DB: no · Visual: small · [BUG-11, PERF-8]
   If iPhone closes the home-screen app mid-game and the signal is weak when you reopen it, you get "You're offline" with no way back to the table, even though the game is saved. Fix: add a "Resume live game" button and an automatic retry on the offline page. Better still, let the live-table screen and the app's files open from the phone's stored copy.
