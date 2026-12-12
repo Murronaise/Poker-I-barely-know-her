@@ -43,12 +43,20 @@ export async function sendWebPushToUsers(
 
   let query = sb.from("web_push_subscriptions").select("endpoint, user_id, p256dh, auth");
   if (userIds !== "all") query = query.in("user_id", Array.from(new Set(userIds)));
-  const { data, error } = await query;
-  if (error) {
-    result.errors.push(`web push: loading subscriptions failed: ${error.message}`);
+  let subs: SubscriptionRow[];
+  try {
+    const { data, error } = await query;
+    if (error) {
+      result.errors.push(`web push: loading subscriptions failed: ${error.message}`);
+      return result;
+    }
+    subs = (data ?? []) as SubscriptionRow[];
+  } catch (err) {
+    result.errors.push(
+      `web push: loading subscriptions failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
     return result;
   }
-  const subs = (data ?? []) as SubscriptionRow[];
   if (subs.length === 0) return result;
 
   const privateKey = process.env.VAPID_PRIVATE_KEY;
@@ -62,6 +70,9 @@ export async function sendWebPushToUsers(
     body: message.body,
     url: message.webUrl ?? message.url ?? "/",
     ...(message.type ? { type: message.type } : {}),
+    // The date these buttons answer for, so the service worker can give each
+    // date its own notification (a second "Game on" must not replace the first).
+    ...(message.rsvp ? { rsvpDate: message.rsvp.lastDate } : {}),
   };
   // One-tap RSVP: each user gets their own signed token (the service worker
   // has no session cookie). Payloads stay well under the 4 KB web push cap.

@@ -29,7 +29,7 @@ import { getDeletedGameIds } from "@/lib/local-store";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
 import { fetchSavedGames } from "@/lib/games-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import { useState, useEffect, useMemo } from "react";
 import { loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -111,8 +111,7 @@ export default function GamesIndexPage() {
     return () => { cancelled = true; };
   }, [supabase]);
 
-  // Check if user is admin — fast email allow-list first, then DB lookup so
-  // users promoted via the `users.is_admin` column also see the admin UI.
+  // Check if user is admin (users.is_admin) so admins see the admin UI.
   useEffect(() => {
     let cancelled = false;
 
@@ -121,16 +120,8 @@ export default function GamesIndexPage() {
         if (!cancelled) setIsAdminUser(false);
         return;
       }
-      if (isAdmin(email)) {
-        if (!cancelled) setIsAdminUser(true);
-        return;
-      }
-      const { data } = await supabase
-        .from("users")
-        .select("is_admin")
-        .eq("email", email)
-        .maybeSingle();
-      if (!cancelled) setIsAdminUser(data?.is_admin === true);
+      const admin = await lookupIsAdmin(supabase, email);
+      if (!cancelled) setIsAdminUser(admin);
     };
 
     getSignedInUser(supabase).then((me) => resolveAdmin(me?.email));

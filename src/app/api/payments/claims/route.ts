@@ -16,7 +16,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdmin } from "@/lib/auth";
 import { fetchSavedGame } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
 import { getHistoricalGame } from "@/lib/historical-games";
@@ -98,22 +97,13 @@ export async function POST(req: NextRequest) {
   try {
     const svc = createSupabaseServiceClient();
     // users.email is editable by the player themselves, so never decide
-    // "admin" from it. Use the is_admin flag, plus the hard-coded admin's
-    // auth account (auth emails are verified, unlike the users row).
+    // "admin" from it. Use the is_admin flag (keyed by user_id).
     const { data: adminRows, error: adminErr } = await svc
       .from("users")
       .select("user_id")
       .eq("is_admin", true);
     if (adminErr) throw adminErr;
     const adminIdSet = new Set(((adminRows ?? []) as { user_id: string }[]).map((u) => u.user_id));
-    try {
-      const { data: authUsers } = await svc.auth.admin.listUsers({ perPage: 1000 });
-      authUsers?.users.forEach((u) => {
-        if (isAdmin(u.email)) adminIdSet.add(u.id);
-      });
-    } catch (err) {
-      console.warn("[payments/claims] couldn't look up the hard-coded admin account", err);
-    }
     const adminIds = Array.from(adminIdSet).filter((id) => id !== user.id);
     if (adminIds.length > 0) {
       const when = formatGameDateShort(game.date, game.id);

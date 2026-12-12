@@ -27,6 +27,39 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.1",
+    date: "December 12, 2026",
+    summary: "Profile link fixes",
+    items: [
+      { type: "fix", text: "Profile links for names with a hyphen, underscore or capital letter (like \"Jo-Jo\" or \"DJ\") now find the right player instead of showing \"no games found\", and uploading a profile photo on one of these profiles no longer creates a duplicate player." },
+      { type: "fix", text: "Security: a handful of exact-name lookups (account linking, sign-up, the navbar avatar, and payment claims) no longer treat an underscore or percent sign in a player's name as a wildcard that could match a different name.", adminOnly: true },
+    ],
+  },
+  {
+    version: "2.12.0",
+    date: "December 11, 2026",
+    summary: "Security hardening",
+    items: [
+      { type: "fix", text: "Security: the password-reset page can no longer be reopened on an unlocked phone to set a new password without the old one — it only works from a genuine reset-email link.", adminOnly: true },
+      { type: "fix", text: "Security: who counts as admin is decided only by the account flag in the database now, with no email shortcut left in the app's code.", adminOnly: true },
+      { type: "improvement", text: "Security: added standard browser protections against clickjacking, and the site is kept out of search engine results (shared links still preview fine).", adminOnly: true },
+      { type: "fix", text: "Security: the scheduled jobs' secret can no longer leak via a web address, and the login page only ever shows a fixed set of messages, never raw text from a link.", adminOnly: true },
+    ],
+  },
+  {
+    version: "2.11.0",
+    date: "December 11, 2026",
+    summary: "Safer photos, safer game saves",
+    items: [
+      { type: "fix", text: "Profile photos are now protected: only you (or Toby) can change or remove yours." },
+      { type: "fix", text: "Games that finish after midnight now count for the night they started." },
+      { type: "improvement", text: "Player names are now changed by Toby. Ask him if yours needs fixing." },
+      { type: "fix", text: "Saving a game is now all-or-nothing: a dropped connection can't leave a game half-saved, and buy-ins must match cash-outs to the penny.", adminOnly: true },
+      { type: "improvement", text: "Editing a game now has a proper date picker.", adminOnly: true },
+      { type: "fix", text: "Security: photo uploads are images only (up to 5 MB), the activity log can't be faked, and phone-alert sign-ups only accept real notification services.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.10.2",
     date: "December 11, 2026",
     summary: "Site check-up: fixes and auto game-on",

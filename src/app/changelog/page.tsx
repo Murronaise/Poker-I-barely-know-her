@@ -16,7 +16,7 @@ import {
 } from "@/lib/changelog";
 import { motion } from "framer-motion";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
 
 const typeConfig: Record<
@@ -48,22 +48,9 @@ export default function ChangelogPage() {
         }
         return;
       }
-      // Fast path — hard-coded admin email.
-      if (isAdmin(email)) {
-        if (!cancelled) {
-          setIAmAdmin(true);
-          setAuthResolved(true);
-        }
-        return;
-      }
-      // Otherwise check the DB-side flag.
-      const { data: profile } = await supabase
-        .from("users")
-        .select("is_admin")
-        .eq("email", email)
-        .maybeSingle();
+      const admin = await lookupIsAdmin(supabase, email);
       if (!cancelled) {
-        setIAmAdmin(profile?.is_admin === true);
+        setIAmAdmin(admin);
         setAuthResolved(true);
       }
     };

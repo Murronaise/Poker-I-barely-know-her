@@ -145,6 +145,55 @@ export function formatGameDate(
   return out;
 }
 
+let londonClockFormatter: Intl.DateTimeFormat | null = null;
+
+/** Milliseconds London is ahead of UTC at this instant (0 in GMT, 3600000 in BST). */
+function londonOffsetMs(instantMs: number): number {
+  londonClockFormatter ??= new Intl.DateTimeFormat("en-GB", {
+    timeZone: GAME_TIME_ZONE,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+  const parts = londonClockFormatter.formatToParts(new Date(instantMs));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const wallAsUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second"),
+  );
+  // Drop the sub-second part of the input so the difference is a whole offset.
+  return wallAsUtc - Math.floor(instantMs / 1000) * 1000;
+}
+
+/**
+ * The instant at which London's wall clock reads `hour:minute` on the given
+ * calendar day, correct on both sides of the BST/GMT changeovers (20:00 on
+ * 28 Mar 2026 is 20:00Z, on 29 Mar it is 19:00Z). Use it to turn a picked
+ * date into a `played_at` that reads back as the same London day everywhere,
+ * whatever time zone the editing device is in.
+ */
+export function londonWallTimeToDate(
+  day: GameCalendarDate,
+  hour = 20,
+  minute = 0,
+): Date {
+  const wallAsUtc = Date.UTC(day.year, day.month - 1, day.day, hour, minute);
+  let instant = wallAsUtc - londonOffsetMs(wallAsUtc);
+  // The offset at the first guess can be the other side of a changeover;
+  // re-read it at the corrected instant.
+  instant = wallAsUtc - londonOffsetMs(instant);
+  return new Date(instant);
+}
+
 // ---------------------------------------------------------------------------
 // Durations
 // ---------------------------------------------------------------------------

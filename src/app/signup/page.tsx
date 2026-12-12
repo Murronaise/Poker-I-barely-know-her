@@ -13,6 +13,7 @@ import {
 } from "@/lib/validation";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-store";
+import { escapeIlike } from "@/lib/sql-escape";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -104,7 +105,7 @@ export default function SignupPage() {
       const { data: existingPlayer } = await supabase
         .from("user_directory")
         .select("user_id")
-        .ilike("player_name", trimmedName)
+        .ilike("player_name", escapeIlike(trimmedName))
         .maybeSingle();
 
       if (existingPlayer) {

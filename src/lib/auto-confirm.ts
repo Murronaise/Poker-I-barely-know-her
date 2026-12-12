@@ -5,6 +5,10 @@
 // locked in automatically by the daily poll-housekeeping cron, exactly as if
 // the admin had pressed "Confirm this date" (see src/lib/game-confirm.ts).
 //
+// Only ONE night per game weekend (Fri-Sun, plus a Monday) is ever confirmed:
+// a weekend that already has a confirmed night is skipped, and otherwise the
+// night with the most yes votes wins (ties: the earlier night).
+//
 // Yes voters are counted per date (unique users across every calendar option
 // on that date), the same way the confirmation push counts "N playing".
 // Maybe and no votes don't count.
@@ -29,8 +33,34 @@ export function addDaysIso(iso: string, days: number): string {
 }
 
 /**
- * Which calendar dates should be confirmed now. `today` is the UK date
- * (todayIsoLondon). Dates in `confirmedDates` are skipped. Sorted by date.
+ * The game weekend a date belongs to, as its Friday (YYYY-MM-DD).
+ * Fri, Sat, Sun and the Monday after (a bank-holiday Monday) all share the
+ * Friday's weekend, the same Fri-Mon span the weekend reminder uses
+ * (src/lib/rsvp-reminders.ts). Tue-Thu dates are not part of a game weekend
+ * and are their own group (the date itself).
+ */
+export function weekendKeyOf(iso: string): string {
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun
+  if (dow === 6) return addDaysIso(iso, -1);
+  if (dow === 0) return addDaysIso(iso, -2);
+  if (dow === 1) return addDaysIso(iso, -3);
+  return iso; // Fri = itself; Tue-Thu = own group
+}
+
+/**
+ * Which calendar dates should be confirmed now: at most ONE per weekend.
+ *
+ * `today` is the UK date (todayIsoLondon). `confirmedDates` holds dates that
+ * are already confirmed (manually or automatically); it should include the
+ * dates of the whole weekend, including days before `today`. A weekend with
+ * any confirmed date is skipped. Otherwise the night with the most yes votes
+ * wins, ties going to the EARLIER night, and it is returned only if it has
+ * at least `threshold` yes votes and falls inside the window
+ * (today .. today + windowDays). Nights before `today` are never candidates.
+ * If the best night of a weekend is still beyond the window it waits for a
+ * later run (the lower-voted night in the window is NOT confirmed instead).
+ * Sorted by date.
  */
 export function selectAutoConfirmDates(input: {
   options: readonly AutoConfirmOption[];
@@ -43,11 +73,18 @@ export function selectAutoConfirmDates(input: {
   const { options, rsvps, confirmedDates, today, threshold } = input;
   const cutoff = addDaysIso(today, input.windowDays ?? AUTO_CONFIRM_WINDOW_DAYS);
 
+  // Weekends that already have a confirmed night.
+  const confirmedWeekends = new Set<string>();
+  for (const date of confirmedDates) confirmedWeekends.add(weekendKeyOf(date));
+
+  // Candidate nights: today or later (anything beyond the window is kept so
+  // it can outrank a night inside it).
   const dateByOption = new Map<string, string>();
   const firstOptionByDate = new Map<string, string>();
   for (const o of options) {
-    if (o.game_date < today || o.game_date > cutoff) continue;
+    if (o.game_date < today) continue;
     if (confirmedDates.has(o.game_date)) continue;
+    if (confirmedWeekends.has(weekendKeyOf(o.game_date))) continue;
     dateByOption.set(o.id, o.game_date);
     if (!firstOptionByDate.has(o.game_date)) firstOptionByDate.set(o.game_date, o.id);
   }
@@ -62,10 +99,20 @@ export function selectAutoConfirmDates(input: {
     yesByDate.set(date, set);
   }
 
-  const picks: AutoConfirmPick[] = [];
+  // Best night per weekend: most yes, then the earlier date.
+  const bestByWeekend = new Map<string, AutoConfirmPick>();
   for (const [date, optionId] of firstOptionByDate) {
     const yes = yesByDate.get(date)?.size ?? 0;
-    if (yes >= threshold) picks.push({ optionId, date, yes });
+    const key = weekendKeyOf(date);
+    const best = bestByWeekend.get(key);
+    if (!best || yes > best.yes || (yes === best.yes && date < best.date)) {
+      bestByWeekend.set(key, { optionId, date, yes });
+    }
+  }
+
+  const picks: AutoConfirmPick[] = [];
+  for (const pick of bestByWeekend.values()) {
+    if (pick.yes >= threshold && pick.date <= cutoff) picks.push(pick);
   }
   return picks.sort((a, b) => a.date.localeCompare(b.date));
 }

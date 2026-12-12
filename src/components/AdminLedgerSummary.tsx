@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdmin } from "@/lib/auth";
+import { lookupIsAdmin } from "@/lib/auth";
 import { formatMoneyPence as formatPence } from "@/lib/money";
 import {
   computeLedger,
@@ -47,8 +47,8 @@ function totalsFromLedger(ledger: Map<string, LedgerEntry>): Totals {
 
 
 export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[] }) {
-  // We resolve admin client-side using the email allow-list first, then DB
-  // is_admin (matches the pattern in NavBar / games page). The DB query
+  // We resolve admin client-side from the DB is_admin flag (same as NavBar /
+  // games page). The DB query
   // happens off the auth listener so the tile flips on log-in/log-out
   // without a page reload.
   const [show, setShow] = useState(false);
@@ -59,16 +59,8 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
 
-    const resolveAdmin = async (email?: string | null): Promise<boolean> => {
-      if (!email) return false;
-      if (isAdmin(email)) return true;
-      const { data } = await sb
-        .from("users")
-        .select("is_admin")
-        .eq("email", email)
-        .maybeSingle();
-      return data?.is_admin === true;
-    };
+    const resolveAdmin = (email?: string | null): Promise<boolean> =>
+      lookupIsAdmin(sb, email);
 
     const refresh = async (email?: string | null) => {
       const admin = await resolveAdmin(email);
