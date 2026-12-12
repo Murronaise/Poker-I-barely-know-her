@@ -88,8 +88,9 @@
 - [ ] **B3. Editing a game after people have paid** · S (quick step) / M (full fix) · Should · DB: only for the full fix · Visual: small · [MON-2, SEC-5, MON-7 claim part]
   A "Paid" tick doesn't record an amount. If you correct a settled game (say Sam's cash-out from £40 to £30), Sam still shows "Paid" and the extra £10 he owes disappears. In the same way, confirming an "I've paid" claim settles the whole debt whatever amount was claimed. Quick fix: warn in the Edit window when anyone is already ticked or has a pending claim, and refuse to confirm a claim whose amount no longer matches. Full fix: store the amount with each tick and show "Paid £X, now owes £Y more".
 
-- [ ] **B4. Keep a history of payment ticks, and confirm before un-ticking** · S · Should · DB: no · Visual: small · [MON-7]
+- [x] **B4. Keep a history of payment ticks, and confirm before un-ticking** · S · Should · DB: no · Visual: small · [MON-7]
   Tapping a green "Paid" button un-ticks the player straight away with no question asked, and nothing records who did it. "Reset settlement" wipes a whole game's ticks the same way. There are 33 ticks and 0 history entries. Fix: record every tick, un-tick and reset in the existing activity log, and ask "Un-mark Kai as paid?" before un-ticking.
+  Shipped in v2.12.2 (12 Dec 2026).
 
 - [ ] **B5. Two phones on the live table can overwrite each other (needs checking)** · M · Should · DB: probably (a small "save if unchanged" step) · Visual: small · [MON-5]
   Each phone saves the whole table. If phone A records a rebuy and its screen locks within a couple of seconds, its copy can wipe a rebuy that phone B has just entered. The "Load latest / Keep mine" prompt then throws one phone's change away without saying what differs. Fix: only save if nobody else has saved since, and have the prompt list per-player differences.
@@ -97,8 +98,9 @@
 - [ ] **B6. Replace Auto-Balance with "who's wrong?"** · M · Should · DB: no · Visual: yes · [MON-9, UX-3]
   When buy-ins and cash-outs don't match, a "CHIP MISMATCH ALERT!" offers Auto-Balance. That quietly scales every cash-out, so one typo (£250 for £25) or a missed rebuy gets spread across all the winners and the real error disappears. The check also lets 1p through. Fix: check to the exact penny, and show a sheet listing each cash-out that asks "who's wrong?". Keep rescaling only as a last resort, with the changes shown.
 
-- [ ] **B7. Don't show wrong balances when the database has a hiccup** · M · Should · DB: no · Visual: small · [MON-8, BUG-7]
+- [x] **B7. Don't show wrong balances when the database has a hiccup** · M · Should · DB: no · Visual: small · [MON-8, BUG-7]
   If a read fails, some pages quietly fall back to the 6 old built-in games, or treat "couldn't load payments" as "nobody has paid". A player could then see themselves owing on every game since 2020. The weekly reminder job could nag about deleted games or miss real ones, and still report success. Fix: show "Couldn't load, tap to retry", don't keep the bad result for the rest of the visit, and make the reminder job stop on errors.
+  Shipped in v2.12.2 (12 Dec 2026). Covers the account balance tile, the outstanding-balance strip, the settlement-reminders cron job, and (added during final review) the admin payouts page, which read the same fail-soft games/settlements fetch and would have shown wrong payout amounts on a hiccup — now throws into the existing "Couldn't load this page" error boundary instead.
 
 - [x] **B8. Deleted games can still be reached** · S · Should · DB: no · Visual: small · [MON-11, BUG-4]
   Deleting a game hides it from the lists, but old WhatsApp links, alerts and share pictures still show it. People can also still press "I've paid", and you can still tick payments, against it. Fix: show "This game was deleted" with no pay buttons (you can still view it), and block share pictures and alerts for deleted games.
