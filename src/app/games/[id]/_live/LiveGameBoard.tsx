@@ -253,6 +253,11 @@ export default function LiveGameBoard({
   // Both results ride in the snapshot so a reload or spectator sees them.
   const [seating, setSeating] = useState<SeatDraw | undefined>(restored?.seating);
   const [chips, setChips] = useState<ChipCountState | undefined>(restored?.chips);
+  // Set by the Auto-Balance toast action when it last evened out a chip-count
+  // mismatch (positive = chips counted over the pot, negative = short); reset
+  // to null by every OTHER path that changes a cashOut, so a stale value from
+  // an old auto-balance never rides along after a manual fix makes it moot.
+  const [chipDiscrepancyPence, setChipDiscrepancyPence] = useState<number | null>(null);
   const [hostTool, setHostTool] = useState<
     null | { kind: "seats"; animate: boolean } | { kind: "chips"; initialSet: ChipDenom[] }
   >(null);
@@ -749,13 +754,15 @@ export default function LiveGameBoard({
     if (field === "buyIn" || field === "foodSpend" || field === "cashOut") {
       setInputDrafts((d) => ({ ...d, [draftKey(name, field)]: val }));
     }
+    // A manual cash-out edit makes any earlier auto-balance stale.
+    if (field === "cashOut") setChipDiscrepancyPence(null);
     setPlayers((prev) =>
       prev.map((p) => {
         if (p.name !== name) return p;
         // Clamp to >= 0 across the board — there's no legitimate negative
         // buy-in, cash-out, or food spend, and accepting one silently lets
-        // the chip-mismatch check downstream paper over a typo by
-        // proportional rescaling.
+        // the chip-mismatch check downstream paper over a typo by an even
+        // split across players who didn't type a bad number.
         if (field === "cashOut") {
           if (val === "") return { ...p, cashOut: null };
           const num = parseFloat(val);
@@ -774,6 +781,7 @@ export default function LiveGameBoard({
   // Undo that goes through the same correction path as the event log.
   const bustPlayer = (name: string) => {
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: 0 } : p)));
+    setChipDiscrepancyPence(null);
     clearDraft(name, "cashOut");
     playSound("bust");
     const id = addEvent({ type: "bust", player: name, label: `${name} busted out` });
@@ -790,6 +798,7 @@ export default function LiveGameBoard({
     // Link the undo to the bust it reverses, so the log shows it as undone.
     const bust = player?.cashOut === 0 ? latestOpenBust(name, liveRef.current.events) : null;
     setPlayers((prev) => prev.map((p) => (p.name === name ? { ...p, cashOut: null } : p)));
+    setChipDiscrepancyPence(null);
     clearDraft(name, "cashOut");
     playSound("undo");
     // Keep the cashout tracker in sync — undoing a bust resets the
@@ -1015,6 +1024,7 @@ export default function LiveGameBoard({
     setPlayers((prev) =>
       prev.map((p) => (p.name in cashOuts ? { ...p, cashOut: cashOuts[p.name] } : p)),
     );
+    setChipDiscrepancyPence(null);
     for (const name of Object.keys(cashOuts)) clearDraft(name, "cashOut");
     // Keep the cash-out cue tracker in step so blurring the table input
     // later doesn't replay it.
@@ -1050,42 +1060,61 @@ export default function LiveGameBoard({
           action: {
             label: "Auto-Balance",
             onClick: () => {
-              // Scale all cash-outs so total matches total buy-ins
-              const targetCashOut = totalBuyIns;
-              const currentCashOut = totalCashOuts;
-              if (currentCashOut <= 0) return;
-              const scale = targetCashOut / currentCashOut;
-              setPlayers((prev) => {
-                const scaled = prev.map((p) =>
-                  p.cashOut !== null
-                    ? { ...p, cashOut: Number((p.cashOut * scale).toFixed(2)) }
-                    : p
-                );
-                // Rounding each share to pence can leave the total a penny or
-                // two off; put the remainder on the biggest cash-out so the
-                // totals match exactly.
-                const buyCents = Math.round(targetCashOut * 100);
-                const outCents = scaled.reduce(
-                  (sum, p) => sum + Math.round((p.cashOut ?? 0) * 100),
-                  0,
-                );
-                const diffCents = buyCents - outCents;
-                if (diffCents === 0) return scaled;
-                let biggest = -1;
-                scaled.forEach((p, i) => {
-                  if (p.cashOut !== null && (biggest < 0 || p.cashOut > (scaled[biggest].cashOut ?? 0))) {
-                    biggest = i;
-                  }
+              // Chip-counting error isn't any one player's fault, so the gap
+              // is split as an equal £ amount across everyone at the table
+              // (not scaled by stack size — that used to make the biggest
+              // winner absorb the biggest share). Work entirely in integer
+              // pence to avoid float drift.
+              const buyCents = players.reduce((s, p) => s + Math.round(p.buyIn * 100), 0);
+              const amounts = players.map((p) => Math.round((p.cashOut ?? 0) * 100));
+              const outCentsTotal = amounts.reduce((s, c) => s + c, 0);
+              const diffCents = outCentsTotal - buyCents; // >0 chips counted OVER the pot, <0 SHORT
+              if (diffCents === 0) return;
+              const n = players.length;
+
+              if (diffCents > 0) {
+                // Over: remove diffCents total, split evenly, clamping
+                // anyone at 0 (a cash-out can't go negative) and
+                // redistributing the leftover among players not yet at the
+                // floor, until it settles.
+                let pool = diffCents;
+                let active = amounts.map((_, i) => i);
+                while (pool > 0 && active.length > 0) {
+                  const m = active.length;
+                  const share = Math.floor(pool / m);
+                  const extra = pool - share * m; // 0..m-1 players get one extra penny
+                  const nextActive: number[] = [];
+                  let anyClamped = false;
+                  active.forEach((idx, k) => {
+                    const take = share + (k < extra ? 1 : 0);
+                    if (amounts[idx] <= take) {
+                      pool -= amounts[idx];
+                      amounts[idx] = 0;
+                      anyClamped = true;
+                    } else {
+                      amounts[idx] -= take;
+                      pool -= take;
+                      nextActive.push(idx);
+                    }
+                  });
+                  active = nextActive;
+                  if (!anyClamped) break;
+                }
+              } else {
+                // Short: add -diffCents total, split evenly. No floor to
+                // worry about.
+                const addTotal = -diffCents;
+                const share = Math.floor(addTotal / n);
+                const extra = addTotal - share * n;
+                amounts.forEach((_, idx) => {
+                  amounts[idx] += share + (idx < extra ? 1 : 0);
                 });
-                if (biggest < 0) return scaled;
-                return scaled.map((p, i) =>
-                  i === biggest
-                    ? { ...p, cashOut: Math.round((p.cashOut ?? 0) * 100 + diffCents) / 100 }
-                    : p
-                );
-              });
+              }
+
+              setChipDiscrepancyPence(diffCents);
+              setPlayers((prev) => prev.map((p, i) => ({ ...p, cashOut: amounts[i] / 100 })));
               toast.dismiss(toastId);
-              toast.success("Cash-outs auto-balanced — please verify and re-finalize.");
+              toast.success("Cash-outs auto-balanced evenly — please verify and re-finalize.");
             },
           },
         }
@@ -1136,6 +1165,7 @@ export default function LiveGameBoard({
             cashOut: p.cashOut ?? 0,
             food: p.foodSpend,
           })),
+          chipDiscrepancyPence,
         });
         clearGameStoreCache();
         clearLiveGameId();
@@ -1476,6 +1506,7 @@ export default function LiveGameBoard({
         venue={venue}
         isTest={isTest}
         saved={gameSaved}
+        chipDiscrepancyPence={chipDiscrepancyPence}
         onBackToTable={() => {
           setShowResults(false);
           sync.resume();

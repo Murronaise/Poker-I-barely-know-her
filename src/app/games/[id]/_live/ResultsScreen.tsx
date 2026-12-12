@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Check, Crown, Plus, Users } from "lucide-react";
+import { Check, Crown, Plus, Scale, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatMoneyPence } from "@/lib/money";
 
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
@@ -36,6 +36,7 @@ export default function ResultsScreen({
   venue,
   isTest,
   saved,
+  chipDiscrepancyPence,
   onBackToTable,
 }: {
   gameId: string;
@@ -44,6 +45,9 @@ export default function ResultsScreen({
   isTest: boolean;
   /** True once the game is in `games` (the share image reads from there). */
   saved: boolean;
+  /** Set when a chip mismatch was auto-balanced evenly before finalizing
+   * (positive = over the pot, negative = short); null/0 when it wasn't. */
+  chipDiscrepancyPence?: number | null;
   onBackToTable: () => void;
 }) {
   // Food is intentionally excluded from the finalized ranking — it
@@ -51,6 +55,8 @@ export default function ResultsScreen({
   const ranked = [...players]
     .map((p) => ({ ...p, net: (p.cashOut || 0) - p.buyIn }))
     .sort((a, b) => b.net - a.net);
+
+  const hasDiscrepancy = !!chipDiscrepancyPence;
 
   return (
     <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
@@ -112,6 +118,33 @@ export default function ResultsScreen({
             </div>
           </div>
         </div>
+
+        {hasDiscrepancy && (
+          <div className="mt-4 flex items-start gap-3 bg-yellow-400/5 border border-yellow-400/20 rounded-xl px-4 py-3">
+            <Scale size={16} className="text-yellow-400 shrink-0 mt-0.5" />
+            <p className="text-sm text-white/70">
+              {chipDiscrepancyPence! > 0 ? (
+                <>
+                  Chips counted up{" "}
+                  <span className="font-bold text-yellow-400">
+                    {formatMoneyPence(chipDiscrepancyPence!)}
+                  </span>{" "}
+                  over the buy-ins
+                </>
+              ) : (
+                <>
+                  Chips were{" "}
+                  <span className="font-bold text-yellow-400">
+                    {formatMoneyPence(Math.abs(chipDiscrepancyPence!))}
+                  </span>{" "}
+                  short of the buy-ins
+                </>
+              )}{" "}
+              — split evenly across all {players.length} players (about{" "}
+              {formatMoneyPence(Math.abs(chipDiscrepancyPence!) / players.length)} each).
+            </p>
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap justify-end gap-3">
           {saved && !isTest && (

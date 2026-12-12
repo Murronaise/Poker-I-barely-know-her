@@ -20,7 +20,11 @@ import type { HistoricalGame } from "./historical-games";
 type RpcResult = { data: unknown; error: { code?: string; message?: string } | null };
 
 /** A mocked Supabase client that records every call, in order. */
-function makeClient(rpcResult: RpcResult, existingPlayedAt: string | null = null) {
+function makeClient(
+  rpcResult: RpcResult,
+  existingPlayedAt: string | null = null,
+  existingChipDiscrepancyPence: number | null = null,
+) {
   const calls: string[] = [];
   const rpc = vi.fn(async (name: string, args: unknown) => {
     calls.push(`rpc:${name}`);
@@ -45,7 +49,9 @@ function makeClient(rpcResult: RpcResult, existingPlayedAt: string | null = null
     select: vi.fn(() => ({
       eq: vi.fn(() => ({
         maybeSingle: vi.fn(async () => ({
-          data: existingPlayedAt ? { played_at: existingPlayedAt } : null,
+          data: existingPlayedAt
+            ? { played_at: existingPlayedAt, chip_discrepancy_pence: existingChipDiscrepancyPence }
+            : null,
         })),
       })),
     })),
@@ -75,6 +81,7 @@ const input = (over: Partial<SaveFinalizedGameInput> = {}): SaveFinalizedGameInp
     { name: "Toby", buyIn: 25, cashOut: 40, food: 0 },
     { name: "Sam", buyIn: 25, cashOut: 10, food: 3.5 },
   ],
+  chipDiscrepancyPence: null,
   ...over,
 });
 
@@ -95,11 +102,19 @@ describe("saveFinalizedGame: all-or-nothing RPC", () => {
       small_blind: 0.25,
       big_blind: 0.5,
       location: "Toby's",
+      chip_discrepancy_pence: null,
     });
     expect(args.p_players).toEqual([
       { player_name: "Toby", buy_in: 25, cash_out: 40, food: 0 },
       { player_name: "Sam", buy_in: 25, cash_out: 10, food: 3.5 },
     ]);
+  });
+
+  it("threads a non-null chip discrepancy through to the RPC call", async () => {
+    const { client, rpc } = makeClient(OK);
+    await saveFinalizedGame(client, input({ chipDiscrepancyPence: -37 }));
+    const args = rpc.mock.calls[0][1] as { p_game: { chip_discrepancy_pence: number | null } };
+    expect(args.p_game.chip_discrepancy_pence).toBe(-37);
   });
 
   it("a database error from the function is thrown and nothing else is written", async () => {
@@ -293,6 +308,22 @@ describe("edit date picker", () => {
       small_blind: 0.25,
       big_blind: 0.5,
     });
+  });
+
+  it("updateGameAndPlayers preserves an existing chip discrepancy instead of wiping it", async () => {
+    const { client, rpc } = makeClient(OK, "2026-12-05T01:30:00.000Z", -150);
+    await updateGameAndPlayers(client, "g1", {
+      date: "2026-12-04",
+      duration: "5h 20m",
+      blinds: "£0.25 / £0.50",
+      location: "Toby's",
+      players: [
+        { name: "Toby", buyIn: 25, cashOut: 40, food: 0 },
+        { name: "Sam", buyIn: 25, cashOut: 10, food: 0 },
+      ],
+    });
+    const args = rpc.mock.calls[0][1] as { p_game: { chip_discrepancy_pence: number | null } };
+    expect(args.p_game.chip_discrepancy_pence).toBe(-150);
   });
 
   it("updateGameAndPlayers with an unreadable date writes nothing", async () => {

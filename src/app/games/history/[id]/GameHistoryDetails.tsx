@@ -10,6 +10,7 @@ import {
   Pizza,
   Banknote,
   LogIn,
+  Scale,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
@@ -29,6 +30,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { type SettlementRecord } from "@/lib/settlements-db";
 import { formatCurrency } from "@/lib/format";
 import { gamePaymentsLoginHref } from "@/lib/game-share";
+import { formatMoneyPence } from "@/lib/money";
 
 const getProviderStyle = (provider: PaymentProvider): string => {
   switch (provider) {
@@ -368,6 +370,33 @@ export default function GameHistoryDetails({
                 <p className="text-xs md:text-sm font-black text-[#39FF14] tabular-nums">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
+
+            {!!game.chipDiscrepancyPence && (
+              <div className="flex items-start gap-3 bg-yellow-400/5 border border-yellow-400/20 rounded-xl px-4 py-3">
+                <Scale size={16} className="text-yellow-400 shrink-0 mt-0.5" />
+                <p className="text-sm text-white/70">
+                  {game.chipDiscrepancyPence > 0 ? (
+                    <>
+                      Chips counted up{" "}
+                      <span className="font-bold text-yellow-400">
+                        {formatMoneyPence(game.chipDiscrepancyPence)}
+                      </span>{" "}
+                      over the buy-ins
+                    </>
+                  ) : (
+                    <>
+                      Chips were{" "}
+                      <span className="font-bold text-yellow-400">
+                        {formatMoneyPence(Math.abs(game.chipDiscrepancyPence))}
+                      </span>{" "}
+                      short of the buy-ins
+                    </>
+                  )}{" "}
+                  — split evenly across all {game.players.length} players (about{" "}
+                  {formatMoneyPence(Math.abs(game.chipDiscrepancyPence) / game.players.length)} each).
+                </p>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-5">
