@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.3",
+    date: "December 12, 2026",
+    summary: "Faster pages",
+    items: [
+      { type: "improvement", text: "Games, Players, Rivals, Recap and the game results page all load faster, with no more blank-placeholder flash on open." },
+      { type: "improvement", text: "Sharing a game's results is instant on a repeat share instead of redrawing the picture every time." },
+      { type: "improvement", text: "New profile photos are shrunk automatically so they upload and load faster." },
+      { type: "improvement", text: "The TV screen checks for updates less often once a game has ended, instead of forever.", adminOnly: true },
+      { type: "improvement", text: "The app's server now runs in the same region as the database, cutting the delay on every page.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.2",
     date: "December 12, 2026",
     summary: "Deleted games are clearly marked",

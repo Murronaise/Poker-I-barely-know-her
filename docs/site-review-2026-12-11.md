@@ -150,26 +150,33 @@
 
 ## D. Speed
 
-- [ ] **D1. Run the server in Frankfurt, next to the database** · S · Must · DB: no · Visual: no · [PERF-9 + lead's check]
+- [x] **D1. Run the server in Frankfurt, next to the database** · S · Must · DB: no · Visual: no · [PERF-9 + lead's check]
   Your database is in Frankfurt, but no server location is set, so Vercel most likely runs the app in Washington DC. That means every database question crosses the Atlantic and back (about 80-100 ms each, several per page, and about 9 on the game results page). Fix: set Vercel's function region to "fra1" (Frankfurt), which is a single setting. *PERF suggested London or Dublin, but Frankfurt is right because that's where the database is. Confirm the current region in the Vercel dashboard first.*
+  Shipped in v2.12.3 (12 Dec 2026). Confirmed via the Supabase dashboard that the database region is `eu-central-1` (Frankfurt), matching `fra1`.
 
-- [ ] **D2. Make share posters instant** · S · Should · DB: no · Visual: no · [PERF-1]
+- [x] **D2. Make share posters instant** · S · Should · DB: no · Visual: no · [PERF-1]
   Each share asks for a brand-new poster, so the 4.5-6.5 second drawing runs every time instead of reusing the ready-made copy. Fix: tie the poster's web address to the game's contents, so the same game reuses the same picture and an edit makes a fresh one.
+  Shipped in v2.12.3 (12 Dec 2026).
 
 - [ ] **D3. Faster poster drawing and smaller photos** · M · Should · DB: no · Visual: no · [PERF-2]
   Every fresh poster downloads its fonts from Google and full-size 1-2 MB profile photos. Fix: keep the fonts inside the app, and shrink photos to about 256 pixels when they're uploaded. Pages load faster too.
+  Half-shipped in v2.12.3 (12 Dec 2026): photos are now shrunk to ~256px in the browser before upload (`src/lib/shrink-avatar.ts`). The font part (fonts still fetched from Google on every poster render) wasn't touched by this branch and is still open.
 
 - [ ] **D4. Smaller first download for every page** · S (charts) / M (animations) · Should · DB: no · Visual: no · [PERF-4, PERF-3]
   The chart code (about 90 KB) loads on Home even though the chart sits below the fold on a phone, and the full animation code loads on every page, including log-in. Fix: load the charts only when needed. Then load the animation code in a slimmer way (that part needs checking: the size savings are estimates).
+  Half-shipped in v2.12.3 (12 Dec 2026): the Recharts-based charts (lifetime profit, rivalry head-to-head) now lazy-load only when rendered, via `LazyLifetimeProfitChart`/`LazyRivalryChart`. The Framer Motion slimming wasn't touched by this branch and is still open.
 
 - [ ] **D5. Look up "who am I?" once per visit** · M · Should · DB: no · Visual: no · [PERF-5, PERF-10]
   After Home loads, a signed-in phone asks the database 8-10 more questions, several of them the same "what's my account?", so the personal parts pop in late. Fix: load the signed-in account and the next-game poll once and share them across the page. This also provides the admin check that A6 needs.
+  Partly addressed already (not by this branch): `src/lib/supabase/current-user.ts`'s `getSignedInUser` resolves "who am I" from the verified session JWT locally (no network call) instead of hitting Supabase Auth each time, so the repeated lookups are cheap now. Still open: each page/component calls it independently rather than one shared fetch, so this isn't fully "once per visit" yet.
 
-- [ ] **D6. Speed up the game results page** · S · Should · DB: no · Visual: no · [PERF-6]
+- [x] **D6. Speed up the game results page** · S · Should · DB: no · Visual: no · [PERF-6]
   The page everyone opens from the WhatsApp link asks the database about 9 questions one after another. Fix: ask them together, and reuse the saved shared data. That cuts it to about 3 round trips.
+  Shipped in v2.12.3 (12 Dec 2026): the game, signed-in user and shared cache load together, then the admin check, settlement records, pending claims, viewer keys, payment handles, admin note and the deleted-game check all run in parallel instead of one after another.
 
-- [ ] **D7. Minor speed tidy** · M · Nice · DB: no · Visual: no · [PERF-11, PERF-7]
+- [x] **D7. Minor speed tidy** · M · Nice · DB: no · Visual: no · [PERF-11, PERF-7]
   The Games, Players, Rivals and Recap pages still load the slow way (a blank placeholder first). The TV screen asks the server for updates every 2 seconds forever, even after the game ends. Fix: load those pages the same way as Home, and have the TV slow down once the game has ended.
+  Shipped in v2.12.3 (12 Dec 2026).
 
 ## E. Ease of use (phone and accessibility)
 
