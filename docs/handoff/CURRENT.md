@@ -21,12 +21,9 @@ weekly limit.
 **Done.** The chip-discrepancy feature landed after all (the agent finished
 right as this session was writing the handoff) — reviewed, migration applied
 to live Supabase (`xoieumkfbuslquqgkeox`), merged into `main` as commit
-`b500011` ("Merge feat/chip-discrepancy"), worktree/branch cleaned up. One
-thing still to confirm: `npm run check` was re-run on `main` after the merge
-but this session hit its usage limit before the result came back — **check
-`npm run check` passes on current `main` before pushing** (it passed in the
-worktree pre-merge and the merge was clean, so this should just be a
-formality, but confirm).
+`b500011` ("Merge feat/chip-discrepancy"), worktree/branch cleaned up.
+`npm run check` re-confirmed green on `main` after the merge (exit 0) — nothing
+outstanding here.
 
 What shipped, for the record: the "Auto-Balance" button (fires when a live
 game's chip count doesn't match the buy-in pot) now splits the gap as an
@@ -78,10 +75,9 @@ real investigation, not a quick fix.
 
 ## Waiting on Toby
 - **Push to origin/main** — everything (Group 1, achievements, chip-discrepancy)
-  is merged into local `main` and ready. He's pre-approved this ("good to go
-  once we've done these last changes") but confirm `npm run check` is green on
-  `main` first (see above), and confirm with him at the moment of pushing per
-  house rules.
+  is merged into local `main`, checks green, ready to go. He's pre-approved
+  this ("good to go once we've done these last changes") but confirm with him
+  at the moment of pushing per house rules.
 - **Whether cast-to-TV now works** after he enabled Chrome's local-network
   permission.
 
