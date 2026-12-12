@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.5",
+    date: "December 12, 2026",
+    summary: "Ten new achievement badges",
+    items: [
+      { type: "feature", text: "Ten new achievement badges to chase: Grand Slam, Bad Beat, Death March, The Regular, Dinner's On Me, Steady Hand, The Whale, Marathon Man, Clean Sweep and The Philanthropist." },
+    ],
+  },
+  {
     version: "2.12.4",
     date: "December 12, 2026",
     summary: "Chip values, seat draw and payment handles",
