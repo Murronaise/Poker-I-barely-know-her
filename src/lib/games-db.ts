@@ -31,6 +31,7 @@ type GameRow = {
   big_blind: number | string | null;
   location: string;
   total_pot: number | string;
+  chip_discrepancy_pence: number | null;
 };
 
 type PlayerRow = {
@@ -43,9 +44,26 @@ type PlayerRow = {
 
 type GameRowWithPlayers = GameRow & { game_players: PlayerRow[] | null };
 
-const GAME_COLUMNS =
+// Base columns exist from day one; chip_discrepancy_pence is the new one
+// added by supabase/migrations/chip_discrepancy.sql. Kept separate so a read
+// can fall back to the base list (see isMissingChipDiscrepancyColumn) and
+// ship ahead of that migration being applied, same as save_game's own
+// PGRST202/42883 fallback above.
+const GAME_COLUMNS_BASE =
   "id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot";
+const GAME_COLUMNS = `${GAME_COLUMNS_BASE}, chip_discrepancy_pence`;
 const PLAYER_COLUMNS = "game_id, player_name, buy_in, cash_out, food";
+
+/**
+ * True when the error means the `chip_discrepancy_pence` column hasn't been
+ * added yet (migration not applied): Postgres reports 42703 (undefined
+ * column) naming it. Anything else is a real failure and must not fall back.
+ */
+function isMissingChipDiscrepancyColumn(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && !!error.message?.includes("chip_discrepancy_pence");
+}
 
 // Postgres NUMERIC columns come back as strings via PostgREST to preserve
 // precision. Coerce defensively so callers can do arithmetic without
@@ -69,6 +87,10 @@ export type SaveFinalizedGameInput = {
     cashOut: number;
     food: number;
   }[];
+  /** Set when a chip mismatch was auto-balanced evenly before finalizing
+   * (positive = over the pot, negative = short); null when the buy-ins and
+   * cash-outs already matched, so no auto-balance was needed. */
+  chipDiscrepancyPence: number | null;
 };
 
 const formatDurationLabel = (mins: number): string => {
@@ -99,6 +121,7 @@ type GameWrite = {
   bigBlind: number;
   location: string;
   players: GamePlayerWrite[];
+  chipDiscrepancyPence: number | null;
 };
 
 const toCents = (n: number): number => Math.round(n * 100);
@@ -167,6 +190,7 @@ async function persistGame(client: SupabaseClient, w: GameWrite): Promise<void> 
       small_blind: w.smallBlind,
       big_blind: w.bigBlind,
       location: w.location,
+      chip_discrepancy_pence: w.chipDiscrepancyPence,
     },
     p_players: w.players.map((p) => ({
       player_name: p.name,
@@ -197,6 +221,7 @@ async function persistGameLegacy(client: SupabaseClient, w: GameWrite): Promise<
     location: w.location,
     total_pot: totalPot,
     created_by: user?.id ?? null,
+    chip_discrepancy_pence: w.chipDiscrepancyPence,
   };
 
   // Upsert the parent row so a re-finalize after a typo correction
@@ -295,6 +320,7 @@ export async function saveFinalizedGame(
     bigBlind: input.bigBlind,
     location: input.location,
     players: input.players,
+    chipDiscrepancyPence: input.chipDiscrepancyPence,
   });
 
   await refreshSharedDataSafely();
@@ -320,6 +346,9 @@ const rowsToHistoricalGame = (
   totalPot: num(game.total_pot),
   location: game.location,
   players: players.map(rowToHistoricalPlayer),
+  // Plain integer column (not NUMERIC), so no string-coercion needed — it
+  // comes back from Postgres as a number or null already.
+  chipDiscrepancyPence: game.chip_discrepancy_pence,
 });
 
 /**
@@ -351,15 +380,27 @@ export async function fetchSavedGamesOrThrow(
   // One request: PostgREST embeds each game's player rows via the
   // game_players.game_id foreign key, instead of a second round trip
   // keyed on the ids from the first.
-  const { data, error } = await client
+  const first = await client
     .from(GAMES_TABLE)
     .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
     .order("played_at", { ascending: false });
+  let data: unknown[] | null = first.data;
+  let error = first.error;
+  if (error && isMissingChipDiscrepancyColumn(error)) {
+    // Migration not applied yet — read without the new column and treat
+    // every game as having no recorded discrepancy.
+    const fallback = await client
+      .from(GAMES_TABLE)
+      .select(`${GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
+      .order("played_at", { ascending: false });
+    data = fallback.data;
+    error = fallback.error;
+  }
   if (error) throw error;
   if (!data || data.length === 0) return [];
 
   return (data as GameRowWithPlayers[]).map((g) =>
-    rowsToHistoricalGame(g, g.game_players ?? []),
+    rowsToHistoricalGame({ ...g, chip_discrepancy_pence: g.chip_discrepancy_pence ?? null }, g.game_players ?? []),
   );
 }
 
@@ -369,15 +410,29 @@ export async function fetchSavedGame(
   id: string,
 ): Promise<HistoricalGame | null> {
   try {
-    const { data: game, error: gameErr } = await client
+    const first = await client
       .from(GAMES_TABLE)
       .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
       .eq("id", id)
       .maybeSingle();
+    let game: unknown = first.data;
+    let gameErr = first.error;
+    if (gameErr && isMissingChipDiscrepancyColumn(gameErr)) {
+      const fallback = await client
+        .from(GAMES_TABLE)
+        .select(`${GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
+        .eq("id", id)
+        .maybeSingle();
+      game = fallback.data;
+      gameErr = fallback.error;
+    }
     if (gameErr || !game) return null;
 
     const row = game as GameRowWithPlayers;
-    return rowsToHistoricalGame(row, row.game_players ?? []);
+    return rowsToHistoricalGame(
+      { ...row, chip_discrepancy_pence: row.chip_discrepancy_pence ?? null },
+      row.game_players ?? [],
+    );
   } catch {
     return null;
   }
@@ -418,10 +473,13 @@ export async function updateGameAndPlayers(
 ): Promise<void> {
   const { sb, bb } = parseBlinds(input.blinds);
 
-  // Get the existing game so an unchanged date keeps its stored time.
+  // Get the existing game so an unchanged date keeps its stored time, and so
+  // editing metadata here (not a live table — there's no in-progress
+  // auto-balance to report) doesn't wipe out a chip-discrepancy note an
+  // earlier live finalize already recorded for this game.
   const { data: existingGame } = await client
     .from(GAMES_TABLE)
-    .select("played_at")
+    .select("played_at, chip_discrepancy_pence")
     .eq("id", gameId)
     .maybeSingle();
 
@@ -433,6 +491,7 @@ export async function updateGameAndPlayers(
     dateLabel: formatGameDate(playedAt),
     durationLabel: formatDuration(input.duration),
     blindsLabel: input.blinds.trim(),
+    chipDiscrepancyPence: existingGame?.chip_discrepancy_pence ?? null,
     smallBlind: sb,
     bigBlind: bb,
     location: input.location.trim(),

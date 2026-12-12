@@ -22,6 +22,10 @@ export type HistoricalGame = {
   totalPot: number;
   location: string;
   players: HistoricalPlayer[];
+  /** Set when a chip mismatch was auto-balanced evenly before finalizing
+   * (positive = over the pot, negative = short). Absent/null/0 means no
+   * auto-balance was needed — buy-ins and cash-outs already matched. */
+  chipDiscrepancyPence?: number | null;
 };
 
 // Real session history. Order = most recent first.

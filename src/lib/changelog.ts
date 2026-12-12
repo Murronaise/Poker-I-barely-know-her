@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.6",
+    date: "December 12, 2026",
+    summary: "Fairer chip-mismatch fix",
+    items: [
+      { type: "fix", text: "If the chips don't quite add up to the buy-ins at the end of a game, the fix now splits the gap evenly across everyone at the table (a few pence/pounds each) instead of taking it all out of the biggest winner's cash-out." },
+      { type: "feature", text: "When that happens, the results page now says so and shows roughly how much it was, so nobody's left wondering why their numbers moved." },
+    ],
+  },
+  {
     version: "2.12.5",
     date: "December 12, 2026",
     summary: "Ten new achievement badges",
