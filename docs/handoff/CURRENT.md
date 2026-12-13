@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.33` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.34` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -32,6 +32,19 @@ In order, each built in its own worktree by a subagent, independently reviewed
 
 - **v2.12.7 A4** — Full backup export (admin). Migration not applied.
 - **v2.12.8 F1** — Turn on game alerts (push notification toggle card on Home).
+  (The backlog checkbox for F1 was never ticked when this shipped — fixed
+  now, along with a real gap found while re-checking it fresh in a dedicated
+  worktree: **v2.12.34** — the admin "Alerts on: X of Y players" count only
+  looked at `web_push_subscriptions` (website/home-screen), missing
+  `push_tokens` (the native Expo app) — a real separate registry, confirmed
+  by checking `src/lib/push.ts` vs `src/lib/web-push.ts` and the existing
+  `reachablePushUserIds()` helper in `push-sends.ts` that F2's Tonight card
+  already uses for the same "reachable by push" concept. Now reuses that
+  helper, so an app-only player counts as "on". Everything else asked for in
+  F1 — the Home nudge card's dismiss/cooldown behaviour, the `needs-install`
+  copy linking to `/install` instead of attempting a doomed permission
+  prompt, the signed-in-only gating via `myPlayerName` — was already correct
+  on review, so left untouched.)
 - **v2.12.9 E1** — Bigger, safer settle-up buttons.
 - **v2.12.10 F3** — WhatsApp chase message (settlement reminder text).
 - **v2.12.11 E4** — "You owe/You're owed £X" balance chip on Home.

@@ -243,8 +243,8 @@
 
 ## F. New features
 
-- [ ] **F1. Get more phones receiving game alerts** · S · Must · DB: no · Visual: yes · [FEAT-1, UX-26]
-  Only 1 phone is registered for notifications (needs checking, question I2). So auto-confirm, reminders and the RSVP buttons reach almost nobody, and you still chase people on WhatsApp. Fix: a one-time "Turn on game alerts" card for signed-in players who don't have them, including the iPhone home-screen steps, and a "Who has alerts on: 3 of 12" line on Admin. Do C4 first.
+- [x] **F1. Get more phones receiving game alerts** · S · Must · DB: no · Visual: yes · [FEAT-1, UX-26]
+  Shipped in v2.12.8 (13 Dec 2026): a dismissible "Turn on game alerts" card on Home for signed-in players who don't have alerts on yet (hidden once on/denied/dismissed), with inline iPhone home-screen steps, and an "Alerts on: X of Y players" line on Admin (expandable to the per-player list). The checkbox here was never ticked when it shipped — found and fixed while reviewing this item fresh. Also fixed in v2.12.34: the admin count only checked the website/home-screen registration, not the phone app's own registration, so an app-only player undercounted as "off".
 
 - [ ] **F2. A "Tonight" card for the host** · M · Should · DB: no · Visual: yes · [FEAT-3; replaces previous review 5.5]
   On game day the Admin card says "No game running", even though the date, venue and yes-list all exist. Fix: show who's in and who hasn't answered, plus a "Start game with these players" button that fills in Create Game for you.
