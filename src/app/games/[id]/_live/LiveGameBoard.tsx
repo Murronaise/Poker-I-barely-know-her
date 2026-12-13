@@ -28,6 +28,7 @@ import {
   saveLiveGameState,
   type LiveGameSnapshot,
 } from "@/lib/live-game-store";
+import { clearOfflineResumeGameId } from "@/lib/offline-resume";
 import {
   LiveGameSyncController,
 } from "@/lib/live-games-db";
@@ -1125,7 +1126,10 @@ export default function LiveGameBoard({
       // Test game: keep the final snapshot in `live_games` for
       // /admin/test-games; never save to `games`, no poll, no pushes.
       if (lastSnapshotRef.current) sync.update(markTestGameEnded(lastSnapshotRef.current));
-      void sync.pauseAndFlush().catch(() => {}).then(() => clearLiveGameId());
+      void sync.pauseAndFlush().catch(() => {}).then(() => {
+        clearLiveGameId();
+        clearOfflineResumeGameId();
+      });
       toast.success("Test game ended. Not saved to history or stats.");
       return;
     }
@@ -1162,6 +1166,7 @@ export default function LiveGameBoard({
         });
         clearGameStoreCache();
         clearLiveGameId();
+        clearOfflineResumeGameId();
         setGameSaved(true);
         toast.success("Game saved to history.");
         // The game is safely in `games`; drop the live cloud copy (retried

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, RotateCw, WifiOff } from "lucide-react";
 import OfflineAutoRetry from "./OfflineAutoRetry";
+import OfflineResumeLiveGame from "./OfflineResumeLiveGame";
 
 // Branded "no connection" screen. public/sw.js precaches this page (and the
 // CSS / JS / fonts it references) at install time and serves it whenever a
@@ -43,6 +44,8 @@ export default function OfflinePage() {
           The dealer can’t reach the server right now. Check your Wi‑Fi or
           mobile data. This page reloads by itself once you’re back online.
         </p>
+
+        <OfflineResumeLiveGame />
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
           {/* A plain link to the current URL (not a JS button) so retrying

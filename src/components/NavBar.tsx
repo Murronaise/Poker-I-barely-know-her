@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
+import { setOfflineResumeGameId } from "@/lib/offline-resume";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -174,7 +175,13 @@ export default function NavBar() {
   // dashboard's "Resume Live Session" CTA appears immediately. The helper
   // also stamps today's date so a stale id from a previous day is ignored.
   useEffect(() => {
-    if (liveGameIdInUrl) setLiveGameId(liveGameIdInUrl);
+    if (liveGameIdInUrl) {
+      setLiveGameId(liveGameIdInUrl);
+      // Durable mirror (localStorage, not sessionStorage) so the offline
+      // page's "Resume live game" button still finds the game after a full
+      // app relaunch — see src/lib/offline-resume.ts.
+      setOfflineResumeGameId(liveGameIdInUrl);
+    }
   }, [liveGameIdInUrl]);
 
   const storedFromSession = useResumableLiveGameId();

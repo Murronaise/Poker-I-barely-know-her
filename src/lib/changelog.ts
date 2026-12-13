@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.21",
+    date: "December 13, 2026",
+    summary: "Resume your live game from the offline screen",
+    items: [
+      { type: "feature", text: "The \"You're offline\" screen now offers a \"Resume live game\" button when it knows a game is still running — handy if the app got closed mid-game and reopens to no signal, since the game itself is always saved. The page also now checks for a real connection every few seconds, on top of the existing auto-reload, so a flaky signal is more likely to be caught." },
+    ],
+  },
+  {
     version: "2.12.20",
     date: "December 13, 2026",
     summary: "Cancel an already-confirmed game night",
