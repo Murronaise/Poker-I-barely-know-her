@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.22",
+    date: "December 13, 2026",
+    summary: "The admin Home \"Game\" card knows when tonight's on",
+    items: [
+      { type: "feature", text: "On a day with a confirmed game, the admin Home page's \"Game\" card now shows tonight's time, how many are in vs haven't answered, an avatar row of who's in, and a \"Start game with these players\" button that opens Create Game with them already picked — instead of just saying \"No game running\" until the table is actually opened.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.21",
     date: "December 13, 2026",
     summary: "Resume your live game from the offline screen",

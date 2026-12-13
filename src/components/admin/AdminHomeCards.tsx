@@ -23,9 +23,18 @@ import { formatMoneyPence } from "@/lib/money";
 import { fetchPendingClaims } from "@/lib/payment-claims";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
+import { selectGameDayGroups } from "@/lib/reminder-recipients";
+import {
+  fetchPushSendRefs,
+  formatIsoDateShort,
+  formatStartTime,
+  reachablePushUserIds,
+  todayIsoLondon,
+} from "@/lib/push-sends";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 
 const CARD =
@@ -445,6 +454,93 @@ export async function PollCard({ sb }: { sb: SupabaseClient }) {
   );
 }
 
+// ---- Tonight (F2) -----------------------------------------------------------
+//
+// Read-only cousin of sendGameDayReminders's own "is today a confirmed game
+// day?" check (src/lib/game-day-reminders.ts, ~lines 39-70) — same tables,
+// same push_sends idempotency key, just nothing is sent. Lets the admin see
+// who's in and who hasn't answered, with a shortcut into Create Game, instead
+// of a plain "No game running" on the one day that's actually wrong.
+//
+// There is no stored venue to show here: poll_options (the calendar day
+// table) has no venue column, venue is a client-side-only preference
+// (src/lib/local-store.ts's getVenue/setVenue, set at Create Game time), and
+// this is a server component — it genuinely cannot know it ahead of time.
+//
+// reachablePushUserIds needs the service-role client for the same reason
+// AlertsSection above does: web_push_subscriptions only grants SELECT on a
+// user's own row, so the cookie-bound admin `sb` would only ever see the
+// admin's own subscription. push_sends/poll_options/rsvps/user_directory are
+// all fine to read with the ordinary `sb` (same tables PollCard above already
+// reads the same way).
+//
+// Note inherited from selectGameDayGroups: `inCount` is every "yes" RSVP,
+// but the `in` user-id list (and therefore the avatar row / the "Start game
+// with these players" link below) is narrowed to players reachable by push —
+// a "yes" voter with no push token/subscription wouldn't show up as an
+// avatar even though they count toward the "In" number. Same trade-off the
+// reminder sender already makes; not something this read-only card changes.
+
+type TonightSummary = {
+  date: string;
+  time: string;
+  inNames: string[];
+  inCount: number;
+  unansweredCount: number;
+};
+
+async function loadTonight(sb: SupabaseClient): Promise<TonightSummary | null | "error"> {
+  try {
+    const date = todayIsoLondon();
+    const confirmed = await fetchPushSendRefs(sb, "game-confirmed", [date]);
+    if (confirmed.error) return "error";
+    if (!confirmed.refs.has(date)) return null;
+
+    const { data: optionRows, error: optionsErr } = await sb
+      .from("poll_options")
+      .select("id, start_time")
+      .eq("game_date", date);
+    if (optionsErr) return "error";
+    const options = (optionRows ?? []) as { id: string; start_time: string | null }[];
+    if (options.length === 0) return null;
+    const optionIds = options.map((o) => o.id);
+
+    const { data: rsvpRows, error: rsvpErr } = await sb
+      .from("rsvps")
+      .select("user_id, response")
+      .in("poll_option_id", optionIds);
+    if (rsvpErr) return "error";
+    const rsvps = (rsvpRows ?? []) as { user_id: string; response: string }[];
+
+    const service = createSupabaseServiceClient();
+    const reachable = await reachablePushUserIds(service);
+    const groups = selectGameDayGroups({ reachableUserIds: reachable, rsvps });
+
+    let inNames: string[] = [];
+    if (groups.in.length > 0) {
+      const { data: userRows, error: usersErr } = await sb
+        .from("user_directory")
+        .select("user_id, player_name")
+        .in("user_id", groups.in);
+      if (usersErr) return "error";
+      inNames = ((userRows ?? []) as { user_id: string; player_name: string }[])
+        .map((u) => u.player_name)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    return {
+      date,
+      time: formatStartTime(options.find((o) => o.start_time)?.start_time),
+      inNames,
+      inCount: groups.inCount,
+      unansweredCount: groups.maybe.length + groups.unanswered.length,
+    };
+  } catch {
+    return "error";
+  }
+}
+
 // ---- Live / next game -----------------------------------------------------------
 
 export async function GameCard({ sb }: { sb: SupabaseClient }) {
@@ -467,6 +563,60 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
       </CardShell>
     );
   }
+
+  const tonight = await loadTonight(sb);
+  if (tonight === "error") return <CardError title={title} icon={CalendarDays} tone={tone} />;
+  if (tonight) {
+    const params = new URLSearchParams();
+    tonight.inNames.forEach((p) => params.append("players", p));
+    const shown = tonight.inNames.slice(0, 4);
+    const overflow = tonight.inNames.length - shown.length;
+    return (
+      <CardShell title={title} icon={CalendarDays} tone={tone}>
+        <div>
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
+            <p className="text-xs font-black uppercase tracking-widest text-[#39FF14]">Tonight</p>
+          </div>
+          <p className="text-lg font-black text-white">{formatIsoDateShort(tonight.date)}</p>
+          {tonight.time && <p className="text-sm text-white/50">{tonight.time}</p>}
+        </div>
+        <div className="flex items-center gap-4">
+          <div>
+            <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">In</p>
+          </div>
+          <div>
+            <p className="text-2xl font-black text-white/60 tabular-nums">{tonight.unansweredCount}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">
+              Haven&apos;t answered
+            </p>
+          </div>
+        </div>
+        {shown.length > 0 && (
+          <div className="flex -space-x-2">
+            {shown.map((name) => (
+              <PlayerAvatar
+                key={name}
+                name={name}
+                size={32}
+                className="rounded-full border-2 border-[#0E1117]"
+              />
+            ))}
+            {overflow > 0 && (
+              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/40 shrink-0">
+                +{overflow}
+              </div>
+            )}
+          </div>
+        )}
+        <Link href={`/games/create?${params.toString()}`} className={btn}>
+          <Play size={16} aria-hidden="true" /> Start game with these players
+        </Link>
+      </CardShell>
+    );
+  }
+
   return (
     <CardShell title={title} icon={Plus} tone={tone}>
       <p className="text-sm text-white/50">No game running right now.</p>

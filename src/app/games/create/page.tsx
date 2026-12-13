@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
   Timer,
@@ -325,6 +325,49 @@ export default function CreateGamePage() {
   useEffect(() => {
     if (rsvpNote || !rsvpNamesRef.current) return;
     applyRsvpNames(rsvpNamesRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availablePlayers]);
+
+  // Admin's "Tonight" card (src/components/admin/AdminHomeCards.tsx's
+  // GameCard) deep-links here as /games/create?players=<name>&players=<name>…
+  // for "Start game with these players" — one repeated `players` param per
+  // confirmed ("in") name, same shape startGame() below writes when it
+  // navigates away. Read once on mount, then resolved against
+  // availablePlayers as that list finishes loading (that's built from two
+  // async effects above, seedAvailablePlayers/extraPlayers, so it may still
+  // be empty on the first pass). touchedRef is set synchronously as soon as
+  // we see a `players` param — before either async effect above can resolve
+  // — so this always wins over both the RSVP pre-tick and "Same as last
+  // time", never gets silently overwritten by them.
+  const searchParams = useSearchParams();
+  const urlPlayersRef = useRef<string[] | null>(null);
+  const [urlPlayersApplied, setUrlPlayersApplied] = useState(false);
+
+  const applyUrlPlayers = (names: string[]) => {
+    const byLower = new Map(availablePlayers.map((p) => [p.toLowerCase(), p]));
+    const matched = names
+      .map((n) => byLower.get(n.toLowerCase()))
+      .filter((n): n is string => !!n);
+    if (matched.length === 0) return;
+    setSelectedPlayers(matched);
+    setUrlPlayersApplied(true);
+  };
+
+  useEffect(() => {
+    const names = searchParams.getAll("players");
+    if (names.length === 0) return;
+    touchedRef.current = true;
+    urlPlayersRef.current = names;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Does the actual matching — on mount (availablePlayers already has its
+  // initial value by then) and again whenever it grows, same shape as the
+  // RSVP retry effect just above, since seedAvailablePlayers/extraPlayers
+  // above may still be loading on the first pass.
+  useEffect(() => {
+    if (urlPlayersApplied || !urlPlayersRef.current) return;
+    applyUrlPlayers(urlPlayersRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availablePlayers]);
 
