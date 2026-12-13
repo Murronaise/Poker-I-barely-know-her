@@ -1277,6 +1277,7 @@ export default function LiveGameBoard({
                   type="text"
                   inputMode="decimal"
                   pattern="[0-9]*[.,]?[0-9]*"
+                  aria-label={`Buy-in for ${p.name}`}
                   value={displayMoney(p.name, "buyIn", p.buyIn)}
                   onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
                   onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
@@ -1295,6 +1296,7 @@ export default function LiveGameBoard({
                   type="text"
                   inputMode="decimal"
                   pattern="[0-9]*[.,]?[0-9]*"
+                  aria-label={`Food for ${p.name}`}
                   value={displayMoney(p.name, "foodSpend", p.foodSpend)}
                   onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
                   onBlur={() => clearDraft(p.name, "foodSpend")}
@@ -1311,6 +1313,7 @@ export default function LiveGameBoard({
                   type="text"
                   inputMode="decimal"
                   pattern="[0-9]*[.,]?[0-9]*"
+                  aria-label={`Cash out for ${p.name}`}
                   value={displayMoney(p.name, "cashOut", p.cashOut)}
                   onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
                   onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
@@ -1390,6 +1393,7 @@ export default function LiveGameBoard({
                 type="text"
                 inputMode="decimal"
                 pattern="[0-9]*[.,]?[0-9]*"
+                aria-label={`Buy-in for ${p.name}`}
                 value={displayMoney(p.name, "buyIn", p.buyIn)}
                 onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
                 onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
@@ -1428,6 +1432,7 @@ export default function LiveGameBoard({
                 type="text"
                 inputMode="decimal"
                 pattern="[0-9]*[.,]?[0-9]*"
+                aria-label={`Food for ${p.name}`}
                 value={displayMoney(p.name, "foodSpend", p.foodSpend)}
                 onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
                 onBlur={() => clearDraft(p.name, "foodSpend")}
@@ -1447,6 +1452,7 @@ export default function LiveGameBoard({
                 type="text"
                 inputMode="decimal"
                 pattern="[0-9]*[.,]?[0-9]*"
+                aria-label={`Cash out for ${p.name}`}
                 value={displayMoney(p.name, "cashOut", p.cashOut)}
                 onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
                 onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}

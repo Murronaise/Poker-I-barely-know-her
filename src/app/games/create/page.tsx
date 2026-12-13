@@ -617,6 +617,7 @@ export default function CreateGamePage() {
           </div>
           <input
             type="text"
+            aria-label="Venue"
             value={venue}
             onChange={(e) => setVenueState(e.target.value)}
             placeholder={DEFAULT_VENUE}
@@ -634,8 +635,9 @@ export default function CreateGamePage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <label className="block text-xs font-bold text-white/50 uppercase mb-1">SB (£)</label>
+              <label htmlFor="create-game-sb" className="block text-xs font-bold text-white/50 uppercase mb-1">SB (£)</label>
               <input
+                id="create-game-sb"
                 type="number"
                 step="0.01"
                 value={smallBlind}
@@ -644,8 +646,9 @@ export default function CreateGamePage() {
               />
             </div>
             <div className="flex-1">
-              <label className="block text-xs font-bold text-white/50 uppercase mb-1">BB (£)</label>
+              <label htmlFor="create-game-bb" className="block text-xs font-bold text-white/50 uppercase mb-1">BB (£)</label>
               <input
+                id="create-game-bb"
                 type="number"
                 step="0.01"
                 value={bigBlind}
@@ -741,11 +744,12 @@ export default function CreateGamePage() {
             <Timer className="text-yellow-400" size={18} />
             <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Blind Timer</h2>
           </div>
-          <label className="block text-xs font-bold text-white/50 uppercase mb-1">
+          <label htmlFor="create-game-blind-timer" className="block text-xs font-bold text-white/50 uppercase mb-1">
             Increase every (mins)
           </label>
           <div className="relative">
             <input
+              id="create-game-blind-timer"
               type="number"
               value={blindTimer}
               onChange={(e) => setBlindTimer(Number(e.target.value))}
@@ -782,12 +786,13 @@ export default function CreateGamePage() {
             <Coins className="text-[#39FF14]" size={18} />
             <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Buy-In</h2>
           </div>
-          <label className="block text-xs font-bold text-white/50 uppercase mb-1">
+          <label htmlFor="create-game-default-buyin" className="block text-xs font-bold text-white/50 uppercase mb-1">
             Pre-fill every player with (£)
           </label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 font-bold text-sm">£</span>
             <input
+              id="create-game-default-buyin"
               type="number"
               min={0}
               step="0.01"

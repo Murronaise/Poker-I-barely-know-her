@@ -345,10 +345,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
 
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-date" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
                   Date
                 </label>
                 <input
+                  id="edit-game-date"
                   type="date"
                   value={gameDateKey(editData.date)}
                   onChange={(e) => setEditData({ ...editData, date: e.target.value })}
@@ -357,10 +358,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-duration" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
                   Duration
                 </label>
                 <input
+                  id="edit-game-duration"
                   type="text"
                   value={editData.duration}
                   onChange={(e) => setEditData({ ...editData, duration: e.target.value })}
@@ -369,10 +371,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-blinds" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
                   Blinds
                 </label>
                 <input
+                  id="edit-game-blinds"
                   type="text"
                   value={editData.blinds}
                   onChange={(e) => setEditData({ ...editData, blinds: e.target.value })}
@@ -381,10 +384,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-location" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
                   Location
                 </label>
                 <input
+                  id="edit-game-location"
                   type="text"
                   value={editData.location}
                   onChange={(e) => setEditData({ ...editData, location: e.target.value })}
@@ -413,6 +417,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                           <input
                             type="number"
                             step="0.01"
+                            aria-label={`Buy-in for ${p.name}`}
                             value={p.buyIn === 0 ? "" : p.buyIn}
                             placeholder="0.00"
                             onChange={(e) => handlePlayerChange(p.name, "buyIn", parseFloat(e.target.value) || 0)}
@@ -428,6 +433,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                           <input
                             type="number"
                             step="0.01"
+                            aria-label={`Cash-out for ${p.name}`}
                             value={p.cashOut === 0 ? "" : p.cashOut}
                             placeholder="0.00"
                             onChange={(e) => handlePlayerChange(p.name, "cashOut", parseFloat(e.target.value) || 0)}
@@ -443,6 +449,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                           <input
                             type="number"
                             step="0.01"
+                            aria-label={`Food for ${p.name}`}
                             value={p.food === 0 ? "" : p.food}
                             placeholder="0.00"
                             onChange={(e) => handlePlayerChange(p.name, "food", parseFloat(e.target.value) || 0)}
@@ -475,6 +482,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   <input
                     type="text"
                     list="available-players-list-edit"
+                    aria-label="Search or add player"
                     value={newPlayerName}
                     onChange={(e) => setNewPlayerName(e.target.value)}
                     placeholder="Search or add player..."

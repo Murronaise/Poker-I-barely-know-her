@@ -272,6 +272,7 @@ export default function NewPollPage() {
               <div className="mt-3">
                 <input
                   type="date"
+                  aria-label="Custom weekend date"
                   value={weekendStart}
                   onChange={(e) => {
                     if (!e.target.value) return;
@@ -352,10 +353,11 @@ export default function NewPollPage() {
             <h2 className="text-lg font-black uppercase mb-4">Settings</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="new-poll-start-time" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Start Time
                 </label>
                 <input
+                  id="new-poll-start-time"
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
@@ -363,10 +365,11 @@ export default function NewPollPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="new-poll-min-players" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Minimum Players
                 </label>
                 <input
+                  id="new-poll-min-players"
                   type="number"
                   min={2}
                   max={20}
@@ -381,10 +384,11 @@ export default function NewPollPage() {
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+              <label htmlFor="new-poll-notes" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                 Notes (optional)
               </label>
               <textarea
+                id="new-poll-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}

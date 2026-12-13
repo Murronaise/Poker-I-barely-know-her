@@ -191,11 +191,12 @@ export default function NewPlayerPage() {
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-sm font-bold text-white/70 uppercase tracking-widest mb-2">
+                <label htmlFor="new-player-name" className="flex items-center gap-2 text-sm font-bold text-white/70 uppercase tracking-widest mb-2">
                   <User size={14} className="text-[#39FF14]" />
                   Player Name
                 </label>
                 <input
+                  id="new-player-name"
                   type="text"
                   required
                   value={name}
