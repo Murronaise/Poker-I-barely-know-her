@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 // Metadata only: sets the browser-tab / home-screen title for this section
-// ("Changelog | Poker Tracker" via the root template). Renders children as-is.
+// ("What's New | Poker Tracker" via the root template). Renders children as-is.
 export const metadata: Metadata = {
-  title: "Changelog",
+  title: "What's New",
 };
 
 export default function ChangelogLayout({ children }: { children: React.ReactNode }) {

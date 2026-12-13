@@ -86,6 +86,7 @@ export default async function LeaderboardsPage({
           <Trophy className="text-[#39FF14]" size={22} />
         </div>
         <div>
+          <p className="text-[#39FF14] text-xs font-black tracking-widest uppercase mb-1">Leaderboards</p>
           <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
             {category.title}
           </h1>
@@ -311,7 +312,7 @@ export default async function LeaderboardsPage({
                             #{realRank}
                           </span>
                           <span className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
-                            {row.sessions} sess
+                            {row.sessions} games
                           </span>
                         </div>
                         <div className="flex flex-col items-center shrink-0">
@@ -330,7 +331,7 @@ export default async function LeaderboardsPage({
                           #{realRank}
                         </span>
                         <span className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
-                          {row.sessions} sess
+                          {row.sessions} games
                         </span>
                       </div>
                       <p className="font-black text-white text-base text-center truncate flex-1 min-w-0 px-1">
@@ -432,7 +433,7 @@ export default async function LeaderboardsPage({
                         {row?.player || ""}
                       </p>
                       <p className="text-xs text-white/40 mt-0.5 tabular-nums">
-                        {row?.winRate || "" } win · {row?.sessions || 0} sess
+                        {row?.winRate || "" } win · {row?.sessions || 0} games
                       </p>
                     </div>
                     <span

@@ -155,7 +155,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
 
   const headline = useMemo(() => [
     {
-      label: "Total Volume",
+      label: "Total Pot",
       value: formatCurrency(totalVolume),
       icon: Coins,
       color: "text-cyan-400",
@@ -197,7 +197,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
           </div>
           <div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Volume Breakdown
+              Pot Breakdown
             </h1>
             <p className="text-white/50 text-base mt-2">
               How much money has flowed across {sessionCount} sessions.

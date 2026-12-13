@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.37",
+    date: "December 13, 2026",
+    summary: "Small wording tidy-up",
+    items: [
+      { type: "improvement", text: "The home tab at the bottom of the screen now says \"Dashboard\" everywhere, instead of \"Home\" on phones and \"Dashboard\" everywhere else." },
+      { type: "improvement", text: "Leaderboards now always shows the word \"Leaderboards\" on the page, above whichever category you're looking at." },
+      { type: "improvement", text: "\"What's New\" is now called that everywhere — the page used to call itself \"Changelog\"." },
+      { type: "improvement", text: "\"Total Volume\" is now \"Total Pot\", and rebuying in a live game now says \"rebought\" instead of \"rebuyed\"." },
+    ],
+  },
+  {
     version: "2.12.36",
     date: "December 13, 2026",
     summary: "Honest messages when things don't load",

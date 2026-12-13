@@ -866,7 +866,7 @@ export default function LiveGameBoard({
     );
     clearDraft(name, "buyIn");
     playSound("rebuy");
-    const id = addEvent({ type: "rebuy", player: name, amount, label: `${name} rebuyed +${formatMoney(amount)}` });
+    const id = addEvent({ type: "rebuy", player: name, amount, label: `${name} rebought +${formatMoney(amount)}` });
     // Preset rebuys already log themselves, so the onBlur on the buy-in
     // input must not double-log the same delta. Sync the tracker now.
     setLastLoggedBuyIns((s) => ({

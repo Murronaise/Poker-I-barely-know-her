@@ -48,18 +48,18 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
           : "Sessions loading. Open games list.",
       },
       {
-        label: "Total Volume",
+        label: "Total Pot",
         // Narrow cards (phones and the 4-up row below lg) show this instead
-        // so the label never ellipsizes ("TOTAL VO…").
-        shortLabel: "Volume",
+        // so the label never ellipsizes.
+        shortLabel: "Pot",
         ready: loaded,
         value: formatCurrency(totalVolume),
         icon: Coins,
         color: "text-cyan-400",
         href: "/stats",
         ariaLabel: loaded
-          ? `Total volume ${formatCurrency(totalVolume)}. Open volume breakdown.`
-          : "Total volume loading. Open volume breakdown.",
+          ? `Total pot ${formatCurrency(totalVolume)}. Open the breakdown.`
+          : "Total pot loading. Open the breakdown.",
       },
       {
         label: "Players",

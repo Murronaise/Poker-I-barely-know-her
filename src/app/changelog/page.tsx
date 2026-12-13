@@ -78,7 +78,7 @@ export default function ChangelogPage() {
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Changelog
+              What&apos;s New
             </h1>
             <p className="text-white/50 text-base mt-2">Version history and release notes</p>
           </div>

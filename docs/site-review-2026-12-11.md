@@ -203,12 +203,8 @@
 
   Still open (Nice tier): chart/tab text descriptions, respecting "reduce motion" for the scrolling banner and shimmering logo, and keyboard support for the Create Game player picker.
 
-- [ ] **E8. Wording and small layout tidy** · S · Nice · DB: no · Visual: yes (wording) · [UX-18, UX-27, UX-13, UX-14]
-  - The same page has different names in different places: Home/Dashboard, Leaderboards/"The Rich List", What's New/Changelog.
-  - Some dates are in US order, and there are odd words and abbreviations: "rebuyed", "7p", "sess", "Volume".
-  - The "Back to Dashboard" link on log-in and sign-up, and the Leaderboards category bar, probably slide behind the top bar (needs checking).
-
-  Fix: one name per page, UK dates everywhere, plain words.
+- [x] **E8. Wording and small layout tidy** · S · Nice · DB: no · Visual: yes (wording) · [UX-18, UX-27, UX-13, UX-14]
+  Shipped (v2.12.37): the bottom tab bar's mobile "Home" tab is now "Dashboard", matching the name used everywhere else. The Leaderboards page now shows a small "LEADERBOARDS" eyebrow above the big category name (The Rich List, Money Printer, etc.) so the page always identifies itself — previously the word "Leaderboards" appeared nowhere on the page itself, only in the nav. "What's New" (the nav link) and "Changelog" (the page's own heading and browser-tab title) are now the same name throughout. Account's "Member Since" date now uses UK format (day before month) instead of US. "Rebuyed" (an odd made-up word in the live game's activity log) is now "rebought", matching the wording already used in its own undo-toast. "Sess" (an abbreviation on the Leaderboards podium cards) is now "games". "Total Volume"/"Volume Breakdown" (trading jargon for "money bought into games") are now "Total Pot"/"Pot Breakdown", reusing the app's own existing "Biggest Pot" vocabulary. Checked the "category bar/back-link slide behind the top bar" sub-issue specifically on a real mobile viewport, scrolling through — confirmed it was already correct (the category switcher's `sticky top-[60px]` already accounts for the top bar's height); no change needed there. Verified every change live on both mobile and desktop viewports after tracking down a stale-static-export issue in my own test server (a `next build` had reused an old prerendered `index.html` from before these edits — fixed by a clean rebuild, not a bug in the shipped code).
 
 *Bigger changes*
 

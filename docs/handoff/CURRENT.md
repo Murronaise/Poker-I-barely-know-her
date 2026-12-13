@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.36` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.37` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -355,6 +355,21 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.37 E8**: the bottom tab bar's mobile "Home" tab renamed to
+  "Dashboard" (matching everywhere else); Leaderboards now shows a small
+  "LEADERBOARDS" eyebrow above the active category name, since the word
+  "Leaderboards" previously appeared nowhere on the page itself; "What's
+  New"/"Changelog" unified to "What's New" everywhere (nav, page heading,
+  tab title); Account's "Member Since" date switched from US to UK format;
+  "rebuyed" (live game activity log) → "rebought"; "sess" (Leaderboards
+  podium cards) → "games"; "Total Volume"/"Volume Breakdown" → "Total
+  Pot"/"Pot Breakdown", reusing the app's existing "Biggest Pot"
+  vocabulary instead of trading jargon. Checked the "category bar slides
+  behind the top bar" sub-issue on a real mobile viewport — confirmed
+  already correct, no change needed. All verified live on mobile and
+  desktop after tracking down a stale-prerendered-HTML issue in my own
+  test server (fixed with a clean `.next` rebuild — not a shipped-code
+  bug, just my own verification environment).
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):

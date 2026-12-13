@@ -98,7 +98,7 @@ export default function BottomTabBar() {
 
   const current = activeTabFor(pathname);
   const tabs: Tab[] = [
-    { id: "home", href: "/", label: "Home", icon: House },
+    { id: "home", href: "/", label: "Dashboard", icon: House },
     {
       id: "games",
       href: "/games",

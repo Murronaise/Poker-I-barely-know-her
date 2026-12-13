@@ -653,7 +653,7 @@ export default function AccountPage() {
               <p className="text-xs font-bold text-white/50 uppercase tracking-widest mb-2">Member Since</p>
               <div className="bg-black/40 border border-white/10 rounded-lg px-4 py-3">
                 <span className="text-white/70 font-semibold">
-                  {user.created_at ? new Date(user.created_at).toLocaleDateString("en-US", {
+                  {user.created_at ? new Date(user.created_at).toLocaleDateString("en-GB", {
                     year: "numeric", month: "long", day: "numeric",
                   }) : "N/A"}
                 </span>
