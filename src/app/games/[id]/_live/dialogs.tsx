@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Keyboard, UserPlus, X } from "lucide-react";
+import { CheckCircle, Keyboard, UserPlus, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
@@ -259,6 +259,55 @@ const SHORTCUTS: [string, string][] = [
   ["B", "Open level-advance dialog"],
   ["?", "Toggle this help"],
 ];
+
+/** "E2": one consistent confirm before End Game finalizes and saves. */
+export function EndGameConfirmDialog({
+  playerCount,
+  pot,
+  onConfirm,
+  onClose,
+}: {
+  playerCount: number;
+  pot: number;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <LiveGameDialog titleId="end-game-confirm-title" onClose={onClose}>
+      <div className="w-11 h-11 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 flex items-center justify-center mb-4">
+        <CheckCircle size={20} className="text-[#39FF14]" />
+      </div>
+      <h2 id="end-game-confirm-title" className="text-xl font-black tracking-tight uppercase mb-2 pr-8">
+        End the game?
+      </h2>
+      <p className="text-white/60 text-sm mb-5">
+        This saves the final results to history and can&apos;t be undone from here.
+      </p>
+      <div className="rounded-xl bg-white/5 border border-white/10 p-3 mb-6 flex items-center justify-between">
+        <span className="text-xs font-bold tracking-widest uppercase text-white/40">
+          {playerCount} {playerCount === 1 ? "player" : "players"} · pot
+        </span>
+        <span className="text-lg font-black tabular-nums text-[#39FF14]">{formatMoney(pot)}</span>
+      </div>
+      <div className="flex gap-2.5">
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex-1 min-h-11 rounded-xl bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest hover:bg-white/10 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="flex-1 min-h-11 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black text-xs uppercase tracking-widest hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+        >
+          End game
+        </button>
+      </div>
+    </LiveGameDialog>
+  );
+}
 
 /** "?": keyboard shortcuts for the host's laptop. */
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
