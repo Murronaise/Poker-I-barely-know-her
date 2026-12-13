@@ -9,6 +9,7 @@ import {
   loadLiveGameFromCloud,
   type LiveSyncConflict,
 } from "@/lib/live-games-db";
+import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
 import LoadingSession from "./LoadingSession";
@@ -113,11 +114,20 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     };
     const prompt = (c: LiveSyncConflict) => {
       if (c.reason === "changed-elsewhere") {
+        // Backlog B5 part 2: say what's actually different, not just that
+        // something is, so the choice isn't a guess. Best effort — a
+        // snapshot that failed to fetch, or that happens to match, just
+        // falls back to the plain description.
+        const local = sync.getLocalSnapshot();
+        const diff = local && c.remoteState ? summarizeLiveGameDiff(local, c.remoteState) : [];
+        const description =
+          diff.length > 0
+            ? `Different here vs the other device: ${diff.map((d) => `${d.player} (${d.detail})`).join("; ")}.`
+            : "Load the latest version, or keep this screen's version and overwrite the cloud copy.";
         toast.warning("This game was updated on another device", {
           id: CONFLICT_TOAST_ID,
           duration: Infinity,
-          description:
-            "Load the latest version, or keep this screen's version and overwrite the cloud copy.",
+          description,
           action: { label: "Load latest", onClick: () => void loadLatest() },
           cancel: { label: "Keep mine", onClick: () => sync.resolveKeepLocal() },
         });

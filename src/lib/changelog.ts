@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.29",
+    date: "December 13, 2026",
+    summary: "The live-game conflict prompt now says what's actually different",
+    items: [
+      { type: "improvement", adminOnly: true, text: "When two phones on the same live table disagree, \"Load latest / Keep mine\" now lists which players' buy-ins or cash-outs actually differ, instead of just \"something changed\"." },
+    ],
+  },
+  {
     version: "2.12.28",
     date: "December 13, 2026",
     summary: "Safer editing of an already-paid game",

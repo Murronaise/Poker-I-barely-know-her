@@ -389,7 +389,16 @@ export type LiveSyncStatus =
   /** Another device changed or ended the game; saving waits for a decision. */
   | { kind: "conflict"; reason: LiveSyncConflictReason };
 
-export type LiveSyncConflict = { reason: LiveSyncConflictReason };
+export type LiveSyncConflict = {
+  reason: LiveSyncConflictReason;
+  /**
+   * The other device's current state, when it could be fetched (best
+   * effort — a failed fetch just means no diff, the conflict still
+   * surfaces). Lets the prompt list per-player differences (backlog B5
+   * part 2) instead of a bare "something changed".
+   */
+  remoteState?: LiveGameSnapshot | null;
+};
 
 type Blocked = "signed-out" | "forbidden" | "unavailable" | "conflict";
 
@@ -554,6 +563,11 @@ export class LiveGameSyncController {
 
   setConflictHandler(fn: ((c: LiveSyncConflict) => void) | null): void {
     this.conflictHandler = fn;
+  }
+
+  /** This screen's own current snapshot, for diffing against a conflict's `remoteState`. */
+  getLocalSnapshot(): LiveGameSnapshot | null {
+    return this.latest;
   }
 
   /** Re-show the conflict prompt (indicator click). */
@@ -783,7 +797,16 @@ export class LiveGameSyncController {
         const reason = this.detectConflict(remote, snap);
         if (reason) {
           this.blocked = "conflict";
-          this.conflict = { reason };
+          // Meta has no `state`; fetch the full row so the prompt can list
+          // per-player differences. Best effort — a failed fetch still
+          // surfaces the conflict, just without a diff.
+          let remoteState: LiveGameSnapshot | null = null;
+          try {
+            remoteState = (await fetchLiveGame(this.client, this.gameId))?.state ?? null;
+          } catch {
+            // Ignored — see comment above.
+          }
+          this.conflict = { reason, remoteState };
           this.saving = false;
           this.emit();
           this.conflictHandler?.(this.conflict);
@@ -835,7 +858,9 @@ export class LiveGameSyncController {
           this.remoteVersion = cas.row.version;
         }
         this.blocked = "conflict";
-        this.conflict = { reason: "changed-elsewhere" };
+        // The CAS RPC already returns the full current row — no extra
+        // fetch needed here, unlike the probe path above.
+        this.conflict = { reason: "changed-elsewhere", remoteState: cas.row?.state ?? null };
         this.saving = false;
         this.emit();
         this.conflictHandler?.(this.conflict);
@@ -912,7 +937,13 @@ export class LiveGameSyncController {
     const reason = this.detectConflict(remote, this.latest);
     if (!reason) return;
     this.blocked = "conflict";
-    this.conflict = { reason };
+    let remoteState: LiveGameSnapshot | null = null;
+    try {
+      remoteState = (await fetchLiveGame(this.client, this.gameId))?.state ?? null;
+    } catch {
+      // Best effort — see the matching comment in save().
+    }
+    this.conflict = { reason, remoteState };
     this.emit();
     this.conflictHandler?.(this.conflict);
   }
