@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.27` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.28` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -212,6 +212,18 @@ In order, each built in its own worktree by a subagent, independently reviewed
   Players page's "Verified" badge, which currently means only "has an
   account", not "is who they say they are" — was deliberately left
   untouched; worth a separate look if Toby still wants that reworded.
+- **v2.12.28 B3 (quick-step scope only — the full fix needs a DB column,
+  held for a DB-change go-ahead)**: the Edit Game modal
+  (`HistoryActions.tsx`) now warns when anyone on the roster already has a
+  payment tick or a pending claim, since changing their buy-in/cash-out
+  doesn't touch either one. Separately, confirming a payment claim
+  (`PATCH /api/payments/claims/[id]`) now recomputes the ledger right
+  before confirming and refuses (409, surfaced as a toast) if the
+  claimed amount no longer matches what's actually owed — reusing the
+  same `computeLedger`/`fetchSettledPlayers` call the claim-submit route
+  already makes. **Not live-tested**: both paths are admin-only on
+  production data, so exercising them means signing in as the real admin
+  account; verified by code review and `npm run check` only.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -244,7 +256,8 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 ## Not yet started (rough priority order from the backlog doc)
 
-Should-tier, not yet even scoped this session: B3 (editing a game after payment), B5's part 2 (per-player
+Should-tier, not yet even scoped this session: B3's full fix (needs a DB
+column — the quick-step scope shipped, see above), B5's part 2 (per-player
 conflict differences in the "Load latest / Keep mine" prompt — part 1, the
 actual race fix, is done, see above), E5 (readable small text), E7
 (screen-reader/keyboard basics), E10 (rework calendar voting), E11
