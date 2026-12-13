@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
+import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
@@ -14,6 +15,8 @@ export type NextGame =
       yes: number;
       signedIn: boolean;
       myVote: "yes" | "maybe" | "no" | null;
+      /** Yes-voters for this date, resolved to name + avatar for a face stack. */
+      voters: VoterAvatar[];
     }
   | { kind: "open"; dateIso: string; label: string; signedIn: boolean }
   | null;
@@ -84,6 +87,15 @@ export function useNextGame(): NextGameState {
           const myVote = me
             ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === confirmed.id)?.response ?? null)
             : null;
+          const yesVoterIds = tallies.get(confirmed.id)?.voters.yes ?? [];
+          let voters: VoterAvatar[] = [];
+          try {
+            voters = await fetchVotersWithAvatars(sb, yesVoterIds);
+            voters.sort((a, b) => a.name.localeCompare(b.name));
+          } catch {
+            voters = [];
+          }
+          if (cancelled) return;
           setState({
             loading: false,
             next: {
@@ -94,6 +106,7 @@ export function useNextGame(): NextGameState {
               yes: tallies.get(confirmed.id)?.yes ?? 0,
               signedIn,
               myVote,
+              voters,
             },
           });
           return;

@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.38",
+    date: "December 13, 2026",
+    summary: "See who's in, and get the games in your own calendar",
+    items: [
+      { type: "feature", text: "The next game card on the Dashboard now shows the faces of everyone who's said yes, not just the headcount." },
+      { type: "feature", text: "New \"Add to my calendar\" button on the Dashboard and your Me page — tap it to drop poker nights straight into your phone's calendar." },
+      { type: "improvement", text: "Your Me page's next-game card also shows who's in, with the same little row of faces." },
+    ],
+  },
+  {
     version: "2.12.37",
     date: "December 13, 2026",
     summary: "Small wording tidy-up",

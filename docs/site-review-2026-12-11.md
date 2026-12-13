@@ -241,8 +241,8 @@
 - [x] **F5. Alert Toby when a scheduled job fails** · S · Should · DB: no · Visual: small · [FEAT-13; previous review 4.3]
   Shipped (v2.12.14): a push alert if a scheduled job (auto-confirm, settlement reminders, weekly backup) fails, and a new "Scheduled Jobs" card on Admin showing last-run status. Needs `supabase/migrations/20261213_cron_runs.sql` applied to production — not yet applied.
 
-- [ ] **F6. Next-game card: faces and "Add to my calendar"** · S · Nice · DB: no · Visual: yes · [FEAT-9, FEAT-10]
-  Home shows how many said yes, but not who. A calendar feed exists, but there's no button for it anywhere (checked: it's only mentioned in the changelog). Fix: a row of yes-voters' photos, and an "Add to my calendar" button on the next-game card and on Account.
+- [x] **F6. Next-game card: faces and "Add to my calendar"** · S · Nice · DB: no · Visual: yes · [FEAT-9, FEAT-10]
+  Shipped (v2.12.38): the Home next-game card now shows an overlapping row of yes-voters' avatars (reusing the same face-stack pattern as the admin "Tonight" card), and a new "Add to my calendar" button links to the existing `/api/calendar.ics` feed. Added the same avatar row and calendar button to the Me tab's next-game card on Account. The feed is public (no token/session needed), so the link just points straight at `/api/calendar.ics`.
 
 - [ ] **F7. An "After the game" checklist for the host** · M · Nice · DB: no · Visual: yes · [FEAT-14]
   After a game, the jobs (check results, share the poster, tick payments, chase unpaid players, pay winners) live in five different places. Fix: a checklist card at the top of the game page that ticks itself from data the app already has.
