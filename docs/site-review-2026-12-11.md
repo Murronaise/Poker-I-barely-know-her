@@ -158,9 +158,8 @@
   Each share asks for a brand-new poster, so the 4.5-6.5 second drawing runs every time instead of reusing the ready-made copy. Fix: tie the poster's web address to the game's contents, so the same game reuses the same picture and an edit makes a fresh one.
   Shipped in v2.12.3 (12 Dec 2026).
 
-- [ ] **D3. Faster poster drawing and smaller photos** · M · Should · DB: no · Visual: no · [PERF-2]
-  Every fresh poster downloads its fonts from Google and full-size 1-2 MB profile photos. Fix: keep the fonts inside the app, and shrink photos to about 256 pixels when they're uploaded. Pages load faster too.
-  Half-shipped in v2.12.3 (12 Dec 2026): photos are now shrunk to ~256px in the browser before upload (`src/lib/shrink-avatar.ts`). The font part (fonts still fetched from Google on every poster render) wasn't touched by this branch and is still open.
+- [x] **D3. Faster poster drawing and smaller photos** · M · Should · DB: no · Visual: no · [PERF-2]
+  Half-shipped in v2.12.3 (12 Dec 2026): photos shrunk to ~256px in the browser before upload (`src/lib/shrink-avatar.ts`). The font part finished today (v2.12.35): the 6 Geist/Geist Mono weights the OG cards and share posters actually use are now vendored as local TTF files (`src/lib/fonts/`, from the official `geist` npm package, OFL-1.1 licensed — see `LICENSE-geist.txt`) and read from disk via `loadLocalFonts()` (`src/lib/local-fonts.ts`), replacing the old `fetchGoogleFonts` HTTP call entirely (`src/lib/google-fonts.ts` deleted, nothing else used it). Verified live: built and ran the production server, fetched `/opengraph-image`, `/api/share/poll-poster` and `/api/share/poll`, confirmed 200s with no font-fallback warning in the server log, and visually checked both images render every weight correctly.
 
 - [ ] **D4. Smaller first download for every page** · S (charts) / M (animations) · Should · DB: no · Visual: no · [PERF-4, PERF-3]
   The chart code (about 90 KB) loads on Home even though the chart sits below the fold on a phone, and the full animation code loads on every page, including log-in. Fix: load the charts only when needed. Then load the animation code in a slimmer way (that part needs checking: the size savings are estimates).

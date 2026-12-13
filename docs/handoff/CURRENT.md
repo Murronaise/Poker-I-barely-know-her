@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.34` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.35` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -315,6 +315,25 @@ In order, each built in its own worktree by a subagent, independently reviewed
   `text-[11px]`, one notch under the readable floor — bumped to
   `text-xs`. Small enough to verify by code review; not visually
   screenshotted.
+- **v2.12.35 D3 (font half — the photo-shrink half shipped 12 Dec,
+  v2.12.3)**: the OG link-preview cards and share posters fetched their
+  fonts (Geist + Geist Mono, 6 weights total across `og.tsx` and
+  `poll-poster-ui.tsx`) from Google at request time, cached only
+  per-server-instance — so every cold start paid a Google round trip.
+  Vendored the exact weights actually used as local TTF files
+  (`src/lib/fonts/`, extracted from the official `geist` npm package,
+  OFL-1.1 licensed, `LICENSE-geist.txt` included) and added
+  `loadLocalFonts()` (`src/lib/local-fonts.ts`, unit-tested) to read them
+  from disk via the documented `next/og` local-font pattern
+  (`fs.readFile(path.join(process.cwd(), ...))`, which Next's build
+  traces into the server bundle). `google-fonts.ts`/its test were deleted
+  — nothing else referenced them once both call sites switched over.
+  **Verified live, not just by code review**: built and ran the actual
+  production server, fetched `/opengraph-image`, `/api/share/poll-poster`
+  and `/api/share/poll`, confirmed 200s with no font-fallback warning in
+  the server log, and visually inspected both images — every weight
+  (Regular, SemiBold, Black, UltraBlack, Mono Medium/Bold) renders
+  correctly, not just the bundled default.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):

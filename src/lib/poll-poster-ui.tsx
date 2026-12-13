@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import type { PollTile } from "@/lib/poll-og-data";
-import { fetchGoogleFonts, type LoadedFont } from "@/lib/google-fonts";
+import { loadLocalFonts, type LoadedFont } from "@/lib/local-fonts";
 
 export const POSTER_COLORS = {
   bg: "#0E1117",
@@ -22,8 +22,9 @@ export const POSTER_COLORS = {
 const C = POSTER_COLORS;
 
 // ---------------------------------------------------------------------------
-// Fonts: the app's own Geist (next/font/google in layout.tsx) + Geist Mono.
-// Satori can't read woff2, and Google Fonts serves TTF to a UA-less request.
+// Fonts: Geist + Geist Mono, read from the vendored local files
+// (src/lib/local-fonts.ts) — Satori can't read woff2, only TTF, and this
+// avoids fetching from Google Fonts at request time.
 // ---------------------------------------------------------------------------
 
 export type PosterFont = LoadedFont;
@@ -31,16 +32,17 @@ export type PosterFont = LoadedFont;
 let fontsPromise: Promise<PosterFont[]> | null = null;
 
 /**
- * Only the weights the poster templates use (Geist 600/800/900, Geist Mono 500/700), fetched once per
- * server instance in parallel and kept in a module-level promise.
+ * Only the weights the poster templates use (Geist 600/800/900, Geist Mono
+ * 500/700), read once per server instance in parallel and kept in a
+ * module-level promise.
  */
 export function loadPosterFonts(): Promise<PosterFont[]> {
   if (!fontsPromise) {
-    fontsPromise = fetchGoogleFonts([
+    fontsPromise = loadLocalFonts([
       { family: "Geist", weights: [600, 800, 900] },
       { family: "Geist Mono", weights: [500, 700] },
     ]).catch((err) => {
-      console.warn("[poll-poster-ui] font fetch failed:", err);
+      console.warn("[poll-poster-ui] font load failed:", err);
       fontsPromise = null;
       return [];
     });

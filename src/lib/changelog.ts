@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.35",
+    date: "December 13, 2026",
+    summary: "Posters draw without phoning Google",
+    items: [
+      { type: "improvement", text: "Share posters and link-preview cards now draw their text from fonts bundled with the app instead of fetching them from Google each time — one less thing that can slow down or fail when you share a result or a poll." },
+    ],
+  },
+  {
     version: "2.12.34",
     date: "December 13, 2026",
     summary: "A more accurate alerts count",

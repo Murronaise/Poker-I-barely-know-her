@@ -8,7 +8,7 @@
 
 import type { ReactNode } from "react";
 import { formatMoney } from "./money";
-import { fetchGoogleFonts, type LoadedFont } from "./google-fonts";
+import { loadLocalFonts, type LoadedFont } from "./local-fonts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
@@ -33,9 +33,11 @@ export const OG = {
 // Fonts
 // ---------------------------------------------------------------------------
 // next/og only bundles Geist Regular, and passing `fonts` replaces that
-// default, so fetch both weights from Google Fonts (TTF: Satori can't read
-// woff2) in one CSS request (src/lib/google-fonts.ts). Cached per server instance.
-// If the fetch fails we pass no fonts and the image still renders in the bundled Geist Regular.
+// default, so both weights are loaded from the vendored local files
+// (src/lib/local-fonts.ts) instead of fetching from Google at request time.
+// Read once per server instance and kept in a module-level promise.
+// If the read fails we pass no fonts and the image still renders in the
+// bundled Geist Regular.
 
 type OgFont = LoadedFont;
 
@@ -43,9 +45,8 @@ let fontsPromise: Promise<OgFont[]> | null = null;
 
 export async function loadOgFonts(): Promise<OgFont[]> {
   if (!fontsPromise) {
-    // One CSS request for both weights, then the two TTFs in parallel.
-    fontsPromise = fetchGoogleFonts([{ family: "Geist", weights: [400, 800] }], 2500).catch((err) => {
-      console.warn("[og] font fetch failed, using default font:", err);
+    fontsPromise = loadLocalFonts([{ family: "Geist", weights: [400, 800] }]).catch((err) => {
+      console.warn("[og] font load failed, using default font:", err);
       fontsPromise = null; // retry on the next request
       return [];
     });
