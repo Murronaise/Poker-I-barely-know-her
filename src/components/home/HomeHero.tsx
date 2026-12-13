@@ -2,12 +2,38 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Calendar, ChevronRight, Eye, Plus } from "lucide-react";
+import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
 import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import { useNextGame } from "./use-next-game";
+
+/** Overlapping face stack for yes-voters, matching AdminHomeCards' GameCard. */
+function VoterStack({ voters }: { voters: { userId: string; name: string; avatarUrl: string | null }[] }) {
+  if (voters.length === 0) return null;
+  const shown = voters.slice(0, 4);
+  const overflow = voters.length - shown.length;
+  return (
+    <span className="flex -space-x-1.5 shrink-0">
+      {shown.map((v) => (
+        <PlayerAvatar
+          key={v.userId}
+          name={v.name}
+          avatarUrl={v.avatarUrl}
+          size={18}
+          className="rounded-full border border-[#0E1117]"
+        />
+      ))}
+      {overflow > 0 && (
+        <span className="size-[18px] rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[8px] font-bold text-white/60 shrink-0">
+          +{overflow}
+        </span>
+      )}
+    </span>
+  );
+}
 
 const CARD =
   "group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all";
@@ -88,10 +114,13 @@ export default function HomeHero() {
             {formatDay(next.dateIso)}
             {time ? ` · ${time}` : ""}
           </p>
-          <p className="text-xs md:text-sm text-white/60 truncate">
-            {next.label ? `${next.label} · ` : ""}
-            {next.yes} in{done ? " · you're in" : ""}
-          </p>
+          <div className="flex items-center gap-2 min-w-0">
+            <p className="text-xs md:text-sm text-white/60 truncate">
+              {next.label ? `${next.label} · ` : ""}
+              {next.yes} in{done ? " · you're in" : ""}
+            </p>
+            <VoterStack voters={next.voters} />
+          </div>
         </div>
         <span className="inline-flex items-center gap-1 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
           {done ? "Details" : next.signedIn ? "Are you in?" : "Log in"}
@@ -138,6 +167,22 @@ export default function HomeHero() {
   return (
     <div className="flex flex-col gap-2">
       {body}
+      {/* Subscribe to the calendar feed (F6) — hidden while a game is live,
+          same as the admin shortcut below, since that banner is the priority
+          then. Plain <a>, not <Link>: it's a feed endpoint, not a page. */}
+      {!liveHref && (
+        <div className="flex justify-start">
+          <a
+            href="/api/calendar.ics"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 min-h-11 px-4 bg-black/50 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 rounded-xl text-xs font-bold tracking-wide uppercase text-white/70 hover:text-[#39FF14] transition-colors"
+          >
+            <CalendarPlus className="text-[#39FF14]" size={14} aria-hidden="true" />
+            Add to my calendar
+          </a>
+        </div>
+      )}
       {/* Admin-only shortcut (md+), hidden while a game is live — same rule
           as the old top-right button. */}
       {isAdmin && !resumableId && (

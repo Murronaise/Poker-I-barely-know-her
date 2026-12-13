@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { CalendarDays, ChevronRight, Check, HelpCircle, X, Activity } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronRight, Check, HelpCircle, X, Activity } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, type RsvpResponse } from "@/lib/polls";
 import { saveRsvp } from "@/lib/rsvp-client";
@@ -16,6 +16,8 @@ import { formatMoney } from "@/lib/money";
 import { type HistoricalGame } from "@/lib/historical-games";
 import Sparkline from "@/components/Sparkline";
 import { Skeleton } from "@/components/Skeleton";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 
 const CARD = "bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 md:p-6";
 
@@ -36,6 +38,7 @@ type NextGame = {
   confirmed: boolean;
   yes: number;
   maybe: number;
+  yesUserIds: string[];
 };
 
 export function NextGameCard({ userId }: { userId: string }) {
@@ -44,6 +47,8 @@ export function NextGameCard({ userId }: { userId: string }) {
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
+  // Yes-voters for the next game, resolved to name + avatar for a face stack.
+  const [voters, setVoters] = useState<VoterAvatar[]>([]);
 
   const load = useCallback(async () => {
     const sb = createSupabaseBrowserClient();
@@ -83,9 +88,11 @@ export function NextGameCard({ userId }: { userId: string }) {
   const next = useMemo<NextGame | null>(() => {
     const tally = (id: string) => {
       const forOpt = rsvps.filter((r) => r.poll_option_id === id);
+      const yesRsvps = forOpt.filter((r) => r.response === "yes");
       return {
-        yes: forOpt.filter((r) => r.response === "yes").length,
+        yes: yesRsvps.length,
         maybe: forOpt.filter((r) => r.response === "maybe").length,
+        yesUserIds: yesRsvps.map((r) => r.user_id),
       };
     };
     // Options are already sorted by date ascending.
@@ -98,6 +105,32 @@ export function NextGameCard({ userId }: { userId: string }) {
   }, [options, rsvps, confirmedDates]);
 
   const mine = next ? rsvps.find((r) => r.poll_option_id === next.option.id && r.user_id === userId) : undefined;
+
+  // Resolve the next game's yes-voters to name + avatar whenever they change.
+  useEffect(() => {
+    let cancelled = false;
+    const ids = next?.yesUserIds ?? [];
+    // Resolve through a promise either way (even the empty case) so every
+    // setState below happens in a microtask callback, never synchronously
+    // in the effect body.
+    const resolved = ids.length === 0
+      ? Promise.resolve<VoterAvatar[]>([])
+      : fetchVotersWithAvatars(createSupabaseBrowserClient(), ids);
+    resolved
+      .then((v) => {
+        if (cancelled) return;
+        setVoters([...v].sort((a, b) => a.name.localeCompare(b.name)));
+      })
+      .catch(() => {
+        if (!cancelled) setVoters([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // next.yesUserIds is a fresh array each render; compare by content so this
+    // only re-fetches when who's-in actually changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [next?.option.id, next?.yesUserIds.join(",")]);
 
   const vote = async (response: RsvpResponse) => {
     if (!next || busy) return;
@@ -176,16 +209,36 @@ export function NextGameCard({ userId }: { userId: string }) {
             {dateLabel}
             {time && <span className="text-white/40 font-bold"> · {time}</span>}
           </p>
-          <p className="text-xs text-white/40 mt-1">
-            {next.confirmed ? (
-              <span className="text-[#39FF14] font-bold uppercase tracking-widest">Confirmed</span>
-            ) : (
-              <span className="text-cyan-400 font-bold uppercase tracking-widest">Vote open</span>
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <p className="text-xs text-white/40">
+              {next.confirmed ? (
+                <span className="text-[#39FF14] font-bold uppercase tracking-widest">Confirmed</span>
+              ) : (
+                <span className="text-cyan-400 font-bold uppercase tracking-widest">Vote open</span>
+              )}
+              {` · ${next.yes} in${next.maybe > 0 ? `, ${next.maybe} maybe` : ""}`}
+              {" · "}
+              {mine ? `You said ${mine.response}` : "You haven't replied"}
+            </p>
+            {voters.length > 0 && (
+              <span className="flex -space-x-1.5 shrink-0">
+                {voters.slice(0, 5).map((v) => (
+                  <PlayerAvatar
+                    key={v.userId}
+                    name={v.name}
+                    avatarUrl={v.avatarUrl}
+                    size={20}
+                    className="rounded-full border border-[#0E1117]"
+                  />
+                ))}
+                {voters.length > 5 && (
+                  <span className="size-5 rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[8px] font-bold text-white/60 shrink-0">
+                    +{voters.length - 5}
+                  </span>
+                )}
+              </span>
             )}
-            {` · ${next.yes} in${next.maybe > 0 ? `, ${next.maybe} maybe` : ""}`}
-            {" · "}
-            {mine ? `You said ${mine.response}` : "You haven't replied"}
-          </p>
+          </div>
           <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Your RSVP">
             {RSVP_BUTTONS.map((b) => {
               const active = mine?.response === b.value;
@@ -206,6 +259,15 @@ export function NextGameCard({ userId }: { userId: string }) {
               );
             })}
           </div>
+          <a
+            href="/api/calendar.ics"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-2 min-h-11 px-4 rounded-lg bg-white/5 border border-white/10 hover:border-[#39FF14]/50 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] transition-colors"
+          >
+            <CalendarPlus size={15} className="text-[#39FF14]" aria-hidden="true" />
+            Add to my calendar
+          </a>
         </>
       )}
     </section>

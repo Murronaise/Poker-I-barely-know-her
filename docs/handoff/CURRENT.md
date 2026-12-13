@@ -11,7 +11,9 @@ below is accurate as of the last merge in this stretch.
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
   batch, AND everything from today) — `v2.12.1` through `v2.12.37` are all
-  sitting in local `main` only.
+  sitting in local `main` only. `v2.12.38` (F6, below) is one step further
+  back still: committed on its own worktree branch
+  (`feat/next-game-calendar-faces`), not yet merged into local `main`.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -371,6 +373,24 @@ In order, each built in its own worktree by a subagent, independently reviewed
   test server (fixed with a clean `.next` rebuild — not a shipped-code
   bug, just my own verification environment).
 
+- **v2.12.38 F6** — Next-game card shows who's in, plus a calendar button.
+  Home's next-game hero (`HomeHero.tsx`) and the Me tab's next-game card
+  (`MeDashboard.tsx`'s `NextGameCard`) both grew an overlapping yes-voters
+  avatar stack — reusing the exact `-space-x-*`/`border-2 border-[#0E1117]`
+  face-stack pattern the admin "Tonight" card already uses (F2's
+  `AdminHomeCards.tsx`), not a new visual pattern. Added a new "Add to my
+  calendar" link in both places pointing straight at the existing
+  `/api/calendar.ics` feed — read the route first and confirmed it's public
+  (no token or session check), so the link needed no query params or auth
+  wiring, just a plain `<a href="/api/calendar.ics" target="_blank">`. New
+  shared `fetchVotersWithAvatars()` helper (`src/lib/player-avatars.ts`)
+  resolves `rsvps.user_id` → name + avatar via `user_directory` + the
+  `players` avatar map, used by both cards. Built in a worktree
+  (`wt-next-game-calendar`, branch `feat/next-game-calendar-faces`), not yet
+  merged into local `main` — deliberately didn't touch
+  `PollsCalendarClient.tsx` or anything under `src/app/games/poll/` since
+  another engineer was working there in a separate worktree at the same time.
+
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
 - **H1** — migration STATUS headers: 33/34 already had one; added the missing
@@ -411,7 +431,7 @@ voting), F10's quarterly season-wrap alert (the "check" half is done,
 see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
-checking" on ROI), E8, F6-F9, G1-G5, H4-H7.
+checking" on ROI), E8, F7-F9 (F6 shipped, see v2.12.38 above), G1-G5, H4-H7.
 
 Toby-only questions nothing here can resolve: I4, I5, I7, I8, I12.
 
