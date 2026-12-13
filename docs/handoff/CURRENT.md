@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.32` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.33` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -286,6 +286,20 @@ In order, each built in its own worktree by a subagent, independently reviewed
   verified by code review only, not the browser — both for the same
   reason: no path to it that doesn't touch real production data or the
   real admin account.
+- **v2.12.33 E1**: checked every settle-up control the backlog named
+  ("I've paid", Revolut/Monzo/PayPal, Confirm, Reject, Mark Paid) against
+  current code rather than the backlog's possibly-stale description, and
+  found most of it already fixed by this session's earlier B3/B4/B7
+  work: Confirm/Mark Paid/I've paid are already `min-h-10`/`min-h-11`
+  (~1cm), Reject (`PaymentClaimControl.tsx`) is already a separate,
+  de-emphasized plain-text link well clear of Confirm — not a
+  same-weight twin button a mis-tap could land on — and confirming a
+  payment already pops a 7-second "Undo" toast. The one real gap: the
+  Revolut/Monzo/PayPal "Pay" buttons (`AccountBalance.tsx` and
+  `GameHistoryDetails.tsx`, two render sites, same pattern) were
+  `text-[11px]`, one notch under the readable floor — bumped to
+  `text-xs`. Small enough to verify by code review; not visually
+  screenshotted.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):

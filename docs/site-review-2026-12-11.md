@@ -182,8 +182,8 @@
 
 *Quick wins*
 
-- [ ] **E1. Bigger settle-up buttons** · S · Must · DB: no · Visual: yes · [UX-2]
-  "I've paid", the Revolut/Monzo/PayPal buttons, Confirm, Reject and Mark Paid are about half the recommended size, with tiny text. Reject sits right next to Confirm, so a mis-tap rejects a real payment. Fix: full-size buttons (about 1 cm tall) with readable text, Reject moved away or behind a confirm, and an Undo after "payment confirmed".
+- [x] **E1. Bigger settle-up buttons** · S · Must · DB: no · Visual: yes · [UX-2]
+  Turns out most of this was already fixed by earlier work this session (B3/B4/B7): "I've paid", Confirm, Mark Paid are already full-size (`min-h-10`/`min-h-11`, ~1cm) with readable text, Reject is already a separate, de-emphasized plain-text link well clear of Confirm (not a same-weight twin button), and confirming a payment already pops an "Undo" toast for 7 seconds. The one real gap found and fixed (v2.12.33): the Revolut/Monzo/PayPal "Pay" buttons on the Account balance card and the game settle-up page were `text-[11px]`, one notch under the readable floor — bumped to `text-xs`.
 
 - [ ] **E2. Proper confirmations for big actions** · S (End Game) / M (all) · Should · DB: no · Visual: yes · [UX-4, UX-17, UX-16]
   End Game saves to history in one tap. "Lock in this date" (which alerts everyone) uses the phone's plain pop-up, and some deletes have no check at all. Fix: one consistent confirm sheet, such as "End the game and save? 6 players, pot £120". Use it for End Game, Lock in date and deletes, and make it close with Escape on a laptop.

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.33",
+    date: "December 13, 2026",
+    summary: "A little more legible on the pay links",
+    items: [
+      { type: "fix", text: "The Revolut/Monzo/PayPal \"Pay\" buttons on your balance and on a game's settle-up page were a shade too small to read comfortably — bumped to match the rest of the readable text on those screens." },
+    ],
+  },
+  {
     version: "2.12.32",
     date: "December 13, 2026",
     summary: "Tidier for screen readers and keyboards",
