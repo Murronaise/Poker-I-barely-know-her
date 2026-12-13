@@ -29,6 +29,7 @@ import RecentSessionsPanel from "@/components/home/RecentSessionsPanel";
 import SeasonRace from "@/components/home/SeasonRace";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 
 const GUTTER = "px-4 md:px-6 xl:px-12 shrink-0";
 
@@ -48,7 +49,21 @@ type Props = {
   renderedAt: string;
 };
 
-export default function Dashboard({ initialGames, avatarMap, registeredNames, renderedAt }: Props) {
+// Resolves the signed-in user once (SignedInUserProvider) and shares it with
+// every personal-bits component below instead of each calling
+// getSignedInUser()/subscribing to auth changes on its own (backlog D5).
+// The provider wraps DashboardContent rather than this component itself,
+// because DashboardContent is where `useMyPlayerName()` (and the other
+// context consumers it renders) actually run.
+export default function Dashboard(props: Props) {
+  return (
+    <SignedInUserProvider>
+      <DashboardContent {...props} />
+    </SignedInUserProvider>
+  );
+}
+
+function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.

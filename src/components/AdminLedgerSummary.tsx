@@ -6,12 +6,12 @@
 // non-admins (we still call the ledger fetch, but the result map is empty
 // after RLS filtering, so the totals are zero and we suppress).
 
-import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
+import { useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { formatMoneyPence as formatPence } from "@/lib/money";
 import {
   computeLedger,
@@ -48,9 +48,11 @@ function totalsFromLedger(ledger: Map<string, LedgerEntry>): Totals {
 
 export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[] }) {
   // We resolve admin client-side from the DB is_admin flag (same as NavBar /
-  // games page). The DB query
-  // happens off the auth listener so the tile flips on log-in/log-out
-  // without a page reload.
+  // games page). The signed-in email now comes from the shared
+  // SignedInUserContext (resolved once for the whole Home page) instead of
+  // this component calling getSignedInUser()/subscribing to auth changes on
+  // its own; the refresh() fetch below is unchanged — only its trigger is.
+  const { user } = useSignedInUserCtx();
   const [show, setShow] = useState(false);
   const [totals, setTotals] = useState<Totals | null>(null);
   const [targetGameId, setTargetGameId] = useState<string | null>(null);
@@ -90,17 +92,12 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       setTargetGameId(targetGame?.id ?? null);
     };
 
-    getSignedInUser(sb).then((me) => refresh(me?.email));
-    const { data: listener } = sb.auth.onAuthStateChange((event, session) => {
-      if (event === "INITIAL_SESSION") return; // handled by the call above
-      refresh(session?.user?.email);
-    });
+    void refresh(user?.email);
 
     return () => {
       cancelled = true;
-      listener?.subscription.unsubscribe();
     };
-  }, [games]);
+  }, [games, user?.email]);
 
   if (!show || !totals) return null;
   const { owedToYouPence, youOwePence, owedToYouCount, youOweCount } = totals;
