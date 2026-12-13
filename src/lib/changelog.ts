@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.36",
+    date: "December 13, 2026",
+    summary: "Honest messages when things don't load",
+    items: [
+      { type: "fix", text: "The voting calendar now shows \"Couldn't load, tap to retry\" on a bad connection instead of looking like there's nothing to vote on." },
+      { type: "fix", text: "If the whole app hits a snag loading, you now get a friendly \"Hand Misdealt\" screen instead of a blank page." },
+      { type: "fix", text: "Saving your Monzo/PayPal details now shows a plain-English message if it fails, instead of a technical one." },
+    ],
+  },
+  {
     version: "2.12.35",
     date: "December 13, 2026",
     summary: "Posters draw without phoning Google",

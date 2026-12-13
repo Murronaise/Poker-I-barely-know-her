@@ -1,6 +1,7 @@
 "use client";
 
 import { SkeletonCard } from "@/components/Skeleton";
+import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -43,6 +44,10 @@ export default function PollsCalendarClient() {
     return d;
   });
   const [pollsAggregated, setPollsAggregated] = useState<PollWithDetails | null>(null);
+  // Distinguishes "the calendar genuinely has nothing for this window" from
+  // "the load failed" — a bad connection must not look like an empty
+  // calendar (E6).
+  const [loadFailed, setLoadFailed] = useState(false);
   const [missingYears, setMissingYears] = useState<number[]>([]);
   const [users, setUsers] = useState<UserMap>({});
   const [me, setMe] = useState<{ id: string } | null>(null);
@@ -102,6 +107,7 @@ export default function PollsCalendarClient() {
 
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
+    setLoadFailed(false);
     const seqAtStart = rsvpSeqRef.current;
     try {
       const startYear = baseDate.getFullYear();
@@ -162,6 +168,7 @@ export default function PollsCalendarClient() {
       setUsers(map);
     } catch (err) {
       console.error("[polls] load failed:", err);
+      setLoadFailed(true);
     } finally {
       hasLoadedRef.current = true;
       setLoading(false);
@@ -712,7 +719,9 @@ export default function PollsCalendarClient() {
         </div>
       )}
 
-      {loading ? (
+      {loadFailed ? (
+        <LoadErrorNotice what="the calendar" onRetry={() => void loadData()} className="max-w-2xl mx-auto mt-12" />
+      ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <SkeletonCard key={i} className="h-64" lines={5} />

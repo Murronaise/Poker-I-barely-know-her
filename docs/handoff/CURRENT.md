@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.35` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.36` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -334,6 +334,27 @@ In order, each built in its own worktree by a subagent, independently reviewed
   the server log, and visually inspected both images — every weight
   (Regular, SemiBold, Black, UltraBlack, Mono Medium/Bold) renders
   correctly, not just the bundled default.
+- **v2.12.36 E6**: checked each of the backlog's three sub-issues against
+  current code rather than assuming all were open. Games/Players "No
+  sessions found" on a bad connection: confirmed a non-issue — neither
+  page catches its own load error, so a real failure already throws into
+  the root `error.tsx` crash page, never reaching that empty-state text.
+  Calendar "wrong year abroad": already fixed separately (UK-time
+  `todayUk()`). The one real gap — the calendar silently treating a failed
+  load as "no calendar"/zero votes — fixed: added a `loadFailed` state
+  (`PollsCalendarClient.tsx`) showing the existing "Couldn't load, tap to
+  retry" notice (`LoadErrorNotice`, already used elsewhere) instead of the
+  empty state. Added `src/app/global-error.tsx`, Next's root-layout crash
+  boundary (which plain `error.tsx` can't catch), so a whole-app crash
+  shows the friendly "Hand Misdealt" page instead of a blank screen or raw
+  stack trace. Account's "run the Phase A migration" message (shown to any
+  player, not just Toby, if payment columns are somehow missing) is now
+  "tell Toby if it keeps happening", with the real reason only logged to
+  the console. Verified live in the browser that the calendar's normal
+  render still works; the retry-notice path and the new crash page were
+  checked by code review and a passing production build only — simulating
+  a real network failure or root-layout crash safely in a running instance
+  wasn't practical, noted honestly rather than claimed as browser-tested.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):

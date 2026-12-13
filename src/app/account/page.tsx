@@ -279,13 +279,16 @@ export default function AccountPage() {
         })
         .eq("email", user.email);
       if (error) {
-        // The most likely failure is the migration not being applied yet —
-        // surface that hint specifically so the user knows why.
+        // The most likely failure is the migration not being applied yet.
+        // That's a Toby-only, pre-launch state, so don't name it to a
+        // player — log the real reason for whoever's debugging, and show
+        // everyone else the same friendly message either way.
         const msg = error.message || "Couldn't save payment handles.";
         const looksLikeMissingColumn = /column .* does not exist/i.test(msg);
+        if (looksLikeMissingColumn) console.error("[account] payment handle columns missing:", msg);
         setPmError(
           looksLikeMissingColumn
-            ? "Payment columns aren't set up yet — run the Phase A migration in Supabase, then try again."
+            ? "Couldn't save your payment details right now — please try again, or tell Toby if it keeps happening."
             : msg,
         );
         return;
