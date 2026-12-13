@@ -1199,6 +1199,10 @@ export default function LiveGameBoard({
             food: p.foodSpend,
           })),
           chipDiscrepancyPence,
+          // The full rebuy/bust/undo log for this game (B10) — saved
+          // best-effort, after the save above already succeeded; see
+          // saveFinalizedGame.
+          events,
         });
         clearGameStoreCache();
         clearLiveGameId();

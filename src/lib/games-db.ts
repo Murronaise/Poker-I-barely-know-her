@@ -17,6 +17,7 @@ import {
 } from "./format";
 import { formatMoney } from "./money";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { saveGameEventLog, type GameEventWrite } from "./game-events-db";
 
 const GAMES_TABLE = "games";
 const PLAYERS_TABLE = "game_players";
@@ -91,6 +92,13 @@ export type SaveFinalizedGameInput = {
    * (positive = over the pot, negative = short); null when the buy-ins and
    * cash-outs already matched, so no auto-balance was needed. */
   chipDiscrepancyPence: number | null;
+  /**
+   * The full live event log for this game (rebuys, busts, undos, ...) —
+   * see game-events-db.ts. Optional: omitted entirely, the event log is
+   * simply not saved (keeps existing callers/tests working as-is). Saving
+   * it is best-effort and never blocks or fails the game save itself.
+   */
+  events?: GameEventWrite[];
 };
 
 const formatDurationLabel = (mins: number): string => {
@@ -322,6 +330,15 @@ export async function saveFinalizedGame(
     players: input.players,
     chipDiscrepancyPence: input.chipDiscrepancyPence,
   });
+
+  // Best-effort, after the real (money-critical) save above has already
+  // succeeded. Never throws — see saveGameEventLog's own doc comment — so a
+  // failure here (most likely: the game_events migration isn't applied in
+  // this environment yet) can never turn a successful End Game into a
+  // failed one. Skipped entirely when the caller didn't pass events.
+  if (input.events && input.events.length > 0) {
+    await saveGameEventLog(client, input.id, input.events);
+  }
 
   await refreshSharedDataSafely();
   return input.id;

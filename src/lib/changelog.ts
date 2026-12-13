@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.17",
+    date: "December 13, 2026",
+    summary: "Rebuy and bust log kept with the game",
+    items: [
+      { type: "feature", text: "Every finished game now keeps its rebuy and bust log. Open a game's history page and tap \"Rebuy & bust log\" to see exactly when each buy-in, rebuy, bust and undo happened that night." },
+    ],
+  },
+  {
     version: "2.12.16",
     date: "December 13, 2026",
     summary: "Clearer crash page, calendar fixed for travellers",
