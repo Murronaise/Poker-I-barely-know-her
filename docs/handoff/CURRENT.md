@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.28` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.29` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -224,6 +224,17 @@ In order, each built in its own worktree by a subagent, independently reviewed
   already makes. **Not live-tested**: both paths are admin-only on
   production data, so exercising them means signing in as the real admin
   account; verified by code review and `npm run check` only.
+- **v2.12.29 B5 (part 2 of 2 — closes out B5)**: the "Load latest / Keep
+  mine" conflict prompt (`LiveGameBootstrap.tsx`) now lists per-player
+  buy-in/cash-out differences instead of a bare "something changed".
+  `LiveSyncConflict` gained `remoteState` — free on the CAS-rejection path
+  (the RPC already returns the full row), one extra best-effort fetch on
+  the other two conflict sites (pre-write probe, visibility-regain check),
+  only once a conflict is already known, never on the normal save path.
+  New `live-game-diff.ts` (`summarizeLiveGameDiff`, unit-tested) does the
+  actual comparison. **Not exercised live**: reproducing a real two-device
+  race needs two real devices or a real admin session; verified by the new
+  unit tests and `npm run check`.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -257,12 +268,10 @@ turned out to be **mostly already done** by earlier work, not new today):
 ## Not yet started (rough priority order from the backlog doc)
 
 Should-tier, not yet even scoped this session: B3's full fix (needs a DB
-column — the quick-step scope shipped, see above), B5's part 2 (per-player
-conflict differences in the "Load latest / Keep mine" prompt — part 1, the
-actual race fix, is done, see above), E5 (readable small text), E7
-(screen-reader/keyboard basics), E10 (rework calendar voting), E11
-(smoother sign-up/log-in), F10's quarterly season-wrap alert (the "check"
-half is done, see above).
+column — the quick-step scope shipped, see above), E5 (readable small
+text), E7 (screen-reader/keyboard basics), E10 (rework calendar voting),
+E11 (smoother sign-up/log-in), F10's quarterly season-wrap alert (the
+"check" half is done, see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.
