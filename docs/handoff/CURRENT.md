@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.24` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.25` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -166,6 +166,22 @@ In order, each built in its own worktree by a subagent, independently reviewed
     controller's logic very carefully, and by `npm run check`, but the
     actual end-to-end scenario can't be exercised without applying the
     migration and trying it with two phones.
+- **v2.12.25 — Toby's WhatsApp-reminder nudge (directly requested, not from
+  the backlog doc)**: on the same Monday the app already pushes players
+  "pick your days" (4 days before a first/last-weekend-of-the-month
+  Friday, only when that weekend isn't already confirmed —
+  `src/lib/rsvp-reminders.ts`), Toby now also gets his own admin push,
+  "Post the voting reminder on WhatsApp" — since some players only ever
+  see the WhatsApp group, not the app. Reuses `alertAdmins()` (built for
+  F5) and fires even if every reachable app user already answered, with
+  its own `push_sends` idempotency key (`whatsapp-reminder-nudge`) so a
+  cron retry can't nag him twice. **Worth checking with Toby**: he asked
+  for "every Monday" — this fires on the SAME cadence the existing player
+  reminder already uses (only Mondays before an actual first/last-weekend
+  playing date, not every single calendar Monday). If he means literally
+  every Monday regardless, the gating needs loosening; I went with
+  reusing the existing, already-correct cadence rather than guessing at a
+  bigger behavior change to a production notification system.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
