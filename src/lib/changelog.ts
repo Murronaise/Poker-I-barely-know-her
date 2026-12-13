@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.13",
+    date: "December 13, 2026",
+    summary: "Confirm before End Game",
+    items: [
+      { type: "improvement", text: "\"End Game\" now shows a confirm sheet — \"End the game? 6 players · pot £120.00\" — before saving the final results to history, so a stray tap can't finalize a game early. Cancel leaves everything exactly as it was." },
+    ],
+  },
+  {
     version: "2.12.12",
     date: "December 13, 2026",
     summary: "Live table redesigned for phones",

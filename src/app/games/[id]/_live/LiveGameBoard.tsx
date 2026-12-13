@@ -61,7 +61,7 @@ import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
-import { AddPlayerDialog, AdvanceLevelDialog, ShortcutsDialog } from "./dialogs";
+import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney } from "@/lib/money";
 import {
   catchUpSchedule,
@@ -256,6 +256,9 @@ export default function LiveGameBoard({
   // the same tick (before React re-renders); the state greys the button.
   const [finalizing, setFinalizing] = useState(false);
   const finalizingRef = useRef(false);
+  // E2: one consistent confirm sheet between validation passing and the
+  // actual finalize — see calculateResults/finalizeGame below.
+  const [showEndGameConfirm, setShowEndGameConfirm] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -626,6 +629,7 @@ export default function LiveGameBoard({
     const handler = (e: KeyboardEvent) => {
       // Always allow Escape to close modals
       if (e.key === "Escape") {
+        if (showEndGameConfirm) { setShowEndGameConfirm(false); return; }
         if (showConfig) { setShowConfig(false); return; }
         if (showHelp) { setShowHelp(false); return; }
         if (showAddPlayer) { setShowAddPlayer(false); return; }
@@ -635,7 +639,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -654,7 +658,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, hostTool]);
 
   // When the timer is expired, "Start" auto-advances to the next blind level
   // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
@@ -1141,6 +1145,16 @@ export default function LiveGameBoard({
       return;
     }
 
+    // Both checks passed — ask for confirmation before finalizing. The
+    // actual finalize (finalizeGame) only runs from the confirm dialog's
+    // "End game" button.
+    setShowEndGameConfirm(true);
+  };
+
+  // E2: the finalize tail of the old calculateResults, now triggered only by
+  // EndGameConfirmDialog's "End game" button. Behavior unchanged — just
+  // relocated so a confirmation sits in front of it.
+  const finalizeGame = () => {
     // A second tap while a save is already running would start a second save.
     if (finalizingRef.current) return;
     setShowResults(true);
@@ -1853,6 +1867,19 @@ export default function LiveGameBoard({
           onTimerMinutes={setEditTimerMinutes}
           onApply={applyConfig}
           onClose={() => setShowConfig(false)}
+        />
+      )}
+
+      {/* E2: confirm before End Game finalizes and saves to history. */}
+      {showEndGameConfirm && (
+        <EndGameConfirmDialog
+          playerCount={players.length}
+          pot={totalBuyIns}
+          onConfirm={() => {
+            setShowEndGameConfirm(false);
+            finalizeGame();
+          }}
+          onClose={() => setShowEndGameConfirm(false)}
         />
       )}
 
