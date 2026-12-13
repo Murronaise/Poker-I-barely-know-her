@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.20` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.21` are all
   sitting in local `main` only.
 - **Three migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -88,6 +88,23 @@ In order, each built in its own worktree by a subagent, independently reviewed
   undoes both, and fails if neither is actually confirmed. No migration
   needed (reuses the existing `'cancelled'` enum value and the existing
   `releasePushSend` helper).
+- **v2.12.21 C6 (scoped down)** — The offline page now offers a direct
+  "Resume live game" button, and retries more aggressively (a real 5s
+  network probe alongside the existing `online`-event listener, since that
+  event alone can be unreliable on weak signal). The button deliberately
+  does NOT reuse `live-game-store.ts`'s sessionStorage-based id — a full
+  PWA relaunch (the backlog's actual scenario: iPhone closes the
+  home-screen app) likely loses sessionStorage, so a separate
+  `localStorage`-backed mirror (`src/lib/offline-resume.ts`) was added
+  alongside it, written/cleared at the same two existing call sites
+  (`NavBar.tsx`, `LiveGameBoard.tsx`'s finalize paths) without touching
+  `live-game-store.ts` itself. **Deliberately NOT attempted**: the
+  backlog's "better still" idea — actually caching the live-table route's
+  HTML/JS shell in the service worker so it renders fully offline, not
+  just shows a "come back online" screen. That's a much bigger,
+  higher-risk change to `public/sw.js` (untouched this round) and probably
+  deserves Toby's input given its blast radius, rather than being done
+  autonomously.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -99,6 +116,12 @@ turned out to be **mostly already done** by earlier work, not new today):
 - **H3** — README/AUTH_SETUP.md/Firebase gitignore were already fine; added
   the one real gap, a required Node version (`package.json` `engines` +
   `.nvmrc`, matching `.github/workflows/checks.yml`'s `node-version: 22`).
+- **F10 (the "check" half only)** — read through `seasons.ts`, the
+  London-anchored date parsing, and every page that computes "current
+  season" or lists selectable years. Nothing hardcodes 2026; it should
+  move into 2027 with no code changes. The quarterly "season wrap" alert
+  (F10's other half) is separate, bigger, lower-priority work, still not
+  started.
 
 ## Parked, explicitly, this session
 
@@ -116,12 +139,11 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 Should-tier, not yet even scoped this session: A3 (alert on account-claims-
 player), B3 (editing a game after payment), B5 ("needs checking" — two
-phones racing on the live table), C6 ("needs
-checking" — live table reopening on bad signal), D5 ("who am I" lookup once
+phones racing on the live table), D5 ("who am I" lookup once
 per visit), E5 (readable small text), E7 (screen-reader/keyboard basics),
 E10 (rework calendar voting), E11 (smoother sign-up/log-in), F2 ("Tonight"
-card), F4 ("needs checking" — one-tap RSVP for iPhones), F10 (season wrap +
-2027 check).
+card), F4 ("needs checking" — one-tap RSVP for iPhones), F10's quarterly
+season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.
