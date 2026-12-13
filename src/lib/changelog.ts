@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.18",
+    date: "December 13, 2026",
+    summary: "\"Who's wrong?\" replaces silent Auto-Balance",
+    items: [
+      { type: "improvement", text: "When buy-ins and cash-outs don't match at End Game, you now get a \"Who's wrong?\" sheet listing every player's buy-in and cash-out side by side, with a \"Fix\" on each row — instead of a toast that quietly spread the gap across everyone's winnings. Splitting the difference evenly is still there, just moved to a de-emphasized \"last resort\" button at the bottom, and it shows the changes before you confirm them." },
+    ],
+  },
+  {
     version: "2.12.17",
     date: "December 13, 2026",
     summary: "Rebuy and bust log kept with the game",

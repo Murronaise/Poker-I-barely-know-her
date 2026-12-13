@@ -57,6 +57,7 @@ import {
 import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
 import EventCorrectionSheet from "./EventCorrectionSheet";
+import ChipMismatchSheet from "./ChipMismatchSheet";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
@@ -259,6 +260,10 @@ export default function LiveGameBoard({
   // E2: one consistent confirm sheet between validation passing and the
   // actual finalize — see calculateResults/finalizeGame below.
   const [showEndGameConfirm, setShowEndGameConfirm] = useState(false);
+  // B6: "who's wrong?" sheet opened by calculateResults on a chip mismatch,
+  // replacing the old toast-based Auto-Balance action — see
+  // ChipMismatchSheet.tsx.
+  const [showChipMismatchSheet, setShowChipMismatchSheet] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -630,6 +635,7 @@ export default function LiveGameBoard({
       // Always allow Escape to close modals
       if (e.key === "Escape") {
         if (showEndGameConfirm) { setShowEndGameConfirm(false); return; }
+        if (showChipMismatchSheet) { setShowChipMismatchSheet(false); return; }
         if (showConfig) { setShowConfig(false); return; }
         if (showHelp) { setShowHelp(false); return; }
         if (showAddPlayer) { setShowAddPlayer(false); return; }
@@ -639,7 +645,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -658,7 +664,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, hostTool]);
 
   // When the timer is expired, "Start" auto-advances to the next blind level
   // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
@@ -1069,79 +1075,14 @@ export default function LiveGameBoard({
     // Compare in whole pence: the database refuses a save unless buy-ins and
     // cash-outs match to the penny.
     if (Math.round(totalBuyIns * 100) !== Math.round(totalCashOuts * 100)) {
-      // Stable toast id so a rapid double-tap of the "Auto-Balance" action
-      // can't run the rescale twice — sonner's `id` deduplicates concurrent
-      // toasts with the same key, and we dismiss after the action fires so
-      // a follow-up tap has nothing to click.
-      const toastId = "chip-mismatch";
+      // B6: instead of a toast offering a silent Auto-Balance, open the
+      // "who's wrong?" sheet — it shows the same buy-ins/cash-outs/
+      // difference plus a per-player breakdown, so the host can find and
+      // fix the real error. The even-split rescale still exists, but only
+      // as a de-emphasized last resort inside the sheet (see
+      // ChipMismatchSheet.tsx's rescaleEvenlyPence, moved there unchanged).
       playSound("mismatch");
-      toast.error(
-        `CHIP MISMATCH ALERT! \nBuy-ins: ${formatMoney(totalBuyIns)} | Cash Outs: ${formatMoney(totalCashOuts)} \nDifference: ${formatMoney(Math.abs(totalBuyIns - totalCashOuts))}`,
-        {
-          id: toastId,
-          duration: 12000,
-          action: {
-            label: "Auto-Balance",
-            onClick: () => {
-              // Chip-counting error isn't any one player's fault, so the gap
-              // is split as an equal £ amount across everyone at the table
-              // (not scaled by stack size — that used to make the biggest
-              // winner absorb the biggest share). Work entirely in integer
-              // pence to avoid float drift.
-              const buyCents = players.reduce((s, p) => s + Math.round(p.buyIn * 100), 0);
-              const amounts = players.map((p) => Math.round((p.cashOut ?? 0) * 100));
-              const outCentsTotal = amounts.reduce((s, c) => s + c, 0);
-              const diffCents = outCentsTotal - buyCents; // >0 chips counted OVER the pot, <0 SHORT
-              if (diffCents === 0) return;
-              const n = players.length;
-
-              if (diffCents > 0) {
-                // Over: remove diffCents total, split evenly, clamping
-                // anyone at 0 (a cash-out can't go negative) and
-                // redistributing the leftover among players not yet at the
-                // floor, until it settles.
-                let pool = diffCents;
-                let active = amounts.map((_, i) => i);
-                while (pool > 0 && active.length > 0) {
-                  const m = active.length;
-                  const share = Math.floor(pool / m);
-                  const extra = pool - share * m; // 0..m-1 players get one extra penny
-                  const nextActive: number[] = [];
-                  let anyClamped = false;
-                  active.forEach((idx, k) => {
-                    const take = share + (k < extra ? 1 : 0);
-                    if (amounts[idx] <= take) {
-                      pool -= amounts[idx];
-                      amounts[idx] = 0;
-                      anyClamped = true;
-                    } else {
-                      amounts[idx] -= take;
-                      pool -= take;
-                      nextActive.push(idx);
-                    }
-                  });
-                  active = nextActive;
-                  if (!anyClamped) break;
-                }
-              } else {
-                // Short: add -diffCents total, split evenly. No floor to
-                // worry about.
-                const addTotal = -diffCents;
-                const share = Math.floor(addTotal / n);
-                const extra = addTotal - share * n;
-                amounts.forEach((_, idx) => {
-                  amounts[idx] += share + (idx < extra ? 1 : 0);
-                });
-              }
-
-              setChipDiscrepancyPence(diffCents);
-              setPlayers((prev) => prev.map((p, i) => ({ ...p, cashOut: amounts[i] / 100 })));
-              toast.dismiss(toastId);
-              toast.success("Cash-outs auto-balanced evenly — please verify and re-finalize.");
-            },
-          },
-        }
-      );
+      setShowChipMismatchSheet(true);
       return;
     }
 
@@ -1886,6 +1827,27 @@ export default function LiveGameBoard({
           onClose={() => setShowEndGameConfirm(false)}
         />
       )}
+
+      {/* B6: chip-count mismatch — "who's wrong?" instead of a silent
+          Auto-Balance. Resolving it (by hand, or the last-resort even
+          split) applies the cash-outs and goes straight to End Game
+          confirm, same as the old flow did once the totals matched. */}
+      <AnimatePresence>
+        {showChipMismatchSheet && (
+          <ChipMismatchSheet
+            players={players}
+            onResolved={(cashOuts, discrepancyPence) => {
+              setPlayers((prev) =>
+                prev.map((p) => (p.name in cashOuts ? { ...p, cashOut: cashOuts[p.name] } : p)),
+              );
+              setChipDiscrepancyPence(discrepancyPence);
+              setShowChipMismatchSheet(false);
+              setShowEndGameConfirm(true);
+            }}
+            onClose={() => setShowChipMismatchSheet(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Late arrivals */}
       {showAddPlayer && (
