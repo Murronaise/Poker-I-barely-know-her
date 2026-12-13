@@ -55,8 +55,12 @@ import {
   releasePushSend,
   resolvePlayerUserIds,
 } from "@/lib/push-sends";
+import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
+import { alertAdmins } from "@/lib/admin-alert";
 
 export const dynamic = "force-dynamic";
+
+const JOB_NAME = "settlement-reminders";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Don't nag over pennies of food rounding. */
@@ -345,6 +349,9 @@ async function postWebhookSummary(
   }
 }
 
+// ?dryRun=1 is a manual diagnostic run (no sends, no recorded sends) — it
+// doesn't count as "the job ran" for the cron_runs bookkeeping below, same
+// reasoning as poll-housekeeping's dry-run handling.
 async function handle(req: NextRequest) {
   const auth = requireCronAuth(req);
   if (auth) return auth;
@@ -352,13 +359,24 @@ async function handle(req: NextRequest) {
   const dryRun = dryRunParam === "1" || dryRunParam === "true";
   try {
     const summary = await runReminder({ dryRun, now: new Date() });
+    if (!dryRun) {
+      const sb = tryCreateServiceClient();
+      if (sb) await recordCronRun(sb, JOB_NAME, { ok: true });
+    }
     return NextResponse.json(summary);
   } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
     console.error("[settlement-reminders] failed", err);
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : String(err) },
-      { status: 500 },
-    );
+    if (!dryRun) {
+      const sb = tryCreateServiceClient();
+      if (sb) await recordCronRun(sb, JOB_NAME, { ok: false, error: message });
+      try {
+        await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${message}`);
+      } catch (alertErr) {
+        console.error("[settlement-reminders] admin alert failed", alertErr);
+      }
+    }
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }
 

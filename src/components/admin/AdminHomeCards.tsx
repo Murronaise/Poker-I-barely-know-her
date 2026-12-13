@@ -13,6 +13,7 @@ import {
   HandCoins,
   Play,
   Plus,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -246,6 +247,115 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
     );
   }
   return <AlertsStatusCard onCount={status.onCount} totalCount={status.totalCount} players={status.players} />;
+}
+
+// ---- Scheduled jobs (F5) --------------------------------------------------
+//
+// "Alert Toby when a scheduled job fails" — the alert-on-failure half lives
+// in src/lib/admin-alert.ts + each cron route's outer try/catch. This is
+// the other half: a "Last run: OK, 08:00" line per job, read from
+// `cron_runs` (migration: supabase/migrations/20261213_cron_runs.sql —
+// STATUS: NOT YET APPLIED anywhere yet). Until that migration is applied,
+// the table doesn't exist in any environment, so a missing-relation error
+// here is expected, not a bug — show a neutral "not yet tracked" note
+// instead of the usual CardError, and never crash the admin page over it.
+//
+// Read via the service-role client: RLS on `cron_runs` is admin-read-only
+// at the DB level, and this mirrors AlertsSection's reasoning above for an
+// admin-only read that the cookie-bound client has no special access to.
+
+const CRON_JOBS: { job: string; label: string }[] = [
+  { job: "poll-housekeeping", label: "Auto-confirm & reminders" },
+  { job: "settlement-reminders", label: "Settlement reminders" },
+  { job: "weekly-backup", label: "Weekly backup" },
+];
+
+type CronRunRow = { job: string; last_run_at: string; ok: boolean; error: string | null };
+
+async function loadCronRuns(): Promise<CronRunRow[] | null | "missing"> {
+  try {
+    const service = createSupabaseServiceClient();
+    const { data, error } = await service.from("cron_runs").select("job, last_run_at, ok, error");
+    if (error) {
+      // 42P01 = undefined_table — the migration hasn't been applied yet in
+      // this environment. That's an expected state, not a failure.
+      if (error.code === "42P01" || /relation .* does not exist/i.test(error.message)) {
+        return "missing";
+      }
+      return null;
+    }
+    return (data ?? []) as CronRunRow[];
+  } catch {
+    return null;
+  }
+}
+
+/** "2026-12-13T08:00:03Z" → "08:00", read in UK local time. */
+function formatLondonTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+}
+
+export async function CronStatusSection() {
+  const title = "Scheduled Jobs";
+  const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
+  const rows = await loadCronRuns();
+
+  if (rows === null) {
+    return (
+      <div className="mb-8">
+        <CardError title={title} icon={Timer} tone={tone} />
+      </div>
+    );
+  }
+
+  if (rows === "missing") {
+    return (
+      <div className="mb-8">
+        <CardShell title={title} icon={Timer} tone={tone}>
+          <p className="text-sm text-white/50">Not yet tracked — run-history migration is pending.</p>
+        </CardShell>
+      </div>
+    );
+  }
+
+  const byJob = new Map(rows.map((r) => [r.job, r]));
+  return (
+    <div className="mb-8">
+      <CardShell title={title} icon={Timer} tone={tone}>
+        <div className="flex flex-col gap-2">
+          {CRON_JOBS.map(({ job, label }) => {
+            const row = byJob.get(job);
+            return (
+              <p key={job} className="text-sm break-words">
+                <span className="font-black tracking-wide uppercase text-[11px] text-white/50">
+                  {label}
+                </span>
+                <br />
+                {!row ? (
+                  <span className="text-white/50">Never run yet.</span>
+                ) : row.ok ? (
+                  <span className="text-white/70">
+                    Last run: <span className="text-[#39FF14] font-bold">OK</span>,{" "}
+                    {formatLondonTime(row.last_run_at)}
+                  </span>
+                ) : (
+                  <span className="text-amber-400">
+                    Last run: <span className="font-bold">FAILED</span>, {formatLondonTime(row.last_run_at)}
+                    {row.error ? ` — ${row.error.slice(0, 140)}` : ""}
+                  </span>
+                )}
+              </p>
+            );
+          })}
+        </div>
+      </CardShell>
+    </div>
+  );
 }
 
 // ---- Poll ---------------------------------------------------------------------

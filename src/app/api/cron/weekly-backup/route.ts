@@ -25,8 +25,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { buildBackupZip, backupFileName } from "@/lib/export-everything";
+import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
+import { alertAdmins } from "@/lib/admin-alert";
 
 export const dynamic = "force-dynamic";
+
+const JOB_NAME = "weekly-backup";
 
 const BUCKET = "backups";
 const KEEP = 8;
@@ -76,10 +80,19 @@ async function handle(req: NextRequest) {
   if (auth) return auth;
   try {
     const summary = await runBackup();
+    const sb = tryCreateServiceClient();
+    if (sb) await recordCronRun(sb, JOB_NAME, { ok: true });
     return NextResponse.json({ ok: true, summary });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[weekly-backup] failed", err);
+    const sb = tryCreateServiceClient();
+    if (sb) await recordCronRun(sb, JOB_NAME, { ok: false, error: message });
+    try {
+      await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${message}`);
+    } catch (alertErr) {
+      console.error("[weekly-backup] admin alert failed", alertErr);
+    }
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

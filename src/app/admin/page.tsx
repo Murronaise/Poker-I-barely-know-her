@@ -22,6 +22,7 @@ import {
   AlertsSection,
   CardSkeleton,
   ClaimsSection,
+  CronStatusSection,
   GameCard,
   MoneyCard,
   PollCard,
@@ -167,6 +168,10 @@ export default async function AdminHubPage() {
 
         <Suspense fallback={<CardSkeleton className="mb-8" />}>
           <AlertsSection sb={sb} />
+        </Suspense>
+
+        <Suspense fallback={<CardSkeleton className="mb-8" />}>
+          <CronStatusSection />
         </Suspense>
 
         {SECTIONS.map((section, sectionIndex) => (

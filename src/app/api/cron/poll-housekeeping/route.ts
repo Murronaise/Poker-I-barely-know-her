@@ -58,8 +58,12 @@ import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
 import { addDaysIso, AUTO_CONFIRM_WINDOW_DAYS, selectAutoConfirmDates } from "@/lib/auto-confirm";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
+import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
+import { alertAdmins } from "@/lib/admin-alert";
 
 export const dynamic = "force-dynamic";
+
+const JOB_NAME = "poll-housekeeping";
 
 async function runHousekeeping() {
   // The service client bypasses RLS — required because cron runs anonymous
@@ -297,15 +301,37 @@ function isDryRun(req: NextRequest): boolean {
   return v === "1" || v === "true";
 }
 
+// ?dryRun=1 is a manual diagnostic run (no writes, no pushes) — it doesn't
+// count as "the job ran" for the cron_runs bookkeeping below, so a one-off
+// test can't overwrite the real Admin "Last run" status, and a failed
+// dry-run test doesn't page the admin.
 async function handle(req: NextRequest) {
   const auth = requireCronAuth(req);
   if (auth) return auth;
-  if (isDryRun(req)) {
-    const autoConfirm = await runAutoConfirm(true);
-    return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
+  const dryRun = isDryRun(req);
+  try {
+    if (dryRun) {
+      const autoConfirm = await runAutoConfirm(true);
+      return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
+    }
+    const summary = await runAll();
+    const sb = tryCreateServiceClient();
+    if (sb) await recordCronRun(sb, JOB_NAME, { ok: true });
+    return NextResponse.json({ ok: true, summary });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[${JOB_NAME}] failed`, err);
+    if (!dryRun) {
+      const sb = tryCreateServiceClient();
+      if (sb) await recordCronRun(sb, JOB_NAME, { ok: false, error: message });
+      try {
+        await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${message}`);
+      } catch (alertErr) {
+        console.error(`[${JOB_NAME}] admin alert failed`, alertErr);
+      }
+    }
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
-  const summary = await runAll();
-  return NextResponse.json({ ok: true, summary });
 }
 
 export async function GET(req: NextRequest) {
