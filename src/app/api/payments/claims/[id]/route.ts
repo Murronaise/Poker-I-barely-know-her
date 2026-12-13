@@ -68,6 +68,25 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/payments/c
   if (action === "confirm") {
     const blocked = await gameActionBlock(sb, existing.gameId);
     if (blocked) return fail(blocked.status, blocked.error);
+
+    // Backlog B3 (quick fix): the game may have been edited since this claim
+    // was made (e.g. a cash-out typo fixed), changing what this player
+    // actually owes. Confirming the stale claimed amount would settle the
+    // wrong debt, with no record of the difference — refuse instead of
+    // silently trusting a number that no longer matches reality.
+    const claimGame = (await fetchSavedGame(sb, existing.gameId)) ?? getHistoricalGame(existing.gameId);
+    if (claimGame) {
+      const settledSoFar = await fetchSettledPlayers(sb, existing.gameId);
+      const ledgerNow = computeLedger([claimGame], new Map([[claimGame.id, settledSoFar]]));
+      const entry = ledgerNow.get(existing.playerKey);
+      const owedNowPence = entry ? -entry.outstandingPence : 0;
+      if (owedNowPence !== existing.amountPence) {
+        return fail(
+          409,
+          `The game was edited since this claim was made — ${existing.playerName} now owes ${formatPounds(owedNowPence)}, not the ${formatPounds(existing.amountPence)} claimed. Reject this claim so they can claim again with the right amount.`,
+        );
+      }
+    }
   }
 
   // Resolve the claim FIRST (only while it is still pending), then write the

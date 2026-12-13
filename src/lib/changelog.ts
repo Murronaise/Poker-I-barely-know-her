@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.28",
+    date: "December 13, 2026",
+    summary: "Safer editing of an already-paid game",
+    items: [
+      { type: "fix", adminOnly: true, text: "Editing a game's buy-ins or cash-outs now warns you if anyone involved already has a payment tick or a pending claim, since the tick doesn't update on its own." },
+      { type: "fix", adminOnly: true, text: "Confirming a payment claim now checks it still matches what's currently owed, and refuses if the game's been edited since — instead of quietly settling the wrong amount." },
+    ],
+  },
+  {
     version: "2.12.27",
     date: "December 13, 2026",
     summary: "Alert on a signup claiming an existing player",

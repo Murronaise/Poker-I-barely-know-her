@@ -215,6 +215,7 @@ export default async function HistoricalGamePage({
               ...payouts.map((p) => p.to),
             ]}
             initialSettledKeys={Array.from(settledPlayers)}
+            pendingClaimKeys={Object.keys(pendingClaims)}
             isDeleted={isDeleted}
           />
           <span className="font-mono text-xs tracking-widest uppercase text-white/30">
