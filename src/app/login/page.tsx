@@ -82,6 +82,12 @@ export default function LoginPage() {
       // the next page load. Consumed exactly once.
       markFreshLogin();
 
+      // Best-effort, fire-and-forget: catches the case signup's own call
+      // missed (e.g. email confirmation was required, so this is this
+      // account's first real session). Server-side idempotency means a
+      // login that's already been checked does nothing (backlog A3).
+      fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
+
       // `replace` (not `push`) so the login page isn't in history, and skip
       // the manual `refresh()` — the Supabase auth listener already triggers
       // a re-render of server-component data on cookie change, and the

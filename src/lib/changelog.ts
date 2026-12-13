@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.27",
+    date: "December 13, 2026",
+    summary: "Alert on a signup claiming an existing player",
+    items: [
+      { type: "feature", adminOnly: true, text: "If someone signs up with a name that already has game history but no account, you now get a push about it — in case it's not actually the same person." },
+    ],
+  },
+  {
     version: "2.12.26",
     date: "December 13, 2026",
     summary: "One-tap RSVP link for iPhone reminders",

@@ -1,0 +1,74 @@
+// POST /api/signup/check-existing-player   body: none
+//
+// Alerts Toby when a signed-in account's player name matches a real player
+// in existing game history (backlog A3). The signup page's own uniqueness
+// pre-check (user_directory) only stops two ACCOUNTS racing for the same
+// name — it says nothing about a brand-new account being first to claim a
+// real player's pre-existing, account-less identity (someone who played
+// before but never signed up). Question I6 answered "just alert Toby, no
+// approval gate", so this only alerts — it never blocks the signup.
+//
+// Called fire-and-forget, right after a successful signup or login, from a
+// page that already has a session: the user id comes from that session's
+// own cookie, never a client-supplied name, so it can't be spoofed into
+// alerting about someone else.
+//
+// Idempotent per user (push_sends "player-claim-alert", ref = user id):
+// player_name is locked at signup (20261211_lock_player_names.sql) and
+// never changes, so once a user's name has been checked there's nothing new
+// to find later — later calls (e.g. every subsequent login) short-circuit
+// on the duplicate claim without re-querying game history.
+
+import { NextRequest, NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { alertAdmins } from "@/lib/admin-alert";
+import { claimPushSend } from "@/lib/push-sends";
+import { escapeIlike } from "@/lib/sql-escape";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(_req: NextRequest) {
+  const sb = await createSupabaseServerClient();
+  const { data: authData } = await sb.auth.getUser();
+  const user = authData.user;
+  if (!user) {
+    return NextResponse.json({ ok: false, error: "Sign in required." }, { status: 401 });
+  }
+
+  const { data: me } = await sb
+    .from("users")
+    .select("player_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const playerName = (me as { player_name: string | null } | null)?.player_name?.trim();
+  if (!playerName) return NextResponse.json({ ok: true, alerted: false });
+
+  // Claim before looking anything up: a duplicate means this user was
+  // already checked (name is locked, so the answer can't have changed).
+  const svc = createSupabaseServiceClient();
+  const claim = await claimPushSend(svc, "player-claim-alert", user.id);
+  if (claim.status !== "claimed") {
+    return NextResponse.json({ ok: true, alerted: false });
+  }
+
+  const { data: matches, error } = await sb
+    .from("game_players")
+    .select("game_id")
+    .ilike("player_name", escapeIlike(playerName))
+    .limit(50);
+  if (error) {
+    console.warn("[check-existing-player] game_players lookup failed:", error.message);
+    return NextResponse.json({ ok: true, alerted: false });
+  }
+
+  const gameCount = new Set((matches ?? []).map((r) => (r as { game_id: string }).game_id)).size;
+  if (gameCount === 0) return NextResponse.json({ ok: true, alerted: false });
+
+  await alertAdmins(
+    "New signup claimed an existing player",
+    `"${playerName}" has ${gameCount} game${gameCount === 1 ? "" : "s"} of history. If this isn't the same person, ask them to pick a different name.`,
+  );
+
+  return NextResponse.json({ ok: true, alerted: true });
+}

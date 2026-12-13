@@ -161,6 +161,11 @@ export default function SignupPage() {
         return;
       }
 
+      // Best-effort, fire-and-forget: alerts Toby if this name matches a
+      // real player's existing game history (backlog A3). Never blocks
+      // navigation — a failed check just means no alert, nothing else.
+      fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
+
       router.push("/");
       router.refresh();
     } catch (err) {
