@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.21` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.23` are all
   sitting in local `main` only.
 - **Three migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -105,6 +105,28 @@ In order, each built in its own worktree by a subagent, independently reviewed
   higher-risk change to `public/sw.js` (untouched this round) and probably
   deserves Toby's input given its blast radius, rather than being done
   autonomously.
+- **v2.12.22 F2** — The admin Home page's "Game" card now recognizes a
+  confirmed game day: it shows tonight's time, "N in / N haven't
+  answered", an avatar row of who's in, and a "Start game with these
+  players" button that deep-links to Create Game with those names already
+  ticked (`?players=<name>&players=<name>…`, read once on mount and
+  reconciled against the player picker as it finishes loading). No stored
+  venue to show — `poll_options` has none; venue is a client-only
+  preference set at Create Game time — so the card doesn't claim one.
+  Worth knowing: the "in" avatar row/pre-fill is narrowed to players
+  reachable by push (same helper the real reminder sender uses), so a
+  "yes" RSVP with no push subscription counts toward the "N in" number but
+  won't show an avatar or get pre-ticked — a pre-existing trade-off in
+  `selectGameDayGroups`, not something new here.
+- **v2.12.23 D5** — Home used to resolve "who's signed in" four separate
+  times (the next-game hero, the balance chip, the stats-strip name
+  lookup, and the admin ledger tile), each with its own auth-change
+  subscription, so the personal bits could pop in staggered. They now
+  share one resolve via a new `SignedInUserContext`
+  (`src/components/home/SignedInUserContext.tsx`), wrapped around
+  `Dashboard`'s content. No visible behaviour change intended — purely
+  fewer redundant lookups and subscriptions. `NavBar.tsx` deliberately
+  left alone (different lifecycle, already had its own dedup fix).
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -139,11 +161,11 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 Should-tier, not yet even scoped this session: A3 (alert on account-claims-
 player), B3 (editing a game after payment), B5 ("needs checking" — two
-phones racing on the live table), D5 ("who am I" lookup once
-per visit), E5 (readable small text), E7 (screen-reader/keyboard basics),
-E10 (rework calendar voting), E11 (smoother sign-up/log-in), F2 ("Tonight"
-card), F4 ("needs checking" — one-tap RSVP for iPhones), F10's quarterly
-season-wrap alert (the "check" half is done, see above).
+phones racing on the live table), E5 (readable small text), E7
+(screen-reader/keyboard basics), E10 (rework calendar voting), E11
+(smoother sign-up/log-in), F4 ("needs checking" — one-tap RSVP for
+iPhones), F10's quarterly season-wrap alert (the "check" half is done, see
+above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.
