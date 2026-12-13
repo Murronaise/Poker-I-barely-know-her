@@ -24,7 +24,8 @@ export type PushSendKind =
   | "game-day"
   | "vote-reminder"
   | "weekend-reminder"
-  | "payment-reminder";
+  | "payment-reminder"
+  | "whatsapp-reminder-nudge";
 
 export type ClaimResult =
   | { status: "claimed" }

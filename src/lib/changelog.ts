@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.25",
+    date: "December 13, 2026",
+    summary: "A WhatsApp reminder, reminder",
+    items: [
+      { type: "feature", adminOnly: true, text: "Alongside the usual \"pick your days\" push to players, you now get your own reminder on the same Mondays to post the voting nudge in the WhatsApp group too — since not everyone opens the app." },
+    ],
+  },
+  {
     version: "2.12.24",
     date: "December 13, 2026",
     summary: "Groundwork against two phones overwriting a live save",

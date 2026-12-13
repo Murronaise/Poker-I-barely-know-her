@@ -22,6 +22,7 @@ import {
   releasePushSend,
 } from "@/lib/push-sends";
 import { selectWeekendReminderRecipients } from "@/lib/reminder-recipients";
+import { alertAdmins } from "@/lib/admin-alert";
 
 /** 4 days before the Friday = the Monday before the game weekend. */
 export const REMINDER_DAYS_BEFORE = 4;
@@ -148,6 +149,27 @@ export async function sendGameWeekendReminders(
   const lastOptionDate = options.map((o) => o.game_date).sort().at(-1) ?? weekendIsos[3];
   if (optionIds.length === 0) {
     return { skipped: true, reason: "no calendar dates that weekend", target: fridayIso };
+  }
+
+  // ---- Admin nudge: remember to post this on WhatsApp too -----------------
+  // Some players only ever see the WhatsApp group, not an app push, so Toby
+  // asked for his own reminder alongside the player one below — same
+  // weekends (a real, still-open playing weekend), same cadence, but fires
+  // even if every reachable app user already has an answer (recipients.length
+  // below can be 0 while WhatsApp stragglers still need the nudge). Own
+  // idempotency key so a cron retry doesn't nag him twice.
+  const whatsappClaim = await claimPushSend(sb, "whatsapp-reminder-nudge", fridayIso);
+  if (whatsappClaim.status === "claimed") {
+    try {
+      await alertAdmins(
+        "Post the voting reminder on WhatsApp",
+        `${formatWeekendRange(friday, sunday)} — don't forget to nudge the group chat too.`,
+      );
+    } catch (err) {
+      console.warn("[rsvp-reminders] whatsapp nudge failed:", err);
+    }
+  } else if (whatsappClaim.status === "error") {
+    console.warn("[rsvp-reminders] whatsapp nudge claim failed:", whatsappClaim.error);
   }
 
   // ---- Who's already in (or out)? ------------------------------------------
