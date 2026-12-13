@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.34",
+    date: "December 13, 2026",
+    summary: "A more accurate alerts count",
+    items: [
+      { type: "fix", text: "\"Alerts on: X of Y players\" on the admin home now also counts the phone app, not just the website/home-screen install — so someone with alerts on only through the app no longer shows as \"off\".", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.33",
     date: "December 13, 2026",
     summary: "A little more legible on the pay links",

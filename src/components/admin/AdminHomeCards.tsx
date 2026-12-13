@@ -203,16 +203,22 @@ export async function ClaimsSection({ sb }: { sb: SupabaseClient }) {
 
 // ---- Game alerts (F1) -----------------------------------------------------------
 //
-// X = distinct user_id with at least one row in web_push_subscriptions.
+// X = distinct user_id reachable by push: at least one row in EITHER
+// push_tokens (the native/Expo app) OR web_push_subscriptions (a browser or
+// home-screen install) — the same "reachable" definition selectGameDayGroups
+// (F2's Tonight card) and the real reminder senders use, via the shared
+// reachablePushUserIds() helper. Counting web push alone would under-report
+// anyone who only has the phone app.
 // Y = total row count of `users` (an account, not the player roster — only
 // someone with an actual account can hold a push subscription).
 //
 // `sb` (the cookie-bound admin session) can read every `users` row under its
-// own RLS ("select own or admin"), but web_push_subscriptions only grants
-// SELECT on a user's own row — there is no admin-read-all policy for it (see
-// supabase/migrations/create_web_push_subscriptions.sql), so reading every
-// subscription needs the service-role client, same as the reminder sender
-// (src/lib/web-push.ts). This is read-only and touches no other table.
+// own RLS ("select own or admin"), but push_tokens/web_push_subscriptions
+// only grant SELECT on a user's own row — there is no admin-read-all policy
+// for either (see supabase/migrations/create_web_push_subscriptions.sql),
+// so reading every row needs the service-role client, same as the reminder
+// senders (src/lib/push.ts, src/lib/web-push.ts). This is read-only and
+// touches no other table.
 
 type AlertsStatus = { onCount: number; totalCount: number; players: AlertsPlayerView[] };
 
@@ -226,11 +232,7 @@ async function loadAlertsStatus(sb: SupabaseClient): Promise<AlertsStatus | null
     const rows = (users ?? []) as { user_id: string; player_name: string }[];
 
     const service = createSupabaseServiceClient();
-    const { data: subs, error: subsErr } = await service
-      .from("web_push_subscriptions")
-      .select("user_id");
-    if (subsErr) return null;
-    const onIds = new Set((subs ?? []).map((s) => (s as { user_id: string }).user_id));
+    const onIds = new Set(await reachablePushUserIds(service));
 
     const players: AlertsPlayerView[] = rows.map((u) => ({
       name: u.player_name,
