@@ -10,14 +10,17 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.23` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.24` are all
   sitting in local `main` only.
-- **Three migrations are written but NOT applied to the live Supabase project**
+- **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
-  at the top, each with app code that fails soft if the table doesn't exist:
+  at the top, each with app code that fails soft if the table/column/function
+  doesn't exist:
   - `supabase/migrations/20261212_backups_bucket.sql` (A4, full backup export)
   - `supabase/migrations/20261213_cron_runs.sql` (F5, cron job "last run" status)
   - `supabase/migrations/20261213_game_events.sql` (B10, rebuy/bust log)
+  - `supabase/migrations/20261213_live_games_cas.sql` (B5, see below — a
+    `version` column + an atomic check-and-write RPC for `live_games`)
 - **Local `main`** has every one of these merged, `npm run check` green after
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
@@ -127,6 +130,42 @@ In order, each built in its own worktree by a subagent, independently reviewed
   `Dashboard`'s content. No visible behaviour change intended — purely
   fewer redundant lookups and subscriptions. `NavBar.tsx` deliberately
   left alone (different lifecycle, already had its own dedup fix).
+- **v2.12.24 B5 (part 1 of 2 — the correctness half)** — Found a real,
+  not-yet-fixed race: `live_games` autosave already has good pre-write
+  conflict detection (`fetchLiveGameMeta` + `detectConflict`, comparing
+  device/timestamp before writing), but the probe and the actual write are
+  two separate round trips, so another device's save can still land in
+  that gap and get silently overwritten by a blind `upsert` — the exact
+  "phone A's screen-lock save wipes phone B's rebuy" scenario in the
+  backlog. Fix: `supabase/migrations/20261213_live_games_cas.sql` adds a
+  `version` column and a `save_live_game_cas` Postgres function that
+  checks-and-writes atomically in one transaction (row-locked), and
+  `LiveGameSyncController` now calls it instead of a blind upsert, with a
+  `remoteVersion` field tracked in parallel to the existing `remoteMs`. A
+  rejected write (someone else saved since) surfaces through the exact
+  same "conflict" prompt that already exists — no new UI. **Inert until
+  the migration is applied**: every read/write path falls back to today's
+  exact behaviour when the column/function is missing (same
+  PGRST202/42883/42703 patterns `save_game_rpc.sql` and the
+  `chip_discrepancy_pence` column already established). I wrote the
+  migration myself rather than delegating it, given the stakes (it's the
+  most financially-sensitive code path in the app), and reviewed the app
+  wiring unusually carefully before merging.
+  - **Part 2, NOT done**: the backlog's other half — making the "Load
+    latest / Keep mine" prompt list per-player differences instead of an
+    all-or-nothing choice — is a separate, lower-risk UI enhancement,
+    deliberately deferred so it didn't add risk to the correctness fix.
+  - **Known, accepted gap this doesn't close**: `flushOnExit` (the
+    page-hidden/unload keepalive save) still skips the conflict probe
+    entirely and still does a blind write — reworking that path's
+    `sendBeacon`-style keepalive to use the new RPC is bigger and riskier
+    than this round should attempt. The ordinary debounced autosave (the
+    overwhelmingly common case) is what's fixed.
+  - **Genuinely untested**: two real devices racing a save on an applied
+    migration. Reviewed by reading the Postgres function and the
+    controller's logic very carefully, and by `npm run check`, but the
+    actual end-to-end scenario can't be exercised without applying the
+    migration and trying it with two phones.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -160,8 +199,9 @@ turned out to be **mostly already done** by earlier work, not new today):
 ## Not yet started (rough priority order from the backlog doc)
 
 Should-tier, not yet even scoped this session: A3 (alert on account-claims-
-player), B3 (editing a game after payment), B5 ("needs checking" — two
-phones racing on the live table), E5 (readable small text), E7
+player), B3 (editing a game after payment), B5's part 2 (per-player
+conflict differences in the "Load latest / Keep mine" prompt — part 1, the
+actual race fix, is done, see above), E5 (readable small text), E7
 (screen-reader/keyboard basics), E10 (rework calendar voting), E11
 (smoother sign-up/log-in), F4 ("needs checking" — one-tap RSVP for
 iPhones), F10's quarterly season-wrap alert (the "check" half is done, see
