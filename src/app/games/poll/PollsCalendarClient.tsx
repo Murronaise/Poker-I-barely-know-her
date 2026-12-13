@@ -64,6 +64,11 @@ export default function PollsCalendarClient() {
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
+  // The day a "Cancel this game night" tap opened the confirm sheet for.
+  const [cancelSheet, setCancelSheet] = useState<PollOption | null>(null);
+  // Checked by default (mirrors the approved mockup): also send "Game's off".
+  const [cancelAlert, setCancelAlert] = useState(true);
+  const [cancelBusy, setCancelBusy] = useState(false);
   // ?date=YYYY-MM-DD (from a notification tap or a link): show that day's
   // month and scroll to / highlight the day once the calendar has loaded.
   const [focusIso, setFocusIso] = useState<string | null>(null);
@@ -342,6 +347,56 @@ export default function PollsCalendarClient() {
     }
   };
 
+  // Admin: open the "Cancel this game night" confirm sheet for an already-
+  // confirmed day (long-press toast → "Cancel this game night").
+  const handleOpenCancelSheet = (option: PollOption) => {
+    setCancelAlert(true);
+    setCancelSheet(option);
+  };
+
+  // Admin: undo the confirmation (push_sends row, and any one-off poll that
+  // independently confirmed the same date) and, if opted in, tell everyone
+  // the night's off. The server is idempotent: cancelling twice just errors.
+  const handleCancelNight = async () => {
+    const option = cancelSheet;
+    if (!option || cancelBusy) return;
+    setCancelBusy(true);
+    try {
+      const res = await fetch("/api/push/game-cancelled", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ optionId: option.id, notify: cancelAlert }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        notified?: { sent: number };
+        errors?: string[];
+      } | null;
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error ?? `Couldn't cancel (HTTP ${res.status})`);
+      }
+      setConfirmedDates((prev) => {
+        const next = new Set(prev);
+        next.delete(option.game_date);
+        return next;
+      });
+      setCancelSheet(null);
+      toast.success(
+        json.notified
+          ? `Game's off. ${json.notified.sent} notification${json.notified.sent === 1 ? "" : "s"} sent.`
+          : "Game's off — the night was cancelled.",
+      );
+      if (json.errors && json.errors.length > 0) {
+        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't cancel that date.");
+    } finally {
+      setCancelBusy(false);
+    }
+  };
+
   // One tap: hand the poster picture to the phone's share sheet (pick
   // WhatsApp, then the group). Phones only open the share sheet straight from
   // a tap, and making the image takes a few seconds, so the poster is made in
@@ -587,6 +642,50 @@ export default function PollsCalendarClient() {
         </div>
       )}
 
+      {cancelSheet && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => !cancelBusy && setCancelSheet(null)}>
+          <div
+            className="w-full max-w-sm bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Cancel this game night"
+          >
+            <p className="font-bold mb-1">Cancel {formatDateLong(cancelSheet.game_date)}?</p>
+            <p className="text-white/50 text-sm mb-3">
+              This takes it off the calendar feed and stops tonight&apos;s reminder. RSVPs stay as they are.
+            </p>
+            <label className="flex items-start gap-2.5 mb-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={cancelAlert}
+                onChange={(e) => setCancelAlert(e.target.checked)}
+                className="w-5 h-5 mt-0.5 rounded border-white/20 bg-black/40 accent-[#39FF14] cursor-pointer shrink-0"
+              />
+              <span className="text-sm font-semibold text-white/80">
+                Also tell everyone — &quot;Game&apos;s off for {formatIsoDateShort(cancelSheet.game_date)}&quot;
+              </span>
+            </label>
+            <div className="flex gap-2 mt-4">
+              <button
+                onClick={() => setCancelSheet(null)}
+                disabled={cancelBusy}
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase disabled:opacity-50"
+              >
+                Never mind
+              </button>
+              <button
+                onClick={handleCancelNight}
+                disabled={cancelBusy}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-xs uppercase disabled:opacity-50"
+              >
+                {cancelBusy && <Loader2 size={13} className="animate-spin" />}
+                Cancel the night
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {missingYears.length > 0 && iAmAdmin && (
         <div className="mb-8 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -647,6 +746,7 @@ export default function PollsCalendarClient() {
                   onToggleVote={(optId) => handleVote(optId, "yes")}
                   confirmedDates={confirmedDates}
                   onConfirmDate={iAmAdmin ? handleConfirmDate : undefined}
+                  onCancelNight={iAmAdmin ? handleOpenCancelSheet : undefined}
                   focusIso={focusIso}
                 />
               );
@@ -746,7 +846,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 }
 
 // --- Day Cell ---
-function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, isFocused?: boolean }) {
+function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, onCancelNight, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, onCancelNight?: (option: PollOption) => void, isFocused?: boolean }) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
   const activeToastIdRef = useRef<string | number | null>(null);
@@ -760,6 +860,12 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
       // Admin-only "Confirm this date" for today or later, not yet locked in.
       const isPastDay = date < todayUk();
       const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
+      // Admin-only "Cancel this game night" for an already-locked-in day.
+      // Unlike confirming, this is allowed on a past day too: a night that
+      // got confirmed (by hand or by the auto-confirm cron) and then fell
+      // through shouldn't be stuck showing as "confirmed" on the calendar
+      // feed and reminders forever just because its date has passed.
+      const canCancel = Boolean(onCancelNight) && isConfirmed;
 
       activeToastIdRef.current = toast.custom((t) => (
         <div className="bg-[#1a1f29] border border-[#39FF14]/30 rounded-2xl p-6 shadow-2xl text-white w-full min-w-[240px] max-w-[340px]">
@@ -807,8 +913,20 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
               Confirm this date
             </button>
           )}
+          {canCancel && option && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t);
+                onCancelNight?.(option);
+              }}
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-black uppercase text-sm tracking-widest transition-colors"
+            >
+              Cancel this game night
+            </button>
+          )}
         </div>
-      ), { duration: canConfirm ? 8000 : 4000 });
+      ), { duration: canConfirm || canCancel ? 8000 : 4000 });
 
       if (window.navigator && window.navigator.vibrate) {
         window.navigator.vibrate(50);
@@ -920,7 +1038,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void, focusIso?: string | null }) {
+function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate, onCancelNight, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void, onCancelNight?: (option: PollOption) => void, focusIso?: string | null }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
   
   // Build calendar days
@@ -967,6 +1085,7 @@ function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, 
               onToggleVote={onToggleVote}
               isConfirmed={confirmedDates.has(iso)}
               onConfirmDate={onConfirmDate}
+              onCancelNight={onCancelNight}
               isFocused={focusIso === iso}
             />
           );
@@ -1002,6 +1121,22 @@ function todayUk(): Date {
 function formatDateLong(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+}
+
+/**
+ * "2026-12-05" -> "Sat 5 Dec". Same format as src/lib/push-sends.ts's
+ * formatIsoDateShort (used in the "Game's off" push copy), kept as a local
+ * copy because that module is server-only (see todayUk() above) and isn't
+ * imported into this client component.
+ */
+function formatIsoDateShort(iso: string): string {
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
   });
 }
 

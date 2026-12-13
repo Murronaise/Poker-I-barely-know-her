@@ -30,6 +30,7 @@ import {
   formatIsoDateShort,
   formatStartTime,
   reachablePushUserIds,
+  releasePushSend,
   todayIsoLondon,
 } from "@/lib/push-sends";
 
@@ -219,6 +220,175 @@ export async function confirmDate(
     date,
     yes: { recipients: yesRecipients.length, sent: yesResult.sent },
     others: { recipients: otherRecipients.length, sent: othersResult.sent },
+    ...(errors.length > 0 ? { errors } : {}),
+  };
+}
+
+// ---- Cancel an already-confirmed date (the inverse of confirmDate) ----------
+//
+// Undoes BOTH places a date can be "confirmed":
+//
+//   1. The push_sends row (kind "game-confirmed", ref = date) — this is what
+//      the calendar page, calendar.ics and the game-day/weekend reminders
+//      actually read. Deleting it is the main fix: it makes the calendar
+//      feed stop publishing the night and stops "Poker tonight" from going
+//      out, with no separate approval needed (see push-sends.ts's
+//      releasePushSend — it's an idempotency marker, not player history).
+//   2. Any poll directly confirmed (status='confirmed', confirmed_option_id
+//      set) on an option sharing this game_date. In the normal flow through
+//      the calendar's "Confirm this date" button this never applies (that
+//      path only ever touches push_sends — see confirmDate above), but a
+//      one-off weekend poll can independently reach 'confirmed' via the
+//      poll-housekeeping cron's own verdict pass
+//      (src/app/api/cron/poll-housekeeping/route.ts, runHousekeeping), and
+//      if that poll's date happens to match the calendar day being
+//      cancelled, calendar.ics's "status='confirmed'" branch would otherwise
+//      keep publishing it. Swept up the same way confirmDate finds "every
+//      option on that date, in case two polls share it".
+//
+// Fails with a clear error if NEITHER place currently shows the date as
+// confirmed — this must not be able to "cancel" a date that was never
+// locked in.
+export type CancelDateOptions = {
+  /** The admin cancelling (not notified). null/undefined = nobody excluded. */
+  actorUserId?: string | null;
+  /** Send the "Game's off" push to the same audience confirmDate would have notified. */
+  notify?: boolean;
+};
+
+export type CancelDateResult =
+  | { ok: false; status: number; error: string }
+  | {
+      ok: true;
+      date: string;
+      cancelled: true;
+      /** Poll ids whose status was flipped back from 'confirmed' (usually empty). */
+      pollsCancelled: string[];
+      notified?: { recipients: number; sent: number };
+      errors?: string[];
+    };
+
+export async function cancelDate(
+  sb: SupabaseClient,
+  optionId: string,
+  opts: CancelDateOptions = {},
+): Promise<CancelDateResult> {
+  const actor = opts.actorUserId ?? null;
+  const notify = opts.notify === true;
+  const fail = (status: number, error: string): CancelDateResult => ({
+    ok: false,
+    status,
+    error,
+  });
+
+  const { data: option, error: optionErr } = await sb
+    .from("poll_options")
+    .select("id, game_date, start_time")
+    .eq("id", optionId)
+    .maybeSingle();
+  if (optionErr) return fail(500, `option fetch: ${optionErr.message}`);
+  if (!option) return fail(404, "calendar date not found");
+
+  const { game_date: date } = option as { id: string; game_date: string; start_time: string | null };
+  if (!ISO_DATE.test(date)) return fail(500, "calendar date is malformed");
+
+  // ---- Every option on that date, in case two polls share it -----------------
+  const { data: sameDay, error: sameDayErr } = await sb
+    .from("poll_options")
+    .select("id")
+    .eq("game_date", date);
+  if (sameDayErr) return fail(500, `options fetch: ${sameDayErr.message}`);
+  const optionIds = Array.from(
+    new Set([optionId, ...((sameDay ?? []) as { id: string }[]).map((o) => o.id)]),
+  );
+
+  // ---- 1. The push_sends confirmation ----------------------------------------
+  const existing = await fetchPushSendRefs(sb, "game-confirmed", [date]);
+  if (existing.error) return fail(503, `confirmed dates: ${existing.error}`);
+  const hadPushSend = existing.refs.has(date);
+
+  // ---- 2. Any poll directly confirmed on one of these options ----------------
+  const { data: confirmedPolls, error: pollsErr } = await sb
+    .from("polls")
+    .select("id")
+    .eq("status", "confirmed")
+    .in("confirmed_option_id", optionIds);
+  if (pollsErr) return fail(500, `polls fetch: ${pollsErr.message}`);
+  const pollIds = ((confirmedPolls ?? []) as { id: string }[]).map((p) => p.id);
+
+  if (!hadPushSend && pollIds.length === 0) {
+    return fail(400, "that date isn't confirmed");
+  }
+
+  // ---- Undo both --------------------------------------------------------------
+  if (hadPushSend) {
+    const releaseErr = await releasePushSend(sb, "game-confirmed", date);
+    if (releaseErr) return fail(503, `couldn't clear the confirmation: ${releaseErr}`);
+  }
+
+  if (pollIds.length > 0) {
+    const { error: updErr } = await sb
+      .from("polls")
+      .update({ status: "cancelled", confirmed_option_id: null, updated_at: new Date().toISOString() })
+      .in("id", pollIds)
+      .eq("status", "confirmed"); // defensive: only touch rows still confirmed
+    if (updErr) return fail(500, `polls update: ${updErr.message}`);
+  }
+
+  // ---- Optional "Game's off" alert, same audience confirmDate would notify ---
+  const errors: string[] = [];
+  let notified: { recipients: number; sent: number } | undefined;
+  if (notify) {
+    const { data: rsvpRows, error: rsvpErr } = await sb
+      .from("rsvps")
+      .select("user_id, response")
+      .in("poll_option_id", optionIds);
+    if (rsvpErr) errors.push(`rsvps fetch: ${rsvpErr.message}`);
+    const rsvps = (rsvpRows ?? []) as { user_id: string; response: string }[];
+    const yes = new Set(rsvps.filter((r) => r.response === "yes").map((r) => r.user_id));
+    const no = new Set(
+      rsvps.filter((r) => r.response === "no" && !yes.has(r.user_id)).map((r) => r.user_id),
+    );
+
+    let reachable: string[] = [];
+    try {
+      reachable = await reachablePushUserIds(sb);
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : String(err));
+    }
+
+    // Same split confirmDate uses (yes voters + everyone else reachable,
+    // minus anyone who said no), merged into one recipient list — the
+    // cancellation notice doesn't need confirmDate's "you're in" / "are you
+    // in?" distinction.
+    const yesRecipients = Array.from(yes).filter((id) => id !== actor);
+    const otherRecipients = reachable.filter(
+      (id) => id !== actor && !yes.has(id) && !no.has(id),
+    );
+    const recipients = Array.from(new Set([...yesRecipients, ...otherRecipients]));
+
+    const day = formatIsoDateShort(date);
+    const result: PushResult =
+      recipients.length > 0
+        ? await sendPushToUsers(recipients, {
+            title: `Game's off: ${day}`,
+            body: "Sorry — that one's cancelled.",
+            url: "/",
+            webUrl: `/games/poll?date=${date}`,
+            type: "game-confirmed",
+          })
+        : { sent: 0, errors: [] };
+    errors.push(...result.errors);
+    notified = { recipients: recipients.length, sent: result.sent };
+    if (errors.length > 0) console.error("[game-confirm] cancel-alert send errors", errors);
+  }
+
+  return {
+    ok: true,
+    date,
+    cancelled: true,
+    pollsCancelled: pollIds,
+    ...(notified ? { notified } : {}),
     ...(errors.length > 0 ? { errors } : {}),
   };
 }
