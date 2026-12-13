@@ -20,6 +20,7 @@ import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
 import HomeHero from "@/components/home/HomeHero";
 import GameAlertsCard from "@/components/home/GameAlertsCard";
+import BalanceChip from "@/components/home/BalanceChip";
 import MyStatsStrip from "@/components/home/MyStatsStrip";
 import HeadlineStats from "@/components/home/HeadlineStats";
 import SuperlativesMarquee from "@/components/home/SuperlativesMarquee";
@@ -132,6 +133,14 @@ export default function Dashboard({ initialGames, avatarMap, registeredNames, re
       {myPlayerName && (
         <div className={`${GUTTER} pb-2 ${rise(80).className}`} style={rise(80).style}>
           <GameAlertsCard />
+        </div>
+      )}
+
+      {/* "You owe X" / "X owes you" chip — self-suppresses while loading,
+          on a failed load, or when square (same rule as AccountBalance). */}
+      {myPlayerName && (
+        <div className={`${GUTTER} pb-2 ${rise(100).className}`} style={rise(100).style}>
+          <BalanceChip />
         </div>
       )}
 

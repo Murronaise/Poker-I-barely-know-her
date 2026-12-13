@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.10",
+    date: "December 13, 2026",
+    summary: "Balance chip on Home",
+    items: [
+      { type: "feature", text: "A \"You owe £X\" (or \"X owes you £X\") chip now appears on the home screen for signed-in players with an open balance, linking straight to your balance on the Me tab — no more tapping Me and scrolling past two cards to check. Doesn't show when you're all square." },
+      { type: "improvement", text: "On the Me tab, the Balance card now jumps to the top (above Next Game) whenever you owe money, so it's the first thing you see." },
+    ],
+  },
+  {
     version: "2.12.9",
     date: "December 12, 2026",
     summary: "Bigger, safer settle-up buttons",

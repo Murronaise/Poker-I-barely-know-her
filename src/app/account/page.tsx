@@ -21,6 +21,7 @@ import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
 import AccountBalance from "@/components/AccountBalance";
+import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
@@ -83,6 +84,11 @@ export default function AccountPage() {
   // Whether a `players` roster row exists for the name. The host adds players;
   // a signed-in name with no roster row and no games isn't linked to anyone.
   const [rosterRow, setRosterRow] = useState<boolean | null>(null);
+
+  // Owing drives the Balance-card reorder below (E4) — called once here so
+  // the page knows the ordering before AccountBalance mounts and runs the
+  // same hook itself for its own rendering.
+  const { owes: owesMoney } = useMyBalance(user?.id ?? null);
 
   const lowerName = (originalName || playerName).toLowerCase();
   const sessionCount = useMemo(() => {
@@ -400,9 +406,18 @@ export default function AccountPage() {
             {firstRun && (
               <WelcomeCard playerName={originalName || playerName} rsvpHref="#next-game" />
             )}
-            <NextGameCard userId={user.id} />
+            {/* When the player owes money, the Balance card jumps above
+                Next Game (E4) — a brand-new player can't owe anything, so
+                this never fires alongside firstRun. */}
+            <div className={!firstRun && owesMoney ? "order-2" : undefined}>
+              <NextGameCard userId={user.id} />
+            </div>
             {!firstRun && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              <div
+                className={`grid grid-cols-1 md:grid-cols-2 gap-4 items-start ${
+                  owesMoney ? "order-1" : ""
+                }`}
+              >
                 {/* Running balance across every unsettled game, with "I've paid". */}
                 <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
                 <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
