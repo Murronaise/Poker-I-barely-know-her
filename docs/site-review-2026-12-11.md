@@ -287,6 +287,7 @@
 
 - [ ] **F10. A season wrap each quarter, and check that 2027 works** · S (check) / M (wrap) · Should (check) / Nice (wrap) · DB: no · Visual: yes · [FEAT-20]
   Awards night was built for 2026. Before 1 January, check that the recap, awards and seasons move into 2027 without code changes (needs checking). Later, reuse the awards for a quarterly "Season wrap" alert.
+  **Checked 13 Dec 2026 (the "check" half only — the quarterly wrap alert is still not built):** read `src/lib/seasons.ts`, `src/lib/format.ts`'s `calendarDateFromInstant`, `leaderboards/page.tsx`, `recap/[year]/page.tsx`, `api/share/awards/[year]/route.tsx`, and the bank-holiday/calendar-poll generator. No hardcoded year anywhere in actual logic (only in a few comments/examples) — every "today"/"current season"/"available years" computation is derived from the real `new Date()` at call time, consistently anchored to UK time via the same `Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London"})` pattern E6 already applied elsewhere, and the list of selectable years on Leaderboards is built from actual game data, not a fixed array. This should roll into 2027 with no code changes.
 
 ## G. Remove or simplify
 
