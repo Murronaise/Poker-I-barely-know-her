@@ -1,137 +1,150 @@
 # Where things stand
 
-**When / who:** 12 Dec 2026, ~16:00 UTC, Claude Sonnet 5 on Toby's account (the
-session that took his 20-item feedback list and worked through Groups 1/2).
-Handing off because this account is at 80% of its 5-hour limit and 90% of its
-weekly limit.
+**When / who:** 13 Dec 2026, Claude Sonnet 5, working autonomously through
+Toby's backlog (`docs/site-review-2026-12-11.md`) after he said "continue for
+another hour, don't prompt me for anything." Not handing off because of a
+usage limit — just the natural state of a long autonomous stretch. Everything
+below is accurate as of the last merge in this stretch.
 
 ## Live state
-- **Live: v2.12.0** (unchanged this session) — nothing from today has been
-  pushed to `origin/main` yet. Toby's said "good to go once we've done these
-  last changes" (meaning the chip-discrepancy feature below) — push once that's
-  merged and tested, pending his final OK.
-- **Local `main`** is at commit `5d70987` ("Merge feat/achievements"), which
-  already includes everything from Group 1 and the achievements batch (see
-  below). `src/lib/changelog.ts`'s top entry is v2.12.5 — that's accurate for
-  everything merged so far, but NOT for the chip-discrepancy work still
-  in `wt-discrepancy` (see In progress).
 
-## In progress — the real remaining work
+- **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
+  sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
+  batch, AND everything from today) — `v2.12.1` through `v2.12.19` are all
+  sitting in local `main` only.
+- **Three migrations are written but NOT applied to the live Supabase project**
+  (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
+  at the top, each with app code that fails soft if the table doesn't exist:
+  - `supabase/migrations/20261212_backups_bucket.sql` (A4, full backup export)
+  - `supabase/migrations/20261213_cron_runs.sql` (F5, cron job "last run" status)
+  - `supabase/migrations/20261213_game_events.sql` (B10, rebuy/bust log)
+- **Local `main`** has every one of these merged, `npm run check` green after
+  every single merge (no exceptions this session — every subagent's work
+  passed review and checks on the first or second pass).
 
-**Done.** The chip-discrepancy feature landed after all (the agent finished
-right as this session was writing the handoff) — reviewed, migration applied
-to live Supabase (`xoieumkfbuslquqgkeox`), merged into `main` as commit
-`b500011` ("Merge feat/chip-discrepancy"), worktree/branch cleaned up.
-`npm run check` re-confirmed green on `main` after the merge (exit 0) — nothing
-outstanding here.
+## What shipped today (13 Dec), merged into local `main`, not pushed
 
-What shipped, for the record: the "Auto-Balance" button (fires when a live
-game's chip count doesn't match the buy-in pot) now splits the gap as an
-equal £ amount across every player instead of scaling proportionally to
-stack size; a new `games.chip_discrepancy_pence` column (nullable, signed:
-positive = over, negative = short) records when this happened; and both the
-live Results screen and the historical game-detail page show a short
-explainer note when it's non-null. One judgment call worth knowing about:
-editing an already-saved historical game (`updateGameAndPlayers`, the admin
-"edit game" flow) preserves the existing stored discrepancy rather than
-wiping it to null — wiping it on an unrelated metadata edit would erase a
-real record.
+In order, each built in its own worktree by a subagent, independently reviewed
+(diff read in full, `npm run check` re-run by the main session), then merged:
 
-**Everything is now merged into local `main`, nothing pushed.** Push is the
-only thing left — see Waiting on Toby below.
+- **v2.12.7 A4** — Full backup export (admin). Migration not applied.
+- **v2.12.8 F1** — Turn on game alerts (push notification toggle card on Home).
+- **v2.12.9 E1** — Bigger, safer settle-up buttons.
+- **v2.12.10 F3** — WhatsApp chase message (settlement reminder text).
+- **v2.12.11 E4** — "You owe/You're owed £X" balance chip on Home.
+- **v2.12.12 E9** — Live table redesigned for phones: timer/log collapse into
+  a toggle strip below `xl`, sticky bottom bar (In/Out totals + End Game +
+  MobileActionBar), roster-header "More" menu (seats/chips/add player/cast),
+  cashed-out players collapse to a one-line row, rebuy chip presets now
+  derived from the night's actual buy-in.
+- **v2.12.13 E2** — End Game now shows a confirm sheet ("End the game? 6
+  players · pot £120.00") before finalizing; `calculateResults`'s old
+  finalize tail was extracted into `finalizeGame()`, called only from the
+  dialog.
+- **v2.12.14 F5** — Admin gets a push alert if a scheduled job (auto-confirm,
+  settlement reminders, weekly backup) fails; new "Scheduled Jobs" card on
+  Admin shows last-run status. Migration not applied.
+- **v2.12.15 B9** — Guards against a second/abandoned live game: a "Join live
+  game" banner on Games (mirrors Home's), "Start New Game" asks first when
+  one's already live, new admin "Leftover Live Games" page to discard
+  crashed/abandoned tables.
+- **v2.12.16 E6** — Crash page no longer prints the raw DB error to players;
+  the voting calendar now anchors "today" to UK time instead of the device's
+  own clock (was wrong near timezone/New-Year boundaries for anyone abroad).
+  Checked the "Games/Players show 'No sessions found' on a failed load"
+  sub-issue specifically — traced the whole data path and confirmed it was
+  already correct (a failed load throws into `error.tsx`, never reaches that
+  empty-state text) — no change needed there.
+- **v2.12.17 B10** — Every finished game now keeps its rebuy/bust/undo log;
+  read-only "Rebuy & bust log" card on the game history page. Migration not
+  applied. `saveFinalizedGame` saves it best-effort, after the real
+  money-critical save, never blocking or failing it. The "Most rebuys" award
+  (`src/lib/awards.ts`) still estimates from final buy-in totals, not from
+  this log — flagged as an easy follow-up once the migration's applied and
+  there's real history, deliberately not touched this round.
+- **v2.12.18 B6** — Replaced the silent "Auto-Balance" chip-mismatch toast
+  with a "Who's wrong?" sheet: lists every player's buy-in vs. cash-out so
+  the host can find and fix the real typo/missed rebuy; the even-split
+  rescale is kept only as a de-emphasized last resort, with the result shown
+  before it's applied. The rescale math itself (`rescaleEvenlyPence` in the
+  new `ChipMismatchSheet.tsx`) is verified byte-for-byte identical to what it
+  replaced — moved, not rewritten.
+- **v2.12.19 E3** — Bust/rebuy/reset Undo moved to a bottom-anchored banner
+  near the thumb (8-10s, not sonner's global top toaster — that's shared
+  site-wide, so this is a page-local banner instead), the sync-status pill
+  (Offline/On device/etc.) is now tappable to show its explanation (phones
+  have no hover for the old `title` tooltip), settings/reset icons are
+  bigger (`w-11 h-11`, matching the app's existing tap-target convention),
+  and Reset now has its own Undo (one level, restores the exact time-left
+  and running state).
 
-## Already shipped this session (merged into local `main`, not yet pushed)
+Also done today, pure housekeeping (direct edits, no worktree needed — these
+turned out to be **mostly already done** by earlier work, not new today):
+- **H1** — migration STATUS headers: 33/34 already had one; added the missing
+  prefix to `save_game_rpc.sql`'s existing note.
+- **H2** — wrote the "public player list is an accepted exception, not a
+  leak" decision into this file's Privacy section (it wasn't written down
+  anywhere before, even though the reasoning already existed in code/comments).
+- **H3** — README/AUTH_SETUP.md/Firebase gitignore were already fine; added
+  the one real gap, a required Node version (`package.json` `engines` +
+  `.nvmrc`, matching `.github/workflows/checks.yml`'s `node-version: 22`).
 
-From Toby's 20-item list, Group 1 (quick config fixes) and the achievements
-batch he approved — all tested, all in `src/lib/changelog.ts` as v2.12.4 and
-v2.12.5:
+## Parked, explicitly, this session
 
-- Chip denominations fixed: white 10p, red 20p, green 50p, blue £1, black £2.
-- New-game defaults: £25 buy-in, 60-min blind levels, custom schedule
-  pre-filled 10/20→20/40→30/60→40/80→50/£1.
-- Seat draw always seats + deals Toby (`ADMIN_PLAYER`) first; everyone else
-  still random.
-- Revolut removed from the whole app layer (DB column `users.revolut_handle`
-  deliberately left alone — dropping a column needs separate sign-off).
-- Poll "who voted" preview now closes immediately on release instead of
-  sitting for 4-8s (it was a toast with a fixed timer, not a true hold-to-
-  preview).
-- Bank-holiday poll generation fixed: previously only checked "Sunday before
-  a Monday holiday"; now checks any weekday before any bank holiday. Backfilled
-  the two gaps this found on the **live** 2026/2027 yearly-calendar polls
-  (2026-12-31, 2027-12-27) — additive only, no existing poll_options touched.
-- iOS install instructions now mention Safari's toolbar can be top or bottom
-  of the screen (Settings → Safari → Tab Bar) — that's what confused Kai.
-- 10 new achievements: Grand Slam, Bad Beat, Death March, The Regular,
-  Dinner's On Me, Steady Hand, The Whale, Marathon Man, Clean Sweep, The
-  Philanthropist — all pure functions of existing session data, no new
-  tracking needed.
+- **Cast-to-TV UI rework** — investigated at length early in this session,
+  then Toby said "park this for now." Don't resume without him raising it
+  again. (Separately, the 12 Dec session's note that casting itself was an
+  Android "Nearby devices" permission issue, not a code bug, still stands —
+  this is about the QR-code sheet's UI being confusing, a different angle.)
+- **A5 (reset-password misuse)** — the code-side fix already shipped in
+  v2.12.0 (live). What's left is two Supabase Auth **dashboard** settings
+  ("Secure password change", 8-character minimum) that only Toby can/should
+  toggle — not something to build or do autonomously. Left alone on purpose.
 
-Cast-to-TV (from Toby's list) turned out not to be a code bug: both TVs are
-genuine Android TV, Toby casts via Chrome on Android, and the real cause was
-Chrome's "Nearby devices" Android permission being off — Toby's since enabled
-it. **Ask him if he's retested casting yet** — if it still fails, that's a
-real investigation, not a quick fix.
+## Not yet started (rough priority order from the backlog doc)
 
-## Waiting on Toby
-- **Push to origin/main** — everything (Group 1, achievements, chip-discrepancy)
-  is merged into local `main`, checks green, ready to go. He's pre-approved
-  this ("good to go once we've done these last changes") but confirm with him
-  at the moment of pushing per house rules.
-- **Whether cast-to-TV now works** after he enabled Chrome's local-network
-  permission.
+Should-tier, not yet even scoped this session: A3 (alert on account-claims-
+player), B3 (editing a game after payment), B5 ("needs checking" — two
+phones racing on the live table), C2 (cancel a confirmed night), C6 ("needs
+checking" — live table reopening on bad signal), D5 ("who am I" lookup once
+per visit), E5 (readable small text), E7 (screen-reader/keyboard basics),
+E10 (rework calendar voting), E11 (smoother sign-up/log-in), F2 ("Tonight"
+card), F4 ("needs checking" — one-tap RSVP for iPhones), F10 (season wrap +
+2027 check).
 
-## Parked for later — Group 3 (visual, needs mockups first)
+Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
+checking" on ROI), E8, F6-F9, G1-G5, H4-H7.
 
-Toby explicitly said this is for the other account to do, separately from the
-handoff above — **not urgent, not blocking**, just not started:
-- Cast-to-TV UI rework (the QR code currently shown is actually useless — it's
-  generated on the phone, not the TV, and TVs don't have cameras; this whole
-  sheet needs rethinking, not patching).
-- Changelog page redesign ("too messy") — haven't looked at *why* yet beyond
-  reading the current page; it already does collapsible-per-version +
-  grouped-by-category-then-type, so "messy" likely means too much visual
-  weight per line item (boxed background + icon + border for every single
-  line) rather than a structural problem.
-- Game-finalized screen: collapse leaderboards by default (currently open,
-  "take up too much room").
-- Lifetime profit graph: "the chips look weird" — haven't investigated what
-  specifically, just know where the chart lives (`ChipStackShape` in
-  `src/app/page.tsx`, a custom Recharts bar shape — see AGENTS.md's note on
-  not breaking its animation).
-- Feedback section for players — net new feature, no existing code to extend.
-- Prompt signed-in players to finish account setup / install the app if they
-  haven't — net new feature.
-- Flash the payments button on a game-summary page when someone (including
-  the viewer) hasn't been marked paid — fairly well-specified already, might
-  not even need a full mockup, just a visual-treatment decision (pulse? glow?
-  badge?) before building, per the standing design-before-build rule.
+Toby-only questions nothing here can resolve: I4, I5, I7, I8, I12.
 
-Per standing house rules: show mockups before building any of these, same as
-always.
+**Before trusting this list**: this session found the backlog doc itself
+stale in several places (H1-H3 above, and E6's "lets 1p through" claim,
+which was already false) — anyone picking the next item should verify its
+premise against the actual code before building, not just trust the
+checklist text.
 
 ## Rules still in force
-Ask before every push to `origin/main`, every DB migration on production
-(the chip-discrepancy migration above is the one exception already walked
-through step-by-step — still apply it deliberately), deleting data, and
-anything visual before mockups are shown. Mix models across worktrees to save
-usage. Changelog entry with every release.
 
-## Watch out
+Ask before every push to `origin/main`, every DB migration on production,
+deleting data, sending a real push notification. Mix models across
+worktrees to save usage. Changelog entry with every release. Show a mockup
+before building anything visually new (this session built one for every
+visually-facing item above via `claude-artifacts`).
+
+## Watch out (still true, from the last handoff)
+
 - `git worktree add -b <name> main` with no explicit destination path silently
-  creates the worktree as a SUBDIRECTORY of the current repo (e.g.
-  `poker-tracker/main`) instead of a sibling — always give the full path
-  explicitly: `git worktree add -b <name> "../wt-<name>" main`.
-- `git worktree remove` can leave an empty folder behind if the worktree had a
-  `node_modules` junction in it (git doesn't always clean up a junction the
-  same way as a normal dir) — if `ls` still shows the folder after removal,
-  `cmd //c rmdir` the junction, then the folder.
+  creates the worktree as a SUBDIRECTORY of the current repo — always give
+  the full path: `git worktree add -b <name> "../wt-<name>" main`.
+- `node_modules` is junctioned into each worktree via **PowerShell**
+  (`cmd /c mklink /J ...`) — Bash's own `mklink` syntax doesn't work here.
+- `src/lib/changelog.ts`'s top-of-array entry is the one near-guaranteed
+  merge conflict: every worktree branches from an earlier `main` and
+  independently claims "the next version number." Expect it, resolve by
+  keeping both entries as separate versions (renumber the one being merged
+  upward, highest version first), re-run `npm run check` after resolving.
 - The `save_game` Postgres function must be replaced *whole* (`create or
-  replace`) — there's no way to add one column to it without pasting the
-  entire existing function body back in with the addition. Copy the current
-  one from `supabase/migrations/save_game_rpc.sql` exactly before adding to it.
-- The bank-holiday yearly-poll generator (`src/app/api/polls/initialize-calendar/route.ts`)
-  only ever ran for Sunday-before-a-Monday-holiday until this session — if you
-  ever touch it again, remember Fri/Sat are unconditional and don't get the
-  `is_bank_holiday` flag (it's only meaningful for the "this day only because
-  tomorrow's a holiday" explanation).
+  replace`) — no way to add one column without pasting the entire existing
+  body back in. This session deliberately avoided touching it at all (B10's
+  event log is a separate best-effort insert, not an RPC change) rather than
+  risk an untested blind edit to it.
