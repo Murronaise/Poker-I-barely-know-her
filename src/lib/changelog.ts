@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.15",
+    date: "December 13, 2026",
+    summary: "Guard against a second live game",
+    items: [
+      { type: "feature", text: "The Games page now shows a \"Join live game\" banner whenever a table is already running, the same one already on Home — so it's obvious there's a game in progress instead of just a prominent \"Start New Game\" button." },
+      { type: "improvement", text: "Tapping \"Start New Game\" while a game is already live now asks first (\"Resume that one\" or \"Start new anyway\") instead of silently letting you open a second table.", adminOnly: true },
+      { type: "feature", text: "New admin page, \"Leftover Live Games\" (from Admin), lists every live table nobody ended — crashed tabs, abandoned games — with a Discard button to clear them out for good.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.14",
     date: "December 13, 2026",
     summary: "Cron job alerts",
