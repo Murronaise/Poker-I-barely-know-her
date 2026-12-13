@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.29` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.31` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -235,6 +235,33 @@ In order, each built in its own worktree by a subagent, independently reviewed
   actual comparison. **Not exercised live**: reproducing a real two-device
   race needs two real devices or a real admin session; verified by the new
   unit tests and `npm run check`.
+- **v2.12.30 E11**: signup's success-with-immediate-session branch now
+  lands on `/account` instead of `/`, so a brand-new user actually sees
+  `WelcomeCard` (confirmed it already reads sensibly for a zero-games
+  account — no changes needed there). Both "already taken" messages
+  (the pre-check and the race-condition branch) now say to ask Toby if
+  it's really you. New `src/lib/name-similarity.ts`
+  (`findNearMissName`, unit-tested, Levenshtein ≤1, skips names under 4
+  chars to avoid false positives like "Kai"/"Jai") drives a dismissible,
+  never-blocking "Did you mean 'Toby'?" nudge, suppressed whenever
+  there's already an exact match elsewhere. Both signup and login got a
+  password show/hide eye toggle; the signup name field's `autoComplete`
+  changed from `"username"` to `"off"` so phones stop suggesting a saved
+  email there. Verified live in the browser (typed near-miss/exact names,
+  toggled both eye icons) without completing a real signup against
+  production.
+- **v2.12.31 E5 (quick-pass scope only — "start with the money screens,
+  the games list and the live table", not the whole-site M-sized pass)**:
+  brightened and resized the small/faint text that actually carries
+  information across those three areas — buy-in/cash-out/food labels and
+  the zero-sum warning in the Edit Game modal, the ledger/payment-claim
+  labels, the games list's session/pot/winner labels, and the live
+  table's money labels, pending-net figure, player count and End Game
+  button — all raised to a 12px floor and a readable grey (left pure
+  decoration and already-fine text alone; see the commit for the
+  specifics left alone on purpose). Visually verified in the browser at
+  both the games list and a scratch (never-saved) live table, desktop and
+  mobile.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -268,10 +295,10 @@ turned out to be **mostly already done** by earlier work, not new today):
 ## Not yet started (rough priority order from the backlog doc)
 
 Should-tier, not yet even scoped this session: B3's full fix (needs a DB
-column — the quick-step scope shipped, see above), E5 (readable small
-text), E7 (screen-reader/keyboard basics), E10 (rework calendar voting),
-E11 (smoother sign-up/log-in), F10's quarterly season-wrap alert (the
-"check" half is done, see above).
+column — the quick-step scope shipped, see above), E5's whole-site pass
+(the quick-pass scope shipped, see above), E7 (screen-reader/keyboard
+basics), E10 (rework calendar voting), F10's quarterly season-wrap alert
+(the "check" half is done, see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.

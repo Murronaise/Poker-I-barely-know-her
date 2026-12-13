@@ -194,8 +194,8 @@
 - [ ] **E4. Show "You owe £X" on Home** · S · Should · DB: no · Visual: yes · [UX-8]
   To see what they owe, players must tap Me and scroll past two cards. Fix: a red "You owe £X" (or green "You're owed £X") chip on Home that links to their balance. On the Me tab, put Balance first when they owe money.
 
-- [ ] **E5. Readable small text** · S (quick pass) / M (whole site) · Should · DB: no · Visual: yes · [UX-10]
-  A lot of text is very small and faint grey on the dark background, too hard to read in a dim room, and some of it matters (Buy-in labels, dates, "awaiting confirmation"). Fix: start with the money screens, the games list and the live table (12-point minimum, brighter grey), then do the rest of the site.
+- [x] **E5. Readable small text** · S (quick pass) done / M (whole site) still open · Should · DB: no · Visual: yes · [UX-10]
+  Quick-pass shipped (v2.12.31): brightened and resized the small/faint text that mattered (buy-in/cash-out/food labels, dates, "awaiting confirmation", live-table figures) across the money screens, games list and live table, to a 12px floor and a readable grey. The rest of the site is still the bigger M-sized pass, not started.
 
 - [ ] **E6. Honest messages when something fails to load** · S-M · Should · DB: no · Visual: small · [UX-12, UX-24, BUG-16, UX-19, BUG-25]
   - On a bad connection, Games and Players say "No sessions found", so people may think history was deleted.
@@ -240,19 +240,10 @@
 
   Fix: a Yes/Maybe/No choice (or an Undo) on tap, a short key and a hint, the next 2-3 months by default, and proper labels.
 
-- [ ] **E11. Smoother sign-up and log-in** · M · Should · DB: no · Visual: yes · [UX-11, UX-25]
-  - New friends land on the general Home page, and the helpful Welcome card is hidden on Me.
-  - The real Kai, finding his name taken, just sees "already taken".
-  - A typo quietly creates an empty second player.
-  - Password boxes have no show/hide, and the phone may offer an email address for the name box.
+- [x] **E11. Smoother sign-up and log-in** · M · Should · DB: no · Visual: yes · [UX-11, UX-25]
+  Shipped (v2.12.30): signup now lands on the account page (so the Welcome card actually shows), "already taken" tells you to ask Toby if it's really you, a soft "Did you mean 'Toby'?" nudge fires on a near-miss typo of an existing name (never blocking, suppressed once there's already an exact match), and both signup and login got a password show/hide eye button plus a name-field autocomplete fix so phones stop suggesting an email address there.
 
-  Fix:
-  - Send first-timers to Me with the Welcome card.
-  - Say "If this is you, ask Toby to link your account".
-  - Suggest names from the roster ("Did you mean Christopher?").
-  - Add an eye button to password boxes.
-
-  Pairs with A2 and A3.
+  Pairs with A2 and A3 (both already shipped).
 
 ## F. New features
 
