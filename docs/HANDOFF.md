@@ -122,6 +122,17 @@ output small.
   Share images (`/api/share/*`) are public and show only names, nets and vote counts.
 - Payment and vote status are readable without login on purpose (the public pages
   use them).
+- **Accepted exception:** signed-out visitors can read `user_directory` (names,
+  internal ids, who's admin, join dates, plus the admin's own payment handles).
+  This is intentional, not a leak: `shared-data.ts` and the sign-up "name taken"
+  check both read it while signed out, names are already public, and the admin's
+  handles are there on purpose so people can pay them. Don't "fix" this by locking
+  it down further — it would break sign-up and Home/Leaderboards. Supabase's
+  Security Advisor will keep flagging it; that's expected.
+- **Known, accepted advisor warnings:** the `SECURITY DEFINER` functions'
+  admin-bypass checks are intentional (that's the point of them), and "leaked
+  password protection" is a Supabase Auth setting gated behind the paid plan —
+  not something to chase on the free tier.
 
 ## If the old account has already run out
 
