@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ChevronLeft, CheckCircle, BadgeCheck, Info } from "lucide-react";
+import { ChevronLeft, CheckCircle, BadgeCheck, Info, Eye, EyeOff, X } from "lucide-react";
 import {
   validateEmail,
   validatePassword,
@@ -14,6 +14,8 @@ import {
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-store";
 import { escapeIlike } from "@/lib/sql-escape";
+import { loadRegisteredPlayers } from "@/lib/registered-players";
+import { findNearMissName } from "@/lib/name-similarity";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -23,6 +25,8 @@ export default function SignupPage() {
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [dismissedNearMiss, setDismissedNearMiss] = useState<string | null>(null);
   const router = useRouter();
   const supabase = createSupabaseBrowserClient();
 
@@ -34,6 +38,18 @@ export default function SignupPage() {
     let cancelled = false;
     fetchEffectiveGames(supabase).then((res) => {
       if (!cancelled) setGames(res);
+    });
+    return () => { cancelled = true; };
+  }, [supabase]);
+
+  // Names already claimed by a real account (not just game history) — used
+  // for the near-miss nudge below, so a near-typo of a registered-but-new
+  // (zero-games) account still gets flagged.
+  const [registeredNames, setRegisteredNames] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    loadRegisteredPlayers(supabase).then((map) => {
+      if (!cancelled) setRegisteredNames(Array.from(map.values()));
     });
     return () => { cancelled = true; };
   }, [supabase]);
@@ -58,6 +74,47 @@ export default function SignupPage() {
     ).length;
   }, [trimmedName, games]);
   const nameHasHistory = trimmedName.length >= 2 && historicalPlayerNames.has(trimmedName.toLowerCase());
+
+  // All known existing names, in their original casing, for the near-miss
+  // nudge below (combines game history and registered-but-maybe-historyless
+  // accounts, since both are "a real person who might be this user").
+  const allKnownNames = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const g of games) {
+      for (const p of g.players) {
+        const lower = p.name.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          out.push(p.name);
+        }
+      }
+    }
+    for (const name of registeredNames) {
+      const lower = name.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        out.push(name);
+      }
+    }
+    return out;
+  }, [games, registeredNames]);
+
+  const exactRegisteredMatch = useMemo(
+    () => registeredNames.some((n) => n.toLowerCase() === trimmedName.toLowerCase()),
+    [registeredNames, trimmedName],
+  );
+
+  // Soft, advisory-only nudge for a near-miss typo of an existing name (E11).
+  // Never fires when we already have an exact match elsewhere (nameHasHistory
+  // or a registered account with that exact name) — those are different,
+  // already-handled cases.
+  const nearMissName = useMemo(() => {
+    if (!trimmedName || nameHasHistory || exactRegisteredMatch) return null;
+    return findNearMissName(trimmedName, allKnownNames);
+  }, [trimmedName, nameHasHistory, exactRegisteredMatch, allKnownNames]);
+
+  const showNearMissNudge = nearMissName !== null && nearMissName !== dismissedNearMiss;
 
   // If a logged-in user lands here, send them home — signup makes no sense.
   useEffect(() => {
@@ -109,7 +166,9 @@ export default function SignupPage() {
         .maybeSingle();
 
       if (existingPlayer) {
-        setError("This player name is already taken. Please choose a different name.");
+        setError(
+          "That name's already registered. If that's really you from an earlier game, ask Toby to sort it out — otherwise pick a different name.",
+        );
         setLoading(false);
         return;
       }
@@ -139,7 +198,7 @@ export default function SignupPage() {
           raw.toLowerCase().includes("player_name");
         setError(
           isDuplicateName
-            ? "That name was just taken by someone else — please pick a different one."
+            ? "That name's already registered. If that's really you from an earlier game, ask Toby to sort it out — otherwise pick a different name."
             : raw || "Signup failed. Please try again.",
         );
         setLoading(false);
@@ -166,7 +225,9 @@ export default function SignupPage() {
       // navigation — a failed check just means no alert, nothing else.
       fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
 
-      router.push("/");
+      // Land on /account, not Home, so a brand-new signup actually sees the
+      // WelcomeCard (E11) instead of the general dashboard.
+      router.push("/account");
       router.refresh();
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
@@ -233,7 +294,7 @@ export default function SignupPage() {
                   onChange={(e) => { setPlayerName(e.target.value); setError(""); }}
                   required
                   maxLength={PLAYER_NAME_MAX}
-                  autoComplete="username"
+                  autoComplete="off"
                   className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
                   placeholder="Your player name"
                 />
@@ -249,6 +310,21 @@ export default function SignupPage() {
                       No history found for this name yet. Your stats will appear after your first session.
                     </p>
                   )
+                )}
+                {showNearMissNudge && nearMissName && (
+                  <div className="mt-2 flex items-start justify-between gap-2 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
+                    <p className="text-xs text-amber-400">
+                      Did you mean &ldquo;{nearMissName}&rdquo;? If this is a new name, you can ignore this.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDismissedNearMiss(nearMissName)}
+                      aria-label="Dismiss suggestion"
+                      className="shrink-0 h-5 w-5 flex items-center justify-center text-amber-400/60 hover:text-amber-400 transition-colors"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -271,15 +347,25 @@ export default function SignupPage() {
                 <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Password
                 </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                  required
-                  autoComplete="new-password"
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="At least 8 chars, with a number"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                    required
+                    autoComplete="new-password"
+                    className="w-full bg-black/40 border border-white/10 rounded-lg pl-4 pr-12 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
+                    placeholder="At least 8 chars, with a number"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
                 <p className="text-xs text-white/30 mt-2">Min 8 characters with at least one letter and number</p>
               </div>
 
