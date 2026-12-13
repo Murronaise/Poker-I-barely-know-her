@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.19` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.20` are all
   sitting in local `main` only.
 - **Three migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -77,6 +77,17 @@ In order, each built in its own worktree by a subagent, independently reviewed
   bigger (`w-11 h-11`, matching the app's existing tap-target convention),
   and Reset now has its own Undo (one level, restores the exact time-left
   and running state).
+- **v2.12.20 C2** — Admin can now cancel an already-confirmed game night
+  (long-press the calendar day → "Cancel this game night"), with an
+  optional "Game's off" alert. Turned out "confirmed" is recorded in TWO
+  independent places — a `push_sends` row (what the calendar page,
+  `calendar.ics` and the day-of "Poker tonight" reminder actually read) and,
+  separately, `polls.status`/`confirmed_option_id` (only reachable via the
+  auto-confirm cron on a one-off weekend poll, never via the calendar's own
+  "Confirm this date" button) — the new `cancelDate()` in `game-confirm.ts`
+  undoes both, and fails if neither is actually confirmed. No migration
+  needed (reuses the existing `'cancelled'` enum value and the existing
+  `releasePushSend` helper).
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -105,7 +116,7 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 Should-tier, not yet even scoped this session: A3 (alert on account-claims-
 player), B3 (editing a game after payment), B5 ("needs checking" — two
-phones racing on the live table), C2 (cancel a confirmed night), C6 ("needs
+phones racing on the live table), C6 ("needs
 checking" — live table reopening on bad signal), D5 ("who am I" lookup once
 per visit), E5 (readable small text), E7 (screen-reader/keyboard basics),
 E10 (rework calendar voting), E11 (smoother sign-up/log-in), F2 ("Tonight"
