@@ -1270,7 +1270,7 @@ export default function LiveGameBoard({
           {/* Money inputs — 3 columns so they line up vertically */}
           <div className="grid grid-cols-3 gap-2">
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/40">Buy-in</span>
+              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Buy-in</span>
               <div className="relative">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
                 <input
@@ -1286,7 +1286,7 @@ export default function LiveGameBoard({
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40">
+              <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50">
                 <Pizza size={10} className="text-yellow-400/70" /> Food
               </span>
               <div className="relative">
@@ -1304,7 +1304,7 @@ export default function LiveGameBoard({
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/40">Cash Out</span>
+              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Cash Out</span>
               <div className="relative">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
                 <input
@@ -1324,7 +1324,7 @@ export default function LiveGameBoard({
           {/* Rebuy presets + running net */}
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/40 mr-1">Rebuy</span>
+              <span className="text-xs font-bold tracking-widest uppercase text-white/50 mr-1">Rebuy</span>
               {rebuyPresets.map((amt) => (
                 <button
                   key={amt}
@@ -1337,7 +1337,7 @@ export default function LiveGameBoard({
                 </button>
               ))}
             </div>
-            <span className="text-lg font-black tabular-nums shrink-0 text-white/30">
+            <span className="text-lg font-black tabular-nums shrink-0 text-white/50">
               {formatMoney(-p.buyIn)}
             </span>
           </div>
@@ -1467,7 +1467,7 @@ export default function LiveGameBoard({
                 {formatMoney(net, { signed: true })}
               </span>
             ) : (
-              <span className="text-sm font-mono text-white/25 tabular-nums">{formatMoney(-p.buyIn)}</span>
+              <span className="text-sm font-mono text-white/50 tabular-nums">{formatMoney(-p.buyIn)}</span>
             )}
           </td>
 
@@ -1624,7 +1624,7 @@ export default function LiveGameBoard({
             <p className={`text-lg font-black tracking-widest ${onBreak ? "text-cyan-300/40" : "text-cyan-300"}`}>
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
-            <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
+            <p className="text-xs font-bold tracking-widest text-white/50 uppercase mt-1 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
               Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
@@ -1703,7 +1703,7 @@ export default function LiveGameBoard({
           <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Live Table</h2>
           <div className="flex items-center gap-3">
             <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-            <span className="text-xs font-mono tracking-widest uppercase text-white/30">
+            <span className="text-xs font-mono tracking-widest uppercase text-white/50">
               {players.length} players
             </span>
             <button
@@ -1778,7 +1778,7 @@ export default function LiveGameBoard({
               {formatTime(timeLeft)}
             </span>
           </span>
-          <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-white/40 shrink-0">
+          <span className="flex items-center gap-1 text-xs font-black uppercase tracking-widest text-white/55 shrink-0">
             {showTimerDetails ? "Hide" : "Show"} timer & log
             <ChevronDown size={11} className={`transition-transform ${showTimerDetails ? "rotate-180" : ""}`} />
           </span>
@@ -1945,7 +1945,7 @@ export default function LiveGameBoard({
             type="button"
             onClick={calculateResults}
             disabled={finalizing}
-            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-[11px] uppercase tracking-widest hover:bg-[#39FF14]/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-xs uppercase tracking-widest hover:bg-[#39FF14]/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             End Game
           </button>

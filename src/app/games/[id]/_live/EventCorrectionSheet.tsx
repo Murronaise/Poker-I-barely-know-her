@@ -77,7 +77,7 @@ export default function EventCorrectionSheet({
         >
           <X size={20} />
         </button>
-        <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Fix this event</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/50">Fix this event</p>
         <h2 id="event-fix-title" className="mt-1 pr-10 text-lg font-black leading-snug">
           {event.label}
         </h2>

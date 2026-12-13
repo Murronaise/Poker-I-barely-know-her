@@ -407,9 +407,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     
                     <div className="grid grid-cols-3 gap-1.5 flex-1">
                       <div>
-                        <span className="block text-[9px] font-bold text-white/30 uppercase mb-0.5">Buy-in</span>
+                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Buy-in</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/30 text-[10px]">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -422,9 +422,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                       </div>
                       
                       <div>
-                        <span className="block text-[9px] font-bold text-white/30 uppercase mb-0.5">Cash-out</span>
+                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Cash-out</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/30 text-[10px]">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -437,9 +437,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                       </div>
                       
                       <div>
-                        <span className="block text-[9px] font-bold text-white/30 uppercase mb-0.5">Food</span>
+                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Food</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/30 text-[10px]">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -514,7 +514,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
               
               {!isZeroSum && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-red-400 text-[11px] leading-relaxed">
+                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-red-400 text-xs leading-relaxed">
                   ⚠️ Total Buy-in does not equal Total Cash-out.
                   <br />
                   Buy-in: <span className="font-bold">{formatMoney(totalBuyIn)}</span> | Cash-out: <span className="font-bold">{formatMoney(totalCashOut)}</span>

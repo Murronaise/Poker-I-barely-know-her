@@ -316,7 +316,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
-            <span className="hidden md:inline text-xs text-white/30 font-mono uppercase tracking-widest shrink-0">
+            <span className="hidden md:inline text-xs text-white/50 font-mono uppercase tracking-widest shrink-0">
               {filteredGames.length} sessions
             </span>
           </div>
@@ -346,7 +346,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 <div className="flex items-center gap-4 min-w-0">
                   {/* Calendar Sheet Widget */}
                   <div className="w-12 h-14 bg-black/45 border border-white/10 rounded-xl overflow-hidden flex flex-col items-center shrink-0 shadow-lg group-hover:border-[#39FF14]/30 transition-colors">
-                    <span className="w-full text-center text-[9px] font-black tracking-widest uppercase bg-white/5 py-1 text-white/40 border-b border-white/10 group-hover:bg-[#39FF14]/15 group-hover:text-[#39FF14] transition-colors">
+                    <span className="w-full text-center text-xs font-black tracking-widest uppercase bg-white/5 py-1 text-white/50 border-b border-white/10 group-hover:bg-[#39FF14]/15 group-hover:text-[#39FF14] transition-colors">
                       {month.slice(0, 3)}
                     </span>
                     <span className="text-lg font-black text-white tracking-tighter flex-1 flex items-center justify-center">
@@ -361,7 +361,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                         {game.date}
                       </h3>
                       {unsettledGameIds.has(game.id) && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-black bg-red-500/10 border border-red-500/30 text-red-400 tracking-wider uppercase shadow-[0_0_12px_rgba(239,68,68,0.1)] shrink-0">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-black bg-red-500/10 border border-red-500/30 text-red-400 tracking-wider uppercase shadow-[0_0_12px_rgba(239,68,68,0.1)] shrink-0">
                           Unsettled
                         </span>
                       )}
@@ -372,7 +372,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                         {game.duration}
                       </span>
                       <span>·</span>
-                      <span className="px-1.5 py-0.5 rounded bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 font-semibold text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 font-semibold text-xs">
                         {game.blinds}
                       </span>
                       {game.location && (
@@ -389,7 +389,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 <div className="flex items-center gap-3 bg-black/20 border border-white/5 rounded-xl p-2 self-start md:self-auto shrink-0 w-full sm:w-auto justify-around sm:justify-start">
                   {/* Players */}
                   <div className="px-4 py-0.5 flex flex-col justify-center border-r border-white/5 flex-1 sm:flex-initial">
-                    <span className="text-[9px] text-white/40 uppercase font-black tracking-widest block mb-0.5">Players</span>
+                    <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5">Players</span>
                     <div className="flex items-center gap-1.5">
                       <Users size={12} className="text-white/40 shrink-0" />
                       <span className="text-sm font-bold text-white/80">{game.players.length}</span>
@@ -397,7 +397,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                   </div>
                   {/* Pot */}
                   <div className="px-4 py-0.5 flex flex-col justify-center flex-1 sm:flex-initial">
-                    <span className="text-[9px] text-white/40 uppercase font-black tracking-widest block mb-0.5 font-bold">Total Pot</span>
+                    <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5 font-bold">Total Pot</span>
                     <div className="flex items-center gap-1.5">
                       <Coins size={12} className="text-[#39FF14]/60 shrink-0" />
                       <span className="text-sm font-black text-[#39FF14]">{formatCurrency(game.totalPot)}</span>
@@ -421,17 +421,17 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                         </div>
                       </div>
                       <div className="min-w-0 flex-1 sm:flex-initial">
-                        <span className="text-[9px] text-yellow-500/70 uppercase font-black tracking-widest block mb-0.5">Winner</span>
+                        <span className="text-xs text-yellow-500/70 uppercase font-black tracking-widest block mb-0.5">Winner</span>
                         <p className="text-xs font-bold text-white truncate max-w-[140px]">
                           {winner.name} <span className="text-white/60 font-medium">({formatCurrency(winner.cashOut)})</span>
                         </p>
-                        <p className="text-[10px] text-[#39FF14] font-black tracking-wide">
+                        <p className="text-xs text-[#39FF14] font-black tracking-wide">
                           +{formatCurrency(winner.net)} profit
                         </p>
                       </div>
                     </>
                   ) : (
-                    <div className="text-xs font-bold uppercase tracking-widest text-white/30 w-full text-center py-2 px-4">
+                    <div className="text-xs font-bold uppercase tracking-widest text-white/50 w-full text-center py-2 px-4">
                       No players
                     </div>
                   )}
@@ -447,7 +447,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             <div className="flex flex-col items-center justify-center py-12 text-white/40">
               <Search size={48} className="mb-4 opacity-20" />
               <p className="text-sm font-bold tracking-widest uppercase">No sessions found</p>
-              <p className="text-xs text-white/30 mt-1">Try adjusting your search filters.</p>
+              <p className="text-xs text-white/50 mt-1">Try adjusting your search filters.</p>
             </div>
           )}
         </div>

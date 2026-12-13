@@ -96,7 +96,7 @@ export default function PaymentClaimControl({
 
   if (settled) return null;
 
-  const chip = size === "md" ? "px-3 py-1.5 text-xs" : "px-2 py-1 text-[10px]";
+  const chip = size === "md" ? "px-3 py-1.5 text-xs" : "px-2 py-1 text-xs";
   const base = `inline-flex items-center gap-1 rounded-md font-black tracking-widest uppercase border transition-colors disabled:opacity-60 shrink-0 ${chip}`;
 
   // ---- Admin: confirm / reject a pending claim --------------------------------
@@ -148,7 +148,7 @@ export default function PaymentClaimControl({
     // red only on hover, separated enough that a mis-tap can't land on it.
     return (
       <div className={size === "md" ? "w-full flex flex-col gap-2" : "flex flex-col gap-1.5"}>
-        <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-amber-300">
+        <span className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-amber-300">
           <Clock size={10} />
           Says paid{since ? ` ${since}` : ""}
         </span>
@@ -241,7 +241,7 @@ export default function PaymentClaimControl({
       onClick={claimPaid}
       disabled={busy !== null}
       className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-black tracking-widest uppercase border transition-colors disabled:opacity-60 shrink-0 text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/40 hover:bg-[#39FF14]/20 hover:shadow-[0_0_14px_rgba(57,255,20,0.3)] ${
-        size === "md" ? "min-h-11 px-4 text-xs" : "min-h-10 px-3.5 text-[11px]"
+        size === "md" ? "min-h-11 px-4 text-xs" : "min-h-10 px-3.5 text-xs"
       }`}
     >
       {busy === "claim" ? <Loader2 size={14} className="animate-spin" /> : <HandCoins size={14} />}

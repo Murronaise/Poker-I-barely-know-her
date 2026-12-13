@@ -87,7 +87,7 @@ export function AdvanceLevelDialog({
           ? "Pre-filled with the next scheduled level. The schedule carries on from here."
           : "Pre-filled at 2× current blinds."}
       </p>
-      <p className="text-xs text-white/30 font-mono uppercase tracking-widest mb-5">
+      <p className="text-xs text-white/50 font-mono uppercase tracking-widest mb-5">
         currently {formatMoney(smallBlind)} / {formatMoney(bigBlind)} · level {blindLevel}
       </p>
 

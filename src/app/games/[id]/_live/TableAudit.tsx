@@ -55,11 +55,11 @@ export default function TableAudit({
             {formatMoney(totalBuyIns - totalCashOuts)}
           </span>
         </div>
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/30">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/50">
           <span>Still In</span>
           <span>{stillIn.length} / {players.length}</span>
         </div>
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/30 pt-1">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/50 pt-1">
           <span>Session</span>
           <span className="font-mono">{formatSessionTime(sessionSeconds)}</span>
         </div>
