@@ -29,9 +29,10 @@ export const changelog: ChangelogEntry[] = [
   {
     version: "2.12.25",
     date: "December 13, 2026",
-    summary: "A WhatsApp reminder, reminder",
+    summary: "A WhatsApp reminder, reminder — now every Monday",
     items: [
-      { type: "feature", adminOnly: true, text: "Alongside the usual \"pick your days\" push to players, you now get your own reminder on the same Mondays to post the voting nudge in the WhatsApp group too — since not everyone opens the app." },
+      { type: "feature", text: "The \"pick your days\" nudge now goes out every Monday leading up to the next game weekend, not just once, so there's a whole week to decide." },
+      { type: "feature", adminOnly: true, text: "Alongside it, you now get your own reminder on the same Mondays to post the voting nudge in the WhatsApp group too — since not everyone opens the app." },
     ],
   },
   {
