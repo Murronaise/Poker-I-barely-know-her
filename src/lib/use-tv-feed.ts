@@ -61,6 +61,11 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
               id: body.row.id ?? gameId,
               deviceId: null,
               updatedAtMs,
+              // The /api/tv response never carries `version` (it's a
+              // trimmed, read-only summary) and this feed never saves, so
+              // the value is never used for anything; a constant just
+              // satisfies LiveGameRemoteRow's shape.
+              version: 1,
               state: { ...migrateLiveGameSnapshot(body.row.state), updatedAt: updatedAtMs },
             },
           });

@@ -51,13 +51,18 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
   }, [sync]);
 
   // Swap the board onto a cloud snapshot (restore or "Load latest").
-  const adoptRef = useRef<(row: { state: LiveGameSnapshot; updatedAtMs: number }) => void>(
-    () => {},
-  );
+  const adoptRef = useRef<
+    (row: { state: LiveGameSnapshot; updatedAtMs: number; version: number }) => void
+  >(() => {});
   useEffect(() => {
     adoptRef.current = (row) => {
       saveLiveGameState(gameId, row.state);
-      sync.setBaseline({ known: true, remoteMs: row.updatedAtMs, adopted: true });
+      sync.setBaseline({
+        known: true,
+        remoteMs: row.updatedAtMs,
+        remoteVersion: row.version,
+        adopted: true,
+      });
       setBoot((b) => ({
         phase: "ready",
         snapshot: row.state,
@@ -80,9 +85,9 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
           toast.success("Restored your game from the cloud");
           return;
         }
-        sync.setBaseline({ known: true, remoteMs: res.row.updatedAtMs });
+        sync.setBaseline({ known: true, remoteMs: res.row.updatedAtMs, remoteVersion: res.row.version });
       } else {
-        sync.setBaseline({ known: res.status === "none", remoteMs: null });
+        sync.setBaseline({ known: res.status === "none", remoteMs: null, remoteVersion: null });
       }
       setBoot((b) => (b.phase === "loading" ? { phase: "ready", snapshot: null, key: 0 } : b));
     })();

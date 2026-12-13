@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.24",
+    date: "December 13, 2026",
+    summary: "Groundwork against two phones overwriting a live save",
+    items: [
+      { type: "fix", adminOnly: true, text: "Laid the groundwork to stop two admin devices on the same live table from silently overwriting each other's save — takes effect once the database side is turned on." },
+    ],
+  },
+  {
     version: "2.12.23",
     date: "December 13, 2026",
     summary: "Home's personal bits load together",
