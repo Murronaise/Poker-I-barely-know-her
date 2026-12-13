@@ -43,14 +43,42 @@ export type LiveGameRemoteMeta = {
   deviceId: string | null;
   /** Epoch ms of the change the row holds (client clock of the writer). */
   updatedAtMs: number;
+  /**
+   * Row's `version` column (supabase/migrations/20261213_live_games_cas.sql),
+   * used for the atomic check-and-write save. Defaults to 1 when the column
+   * hasn't been added yet (migration not applied) — harmless, since the CAS
+   * RPC that would use it doesn't exist in that case either, so nothing ever
+   * reads this value for real.
+   */
+  version: number;
 };
 
 export type LiveGameRemoteRow = LiveGameRemoteMeta & {
   state: LiveGameSnapshot;
 };
 
-type MetaRow = { id: string; device_id: string | null; updated_at: string };
+// `version` is optional on the wire type: selected normally once the
+// migration is applied, absent from the fallback query (see
+// isMissingVersionColumn below) while it isn't.
+type MetaRow = { id: string; device_id: string | null; updated_at: string; version?: number };
 type FullRow = MetaRow & { state: unknown };
+
+const META_COLUMNS = "id, device_id, updated_at, version";
+const META_COLUMNS_BASE = "id, device_id, updated_at";
+const FULL_COLUMNS = `${META_COLUMNS}, state`;
+const FULL_COLUMNS_BASE = `${META_COLUMNS_BASE}, state`;
+
+/**
+ * True when the error means the `version` column hasn't been added yet
+ * (migration not applied): Postgres reports 42703 (undefined column) naming
+ * it. Anything else is a real failure and must not fall back. Mirrors
+ * games-db.ts's isMissingChipDiscrepancyColumn.
+ */
+function isMissingVersionColumn(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && !!error.message?.includes("version");
+}
 
 const stampOf = (s: LiveGameSnapshot | null | undefined): number =>
   s?.updatedAt ?? 0;
@@ -70,7 +98,17 @@ function metaFromRow(r: MetaRow): LiveGameRemoteMeta {
     id: r.id,
     deviceId: r.device_id,
     updatedAtMs: Number.isFinite(ms) ? ms : 0,
+    version: r.version ?? 1,
   };
+}
+
+function fullRowToRemoteRow(r: FullRow): LiveGameRemoteRow | null {
+  if (!isLiveGameSnapshot(r.state)) return null;
+  const meta = metaFromRow(r);
+  // The column is authoritative for "when"; keep the embedded stamp in step
+  // so the restored board doesn't look newer or older than the row it came
+  // from.
+  return { ...meta, state: { ...migrateLiveGameSnapshot(r.state), updatedAt: meta.updatedAtMs } };
 }
 
 /** Full row for restore. Resolves null when there is no row; throws on error. */
@@ -81,17 +119,19 @@ export async function fetchLiveGame(
 ): Promise<LiveGameRemoteRow | null> {
   let query = client
     .from(TABLE)
-    .select("id, device_id, updated_at, state")
+    .select(FULL_COLUMNS)
     .eq("id", gameId);
   if (signal) query = query.abortSignal(signal);
-  const { data, error } = await query.maybeSingle<FullRow>();
+  let { data, error } = await query.maybeSingle<FullRow>();
+  if (error && isMissingVersionColumn(error)) {
+    // Migration not applied yet — read without the new column.
+    let fallback = client.from(TABLE).select(FULL_COLUMNS_BASE).eq("id", gameId);
+    if (signal) fallback = fallback.abortSignal(signal);
+    ({ data, error } = await fallback.maybeSingle<FullRow>());
+  }
   if (error) throw error;
-  if (!data || !isLiveGameSnapshot(data.state)) return null;
-  const meta = metaFromRow(data);
-  // The column is authoritative for "when"; keep the embedded stamp in step
-  // so the restored board doesn't look newer or older than the row it came
-  // from.
-  return { ...meta, state: { ...migrateLiveGameSnapshot(data.state), updatedAt: meta.updatedAtMs } };
+  if (!data) return null;
+  return fullRowToRemoteRow(data);
 }
 
 /** Lightweight "who wrote last, and when" probe used before each save. */
@@ -99,11 +139,18 @@ export async function fetchLiveGameMeta(
   client: SupabaseClient,
   gameId: string,
 ): Promise<LiveGameRemoteMeta | null> {
-  const { data, error } = await client
+  let { data, error } = await client
     .from(TABLE)
-    .select("id, device_id, updated_at")
+    .select(META_COLUMNS)
     .eq("id", gameId)
     .maybeSingle<MetaRow>();
+  if (error && isMissingVersionColumn(error)) {
+    ({ data, error } = await client
+      .from(TABLE)
+      .select(META_COLUMNS_BASE)
+      .eq("id", gameId)
+      .maybeSingle<MetaRow>());
+  }
   if (error) throw error;
   return data ? metaFromRow(data) : null;
 }
@@ -118,6 +165,46 @@ export async function upsertLiveGame(
     .from(TABLE)
     .upsert(toRow(gameId, snapshot, deviceId), { onConflict: "id" });
   if (error) throw error;
+}
+
+/**
+ * Atomic check-and-write save: the companion `save_live_game_cas` Postgres
+ * function (supabase/migrations/20261213_live_games_cas.sql) checks the
+ * row's current `version` against `expectedVersion` and only writes if they
+ * match (or the row doesn't exist yet and `expectedVersion` is null), in the
+ * same transaction — closing the race between this file's own
+ * probe-then-upsert (fetchLiveGameMeta + detectConflict, then a separate
+ * write) where another device's write can land in between.
+ *
+ * `expectedVersion: null` means "force": overwrite unconditionally (the
+ * "Keep mine" conflict choice, or creating a brand-new row).
+ *
+ * Returns the sentinel `"missing-rpc"` when the migration hasn't been
+ * applied yet (PGRST202 / 42883, same pattern as games-db.ts's
+ * isMissingSaveGameRpc) so the caller can fall back to `upsertLiveGame`.
+ * Any other error is thrown.
+ */
+export async function saveLiveGameCas(
+  client: SupabaseClient,
+  gameId: string,
+  snapshot: LiveGameSnapshot,
+  deviceId: string,
+  expectedVersion: number | null,
+): Promise<{ ok: boolean; row: LiveGameRemoteRow | null } | "missing-rpc"> {
+  const payload = toRow(gameId, snapshot, deviceId);
+  const { data, error } = await client.rpc("save_live_game_cas", {
+    p_id: payload.id,
+    p_state: payload.state,
+    p_device_id: payload.device_id,
+    p_updated_at: payload.updated_at,
+    p_expected_version: expectedVersion,
+  });
+  if (error) {
+    if (isMissingSaveLiveGameRpc(error)) return "missing-rpc";
+    throw error;
+  }
+  const result = data as { ok: boolean; row: FullRow | null };
+  return { ok: !!result.ok, row: result.row ? fullRowToRemoteRow(result.row) : null };
 }
 
 export async function deleteLiveGame(
@@ -267,6 +354,19 @@ function isMissingTableError(err: unknown): boolean {
   );
 }
 
+/**
+ * True when the error means the `save_live_game_cas` database function has
+ * not been created yet (migration not applied): PostgREST says PGRST202
+ * when the function is not in its schema cache, Postgres says 42883 for an
+ * undefined function. Anything else is a real failure and must not fall
+ * back. Mirrors games-db.ts's isMissingSaveGameRpc.
+ */
+export function isMissingSaveLiveGameRpc(
+  error: { code?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "PGRST202" || error?.code === "42883";
+}
+
 // =========================================================================
 // 2. Sync controller
 // =========================================================================
@@ -337,6 +437,13 @@ export class LiveGameSyncController {
   private lastWrittenAt = -Infinity;
   /** Row's updated_at as this tab last saw or wrote it; null = no row. */
   private remoteMs: number | null = null;
+  /**
+   * Row's `version` as this tab last saw or wrote it; null = no row (exact
+   * same lifecycle as `remoteMs`). Passed as `expectedVersion` to
+   * `saveLiveGameCas` so the atomic write only lands when nobody else has
+   * saved since.
+   */
+  private remoteVersion: number | null = null;
   /** Whether the cloud was reached when the game opened (or since). */
   private baselineKnown = false;
   private ready = false;
@@ -462,9 +569,15 @@ export class LiveGameSyncController {
    * `adopted: true` means the page is about to remount with the cloud copy,
    * so anything pushed from the old screen is dropped.
    */
-  setBaseline(opts: { known: boolean; remoteMs: number | null; adopted?: boolean }): void {
+  setBaseline(opts: {
+    known: boolean;
+    remoteMs: number | null;
+    remoteVersion: number | null;
+    adopted?: boolean;
+  }): void {
     this.baselineKnown = opts.known;
     this.remoteMs = opts.remoteMs;
+    this.remoteVersion = opts.remoteVersion;
     this.lastWrittenAt = opts.remoteMs ?? -Infinity;
     if (opts.adopted) {
       this.latest = null;
@@ -564,6 +677,7 @@ export class LiveGameSyncController {
     try {
       await deleteLiveGame(this.client, this.gameId);
       this.remoteMs = null;
+      this.remoteVersion = null;
       this.pendingDelete = false;
       notifyLiveGamesChanged();
     } catch {
@@ -679,16 +793,54 @@ export class LiveGameSyncController {
       // The game may have been paused (End Game) or adopted while we waited.
       if (!this.canWrite() || (this.latest !== snap && !this.isDirty())) return;
 
-      await upsertLiveGame(this.client, this.gameId, snap, this.deviceId);
+      // The probe above catches most conflicts, but it and this write are
+      // still two separate round trips — another device can land a write in
+      // between. saveLiveGameCas closes that gap with an atomic
+      // check-and-write; expectedVersion mirrors `force`'s existing meaning
+      // ("Keep mine" / a brand-new row = unconditional overwrite).
+      const expectedVersion = this.force ? null : this.remoteVersion;
+      const cas = await saveLiveGameCas(this.client, this.gameId, snap, this.deviceId, expectedVersion);
       const stamp = stampOf(snap);
-      this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
-      this.remoteMs = stamp;
-      this.baselineKnown = true;
-      this.force = false;
-      this.retryCount = 0;
-      this.pendingDelete = false;
-      this.lastSavedAt = Date.now();
-      if (!remote) notifyLiveGamesChanged();
+
+      if (cas === "missing-rpc") {
+        // Migration not applied yet: behave exactly as before.
+        await upsertLiveGame(this.client, this.gameId, snap, this.deviceId);
+        this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
+        this.remoteMs = stamp;
+        this.baselineKnown = true;
+        this.force = false;
+        this.retryCount = 0;
+        this.pendingDelete = false;
+        this.lastSavedAt = Date.now();
+        if (!remote) notifyLiveGamesChanged();
+      } else if (cas.ok) {
+        this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
+        this.remoteMs = cas.row?.updatedAtMs ?? stamp;
+        this.remoteVersion = cas.row?.version ?? null;
+        this.baselineKnown = true;
+        this.force = false;
+        this.retryCount = 0;
+        this.pendingDelete = false;
+        this.lastSavedAt = Date.now();
+        if (!remote) notifyLiveGamesChanged();
+      } else {
+        // The race this task exists to close: another device's write landed
+        // between the probe above and this write, so the database rejected
+        // ours. Treat it exactly like detectConflict's result, but first
+        // adopt the row's current (updated_at, version) as the new baseline
+        // so the next attempt ("Keep mine" or a resync) isn't working off a
+        // stale one.
+        if (cas.row) {
+          this.remoteMs = cas.row.updatedAtMs;
+          this.remoteVersion = cas.row.version;
+        }
+        this.blocked = "conflict";
+        this.conflict = { reason: "changed-elsewhere" };
+        this.saving = false;
+        this.emit();
+        this.conflictHandler?.(this.conflict);
+        return;
+      }
     } catch (err) {
       this.handleError(err);
     } finally {

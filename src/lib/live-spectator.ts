@@ -56,7 +56,13 @@ async function isFinished(client: SupabaseClient, gameId: string): Promise<boole
   return !!data;
 }
 
-type RowPayload = { id?: string; state?: unknown; device_id?: string | null; updated_at?: string };
+type RowPayload = {
+  id?: string;
+  state?: unknown;
+  device_id?: string | null;
+  updated_at?: string;
+  version?: number;
+};
 
 function rowFromPayload(r: RowPayload): LiveGameRemoteRow | null {
   if (!r.id || !isLiveGameSnapshot(r.state) || !r.updated_at) return null;
@@ -66,6 +72,10 @@ function rowFromPayload(r: RowPayload): LiveGameRemoteRow | null {
     id: r.id,
     deviceId: r.device_id ?? null,
     updatedAtMs,
+    // Realtime sends every column on the row; `version` just won't be
+    // there until the migration is applied (not yet) — default matches the
+    // column's own DEFAULT 1, same as live-games-db.ts's metaFromRow.
+    version: r.version ?? 1,
     state: { ...migrateLiveGameSnapshot(r.state), updatedAt: updatedAtMs },
   };
 }
