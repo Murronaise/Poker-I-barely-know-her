@@ -38,8 +38,7 @@ export default function PollsCalendarClient() {
   const supabase = createSupabaseBrowserClient();
 
   const [baseDate, setBaseDate] = useState(() => {
-    const d = new Date();
-    d.setHours(0,0,0,0);
+    const d = todayUk();
     d.setDate(1);
     return d;
   });
@@ -663,8 +662,7 @@ export default function PollsCalendarClient() {
 function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap }) {
   const leaderInfo = useMemo(() => {
     // We want the most votes out of the upcoming last weekend and first weekend of the month.
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = todayUk();
     const bounds = currentOrNextBoundaryPair(today);
     
     // Collect all options that belong to these two boundary weekends
@@ -760,7 +758,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
       isLongPressRef.current = true;
       const yesUsers = tally?.voters.yes.map(uid => users[uid] || { player_name: "Unknown", avatar_url: null }) || [];
       // Admin-only "Confirm this date" for today or later, not yet locked in.
-      const isPastDay = date < new Date(new Date().setHours(0, 0, 0, 0));
+      const isPastDay = date < todayUk();
       const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
 
       activeToastIdRef.current = toast.custom((t) => (
@@ -860,7 +858,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
     btnClass += "border-transparent text-white/30 cursor-default";
   }
 
-  const isPast = date < new Date(new Date().setHours(0,0,0,0));
+  const isPast = date < todayUk();
   if (isPast && option) {
     if (myVote === "yes") {
       btnClass = btnClass.replace("border-[#39FF14]", "border-white/20").replace("bg-[#39FF14]", "bg-white/20").replace("text-black", "text-white").replace("shadow-[0_0_15px_rgba(57,255,20,0.4)]", "");
@@ -979,6 +977,28 @@ function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, 
 }
 
 // --- Utils ---
+
+/**
+ * "Today" as a local midnight Date whose year/month/day match the UK's
+ * calendar date, not the visitor's own timezone. Someone viewing from far
+ * from the UK can have a local midnight that falls on a different UK
+ * calendar day (even a different year, right around New Year), which made
+ * "is this today/in the past" checks below wrong for them. Built the same
+ * way as src/lib/push-sends.ts's todayIsoLondon (server-only, so not
+ * imported into this client component), then turned into a plain Date so
+ * the existing Y/M/D comparisons here keep working unchanged.
+ */
+function todayUk(): Date {
+  const iso = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  return new Date(y, m - 1, d);
+}
+
 function formatDateLong(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",

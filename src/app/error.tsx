@@ -28,12 +28,7 @@ export default function GlobalError({
         <h1 className="text-3xl font-black uppercase tracking-widest text-white/90 mb-2">
           Hand Misdealt
         </h1>
-        <p className="text-white/50 mb-2">Couldn&apos;t load this page. Tap Try Again to retry.</p>
-        {error?.message && (
-          <p className="text-xs text-red-400/70 font-mono mb-8 break-words">
-            {error.message}
-          </p>
-        )}
+        <p className="text-white/50 mb-8">Couldn&apos;t load this page. Tap Try Again to retry.</p>
 
         <div className="flex gap-3 justify-center flex-wrap">
           <button

@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.16",
+    date: "December 13, 2026",
+    summary: "Clearer crash page, calendar fixed for travellers",
+    items: [
+      { type: "fix", text: "The \"Hand Misdealt\" crash page no longer prints the raw technical error message — just the plain \"Couldn't load this page\" explanation." },
+      { type: "fix", text: "The voting calendar now works out \"today\" using UK time instead of your device's clock, so it no longer shows the wrong day (or, right around New Year, the wrong year) if you're voting from a different timezone." },
+    ],
+  },
+  {
     version: "2.12.15",
     date: "December 13, 2026",
     summary: "Guard against a second live game",
