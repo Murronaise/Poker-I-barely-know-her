@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSignedInUser } from "@/lib/supabase/current-user";
 import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
+import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
   | {
@@ -33,19 +33,27 @@ function toIsoDate(d: Date): string {
  * if there are upcoming options, we report an open poll to vote on.
  */
 export function useNextGame(): NextGameState {
+  const { user: me, loading: userLoading } = useSignedInUserCtx();
   const [state, setState] = useState<NextGameState>({ loading: true, next: null });
 
   useEffect(() => {
+    // Wait for the shared identity resolve (SignedInUserProvider); this
+    // effect re-runs whenever the signed-in user changes (sign-in/out),
+    // which refetches poll data the same way the old onAuthStateChange
+    // subscription did.
+    if (userLoading) return;
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
 
     const load = async () => {
       try {
         const year = new Date().getFullYear();
-        const [me, { data: pollData }] = await Promise.all([
-          getSignedInUser(sb),
-          sb.from("polls").select("*").eq("weekend_start_date", `${year}-01-01`).limit(1).maybeSingle(),
-        ]);
+        const { data: pollData } = await sb
+          .from("polls")
+          .select("*")
+          .eq("weekend_start_date", `${year}-01-01`)
+          .limit(1)
+          .maybeSingle();
         if (cancelled) return;
         if (!pollData) {
           setState({ loading: false, next: null });
@@ -104,14 +112,13 @@ export function useNextGame(): NextGameState {
     };
 
     void load();
-    const { data: auth } = sb.auth.onAuthStateChange((event) => {
-      if (event !== "INITIAL_SESSION") void load();
-    });
     return () => {
       cancelled = true;
-      auth.subscription.unsubscribe();
     };
-  }, []);
+    // Re-run only when the signed-in id (or its loading state) changes, not
+    // on every re-render of the `me` object reference from context.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.id, userLoading]);
 
   return state;
 }

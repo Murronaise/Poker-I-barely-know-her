@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.23",
+    date: "December 13, 2026",
+    summary: "Home's personal bits load together",
+    items: [
+      { type: "improvement", text: "Home loads your personal info a bit more smoothly: the next-game card, your balance chip and your stats strip used to each look up who's signed in separately, so they could pop in at slightly different moments. They now share one lookup, so they settle in together." },
+    ],
+  },
+  {
     version: "2.12.22",
     date: "December 13, 2026",
     summary: "The admin Home \"Game\" card knows when tonight's on",

@@ -12,30 +12,19 @@
 //
 // Dashboard.tsx already gates this behind its own signed-in-and-linked check
 // (`myPlayerName`, shared with MyStatsStrip/GameAlertsCard) — this component
-// only needs the account's userId to feed the hook, so it resolves that much
-// itself (same getSignedInUser() call useMyPlayerName makes internally).
+// only needs the account's userId to feed the hook, which it now reads from
+// the shared SignedInUserContext (resolved once for the whole Home page)
+// instead of calling getSignedInUser() itself.
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useMyBalance } from "@/lib/use-my-balance";
 import { formatMoneyPence } from "@/lib/money";
+import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export default function BalanceChip() {
-  const [userId, setUserId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const sb = createSupabaseBrowserClient();
-    void getSignedInUser(sb).then((me) => {
-      if (!cancelled) setUserId(me?.id ?? null);
-    });
-    return () => { cancelled = true; };
-  }, []);
-
-  const { loading, loadFailed, square, owes, total, isHost, hostName } = useMyBalance(userId);
+  const { user } = useSignedInUserCtx();
+  const { loading, loadFailed, square, owes, total, isHost, hostName } = useMyBalance(user?.id ?? null);
 
   if (loading || loadFailed || square || isHost) return null;
 
