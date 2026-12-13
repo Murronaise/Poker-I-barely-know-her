@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.20",
+    date: "December 13, 2026",
+    summary: "Cancel an already-confirmed game night",
+    items: [
+      { type: "feature", text: "Admin can now cancel an already-confirmed game night: long-press the day on the calendar and pick \"Cancel this game night\", with an optional \"Game's off\" alert to everyone who'd been told it was on. This also takes the night off the calendar feed (poker.ics) and stops that day's \"Poker tonight\" reminder — previously the only way to undo a confirmed date was editing the database directly.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.19",
     date: "December 13, 2026",
     summary: "Undo near your thumb, clearer sync status",
