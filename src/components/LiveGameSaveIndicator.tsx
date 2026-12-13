@@ -1,12 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
 import type { LiveSyncStatus } from "@/lib/live-games-db";
 
 // Tiny cloud-save status for the live game screen: a dot and one word. It
 // sits in the Live Table header and stays dim on purpose. The owner's rule
-// is no in-game distractions, so it never toasts or pulses; the only time it
-// becomes clickable is a conflict, to re-open the "which copy?" prompt.
+// is no in-game distractions, so it never toasts or pulses on its own; a tap
+// explains the status (phones have no hover for the `title` below), and a
+// conflict's tap instead re-opens the "which copy?" prompt.
 
 type View = { label: string; dot: string; title: string };
 
@@ -79,6 +81,11 @@ export default function LiveGameSaveIndicator({
 }) {
   const view = describe(status);
   const clickable = status.kind === "conflict" && !!onResolve;
+  // E3: a phone has no hover, so `title` (below) never surfaces on a touch
+  // device — the backlog's actual complaint. Every non-conflict status is
+  // tappable to show that same explanation as a toast; conflict is left
+  // exactly as it was (it already does something meaningful on tap).
+  const explain = () => toast(view.title, { duration: 4000 });
 
   const content = (
     <>
@@ -116,9 +123,15 @@ export default function LiveGameSaveIndicator({
           {content}
         </button>
       ) : (
-        <span role="status" title={view.title} className={className}>
+        <button
+          type="button"
+          onClick={explain}
+          title={view.title}
+          aria-live="polite"
+          className={className}
+        >
           {content}
-        </span>
+        </button>
       )}
     </motion.span>
   );
