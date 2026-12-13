@@ -54,8 +54,8 @@
 - [x] **A3. Alert Toby when a new account claims an existing player** · S (alert) · Should · DB: no · Visual: small · [SEC-2 part 3, UX-11 part]
   Shipped (v2.12.27) — the "S (alert)" scope only, per I6's answer ("just alert, no approval gate"). `POST /api/signup/check-existing-player`, called after signup and after login, checks the account's locked player_name against `game_players` and pushes you an alert if it has existing history. Not the approval-step scope (holding the account as "waiting for Toby") — that was explicitly not what I6 asked for. The "Verified"/badge-rename part of this item was not touched; worth a separate look if still wanted.
 
-- [ ] **A4. Weekly backup and an "Export everything" button** · M · Must · DB: small (a private storage folder for the weekly copy; the download button alone needs none) · Visual: small · [FEAT-2, previous review 4.2]
-  All history (9 games, 33 payment ticks, polls) exists in one place, with no copy you control. A bad name merge or a database problem could lose it. Fix: an Admin button that downloads a spreadsheet of games, players, payments and polls, plus an automatic weekly copy. Run the export once before A1, A2 and B1.
+- [x] **A4. Weekly backup and an "Export everything" button** · M · Must · DB: small (a private storage folder for the weekly copy; the download button alone needs none) · Visual: small · [FEAT-2, previous review 4.2]
+  Shipped (v2.12.7): the Admin "Export everything" button (games, players, payments, polls) works now, no migration needed. The automatic weekly copy needs `supabase/migrations/20261212_backups_bucket.sql` applied to production first — not yet applied, held for Toby's go-ahead.
 
 - [ ] **A5. The reset-password page can be misused on an unlocked phone** · S · Should · DB: no (one Supabase setting) · Visual: no · [SEC-8]
   Anyone holding a friend's phone, while it's signed in to the app, can open the reset-password page and set a new password without knowing the old one. Fix: show that form only when someone arrives from a real reset email. In Supabase settings, turn on "Secure password change" and the 8-character rule so the server enforces them as well (whether these are currently off needs checking).
@@ -95,8 +95,8 @@
 - [x] **B5. Two phones on the live table can overwrite each other** · M · Should · DB: yes (the "save if unchanged" half) · Visual: small · [MON-5]
   Checked 13 Dec 2026: confirmed real — the existing pre-write conflict check and the actual write are two separate round trips, so the race is possible. Shipped the "only save if unchanged" half in v2.12.24 (`supabase/migrations/20261213_live_games_cas.sql`, not yet applied — inert until it is). Shipped the per-player-differences half in v2.12.29: the "Load latest / Keep mine" prompt now lists which players' buy-ins/cash-outs actually differ.
 
-- [ ] **B6. Replace Auto-Balance with "who's wrong?"** · M · Should · DB: no · Visual: yes · [MON-9, UX-3]
-  When buy-ins and cash-outs don't match, a "CHIP MISMATCH ALERT!" offers Auto-Balance. That quietly scales every cash-out, so one typo (£250 for £25) or a missed rebuy gets spread across all the winners and the real error disappears. The check also lets 1p through. Fix: check to the exact penny, and show a sheet listing each cash-out that asks "who's wrong?". Keep rescaling only as a last resort, with the changes shown.
+- [x] **B6. Replace Auto-Balance with "who's wrong?"** · M · Should · DB: no · Visual: yes · [MON-9, UX-3]
+  Shipped (v2.12.18): the silent "Auto-Balance" chip-mismatch toast is now a "Who's wrong?" sheet listing every player's buy-in vs. cash-out, so the host can find and fix the real typo or missed rebuy. The even-split rescale is kept only as a de-emphasized last resort, with the result shown before it's applied.
 
 - [x] **B7. Don't show wrong balances when the database has a hiccup** · M · Should · DB: no · Visual: small · [MON-8, BUG-7]
   If a read fails, some pages quietly fall back to the 6 old built-in games, or treat "couldn't load payments" as "nobody has paid". A player could then see themselves owing on every game since 2020. The weekly reminder job could nag about deleted games or miss real ones, and still report success. Fix: show "Couldn't load, tap to retry", don't keep the bad result for the rest of the visit, and make the reminder job stop on errors.
@@ -106,11 +106,11 @@
   Deleting a game hides it from the lists, but old WhatsApp links, alerts and share pictures still show it. People can also still press "I've paid", and you can still tick payments, against it. Fix: show "This game was deleted" with no pay buttons (you can still view it), and block share pictures and alerts for deleted games.
   Shipped in v2.12.2 (12 Dec 2026). The share-pictures/alerts half shipped earlier in this branch (`og-data.ts` returns no preview for a deleted game; `game-guards.ts` 404s any claim/payout/push against one). This commit finishes the page-UI half: the game's own page now shows a "This game was deleted" banner and hides the settle, "I've paid" and "Remind unpaid" controls — standings, payments history and admin edit/delete/restore still work.
 
-- [ ] **B9. Guard against a second or abandoned live game** · S-M · Should · DB: no · Visual: yes · [MON-10, UX-9]
-  During a live game, "Start New Game" stays prominent on the Games page, and starting another replaces the live game. Abandoned live tables are never cleaned up: one from 4 Dec is still there (question I3). Fix: put a "Game in progress, Resume" card on the Games page, warn before starting a second game, and add a "leftover live games" list with a Discard button on Admin.
+- [x] **B9. Guard against a second or abandoned live game** · S-M · Should · DB: no · Visual: yes · [MON-10, UX-9]
+  Shipped (v2.12.15): a "Join live game" banner on Games (mirrors Home's), "Start New Game" asks first if one's already live, and a new admin "Leftover Live Games" page to discard crashed/abandoned tables.
 
-- [ ] **B10. Keep the rebuy and bust log after the game** · M · Should · DB: yes · Visual: small · [MON-6]
-  Every rebuy and bust is logged with a time during the game, but the log is thrown away on save. So "I only rebought once" can't be checked, and the "Most rebuys" award has to guess. Fix: save the log with the game (in the same step as B1) and show it, read-only, on the game page.
+- [x] **B10. Keep the rebuy and bust log after the game** · M · Should · DB: yes · Visual: small · [MON-6]
+  Shipped (v2.12.17): every finished game keeps its rebuy/bust/undo log, shown read-only on the game history page. Needs `supabase/migrations/20261213_game_events.sql` applied to production — not yet applied. Saved best-effort, after the real money-critical save, never blocking it. The "Most rebuys" award still estimates from final buy-in totals, not this log — flagged as an easy follow-up once there's real history to use.
 
 - [ ] **B11. Pay-winners should net off what they owe you** · S · Nice · DB: no · Visual: yes · [MON-14]
   The Pay winners page shows what you owe each winner but ignores what that same person still owes you from another game. So you might pay out £30 and then chase them for £20. Fix: show "They owe you £20 on 5 Dec" on their card, with a "settle the difference" option.
@@ -124,8 +124,8 @@
   The daily 8am job confirms every night in the coming week that has 4 or more "yes" votes, one night at a time. People usually vote yes for both Friday and Saturday, so both get confirmed: two "Game on" alerts, two calendar entries and two "Poker tonight" reminders. That can happen even after you've confirmed one night yourself. Fix: one night per weekend. Skip weekends already confirmed, and pick the night with the most yes votes (for ties, see question I7). Also make a second "Game on" alert buzz rather than silently replacing the first.
   Shipped in v2.12.1 (12 Dec 2026). The "Game on" push already had no tag (so it never silently replaced a second alert) — nothing extra needed there.
 
-- [ ] **C2. There's no way to cancel a confirmed night** · M · Should · DB: no · Visual: yes · [BUG-2]
-  Once a night is confirmed, by you or automatically, nothing in the app can undo it. The calendar keeps showing it, the calendar feed keeps publishing it, and "Poker tonight" still goes out. Today the only fix is editing the database. Fix: a "Cancel this game night" button on the calendar day, with an optional "Game's off" alert.
+- [x] **C2. There's no way to cancel a confirmed night** · M · Should · DB: no · Visual: yes · [BUG-2]
+  Shipped (v2.12.20): long-press the calendar day → "Cancel this game night", with an optional "Game's off" alert. "Confirmed" turned out to be recorded in two independent places (a `push_sends` row, and separately `polls.status`/`confirmed_option_id`) — `cancelDate()` undoes both. No migration needed.
 
 - [x] **C3. Reminder alerts: duplicates, and "maybe" voters missed** · S · Should · DB: no · Visual: no · [BUG-8, BUG-17]
   The Monday "Poker weekend coming up" reminder has no once-only guard, so a repeat run sends it to everyone twice. It also nags people who said no to every night. The game-day "Poker tonight" alert skips anyone who said "maybe", and an error while sending can lose that day's reminder for good. Fix: add a once-only guard, skip people who said no to everything, decide about maybes (question I12), and catch the sending error.
@@ -139,8 +139,8 @@
   Profile links turn "Jo-Jo" into "Jo Jo" (no games found) and "DJ" into "Dj". Uploading a photo on that profile then creates a duplicate roster player called "Dj". Name lookups also treat "_" as "any letter". Fix: find the real stored name from the link instead of rebuilding it, and match names exactly.
   Shipped in v2.12.1 (12 Dec 2026).
 
-- [ ] **C6. The live table won't reopen on bad signal (needs checking)** · M · Should · DB: no · Visual: small · [BUG-11, PERF-8]
-  If iPhone closes the home-screen app mid-game and the signal is weak when you reopen it, you get "You're offline" with no way back to the table, even though the game is saved. Fix: add a "Resume live game" button and an automatic retry on the offline page. Better still, let the live-table screen and the app's files open from the phone's stored copy.
+- [x] **C6. The live table won't reopen on bad signal (needs checking)** · M · Should · DB: no · Visual: small · [BUG-11, PERF-8]
+  Shipped, scoped down (v2.12.21): the offline page now offers a direct "Resume live game" button and retries more aggressively. **Not done** — the backlog's "better still" idea: actually caching the live-table route's HTML/JS shell in the service worker so it renders fully offline. That's a bigger, riskier change to `public/sw.js`, deliberately left for Toby's input given its blast radius.
 
 - [ ] **C7. Small behind-the-scenes fixes (one batch)** · M total · Nice · DB: yes (one small rule to prevent a duplicate yearly calendar) · Visual: no · [BUG-13, BUG-14, BUG-20, BUG-21]
   - Calendar set-up can't be repaired if the bank-holiday feed fails on the day.
@@ -166,9 +166,8 @@
   The chart code (about 90 KB) loads on Home even though the chart sits below the fold on a phone, and the full animation code loads on every page, including log-in. Fix: load the charts only when needed. Then load the animation code in a slimmer way (that part needs checking: the size savings are estimates).
   Half-shipped in v2.12.3 (12 Dec 2026): the Recharts-based charts (lifetime profit, rivalry head-to-head) now lazy-load only when rendered, via `LazyLifetimeProfitChart`/`LazyRivalryChart`. The Framer Motion slimming wasn't touched by this branch and is still open.
 
-- [ ] **D5. Look up "who am I?" once per visit** · M · Should · DB: no · Visual: no · [PERF-5, PERF-10]
-  After Home loads, a signed-in phone asks the database 8-10 more questions, several of them the same "what's my account?", so the personal parts pop in late. Fix: load the signed-in account and the next-game poll once and share them across the page. This also provides the admin check that A6 needs.
-  Partly addressed already (not by this branch): `src/lib/supabase/current-user.ts`'s `getSignedInUser` resolves "who am I" from the verified session JWT locally (no network call) instead of hitting Supabase Auth each time, so the repeated lookups are cheap now. Still open: each page/component calls it independently rather than one shared fetch, so this isn't fully "once per visit" yet.
+- [x] **D5. Look up "who am I?" once per visit** · M · Should · DB: no · Visual: no · [PERF-5, PERF-10]
+  Shipped (v2.12.23): the Home page's four separate "who's signed in" lookups (next-game hero, balance chip, stats-strip name, admin ledger tile) now share one resolve via a new `SignedInUserContext`, instead of each subscribing to auth changes independently. No visible behaviour change intended, purely fewer redundant lookups. `NavBar.tsx` deliberately left alone (different lifecycle, already had its own dedup fix). Combined with the already-existing JWT-local `getSignedInUser()` fix noted below, Home now resolves "who am I" once per visit.
 
 - [x] **D6. Speed up the game results page** · S · Should · DB: no · Visual: no · [PERF-6]
   The page everyone opens from the WhatsApp link asks the database about 9 questions one after another. Fix: ask them together, and reuse the saved shared data. That cuts it to about 3 round trips.
@@ -185,14 +184,14 @@
 - [x] **E1. Bigger settle-up buttons** · S · Must · DB: no · Visual: yes · [UX-2]
   Turns out this was already shipped in the 12 Dec session (v2.12.9, "Bigger, safer settle-up buttons") — the checkbox here was simply never ticked. Confirmed on re-check: "I've paid", Confirm, Mark Paid are already full-size (`min-h-10`/`min-h-11`, ~1cm) with readable text, Reject is already a separate, de-emphasized plain-text link well clear of Confirm (not a same-weight twin button), and confirming a payment already pops an "Undo" toast for 7 seconds. The one real gap found and fixed today (v2.12.33): the Revolut/Monzo/PayPal "Pay" buttons on the Account balance card and the game settle-up page were `text-[11px]`, one notch under the readable floor — bumped to `text-xs`. (Same stale-checkbox pattern hit F1 too — see below.)
 
-- [ ] **E2. Proper confirmations for big actions** · S (End Game) / M (all) · Should · DB: no · Visual: yes · [UX-4, UX-17, UX-16]
-  End Game saves to history in one tap. "Lock in this date" (which alerts everyone) uses the phone's plain pop-up, and some deletes have no check at all. Fix: one consistent confirm sheet, such as "End the game and save? 6 players, pot £120". Use it for End Game, Lock in date and deletes, and make it close with Escape on a laptop.
+- [x] **E2. Proper confirmations for big actions** · S (End Game) / M (all) · Should · DB: no · Visual: yes · [UX-4, UX-17, UX-16]
+  Shipped, End Game scope (v2.12.13): End Game now shows a confirm sheet ("End the game and save? 6 players · pot £120.00") before finalizing; the old finalize logic was extracted into `finalizeGame()`, called only from the dialog. The wider M-scope (Lock in date, deletes, consistent everywhere) not extended to those yet.
 
-- [ ] **E3. Live table: Undo near your thumb, and clearer status** · S · Should · DB: no · Visual: yes · [UX-5, UX-21]
-  After a rebuy or bust, the Undo appears at the top of the screen for only 5 seconds. The "Offline" or "On device" status has no explanation on a phone. The settings and reset icons are tiny, and Reset clears the blinds clock with no undo. Fix: show Undo at the bottom for 8-10 seconds, explain the status when tapped, make the icons bigger, and add an Undo to Reset.
+- [x] **E3. Live table: Undo near your thumb, and clearer status** · S · Should · DB: no · Visual: yes · [UX-5, UX-21]
+  Shipped (v2.12.19): bust/rebuy/reset Undo moved to a bottom-anchored banner near the thumb (8-10s), the sync-status pill is now tappable to show its explanation (phones have no hover for the old tooltip), settings/reset icons are bigger (matching the app's existing tap-target convention), and Reset now has its own Undo.
 
-- [ ] **E4. Show "You owe £X" on Home** · S · Should · DB: no · Visual: yes · [UX-8]
-  To see what they owe, players must tap Me and scroll past two cards. Fix: a red "You owe £X" (or green "You're owed £X") chip on Home that links to their balance. On the Me tab, put Balance first when they owe money.
+- [x] **E4. Show "You owe £X" on Home** · S · Should · DB: no · Visual: yes · [UX-8]
+  Shipped (v2.12.11): a red "You owe £X" / green "You're owed £X" balance chip on Home, linking to the Account balance card.
 
 - [x] **E5. Readable small text** · S (quick pass) done / M (whole site) still open · Should · DB: no · Visual: yes · [UX-10]
   Quick-pass shipped (v2.12.31): brightened and resized the small/faint text that mattered (buy-in/cash-out/food labels, dates, "awaiting confirmation", live-table figures) across the money screens, games list and live table, to a 12px floor and a readable grey. The rest of the site is still the bigger M-sized pass, not started.
@@ -218,15 +217,8 @@
 
 *Bigger changes*
 
-- [ ] **E9. Redesign the live table for phones** · M-L · Must · DB: no · Visual: yes (design first) · [UX-1, UX-23]
-  On a phone, the player list sits below the timer, table audit and event log (roughly a full screen of other things), so the host scrolls all night. The totals are off-screen while you type cash-outs, and the rebuy buttons are fixed at £10/£25/£50. Fix:
-  - Players come first, and the timer, audit and log fold away.
-  - A one-line "In £X, out £Y" summary sits in the bottom bar.
-  - Players who have cashed out shrink to compact rows.
-  - "Next level" moves into the More menu.
-  - Rebuy buttons match the night's buy-in.
-
-  Do this together with H5.
+- [x] **E9. Redesign the live table for phones** · M-L · Must · DB: no · Visual: yes (design first) · [UX-1, UX-23]
+  Shipped (v2.12.12): timer/log collapse into a toggle strip below `xl`, a sticky bottom bar (In/Out totals + End Game + MobileActionBar), roster-header "More" menu (seats/chips/add player/cast), cashed-out players collapse to a one-line row, and rebuy chip presets now derive from the night's actual buy-in. H5 (splitting the live-table code into smaller files) not done alongside it — still open, Should-tier, Nice to pair with a future change here.
 
 - [ ] **E10. Rework calendar voting** · M · Should · DB: no · Visual: yes · [UX-7]
   - Tapping a day can only mean "yes" (no maybe or no, unlike Home).
@@ -246,17 +238,17 @@
 - [x] **F1. Get more phones receiving game alerts** · S · Must · DB: no · Visual: yes · [FEAT-1, UX-26]
   Shipped in v2.12.8 (13 Dec 2026): a dismissible "Turn on game alerts" card on Home for signed-in players who don't have alerts on yet (hidden once on/denied/dismissed), with inline iPhone home-screen steps, and an "Alerts on: X of Y players" line on Admin (expandable to the per-player list). The checkbox here was never ticked when it shipped — found and fixed while reviewing this item fresh. Also fixed in v2.12.34: the admin count only checked the website/home-screen registration, not the phone app's own registration, so an app-only player undercounted as "off".
 
-- [ ] **F2. A "Tonight" card for the host** · M · Should · DB: no · Visual: yes · [FEAT-3; replaces previous review 5.5]
-  On game day the Admin card says "No game running", even though the date, venue and yes-list all exist. Fix: show who's in and who hasn't answered, plus a "Start game with these players" button that fills in Create Game for you.
+- [x] **F2. A "Tonight" card for the host** · M · Should · DB: no · Visual: yes · [FEAT-3; replaces previous review 5.5]
+  Shipped (v2.12.22): the admin Home "Game" card now recognizes a confirmed game day — shows tonight's time, "N in / N haven't answered", an avatar row, and a "Start game with these players" button that deep-links to Create Game with those names pre-ticked. No stored venue to show (never recorded, client-only preference) so the card doesn't claim one. The "in" count/avatars are narrowed to players reachable by push (a pre-existing trade-off in `selectGameDayGroups`, not new here).
 
-- [ ] **F3. A "Copy WhatsApp reminder" button for unpaid players** · S · Should · DB: no · Visual: small · [FEAT-5]
-  People without alerts are listed, but you have to write the chasing message yourself. Fix: one button that writes the message with names, amounts and your payment links, like the existing vote reminder.
+- [x] **F3. A "Copy WhatsApp reminder" button for unpaid players** · S · Should · DB: no · Visual: small · [FEAT-5]
+  Shipped (v2.12.10): a WhatsApp chase-message button, matching the existing vote reminder's pattern.
 
 - [x] **F4. One-tap RSVP link for iPhones** · S-M · Should · DB: no · Visual: yes · [FEAT-4]
   Shipped (v2.12.26). `/rsvp/[token]` — a personal, tamper-proof link (reuses the existing signed RSVP token and `/api/rsvp/quick`), no log-in needed, big In/Out buttons. Reminder pushes now point there on web/iPhone; works pasted into WhatsApp too.
 
-- [ ] **F5. Alert Toby when a scheduled job fails** · S · Should · DB: no · Visual: small · [FEAT-13; previous review 4.3]
-  Auto-confirm and payment reminders run on their own. If one fails, nobody finds out until a game doesn't get confirmed. Fix: an alert to your phone on failure, and a "Last run: OK, 08:00" line on Admin.
+- [x] **F5. Alert Toby when a scheduled job fails** · S · Should · DB: no · Visual: small · [FEAT-13; previous review 4.3]
+  Shipped (v2.12.14): a push alert if a scheduled job (auto-confirm, settlement reminders, weekly backup) fails, and a new "Scheduled Jobs" card on Admin showing last-run status. Needs `supabase/migrations/20261213_cron_runs.sql` applied to production — not yet applied.
 
 - [ ] **F6. Next-game card: faces and "Add to my calendar"** · S · Nice · DB: no · Visual: yes · [FEAT-9, FEAT-10]
   Home shows how many said yes, but not who. A calendar feed exists, but there's no button for it anywhere (checked: it's only mentioned in the changelog). Fix: a row of yes-voters' photos, and an "Add to my calendar" button on the next-game card and on Account.
