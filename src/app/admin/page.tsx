@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import {
+  AlertTriangle,
   Banknote,
   ChevronRight,
   Download,
@@ -111,6 +112,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Bring back a game that was deleted.",
         icon: Undo2,
         tone: "text-orange-400 bg-orange-400/10 border-orange-400/25",
+      },
+      {
+        href: "/admin/live-games",
+        title: "Leftover Live Games",
+        blurb: "Find and discard live tables nobody ended.",
+        icon: AlertTriangle,
+        tone: "text-red-400 bg-red-500/10 border-red-400/25",
       },
       {
         href: "/api/admin/export",

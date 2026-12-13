@@ -24,6 +24,8 @@ import { getDeletedGameIds } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
+import { useResumableLiveGameId } from "@/lib/live-games-db";
+import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import { useState, useEffect, useMemo } from "react";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -69,6 +71,8 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const [searchQuery, setSearchQuery] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [selectId, setSelectId] = useState<string | null>(null);
+  const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
+  const resumableLiveGameId = useResumableLiveGameId();
   const supabase = createSupabaseBrowserClient();
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
@@ -180,6 +184,31 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       transition={{ duration: 0.3 }}
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
+      {/* Resume banner for a game already live — same copy/styling as the
+          Home page's hero (HomeHero.tsx) so the message reads the same
+          wherever a player sees it. Demotes "Start New Game" below. */}
+      {resumableLiveGameId && (
+        <Link
+          href={`/games/${resumableLiveGameId}`}
+          className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all mb-4 shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
+        >
+          <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-base md:text-lg font-black tracking-widest uppercase text-red-400">
+              Join live game
+            </p>
+            <p className="text-xs md:text-sm text-white/60 truncate">Pick up where you left off.</p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
+            Join
+            <ChevronRight size={16} aria-hidden="true" />
+          </span>
+        </Link>
+      )}
+
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
@@ -215,19 +244,33 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           )}
 
           {/* Admin only. Players used to see a greyed-out, locked copy of
-              this button, which read as broken rather than "not for you". */}
+              this button, which read as broken rather than "not for you".
+              Demoted to a quiet secondary button (and intercepted with a
+              confirm dialog instead of navigating straight away) while a
+              game is already live — see StartNewGameConfirm. */}
           {isAdminUser ? (
-            <Link href="/games/create" className="w-full sm:w-auto">
-              <button className="w-full relative group overflow-hidden rounded-xl p-[1px]">
-                <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
-                <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors">
-                  <Plus className="text-[#39FF14]" size={18} />
-                  <span className="font-bold text-base tracking-wide text-white group-hover:text-[#39FF14] transition-colors uppercase">
-                    Start New Game
-                  </span>
-                </div>
+            resumableLiveGameId ? (
+              <button
+                type="button"
+                onClick={() => setStartNewGameConfirmOpen(true)}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/60 hover:text-white font-bold text-base tracking-wide uppercase transition-colors"
+              >
+                <Plus size={18} />
+                Start New Game
               </button>
-            </Link>
+            ) : (
+              <Link href="/games/create" className="w-full sm:w-auto">
+                <button className="w-full relative group overflow-hidden rounded-xl p-[1px]">
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
+                  <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors">
+                    <Plus className="text-[#39FF14]" size={18} />
+                    <span className="font-bold text-base tracking-wide text-white group-hover:text-[#39FF14] transition-colors uppercase">
+                      Start New Game
+                    </span>
+                  </div>
+                </button>
+              </Link>
+            )
           ) : null}
         </div>
       </div>
@@ -409,6 +452,13 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           )}
         </div>
       </div>
+
+      {startNewGameConfirmOpen && resumableLiveGameId && (
+        <StartNewGameConfirm
+          resumableId={resumableLiveGameId}
+          onClose={() => setStartNewGameConfirmOpen(false)}
+        />
+      )}
     </motion.main>
   );
 }
