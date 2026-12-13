@@ -28,8 +28,9 @@
 // pushes, no reminders.
 //
 // Also: after the verdict pass, sends the game-weekend push reminder (see
-// src/lib/rsvp-reminders.ts) on the Monday before a first/last weekend of
-// the month. Its result is reported as `summary.reminders`. Then, on the
+// src/lib/rsvp-reminders.ts) every Monday leading up to the soonest
+// upcoming first/last weekend of the month, until it's confirmed. Its
+// result is reported as `summary.reminders`. Then, on the
 // day of a confirmed game, the "Poker tonight" push
 // (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //

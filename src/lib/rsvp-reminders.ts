@@ -1,20 +1,23 @@
 // Game-weekend push reminders (server-only).
 //
-// Called once a day from the poll-housekeeping cron (08:00 UTC). When the
-// Friday REMINDER_DAYS_BEFORE days from today is a first- or last-Friday-of-
-// the-month weekend (the only weekends the group plays), every player with a
-// registered phone who hasn't said "yes" to any day of that weekend gets a
-// nudge to pick their days.
+// Called once a day from the poll-housekeeping cron (08:00 UTC), but only
+// does anything on a Monday. Finds the SOONEST upcoming first- or
+// last-Friday-of-the-month weekend (the only weekends the group plays) and,
+// as long as it isn't already confirmed, reminds every player with a
+// registered phone who hasn't said "yes" to any day of that weekend to pick
+// their days — every Monday between now and that weekend, not just once,
+// so people have the whole week to decide (requested directly, 13 Dec 2026).
 //
-// Skipped when the admin has already confirmed a date that weekend (a
-// push_sends "game-confirmed" row, see /api/push/game-confirmed): that
-// confirmation sent its own "Game on, are you in?" push.
+// Skipped (no reminder, no nudge) when the admin has already confirmed a
+// date that weekend (a push_sends "game-confirmed" row, see
+// /api/push/game-confirmed): that confirmation sent its own "Game on, are
+// you in?" push, and there's nothing left to decide.
 //
 // All date maths uses UTC calendar parts so the server's TZ can't shift days.
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers } from "@/lib/push";
-import { isFirstOrLastWeekend } from "@/lib/polls";
+import { upcomingFirstAndLastWeekends } from "@/lib/polls";
 import {
   claimPushSend,
   fetchPushSendRefs,
@@ -23,9 +26,6 @@ import {
 } from "@/lib/push-sends";
 import { selectWeekendReminderRecipients } from "@/lib/reminder-recipients";
 import { alertAdmins } from "@/lib/admin-alert";
-
-/** 4 days before the Friday = the Monday before the game weekend. */
-export const REMINDER_DAYS_BEFORE = 4;
 
 export type GameWeekendReminderResult =
   | { skipped: true; reason: string; target?: string }
@@ -67,30 +67,25 @@ function formatWeekendRange(friday: Date, sunday: Date): string {
 export async function sendGameWeekendReminders(
   now: Date = new Date(),
 ): Promise<GameWeekendReminderResult> {
-  // ---- Which weekend? ------------------------------------------------------
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth();
-  const d = now.getUTCDate() + REMINDER_DAYS_BEFORE;
-  const friday = utcDate(y, m, d);
-  const fridayIso = isoDate(friday);
+  const todayIso = isoDate(now);
 
-  if (friday.getUTCDay() !== 5) {
-    return { skipped: true, reason: "target is not a Friday", target: fridayIso };
+  // ---- Only on a Monday ------------------------------------------------------
+  if (now.getUTCDay() !== 1) {
+    return { skipped: true, reason: "today is not Monday", target: todayIso };
   }
-  // isFirstOrLastWeekend works on local calendar parts; build a local date
-  // from the UTC parts so the comparison is TZ-independent.
-  const fridayLocal = new Date(
-    friday.getUTCFullYear(),
-    friday.getUTCMonth(),
-    friday.getUTCDate(),
-  );
-  if (!isFirstOrLastWeekend(fridayLocal)) {
-    return {
-      skipped: true,
-      reason: "not a first/last weekend of the month",
-      target: fridayIso,
-    };
+
+  // ---- Which weekend? --------------------------------------------------------
+  // The soonest upcoming first/last weekend, however far off — not fixed to
+  // "4 days from today" any more, so the same weekend gets a reminder on
+  // every Monday leading up to it. upcomingFirstAndLastWeekends works on
+  // local calendar parts; its Friday is rebuilt into this file's own UTC
+  // date maths immediately below so the rest of the function is unaffected.
+  const slot = upcomingFirstAndLastWeekends(now, 1)[0];
+  if (!slot) {
+    return { skipped: true, reason: "no upcoming first/last weekend found", target: todayIso };
   }
+  const friday = utcDate(slot.friday.getFullYear(), slot.friday.getMonth(), slot.friday.getDate());
+  const fridayIso = isoDate(friday);
 
   // Fri, Sat, Sun, Mon (Mon covers bank-holiday weekends).
   const weekendDates = [0, 1, 2, 3].map((i) =>
@@ -156,9 +151,10 @@ export async function sendGameWeekendReminders(
   // asked for his own reminder alongside the player one below — same
   // weekends (a real, still-open playing weekend), same cadence, but fires
   // even if every reachable app user already has an answer (recipients.length
-  // below can be 0 while WhatsApp stragglers still need the nudge). Own
-  // idempotency key so a cron retry doesn't nag him twice.
-  const whatsappClaim = await claimPushSend(sb, "whatsapp-reminder-nudge", fridayIso);
+  // below can be 0 while WhatsApp stragglers still need the nudge). Keyed by
+  // (today, weekend) rather than just the weekend, so it repeats every
+  // Monday until the weekend is confirmed, not just once.
+  const whatsappClaim = await claimPushSend(sb, "whatsapp-reminder-nudge", `${todayIso}:${fridayIso}`);
   if (whatsappClaim.status === "claimed") {
     try {
       await alertAdmins(
@@ -194,10 +190,12 @@ export async function sendGameWeekendReminders(
     return { skipped: false, weekend: fridayIso, recipients: 0, sent: 0, errors: [] };
   }
 
-  // ---- Once per weekend ----------------------------------------------------
-  const claim = await claimPushSend(sb, "weekend-reminder", fridayIso);
+  // ---- Once per Monday, for this weekend ------------------------------------
+  // Keyed by (today, weekend), not just the weekend, so the same upcoming
+  // weekend gets a fresh reminder every Monday instead of only once.
+  const claim = await claimPushSend(sb, "weekend-reminder", `${todayIso}:${fridayIso}`);
   if (claim.status === "duplicate") {
-    return { skipped: true, reason: "already sent for this weekend", target: fridayIso };
+    return { skipped: true, reason: "already sent this Monday for this weekend", target: fridayIso };
   }
   if (claim.status === "error") throw new Error(`claim: ${claim.error}`);
 
@@ -229,7 +227,7 @@ export async function sendGameWeekendReminders(
 
   // Nothing got through: free the claim so a re-run can try again.
   if (sent === 0 && errors.length > 0) {
-    const releaseErr = await releasePushSend(sb, "weekend-reminder", fridayIso);
+    const releaseErr = await releasePushSend(sb, "weekend-reminder", `${todayIso}:${fridayIso}`);
     if (releaseErr) errors.push(`release: ${releaseErr}`);
   }
 
