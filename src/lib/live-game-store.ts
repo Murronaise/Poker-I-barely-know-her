@@ -148,6 +148,14 @@ export type LiveGameSnapshot = {
   meta?: {
     venue?: string;
     /**
+     * The night's starting buy-in (from the create form's `?buyin=` query),
+     * carried the same way `venue` is so a game resumed on another device
+     * (opened as a bare `/games/<id>`, no query string) still derives its
+     * rebuy chip amounts from the right buy-in instead of falling back to
+     * the generic presets. Absent/0 when the night has no configured buy-in.
+     */
+    defaultBuyIn?: number;
+    /**
      * Admin "test game": runs the full live flow but is never written to
      * `games` / `game_players`, so it can't reach stats, leaderboards,
      * history, recaps or settlements. See src/lib/test-games.ts.

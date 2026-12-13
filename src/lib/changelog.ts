@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.12",
+    date: "December 13, 2026",
+    summary: "Live table redesigned for phones",
+    items: [
+      { type: "feature", text: "On a phone, the live table now shows players first — the timer, table audit and event log fold away behind a compact \"blinds + time left\" strip you can tap open when you need them, instead of making you scroll past a full screen of them every time." },
+      { type: "improvement", text: "A sticky bar at the bottom now always shows \"In £X · Out £Y\" next to the End Game button, so the totals stay on screen while you're typing in cash-outs." },
+      { type: "improvement", text: "Players who've already cashed out collapse to a single compact row (name and net only), so the players still in the game aren't buried underneath everyone who's left." },
+      { type: "improvement", text: "Rebuy buttons now offer half / full / double the night's actual buy-in instead of a fixed £10/£25/£50, on both phone and desktop." },
+      { type: "improvement", text: "\"Next Level\" and the other host tools (draw seats, count chips, add player, cast to TV) moved into a new \"More\" menu on phones, out of the way of the players you're actually managing." },
+    ],
+  },
+  {
     version: "2.12.11",
     date: "December 13, 2026",
     summary: "Balance chip on Home",

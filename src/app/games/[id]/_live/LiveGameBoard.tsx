@@ -18,6 +18,8 @@ import {
   UserPlus,
   Armchair,
   Coins,
+  Clock,
+  ChevronDown,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
@@ -46,7 +48,7 @@ import { loadRememberedChipSet, type ChipCountState, type ChipDenom } from "@/li
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
 import {
-  REBUY_PRESETS,
+  rebuyPresetsFor,
   calculateSessionDuration,
   type GameEvent,
   type KnownPlayer,
@@ -56,6 +58,7 @@ import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import MobileActionBar from "./MobileActionBar";
+import MoreMenu from "./MoreMenu";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, ShortcutsDialog } from "./dialogs";
@@ -97,6 +100,10 @@ export default function LiveGameBoard({
   // A game restored on another device opens as a bare /games/<id>, so the
   // venue travels inside the snapshot too.
   const venue = venueQuery || restored?.meta?.venue || DEFAULT_VENUE;
+  // Same reasoning as venue: a game restored on another device opens as a
+  // bare /games/<id>, so the night's buy-in (used to size the rebuy chips)
+  // has to travel inside the snapshot too, not just the URL.
+  const defaultBuyIn = buyInQuery || restored?.meta?.defaultBuyIn || 0;
   // Admin test game: never saved to `games` (see src/lib/test-games.ts).
   const isTest = restored ? restored.meta?.test === true : searchParams.get(TEST_GAME_PARAM) === "1";
 
@@ -178,6 +185,11 @@ export default function LiveGameBoard({
 
   // Config Override State
   const [showConfig, setShowConfig] = useState(false);
+  // E9: below `xl`, the Timer card / TableAudit / EventLog fold away behind
+  // the compact blinds-and-time strip above the player list — collapsed by
+  // default so players are the first thing the host sees. Always expanded
+  // at `xl` and up regardless of this (desktop/tablet is unchanged).
+  const [showTimerDetails, setShowTimerDetails] = useState(false);
   const [editSmallBlind, setEditSmallBlind] = useState<number | string>(parseFloat(sbQuery));
   const [editBigBlind, setEditBigBlind] = useState<number | string>(parseFloat(bbQuery));
   const [editTimerMinutes, setEditTimerMinutes] = useState<number | string>(initialMinutes);
@@ -379,7 +391,11 @@ export default function LiveGameBoard({
     const snapshot: LiveGameSnapshot = {
       v: 3,
       updatedAt,
-      meta: isTest ? { venue, test: true } : { venue },
+      meta: {
+        venue,
+        ...(defaultBuyIn > 0 ? { defaultBuyIn } : {}),
+        ...(isTest ? { test: true } : {}),
+      },
       players,
       events: serializedEvents,
       // A running level is saved as running with its end time, so a reload
@@ -403,7 +419,7 @@ export default function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, isTest, restored, sync, seating, chips, schedule]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer
@@ -1033,6 +1049,9 @@ export default function LiveGameBoard({
 
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
   const totalCashOuts = players.reduce((sum, p) => sum + (p.cashOut || 0), 0);
+  // Rebuy chip amounts derived from the night's buy-in (half / full / double);
+  // falls back to the generic REBUY_PRESETS when there's no buy-in configured.
+  const rebuyPresets = useMemo(() => rebuyPresetsFor(defaultBuyIn), [defaultBuyIn]);
 
   const calculateResults = () => {
     const missing = players.filter((p) => p.cashOut === null);
@@ -1202,16 +1221,49 @@ export default function LiveGameBoard({
     return players.map((p) => {
       const cashedOut = p.cashOut !== null;
       const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
+
+      // E9: a settled player shrinks to one compact row (avatar, name, net)
+      // instead of the full buy-in/food/cash-out/rebuy card — on a long
+      // roster that's most of the list by the end of the night, and none of
+      // it is still actionable except Undo.
+      if (cashedOut) {
+        return (
+          <div
+            key={p.name}
+            className="rounded-lg border border-white/5 bg-black/30 opacity-75 px-3 py-2 flex items-center gap-2.5"
+          >
+            <PlayerAvatar
+              name={p.name}
+              avatarUrl={p.avatar_url}
+              size={28}
+              className="rounded-full border border-white/10 shrink-0"
+            />
+            <span className="text-sm font-bold flex-1 truncate">{p.name}</span>
+            <span
+              className={`text-sm font-black tabular-nums shrink-0 ${
+                net >= 0 ? "text-[#39FF14]" : "text-red-400"
+              }`}
+            >
+              {formatMoney(net, { signed: true })}
+            </span>
+            <button
+              onClick={() => undoBust(p.name)}
+              title="Undo cash-out"
+              aria-label={`Undo ${p.name}'s cash-out`}
+              className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border border-red-500/30 transition-colors shrink-0"
+            >
+              <Undo2 size={13} />
+            </button>
+          </div>
+        );
+      }
+
       return (
         <div
           key={p.name}
-          className={`rounded-xl border p-3 flex flex-col gap-3 transition-colors ${
-            cashedOut
-              ? "bg-black/30 border-white/5 opacity-75"
-              : "bg-white/[0.03] border-white/10"
-          }`}
+          className="rounded-xl border p-3 flex flex-col gap-3 transition-colors bg-white/[0.03] border-white/10"
         >
-          {/* Header — avatar + name + bust/undo */}
+          {/* Header — avatar + name + bust */}
           <div className="flex items-center gap-3">
             <PlayerAvatar
               name={p.name}
@@ -1223,27 +1275,17 @@ export default function LiveGameBoard({
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-bold truncate">{p.name}</span>
               </div>
-              <span className={`text-xs ${cashedOut ? "text-white/40" : "text-[#39FF14]/70"} tabular-nums`}>
-                {cashedOut ? "Cashed out" : `${formatMoney(p.buyIn)} in`}
+              <span className="text-xs text-[#39FF14]/70 tabular-nums">
+                {formatMoney(p.buyIn)} in
               </span>
             </div>
-            {cashedOut ? (
-              <button
-                onClick={() => undoBust(p.name)}
-                title="Undo cash-out"
-                className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 font-bold text-xs uppercase tracking-widest border border-red-500/30 transition-colors shrink-0"
-              >
-                <Undo2 size={14} /> Undo
-              </button>
-            ) : (
-              <button
-                onClick={() => bustPlayer(p.name)}
-                title="Mark as busted (cash-out £0)"
-                className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-white/5 hover:bg-red-500/15 active:bg-red-500/25 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
-              >
-                <Skull size={14} /> Bust
-              </button>
-            )}
+            <button
+              onClick={() => bustPlayer(p.name)}
+              title="Mark as busted (cash-out £0)"
+              className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-white/5 hover:bg-red-500/15 active:bg-red-500/25 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
+            >
+              <Skull size={14} /> Bust
+            </button>
           </div>
 
           {/* Money inputs — 3 columns so they line up vertically */}
@@ -1302,34 +1344,22 @@ export default function LiveGameBoard({
 
           {/* Rebuy presets + running net */}
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-            {!cashedOut ? (
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold tracking-widest uppercase text-white/40 mr-1">Rebuy</span>
-                {REBUY_PRESETS.map((amt) => (
-                  <button
-                    key={amt}
-                    onClick={() => rebuyPlayer(p.name, amt)}
-                    title={`Add £${amt} to buy-in`}
-                    className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
-                  >
-                    <Plus size={11} />
-                    {amt}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <span className="text-[10px] font-bold tracking-widest uppercase text-white/30">
-                — settled —
-              </span>
-            )}
-            <span
-              className={`text-lg font-black tabular-nums shrink-0 ${
-                cashedOut ? (net >= 0 ? "text-[#39FF14]" : "text-red-400") : "text-white/30"
-              }`}
-            >
-              {cashedOut
-                ? formatMoney(net, { signed: true })
-                : formatMoney(-p.buyIn)}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-bold tracking-widest uppercase text-white/40 mr-1">Rebuy</span>
+              {rebuyPresets.map((amt) => (
+                <button
+                  key={amt}
+                  onClick={() => rebuyPlayer(p.name, amt)}
+                  title={`Add £${amt} to buy-in`}
+                  className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
+                >
+                  <Plus size={11} />
+                  {formatMoney(amt)}
+                </button>
+              ))}
+            </div>
+            <span className="text-lg font-black tabular-nums shrink-0 text-white/30">
+              {formatMoney(-p.buyIn)}
             </span>
           </div>
         </div>
@@ -1339,9 +1369,10 @@ export default function LiveGameBoard({
     // the draft buffer. A keystroke that changes the draft but not the parsed
     // number (the "." in "6.", the trailing "0" in "6.30") leaves `players`
     // untouched, so without this dep the memo wouldn't recompute and the
-    // character would appear to be swallowed.
+    // character would appear to be swallowed. `rebuyPresets` is read inside
+    // too (the rebuy chip amounts).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [players, inputDrafts]);
+  }, [players, inputDrafts, rebuyPresets]);
 
   // ===================== Spreadsheet ROW (memo) =====================
   const tableBody = useMemo(() => {
@@ -1393,7 +1424,7 @@ export default function LiveGameBoard({
           <td className="px-2 py-4">
             {!cashedOut && (
               <div className="flex gap-1 justify-center">
-                {REBUY_PRESETS.map((amt) => (
+                {rebuyPresets.map((amt) => (
                   <button
                     key={amt}
                     onClick={() => rebuyPlayer(p.name, amt)}
@@ -1401,7 +1432,7 @@ export default function LiveGameBoard({
                     className="text-sm font-bold tracking-wider uppercase px-2 py-1 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors flex items-center gap-0.5"
                   >
                     <Plus size={9} />
-                    {amt}
+                    {formatMoney(amt)}
                   </button>
                 ))}
               </div>
@@ -1488,9 +1519,10 @@ export default function LiveGameBoard({
     });
     // `inputDrafts` is required here for the same reason as the mobile cards:
     // decimal keystrokes that don't move the parsed number must still trigger
-    // a re-render or they get swallowed in the input.
+    // a re-render or they get swallowed in the input. `rebuyPresets` is read
+    // inside too (the rebuy chip amounts).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [players, inputDrafts]);
+  }, [players, inputDrafts, rebuyPresets]);
 
   // The "no players" fallback only fires when the URL is empty AND we don't
   // have a restored snapshot — otherwise a hard refresh that loses the
@@ -1518,9 +1550,20 @@ export default function LiveGameBoard({
   return (
     <main className="flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
       {isTest && <TestGameBanner />}
-      {/* LEFT COLUMN — Timer + Audit + End */}
-      <aside className="xl:w-[340px] shrink-0 flex flex-col gap-3 min-h-0">
-        {/* Timer Card with gradient drain */}
+      {/* LEFT COLUMN — Timer + Audit + End.
+          E9: below `xl`, this moves visually AFTER the player roster (order
+          classes only — DOM position is unchanged, so xl:+ is untouched) so
+          the host sees players first instead of scrolling past the timer,
+          audit and log every time. */}
+      <aside className="order-2 xl:order-1 xl:w-[340px] shrink-0 flex flex-col gap-3 min-h-0">
+        {/* Timer Card with gradient drain. Below `xl` this whole card, plus
+            TableAudit and EventLog, fold away behind the compact strip in
+            the player section above — expanded here only when toggled, or
+            unconditionally at `xl` and up (desktop/tablet is unchanged). */}
+        <div
+          id="live-timer-details"
+          className={`${showTimerDetails ? "flex" : "hidden"} xl:flex flex-col gap-3 min-h-0`}
+        >
         <div
           className={`relative rounded-2xl border overflow-hidden shrink-0 transition-colors ${
             expired
@@ -1648,6 +1691,7 @@ export default function LiveGameBoard({
         <TableAudit players={players} sessionSeconds={sessionSeconds} />
 
         <EventLog events={events} onSelect={(ev) => setFixingId(ev.id)} />
+        </div>
 
         {chips && (
           <ChipBalanceFlag
@@ -1655,10 +1699,14 @@ export default function LiveGameBoard({
             onOpen={() => setHostTool({ kind: "chips", initialSet: chips.set })}
           />
         )}
+        {/* E9: below `xl` this moves into the sticky bottom bar (next to the
+            In/Out totals) instead of sitting here, where it'd be buried
+            under the (collapsed) timer/audit/log and the player list.
+            Desktop/tablet (xl:+) keeps it exactly as it was. */}
         <button
           onClick={calculateResults}
           disabled={finalizing}
-          className="w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
         >
           End Game
         </button>
@@ -1669,7 +1717,7 @@ export default function LiveGameBoard({
           3-column grid so Buy-in / Food / Cash Out line up the way you'd
           read them on a sheet of paper.
           Tablet+ (md:): original spreadsheet table with sticky player col. */}
-      <section className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+      <section className="order-1 xl:order-2 md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col">
         <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0 bg-black/30">
           <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Live Table</h2>
           <div className="flex items-center gap-3">
@@ -1707,8 +1755,53 @@ export default function LiveGameBoard({
             >
               <UserPlus size={12} /> Add
             </button>
+            {/* Phones only — Seats/Chips/TV/Add above are `hidden md:inline-flex`,
+                so below md they'd otherwise vanish with no replacement. */}
+            <MoreMenu
+              expired={expired}
+              onNextLevel={advanceToNextLevel}
+              onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
+              onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
+              onAddPlayer={openAddPlayer}
+              onTv={() => setShowTv(true)}
+            />
           </div>
         </div>
+
+        {/* Sticky-free compact blinds + time-left strip (E9): shown above the
+            player list on phones and narrow tablets so the host sees the
+            clock at a glance without opening the (now-collapsed) Timer card.
+            Tapping it toggles `showTimerDetails`, which reveals the full
+            Timer/Audit/Log block in the aside below. Desktop/tablet (xl:+)
+            doesn't need this — that block is always visible there. */}
+        <button
+          type="button"
+          onClick={() => setShowTimerDetails((v) => !v)}
+          aria-expanded={showTimerDetails}
+          aria-controls="live-timer-details"
+          className={`xl:hidden w-full px-3 py-2 flex items-center justify-between gap-2 border-b shrink-0 transition-colors ${
+            expired
+              ? "border-red-500/30 bg-red-500/10"
+              : lowTime
+                ? "border-yellow-400/30 bg-yellow-400/10"
+                : "border-[#39FF14]/20 bg-[#39FF14]/10"
+          }`}
+        >
+          <span className="flex items-center gap-2 text-sm font-black tabular-nums text-white/80 min-w-0 truncate">
+            <Clock
+              size={14}
+              className={`shrink-0 ${expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"}`}
+            />
+            {formatMoney(smallBlind)} / {formatMoney(bigBlind)}{" "}
+            <span className={expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"}>
+              {formatTime(timeLeft)}
+            </span>
+          </span>
+          <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-white/40 shrink-0">
+            {showTimerDetails ? "Hide" : "Show"} timer & log
+            <ChevronDown size={11} className={`transition-transform ${showTimerDetails ? "rotate-180" : ""}`} />
+          </span>
+        </button>
 
         {/* Mobile cards */}
         <div className="md:hidden p-3 flex flex-col gap-2 overflow-y-auto">
@@ -1819,21 +1912,47 @@ export default function LiveGameBoard({
         {showTv && <TvCastSheet gameId={gameId} onClose={() => setShowTv(false)} />}
       </AnimatePresence>
 
-      {/* Phones: sticky bottom action bar (the tab bar is hidden on this route) */}
-      <MobileActionBar
-        isRunning={isRunning}
-        expired={expired}
-        lowTime={lowTime}
-        onBreak={onBreak}
-        blindLevel={blindLevel}
-        clock={formatTime(timeLeft)}
-        blinds={`${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`}
-        onToggle={toggleTimer}
-        onAdd={openAddPlayer}
-        onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
-        onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
-        onTv={() => setShowTv(true)}
-      />
+      {/* Below xl (the tab bar is already hidden on this route): one sticky
+          footer holding both new rows — In/Out totals + End Game (E9), and
+          on phones only the existing timer quick-controls underneath it.
+          They share this single sticky container instead of each owning
+          their own `position: sticky`, which would otherwise have both
+          fighting to sit at the viewport's bottom edge at once. */}
+      <div className="xl:hidden sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#0E1117]/90 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-center gap-2.5 px-3 py-2 border-t border-white/10">
+          <span className="flex-1 min-w-0 text-xs font-bold tabular-nums text-white/70 truncate">
+            In <span className="text-[#39FF14]">{formatMoney(totalBuyIns)}</span>
+            {" · "}Out <span className="text-white/90">{formatMoney(totalCashOuts)}</span>
+          </span>
+          <button
+            type="button"
+            onClick={calculateResults}
+            disabled={finalizing}
+            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-[11px] uppercase tracking-widest hover:bg-[#39FF14]/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+          >
+            End Game
+          </button>
+        </div>
+        {/* Phones only — tablets (md-xl) already show Seats/Chips/TV/Add
+            inline in the roster header, so they don't need this row too. */}
+        <div className="md:hidden">
+          <MobileActionBar
+            bare
+            isRunning={isRunning}
+            expired={expired}
+            lowTime={lowTime}
+            onBreak={onBreak}
+            blindLevel={blindLevel}
+            clock={formatTime(timeLeft)}
+            blinds={`${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`}
+            onToggle={toggleTimer}
+            onAdd={openAddPlayer}
+            onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
+            onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
+            onTv={() => setShowTv(true)}
+          />
+        </div>
+      </div>
     </main>
   );
 }
