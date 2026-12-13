@@ -19,7 +19,7 @@ export type UndoBannerState = {
   onUndo: () => void;
 };
 
-/** 8-10s window per the backlog ask — see docs/site-review-2026-12.md E3. */
+/** 8-10s window per the backlog ask — see docs/site-review-2026-12-11.md E3. */
 const AUTO_DISMISS_MS = 9000;
 
 export default function UndoBanner({
