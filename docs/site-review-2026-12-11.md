@@ -300,6 +300,7 @@
 
 - [ ] **G3. Delete dead code and template files** · S · Nice · DB: no · Visual: no · [BUG-24, CFG-10]
   Two unused banner components, several unused helper functions and five leftover starter-template images.
+  Checked 13 Dec 2026: the two specific, checkable claims are already gone — no leftover starter-template images in `public/` (only real app icons), and every `*Banner*` component (`TestGameBanner`, `YearlyRecapBanner`, plus today's new `UndoBanner`) has a real caller. "Several unused helper functions" is unverified either way — finding those safely needs a proper dead-code tool (none installed; grep alone risks false positives on dynamic/re-exported usage), not worth installing one for a Nice-tier item. Left open for that reason, not because nothing was checked.
 
 - [ ] **G4. Tidy the Admin page and Site Activity** · S-M · Nice · DB: no · Visual: yes · [FEAT-18, FEAT-19, SEC-11, PERF-12]
   The Admin page lists 8 tools in no clear order. Site Activity is the biggest admin page, but its real use is "who hasn't opened the app lately?". Visit records (including emails and phone types) are kept forever, and fake visits can be added. Fix:
