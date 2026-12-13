@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.25` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.26` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -166,22 +166,34 @@ In order, each built in its own worktree by a subagent, independently reviewed
     controller's logic very carefully, and by `npm run check`, but the
     actual end-to-end scenario can't be exercised without applying the
     migration and trying it with two phones.
-- **v2.12.25 — Toby's WhatsApp-reminder nudge (directly requested, not from
-  the backlog doc)**: on the same Monday the app already pushes players
-  "pick your days" (4 days before a first/last-weekend-of-the-month
-  Friday, only when that weekend isn't already confirmed —
-  `src/lib/rsvp-reminders.ts`), Toby now also gets his own admin push,
-  "Post the voting reminder on WhatsApp" — since some players only ever
-  see the WhatsApp group, not the app. Reuses `alertAdmins()` (built for
-  F5) and fires even if every reachable app user already answered, with
-  its own `push_sends` idempotency key (`whatsapp-reminder-nudge`) so a
-  cron retry can't nag him twice. **Worth checking with Toby**: he asked
-  for "every Monday" — this fires on the SAME cadence the existing player
-  reminder already uses (only Mondays before an actual first/last-weekend
-  playing date, not every single calendar Monday). If he means literally
-  every Monday regardless, the gating needs loosening; I went with
-  reusing the existing, already-correct cadence rather than guessing at a
-  bigger behavior change to a production notification system.
+- **v2.12.25 — Toby's WhatsApp-reminder nudge, every Monday (directly
+  requested, not from the backlog doc)**: on the same Monday the app pushes
+  players "pick your days", Toby now also gets his own admin push, "Post
+  the voting reminder on WhatsApp" — since some players only ever see the
+  WhatsApp group, not the app. Reuses `alertAdmins()` (built for F5) and
+  fires even if every reachable app user already answered, with its own
+  `push_sends` idempotency key (`whatsapp-reminder-nudge`). First cut tied
+  this to the existing "4 days before the Friday" cadence; Toby then asked
+  for literally every Monday ("gives plenty of time... to decide during the
+  week"), so `sendGameWeekendReminders` (`src/lib/rsvp-reminders.ts`) was
+  reworked to find the soonest upcoming first/last weekend via
+  `upcomingFirstAndLastWeekends()` regardless of distance, and both the
+  player push and the WhatsApp nudge are now keyed by `(today, weekend)`
+  instead of just `weekend`, so they repeat every Monday until that
+  weekend is confirmed (then nothing, since there's nothing left to decide).
+- **v2.12.26 F4** — One-tap RSVP link for iPhones/WhatsApp. New
+  `/rsvp/[token]` page (reuses the existing signed `rsvp-action-token.ts`
+  and `/api/rsvp/quick` — no new verify/write logic), no log-in needed, big
+  In/Out buttons, works pasted straight into WhatsApp. `web-push.ts`'s
+  per-user payload now points `url` at this page for any message carrying
+  `rsvp` (iPhone ignores notification action buttons and just opens `url`
+  on tap); the native/Expo sender (`push.ts`) and non-rsvp web-push
+  messages are untouched. Live-verified against the real production
+  Supabase data (question state, invalid-token and date-passed expired
+  states); the success/confirmed-state render after an actual write was
+  not exercised against production (would need a disposable test poll —
+  ask first), but it's the same component logic with `ok:true` instead of
+  the error branch, and type-checks/builds fine.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -219,9 +231,8 @@ player), B3 (editing a game after payment), B5's part 2 (per-player
 conflict differences in the "Load latest / Keep mine" prompt — part 1, the
 actual race fix, is done, see above), E5 (readable small text), E7
 (screen-reader/keyboard basics), E10 (rework calendar voting), E11
-(smoother sign-up/log-in), F4 ("needs checking" — one-tap RSVP for
-iPhones), F10's quarterly season-wrap alert (the "check" half is done, see
-above).
+(smoother sign-up/log-in), F10's quarterly season-wrap alert (the "check"
+half is done, see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.

@@ -266,8 +266,8 @@
 - [ ] **F3. A "Copy WhatsApp reminder" button for unpaid players** · S · Should · DB: no · Visual: small · [FEAT-5]
   People without alerts are listed, but you have to write the chasing message yourself. Fix: one button that writes the message with names, amounts and your payment links, like the existing vote reminder.
 
-- [ ] **F4. One-tap RSVP link for iPhones (needs checking)** · S-M · Should · DB: no · Visual: yes · [FEAT-4]
-  iPhones ignore the In/Out buttons on notifications, so iPhone users must open the app and find the date. Fix: a personal, tamper-proof link that needs no log-in and opens a page with big In and Out buttons. You can paste it into WhatsApp too.
+- [x] **F4. One-tap RSVP link for iPhones** · S-M · Should · DB: no · Visual: yes · [FEAT-4]
+  Shipped (v2.12.26). `/rsvp/[token]` — a personal, tamper-proof link (reuses the existing signed RSVP token and `/api/rsvp/quick`), no log-in needed, big In/Out buttons. Reminder pushes now point there on web/iPhone; works pasted into WhatsApp too.
 
 - [ ] **F5. Alert Toby when a scheduled job fails** · S · Should · DB: no · Visual: small · [FEAT-13; previous review 4.3]
   Auto-confirm and payment reminders run on their own. If one fails, nobody finds out until a game doesn't get confirmed. Fix: an alert to your phone on failure, and a "Last run: OK, 08:00" line on Admin.
