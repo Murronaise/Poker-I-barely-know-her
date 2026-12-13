@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.26` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.27` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -194,6 +194,24 @@ In order, each built in its own worktree by a subagent, independently reviewed
   not exercised against production (would need a disposable test poll —
   ask first), but it's the same component logic with `ok:true` instead of
   the error branch, and type-checks/builds fine.
+- **v2.12.27 A3 ("S (alert)" scope only, not the "M (approval step)"
+  scope — I6 already answered "just alert, no approval gate")**: new
+  `POST /api/signup/check-existing-player`, called fire-and-forget right
+  after signup and right after login (covers both the immediate-session
+  case and the email-confirmation-required case). Reads the CALLER'S OWN
+  session (never a client-supplied name) and its locked `player_name`,
+  checks `game_players` for a case-insensitive match, and calls the
+  existing `alertAdmins()` (built for F5) if the name already has game
+  history. Idempotent per user (`push_sends` "player-claim-alert") since
+  `player_name` can never change after signup — a later login just
+  short-circuits. **Not live-tested end-to-end**: that would mean either
+  creating a real account against production or risking a real push to
+  Toby's phone, both of which need his go-ahead first; verified by code
+  review against the already-exercised `admin-alert.ts`/`push-sends.ts`
+  patterns and `npm run check`. The backlog item's other half — the
+  Players page's "Verified" badge, which currently means only "has an
+  account", not "is who they say they are" — was deliberately left
+  untouched; worth a separate look if Toby still wants that reworded.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -226,8 +244,7 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 ## Not yet started (rough priority order from the backlog doc)
 
-Should-tier, not yet even scoped this session: A3 (alert on account-claims-
-player), B3 (editing a game after payment), B5's part 2 (per-player
+Should-tier, not yet even scoped this session: B3 (editing a game after payment), B5's part 2 (per-player
 conflict differences in the "Load latest / Keep mine" prompt — part 1, the
 actual race fix, is done, see above), E5 (readable small text), E7
 (screen-reader/keyboard basics), E10 (rework calendar voting), E11
