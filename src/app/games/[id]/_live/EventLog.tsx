@@ -38,7 +38,7 @@ export default function EventLog({
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden md:flex-1 md:min-h-0 flex flex-col max-h-[280px] md:max-h-none">
       <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
         <h3 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Events</h3>
-        <span className="text-xs font-mono text-white/30">
+        <span className="text-xs font-mono text-white/50">
           {onSelect ? "tap to fix · " : ""}
           {events.length}
         </span>
@@ -57,11 +57,11 @@ export default function EventLog({
                 </p>
               </div>
               {state !== "active" && (
-                <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400/80 shrink-0">
+                <span className="text-xs font-bold uppercase tracking-widest text-yellow-400/80 shrink-0">
                   {state === "removed" ? "undone" : "edited"}
                 </span>
               )}
-              <span className="text-xs font-mono text-white/20 shrink-0">{hhmm(ev.ts)}</span>
+              <span className="text-xs font-mono text-white/50 shrink-0">{hhmm(ev.ts)}</span>
             </>
           );
           const row = "flex items-center gap-2 px-2 py-2 min-h-11 md:min-h-0 md:py-1.5 rounded-lg transition-colors";

@@ -93,7 +93,7 @@ export default function MobileActionBar({
             <p className={`text-xl font-black tabular-nums ${clockColor} ${expired ? "animate-pulse" : ""}`}>
               {clock}
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/45 truncate">
+            <p className="text-xs font-bold uppercase tracking-widest text-white/55 truncate">
               {onBreak ? "Break" : `L${blindLevel}`} · {blinds}
             </p>
           </div>
@@ -163,25 +163,25 @@ export default function MobileActionBar({
                       <button type="button" onClick={pick(onSeats)} aria-label="Seats" className={tile}>
                         <Armchair size={20} className="text-white/80" />
                       </button>
-                      <span className="text-[10px] font-bold tracking-widest uppercase text-white/50">Seats</span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/50">Seats</span>
                     </div>
                     <div className="flex flex-col items-stretch gap-1.5 text-center">
                       <button type="button" onClick={pick(onChips)} aria-label="Chips" className={tile}>
                         <Coins size={20} className="text-white/80" />
                       </button>
-                      <span className="text-[10px] font-bold tracking-widest uppercase text-white/50">Chips</span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/50">Chips</span>
                     </div>
                     <div className="flex flex-col items-stretch gap-1.5 text-center">
                       <button type="button" onClick={pick(onTv)} aria-label="TV" className={tile}>
                         <MonitorPlay size={20} className="text-white/80" />
                       </button>
-                      <span className="text-[10px] font-bold tracking-widest uppercase text-white/50">TV</span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/50">TV</span>
                     </div>
                   </>
                 )}
                 <div className="flex flex-col items-stretch gap-1.5 text-center">
                   <SoundControl className={tile} align="right" side="top" />
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-white/50">Sound</span>
+                  <span className="text-xs font-bold tracking-widest uppercase text-white/50">Sound</span>
                 </div>
               </div>
             </motion.div>

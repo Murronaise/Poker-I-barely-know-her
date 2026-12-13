@@ -372,7 +372,7 @@ export default function AccountPage() {
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
                     <BadgeCheck size={10} />
                     Verified
                   </span>
@@ -569,7 +569,7 @@ export default function AccountPage() {
                 Monzo
               </label>
               <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 focus-within:border-[#39FF14] focus-within:ring-1 focus-within:ring-[#39FF14]/50 transition-colors">
-                <span className="text-white/30 text-sm shrink-0">monzo.me/</span>
+                <span className="text-white/45 text-sm shrink-0">monzo.me/</span>
                 <input
                   type="text"
                   value={monzoHandle}
@@ -587,7 +587,7 @@ export default function AccountPage() {
                 PayPal
               </label>
               <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 focus-within:border-[#39FF14] focus-within:ring-1 focus-within:ring-[#39FF14]/50 transition-colors">
-                <span className="text-white/30 text-sm shrink-0">paypal.me/</span>
+                <span className="text-white/45 text-sm shrink-0">paypal.me/</span>
                 <input
                   type="text"
                   value={paypalHandle}

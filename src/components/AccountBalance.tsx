@@ -124,7 +124,7 @@ export default function AccountBalance({ userId }: Props) {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {!claim && providers.length > 0 && (
                           <>
-                            <span className="text-[10px] font-black tracking-widest uppercase text-white/30 mr-1">Pay:</span>
+                            <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">Pay:</span>
                             {providers.map((provider) => {
                               const href = buildPaymentLink(provider, handles[provider], -r.pence);
                               if (!href) return null;

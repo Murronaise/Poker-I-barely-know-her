@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.30",
+    date: "December 13, 2026",
+    summary: "Easier to read in a dim room",
+    items: [
+      { type: "improvement", text: "Brightened up and resized a bunch of small, faint grey text that was hard to make out in a dim room — buy-in labels, dates, \"awaiting confirmation\", and other bits on the money screens, the games list and the live table. First pass of a few; the rest of the site is still to come." },
+    ],
+  },
+  {
     version: "2.12.29",
     date: "December 13, 2026",
     summary: "The live-game conflict prompt now says what's actually different",

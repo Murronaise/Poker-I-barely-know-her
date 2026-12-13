@@ -13,10 +13,10 @@ export type PendingClaimView = PaymentClaim & { gameLabel: string };
 export default function PendingPaymentClaims({ claims }: { claims: PendingClaimView[] }) {
   return (
     <section className="mb-8 animate-fade-up">
-      <h2 className="text-[11px] font-black tracking-widest uppercase text-white/40 mb-3 flex items-center gap-2">
+      <h2 className="text-xs font-black tracking-widest uppercase text-white/50 mb-3 flex items-center gap-2">
         Payments to confirm
         {claims.length > 0 && (
-          <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px]">
+          <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs">
             {claims.length}
           </span>
         )}

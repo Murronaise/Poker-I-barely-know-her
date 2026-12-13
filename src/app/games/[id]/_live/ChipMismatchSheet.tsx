@@ -201,7 +201,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
             <div key={p.name} className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-white/5">
               <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
               <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
-              <span className="text-[10px] text-white/40 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
+              <span className="text-xs text-white/55 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
               <div className="relative w-[72px] shrink-0">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-xs pointer-events-none">
                   £
@@ -222,7 +222,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
               <button
                 type="button"
                 onClick={() => focusRow(p.name)}
-                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black uppercase tracking-wide text-white/60 shrink-0 inline-flex items-center gap-1 transition-colors"
+                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-black uppercase tracking-wide text-white/60 shrink-0 inline-flex items-center gap-1 transition-colors"
               >
                 <Pencil size={10} /> Fix
               </button>
@@ -230,7 +230,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
           ))}
         </div>
 
-        <p className="mt-3 text-[11px] text-white/35 leading-relaxed">
+        <p className="mt-3 text-xs text-white/45 leading-relaxed">
           Fix whichever player&apos;s cash-out is wrong — check the event log and chip counter first. Split the
           gap evenly only as a last resort, if nobody can tell whose count is off.
         </p>
