@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.13",
+    date: "December 13, 2026",
+    summary: "Cron job alerts",
+    items: [
+      { type: "feature", text: "If a scheduled job (auto-confirm, settlement reminders, weekly backup) fails, the admin now gets a push notification instead of finding out when something doesn't happen.", adminOnly: true },
+      { type: "feature", text: "New \"Scheduled Jobs\" section on Admin shows when each job last ran and whether it succeeded.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.12",
     date: "December 13, 2026",
     summary: "Live table redesigned for phones",
