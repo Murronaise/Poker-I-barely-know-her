@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.19",
+    date: "December 13, 2026",
+    summary: "Undo near your thumb, clearer sync status",
+    items: [
+      { type: "improvement", text: "After a rebuy or bust, Undo now shows as a banner near the bottom of the screen (easier to reach with your thumb) for about 9 seconds, instead of a quick 5-7 second toast at the top." },
+      { type: "feature", text: "Resetting the blinds clock now offers an Undo too, so an accidental Reset no longer loses the time that was left on the level." },
+      { type: "improvement", text: "Tapping the \"Offline\" / \"On device\" / \"Saved\" status now explains what it means — previously that explanation only showed up as a hover tooltip, which doesn't exist on a phone." },
+      { type: "improvement", text: "The settings and reset buttons on the live table's timer card are bigger and easier to tap." },
+    ],
+  },
+  {
     version: "2.12.18",
     date: "December 13, 2026",
     summary: "\"Who's wrong?\" replaces silent Auto-Balance",

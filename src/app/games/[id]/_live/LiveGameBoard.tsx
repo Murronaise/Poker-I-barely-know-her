@@ -60,6 +60,7 @@ import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
+import UndoBanner, { type UndoBannerState } from "./UndoBanner";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
@@ -182,6 +183,17 @@ export default function LiveGameBoard({
       setEndsAt(null);
       setRemainingMs(seconds * 1000);
     }
+  };
+
+  // E3: bottom-anchored Undo banner (thumb zone) shared by bust, rebuy and
+  // timer-reset — see UndoBanner.tsx. A new action replaces whatever banner
+  // is already showing (same correction pattern as a rapid double bust/
+  // rebuy already used) rather than stacking a second one.
+  const [undoBanner, setUndoBanner] = useState<UndoBannerState | null>(null);
+  const undoBannerKeyRef = useRef(0);
+  const showUndoBanner = (message: string, onUndo: () => void) => {
+    undoBannerKeyRef.current += 1;
+    setUndoBanner({ key: undoBannerKeyRef.current, message, onUndo });
   };
 
   // Config Override State
@@ -706,7 +718,17 @@ export default function LiveGameBoard({
       playSound("resume");
     }
   };
-  const resetTimer = () => loadLevel(maxTime, false);
+  // E3: Reset used to clear the clock with no way back. Snapshot exactly
+  // what loadLevel touches — whether the level was running and how much
+  // time was left on it — before resetting, so Undo can put the clock back
+  // exactly where it was. One level of undo (the state right before the
+  // most recent Reset), not a full history.
+  const resetTimer = () => {
+    const wasRunning = isRunning;
+    const msLeft = endsAt !== null ? Math.max(0, endsAt - Date.now()) : remainingMs;
+    loadLevel(maxTime, false);
+    showUndoBanner("Clock reset", () => loadLevel(Math.round(msLeft / 1000), wasRunning));
+  };
 
   // The manual override. With a schedule it pre-fills the next scheduled
   // playing level (skipping a break); applying it jumps the schedule there.
@@ -811,11 +833,7 @@ export default function LiveGameBoard({
     clearDraft(name, "cashOut");
     playSound("bust");
     const id = addEvent({ type: "bust", player: name, label: `${name} busted out` });
-    toast(`${name} busted out — cash-out set to £0.`, {
-      icon: "💀",
-      duration: 7000,
-      action: { label: "Undo", onClick: () => applyCorrection(id, "unbust") },
-    });
+    showUndoBanner(`${name} busted out — cash-out set to £0.`, () => applyCorrection(id, "unbust"));
   };
 
   /** The Undo button on a cashed-out player. */
@@ -854,10 +872,7 @@ export default function LiveGameBoard({
       ...s,
       [name]: Number(((s[name] ?? 0) + amount).toFixed(2)),
     }));
-    toast(`${name} rebought +${formatMoney(amount)}`, {
-      duration: 5000,
-      action: { label: "Undo", onClick: () => applyCorrection(id, "remove") },
-    });
+    showUndoBanner(`${name} rebought +${formatMoney(amount)}`, () => applyCorrection(id, "remove"));
   };
 
   /**
@@ -1576,10 +1591,11 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={openConfig}
-                className="text-white/40 hover:text-white transition-colors p-1"
+                className="text-white/40 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
                 title="Edit configuration (B)"
+                aria-label="Edit configuration"
               >
-                <Settings size={16} />
+                <Settings size={20} />
               </button>
             </div>
 
@@ -1637,12 +1653,13 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={resetTimer}
-                className="w-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 title="Reset (R)"
+                aria-label="Reset timer"
               >
-                <RotateCcw size={16} />
+                <RotateCcw size={20} />
               </button>
-              <SoundControl className="w-12 h-full flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" />
+              <SoundControl className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" />
             </div>
           </div>
         </div>
@@ -1904,6 +1921,8 @@ export default function LiveGameBoard({
       <AnimatePresence>
         {showTv && <TvCastSheet gameId={gameId} onClose={() => setShowTv(false)} />}
       </AnimatePresence>
+
+      <UndoBanner banner={undoBanner} onDismiss={() => setUndoBanner(null)} />
 
       {/* Below xl (the tab bar is already hidden on this route): one sticky
           footer holding both new rows — In/Out totals + End Game (E9), and
