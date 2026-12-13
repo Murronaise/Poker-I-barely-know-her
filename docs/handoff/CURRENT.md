@@ -10,8 +10,9 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.37` are all
-  sitting in local `main` only.
+  batch, AND everything from today) — `v2.12.1` through `v2.12.38` are all
+  sitting in local `main` only (v2.12.38 is on branch `feat/admin-tidy-site-activity`,
+  not yet merged into `main`).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -370,6 +371,23 @@ In order, each built in its own worktree by a subagent, independently reviewed
   desktop after tracking down a stale-prerendered-HTML issue in my own
   test server (fixed with a clean `.next` rebuild — not a shipped-code
   bug, just my own verification environment).
+- **v2.12.38 G4** — Admin page/Site Activity tidy-up, built in worktree
+  `wt-admin-tidy` on branch `feat/admin-tidy-site-activity` (not yet merged
+  into `main`). Checked all four backlog sub-points first: the Admin page's
+  tool grouping and the fake-visit path/length check were already done
+  before this round, so left alone. Built the two real gaps: a new weekly
+  `/api/cron/visit-cleanup` cron (Sundays 03:00 UTC) deletes `site_visits`
+  rows older than 6 months; `/api/track-visit` now also rejects paths with
+  HTML/control/traversal characters and paths whose first segment isn't a
+  real top-level route (small named allowlist in the route file). Site
+  Activity (`/admin/visits`) is rebuilt around "last seen per person" +
+  a 30-day-stale flag + "alerts on", reusing the admin home's
+  `reachablePushUserIds()`-based alerts logic via a new shared
+  `src/lib/admin-alerts-status.ts` helper (also now used by
+  `AdminHomeCards.tsx`'s `AlertsSection`, replacing its own copy of the
+  same query) instead of duplicating it; the old raw per-visit/per-device
+  list is kept as a collapsed "Raw visit log" section, closed by default.
+  `npm run check` green.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):

@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.38",
+    date: "December 13, 2026",
+    summary: "Site Activity now answers one question",
+    items: [
+      { type: "improvement", text: "Site Activity is now a short list of who hasn't opened the app lately — last seen per person, a clear flag past 30 days, and whether they have game alerts on — with the old raw visit/device log kept collapsed below for occasional debugging instead of taking over the page.", adminOnly: true },
+      { type: "improvement", text: "Visit records older than 6 months are now deleted automatically every week, instead of being kept forever.", adminOnly: true },
+      { type: "fix", text: "Submitting a made-up page address to the visit tracker (e.g. a fake path nobody actually visited) is now rejected instead of being stored and counted.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.37",
     date: "December 13, 2026",
     summary: "Small wording tidy-up",

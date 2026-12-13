@@ -31,6 +31,7 @@ import {
   reachablePushUserIds,
   todayIsoLondon,
 } from "@/lib/push-sends";
+import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
@@ -220,32 +221,8 @@ export async function ClaimsSection({ sb }: { sb: SupabaseClient }) {
 // senders (src/lib/push.ts, src/lib/web-push.ts). This is read-only and
 // touches no other table.
 
-type AlertsStatus = { onCount: number; totalCount: number; players: AlertsPlayerView[] };
-
-async function loadAlertsStatus(sb: SupabaseClient): Promise<AlertsStatus | null> {
-  try {
-    const { data: users, error: usersErr } = await sb
-      .from("users")
-      .select("user_id, player_name")
-      .order("player_name", { ascending: true });
-    if (usersErr) return null;
-    const rows = (users ?? []) as { user_id: string; player_name: string }[];
-
-    const service = createSupabaseServiceClient();
-    const onIds = new Set(await reachablePushUserIds(service));
-
-    const players: AlertsPlayerView[] = rows.map((u) => ({
-      name: u.player_name,
-      on: onIds.has(u.user_id),
-    }));
-    return { onCount: onIds.size, totalCount: rows.length, players };
-  } catch {
-    return null;
-  }
-}
-
 export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
-  const status = await loadAlertsStatus(sb);
+  const status = await loadAdminAlertsStatus(sb);
   if (!status) {
     return (
       <div className="mb-8">
@@ -257,7 +234,8 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
       </div>
     );
   }
-  return <AlertsStatusCard onCount={status.onCount} totalCount={status.totalCount} players={status.players} />;
+  const players: AlertsPlayerView[] = status.users.map((u) => ({ name: u.name, on: u.on }));
+  return <AlertsStatusCard onCount={status.onCount} totalCount={status.totalCount} players={players} />;
 }
 
 // ---- Scheduled jobs (F5) --------------------------------------------------

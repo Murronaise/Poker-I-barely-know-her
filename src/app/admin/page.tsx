@@ -96,7 +96,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       {
         href: "/admin/visits",
         title: "Site Activity",
-        blurb: "Who's been visiting, and from where.",
+        blurb: "Who hasn't opened the app lately.",
         icon: Eye,
         tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
