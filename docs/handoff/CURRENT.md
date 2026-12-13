@@ -301,10 +301,12 @@ In order, each built in its own worktree by a subagent, independently reviewed
   real admin account.
 - **v2.12.33 E1**: checked every settle-up control the backlog named
   ("I've paid", Revolut/Monzo/PayPal, Confirm, Reject, Mark Paid) against
-  current code rather than the backlog's possibly-stale description, and
-  found most of it already fixed by this session's earlier B3/B4/B7
-  work: Confirm/Mark Paid/I've paid are already `min-h-10`/`min-h-11`
-  (~1cm), Reject (`PaymentClaimControl.tsx`) is already a separate,
+  current code rather than the backlog's possibly-stale checkbox, and
+  found it was already shipped in the 12 Dec session (v2.12.9, "Bigger,
+  safer settle-up buttons") — the checkbox was simply never ticked, same
+  stale-checkbox pattern F1 below also hit. Confirm/Mark Paid/I've paid
+  are already `min-h-10`/`min-h-11` (~1cm), Reject
+  (`PaymentClaimControl.tsx`) is already a separate,
   de-emphasized plain-text link well clear of Confirm — not a
   same-weight twin button a mis-tap could land on — and confirming a
   payment already pops a 7-second "Undo" toast. The one real gap: the
