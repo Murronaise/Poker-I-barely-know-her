@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.25",
+    date: "December 13, 2026",
+    summary: "One-tap RSVP link for iPhone reminders",
+    items: [
+      { type: "feature", text: "iPhone ignores the \"I'm in\" / \"I'm out\" buttons on a reminder notification, so tapping one now opens a simple page with big In/Out buttons instead — no sign-in needed. It's a personal link, so it also works pasted straight into WhatsApp." },
+    ],
+  },
+  {
     version: "2.12.24",
     date: "December 13, 2026",
     summary: "Groundwork against two phones overwriting a live save",

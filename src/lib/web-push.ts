@@ -82,14 +82,20 @@ export async function sendWebPushToUsers(
     if (hit) return hit;
     let payload: string;
     try {
-      payload = JSON.stringify(
-        message.rsvp
-          ? {
-              ...basePayload,
-              rsvpToken: createRsvpActionToken(userId, message.rsvp.optionIds, message.rsvp.lastDate),
-            }
-          : basePayload,
-      );
+      if (message.rsvp) {
+        const rsvpToken = createRsvpActionToken(userId, message.rsvp.optionIds, message.rsvp.lastDate);
+        payload = JSON.stringify({
+          ...basePayload,
+          // iPhone ignores web push notification action buttons, so a tap
+          // just opens `url` — point that at the one-tap RSVP page (F4)
+          // instead of the generic calendar link, for this user's own
+          // token. Other message types (no `rsvp`) keep basePayload.url.
+          url: `/rsvp/${rsvpToken}`,
+          rsvpToken,
+        });
+      } else {
+        payload = JSON.stringify(basePayload);
+      }
     } catch (err) {
       // No token secret: send without buttons rather than not at all.
       result.errors.push(`web push: rsvp token: ${err instanceof Error ? err.message : String(err)}`);
