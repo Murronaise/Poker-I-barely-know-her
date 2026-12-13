@@ -310,14 +310,16 @@
 
 ## H. Housekeeping (config, docs, repo)
 
-- [ ] **H1. Make the database change files match reality** · S · Should · DB: no · Visual: no · [CFG-7, SEC-1]
+- [x] **H1. Make the database change files match reality** · S · Should · DB: no · Visual: no · [CFG-7, SEC-1]
   Ten of the 27 change files aren't recorded as applied. One of them (`harden_rls.sql`) was never applied, which is why A1 exists. Fix: a one-line "applied / not applied" note at the top of each file, and retire `harden_rls.sql` once A1 is done.
+  **Checked 13 Dec 2026:** already done, not by this branch. Every migration file in `supabase/migrations/` now carries a `-- STATUS: ...` line (33 already had one; `save_game_rpc.sql`'s existing "APPLIED 11 Dec 2026" note was just missing the `STATUS:` prefix, now added). `harden_rls.sql` is already marked `STATUS: RETIRED — NEVER APPLIED. DO NOT RUN.`, with a note pointing to the later migrations that cover the same ground, since A1 is shipped.
 
 - [ ] **H2. Record the decision on the public player list** · S · Should · DB: no · Visual: no · [CFG-2, CFG-4, SEC "checked and fine"]
   Signed-out visitors can read the list of account names, internal ids, who is admin and join dates, plus *your own* payment handles. **This is not a real problem, and removing it would break things.** The saved data behind Home and Leaderboards, and the sign-up "name taken" check, both read this list while signed out (code checked: `src/lib/shared-data.ts:58-68`, `src/app/signup/page.tsx:104-108`). Your handles are there on purpose so people can pay you (previous review 1.1), and names are already public. *The reports disagree: CFG-2 flags it as medium, while SEC says it is fine and intended. I agree with SEC.* Fix: write it down in the handover notes as an accepted exception to Supabase's warning, and note that the other advisor warnings (the harmless admin check, leaked-password protection on the paid plan only) are known.
 
-- [ ] **H3. Fix the docs** · S · Should · DB: no · Visual: no · [CFG-5, CFG-6, CFG-9]
+- [x] **H3. Fix the docs** · S · Should · DB: no · Visual: no · [CFG-5, CFG-6, CFG-9]
   The README is still the blank starter template. AUTH_SETUP.md still says anyone can read the users table, so following it would reopen the leak fixed last time. Fix: a short README, a corrected AUTH_SETUP, the required Node version, and ignore rules for Firebase key files.
+  **Checked 13 Dec 2026:** README and AUTH_SETUP.md are already real/corrected, and the Firebase ignore rule already exists — none of that was by this branch. Only the required Node version was actually missing: added `"engines": {"node": "22.x"}` to `package.json` and a matching `.nvmrc`, matching the version `.github/workflows/checks.yml` already pins CI to.
 
 - [ ] **H4. Use Next 16's new name for the middleware file (needs checking)** · S · Nice · DB: no · Visual: no · [CFG-8, BUG-25]
   Next 16 renamed this file to "proxy". The old name still works but may stop working in a later version.
