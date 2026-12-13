@@ -15,6 +15,7 @@ import { fetchGameNote } from "@/lib/game-notes-db";
 import { compareGamesNewestFirst } from "@/lib/game-store";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
+import { fetchGameEventLog } from "@/lib/game-events-db";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -48,10 +49,14 @@ export default async function HistoricalGamePage({
   // are loaded immediately, falling back to the hardcoded seed array.
   // The game itself, who is signed in (claims check, no network call) and the
   // shared cached data (all games + avatars) are independent: fetch together.
-  const [savedGame, user, shared] = await Promise.all([
+  const [savedGame, user, shared, eventLog] = await Promise.all([
     fetchSavedGame(sb, id),
     getSignedInUser(sb),
     getSharedData(),
+    // B10: the rebuy/bust log, if this game has one — fails soft to `[]`
+    // (older game, or the game_events migration not applied yet), in which
+    // case GameHistoryDetails simply doesn't render the card.
+    fetchGameEventLog(sb, id),
   ]);
   const game = savedGame ?? getHistoricalGame(id);
   if (!game) notFound();
@@ -288,6 +293,7 @@ export default async function HistoricalGamePage({
         initialTab={initialTab}
         signedIn={Boolean(user)}
         isDeleted={isDeleted}
+        eventLog={eventLog}
       />
     </main>
   );

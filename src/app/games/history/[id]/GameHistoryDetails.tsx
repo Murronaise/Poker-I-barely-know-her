@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import RebuyBustLog from "@/components/RebuyBustLog";
+import { type GameEventRow } from "@/lib/game-events-db";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
 import PaymentClaimControl from "@/components/PaymentClaimControl";
@@ -90,6 +92,13 @@ type GameHistoryDetailsProps = {
   signedIn: boolean;
   /** Soft-deleted game: hide every control that pays, claims or reminds. */
   isDeleted: boolean;
+  /**
+   * This game's rebuy/bust/undo log (B10), oldest first. Empty for an
+   * older game saved before this shipped, or when the game_events
+   * migration hasn't been applied yet — RebuyBustLog renders nothing in
+   * that case, so no card appears at all.
+   */
+  eventLog: GameEventRow[];
 };
 
 export default function GameHistoryDetails({
@@ -109,6 +118,7 @@ export default function GameHistoryDetails({
   initialTab = "standings",
   signedIn,
   isDeleted,
+  eventLog,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -195,6 +205,7 @@ export default function GameHistoryDetails({
   };
 
   return (
+    <>
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-8 shadow-xl">
       {/* Full-Width Segmented Tab Switcher (Evenly Split) */}
       <div className="flex bg-black/35 border-b border-white/10 p-1 shrink-0 w-full">
@@ -734,5 +745,7 @@ export default function GameHistoryDetails({
         )}
       </div>
     </div>
+    <RebuyBustLog rows={eventLog} />
+    </>
   );
 }
