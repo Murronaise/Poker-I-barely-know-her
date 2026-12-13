@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.31` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.32` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -262,6 +262,30 @@ In order, each built in its own worktree by a subagent, independently reviewed
   specifics left alone on purpose). Visually verified in the browser at
   both the games list and a scratch (never-saved) live table, desktop and
   mobile.
+- **v2.12.32 E7 (Should-tier scope only — form labels, not the Nice-tier
+  chart descriptions/reduce-motion/keyboard player-picker)**: every
+  `<label>` across the site that wasn't programmatically tied to its
+  input (missing `htmlFor`/`id`, or a visual-only `<span>` standing in
+  for a label) now is — signup, login, forgot/reset password, account,
+  create-game, new-poll, new-player, the alias-merge admin form, the
+  avatar zoom slider, and the game-history Edit Game modal. The live
+  table's three per-player money boxes (buy-in, food, cash out), and the
+  history editor's per-row equivalents, got an `aria-label` naming the
+  player (e.g. "Buy-in for Toby") instead of three unnamed "buy-in"
+  fields with no player context — used `aria-label` rather than a linked
+  `<label htmlFor>` there specifically because the visual label is one
+  `<span>` shared across every roster row, so a real per-row linked label
+  would need unique ids threaded through the loop for no visual gain.
+  **Verified two ways**: for everything reachable without signing in
+  (signup, login, create-game, new-poll) via the browser's accessibility
+  tree plus a live click-test (clicked a label's text, confirmed focus
+  actually moved to its input) — not just markup inspection. For
+  anything that needs a real account (account page, the history editor)
+  or that autosaves straight to the production `live_games` table on
+  first render with no safe no-write preview path (the live table),
+  verified by code review only, not the browser — both for the same
+  reason: no path to it that doesn't touch real production data or the
+  real admin account.
 
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
@@ -296,9 +320,11 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 Should-tier, not yet even scoped this session: B3's full fix (needs a DB
 column — the quick-step scope shipped, see above), E5's whole-site pass
-(the quick-pass scope shipped, see above), E7 (screen-reader/keyboard
-basics), E10 (rework calendar voting), F10's quarterly season-wrap alert
-(the "check" half is done, see above).
+(the quick-pass scope shipped, see above), E7's Nice-tier remainder
+(chart/tab descriptions, "reduce motion", keyboard player picker — the
+Should-tier form-label scope shipped, see below), E10 (rework calendar
+voting), F10's quarterly season-wrap alert (the "check" half is done,
+see above).
 
 Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
 checking" on ROI), E8, F6-F9, G1-G5, H4-H7.

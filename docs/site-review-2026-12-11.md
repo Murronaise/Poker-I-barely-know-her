@@ -204,14 +204,10 @@
 
   Fix: show "Couldn't load, tap to retry", use a friendly crash page (including one for whole-app crashes), and show technical details to you only.
 
-- [ ] **E7. Screen-reader and keyboard basics** · M · Should (form labels) / Nice (the rest) · DB: no · Visual: no · [UX-6, UX-22, UX-15, UX-20 keyboard part]
-  - Form labels aren't linked to their boxes, so tapping a label doesn't select the box and screen readers just say "edit text".
-  - The three money boxes per player on the live table have no names.
-  - Charts and tabs have no text description.
-  - The phone's "reduce motion" setting is ignored by the scrolling banner and the shimmering logo.
-  - The Create Game player picker can't be used with a keyboard.
+- [x] **E7. Screen-reader and keyboard basics** · M · Should (form labels) done / Nice (the rest) still open · DB: no · Visual: no · [UX-6, UX-22, UX-15, UX-20 keyboard part]
+  Should-tier shipped (v2.12.32): every form label across the site (signup, login, forgot/reset password, account, create-game, new-poll, new-player, alias merge, avatar zoom, the game-history editor) is now linked to its input via `htmlFor`/`id`, so tapping a label focuses the box and a screen reader announces its real name. The live table's three per-player money boxes (buy-in, food, cash out) and the history editor's per-row equivalents now have an `aria-label` naming the player, so a screen reader says "Buy-in for Toby" instead of "buy-in" three times with no context.
 
-  Fix: link labels to their boxes, name the inputs, add short descriptions, and respect "reduce motion".
+  Still open (Nice tier): chart/tab text descriptions, respecting "reduce motion" for the scrolling banner and shimmering logo, and keyboard support for the Create Game player picker.
 
 - [ ] **E8. Wording and small layout tidy** · S · Nice · DB: no · Visual: yes (wording) · [UX-18, UX-27, UX-13, UX-14]
   - The same page has different names in different places: Home/Dashboard, Leaderboards/"The Rich List", What's New/Changelog.
