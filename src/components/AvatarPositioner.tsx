@@ -130,13 +130,14 @@ export default function AvatarPositioner({
       </div>
 
       <div>
-        <label className="flex items-center justify-between gap-3 text-xs font-bold tracking-widest uppercase text-white/50 mb-2">
+        <label htmlFor="avatar-positioner-zoom" className="flex items-center justify-between gap-3 text-xs font-bold tracking-widest uppercase text-white/50 mb-2">
           <span className="flex items-center gap-1.5">
             <ZoomIn size={12} className="text-[#39FF14]" /> Zoom
           </span>
           <span className="font-mono text-white/40">{pos.scale.toFixed(2)}×</span>
         </label>
         <input
+          id="avatar-positioner-zoom"
           type="range"
           min={1}
           max={3}

@@ -137,10 +137,11 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-4" noValidate>
             <div>
-              <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+              <label htmlFor="login-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                 Email
               </label>
               <input
+                id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError(""); }}
@@ -155,7 +156,7 @@ export default function LoginPage() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-bold text-white/50 uppercase tracking-widest">
+                <label htmlFor="login-password" className="block text-xs font-bold text-white/50 uppercase tracking-widest">
                   Password
                 </label>
                 <Link
@@ -167,6 +168,7 @@ export default function LoginPage() {
               </div>
               <div className="relative">
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(""); }}

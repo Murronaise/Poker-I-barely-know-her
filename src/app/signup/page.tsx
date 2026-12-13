@@ -285,10 +285,11 @@ export default function SignupPage() {
           ) : (
             <form onSubmit={handleSignup} className="space-y-4" noValidate>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="signup-player-name" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Player Name
                 </label>
                 <input
+                  id="signup-player-name"
                   type="text"
                   value={playerName}
                   onChange={(e) => { setPlayerName(e.target.value); setError(""); }}
@@ -329,10 +330,11 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="signup-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Email
                 </label>
                 <input
+                  id="signup-email"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(""); }}
@@ -344,11 +346,12 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="signup-password" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Password
                 </label>
                 <div className="relative">
                   <input
+                    id="signup-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); setError(""); }}

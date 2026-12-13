@@ -445,10 +445,11 @@ export default function AccountPage() {
 
             <div className="space-y-4 flex-1">
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="account-player-name" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Player Name
                 </label>
                 <input
+                  id="account-player-name"
                   type="text"
                   value={playerName}
                   readOnly
@@ -460,16 +461,18 @@ export default function AccountPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="account-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Email
                 </label>
                 <input
+                  id="account-email"
                   type="email"
                   value={user.email}
                   disabled
+                  aria-describedby="account-email-hint"
                   className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white/50 cursor-not-allowed"
                 />
-                <p className="text-xs text-white/60 mt-2">Email cannot be changed</p>
+                <p id="account-email-hint" className="text-xs text-white/60 mt-2">Email cannot be changed</p>
               </div>
             </div>
           </div>
@@ -484,10 +487,11 @@ export default function AccountPage() {
 
             <div className="space-y-4 flex-1">
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="account-current-password" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Current Password
                 </label>
                 <input
+                  id="account-current-password"
                   type="password"
                   value={currentPassword}
                   onChange={(e) => { setCurrentPassword(e.target.value); setPwError(""); }}
@@ -496,10 +500,11 @@ export default function AccountPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="account-new-password" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   New Password
                 </label>
                 <input
+                  id="account-new-password"
                   type="password"
                   value={newPassword}
                   onChange={(e) => { setNewPassword(e.target.value); setPwError(""); }}
@@ -508,10 +513,11 @@ export default function AccountPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="account-confirm-password" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Confirm New Password
                 </label>
                 <input
+                  id="account-confirm-password"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => { setConfirmPassword(e.target.value); setPwError(""); }}
@@ -565,12 +571,13 @@ export default function AccountPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+              <label htmlFor="account-monzo-handle" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                 Monzo
               </label>
               <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 focus-within:border-[#39FF14] focus-within:ring-1 focus-within:ring-[#39FF14]/50 transition-colors">
                 <span className="text-white/45 text-sm shrink-0">monzo.me/</span>
                 <input
+                  id="account-monzo-handle"
                   type="text"
                   value={monzoHandle}
                   onChange={(e) => { setMonzoHandle(e.target.value); setPmError(""); }}
@@ -583,12 +590,13 @@ export default function AccountPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+              <label htmlFor="account-paypal-handle" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                 PayPal
               </label>
               <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 focus-within:border-[#39FF14] focus-within:ring-1 focus-within:ring-[#39FF14]/50 transition-colors">
                 <span className="text-white/45 text-sm shrink-0">paypal.me/</span>
                 <input
+                  id="account-paypal-handle"
                   type="text"
                   value={paypalHandle}
                   onChange={(e) => { setPaypalHandle(e.target.value); setPmError(""); }}

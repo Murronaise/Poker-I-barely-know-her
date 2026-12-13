@@ -164,10 +164,11 @@ export default function ResetPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="reset-password-new" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   New Password
                 </label>
                 <input
+                  id="reset-password-new"
                   type="password"
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(""); }}
@@ -179,10 +180,11 @@ export default function ResetPasswordPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="reset-password-confirm" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Confirm Password
                 </label>
                 <input
+                  id="reset-password-confirm"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }}

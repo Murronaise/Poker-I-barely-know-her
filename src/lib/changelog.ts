@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.32",
+    date: "December 13, 2026",
+    summary: "Tidier for screen readers and keyboards",
+    items: [
+      { type: "improvement", text: "Cleaned up some accessibility basics — form fields across sign-up, login, account, create-game and the game-history editor now have proper names, so tapping a label selects its box and a screen reader says something more useful than \"edit text\"." },
+      { type: "improvement", text: "The three money boxes per player on the live table (buy-in, food, cash out) now announce which player they belong to, instead of just \"buy-in\" three times with no name." },
+    ],
+  },
+  {
     version: "2.12.31",
     date: "December 13, 2026",
     summary: "Easier to read in a dim room",

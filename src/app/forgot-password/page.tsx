@@ -86,10 +86,11 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
-                <label className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
+                <label htmlFor="forgot-password-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
                   Email
                 </label>
                 <input
+                  id="forgot-password-email"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(""); }}
