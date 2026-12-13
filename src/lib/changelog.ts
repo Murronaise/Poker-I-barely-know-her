@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.30",
+    date: "December 13, 2026",
+    summary: "A smoother signup, with fewer dead ends",
+    items: [
+      { type: "feature", text: "Finishing signup now drops you on your account page, so you actually see the welcome tips (RSVP, install the app, leaderboards) instead of landing on the general dashboard." },
+      { type: "improvement", text: "\"Name already taken\" now tells you what to do about it: if it's really you from an earlier game, ask Toby to sort it out — otherwise just pick a different name." },
+      { type: "feature", text: "Typing a name that's a near-miss of an existing one (a stray letter, a typo) now gets a gentle \"did you mean…\" nudge next to the field, so a fat-fingered name doesn't quietly create a second, historyless you. It's just a suggestion — ignore it if the name really is new." },
+      { type: "improvement", text: "Password fields on signup and login now have a show/hide eye icon, so you can check what you typed before submitting." },
+      { type: "fix", text: "The player name field on signup no longer hints to your phone that it wants your email address." },
+    ],
+  },
+  {
     version: "2.12.29",
     date: "December 13, 2026",
     summary: "The live-game conflict prompt now says what's actually different",
