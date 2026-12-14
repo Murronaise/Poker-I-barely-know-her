@@ -6,6 +6,7 @@ import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { spectatorTimeLeft, summarizeSnapshot, useLiveGameFeed } from "@/lib/live-spectator";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
+import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { formatMoney } from "@/lib/money";
 
@@ -27,15 +28,6 @@ const clock = (seconds: number) => {
 
 const hhmm = (ms: number) =>
   new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
 
 // Same cues the spectator board plays for what the host just did.
 const EVENT_CUES: Partial<Record<string, SoundCue>> = {
@@ -130,7 +122,7 @@ function FullscreenButton() {
 }
 
 export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
-  const now = useNow();
+  const now = useServerSyncedNow();
   const wake = useWakeLock();
 
   const snapshot = feed.status === "live" ? feed.row.state : null;

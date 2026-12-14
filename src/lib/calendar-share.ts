@@ -1,6 +1,8 @@
 // Helpers for generating calendar invites and WhatsApp share links for a
 // confirmed game. All pure functions — easy to unit-test if we ever do.
 
+import { foldIcsLine } from "./ics-fold";
+
 export type CalendarEvent = {
   title: string;
   description?: string;
@@ -36,14 +38,21 @@ export function buildIcsBody(event: CalendarEvent): string {
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${icsEscape(event.title)}`,
-    event.description ? `DESCRIPTION:${icsEscape(event.description)}` : null,
-    event.location ? `LOCATION:${icsEscape(event.location)}` : null,
+    // No persisted per-event revision counter here either (this builds a
+    // fresh one-off .ics on every "add to calendar" click) — SEQUENCE:0 is
+    // always correct for a brand-new event, same limitation as the feed in
+    // src/app/api/calendar.ics/route.ts for anything re-downloaded later.
+    "SEQUENCE:0",
+    foldIcsLine(`SUMMARY:${icsEscape(event.title)}`),
+    event.description ? foldIcsLine(`DESCRIPTION:${icsEscape(event.description)}`) : null,
+    event.location ? foldIcsLine(`LOCATION:${icsEscape(event.location)}`) : null,
     "END:VEVENT",
     "END:VCALENDAR",
   ].filter(Boolean);
 
-  return lines.join("\r\n");
+  // Trailing CRLF too — RFC 5545 content lines (the last one included) are
+  // each terminated by CRLF, not just separated by it.
+  return lines.join("\r\n") + "\r\n";
 }
 
 /** Trigger a `.ics` download in the browser. */
@@ -120,7 +129,9 @@ function formatIcsUtcDateTime(d: Date): string {
 function icsEscape(s: string): string {
   return s
     .replace(/\\/g, "\\\\")
-    .replace(/\n/g, "\\n")
+    // \r?\n (not just \n) so a Windows-style CRLF in the input doesn't
+    // leave a stray, unescaped \r sitting in the value.
+    .replace(/\r?\n/g, "\\n")
     .replace(/,/g, "\\,")
     .replace(/;/g, "\\;");
 }

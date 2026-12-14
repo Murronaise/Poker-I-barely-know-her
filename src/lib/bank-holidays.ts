@@ -13,6 +13,11 @@
 const FEED_URL = "https://www.gov.uk/bank-holidays.json";
 const DIVISION = "england-and-wales";
 const REVALIDATE_SECONDS = 60 * 60 * 24; // 24h
+// Small, geographically-fixed JSON feed — a few seconds is generous. Without
+// this, a hung gov.uk request would block whatever scheduled job called in
+// (yearly-calendar init, or the auto-confirm/reminder cron chain) right up
+// to the platform's own request timeout instead of failing soft quickly.
+const FETCH_TIMEOUT_MS = 5000;
 
 type GovUkEvent = {
   title: string;
@@ -38,7 +43,10 @@ async function loadHolidayMap(): Promise<Map<string, string>> {
   }
 
   try {
-    const res = await fetch(FEED_URL, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(FEED_URL, {
+      next: { revalidate: REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) throw new Error(`gov.uk feed returned ${res.status}`);
     const data: GovUkFeed = await res.json();
     const division = data[DIVISION];

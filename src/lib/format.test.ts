@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { formatGameDate, gameDateKey, londonWallTimeToDate, parseGameDate } from "./format";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { formatGameDate, gameDateKey, londonWallTimeToDate, parseGameDate, todayUk } from "./format";
 
 const day = (s: string) => parseGameDate(s)!;
 
@@ -35,5 +35,54 @@ describe("London day of an instant", () => {
   });
   it("00:30 GMT on 1 Jan is 2027", () => {
     expect(gameDateKey(new Date("2027-01-01T00:30:00Z"))).toBe("2027-01-01");
+  });
+});
+
+describe("todayUk", () => {
+  // The JS runtime's own "local" timezone is forced via process.env.TZ,
+  // set before any Date API in the test body runs — the documented vitest
+  // approach, since this repo has no prior convention for faking TZ (grepped
+  // *.test.ts for TZ/setSystemTime: no hits). "Now" is faked with
+  // vi.setSystemTime so each case can pin a specific instant.
+  const originalTz = process.env.TZ;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    process.env.TZ = originalTz;
+  });
+
+  function readBack(d: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  it("returns the UK calendar day, not the UTC day, near midnight during BST", () => {
+    // A Vercel-style server: process TZ is UTC (no DST), so unguarded local
+    // getters on a raw `new Date()` would read the UTC day. 23:30 UTC on
+    // 15 Jul 2026 is 00:30 BST (UTC+1) on 16 Jul — the two days disagree.
+    process.env.TZ = "UTC";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-15T23:30:00.000Z"));
+
+    expect(readBack(todayUk())).toBe("2026-07-16");
+  });
+
+  it("still returns the UK day when the runtime's own local timezone is neither UTC nor London", () => {
+    // Honolulu (UTC-10, no DST): same instant as above reads back as
+    // 15 Jul there too — proving the UK answer isn't just "whatever the
+    // process's local getters happen to say" for this instant.
+    process.env.TZ = "Pacific/Honolulu";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-15T23:30:00.000Z"));
+
+    expect(readBack(todayUk())).toBe("2026-07-16");
+  });
+
+  it("matches the UTC day outside BST, when London is on GMT (UTC+0)", () => {
+    process.env.TZ = "UTC";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-14T23:30:00.000Z"));
+
+    expect(readBack(todayUk())).toBe("2026-12-14");
   });
 });

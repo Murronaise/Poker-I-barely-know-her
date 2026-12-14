@@ -19,6 +19,7 @@ import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { posterVersion } from "@/lib/poster-version";
+import { todayUk } from "@/lib/format";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -1330,26 +1331,8 @@ function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedD
 
 // --- Utils ---
 
-/**
- * "Today" as a local midnight Date whose year/month/day match the UK's
- * calendar date, not the visitor's own timezone. Someone viewing from far
- * from the UK can have a local midnight that falls on a different UK
- * calendar day (even a different year, right around New Year), which made
- * "is this today/in the past" checks below wrong for them. Built the same
- * way as src/lib/push-sends.ts's todayIsoLondon (server-only, so not
- * imported into this client component), then turned into a plain Date so
- * the existing Y/M/D comparisons here keep working unchanged.
- */
-function todayUk(): Date {
-  const iso = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
-  return new Date(y, m - 1, d);
-}
+// todayUk() (UK-anchored "today", E6) now lives in src/lib/format.ts, shared
+// with use-next-game.ts and PollLoginPrompt.tsx instead of duplicated here.
 
 function formatDateLong(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
@@ -1360,8 +1343,9 @@ function formatDateLong(iso: string): string {
 /**
  * "2026-12-05" -> "Sat 5 Dec". Same format as src/lib/push-sends.ts's
  * formatIsoDateShort (used in the "Game's off" push copy), kept as a local
- * copy because that module is server-only (see todayUk() above) and isn't
- * imported into this client component.
+ * copy because that module is server-only and isn't imported into this
+ * client component (todayUk(), by contrast, is isomorphic and now lives in
+ * src/lib/format.ts — see the import above).
  */
 function formatIsoDateShort(iso: string): string {
   const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
@@ -1373,6 +1357,11 @@ function formatIsoDateShort(iso: string): string {
   });
 }
 
+// Reads back the local Y/M/D of whatever Date it's given — correct here only
+// because every caller already anchors its Date to the intended calendar day
+// (todayUk() for "today", or a local Y/M/D construction for calendar-grid
+// steps) before this runs, same convention as src/lib/bank-holidays.ts's
+// toIsoDate.
 function toIsoDate(d: Date): string {
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, "0");

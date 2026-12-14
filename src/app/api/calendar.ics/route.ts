@@ -21,6 +21,7 @@ import { gameDateKey } from "@/lib/format";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
+import { foldIcsLine as foldLine } from "@/lib/ics-fold";
 
 export const dynamic = "force-dynamic";
 
@@ -29,18 +30,19 @@ const CRLF = "\r\n";
 /** Start time used when a confirmed calendar date has no time recorded. */
 const DEFAULT_START_TIME = "19:30:00";
 
-/** RFC 5545 line folding — long lines must wrap at 75 octets. */
-function foldLine(line: string): string {
-  if (line.length <= 75) return line;
-  const out: string[] = [];
-  let remaining = line;
-  while (remaining.length > 75) {
-    out.push(remaining.slice(0, 75));
-    remaining = " " + remaining.slice(75);
-  }
-  out.push(remaining);
-  return out.join(CRLF);
-}
+/**
+ * How far back the historical all-day VEVENTs go. `fetchEffectiveGames`
+ * returns every finished game the app has ever recorded, with no limit, so
+ * without a cap this feed only grows — every subscriber's calendar app has
+ * to keep re-syncing an ever-larger file for sessions from years ago. 12
+ * months is enough to "scroll back and see last season" without unbounded
+ * growth. This only trims which games get an historical VEVENT *emitted*;
+ * it must NOT shrink the `games` list used above to build `playedDates` —
+ * that dedup set has to cover every played game, including ones older than
+ * this window, so that a stale "confirmed" push for a date played 11+
+ * months ago is still correctly suppressed (see the loop below).
+ */
+const HISTORICAL_EVENT_WINDOW_DAYS = 365;
 
 function icsEscape(s: string): string {
   return s
@@ -115,6 +117,8 @@ export async function GET(): Promise<NextResponse> {
 
   const now = new Date();
   const dtstamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+  const historicalCutoff = new Date(now.getTime() - HISTORICAL_EVENT_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const historicalCutoffKey = `${historicalCutoff.getUTCFullYear()}-${pad(historicalCutoff.getUTCMonth() + 1)}-${pad(historicalCutoff.getUTCDate())}`;
 
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -155,6 +159,13 @@ export async function GET(): Promise<NextResponse> {
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`DTSTART:${dtstart}`);
     lines.push(`DTEND:${dtend}`);
+    // No persisted per-event revision counter, so every regeneration of
+    // this feed re-emits SEQUENCE:0 — this satisfies strict clients
+    // (Outlook included) that expect the property to be present at all,
+    // but it doesn't give real update-detection across edits to an
+    // already-synced event. That would need a stored counter per event,
+    // which is out of scope here.
+    lines.push("SEQUENCE:0");
     lines.push(foldLine(`SUMMARY:${icsEscape(summary)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(DEFAULT_VENUE)}`));
     if (description) lines.push(foldLine(`DESCRIPTION:${icsEscape(description)}`));
@@ -215,14 +226,21 @@ export async function GET(): Promise<NextResponse> {
   }
 
   // Historical (already-played) sessions — emitted as all-day events so the
-  // calendar shows what happened without claiming a specific time.
+  // calendar shows what happened without claiming a specific time. Capped
+  // to the last HISTORICAL_EVENT_WINDOW_DAYS (see comment on that constant)
+  // — `games` itself is NOT filtered (playedDates/emittedDates above still
+  // see every game), only which ones get a VEVENT emitted here.
   for (const g of games) {
+    const key = gameDateKey(g.playedAt ?? g.date);
+    if (key && key < historicalCutoffKey) continue;
     const start = dateOnlyToIcs(g.date);
     if (!start) continue;
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:poker-historical-${g.id}@poker-tracker`);
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`DTSTART;VALUE=DATE:${start}`);
+    // See the SEQUENCE comment in pushTimedEvent above — same limitation.
+    lines.push("SEQUENCE:0");
     lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${g.players.length} players · ${formatMoney(g.totalPot)}`)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(g.location)}`));
     lines.push(foldLine(`DESCRIPTION:${icsEscape(`Duration ${g.duration} · Blinds ${g.blinds}`)}`));
