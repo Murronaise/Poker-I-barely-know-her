@@ -42,8 +42,22 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
   ];
   const showDots = games.length <= 24;
 
+  // Concise screen-reader summary standing in for the line shapes a sighted
+  // user reads at a glance: who's ahead right now and by how much.
+  const last = data[data.length - 1];
+  const chartSummary =
+    games.length === 0
+      ? `No shared games yet between ${a} and ${b}.`
+      : last.a === last.b
+        ? `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared game${games.length === 1 ? "" : "s"}. Currently tied at ${formatCurrency(last.a, true)}.`
+        : `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared game${games.length === 1 ? "" : "s"}. ${
+            last.a > last.b ? a : b
+          } currently leads by ${formatCurrency(Math.abs(last.a - last.b))}.`;
+
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <>
+      <p className="sr-only">{chartSummary}</p>
+      <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
         <XAxis
@@ -111,6 +125,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           animationDuration={900}
         />
       </LineChart>
-    </ResponsiveContainer>
+      </ResponsiveContainer>
+    </>
   );
 }

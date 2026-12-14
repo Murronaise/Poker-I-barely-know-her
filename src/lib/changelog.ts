@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.47",
+    date: "December 14, 2026",
+    summary: "Accessibility polish: reduce motion, chart descriptions, keyboard picker",
+    items: [
+      { type: "improvement", text: "The site now respects your device's \"reduce motion\" setting for the scrolling highlights banner on the dashboard and the glowing \"Poker Tracker\" logo — both stay still instead of animating if you've turned that setting on." },
+      { type: "improvement", text: "The profit charts (lifetime profit, pot size per session, head-to-head rivalries) now include a plain-text summary for screen readers, since the bars and lines themselves don't speak." },
+      { type: "improvement", text: "The player picker on the \"Create Game\" page can now be used fully with just a keyboard — tab between players, press Space or Enter to add or remove them, and see a clear focus ring and selected state." },
+    ],
+  },
+  {
     version: "2.12.46",
     date: "December 14, 2026",
     summary: "Cleaned up the old weekend polls",

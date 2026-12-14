@@ -309,6 +309,12 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
               <ChevronRight size={12} aria-hidden="true" />
             </Link>
           </div>
+          {/* Concise screen-reader stand-in for the bar shapes a sighted user
+              scans at a glance (the `aria-label` on the <section> above only
+              names the region, it doesn't describe the data). */}
+          <p className="sr-only">
+            {`Bar chart of the pot size for each of ${sessionCount} session${sessionCount === 1 ? "" : "s"}, oldest to newest, from ${formatCurrency(smallestGame.totalPot)} to ${formatCurrency(biggestGame.totalPot)}, averaging ${formatCurrency(avgPot)} per session.`}
+          </p>
           {/* Fits the card width (oldest → newest). Only when there are too
               many sessions for ~22px bars does it scroll, and then it shows
               an edge fade plus a "Swipe →" pill until the end is reached. */}

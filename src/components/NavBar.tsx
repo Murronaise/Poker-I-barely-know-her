@@ -3,7 +3,7 @@
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords,
@@ -66,6 +66,11 @@ export default function NavBar() {
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [loading, setLoading] = useState(true);
+  // `MotionConfig reducedMotion="user"` (MotionProvider.tsx) doesn't suppress
+  // this wordmark's shimmer: it animates `backgroundPosition`, which Framer
+  // doesn't treat as a transform/layout property covered by that config. Read
+  // the preference directly and skip the keyframes below when it's set.
+  const reduceMotion = useReducedMotion();
 
   // Feeds the smart "Back to …" links (<BackLink>) on every sub-page.
   useTrackNavigation();
@@ -275,8 +280,8 @@ export default function NavBar() {
                 "linear-gradient(110deg, #39FF14 0%, #00e5ff 25%, #39FF14 50%, #00e5ff 75%, #39FF14 100%)",
               filter: "drop-shadow(0 0 12px rgba(57,255,20,0.25))",
             }}
-            animate={{ backgroundPosition: ["0% 50%", "200% 50%"] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            animate={reduceMotion ? undefined : { backgroundPosition: ["0% 50%", "200% 50%"] }}
+            transition={reduceMotion ? undefined : { duration: 8, repeat: Infinity, ease: "linear" }}
           >
             POKER&nbsp;TRACKER
           </motion.span>
