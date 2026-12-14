@@ -32,6 +32,7 @@ import {
 } from "@/lib/payment-links";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { type SettlementRecord } from "@/lib/settlements-db";
+import { computeTickStaleness } from "@/lib/settlement-amount";
 import { formatCurrency } from "@/lib/format";
 import { gamePaymentsLoginHref } from "@/lib/game-share";
 import { formatMoneyPence } from "@/lib/money";
@@ -539,6 +540,15 @@ export default function GameHistoryDetails({
                         const providers = activeProviders(receiverHandles);
                         const meta = settlementMetaFor(s.from);
                         const mine = s.from === myOwedRow;
+                        // B3 full fix: a settlement row's live amount is
+                        // always a debt (negative, ledger.ts convention) —
+                        // flip s.pence's positive magnitude to compare
+                        // against the signed amount stored at tick time.
+                        const staleness = computeTickStaleness(
+                          settledPlayers.has(s.from.toLowerCase()),
+                          meta?.settledAmountPence,
+                          -s.pence,
+                        );
                         return (
                           <div
                             key={`owe-${i}`}
@@ -608,10 +618,16 @@ export default function GameHistoryDetails({
                                     })}
                                   </>
                                 ) : null}
-                                {meta && (
+                                {meta && !staleness.stale && (
                                   <p className="text-[9px] text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
+                                  </p>
+                                )}
+                                {staleness.stale && (
+                                  <p className="text-[9px] text-amber-300/90 tracking-wider">
+                                    Paid {formatCurrency(staleness.paidPence / 100)}, now owes{" "}
+                                    {formatCurrency(staleness.morePence / 100)} more
                                   </p>
                                 )}
                               </div>
@@ -664,6 +680,14 @@ export default function GameHistoryDetails({
                         const receiverHandles = getHandlesFor(paymentHandles, p.to);
                         const providers = activeProviders(receiverHandles);
                         const meta = settlementMetaFor(p.to);
+                        // B3 full fix: a payout row's live amount is always
+                        // a credit (positive, ledger.ts convention) — p.pence
+                        // is already that positive magnitude.
+                        const staleness = computeTickStaleness(
+                          settledPlayers.has(p.to.toLowerCase()),
+                          meta?.settledAmountPence,
+                          p.pence,
+                        );
                         return (
                           <div
                             key={`pay-${i}`}
@@ -728,10 +752,16 @@ export default function GameHistoryDetails({
                                     })}
                                   </>
                                 ) : null}
-                                {meta && (
+                                {meta && !staleness.stale && (
                                   <p className="text-[9px] text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
+                                  </p>
+                                )}
+                                {staleness.stale && (
+                                  <p className="text-[9px] text-amber-300/90 tracking-wider">
+                                    Paid {formatCurrency(staleness.paidPence / 100)}, now owed{" "}
+                                    {formatCurrency(staleness.morePence / 100)} more
                                   </p>
                                 )}
                               </div>

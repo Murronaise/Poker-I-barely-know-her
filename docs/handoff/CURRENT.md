@@ -25,6 +25,12 @@ below is accurate as of the last merge in this stretch.
     `version` column + an atomic check-and-write RPC for `live_games`)
   - `supabase/migrations/20261214_chip_count_requests.sql` (chip-count
     requests, see below — new `chip_count_requests` table)
+  - (several more were added later in this same stretch by individual
+    feature write-ups below — e.g. `20261214_polls_created_by_nullable.sql`,
+    `20261214_polls_weekend_start_unique.sql`,
+    `20261214_game_settlements_amount.sql` (B3 full fix, see "Built 14 Dec"
+    below) — this list above is the original five from earlier in the day,
+    not a live total; check each feature's own bullet for its migration.)
 - **Local `main`** has every one of these merged, `npm run check` green after
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
@@ -296,6 +302,81 @@ fix — it doesn't work, and a real one would be too risky for what it saves.**
     temporarily feeding the route fake story data locally, never committed.
 
 ## Built 14 Dec, NOT yet merged into local `main`
+
+- **v2.12.52 B3 (full fix)**. Built in worktree `wt-b3-payment-amounts`,
+  branch `feat/b3-payment-amounts`, off a fresh `main` — not yet
+  reviewed/merged by a main session, and per the standing rules, not pushed
+  to `origin/main`.
+  - **Investigated first, and the ground had shifted since B3's quick-step
+    shipped**: the backlog's full-fix text still talks about a "pending
+    claim" and a "claimed amount" check, but G5 (v2.12.44) removed the
+    entire self-serve "I've paid" payment-claims feature per Toby's I9
+    answer — `payment_claims`, its confirm route, and the quick-step's
+    "refuse if the claimed amount no longer matches" check all went with
+    it. So the full fix only has one surviving concept to extend: the
+    admin's own tick in `game_settlements`.
+  - **Schema decision**: one new nullable column,
+    `game_settlements.settled_amount_pence` (signed, same convention as
+    `src/lib/ledger.ts` — negative = player owed the admin, positive = admin
+    owed the player), added by
+    `supabase/migrations/20261214_game_settlements_amount.sql` (**NOT YET
+    APPLIED**). Nullable so an old tick (made before this column existed, or
+    on an environment where the migration isn't applied yet) reads back as
+    "nothing to compare" — plain "Paid", never a fabricated warning. Chose a
+    signed single column over a magnitude-only one so direction survives
+    too (needed to tell "now owes more" apart from a rarer direction-flip
+    edge case, which is deliberately NOT given the specific "owes more"
+    wording — see `computeTickStaleness`'s own comment for why).
+  - **The pure math** lives in `src/lib/settlement-amount.ts`:
+    `computeGameSettlementAmountPence(game, playerName)` (mirrors the exact
+    pokerNet/food-share math `src/app/games/history/[id]/page.tsx` already
+    uses to build its `settlements`/`payouts` arrays — not reinvented) and
+    `computeTickStaleness(settled, storedSignedPence, liveSignedPence)` (the
+    paid-vs-now-owed diff, conservative: only flags "stale" when both
+    amounts are known, the direction hasn't flipped, and the live amount is
+    strictly greater than what was paid). Unit-tested in
+    `src/lib/settlement-amount.test.ts`.
+  - **Server-side enforcement**: marking a player paid no longer inserts
+    directly from the browser client. It now calls
+    `POST /api/settlements/mark-paid` (new), which checks the caller is an
+    admin via the cookie session, loads the authoritative game (DB row, or
+    the hardcoded seed array for an older game — same resolution the
+    history page itself uses), and computes the amount to store itself from
+    that data. The request body only ever names which player on which game
+    — it carries no amount at all, so there's no value for a client to
+    fake. Un-ticking and the game-wide "Reset" still write directly via the
+    existing admin-only RLS policy, unchanged — neither writes an amount, so
+    there was nothing to move server-side there.
+  - **Fails soft**: both the read path (`fetchSettlementRecords` in
+    `settlements-db.ts`) and the write path (the new route) catch Postgres
+    42703 naming `settled_amount_pence` and fall back to the base
+    columns/insert, the same pattern `games-db.ts`'s
+    `isMissingChipDiscrepancyColumn` established for `chip_discrepancy_pence`.
+  - **UI**: `src/app/games/history/[id]/GameHistoryDetails.tsx` computes the
+    staleness per row (flipping the sign of the already-computed
+    `settlements[].pence`/`payouts[].pence` magnitude to match
+    `ledger.ts`'s convention) and swaps the green "Paid {time} ago" line for
+    an amber "Paid £X, now owes £Y more" (or "now owed £Y more" on the
+    payouts side) when stale. `HistoryActions.tsx`'s existing Edit-modal
+    warning (the B3 quick-step) got a one-line copy update since it used to
+    say editing "won't update" a tick at all — now it does, visibly, via
+    this staleness line.
+  - **Verified live (read-only against real production data)**: built and
+    ran the real production server (`next start -p 3212`) and loaded a real
+    game with existing ticks (`h718u9q`, 6 rows in `game_settlements`,
+    `settled_amount_pence` genuinely absent in production) — the Payments
+    tab rendered cleanly (plain "Paid" badges, no server/console errors),
+    confirming the fail-soft column-missing path actually works against the
+    real schema, not just in a mocked test. Also confirmed
+    `POST /api/settlements/mark-paid` returns a plain 401 with no DB write
+    for an unauthenticated request (checked `game_settlements`' row count
+    for that game before and after — unchanged). **Not live-verified**
+    (per the standing rule — this session doesn't sign in as the real admin
+    account): the actual mark-paid round trip succeeding and writing a real
+    amount, the staleness banner appearing after a real edit to a real
+    ticked game, and the migration being applied. Covered instead by the
+    unit tests above and careful reading of the route/UI wiring.
+  - `npm run check` green (vitest/eslint/`next build --webpack`/tsc).
 
 - **v2.12.48 Chip-count requests** (new feature agreed with Toby directly in
   conversation, 14 Dec 2026 — not from `docs/site-review-2026-12-11.md`, so
