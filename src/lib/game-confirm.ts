@@ -237,10 +237,11 @@ export async function confirmDate(
 //   2. Any poll directly confirmed (status='confirmed', confirmed_option_id
 //      set) on an option sharing this game_date. In the normal flow through
 //      the calendar's "Confirm this date" button this never applies (that
-//      path only ever touches push_sends — see confirmDate above), but a
-//      one-off weekend poll can independently reach 'confirmed' via the
-//      poll-housekeeping cron's own verdict pass
-//      (src/app/api/cron/poll-housekeeping/route.ts, runHousekeeping), and
+//      path only ever touches push_sends — see confirmDate above), but an
+//      old one-off weekend poll could independently reach 'confirmed' via
+//      the per-weekend "verdict pass" that used to run in the
+//      poll-housekeeping cron (removed G1, 14 Dec 2026 — that old poll
+//      system is gone, but its already-confirmed rows weren't deleted), and
 //      if that poll's date happens to match the calendar day being
 //      cancelled, calendar.ics's "status='confirmed'" branch would otherwise
 //      keep publishing it. Swept up the same way confirmDate finds "every

@@ -1,4 +1,16 @@
 -- STATUS: APPLIED - applied by hand before migration tracking began; its objects exist in the live DB (checked 2026-12-11).
+-- STATUS UPDATE (14 Dec 2026): the old weekend-by-weekend poll create/vote
+-- pages and their "re-poll" flow were removed from the app (backlog G1,
+-- answered 11 Dec: only the Yearly Calendar is used going forward). The
+-- `polls`/`poll_options`/`rsvps` tables themselves stay in full use — the
+-- Yearly Calendar is just more rows in the same tables (one `polls` row per
+-- year, keyed by `weekend_start_date = 'YYYY-01-01'` and tagged via `notes`
+-- containing "Yearly Calendar"; its `poll_options` rows are the individual
+-- calendar dates). The one column that's now unused by any surviving code
+-- path is `parent_poll_id` (it only ever linked an old weekend re-poll back
+-- to the poll it replaced). Old non-calendar poll rows from before this
+-- change are left as historical data — nothing drops them. Do not drop any
+-- column here without Toby's say-so.
 -- ============================================================================
 -- Game polls: which day of the weekend should we play?
 -- ----------------------------------------------------------------------------

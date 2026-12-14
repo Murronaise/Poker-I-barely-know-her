@@ -1,41 +1,32 @@
-// Daily poll-housekeeping cron — verdict pass only.
+// Daily poll-housekeeping cron.
 //
-// What it does:
-//   For each open poll, pick the leading option among its still-future
-//   game dates (suggestWinner: most yes, then most maybe, then earliest).
-//   Decide based on the leader's distance from today:
-//     - leader.game_date <= today+7 AND yes >= min_players → CONFIRM that
-//       option (lock in, RSVP stays open on the confirmed date only).
-//     - latest viable option.game_date <= today+7 AND no option has hit
-//       quorum → CANCEL the poll.
-//     - otherwise → leave open; wait for more votes.
-//   This is per-option dynamic so a single poll spanning two weekends
-//   can lock the early or late option independently as the calendar
-//   approaches each.
-//
-// Auto-confirm (year-round calendar poll): the verdict pass above never
-// touches the "Yearly Calendar" poll's own status. Instead, every calendar
-// date that is within the next 7 days (UK date, today included) and has at
-// least DEFAULT_MIN_PLAYERS yes voters, and isn't already confirmed, is
-// locked in via confirmDate (src/lib/game-confirm.ts), exactly as if the
-// admin had pressed "Confirm this date" (push_sends "game-confirmed" row +
-// "Game on" pushes), with no one excluded. Reported as `summary.autoConfirm`.
-// Since the cron runs once a day (08:00 UTC), a date that reaches quorum
-// later in the day is picked up the next morning.
+// Auto-confirm (year-round calendar poll): every calendar date that is
+// within the next 7 days (UK date, today included) and has at least
+// DEFAULT_MIN_PLAYERS yes voters, and isn't already confirmed, is locked in
+// via confirmDate (src/lib/game-confirm.ts), exactly as if the admin had
+// pressed "Confirm this date" (push_sends "game-confirmed" row + "Game on"
+// pushes), with no one excluded. Reported as `summary.autoConfirm`. Since
+// the cron runs once a day (08:00 UTC), a date that reaches quorum later in
+// the day is picked up the next morning.
 //
 // ?dryRun=1: only the auto-confirm step runs, read-only — it lists what would
-// be confirmed (and how many would be notified). No verdicts, no writes, no
-// pushes, no reminders.
+// be confirmed (and how many would be notified). No writes, no pushes, no
+// reminders.
 //
-// Also: after the verdict pass, sends the game-weekend push reminder (see
-// src/lib/rsvp-reminders.ts) every Monday leading up to the soonest
-// upcoming first/last weekend of the month, until it's confirmed. Its
-// result is reported as `summary.reminders`. Then, on the
-// day of a confirmed game, the "Poker tonight" push
+// Also: sends the game-weekend push reminder (see src/lib/rsvp-reminders.ts)
+// every Monday leading up to the soonest upcoming first/last weekend of the
+// month, until it's confirmed. Its result is reported as `summary.reminders`.
+// Then, on the day of a confirmed game, the "Poker tonight" push
 // (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //
-// What it no longer does:
-//   Auto-create polls. Polls are created by an admin from /games/poll/new.
+// What it no longer does (removed G1, 14 Dec 2026 — the weekend-by-weekend
+// poll system is gone, only the Yearly Calendar is used now):
+//   The old per-weekend "verdict pass" that confirmed/cancelled individual
+//   weekend polls by tallying their options' yes/maybe votes against a
+//   7-day window. Its rows stay in the `polls`/`poll_options`/`rsvps` tables
+//   (old data, never deleted) but nothing confirms or cancels them anymore.
+//   Auto-create polls — polls were created by an admin from /games/poll/new
+//   (also removed G1); the Yearly Calendar never needs a "create" step.
 //
 // Trigger: configure Vercel Cron (or any external scheduler) to POST this
 // endpoint daily. We accept GET too so curl-driven testing is trivial.
@@ -48,12 +39,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
-import {
-  DEFAULT_MIN_PLAYERS,
-  tallyPoll,
-  type PollWithDetails,
-  type PollOption,
-} from "@/lib/polls";
+import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
@@ -65,120 +51,6 @@ import { alertAdmins } from "@/lib/admin-alert";
 export const dynamic = "force-dynamic";
 
 const JOB_NAME = "poll-housekeeping";
-
-async function runHousekeeping() {
-  // The service client bypasses RLS — required because cron runs anonymous
-  // server-side and the writes (poll status) are admin-gated.
-  const sb = createSupabaseServiceClient();
-
-  const summary = {
-    cancelled: [] as string[],
-    confirmed: [] as string[],
-    errors: [] as string[],
-  };
-
-  const now = new Date();
-  const todayIso = now.toISOString().split("T")[0];
-  const verdictCutoffIso = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
-
-  // Pull every open poll whose earliest Friday is within reach. Polls
-  // whose earliest option is still > 7 days out aren't actionable today.
-  const { data: candidates, error: candidatesErr } = await sb
-    .from("polls")
-    .select(
-      // Disambiguate the embed — there are two FKs between polls and
-      // poll_options (poll_options.poll_id and polls.confirmed_option_id).
-      "id, created_by, created_at, updated_at, weekend_start_date, status, confirmed_option_id, min_players, parent_poll_id, notes, options:poll_options!poll_options_poll_id_fkey(*), rsvps(*)",
-    )
-    .eq("status", "open")
-    .lte("weekend_start_date", verdictCutoffIso);
-  if (candidatesErr) {
-    summary.errors.push(`verdict candidates fetch: ${candidatesErr.message}`);
-  }
-
-  for (const poll of (candidates ?? []) as unknown as PollWithDetails[]) {
-    // Empty scaffold polls (created but never populated) get skipped —
-    // they're not "rejected by quorum", they're just unfinished.
-    if (poll.options.length === 0) continue;
-
-    // Skip the yearly calendar poll — it should never be confirmed or cancelled by cron.
-    // (Its individual dates are auto-confirmed separately, see runAutoConfirm.)
-    if (poll.notes && poll.notes.includes("Yearly Calendar")) continue;
-
-    const threshold = poll.min_players ?? DEFAULT_MIN_PLAYERS;
-
-    // Only consider options whose game_date hasn't already passed.
-    const viable = poll.options.filter((o) => o.game_date >= todayIso);
-    if (viable.length === 0) {
-      // Every option is in the past — cancel so it stops cluttering the
-      // open list.
-      const { error: cancelErr } = await sb
-        .from("polls")
-        .update({ status: "cancelled", updated_at: new Date().toISOString() })
-        .eq("id", poll.id);
-      if (cancelErr) {
-        summary.errors.push(`cancel-stale ${poll.id}: ${cancelErr.message}`);
-        continue;
-      }
-      summary.cancelled.push(poll.id);
-      continue;
-    }
-
-    // Tally yes/maybe per option, then pick the leader among viable
-    // options only.
-    const tallies = tallyPoll(poll);
-    const leader: PollOption = [...viable].sort((a, b) => {
-      const ta = tallies.get(a.id)!;
-      const tb = tallies.get(b.id)!;
-      if (tb.yes !== ta.yes) return tb.yes - ta.yes;
-      if (tb.maybe !== ta.maybe) return tb.maybe - ta.maybe;
-      return a.game_date.localeCompare(b.game_date);
-    })[0];
-    const leaderYes = tallies.get(leader.id)?.yes ?? 0;
-
-    // Is the leader actually inside the 7-day verdict window?
-    const leaderInWindow = leader.game_date <= verdictCutoffIso;
-    // Is EVERY remaining option inside the window? If so, time's up.
-    const latestViableDate = viable
-      .map((o) => o.game_date)
-      .sort()
-      .at(-1)!;
-    const windowExpired = latestViableDate <= verdictCutoffIso;
-
-    if (leaderInWindow && leaderYes >= threshold) {
-      const { error: confirmErr } = await sb
-        .from("polls")
-        .update({
-          status: "confirmed",
-          confirmed_option_id: leader.id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", poll.id);
-      if (confirmErr) {
-        summary.errors.push(`confirm ${poll.id}: ${confirmErr.message}`);
-        continue;
-      }
-      summary.confirmed.push(poll.id);
-    } else if (windowExpired) {
-      // No remaining option can still gather more votes — cancel.
-      const { error: cancelErr } = await sb
-        .from("polls")
-        .update({ status: "cancelled", updated_at: new Date().toISOString() })
-        .eq("id", poll.id);
-      if (cancelErr) {
-        summary.errors.push(`cancel ${poll.id}: ${cancelErr.message}`);
-        continue;
-      }
-      summary.cancelled.push(poll.id);
-    }
-    // else: there's still a later option outside the verdict window —
-    // wait, votes might still come in for it.
-  }
-
-  return summary;
-}
 
 // Auto-confirm calendar dates that reached quorum within the next 7 days.
 // Never changes any poll's status. Never throws.
@@ -265,8 +137,8 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
   return out;
 }
 
-// Game-weekend push reminders ride along on this daily cron. Runs AFTER the
-// verdict pass and never throws, so a push failure can't affect verdicts.
+// Game-weekend push reminders ride along on this daily cron. Runs AFTER
+// auto-confirm and never throws, so a push failure can't affect it.
 async function runReminders() {
   try {
     return await sendGameWeekendReminders();
@@ -288,13 +160,12 @@ async function runGameDay() {
 }
 
 async function runAll() {
-  const summary = await runHousekeeping();
-  // Before the reminders, so a freshly confirmed weekend doesn't also get a
+  // Before the reminders, so a freshly confirmed date doesn't also get a
   // "get your votes in" nudge.
   const autoConfirm = await runAutoConfirm(false);
   const reminders = await runReminders();
   const gameDay = await runGameDay();
-  return { ...summary, autoConfirm, reminders, gameDay };
+  return { autoConfirm, reminders, gameDay };
 }
 
 function isDryRun(req: NextRequest): boolean {

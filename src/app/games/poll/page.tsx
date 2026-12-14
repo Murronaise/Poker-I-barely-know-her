@@ -6,8 +6,10 @@ import PollsCalendarClient from "./PollsCalendarClient";
 // link-preview metadata. It lives here rather than in layout.tsx because only
 // a page receives `searchParams`, and the preview image URL carries the same
 // `?v=` cache-buster as the shared link (WhatsApp caches previews per URL).
-// The layout is left alone, so /games/poll/new and /games/poll/[id] keep
-// their ordinary metadata.
+//
+// /games/poll/new and /games/poll/[id] (the old per-weekend poll
+// create/vote pages) were removed (G1, 14 Dec 2026) — only this Yearly
+// Calendar remains.
 
 const TITLE = "Vote for the next poker night 🃏";
 const DESCRIPTION = `Tap the dates you can make — ${DEFAULT_MIN_PLAYERS}+ votes and it's game on.`;
