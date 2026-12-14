@@ -3,8 +3,9 @@
 **Status, 15 Dec:** Toby approved Q1-Q5 and M1-M5 — ready to build. Tournament
 mode (L1) is rejected ("that's not how we play"); L2 was only worth doing
 alongside L1, so it's no longer scheduled either. A second batch of ideas
-(R1-R6) was added the same day at Toby's request for more options. Anything
-still unticked below is proposed, not yet approved — tick a box to approve it.
+(R1-R6) was added the same day: R2/R3/R6 approved, R4/R5 dropped, and R1
+turned out to be a bigger, more interesting idea than first proposed — see
+below. Anything still unticked below is proposed, not yet approved.
 
 ## Where this comes from
 
@@ -50,7 +51,7 @@ monthly games, casual home-game group), not a generic SaaS feature list.
 
 ---
 
-## Medium (M) — a day-ish each, real design decisions · **Approved**
+## Medium (M) — a day-ish each, real design decisions · **M1/M3/M4/M5 approved, M2 still open**
 
 | # | Item | Model / effort | Track |
 |---|------|-----------------|-------|
@@ -73,39 +74,85 @@ monthly games, casual home-game group), not a generic SaaS feature list.
 
 ---
 
-## Round 2 (15 Dec) — more ideas, at Toby's request
-
-Grounded in a cash-game-only group (no tournaments): a few things the event
-log and photo infrastructure already make cheaper than they look.
+## Round 2 (15 Dec) — more ideas, at Toby's request · **R2/R3/R6 approved, R4/R5 dropped**
 
 | # | Item | Model / effort | Track |
 |---|------|-----------------|-------|
-| R1 | **Game-night photos.** Cheaper than it sounds: `game_photos` (storage path, caption, uploader) and its storage-bucket lockdown already exist from A1 — built and reserved, never wired up. Just needs an upload control on the live table or history page and a small gallery on the game history page. | Sonnet / low | A |
 | R2 | **Chip-stack timeline chart.** A rough per-player stack-over-time line on the game history page, built from `game_events`' timestamped rebuys/busts (live since 14 Dec) — no new data needed, purely a new chart over what B10 already logs. | Sonnet / medium | B |
 | R3 | **Win/attendance streaks.** "3-game win streak," "hasn't missed a night in 10 weeks" — shown on the profile page, derived from existing game history, no new tables. | Haiku / low | A |
-| R4 | **Monthly settle-up digest.** An automatic end-of-month summary (push + Admin card) of what's still unpaid across the month's games, instead of relying only on the per-game nag. Reuses the existing settlement/ledger computation, just rolled up over a date range. | Sonnet / low | B |
-| R5 | **Optional buy-in cap.** A per-game max-buy-in setting on Create Game, enforced with a friendly warning (not a hard block) on the live table's buy-in/rebuy controls — only for groups that want table-stakes-style limits. | Sonnet / low | A |
 | R6 | **Informal side-bets for the night.** A lightweight "first to bust buys pizza"-style prop players can set before a session, resolved by the host afterwards. | Sonnet / medium | B |
+| ~~R4~~ | ~~Monthly settle-up digest.~~ **Dropped 15 Dec 2026.** | — | — |
+| ~~R5~~ | ~~Optional buy-in cap.~~ **Dropped 15 Dec 2026.** | — | — |
 
-**My take:** R1 and R3 are the cheapest, most clearly worth doing — R1 especially, since the hard part (schema + storage security) is already sitting there unused. R2 is a fun, cheap payoff now that the event log is live. R4 and R5 are solid quality-of-life. **R6 I'd flag the same way as M2 (the IOU ledger)** — fun, but it's the app growing past "poker tracker" into "general social-bet tracker." Worth a quick gut-check before building, not a hard no.
+---
+
+## R1, reconsidered — live camera clip capture (Tapo CCTV)
+
+Toby's actual ask: a Tapo camera will hang above the table, and the one piece
+of media worth having is **saving a clip of a big win**, not manual photo
+uploads. This is a genuinely different, bigger item than the original R1 —
+it depends on home hardware/network, not just app code, so it needs scoping
+before any build estimate means anything. Researched before writing this:
+
+- **No official Tapo API for pulling clips.** Everything that exists is
+  community-built: [pytapo](https://github.com/JurajNyiri/pytapo) (an
+  unofficial local-network library) and the
+  [HomeAssistant-Tapo-Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control)
+  custom component, which has a "Media Sync" feature that downloads
+  recordings and fires an event ([community thread](https://community.home-assistant.io/t/custom-component-tapo-cameras-control/231795)).
+- **RTSP/local-network access needs a wired camera.** TP-Link's own guidance
+  ([ONVIF/RTSP for NVR/NAS](https://community.tp-link.com/us/home/kb/detail/412794))
+  says RTSP/ONVIF is generally only available on mains-powered models —
+  battery Tapo cameras won't expose a local stream to save power. A
+  ceiling-mounted camera is very likely mains-powered, which is the good case
+  here, but worth confirming the exact model before committing to a build.
+- **The app can't talk to the camera directly.** Poker Tracker runs on
+  Vercel; Toby's camera is on his home network. Any version of this needs a
+  small bridge running at home (even a Raspberry Pi, an always-on PC, or a
+  NAS) that can reach the camera locally — the cloud app can't skip this.
+
+**Realistic shape of the feature**, if it goes ahead:
+1. A home bridge (most practically: Home Assistant + the Tapo Control
+   component, since that's the maintained, documented path — a bespoke
+   pytapo script is possible but more fragile and more code to maintain).
+2. When a "big win" fires in the live table (a bust past some threshold, or
+   just every bust — needs a product decision), the app writes a small
+   "clip request" row (game id, player, timestamp) to Supabase.
+3. The home bridge polls that table, finds the matching local recording
+   around that timestamp, trims it, and uploads the resulting clip to
+   Supabase Storage (reusing `game_photos`' shape, extended for video).
+4. The app shows a "Watch the clip" button next to that moment on the
+   results screen / event log.
+
+**My honest take:** this is a real "Large, investigate first" item, not a
+quick win — most of the uncertainty is in Toby's own home setup (camera
+model, whether he's willing to run Home Assistant or similar at home), not
+in the poker-tracker codebase itself. Before any code gets written, worth
+confirming: (1) the exact Tapo model and whether it's mains-powered, (2)
+whether Toby already runs or is willing to run Home Assistant (or similar)
+at home, and (3) what should count as a "big win" worth clipping. I'd treat
+this as its own dedicated stretch once those are answered, not something to
+slot into the Quick/Medium batches below.
 
 ---
 
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R1 and R3 (the two cheapest Round 2 items) split across both
-   tracks, running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1-M5 plus R2, R4, R5, one or two per track at
-   a time, each reviewed and merged before the next starts (same
+   Q1-Q5 plus R3 (the cheapest Round 2 item) split across both tracks,
+   running in parallel across your two accounts.
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2 and R6, one or two per
+   track at a time, each reviewed and merged before the next starts (same
    worktree-per-task discipline as before).
-3. **Open:** R6 (side-bets) and M2 (IOU ledger) — both flagged as possible
-   scope creep. Worth a quick yes/no from you before they're scheduled,
-   rather than assuming.
+3. **Needs your answers before scheduling:** the CCTV clip-capture idea
+   (camera model, whether you'll run a home bridge, what counts as a "big
+   win") and M2 (the IOU ledger — still an open "is this still a poker
+   tracker" question, not yet answered either way).
 
 ## What's settled
 
-- **Approved, ready to build:** Q1-Q5, M1-M5, R1-R5.
-- **Needs a quick yes/no first:** M2 (IOU ledger), R6 (side-bets) — same
-  "is this still a poker tracker" question for both.
-- **Rejected:** L1 (tournament mode). L2 (H5's remainder) parked with it.
+- **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6.
+- **Needs more scoping/an answer first:** the CCTV clip-capture feature
+  (replaces old R1), M2 (IOU ledger).
+- **Dropped:** L1 (tournament mode), L2 (H5's remainder, parked with it),
+  R4 (monthly digest), R5 (buy-in cap).
