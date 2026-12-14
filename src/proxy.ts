@@ -6,7 +6,7 @@ const VISITOR_COOKIE = "pt_visitor_id";
 // browsing sessions (which is the whole point of the cookie).
 const VISITOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const response = NextResponse.next({
     request: {
       headers: request.headers,

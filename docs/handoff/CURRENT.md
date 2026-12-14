@@ -10,9 +10,9 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.40` are all
-  sitting in local `main` only, F6, G4 and E10 included (their worktree
-  branches have been merged in and deleted).
+  batch, AND everything since) — `v2.12.1` through `v2.12.41` are all
+  sitting in local `main` only, F6, G4, E10 and H4 included (their worktree
+  branches, where there was one, have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -356,6 +356,11 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.41 H4**: renamed `src/middleware.ts` → `src/proxy.ts` and its
+  `middleware()` export → `proxy()`, per Next 16's own docs (`middleware` is
+  deprecated since v16.0.0). Matcher/config untouched. Verified live: a built
+  production server still sets the `pt_visitor_id` cookie, confirming the
+  renamed file still runs on every request.
 - **v2.12.40 E10**: reworked calendar voting (`PollsCalendarClient.tsx`,
   built in its own worktree, `wt-calendar-voting`/`feat/calendar-voting-rework`
   — the subagent hit a 5-hour API rate limit right after committing, before
@@ -471,7 +476,7 @@ season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
-(G4 shipped, see v2.12.39 above), H4-H7.
+(G4 shipped, see v2.12.39 above), H5-H7 (H4 shipped, see v2.12.41 above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 

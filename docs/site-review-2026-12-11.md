@@ -286,8 +286,8 @@
   The README is still the blank starter template. AUTH_SETUP.md still says anyone can read the users table, so following it would reopen the leak fixed last time. Fix: a short README, a corrected AUTH_SETUP, the required Node version, and ignore rules for Firebase key files.
   **Checked 13 Dec 2026:** README and AUTH_SETUP.md are already real/corrected, and the Firebase ignore rule already exists — none of that was by this branch. Only the required Node version was actually missing: added `"engines": {"node": "22.x"}` to `package.json` and a matching `.nvmrc`, matching the version `.github/workflows/checks.yml` already pins CI to.
 
-- [ ] **H4. Use Next 16's new name for the middleware file (needs checking)** · S · Nice · DB: no · Visual: no · [CFG-8, BUG-25]
-  Next 16 renamed this file to "proxy". The old name still works but may stop working in a later version.
+- [x] **H4. Use Next 16's new name for the middleware file (needs checking)** · S · Nice · DB: no · Visual: no · [CFG-8, BUG-25]
+  Shipped (v2.12.41): checked Next's own docs (`node_modules/next/dist/docs/.../proxy.md`) — `middleware` is deprecated as of v16.0.0, renamed to `proxy`. Renamed `src/middleware.ts` → `src/proxy.ts` and its exported `middleware()` function → `proxy()`; `config`/matcher untouched. Verified live: a built production server still sets the `pt_visitor_id` cookie on every request, confirming the renamed file still runs.
 
 - [ ] **H5. Split the live-table code** · L · Should · DB: no · Visual: no · [BUG-22, previous review 3.3, FEAT verdict]
   A single 1,770-line file holds the End Game and money logic, which makes changes risky. *The reports disagree on scope: BUG lists 8 large files, while FEAT says only the live table is worth it. I agree with FEAT.* Do this together with E9 and B1.

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.41",
+    date: "December 14, 2026",
+    summary: "A bit of housekeeping",
+    items: [
+      { type: "improvement", text: "Renamed an internal file to match Next.js 16's new naming — no visible change.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.40",
     date: "December 13, 2026",
     summary: "Calendar voting, reworked",
