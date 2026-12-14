@@ -1,6 +1,6 @@
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency, gameDateKey } from "./format";
-import { computeSeason, parseSeasonId } from "./seasons";
+import { computeSeason, gamesInSeason, parseSeasonId, type Season } from "./seasons";
 
 // ---------------------------------------------------------------------------
 // End-of-year awards night
@@ -30,7 +30,8 @@ export type AwardId =
   | "iron-man"
   | "season-champion"
   | "comeback-kid"
-  | "felt-collector";
+  | "felt-collector"
+  | "quarter-champion";
 
 export type Award = {
   id: AwardId;
@@ -153,6 +154,13 @@ const QUIPS: Record<AwardId, string[]> = {
     "Has seen the bottom of the stack more often than anyone, and keeps coming back.",
     "Gave the felt a lot of attention this year.",
   ],
+  // Separate from "season-champion" (the yearly night's Q4-specific award)
+  // so its quip pool never references "Q4" for a champion of some other
+  // quarter — see computeQuarterAwards.
+  "quarter-champion": [
+    "Wears the crown, and has promised not to let it go to their head.",
+    "This quarter belongs to them. The rest of us are just visiting.",
+  ],
 };
 
 type Candidate = { p: Player; value: number; tie: number[] };
@@ -174,24 +182,25 @@ function best(cands: Candidate[]): Candidate | null {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const sum = (xs: Night[], f: (n: Night) => number) => xs.reduce((t, n) => t + f(n), 0);
+const netOf = (pl: Player) => clean(sum(pl.nights, (n) => n.net));
+
+function makeAward(id: AwardId, title: string, player: string, stat: string, detail: string, value: number): Award {
+  return { id, title, player, stat, detail, quip: pick(QUIPS[id], player), value };
+}
 
 /**
- * All awards for `year`. `now` decides whether the Q4 champion is final
- * ("Q4 2026 Champion") or still the leader ("Q4 2026 Leader").
- *
- * Tie-breaks (then name A-Z): Biggest Winner - fewer nights; Luckiest Night -
- * earlier game, then more nights; Most Improved - more nights; Iron Man -
- * higher net; Rebuy Royalty - more money topped up; Comeback Kid - bigger
- * final net; Felt Collector - fewer nights (higher bust rate).
+ * Builds each player's per-night record from an already-filtered, in-order
+ * list of games (a calendar year for `computeAwards`, a quarter's date
+ * range for `computeQuarterAwards`). `order` is this list's own index, which
+ * is enough: every tie-break below only ever compares nights within the
+ * same player/filtered set, never against the full unfiltered games list.
  */
-export function computeAwards(games: HistoricalGame[], year: number, now: Date): AwardsNight {
-  const prefix = `${year}-`;
-  const yearGames = (games ?? [])
-    .map((g, order) => ({ g, order, key: g ? gameKey(g) : "" }))
-    .filter((x) => x.g && x.key.startsWith(prefix));
-
+function buildPlayers(games: HistoricalGame[]): Player[] {
   const players = new Map<string, Player>();
-  yearGames.forEach(({ g, order, key }) => {
+  games.forEach((g, order) => {
+    if (!g) return;
+    const key = gameKey(g);
+    if (!key) return;
     const standard = standardBuyIn(g);
     for (const p of g.players ?? []) {
       if (!p || !p.name) continue;
@@ -214,7 +223,6 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
         pl = { lower, name: p.name, latestKey: key, latestOrder: order, nights: [] };
         players.set(lower, pl);
       }
-      // Casing from the latest game (later date wins; same day, later in list).
       if (key > pl.latestKey || (key === pl.latestKey && order >= pl.latestOrder)) {
         pl.latestKey = key;
         pl.latestOrder = order;
@@ -223,10 +231,60 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
       pl.nights.push(night);
     }
   });
-
   const all = [...players.values()];
   for (const pl of all) pl.nights.sort((a, b) => a.key.localeCompare(b.key) || a.order - b.order);
-  const netOf = (pl: Player) => clean(sum(pl.nights, (n) => n.net));
+  return all;
+}
+
+/** Biggest Winner: most net profit; ties go to fewer nights, then name A-Z.
+ *  Shared by the yearly Awards Night and the quarterly wrap. */
+function biggestWinnerAward(all: Player[]): Award | null {
+  const w = best(all.filter((p) => netOf(p) > 0).map((p) => ({ p, value: netOf(p), tie: [-p.nights.length] })));
+  if (!w) return null;
+  return makeAward("biggest-winner", "Biggest Winner", w.p.name, formatCurrency(w.value, true),
+    `across ${plural(w.p.nights.length, "night", "nights")}`, w.value);
+}
+
+/** Luckiest Night: biggest single-night net; ties go to the earlier game,
+ *  then more nights, then name A-Z. Shared by the yearly Awards Night and
+ *  the quarterly wrap. */
+function luckiestNightAward(all: Player[]): Award | null {
+  type L = { p: Player; n: Night };
+  const cands: L[] = [];
+  for (const p of all) for (const n of p.nights) if (n.net > EPS) cands.push({ p, n });
+  cands.sort((a, b) =>
+    Math.abs(a.n.net - b.n.net) > EPS ? b.n.net - a.n.net
+      : a.n.key.localeCompare(b.n.key) || a.n.order - b.n.order || a.p.name.localeCompare(b.p.name));
+  const w = cands[0];
+  if (!w) return null;
+  return makeAward("luckiest-night", "Luckiest Night", w.p.name, formatCurrency(w.n.net, true), w.n.gameDate, w.n.net);
+}
+
+/** Rebuy Royalty: most estimated rebuys; ties go to more money topped up,
+ *  then name A-Z. Shared by the yearly Awards Night and the quarterly wrap. */
+function rebuyRoyaltyAward(all: Player[]): Award | null {
+  const cands = all
+    .map((p) => ({ p, value: sum(p.nights, (n) => n.rebuys), tie: [sum(p.nights, (n) => n.topUp)] }))
+    .filter((c) => c.value >= 1);
+  const w = best(cands);
+  if (!w) return null;
+  return makeAward("most-rebuys", "Rebuy Royalty", w.p.name, plural(w.value, "rebuy", "rebuys"),
+    `${formatCurrency(w.tie[0])} topped up`, w.value);
+}
+
+/**
+ * All awards for `year`. `now` decides whether the Q4 champion is final
+ * ("Q4 2026 Champion") or still the leader ("Q4 2026 Leader").
+ *
+ * Tie-breaks (then name A-Z): Biggest Winner - fewer nights; Luckiest Night -
+ * earlier game, then more nights; Most Improved - more nights; Iron Man -
+ * higher net; Rebuy Royalty - more money topped up; Comeback Kid - bigger
+ * final net; Felt Collector - fewer nights (higher bust rate).
+ */
+export function computeAwards(games: HistoricalGame[], year: number, now: Date): AwardsNight {
+  const prefix = `${year}-`;
+  const yearGames = (games ?? []).filter((g) => g && gameKey(g).startsWith(prefix));
+  const all = buildPlayers(yearGames);
 
   const awards: Award[] = [];
   const add = (id: AwardId, title: string, player: string, stat: string, detail: string, value: number) =>
@@ -234,11 +292,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
 
   // 1. Biggest Winner
   {
-    const w = best(all.filter((p) => netOf(p) > 0).map((p) => ({ p, value: netOf(p), tie: [-p.nights.length] })));
-    if (w) {
-      add("biggest-winner", "Biggest Winner", w.p.name, formatCurrency(w.value, true),
-        `across ${plural(w.p.nights.length, "night", "nights")}`, w.value);
-    }
+    const w = biggestWinnerAward(all);
+    if (w) awards.push(w);
   }
 
   // 2. Season champion (Q4)
@@ -256,14 +311,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
 
   // 3. Luckiest Night
   {
-    type L = { p: Player; n: Night };
-    const cands: L[] = [];
-    for (const p of all) for (const n of p.nights) if (n.net > EPS) cands.push({ p, n });
-    cands.sort((a, b) =>
-      Math.abs(a.n.net - b.n.net) > EPS ? b.n.net - a.n.net
-        : a.n.key.localeCompare(b.n.key) || a.n.order - b.n.order || a.p.name.localeCompare(b.p.name));
-    const w = cands[0];
-    if (w) add("luckiest-night", "Luckiest Night", w.p.name, formatCurrency(w.n.net, true), w.n.gameDate, w.n.net);
+    const w = luckiestNightAward(all);
+    if (w) awards.push(w);
   }
 
   // 4. Most Improved
@@ -293,14 +342,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
 
   // 6. Rebuy Royalty
   {
-    const cands = all
-      .map((p) => ({ p, value: sum(p.nights, (n) => n.rebuys), tie: [sum(p.nights, (n) => n.topUp)] }))
-      .filter((c) => c.value >= 1);
-    const w = best(cands);
-    if (w) {
-      add("most-rebuys", "Rebuy Royalty", w.p.name, plural(w.value, "rebuy", "rebuys"),
-        `${formatCurrency(w.tie[0])} topped up`, w.value);
-    }
+    const w = rebuyRoyaltyAward(all);
+    if (w) awards.push(w);
   }
 
   // 7. Comeback Kid
@@ -337,4 +380,79 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
   }
 
   return { year, gameCount: yearGames.length, awards };
+}
+
+// ---------------------------------------------------------------------------
+// Quarterly "Season Wrap" (backlog F10)
+// ---------------------------------------------------------------------------
+
+export type QuarterAwardsNight = {
+  season: Season;
+  /** Games in the quarter. */
+  gameCount: number;
+  /**
+   * Awards in presentation order. The hero "Quarter Champion" award is
+   * always first when present (so AwardsNight.tsx's existing `i === 0` hero
+   * styling picks it up with no component change). An award nobody
+   * qualifies for is left out, same as the yearly night.
+   */
+  awards: Award[];
+};
+
+/**
+ * A condensed awards set for one quarter — backlog F10's "season wrap".
+ * Reuses `computeAwards`'s exact scoring/tie-break logic for three of its
+ * categories (via the shared `buildPlayers`/`biggestWinnerAward`/
+ * `luckiestNightAward`/`rebuyRoyaltyAward` helpers above), re-scoped from a
+ * calendar year to one quarter's date range via `seasons.ts`'s own
+ * `gamesInSeason` slicing, instead of a parallel code path.
+ *
+ * Deliberately a smaller set than the yearly Awards Night's 8 categories:
+ * - **Most Improved** (needs `MIN_NIGHTS_IMPROVED` nights split into two
+ *   comparable halves) and **Iron Man** (attendance is a much less
+ *   interesting signal over 3 months than a full year — see the backlog's
+ *   own note) are dropped as not meaningful over a quarter's sample size.
+ * - **Comeback Kid** and **Felt Collector** are dropped to keep a Nice-tier
+ *   feature's category count tight, matching the approved mockup (hero +
+ *   3 — Biggest Winner, Luckiest Night, Rebuy Royalty).
+ * - **Season Champion** becomes the hero **Quarter Champion** award,
+ *   computed via `seasons.ts`'s own `computeSeason` (the exact same
+ *   champion/eligibility rules — `MIN_NIGHTS_FOR_CHAMPION`, net > 0 — the
+ *   Season Race widget and the yearly recap's quarter-champions row already
+ *   use) rather than re-derived here, since it needs no rebuy/night-level
+ *   detail the way the other three do.
+ *
+ * Callers must only call this for a *finished* quarter (`isSeasonFinished`)
+ * — an in-progress quarter's "Quarter Champion" is a leaderboard, not a wrap.
+ */
+export function computeQuarterAwards(games: HistoricalGame[], season: Season, now: Date): QuarterAwardsNight {
+  const seasonGames = gamesInSeason(games, season);
+  const all = buildPlayers(seasonGames);
+  const awards: Award[] = [];
+
+  // Hero: Quarter Champion.
+  const champion = computeSeason(games, season, now).champion;
+  if (champion) {
+    awards.push(
+      makeAward(
+        "quarter-champion",
+        "Quarter Champion",
+        champion.player,
+        formatCurrency(champion.net, true),
+        `${plural(champion.nights, "night", "nights")} in ${season.months ?? season.label}`,
+        champion.net,
+      ),
+    );
+  }
+
+  const biggestWinner = biggestWinnerAward(all);
+  if (biggestWinner) awards.push(biggestWinner);
+
+  const luckiestNight = luckiestNightAward(all);
+  if (luckiestNight) awards.push(luckiestNight);
+
+  const rebuyRoyalty = rebuyRoyaltyAward(all);
+  if (rebuyRoyalty) awards.push(rebuyRoyalty);
+
+  return { season, gameCount: seasonGames.length, awards };
 }

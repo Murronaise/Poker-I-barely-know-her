@@ -15,6 +15,7 @@ import { useEffect, useMemo, type CSSProperties } from "react";
 import { useIsMounted } from "@/lib/use-hydration";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
+import QuarterWrapBanner from "@/components/QuarterWrapBanner";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
@@ -136,6 +137,13 @@ function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt
       {/* Admin-only outstanding-balance summary — self-suppresses. */}
       <div className={GUTTER}>
         <AdminLedgerSummary games={games} />
+      </div>
+
+      {/* Quarterly "Season Wrap" banner — self-suppresses once opened or
+          outside its window. Shown above the yearly one since it's the more
+          recent, narrower event. */}
+      <div className={GUTTER}>
+        <QuarterWrapBanner games={games} />
       </div>
 
       {/* Yearly recap banner — self-suppresses outside its windows. */}

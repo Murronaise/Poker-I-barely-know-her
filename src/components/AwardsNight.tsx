@@ -19,14 +19,23 @@ const STYLE: Record<AwardId, { icon: LucideIcon; text: string; border: string; g
   "most-rebuys": { icon: RefreshCw, text: "text-orange-400", border: "border-orange-400/40", glow: "hover:shadow-[0_0_20px_rgba(251,146,60,0.4)]", grad: "from-orange-500/20 to-yellow-400/10" },
   "comeback-kid": { icon: Rocket, text: "text-purple-400", border: "border-purple-400/40", glow: "hover:shadow-[0_0_20px_rgba(192,132,252,0.4)]", grad: "from-purple-500/20 to-pink-400/10" },
   "felt-collector": { icon: Skull, text: "text-red-400", border: "border-red-400/40", glow: "hover:shadow-[0_0_20px_rgba(248,113,113,0.4)]", grad: "from-red-500/20 to-orange-400/10" },
+  "quarter-champion": { icon: Medal, text: "text-[#39FF14]", border: "border-[#39FF14]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#39FF14]/20 to-cyan-400/10" },
 };
 
 export default function AwardsNight({
-  year, awards, avatarMap,
+  year, awards, avatarMap, heading, subtitle, shareButton,
 }: {
-  year: number;
+  /** Required unless `heading`/`shareButton` are both given (the quarterly
+   *  wrap page passes those instead — see computeQuarterAwards). */
+  year?: number;
   awards: Award[];
   avatarMap: Record<string, string>;
+  /** Overrides the default "{year} Awards Night" heading. */
+  heading?: string;
+  /** Small line under the heading, e.g. "Oct–Dec · 8 sessions played". */
+  subtitle?: string;
+  /** Overrides the default `<ShareAwardsButton year={year} />`. */
+  shareButton?: React.ReactNode;
 }) {
   const reduce = useReducedMotion();
   const avatarByLower: Record<string, string> = Object.fromEntries(
@@ -51,11 +60,14 @@ export default function AwardsNight({
             <Trophy className="text-yellow-400" size={20} />
             <Sparkles className="text-[#39FF14] absolute -top-1.5 -right-1.5" size={12} />
           </div>
-          <h2 className="text-lg md:text-2xl font-black tracking-tight uppercase leading-tight">
-            {year} Awards Night
-          </h2>
+          <div className="min-w-0">
+            <h2 className="text-lg md:text-2xl font-black tracking-tight uppercase leading-tight truncate">
+              {heading ?? `${year} Awards Night`}
+            </h2>
+            {subtitle && <p className="text-xs text-white/50 mt-0.5 truncate">{subtitle}</p>}
+          </div>
         </div>
-        <ShareAwardsButton year={year} />
+        {shareButton ?? (year !== undefined && <ShareAwardsButton year={year} />)}
       </div>
 
       <motion.div

@@ -433,6 +433,99 @@ fix — it doesn't work, and a real one would be too risky for what it saves.**
     unit tests above and careful reading of the route/UI wiring.
   - `npm run check` green (vitest/eslint/`next build --webpack`/tsc).
 
+- **v2.12.54 F10 (the "wrap" half — the "check" half shipped 13 Dec, see
+  above)**. Built in worktree `wt-f10-quarterly-wrap`, branch
+  `feat/f10-quarterly-wrap`, off a fresh `main` — not yet reviewed/merged by
+  a main session, and per the standing rules, not pushed to `origin/main`. A
+  design mockup was published and approved first (per the standing rule),
+  then built to match it closely.
+  - **Quarter-scoped awards**: `computeQuarterAwards(games, season, now)`
+    in `src/lib/awards.ts` reuses the yearly Awards Night's exact
+    scoring/tie-break logic — `computeAwards` was refactored (not rewritten)
+    to extract `buildPlayers`/`biggestWinnerAward`/`luckiestNightAward`/
+    `rebuyRoyaltyAward` as shared internal helpers, with `awards.test.ts`
+    confirming the refactor changed nothing about the yearly night's output.
+    The quarter version calls those same helpers over `seasons.ts`'s
+    `gamesInSeason` instead of a calendar-year filter. Kept 4 categories,
+    matching the approved mockup: hero **Quarter Champion** (via
+    `computeSeason`, so it uses the exact same `MIN_NIGHTS_FOR_CHAMPION`
+    eligibility the Season Race widget and the yearly recap's Season
+    Champions row already use), **Biggest Winner**, **Luckiest Night**,
+    **Rebuy Royalty**. Dropped Most Improved and Iron Man (need more
+    nights/attendance than a quarter gives) and Comeback Kid/Felt Collector
+    (kept a Nice-tier feature's category count tight). Gave the hero its own
+    `"quarter-champion"` award id rather than reusing the yearly night's
+    `"season-champion"` — caught live (see below) that the latter's quip
+    pool has a hardcoded "Q4 belongs to them" line that doesn't make sense
+    for, say, a Q1 wrap.
+  - **The wrap page**: new route `/recap/[year]/[quarter]` (e.g.
+    `/recap/2026/q1`), consistent with the existing `/recap/[year]`
+    convention. Reuses `AwardsNight.tsx`'s card grid completely unmodified
+    in its scoring/layout — only gave it three new optional props
+    (`heading`, `subtitle`, `shareButton`) so a caller can override the
+    "{year} Awards Night" default without `/recap/[year]/page.tsx` changing
+    at all (it still just passes `year`). A quarter still in progress 404s
+    (`isSeasonFinished` gate) rather than showing a live leaderboard
+    duplicate of Season Race/Season Champions.
+  - **Share button**: `ShareWrapButton.tsx` + `GET
+    /api/share/wrap/[year]/[quarter]`, the same `navigator.share`-with-file
+    pattern as `ShareAwardsButton.tsx`/`/api/share/awards/[year]`. Its
+    canvas height is sized to the wrap's own (≤4) row count instead of
+    reusing the yearly card's fixed 1350px — caught live that doing
+    otherwise left a large empty bottom margin on every wrap image.
+  - **Home banner**: `QuarterWrapBanner.tsx`, same component family as
+    `YearlyRecapBanner.tsx`, surfacing the most recently finished quarter
+    (within a 45-day window, `src/lib/quarterly-wrap.ts`'s
+    `mostRecentFinishedQuarter`) until its wrap is opened. "Opened" is
+    tracked in localStorage (`src/lib/wrap-opened.ts`) — the wrap page marks
+    itself opened on render via a tiny client component
+    (`MarkWrapOpened.tsx`), since the page itself is a server component.
+  - **The cron**: new daily `/api/cron/quarterly-wrap`, registered in
+    `vercel.json` (there's no Vercel "every 1 Jan/Apr/Jul/Oct" schedule, so
+    the route itself decides via `quarterToWrapToday` — pure, date-only,
+    unit-tested — whether today is within the first few days of a new
+    quarter). Sends exactly one push via the existing `push_sends`
+    idempotency ledger, keyed `"quarterly-wrap":"<season id>"` — same shape
+    as `settlement-reminders`/`rsvp-reminders`, so firing more than once in
+    the catch-up window still only ever sends once. Fails soft against
+    `cron_runs` (F5's still-unapplied migration — same `recordCronRun`
+    helper every other cron route already uses, no special-casing needed
+    here). No new notification-preferences toggle: the push reuses the
+    existing "Results" type (closest existing match — "when a game you
+    played is settled") rather than adding a new switch, per the backlog's
+    own "no new settings UI" scope rule.
+  - **Tests**: `src/lib/quarterly-wrap.test.ts` (quarter-boundary math
+    including the January-rollover edge the real Q4→Q1 case depends on, the
+    send window, push copy, "nobody qualifies" no-send case, banner
+    window/no-games cases), new `computeQuarterAwards` tests appended to
+    `awards.test.ts` (date-range filtering, hero-always-first, the exact
+    category allowlist, byte-for-byte agreement with the yearly night's
+    scoring on the three shared categories, missing-hero-keeps-others, a
+    non-Q4 quarter), and `parseQuarterRouteParams` tests appended to
+    `seasons.test.ts`. `npm run check` green (vitest/eslint/`next build
+    --webpack`/tsc).
+  - **Verified live against real production data** (read-only, `next start
+    -p 3214`): `/recap/2026/q1` and `/recap/2026/q2` render real award cards
+    with a real Quarter Champion; `/recap/2026/q3` correctly shows no hero
+    (confirmed against the yearly recap's own Season Champions widget, which
+    independently also shows "No champion" for that same quarter) while
+    still showing the other three awards; `/recap/2026/q4` (in progress) and
+    a bogus quarter both correctly render "not found" content (the page's
+    HTTP status is 200 for this either way — a pre-existing quirk shared
+    with `/recap/[year]`'s own `notFound()` in this Next.js version, not
+    something new); the share route gives a real 404 status for those same
+    two cases and a real PNG otherwise; the Home banner correctly stays
+    hidden right now (Q3 ended outside its 45-day window, Q4 isn't
+    finished), alongside the real December `YearlyRecapBanner`. Caught and
+    fixed two real bugs this way (the quip leak above, and the share
+    image's canvas height) — both now covered by the description above.
+    **Not live-verified** (per the standing rule — never send a real push):
+    the cron's actual send. Confirmed instead that its auth gate rejects a
+    missing/wrong `CRON_SECRET` exactly like every other cron route, and
+    covered "who gets selected / what the message says / idempotency" with
+    the pure unit tests above.
+  - Changelog entry added as v2.12.54.
+
 - **v2.12.48 Chip-count requests** (new feature agreed with Toby directly in
   conversation, 14 Dec 2026 — not from `docs/site-review-2026-12-11.md`, so
   there's no backlog checkbox for it). Built in worktree `wt-chip-requests`,
@@ -1188,8 +1281,8 @@ turned out to be **mostly already done** by earlier work, not new today):
   London-anchored date parsing, and every page that computes "current
   season" or lists selectable years. Nothing hardcodes 2026; it should
   move into 2027 with no code changes. The quarterly "season wrap" alert
-  (F10's other half) is separate, bigger, lower-priority work, still not
-  started.
+  (F10's other half) is separate work, **now built as v2.12.52 — see "Built
+  14 Dec, NOT yet merged into local `main`" below.**
 
 ## Parked, explicitly, this session
 
@@ -1205,9 +1298,12 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 ## Not yet started (rough priority order from the backlog doc)
 
-Should-tier, not yet even scoped this session: B3's full fix (needs a DB
-column — the quick-step scope shipped, see above), F10's quarterly season-wrap
-alert (the "check" half is done, see above).
+Should-tier: all resolved now. B3's full fix shipped as v2.12.53 (see above
+— the quick-step scope had already shipped). E5's whole-site pass shipped
+as v2.12.52 (see above — the quick-pass scope had already shipped). F10 is
+fully resolved too — both the "check" half (done earlier, see above) and
+the quarterly season-wrap alert, built as v2.12.54 (see "Built 14 Dec, NOT
+yet merged into local `main`" above).
 
 (E5, both tiers, shipped — quick-pass as v2.12.31, whole-site M-pass as
 v2.12.52, see "Built 14 Dec, NOT yet merged into local `main`" above.)
@@ -1222,9 +1318,10 @@ animation half investigated 14 Dec and closed as not worth building, see
 above; F9's all three sub-picks now shipped — Hall of Records as v2.12.43,
 the rivalry share picture and "story of the night" as v2.12.51 (the latter
 needs B10's migration applied before it shows anything), F6 as v2.12.38,
-F7 as v2.12.45. Still open: G2-G3 (G1, G4 and G5 shipped, see v2.12.46,
-v2.12.39 and v2.12.44 above), H5 (H4 shipped, see v2.12.41; H6 and H7
-shipped too, see above).
+F7 as v2.12.45; F10's wrap half shipped as v2.12.52 (see "Built 14 Dec, NOT
+yet merged into local `main`" below). Still open: G2-G3 (G1, G4 and G5
+shipped, see v2.12.46, v2.12.39 and v2.12.44 above), H5 (H4 shipped, see
+v2.12.41; H6 and H7 shipped too, see above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 

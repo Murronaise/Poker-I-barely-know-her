@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { computeAwards, estimateRebuys, rebuysFor, standardBuyIn, type AwardId } from "./awards";
+import { computeAwards, computeQuarterAwards, estimateRebuys, rebuysFor, standardBuyIn, type AwardId } from "./awards";
 import type { HistoricalGame } from "./historical-games";
+import { parseSeasonId } from "./seasons";
 
 const g = (id: string, playedAt: string, players: [string, number, number][]): HistoricalGame => ({
   id,
@@ -177,5 +178,92 @@ describe("computeAwards", () => {
     const ids = run(games).awards.map((x) => x.id);
     expect(ids).toEqual(["biggest-winner", "season-champion", "luckiest-night", "iron-man", "most-rebuys", "felt-collector"]);
     for (const a of run(games).awards) expect(a.quip.length).toBeGreaterThan(0);
+  });
+});
+
+describe("computeQuarterAwards", () => {
+  const q4 = parseSeasonId("2026-Q4")!;
+  const runQ = (games: HistoricalGame[], season = q4, now = NOW_DONE) => computeQuarterAwards(games, season, now);
+
+  it("empty input gives no awards", () => {
+    const night = runQ([]);
+    expect(night.season).toEqual(q4);
+    expect(night.gameCount).toBe(0);
+    expect(night.awards).toEqual([]);
+  });
+
+  it("games outside the quarter's date range are excluded", () => {
+    const games = [
+      g("1", "2026-09-30", [["A", 20, 90]]), // Q3 — one day before Q4 starts.
+      g("2", "2026-10-01", [["A", 20, 40], ["B", 20, 30]]), // Q4 — first day.
+      g("3", "2026-12-31", [["A", 20, 50]]), // Q4 — last day.
+      g("4", "2027-01-01", [["A", 20, 90]]), // Q1 2027 — one day after.
+    ];
+    const night = runQ(games);
+    expect(night.gameCount).toBe(2);
+  });
+
+  it("hero award is always first and is the Quarter Champion, not the yearly Q4 Champion wording", () => {
+    const games = [
+      g("1", "2026-10-01", [["A", 20, 40], ["B", 20, 10]]),
+      g("2", "2026-11-01", [["A", 20, 30], ["B", 20, 10]]),
+    ];
+    const night = runQ(games);
+    expect(night.awards[0].id).toBe("quarter-champion");
+    expect(night.awards[0].title).toBe("Quarter Champion");
+    expect(night.awards[0].player).toBe("A");
+    expect(night.awards[0].stat).toBe("+£30.00");
+    expect(night.awards[0].detail).toBe("2 nights in Oct–Dec");
+  });
+
+  it("only includes Quarter Champion, Biggest Winner, Luckiest Night and Rebuy Royalty — never Most Improved, Iron Man, Comeback Kid or Felt Collector", () => {
+    // A's buy-in rises (two rebuys) across enough nights that, if the
+    // yearly categories leaked in here, Most Improved/Iron Man/Comeback
+    // Kid/Felt Collector would all have a real candidate to pick.
+    const games = [
+      g("1", "2026-10-01", [["A", 25, 0], ["B", 25, 60]]),
+      g("2", "2026-10-08", [["A", 25, 0], ["B", 25, 10]]),
+      g("3", "2026-10-15", [["A", 50, 90], ["B", 25, 10]]),
+      g("4", "2026-10-22", [["A", 25, 40], ["B", 25, 10]]),
+    ];
+    const ids = runQ(games).awards.map((a) => a.id);
+    for (const id of ids) {
+      expect(["quarter-champion", "biggest-winner", "luckiest-night", "most-rebuys"]).toContain(id);
+    }
+    expect(ids).not.toContain("most-improved");
+    expect(ids).not.toContain("iron-man");
+    expect(ids).not.toContain("comeback-kid");
+    expect(ids).not.toContain("felt-collector");
+  });
+
+  it("Biggest Winner/Luckiest Night/Rebuy Royalty match the yearly night's scoring when scoped to the same games", () => {
+    const games = [
+      g("1", "2026-10-01", [["Jake", 25, 0], ["Tom", 25, 60], ["Sam", 60, 0]]),
+      g("2", "2026-10-08", [["Jake", 25, 10], ["Tom", 25, 10], ["Sam", 25, 10]]),
+    ];
+    const yearly = computeAwards(games, 2026, NOW_DONE);
+    const quarterly = runQ(games);
+    for (const id of ["biggest-winner", "luckiest-night", "most-rebuys"] as const) {
+      expect(quarterly.awards.find((a) => a.id === id)).toEqual(yearly.awards.find((a) => a.id === id));
+    }
+  });
+
+  it("omits the hero award when nobody is eligible as champion (below MIN_NIGHTS_FOR_CHAMPION), but keeps the other categories", () => {
+    const games = [g("1", "2026-10-01", [["A", 20, 60], ["B", 20, 10]])]; // one night only
+    const night = runQ(games);
+    expect(night.awards.find((a) => a.id === "quarter-champion")).toBeUndefined();
+    expect(night.awards.find((a) => a.id === "biggest-winner")?.player).toBe("A");
+  });
+
+  it("works for a different quarter (Q2), not just Q4", () => {
+    const q2 = parseSeasonId("2026-Q2")!;
+    const games = [
+      g("1", "2026-04-01", [["A", 20, 40], ["B", 20, 10]]),
+      g("2", "2026-05-01", [["A", 20, 30], ["B", 20, 10]]),
+    ];
+    const night = runQ(games, q2, new Date("2026-07-05T12:00:00Z"));
+    expect(night.season.id).toBe("2026-Q2");
+    expect(night.awards[0].title).toBe("Quarter Champion");
+    expect(night.awards[0].detail).toBe("2 nights in Apr–Jun");
   });
 });

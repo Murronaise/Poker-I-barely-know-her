@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.54",
+    date: "December 14, 2026",
+    summary: "Quarterly Season Wrap",
+    items: [
+      { type: "feature", text: "Each quarter now gets its own \"Season Wrap\" once it finishes — a condensed trophy cabinet (Quarter Champion, Biggest Winner, Luckiest Night, Rebuy Royalty) with its own Share button, a Home banner until you open it, and a push letting you know it's ready." },
+    ],
+  },
+  {
     version: "2.12.53",
     date: "December 14, 2026",
     summary: "Stale payment ticks now say so",
