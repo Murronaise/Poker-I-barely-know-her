@@ -175,7 +175,8 @@ export type LiveGameSnapshot = {
     id: number;
     /** "join": a player added part way through, `amount` = their buy-in. */
     /** "seats": the host drew seats (v3+). */
-    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats";
+    /** "exchange": a confirmed chip-count exchange request (v3+, see chip-requests.ts). */
+    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats" | "exchange";
     player?: string;
     amount?: number;
     /**

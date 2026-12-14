@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, ChevronRight, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
+import { ArrowUp, ChevronRight, Coins, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import SoundControl from "@/components/SoundControl";
+import ChipRequestSheet from "@/components/ChipRequestSheet";
+import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
   spectatorTimeLeft,
@@ -133,6 +135,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
   join: "join",
   level: "level",
   undo: "undo",
+  exchange: "rebuy",
 };
 
 /**
@@ -165,6 +168,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
   const now = useNow();
   const reduceMotion = useReducedMotion();
+  const [showChipRequest, setShowChipRequest] = useState(false);
 
   const snapshot = feed.status === "live" ? feed.row.state : null;
   const summary = useMemo(() => (snapshot ? summarizeSnapshot(snapshot) : null), [snapshot]);
@@ -287,6 +291,13 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             updated {ago(now - lastChange)}
           </span>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowChipRequest(true)}
+          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-[10px] md:text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 transition-colors"
+        >
+          <Coins size={13} /> Count your chips
+        </button>
         <SoundControl
           side="bottom"
           className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
@@ -385,13 +396,13 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     ? "text-[#39FF14]"
                     : ev.type === "bust"
                       ? "text-red-400"
-                      : ev.type === "level"
+                      : ev.type === "level" || ev.type === "exchange"
                         ? "text-cyan-400"
                         : ev.type === "undo"
                           ? "text-yellow-400"
                           : "text-white/40";
                 const icon =
-                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : "·";
+                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : "·";
                 const ts = Date.parse(ev.ts);
                 return (
                   <div key={ev.id} className="flex items-start gap-2 px-2 py-1.5 rounded-lg">
@@ -444,6 +455,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           </ul>
         </motion.div>
       </div>
+
+      {showChipRequest && (
+        <ChipRequestSheet
+          gameId={gameId}
+          chipSet={snapshot.chips?.set ?? DEFAULT_CHIP_SET}
+          onClose={() => setShowChipRequest(false)}
+        />
+      )}
     </Shell>
   );
 }

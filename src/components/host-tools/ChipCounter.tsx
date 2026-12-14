@@ -39,7 +39,7 @@ export function chipBalance(players: CounterPlayer[]) {
   return { potPence, cashedPence, diffPence: cashedPence - potPence, uncounted };
 }
 
-function ChipSwatch({ color, size = 22 }: { color: string; size?: number }) {
+export function ChipSwatch({ color, size = 22 }: { color: string; size?: number }) {
   return (
     <span
       aria-hidden
@@ -222,7 +222,11 @@ function ChipSetEditor({
   );
 }
 
-function CountInput({
+/** Tap-to-count stepper for one chip denomination. Shared with the player-side
+ * chip-count request sheet (ChipRequestSheet.tsx) and the host's independent
+ * recount review of a request (ChipRequestReviewSheet.tsx) — same control,
+ * same feel, wherever chips get counted. */
+export function CountInput({
   denom,
   value,
   onChange,

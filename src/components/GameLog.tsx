@@ -7,8 +7,10 @@ import { formatMoneyPence } from "@/lib/money";
 import { describeGameEventRow, type GameEventRow } from "@/lib/game-events-db";
 
 /**
- * Backlog item B10: a read-only, collapsible "Rebuy & bust log" on the game
- * history page — approved mockup: https://claude.ai/artifact/QGSQd3V9owtzdhdXLcjg6M
+ * Backlog item B10: a read-only, collapsible "Game log" on the game history
+ * page — approved mockup: https://claude.ai/artifact/QGSQd3V9owtzdhdXLcjg6M
+ * (originally titled "Rebuy & bust log"; renamed once confirmed chip-exchange
+ * requests started showing up in the same feed — see chip-requests.ts).
  *
  * Renders nothing when there's no log to show: an older game saved before
  * this shipped, or any environment where the `game_events` migration hasn't
@@ -17,7 +19,7 @@ import { describeGameEventRow, type GameEventRow } from "@/lib/game-events-db";
  * `fetchGameEventLog` returned — possibly `[]` — and this component decides
  * whether that's worth a card at all.
  */
-export default function RebuyBustLog({ rows }: { rows: GameEventRow[] }) {
+export default function GameLog({ rows }: { rows: GameEventRow[] }) {
   // Timestamps are rendered in the viewer's own local time (per the design:
   // "local to whoever's viewing is fine"). Computed at mount, not during
   // SSR, so a server running in a different time zone than the viewer's
@@ -46,7 +48,7 @@ export default function RebuyBustLog({ rows }: { rows: GameEventRow[] }) {
 
   return (
     <CollapsibleSection
-      title="Rebuy & bust log"
+      title="Game log"
       icon={<History className="text-[#39FF14]" size={18} />}
       className="mb-4"
     >
