@@ -19,9 +19,6 @@ import RebuyBustLog from "@/components/RebuyBustLog";
 import { type GameEventRow } from "@/lib/game-events-db";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
-import PaymentClaimControl from "@/components/PaymentClaimControl";
-import RemindUnpaidButton from "@/components/RemindUnpaidButton";
-import { type PaymentClaim } from "@/lib/payment-claims";
 import {
   activeProviders,
   buildPaymentLink,
@@ -82,15 +79,13 @@ type GameHistoryDetailsProps = {
   settlementRecordsRaw: Record<string, SettlementRecord>;
   totalBuyIn: number;
   totalFood: number;
-  /** Pending "I've paid" claims visible to the viewer, keyed by player key. */
-  pendingClaims: Record<string, PaymentClaim>;
   /** Lower-cased roster names the signed-in viewer plays under. */
   viewerKeys: string[];
   /** Tab to open on (from ?tab=payments, read by the server page). */
   initialTab?: "standings" | "payments";
   /** A signed-in visitor (any role). Signed-out visitors get a sign-in banner. */
   signedIn: boolean;
-  /** Soft-deleted game: hide every control that pays, claims or reminds. */
+  /** Soft-deleted game: hide every control that pays or reminds. */
   isDeleted: boolean;
   /**
    * This game's rebuy/bust/undo log (B10), oldest first. Empty for an
@@ -113,7 +108,6 @@ export default function GameHistoryDetails({
   settlementRecordsRaw,
   totalBuyIn,
   totalFood,
-  pendingClaims,
   viewerKeys,
   initialTab = "standings",
   signedIn,
@@ -129,19 +123,13 @@ export default function GameHistoryDetails({
     .join("|");
   const posterShare = useResultsPosterShare(game.id, userIsAdmin, posterFingerprint);
 
-  // A signed-in player who still owes on this game: bring their own row (the
-  // one with the "I've paid" control) into view on the Payments tab.
+  // A signed-in player who still owes on this game: bring their own row into
+  // view on the Payments tab.
   const myOwedRow = settlements.find(
-    (s) =>
-      viewerKeys.includes(s.from.toLowerCase()) &&
-      !settledPlayers.has(s.from.toLowerCase()) &&
-      !pendingClaims[s.from.toLowerCase()],
+    (s) => viewerKeys.includes(s.from.toLowerCase()) && !settledPlayers.has(s.from.toLowerCase()),
   )?.from;
-  // Losers who haven't paid and have no pending "I've paid" claim (admins see
-  // every claim): who the "Remind unpaid" button would chase.
-  const unpaidRows = settlements.filter(
-    (s) => !settledPlayers.has(s.from.toLowerCase()) && !pendingClaims[s.from.toLowerCase()],
-  );
+  // Losers who haven't paid: who the WhatsApp reminder would chase.
+  const unpaidRows = settlements.filter((s) => !settledPlayers.has(s.from.toLowerCase()));
   const unpaidCount = unpaidRows.length;
 
   // Builds a plain-text WhatsApp chase message (names, amounts, the admin's
@@ -448,7 +436,6 @@ export default function GameHistoryDetails({
               </div>
               {userIsAdmin && (
                 <div className="shrink-0 flex flex-wrap items-center gap-2">
-                  {!isDeleted && <RemindUnpaidButton gameId={game.id} unpaidCount={unpaidCount} />}
                   {!isDeleted && unpaidCount > 0 && (
                     <button
                       type="button"
@@ -473,7 +460,7 @@ export default function GameHistoryDetails({
                     <LogIn className="text-[#39FF14]" size={18} aria-hidden="true" />
                   </div>
                   <p className="text-sm md:text-base font-black text-white leading-snug">
-                    Sign in to mark your payment as paid
+                    Sign in to jump straight to your own row
                   </p>
                 </div>
                 <Link
@@ -586,30 +573,19 @@ export default function GameHistoryDetails({
                                 )}
                               </div>
 
-                              {/* Right part: claim control + action button */}
+                              {/* Right part: action button */}
                               <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
                                 {isDeleted ? (
                                   <span className="text-[9px] font-black tracking-widest uppercase text-white/30">
                                     Payments locked — game deleted
                                   </span>
                                 ) : (
-                                  <>
-                                    <PaymentClaimControl
-                                      gameId={game.id}
-                                      playerName={s.from}
-                                      amountPence={s.pence}
-                                      initialClaim={pendingClaims[s.from.toLowerCase()] ?? null}
-                                      viewerOwnsRow={viewerKeys.includes(s.from.toLowerCase())}
-                                      isAdmin={userIsAdmin}
-                                      initialSettled={settledPlayers.has(s.from.toLowerCase())}
-                                    />
-                                    <SettlementSettleButton
-                                      gameId={game.id}
-                                      playerName={s.from}
-                                      isAdmin={userIsAdmin}
-                                      initialSettled={settledPlayers.has(s.from.toLowerCase())}
-                                    />
-                                  </>
+                                  <SettlementSettleButton
+                                    gameId={game.id}
+                                    playerName={s.from}
+                                    isAdmin={userIsAdmin}
+                                    initialSettled={settledPlayers.has(s.from.toLowerCase())}
+                                  />
                                 )}
                               </div>
                             </div>

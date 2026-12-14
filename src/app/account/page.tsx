@@ -25,7 +25,7 @@ import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
-import { accountPlayerKeys } from "@/lib/payment-claims";
+import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import { escapeIlike } from "@/lib/sql-escape";
 
 type AccountUser = {
@@ -421,7 +421,7 @@ export default function AccountPage() {
                   owesMoney ? "order-1" : ""
                 }`}
               >
-                {/* Running balance across every unsettled game, with "I've paid". */}
+                {/* Running balance across every unsettled game. */}
                 <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
                 <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
               </div>

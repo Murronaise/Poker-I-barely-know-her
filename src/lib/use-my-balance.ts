@@ -7,7 +7,7 @@
 // refactor (src/lib/use-push-status.ts): pull the shared fetch + compute out
 // of the one place it used to live, and have every consumer call this hook.
 //
-// Fetches settlements/claims/payment-handles itself and combines them with a
+// Fetches settlements/payment-handles itself and combines them with a
 // *strict* (throw-on-error) read of the games list via computeLedger
 // (src/lib/ledger.ts). Money must never be derived from a fail-soft games
 // read, so this always re-fetches with fetchEffectiveGamesOrThrow rather than
@@ -19,11 +19,7 @@ import { computeLedger, loadAllSettlements, type SettlementsByGame } from "@/lib
 import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ADMIN_PLAYER } from "@/lib/local-store";
-import {
-  accountPlayerKeys,
-  fetchPendingClaims,
-  type PaymentClaim,
-} from "@/lib/payment-claims";
+import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   activeProviders,
   getHandlesFor,
@@ -52,8 +48,6 @@ export type MyBalance = {
   owes: boolean;
   /** No rows, or |total| < 1p — "all square". */
   square: boolean;
-  /** Owed amount that has a pending "I've paid" claim awaiting host confirmation. */
-  pendingPence: number;
   /** The host's payment handles, for tap-to-pay buttons. */
   handles: PaymentHandles;
   providers: PaymentProvider[];
@@ -64,7 +58,6 @@ export type MyBalance = {
   playerName: string | null;
   /** The host's player name — who you owe / who owes you. */
   hostName: string;
-  claimFor: (gameId: string, name: string) => PaymentClaim | null;
 };
 
 /**
@@ -78,25 +71,22 @@ export function useMyBalance(userId: string | null): MyBalance {
   const [settlements, setSettlements] = useState<SettlementsByGame | null>(null);
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [claims, setClaims] = useState<PaymentClaim[]>([]);
   const [hostHandles, setHostHandles] = useState<Map<string, PaymentHandles>>(new Map());
 
   const load = useCallback(async () => {
     if (!userId) return;
     const sb = createSupabaseBrowserClient();
     try {
-      const [acct, settled, loadedGames, pending, handles] = await Promise.all([
+      const [acct, settled, loadedGames, handles] = await Promise.all([
         accountPlayerKeys(sb, userId),
         loadAllSettlements(sb, { throwOnError: true }),
         fetchEffectiveGamesOrThrow(sb),
-        fetchPendingClaims(sb),
         loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
       ]);
       setKeys(acct.keys);
       setPlayerName(acct.playerName);
       setSettlements(settled);
       setGames(loadedGames);
-      setClaims(pending.filter((c) => c.claimedBy === userId));
       setHostHandles(handles);
       setLoadFailed(false);
     } catch (err) {
@@ -141,18 +131,9 @@ export function useMyBalance(userId: string | null): MyBalance {
     return out.sort((a, b) => (order.get(a.gameId) ?? 0) - (order.get(b.gameId) ?? 0));
   }, [keys, settlements, games]);
 
-  const claimFor = useCallback(
-    (gameId: string, name: string) =>
-      claims.find((c) => c.gameId === gameId && c.playerKey === name.toLowerCase()) ?? null,
-    [claims],
-  );
-
   const isHost = playerName?.toLowerCase() === ADMIN_PLAYER.toLowerCase();
   const loading = !loadFailed && (games === null || keys === null || settlements === null);
   const total = rows.reduce((n, r) => n + r.pence, 0);
-  const pendingPence = rows
-    .filter((r) => r.pence < 0 && claimFor(r.gameId, r.playerName))
-    .reduce((n, r) => n - r.pence, 0);
   const handles = getHandlesFor(hostHandles, ADMIN_PLAYER);
   const providers = activeProviders(handles);
   const owes = total < 0;
@@ -166,13 +147,11 @@ export function useMyBalance(userId: string | null): MyBalance {
     total,
     owes,
     square,
-    pendingPence,
     handles,
     providers,
     isHost,
     keys,
     playerName,
     hostName: ADMIN_PLAYER,
-    claimFor,
   };
 }

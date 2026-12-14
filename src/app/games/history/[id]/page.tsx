@@ -23,7 +23,7 @@ import { isAdminDb } from "@/lib/auth";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { getSharedData } from "@/lib/shared-data";
 import { fetchSettlementRecords } from "@/lib/settlements-db";
-import { accountPlayerKeys, fetchPendingClaimsForGame, type PaymentClaim } from "@/lib/payment-claims";
+import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
@@ -76,7 +76,6 @@ export default async function HistoricalGamePage({
     userIsAdmin,
     isDeleted,
     settlementRecords,
-    pendingClaimList,
     viewer,
     paymentHandles,
     adminNote,
@@ -84,9 +83,7 @@ export default async function HistoricalGamePage({
     adminP,
     isDeletedP,
     fetchSettlementRecords(sb, game.id),
-    // "I've paid" claims: RLS returns the viewer's own claims, or every claim
-    // for the admin. viewerKeys = the roster names this account plays under.
-    user ? fetchPendingClaimsForGame(sb, game.id) : Promise.resolve([] as PaymentClaim[]),
+    // viewerKeys = the roster names this account plays under.
     user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
     // Payment handles for every player on the roster. The helper tolerates the
     // Phase A migration not being applied yet (returns an empty map).
@@ -97,12 +94,9 @@ export default async function HistoricalGamePage({
     // anyway; skipping the call saves a round trip).
     adminP.then((isAdmin) => (isAdmin ? fetchGameNote(sb, game.id) : null)),
   ]);
-  // Set form used by the existing settled-state checks; the Map form is
-  // used to render "paid {time} by {who}" alongside each tick.
+  // Used by the existing settled-state checks; the Map form is used to
+  // render "paid {time} by {who}" alongside each tick.
   const settledPlayers = new Set(settlementRecords.keys());
-  const pendingClaims: Record<string, PaymentClaim> = Object.fromEntries(
-    pendingClaimList.map((c) => [c.playerKey, c]),
-  );
 
   // Avatar URLs for this roster, from the shared cache (no database call).
   const avatarMap: Record<string, string> = {};
@@ -215,7 +209,6 @@ export default async function HistoricalGamePage({
               ...payouts.map((p) => p.to),
             ]}
             initialSettledKeys={Array.from(settledPlayers)}
-            pendingClaimKeys={Object.keys(pendingClaims)}
             isDeleted={isDeleted}
           />
           <span className="font-mono text-xs tracking-widest uppercase text-white/30">
@@ -289,7 +282,6 @@ export default async function HistoricalGamePage({
         settlementRecordsRaw={Object.fromEntries(settlementRecords)}
         totalBuyIn={totalBuyIn}
         totalFood={totalFood}
-        pendingClaims={pendingClaims}
         viewerKeys={viewer.keys}
         initialTab={initialTab}
         signedIn={Boolean(user)}

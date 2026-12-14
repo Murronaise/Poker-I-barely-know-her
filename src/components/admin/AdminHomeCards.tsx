@@ -10,7 +10,6 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
-  HandCoins,
   Play,
   Plus,
   Timer,
@@ -20,7 +19,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLedger } from "@/lib/ledger";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
-import { fetchPendingClaims } from "@/lib/payment-claims";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
 import { selectGameDayGroups } from "@/lib/reminder-recipients";
@@ -33,7 +31,6 @@ import {
 } from "@/lib/push-sends";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import PendingPaymentClaims, { type PendingClaimView } from "@/components/PendingPaymentClaims";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
@@ -167,39 +164,6 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
       )}
     </CardShell>
   );
-}
-
-// ---- Payment claims -----------------------------------------------------------
-
-async function loadClaims(sb: SupabaseClient): Promise<PendingClaimView[] | null> {
-  try {
-    const pending = await fetchPendingClaims(sb);
-    if (pending.length === 0) return [];
-    const games = await fetchEffectiveGames(sb, true);
-    const byId = new Map(games.map((g) => [g.id, g]));
-    return pending.map((c) => {
-      const g = byId.get(c.gameId);
-      return { ...c, gameLabel: g ? `${g.date} · ${g.location}` : `Game ${c.gameId}` };
-    });
-  } catch {
-    return null;
-  }
-}
-
-export async function ClaimsSection({ sb }: { sb: SupabaseClient }) {
-  const views = await loadClaims(sb);
-  if (!views) {
-    return (
-      <div className="mb-8">
-        <CardError
-          title="Payments to confirm"
-          icon={HandCoins}
-          tone="text-amber-300 bg-amber-400/10 border-amber-400/25"
-        />
-      </div>
-    );
-  }
-  return <PendingPaymentClaims claims={views} />;
 }
 
 // ---- Game alerts (F1) -----------------------------------------------------------

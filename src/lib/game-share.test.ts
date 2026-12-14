@@ -4,7 +4,7 @@ import { buildResultsCaption, gamePaymentsLoginHref, gamePaymentsPath } from "./
 describe("buildResultsCaption", () => {
   it("is two short lines ending in the Payments-tab link", () => {
     expect(buildResultsCaption("https://x.test", "h718u9q")).toBe(
-      ["🏆 Results are in — losers, mark it paid in the app", "👉 https://x.test/games/history/h718u9q?tab=payments"].join("\n"),
+      ["🏆 Results are in — losers, settle up", "👉 https://x.test/games/history/h718u9q?tab=payments"].join("\n"),
     );
   });
   it("copes with a trailing slash and odd ids", () => {

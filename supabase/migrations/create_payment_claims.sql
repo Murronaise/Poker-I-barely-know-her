@@ -1,4 +1,11 @@
 -- STATUS: APPLIED - recorded in the live migration history as version 20261206193451.
+-- STATUS UPDATE (14 Dec 2026): the self-serve "I've paid" claim feature
+-- described below was removed from the app (backlog G5, Toby's call on
+-- 11 Dec — friends mostly pay by bank transfer or cash directly, so the
+-- button went unused). Nothing in src/ reads or writes payment_claims any
+-- more. The table itself is now orphaned and safe to drop in a future
+-- migration, once Toby approves it — this file does NOT drop it, only
+-- flags it as no longer in use.
 -- ============================================================================
 -- Payment claims — "I've paid" flow
 -- ----------------------------------------------------------------------------

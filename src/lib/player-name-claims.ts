@@ -1,8 +1,8 @@
 // Player-name locking (review item A2, decision I5, Toby's "lock only taken
 // names" choice).
 //
-// History, "you owe" alerts and "I've paid" claims follow an account's
-// player name, so once an account has a name only the admin can change it.
+// History and "you owe" alerts follow an account's player name, so once an
+// account has a name only the admin can change it.
 // The database enforces this (supabase/migrations/20261211_lock_player_names.sql);
 // these helpers keep the app's wording and fallback in step with it.
 // Pure: no Supabase calls.
