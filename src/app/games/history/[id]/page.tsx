@@ -16,6 +16,7 @@ import { compareGamesNewestFirst } from "@/lib/game-store";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
+import { computeStoryOfTheNight } from "@/lib/story-of-night";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -186,6 +187,16 @@ export default async function HistoricalGamePage({
       foodPence: Math.round(p.food * 100),
     }));
 
+  // F9 "story of the night": first out / most rebuys / biggest comeback,
+  // derived from the B10 event log (eventLog) plus each player's actual
+  // final poker net (the log has no "cash out" event — see
+  // src/lib/story-of-night.ts). `[]` eventLog (no log, or the game_events
+  // migration not applied yet) means every line comes back null.
+  const finalNetPenceByPlayer = new Map(
+    game.players.map((p) => [p.name.toLowerCase(), Math.round((p.cashOut - p.buyIn) * 100)]),
+  );
+  const story = computeStoryOfTheNight(eventLog, finalNetPenceByPlayer);
+
   const facts = [
     { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
     { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
@@ -287,6 +298,7 @@ export default async function HistoricalGamePage({
         signedIn={Boolean(user)}
         isDeleted={isDeleted}
         eventLog={eventLog}
+        story={story}
       />
     </main>
   );

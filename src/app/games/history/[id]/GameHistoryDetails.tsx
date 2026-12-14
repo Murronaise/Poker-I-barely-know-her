@@ -16,8 +16,10 @@ import {
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import GameLog from "@/components/GameLog";
+import StoryOfTheNightCard from "@/components/StoryOfTheNight";
 import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
+import { type StoryOfTheNight } from "@/lib/story-of-night";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
 import {
@@ -95,6 +97,13 @@ type GameHistoryDetailsProps = {
    * case, so no card appears at all.
    */
   eventLog: GameEventRow[];
+  /**
+   * F9 "story of the night" (first out / most rebuys / biggest comeback),
+   * already derived server-side from `eventLog` plus each player's actual
+   * final net. Every field is independently nullable — StoryOfTheNightCard
+   * renders nothing when all three are null (see that component).
+   */
+  story: StoryOfTheNight;
 };
 
 export default function GameHistoryDetails({
@@ -114,6 +123,7 @@ export default function GameHistoryDetails({
   signedIn,
   isDeleted,
   eventLog,
+  story,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -754,6 +764,7 @@ export default function GameHistoryDetails({
         )}
       </div>
     </div>
+    <StoryOfTheNightCard story={story} />
     <GameLog rows={eventLog} />
     </>
   );

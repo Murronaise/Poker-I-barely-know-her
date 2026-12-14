@@ -1,10 +1,13 @@
 import { ImageResponse } from "next/og";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { loadAvatars, initials, money } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
 import { computePosterResult, demoGame, type PosterPlayer } from "@/lib/game-poster-data";
 import { BrandBar, Headline, POSTER_COLORS, PosterShell, loadPosterFonts } from "@/lib/poll-poster-ui";
+import { supabase } from "@/lib/supabase";
+import { fetchGameEventLog } from "@/lib/game-events-db";
+import { computeStoryOfTheNight, hasStory, type StoryOfTheNight as StoryData } from "@/lib/story-of-night";
 
 // Results poster for the group chat after a game (shared by the admin's
 // "Share results on WhatsApp" button on /games/history/<id>):
@@ -24,6 +27,12 @@ export const dynamic = "force-dynamic";
 
 const W = 1080;
 const H = 1350;
+// F9's "story of the night" block adds real content height on top of the
+// fixed-size canvas; grow the canvas by this much (rather than compress
+// everything else) whenever there's at least one line to show, so the
+// closing "Lost tonight? / Open the app to pay" card never gets pushed
+// below the bottom edge and silently clipped out of the PNG.
+const STORY_EXTRA_H = 230;
 const PAD = 72;
 const INNER = W - PAD * 2;
 const CACHE = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400";
@@ -229,9 +238,101 @@ function ReminderCard() {
   );
 }
 
+// F9 "story of the night" (2nd sub-pick): up to three extra lines beneath
+// the winners celebration — first out, most rebuys, biggest comeback (see
+// src/lib/story-of-night.ts for how each is derived, and why it needs B10's
+// event log). Renders nothing at all when none of the three apply, which —
+// until that migration is applied in a given environment — is every game,
+// since `eventLog` is always `[]` there (see the GET handler below).
+function StoryLine({ parts }: { parts: { text: string; bold?: boolean; color?: string }[] }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 8 }}>
+      {parts.map((p, i) => (
+        <div key={i} style={{ display: "flex", fontSize: 28, fontWeight: p.bold ? 900 : 600, color: p.color ?? C.muted }}>
+          {p.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StoryOfTheNight({ story }: { story: StoryData }) {
+  if (!hasStory(story)) return null;
+  const lines: ReactNode[] = [];
+  if (story.firstOut) {
+    const { player, minutesIn } = story.firstOut;
+    lines.push(
+      <StoryLine
+        key="first-out"
+        parts={[
+          { text: player, bold: true, color: C.text },
+          { text: `first out, busted ${minutesIn} min in` },
+        ]}
+      />,
+    );
+  }
+  if (story.mostRebuys) {
+    const { player, rebuys } = story.mostRebuys;
+    lines.push(
+      <StoryLine
+        key="most-rebuys"
+        parts={[
+          { text: player, bold: true, color: C.text },
+          { text: `rebought the most — ${rebuys}×` },
+        ]}
+      />,
+    );
+  }
+  if (story.biggestComeback) {
+    const { player, finalPence } = story.biggestComeback;
+    lines.push(
+      <StoryLine
+        key="comeback"
+        parts={[
+          { text: player, bold: true, color: C.text },
+          { text: "biggest comeback," },
+          { text: money(finalPence / 100, true), bold: true, color: C.neon },
+        ]}
+      />,
+    );
+  }
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: INNER,
+        padding: "26px 40px",
+        borderRadius: 28,
+        backgroundImage: "linear-gradient(165deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)",
+        border: "1.5px solid rgba(255,255,255,0.14)",
+        gap: 14,
+      }}
+    >
+      <div style={{ display: "flex", fontSize: 22, fontWeight: 900, letterSpacing: 3, color: C.muted, textTransform: "uppercase" }}>
+        Story of the night
+      </div>
+      {lines}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 
-function Poster({ winners, avatars, date }: { winners: PosterPlayer[]; avatars: Avatars; date: string }) {
+function Poster({
+  winners,
+  avatars,
+  date,
+  story,
+  h,
+}: {
+  winners: PosterPlayer[];
+  avatars: Avatars;
+  date: string;
+  story: StoryData;
+  /** Canvas height — H, or H + STORY_EXTRA_H when `story` has something to show. */
+  h: number;
+}) {
   const podium = winners.slice(0, 3);
   const extras = winners.slice(3, 3 + MAX_EXTRAS);
   const more = winners.length - 3 - extras.length;
@@ -253,7 +354,7 @@ function Poster({ winners, avatars, date }: { winners: PosterPlayer[]; avatars: 
   const r = firstAv / 2;
 
   return (
-    <PosterShell w={W} h={H} pad={PAD}>
+    <PosterShell w={W} h={h} pad={PAD}>
       <BrandBar right={date} />
       <div style={{ display: "flex", justifyContent: "center", marginTop: 34 }}>
         <Headline size={136} top="WINNER" bottom="WINNER" />
@@ -297,6 +398,11 @@ function Poster({ winners, avatars, date }: { winners: PosterPlayer[]; avatars: 
           ) : null}
         </div>
       ) : null}
+      {hasStory(story) ? (
+        <div style={{ display: "flex", justifyContent: "center", width: INNER, marginTop: 28 }}>
+          <StoryOfTheNight story={story} />
+        </div>
+      ) : null}
       <div style={{ display: "flex", flex: 1, minHeight: 30 }} />
       <ReminderCard />
     </PosterShell>
@@ -321,16 +427,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   // No settlement data on purpose: the poster must not depend on who has paid.
   const { winners } = computePosterResult(game, new Set());
-  const [fonts, rows] = await Promise.all([fontsP, fetchPlayerRows()]);
+  // B10's event log, for F9's "story of the night" lines — demo games have no
+  // real id to look up, so skip the (pointless) query there. fetchGameEventLog
+  // never throws and resolves to `[]` for an older game or an environment
+  // where the game_events migration hasn't been applied yet, in which case
+  // `story` below comes back with every line null and nothing extra renders.
+  const [fonts, rows, eventLog] = await Promise.all([
+    fontsP,
+    fetchPlayerRows(),
+    isDemo ? Promise.resolve<Awaited<ReturnType<typeof fetchGameEventLog>>>([]) : fetchGameEventLog(supabase, game.id),
+  ]);
   // Players table unreadable (fetchPlayerRows swallows errors into []): the
   // poster would have no photos. Don't cache that.
   const blank = winners.length === 0 || (!isDemo && rows.length === 0);
   const avatars = await loadAvatars(rows, winners.map((p) => p.name));
   const date = (formatGameDate(game.playedAt ?? game.date, { weekday: true, year: false }) || game.date).toUpperCase();
+  const finalNetPenceByPlayer = new Map(
+    game.players.map((p) => [p.name.toLowerCase(), Math.round((p.cashOut - p.buyIn) * 100)]),
+  );
+  const story = computeStoryOfTheNight(eventLog, finalNetPenceByPlayer);
+  const posterH = H + (hasStory(story) ? STORY_EXTRA_H : 0);
 
-  return new ImageResponse(<Poster winners={winners} avatars={avatars} date={date} />, {
+  return new ImageResponse(<Poster winners={winners} avatars={avatars} date={date} story={story} h={posterH} />, {
     width: W,
-    height: H,
+    height: posterH,
     ...(fonts.length ? { fonts } : {}),
     headers: blank ? EMPTY_HEADERS : { "Cache-Control": CACHE },
   });
