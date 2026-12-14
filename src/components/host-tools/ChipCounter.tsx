@@ -68,15 +68,15 @@ function BalanceBar({ players }: { players: CounterPlayer[] }) {
   return (
     <div className="grid grid-cols-3 gap-2 md:gap-3">
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/40">Pot (buy-ins)</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/40">Pot (buy-ins)</p>
         <p className="text-xl md:text-3xl font-black tabular-nums text-[#39FF14]">{formatPence(potPence)}</p>
       </div>
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/40">Counted</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/40">Counted</p>
         <p className="text-xl md:text-3xl font-black tabular-nums">{formatPence(cashedPence)}</p>
       </div>
       <div className={`rounded-2xl border px-3 py-2 md:px-4 md:py-3 ${tone}`} role="status" aria-live="polite">
-        <p className="text-[10px] md:text-xs font-bold tracking-widest uppercase opacity-80 flex items-center gap-1">
+        <p className="text-xs font-bold tracking-widest uppercase opacity-80 flex items-center gap-1">
           {balanced ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
           {balanced ? "Balanced" : uncounted > 0 ? `${uncounted} to count` : diffPence > 0 ? "Over" : "Short"}
         </p>
@@ -216,7 +216,7 @@ function ChipSetEditor({
         >
           <RotateCcw size={12} /> Defaults
         </button>
-        <span className="text-xs text-white/30 ml-auto hidden sm:inline">Remembered for your next game</span>
+        <span className="text-xs text-white/50 ml-auto hidden sm:inline">Remembered for your next game</span>
       </div>
     </div>
   );
@@ -237,7 +237,7 @@ export function CountInput({
 }) {
   return (
     <div className="flex flex-col items-center gap-1 min-w-[92px]">
-      <span className="flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40 whitespace-nowrap">
+      <span className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40 whitespace-nowrap">
         <ChipSwatch color={denom.color} size={12} /> {denom.label}
       </span>
       <div className="flex items-center">
@@ -451,7 +451,7 @@ export default function ChipCounter({
                     {counted && (
                       <button
                         onClick={() => clearPlayer(p.name)}
-                        className="text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-red-400"
+                        className="text-xs font-bold uppercase tracking-widest text-white/40 hover:text-red-400"
                       >
                         Clear
                       </button>

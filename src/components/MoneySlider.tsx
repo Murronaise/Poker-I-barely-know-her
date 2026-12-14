@@ -63,7 +63,7 @@ export default function MoneySlider({ value, onChange, max = 200, step = 5, labe
           <ChevronRight size={18} />
         </button>
       </div>
-      <div className="mt-1 flex justify-between text-[10px] font-bold tracking-widest uppercase text-white/30 tabular-nums px-[3.25rem] sm:px-11">
+      <div className="mt-1 flex justify-between text-xs font-bold tracking-widest uppercase text-white/50 tabular-nums px-[3.25rem] sm:px-11">
         <span>£0</span>
         <span>£{max / 2}</span>
         <span>£{max}</span>

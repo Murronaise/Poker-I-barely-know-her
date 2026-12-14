@@ -50,7 +50,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
             <Trophy size={18} className="text-yellow-400" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-widest uppercase text-yellow-400/90">
+            <p className="text-xs font-black tracking-widest uppercase text-yellow-400/90">
               {target.subtitle}
             </p>
             <p className="text-base md:text-lg font-black truncate">
@@ -58,7 +58,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-yellow-400 shrink-0">
+        <span className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-yellow-400 shrink-0">
           Open
           <ArrowRight size={12} />
         </span>

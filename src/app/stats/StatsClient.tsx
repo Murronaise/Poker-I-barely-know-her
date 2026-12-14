@@ -269,13 +269,13 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
                 <m.icon className={`${m.color} w-3.5 h-3.5 sm:w-4 sm:h-4`} size={16} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white/40">
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">
                   {m.label}
                 </p>
                 <p className="text-base sm:text-lg md:text-xl font-black text-white truncate tabular-nums">
                   {m.value}
                   {m.suffix ? (
-                    <span className="ml-1 text-[10px] sm:text-xs font-bold text-white/40 tracking-wider">
+                    <span className="ml-1 text-xs font-bold text-white/40 tracking-wider">
                       {m.suffix}
                     </span>
                   ) : null}
@@ -420,7 +420,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
                 </div>
               </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
+              <div className="w-full h-full flex items-center justify-center text-white/50 font-bold">
                 LOADING...
               </div>
             )}
@@ -434,7 +434,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
                 />
                 <div
                   aria-hidden
-                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase text-cyan-300/90 transition-opacity duration-300 ${
+                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold tracking-widest uppercase text-cyan-300/90 transition-opacity duration-300 ${
                     chartScrolledToEnd ? "opacity-0" : "opacity-100"
                   }`}
                 >
@@ -593,7 +593,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
                 Volume by Player
               </h2>
             </div>
-            <span className="text-xs text-white/30 font-mono uppercase tracking-widest">
+            <span className="text-xs text-white/50 font-mono uppercase tracking-widest">
               Lifetime buy-ins
             </span>
           </div>
@@ -632,7 +632,7 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
         </section>
 
         {/* Footer hint */}
-        <div className="flex items-center gap-2 text-xs text-white/30 font-bold tracking-widest uppercase">
+        <div className="flex items-center gap-2 text-xs text-white/50 font-bold tracking-widest uppercase">
           <TrendingUp size={12} className="text-[#39FF14]/60" aria-hidden="true" />
           Volume = sum of pot sizes across {sessionCount} sessions.
         </div>

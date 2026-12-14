@@ -106,7 +106,7 @@ export default function BlindScheduleEditor({
           })}
         </div>
       </div>
-      <p className="text-[11px] text-white/40 font-bold tracking-widest uppercase">
+      <p className="text-xs text-white/40 font-bold tracking-widest uppercase">
         {MODES.find((m) => m.id === mode)?.hint}
       </p>
 
@@ -139,7 +139,7 @@ export default function BlindScheduleEditor({
 
             {mode === "custom" && (
               <div className="mt-3 space-y-1.5">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-[10px] font-bold tracking-widest uppercase text-white/40 px-1">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40 px-1">
                   <span>#</span>
                   <span>SB (£)</span>
                   <span>BB (£)</span>
@@ -245,7 +245,7 @@ export default function BlindScheduleEditor({
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.2, delay: i * 0.03 }}
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider tabular-nums px-2 py-1 rounded-lg border ${
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold tracking-wider tabular-nums px-2 py-1 rounded-lg border ${
                         l.isBreak
                           ? "bg-amber-400/10 border-amber-400/30 text-amber-300"
                           : "bg-black/30 border-white/10 text-white/70"
@@ -259,13 +259,13 @@ export default function BlindScheduleEditor({
                         <>
                           <span className="text-cyan-400/70">L{n}</span>
                           {formatMoney(l.sb)}/{formatMoney(l.bb)}
-                          <span className="text-white/35">{l.minutes}m</span>
+                          <span className="text-white/50">{l.minutes}m</span>
                         </>
                       )}
                     </motion.span>
                   ))}
                   {preview.length > PREVIEW_COUNT && (
-                    <span className="inline-flex items-center text-[11px] font-bold tracking-wider px-2 py-1 rounded-lg text-white/40">
+                    <span className="inline-flex items-center text-xs font-bold tracking-wider px-2 py-1 rounded-lg text-white/40">
                       +{preview.length - PREVIEW_COUNT} more
                     </span>
                   )}

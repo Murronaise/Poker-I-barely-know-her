@@ -916,7 +916,7 @@ function VoteLegend() {
         <Lock size={11} className="text-[#39FF14]" aria-hidden="true" />
         Confirmed
       </span>
-      <span className="inline-flex items-center gap-1.5 text-white/35">
+      <span className="inline-flex items-center gap-1.5 text-white/50">
         <Info size={12} aria-hidden="true" />
         Tap a day to vote and see who&apos;s in
       </span>
@@ -1002,7 +1002,7 @@ function VoteSheet({
         </div>
 
         {isConfirmed && (
-          <span className="inline-flex items-center gap-1 mt-2 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+          <span className="inline-flex items-center gap-1 mt-2 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
             <Lock size={10} aria-hidden="true" />
             Confirmed
           </span>
@@ -1265,7 +1265,7 @@ function DayCell({
       )}
       {tally && tally.yes > 0 && (
         <div className="absolute bottom-1 w-full flex justify-center gap-0.5" aria-hidden="true">
-          <span className={`text-[10px] leading-none font-bold ${myVote === "yes" ? "text-black/60" : "text-[#39FF14]"}`}>
+          <span className={`text-xs leading-none font-bold ${myVote === "yes" ? "text-black/60" : "text-[#39FF14]"}`}>
             {tally.yes}
           </span>
         </div>
@@ -1299,7 +1299,7 @@ function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedD
       <h3 className="text-lg font-black uppercase tracking-widest text-[#39FF14] mb-4 text-center">{monthName}</h3>
       <div className="grid grid-cols-7 gap-1 text-center mb-2">
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <div key={i} className="text-[10px] font-bold text-white/30 uppercase">{d}</div>
+          <div key={i} className="text-xs font-bold text-white/50 uppercase">{d}</div>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1">

@@ -171,7 +171,7 @@ export default async function AdminHubPage() {
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
-            <h2 className="text-[11px] font-black tracking-widest uppercase text-white/40 mb-3">
+            <h2 className="text-xs font-black tracking-widest uppercase text-white/40 mb-3">
               {section.title}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

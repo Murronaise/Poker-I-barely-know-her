@@ -327,7 +327,7 @@ export function FormCard({
             className="group mt-2 flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <p className="text-[10px] font-black tracking-widest uppercase text-white/40">Last result</p>
+              <p className="text-xs font-black tracking-widest uppercase text-white/40">Last result</p>
               <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
                 {formatMoney(last.net, { signed: true })}
               </p>
@@ -338,7 +338,7 @@ export function FormCard({
 
           <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black tracking-widest uppercase text-white/40 mb-1.5">
+              <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1.5">
                 Last {recent.length} session{recent.length === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-1.5">
@@ -349,7 +349,7 @@ export function FormCard({
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: i * 0.06 }}
                     title={`${s.date}: ${formatMoney(s.net, { signed: true })}`}
-                    className={`w-6 h-6 rounded-md text-[10px] font-black flex items-center justify-center border ${
+                    className={`w-6 h-6 rounded-md text-xs font-black flex items-center justify-center border ${
                       s.net >= 0
                         ? "bg-[#39FF14]/15 border-[#39FF14]/40 text-[#39FF14]"
                         : "bg-red-500/15 border-red-500/40 text-red-400"

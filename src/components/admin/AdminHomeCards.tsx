@@ -59,7 +59,7 @@ function CardShell({
         <span className={`p-2 rounded-xl border shrink-0 ${tone}`}>
           <Icon size={18} aria-hidden="true" />
         </span>
-        <h2 className="text-[11px] font-black tracking-widest uppercase text-white/50 flex-1">
+        <h2 className="text-xs font-black tracking-widest uppercase text-white/50 flex-1">
           {title}
         </h2>
         {href && (
@@ -137,7 +137,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40">
+            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40">
               <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
               They owe you
             </p>
@@ -149,7 +149,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-white/40">
+            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40">
               <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
               You owe
             </p>
@@ -285,7 +285,7 @@ export async function CronStatusSection() {
             const row = byJob.get(job);
             return (
               <p key={job} className="text-sm break-words">
-                <span className="font-black tracking-wide uppercase text-[11px] text-white/50">
+                <span className="font-black tracking-wide uppercase text-xs text-white/50">
                   {label}
                 </span>
                 <br />
@@ -494,11 +494,11 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
         <div className="flex items-center gap-4">
           <div>
             <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">In</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-white/40">In</p>
           </div>
           <div>
             <p className="text-2xl font-black text-white/60 tabular-nums">{tonight.unansweredCount}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">
+            <p className="text-xs font-bold uppercase tracking-widest text-white/40">
               Haven&apos;t answered
             </p>
           </div>
@@ -514,7 +514,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
               />
             ))}
             {overflow > 0 && (
-              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/40 shrink-0">
+              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-xs font-bold text-white/40 shrink-0">
                 +{overflow}
               </div>
             )}

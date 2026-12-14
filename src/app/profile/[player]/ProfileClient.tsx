@@ -522,7 +522,7 @@ export default function ProfileClient({
               </h1>
               {isVerified && (
                 <span
-                  className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5"
+                  className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5"
                   title="Linked to a registered account"
                 >
                   <BadgeCheck size={10} />
@@ -530,7 +530,7 @@ export default function ProfileClient({
                 </span>
               )}
               {isMine && (
-                <span className="inline-flex items-center text-[10px] font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
+                <span className="inline-flex items-center text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
                   You
                 </span>
               )}
@@ -597,7 +597,7 @@ export default function ProfileClient({
                 <m.icon className={m.color} size={18} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white/40">
+                <p className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
                   <m.icon className={`${m.color} shrink-0 @min-[11rem]:hidden`} size={12} aria-hidden="true" />
                   <span className="min-w-0">{m.label}</span>
                 </p>
@@ -626,7 +626,7 @@ export default function ProfileClient({
               <div key={s.label} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex flex-col gap-0.5">
                 <p className="text-xs font-bold tracking-widest uppercase text-white/40">{s.label}</p>
                 <p className={`text-xl font-black tabular-nums ${s.color}`}>{s.value}</p>
-                {s.sub && <p className="text-xs text-white/30">{s.sub}</p>}
+                {s.sub && <p className="text-xs text-white/50">{s.sub}</p>}
               </div>
             ))}
           </div>
@@ -757,7 +757,7 @@ export default function ProfileClient({
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
+              <div className="w-full h-full flex items-center justify-center text-white/50 font-bold">
                 LOADING...
               </div>
             )}
@@ -786,29 +786,29 @@ export default function ProfileClient({
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Biggest win</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Biggest win</p>
                 <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
                   {biggestWin > 0 ? formatNet(biggestWin) : "—"}
                 </p>
                 {biggestWinSession && biggestWin > 0 && (
-                  <p className="text-[10px] text-white/30 truncate" title={biggestWinSession.date}>
+                  <p className="text-xs text-white/50 truncate" title={biggestWinSession.date}>
                     {biggestWinSession.date}
                   </p>
                 )}
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Biggest loss</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Biggest loss</p>
                 <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
                   {biggestLoss < 0 ? formatNet(biggestLoss) : "—"}
                 </p>
                 {biggestLossSession && biggestLoss < 0 && (
-                  <p className="text-[10px] text-white/30 truncate" title={biggestLossSession.date}>
+                  <p className="text-xs text-white/50 truncate" title={biggestLossSession.date}>
                     {biggestLossSession.date}
                   </p>
                 )}
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Longest win streak</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Longest win streak</p>
                 <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
                   {longestWinStreak}{" "}
                   <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
@@ -817,7 +817,7 @@ export default function ProfileClient({
                 </p>
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Longest losing streak</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Longest losing streak</p>
                 <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
                   {longestLossStreak}{" "}
                   <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
@@ -826,13 +826,13 @@ export default function ProfileClient({
                 </p>
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Debut</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Debut</p>
                 <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {firstSession?.date ?? "—"}
                 </p>
               </div>
               <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">Most recent</p>
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Most recent</p>
                 <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {mostRecentSession?.date ?? "—"}
                 </p>
@@ -857,12 +857,12 @@ export default function ProfileClient({
           collapseUnderHeight={900}
         >
           {playerSessions.length === 0 ? (
-            <div className="py-8 text-center text-white/30 text-xs font-bold tracking-widest uppercase">
+            <div className="py-8 text-center text-white/50 text-xs font-bold tracking-widest uppercase">
               No tracked sessions yet
             </div>
           ) : (
             <div className="divide-y divide-white/5">
-              <div className="hidden md:grid grid-cols-12 gap-3 px-2 py-2 text-xs font-bold uppercase tracking-widest text-white/30">
+              <div className="hidden md:grid grid-cols-12 gap-3 px-2 py-2 text-xs font-bold uppercase tracking-widest text-white/50">
                 <div className="col-span-3">Date</div>
                 <div className="col-span-2 text-right">Buy-in</div>
                 <div className="col-span-2 text-right">Cash Out</div>
@@ -942,7 +942,7 @@ export default function ProfileClient({
                         <span className="text-[#39FF14] font-bold">{record.wins}W</span>
                         {" · "}
                         <span className="text-red-400 font-bold">{record.losses}L</span>
-                        {record.draws > 0 && <span className="text-white/30 font-bold"> · {record.draws}D</span>}
+                        {record.draws > 0 && <span className="text-white/50 font-bold"> · {record.draws}D</span>}
                       </p>
                       <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
                         you&apos;re {formatMoney(record.netVs, { signed: true })}
@@ -950,7 +950,7 @@ export default function ProfileClient({
                     </div>
                     <div className="text-right shrink-0">
                       <p className={`text-lg font-black tabular-nums ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-                      <p className="text-xs text-white/30 uppercase tracking-widest font-bold">win rate</p>
+                      <p className="text-xs text-white/50 uppercase tracking-widest font-bold">win rate</p>
                     </div>
                   </Link>
                 );

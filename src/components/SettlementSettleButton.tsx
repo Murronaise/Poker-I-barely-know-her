@@ -42,12 +42,12 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   // Read-only badge for non-admins — they should still see who's paid.
   if (!isAdmin) {
     return settled ? (
-      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
         <Check size={10} />
         Paid
       </span>
     ) : (
-      <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-white/40 bg-white/5 border border-white/10 shrink-0">
+      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-white/40 bg-white/5 border border-white/10 shrink-0">
         Owing
       </span>
     );

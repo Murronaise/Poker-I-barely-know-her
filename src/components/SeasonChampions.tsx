@@ -53,7 +53,7 @@ export default function SeasonChampions({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 mb-1">
               <Crown size={16} className="text-yellow-400" />
-              <p className="text-[10px] font-black tracking-widest uppercase text-yellow-400 truncate">
+              <p className="text-xs font-black tracking-widest uppercase text-yellow-400 truncate">
                 {year.label} {year.finished ? "champion" : "leader"}
               </p>
             </div>
@@ -79,7 +79,7 @@ export default function SeasonChampions({
                   href={profileHref(q.champion.player)}
                   className="block h-full bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] rounded-xl p-3 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
                 >
-                  <p className="text-[10px] font-black tracking-widest uppercase text-white/40 truncate">
+                  <p className="text-xs font-black tracking-widest uppercase text-white/40 truncate">
                     {q.label}{q.months ? ` · ${q.months}` : ""}
                   </p>
                   <div className="flex items-center gap-2 mt-1.5">
@@ -100,10 +100,10 @@ export default function SeasonChampions({
                 </Link>
               ) : (
                 <div className="h-full bg-white/[0.03] border border-white/5 rounded-xl p-3">
-                  <p className="text-[10px] font-black tracking-widest uppercase text-white/30 truncate">
+                  <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">
                     {q.label}{q.months ? ` · ${q.months}` : ""}
                   </p>
-                  <p className="text-xs text-white/30 mt-2">No champion</p>
+                  <p className="text-xs text-white/50 mt-2">No champion</p>
                 </div>
               )}
             </motion.div>

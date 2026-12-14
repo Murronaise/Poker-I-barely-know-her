@@ -78,7 +78,7 @@ export default function PreGameCheck() {
               </span>
             </label>
           ))}
-          <p className="text-xs text-white/30 mt-1">
+          <p className="text-xs text-white/50 mt-1">
             Full feature-by-feature QA checklist:{" "}
             <code className="text-white/50">docs/game-night-checklist.md</code>
           </p>

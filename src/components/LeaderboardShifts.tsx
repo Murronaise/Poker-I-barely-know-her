@@ -139,7 +139,7 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
         <h3 className="font-black uppercase tracking-widest text-sm text-white/80 truncate">
           {board.title}
         </h3>
-        <span className="text-[10px] font-bold uppercase tracking-widest text-white/30 shrink-0">
+        <span className="text-xs font-bold uppercase tracking-widest text-white/50 shrink-0">
           {board.metricLabel}
         </span>
       </Link>

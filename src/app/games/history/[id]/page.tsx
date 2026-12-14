@@ -222,7 +222,7 @@ export default async function HistoricalGamePage({
             initialSettledKeys={Array.from(settledPlayers)}
             isDeleted={isDeleted}
           />
-          <span className="font-mono text-xs tracking-widest uppercase text-white/30">
+          <span className="font-mono text-xs tracking-widest uppercase text-white/50">
             session #{game.id}
           </span>
         </div>

@@ -79,7 +79,7 @@ export default function Footer() {
             <span className="font-bold tracking-widest uppercase text-white/60">
               Poker Tracker
             </span>
-            <span className="hidden md:inline text-white/30 truncate">
+            <span className="hidden md:inline text-white/50 truncate">
               — for the games you barely remember.
             </span>
           </div>
@@ -88,14 +88,14 @@ export default function Footer() {
               click away for signed-out visitors too. */}
           <Link
             href="/changelog"
-            className="text-white/25 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="text-white/50 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
           >
             What&apos;s new
           </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}
-            className="hidden md:inline-flex items-center gap-2 text-white/25 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="hidden md:inline-flex items-center gap-2 text-white/50 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
             aria-label="Show keyboard shortcuts"
           >
             press
@@ -157,7 +157,7 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-white/30">
+            <p className="mt-4 text-xs text-white/50">
               Tip: chord shortcuts (e.g. <kbd className="px-1 rounded bg-white/5">g</kbd>{" "}
               <kbd className="px-1 rounded bg-white/5">d</kbd>) only work when no input is
               focused.{" "}

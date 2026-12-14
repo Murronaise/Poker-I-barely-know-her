@@ -241,7 +241,7 @@ export default function NewPlayerPage() {
                 />
               ) : (
                 <div
-                  className="flex flex-col items-center justify-center text-center text-white/30 text-sm font-bold tracking-widest uppercase rounded-2xl border-2 border-dashed border-white/10"
+                  className="flex flex-col items-center justify-center text-center text-white/50 text-sm font-bold tracking-widest uppercase rounded-2xl border-2 border-dashed border-white/10"
                   style={{ minHeight: 240 }}
                 >
                   Upload an image to position it

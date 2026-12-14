@@ -220,7 +220,7 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center px-2.5 py-1.5 rounded-md text-[10px] font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+                      className="inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/70 hover:bg-white/10 hover:text-white transition-colors"
                     >
                       {PROVIDER_LABEL[p]}
                     </a>
@@ -261,7 +261,7 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
                         {formatCurrency(i.pence / 100)}
                       </span>
                       {isPaid ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
                           <Check size={10} aria-hidden="true" /> Paid
                         </span>
                       ) : (
@@ -272,7 +272,7 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
                           }}
                           disabled={isBusy}
                           aria-label={`Mark ${formatCurrency(i.pence / 100)} to ${i.playerName} as paid`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-[10px] font-black tracking-widest uppercase border text-white/80 bg-white/5 border-white/20 hover:text-[#39FF14] hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-60 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-xs font-black tracking-widest uppercase border text-white/80 bg-white/5 border-white/20 hover:text-[#39FF14] hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-60 transition-colors"
                         >
                           {isBusy ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
                           Mark paid

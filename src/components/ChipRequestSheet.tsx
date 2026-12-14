@@ -348,7 +348,7 @@ export default function ChipRequestSheet({
                       ))}
                     </div>
                     <div className="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-center justify-between">
-                      <span className="text-[10px] font-bold tracking-widest uppercase text-white/40">Worth</span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/40">Worth</span>
                       <span className={`text-lg font-black tabular-nums ${side.color}`}>
                         {formatMoneyPence(stackPence(chipSet, side.map))}
                       </span>

@@ -45,7 +45,7 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
         <span className="flex items-center gap-2 text-sm font-bold text-white/70">
           <ListTree size={16} className="text-white/40 shrink-0" aria-hidden="true" />
           Raw visit log
-          <span className="text-white/30 font-normal">(last {visits.length})</span>
+          <span className="text-white/50 font-normal">(last {visits.length})</span>
         </span>
         <ChevronDown
           size={16}

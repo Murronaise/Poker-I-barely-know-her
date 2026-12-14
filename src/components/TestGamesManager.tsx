@@ -97,7 +97,7 @@ export default function TestGamesManager() {
     return (
       <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
         <p className="text-sm font-bold tracking-widest uppercase text-white/40">No test games</p>
-        <p className="text-xs text-white/30 mt-2">
+        <p className="text-xs text-white/50 mt-2">
           Tick &ldquo;Test game&rdquo; on the{" "}
           <Link href="/games/create" className="text-amber-400 hover:underline">create game</Link>{" "}
           screen to start one.
@@ -145,7 +145,7 @@ export default function TestGamesManager() {
               >
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
-                    className={`text-[10px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full border ${
+                    className={`text-xs font-black tracking-widest uppercase px-2 py-0.5 rounded-full border ${
                       ended
                         ? "bg-white/5 border-white/15 text-white/50"
                         : "bg-amber-400/15 border-amber-400/50 text-amber-400"
@@ -188,7 +188,7 @@ export default function TestGamesManager() {
             </div>
             {expanded && (
               <div className="border-t border-white/10 bg-black/30 px-4 py-3">
-                <div className="grid grid-cols-4 gap-2 text-[10px] font-bold tracking-widest uppercase text-white/40 pb-2">
+                <div className="grid grid-cols-4 gap-2 text-xs font-bold tracking-widest uppercase text-white/40 pb-2">
                   <div>Player</div>
                   <div className="text-right">Buy-in</div>
                   <div className="text-right">Cash out</div>
@@ -206,7 +206,7 @@ export default function TestGamesManager() {
                     </div>
                   </div>
                 ))}
-                <p className="text-[10px] text-white/30 mt-2 tracking-widest uppercase">
+                <p className="text-xs text-white/50 mt-2 tracking-widest uppercase">
                   {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
                 </p>
               </div>

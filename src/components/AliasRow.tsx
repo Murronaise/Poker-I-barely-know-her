@@ -34,7 +34,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
         <span className="text-sm font-bold text-purple-400 truncate">
           {alias.canonicalName}
         </span>
-        <span className="text-[10px] text-white/30 tracking-widest uppercase">
+        <span className="text-xs text-white/50 tracking-widest uppercase">
           {new Date(alias.createdAt).toLocaleDateString()}
           {alias.createdByName ? ` · ${alias.createdByName}` : ""}
         </span>
@@ -42,7 +42,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       <button
         onClick={remove}
         disabled={pending}
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/40 hover:text-red-400 text-[10px] font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
+        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/40 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
       >
         {pending ? <Loader2 size={10} className="animate-spin" /> : <Trash2 size={10} />}
         Remove

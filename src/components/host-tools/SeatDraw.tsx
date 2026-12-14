@@ -280,7 +280,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
         <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70 flex items-center gap-2">
           <Armchair size={16} className="text-[#39FF14]/80" /> Seats
         </h2>
-        <span className="text-xs font-bold tracking-widest uppercase text-white/30">
+        <span className="text-xs font-bold tracking-widest uppercase text-white/50">
           First deal: {draw.seats[draw.dealerSeat]}
         </span>
       </div>

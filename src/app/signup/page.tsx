@@ -369,7 +369,7 @@ export default function SignupPage() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
-                <p className="text-xs text-white/30 mt-2">Min 8 characters with at least one letter and number</p>
+                <p className="text-xs text-white/50 mt-2">Min 8 characters with at least one letter and number</p>
               </div>
 
               {error && (

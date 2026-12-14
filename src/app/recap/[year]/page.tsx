@@ -156,7 +156,7 @@ export default async function YearlyRecapPage({
                 <s.icon className={s.color} size={16} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white/40 truncate">
+                <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">
                   {s.label}
                 </p>
                 <p className="text-lg md:text-xl font-black text-white truncate">{s.value}</p>
@@ -312,7 +312,7 @@ function RecapCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 mb-1">
           {icon}
-          <p className="text-[10px] font-black tracking-widest uppercase text-white/70 truncate">
+          <p className="text-xs font-black tracking-widest uppercase text-white/70 truncate">
             {title}
           </p>
         </div>
@@ -338,7 +338,7 @@ function PeakCard({
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3">
       <div className="flex items-center gap-1.5 mb-1.5">
         {icon}
-        <p className="text-[10px] font-black tracking-widest uppercase text-white/40 truncate">
+        <p className="text-xs font-black tracking-widest uppercase text-white/40 truncate">
           {label}
         </p>
       </div>
