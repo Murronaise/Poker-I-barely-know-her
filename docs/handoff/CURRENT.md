@@ -11,9 +11,9 @@ below is accurate as of the last merge in this stretch.
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
   batch, AND everything since) — `v2.12.1` through `v2.12.44` are all
-  sitting in local `main` only, F6, G4, E10, H4, H7, G5 and part of F9
-  included (their worktree branches, where there was one, have been merged
-  in and deleted).
+  sitting in local `main` only, F6, G4, E10, H4, H7, G5, H6 (test-only, no
+  version bump) and part of F9 included (their worktree branches, where
+  there was one, have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -476,6 +476,25 @@ In order, each built in its own worktree by a subagent, independently reviewed
   `PollsCalendarClient.tsx` or anything under `src/app/games/poll/` since
   another engineer was working there in a separate worktree at the same time.
 
+- **H6 (test-only, no version bump — not player-facing, so no changelog
+  entry)** — added the automatic checks the backlog item asked for, built in
+  worktree `wt-date-link-tests` on branch `feat/date-link-tests`. Checked
+  `seasons.test.ts`/`auto-confirm.test.ts` first — they already covered
+  seasons/sorting and the auto-confirm rule — then added tests for the five
+  files that had none: `rsvp-action-token.test.ts` and `tv-token.test.ts`
+  (new — round trip, tampering, malformed input, and for the RSVP token,
+  expiry including the 31 Dec→1 Jan boundary and the 8-day cap), one addition
+  to `seasons.test.ts` (a game starting 31 Dec 23:30 GMT correctly lands in
+  the old year, not the new one), `game-day-reminders.test.ts` (new — the
+  daily "game-day" dedup key across the year rollover, recipient grouping,
+  duplicate-claim/release handling), `rsvp-reminders.test.ts` (new — the
+  Monday-only gate, already-confirmed-weekend skip, and the priority case:
+  the group's last weekend of Dec 2027 spans New Year, and the yearly-poll
+  lookup correctly queries both years and merges their options), and
+  `game-confirm.test.ts` (new — `namesPreview`, `confirmDate`'s guards/
+  idempotency/dry-run/happy path, `cancelDate`'s two-places-undone logic).
+  No bugs found — coverage only, no behaviour changes. `npm run check` green.
+
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
 - **H1** — migration STATUS headers: 33/34 already had one; added the missing
@@ -517,8 +536,8 @@ season-wrap alert (the "check" half is done, see above).
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7, F8, F9's other two sub-picks (one sub-pick
 shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above), G1-G3
-(G4 shipped, see v2.12.39 above; G5 shipped, see v2.12.44 above), H5, H6
-(H4 shipped, see v2.12.41; H7 shipped, see v2.12.42 above).
+(G4 shipped, see v2.12.39 above; G5 shipped, see v2.12.44 above), H5 (H4
+shipped, see v2.12.41; H6 and H7 shipped too, see above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 

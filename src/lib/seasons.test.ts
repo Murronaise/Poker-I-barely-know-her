@@ -64,6 +64,31 @@ describe("seasons: ids and boundaries", () => {
     const late = g("l", "2026-09-30T23:30:00Z", []);
     expect(gamesInSeason([late], q4)).toHaveLength(1);
   });
+  it("a game crossing midnight on 31 Dec lands in the old year, not the new one", () => {
+    // Game starts 31 Dec 23:30 GMT (London = UTC in December, no BST) and
+    // would run past midnight into 1 Jan — but it's scored by its start
+    // timestamp, so it belongs to 2026 / 2026-Q4, not 2027 / 2027-Q1.
+    const lateOnNyeve = g("nye", "2026-12-31T23:30:00Z", [["Ann", 25, 60]]);
+    // A game that actually starts after midnight belongs to the new year.
+    const earlyOnNyd = g("nyd", "2027-01-01T00:30:00Z", [["Ann", 25, 10]]);
+
+    expect(gamesInSeason([lateOnNyeve], q4).map((x) => x.id)).toEqual(["nye"]);
+    expect(gamesInSeason([lateOnNyeve], season("2026")).map((x) => x.id)).toEqual(["nye"]);
+    expect(gamesInSeason([lateOnNyeve], season("2027-Q1"))).toEqual([]);
+    expect(gamesInSeason([lateOnNyeve], season("2027"))).toEqual([]);
+
+    expect(gamesInSeason([earlyOnNyd], season("2027-Q1")).map((x) => x.id)).toEqual(["nyd"]);
+    expect(gamesInSeason([earlyOnNyd], q4)).toEqual([]);
+
+    // Both halves of New Year's Eve/Day are correctly split across the two
+    // seasons in listSeasons and seasonStandings too.
+    const games = [lateOnNyeve, earlyOnNyd];
+    expect(listSeasons(games).map((s) => s.id)).toEqual(["2027", "2027-Q1", "2026", "2026-Q4"]);
+    expect(seasonStandings(games, q4)).toHaveLength(1);
+    expect(seasonStandings(games, q4)[0].net).toBe(35); // only the 31 Dec game
+    expect(seasonStandings(games, season("2027-Q1"))[0].net).toBe(-15); // only the 1 Jan game
+  });
+
   it("season finishes only after its last day", () => {
     expect(isSeasonFinished(q4, new Date("2026-12-31T12:00:00Z"))).toBe(false);
     expect(isSeasonFinished(q4, new Date("2027-01-01T00:30:00Z"))).toBe(true);
