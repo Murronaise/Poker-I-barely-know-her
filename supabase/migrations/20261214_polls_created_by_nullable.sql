@@ -1,0 +1,34 @@
+-- STATUS: NOT YET APPLIED — review before running.
+--
+-- Fixes a latent contradiction in create_polls.sql: `polls.created_by` is
+-- declared `UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL`.
+-- NOT NULL and ON DELETE SET NULL can never both hold — Postgres accepts
+-- the contradiction at CREATE TABLE time and only catches it when the FK
+-- action actually fires: deleting an auth.users row that has ever created a
+-- poll fails with a not-null-violation on polls.created_by, not a silent
+-- SET NULL.
+--
+-- This matters now because of the new self-service "Delete my account"
+-- feature (backlog F8 — src/app/api/account/delete/route.ts,
+-- src/lib/delete-account.ts). Any admin who has ever run
+-- POST /api/polls/initialize-calendar (the only INSERT into `polls`
+-- anywhere in src/ — admin-gated, one row per calendar year; every other
+-- read/write of `polls` was checked and is a SELECT or an UPDATE of
+-- status/confirmed_option_id) would hit this if they tried to delete their
+-- own account. In practice that's a small set of admin accounts — almost
+-- certainly including Toby's own, since he's the one who set up the yearly
+-- calendar.
+--
+-- The app code does NOT depend on this migration landing: the delete route
+-- already catches any auth.admin.deleteUser failure, whatever the cause,
+-- and turns it into a friendly "contact Toby" message rather than a raw
+-- Postgres error (see src/lib/delete-account.ts). This migration just makes
+-- the underlying delete actually succeed for an affected admin, instead of
+-- only failing softly.
+--
+-- Safe, additive, one line: relaxes the column so ON DELETE SET NULL can do
+-- what it already claims to do. No existing data is rewritten (every
+-- current row already has a real created_by). Idempotent — safe to re-run.
+-- ============================================================================
+
+ALTER TABLE public.polls ALTER COLUMN created_by DROP NOT NULL;

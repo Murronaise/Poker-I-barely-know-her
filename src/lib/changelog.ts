@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.49",
+    date: "December 14, 2026",
+    summary: "Delete your own account",
+    items: [
+      { type: "feature", text: "Account now has a \"Delete my account\" option, down in its own Danger Zone section. It permanently removes your login and saved payment details — your game history stays exactly where it is, listed under your name, because it was never tied to your account in the first place." },
+    ],
+  },
+  {
     version: "2.12.48",
     date: "December 14, 2026",
     summary: "Count your own chips and request a trade through the host",

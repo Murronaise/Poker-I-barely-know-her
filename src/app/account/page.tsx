@@ -23,6 +23,7 @@ import BackLink from "@/components/BackLink";
 import AccountBalance from "@/components/AccountBalance";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
+import DeleteAccountSection from "@/components/DeleteAccountSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
@@ -668,6 +669,8 @@ export default function AccountPage() {
             </button>
           </div>
         </div>
+
+        <DeleteAccountSection />
       </div>
     </main>
   );
