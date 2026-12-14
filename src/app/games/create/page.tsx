@@ -561,10 +561,13 @@ export default function CreateGamePage() {
             {availablePlayers.map((player) => {
               const isSelected = selectedPlayers.includes(player);
               return (
-                <div
+                <button
                   key={player}
+                  type="button"
                   onClick={() => togglePlayer(player)}
-                  className={`shrink-0 w-[112px] p-2.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none ${
+                  aria-pressed={isSelected}
+                  aria-label={`${player}${playerStats[player] ? `, ${playerStats[player].winRate}% win rate` : ""}`}
+                  className={`shrink-0 w-[112px] p-2.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 ${
                     isSelected
                       ? "bg-[#39FF14]/10 border-[#39FF14] shadow-[0_0_15px_rgba(57,255,20,0.2)]"
                       : "bg-black/20 border-white/10 hover:border-white/30 hover:bg-white/5"
@@ -594,7 +597,7 @@ export default function CreateGamePage() {
                       )}
                     </div>
                   )}
-                </div>
+                </button>
               );
             })}
             </div>

@@ -30,6 +30,21 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // `prefers-reduced-motion`: this marquee isn't Framer-driven (it's a manual
+  // rAF loop moving a transform/scrollLeft directly), so the app-wide
+  // `MotionConfig reducedMotion="user"` in MotionProvider.tsx doesn't touch
+  // it. When the user has reduced motion on, we skip starting the continuous
+  // auto-scroll loop below — the row stays put until the user drags it or
+  // uses the arrow keys, both of which remain fully functional.
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPrefersReducedMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   const marqueeScrollerRef = useRef<HTMLDivElement>(null);
   const marqueeRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | undefined>(undefined);
@@ -83,8 +98,12 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     };
 
     const timer = setTimeout(() => {
+      // Always measure — halfWidthRef still backs the keyboard Home/End and
+      // drag wrap-around math even when the auto-scroll loop itself is off.
       measure();
-      rafRef.current = requestAnimationFrame(tick);
+      if (!prefersReducedMotion) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
     }, 120);
 
     return () => {
@@ -94,7 +113,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     // `loaded` is a dep so the width re-measures once the marquee mounts with
     // real metric cards — on a cold load the row is skeleton-only at first
     // mount, so measuring then would capture a stale (zero) width.
-  }, [isCoarsePointer, loaded]);
+  }, [isCoarsePointer, loaded, prefersReducedMotion]);
 
   // Touch interaction on mobile: pause auto-scroll while the user is panning
   // with their finger and for a short grace period afterwards (so the marquee

@@ -52,6 +52,42 @@ In order, each built in its own worktree by a subagent, independently reviewed
   merge-base, independent `npm run check`, live-verified the changelog entry
   and a settled game's Payments tab) and merged into `main` by the main
   session.
+- **v2.12.45 E7 (14 Dec, Nice-tier remainder — the Should-tier form-label
+  scope already shipped as v2.12.32, see below)** — Built in worktree
+  `wt-a11y-nice-tier`, branch `feat/a11y-nice-tier`. Three sub-items:
+  `SuperlativesMarquee.tsx`'s auto-scroll (a manual `requestAnimationFrame`
+  loop, not Framer-driven, so the app-wide `MotionConfig reducedMotion="user"`
+  never touched it) now checks `prefers-reduced-motion` itself and skips
+  starting the loop when it's on, leaving drag/keyboard scrolling untouched;
+  `NavBar.tsx`'s shimmering wordmark (animates `backgroundPosition`, also
+  outside what `reducedMotion="user"` covers) now reads Framer's
+  `useReducedMotion()` (same hook already used by `AwardsNight.tsx`,
+  `LifetimeProfitChart.tsx`, `UnlockedAchievements.tsx`, `SeatDraw.tsx`) and
+  renders a static gradient instead of animating when it's on. Added a
+  concise `sr-only` text summary to all three charts that had none
+  (`LifetimeProfitChart.tsx`, `StatsClient.tsx`'s pot-per-session bars,
+  `RivalryChart.tsx`) — Recharts already defaults `accessibilityLayer: true`
+  in this version (3.8.1) so per-point keyboard nav/announcements existed,
+  the gap was a higher-level "what does this chart show" sentence. Checked
+  for a "tabs" pattern needing ARIA roles outside `GameHistoryDetails.tsx`
+  (owned by another engineer this session) — found none; it's the only place
+  that pattern exists, so left untouched as instructed. The Create Game
+  player-picker chips (`src/app/games/create/page.tsx`) were `<div onClick>`
+  with no keyboard access at all — converted to `<button type="button">` with
+  `aria-pressed` (multi-select toggle, not single-selection) and the app's
+  standard `focus-visible:ring-2 focus-visible:ring-[#39FF14]/60` ring.
+  **Verified live**: `npm run check` green; the marquee's and the chart
+  summaries' live behaviour confirmed in the browser (a patched
+  `prefers-reduced-motion` media query plus a client-side remount showed the
+  marquee's transform frozen when "on" vs. visibly animating when "off"; the
+  three chart summaries read correctly via the accessibility tree/page text
+  on `/`, `/stats` and `/rivals`). **Not live-verified**: the logo (Framer's
+  `useReducedMotion()` caches the preference once per page load rather than
+  listening live, a pre-existing limitation shared by the four other
+  components already using it — confirmed by code reading instead) and the
+  Create Game player picker (`/games/create` redirects a signed-out visitor
+  to `/login?message=login-required`, so the live picker UI wasn't reachable
+  this session — verified by code review and a clean `npm run check` only).
 - **v2.12.7 A4** — Full backup export (admin). Migration not applied.
 - **v2.12.8 F1** — Turn on game alerts (push notification toggle card on Home).
   (The backlog checkbox for F1 was never ticked when this shipped — fixed
@@ -528,10 +564,11 @@ turned out to be **mostly already done** by earlier work, not new today):
 
 Should-tier, not yet even scoped this session: B3's full fix (needs a DB
 column — the quick-step scope shipped, see above), E5's whole-site pass
-(the quick-pass scope shipped, see above), E7's Nice-tier remainder
-(chart/tab descriptions, "reduce motion", keyboard player picker — the
-Should-tier form-label scope shipped, see below), F10's quarterly
-season-wrap alert (the "check" half is done, see above).
+(the quick-pass scope shipped, see above), F10's quarterly season-wrap
+alert (the "check" half is done, see above).
+
+(E7, both tiers, shipped — Should-tier form labels as v2.12.32, Nice-tier
+remainder as v2.12.45, see above.)
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7, F8, F9's other two sub-picks (one sub-pick

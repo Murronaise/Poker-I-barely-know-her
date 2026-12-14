@@ -404,8 +404,25 @@ export default function LifetimeProfitChart({ players, games }: Props) {
     );
   }
 
+  // Concise screen-reader summary: Recharts renders this as near-bare SVG,
+  // so a sighted user reads the shape of the stack (who's up, who's down, by
+  // roughly how much) at a glance, but there's nothing for a screen reader to
+  // announce. One sentence stands in for that at-a-glance read.
+  const chartSummary = useMemo(() => {
+    if (chartData.length === 0) return "No session data yet.";
+    const sorted = [...chartData].sort((a, b) => b.profit - a.profit);
+    const top = sorted[0];
+    const bottom = sorted[sorted.length - 1];
+    return (
+      `Bar chart of lifetime profit for ${chartData.length} player${chartData.length === 1 ? "" : "s"}, ` +
+      `ranging from ${formatMoney(bottom.profit, { signed: true })} (${bottom.name}) ` +
+      `to ${formatMoney(top.profit, { signed: true })} (${top.name}).`
+    );
+  }, [chartData]);
+
   return (
     <div ref={measureRef} className="relative w-full h-full">
+      {chartData.length > 0 && <p className="sr-only">{chartSummary}</p>}
       {content}
     </div>
   );
