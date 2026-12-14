@@ -447,6 +447,25 @@ In order, each built in its own worktree by a subagent, independently reviewed
   `PollsCalendarClient.tsx` or anything under `src/app/games/poll/` since
   another engineer was working there in a separate worktree at the same time.
 
+- **H6 (test-only, no version bump — not player-facing, so no changelog
+  entry)** — added the automatic checks the backlog item asked for, built in
+  worktree `wt-date-link-tests` on branch `feat/date-link-tests`. Checked
+  `seasons.test.ts`/`auto-confirm.test.ts` first — they already covered
+  seasons/sorting and the auto-confirm rule — then added tests for the five
+  files that had none: `rsvp-action-token.test.ts` and `tv-token.test.ts`
+  (new — round trip, tampering, malformed input, and for the RSVP token,
+  expiry including the 31 Dec→1 Jan boundary and the 8-day cap), one addition
+  to `seasons.test.ts` (a game starting 31 Dec 23:30 GMT correctly lands in
+  the old year, not the new one), `game-day-reminders.test.ts` (new — the
+  daily "game-day" dedup key across the year rollover, recipient grouping,
+  duplicate-claim/release handling), `rsvp-reminders.test.ts` (new — the
+  Monday-only gate, already-confirmed-weekend skip, and the priority case:
+  the group's last weekend of Dec 2027 spans New Year, and the yearly-poll
+  lookup correctly queries both years and merges their options), and
+  `game-confirm.test.ts` (new — `namesPreview`, `confirmDate`'s guards/
+  idempotency/dry-run/happy path, `cancelDate`'s two-places-undone logic).
+  No bugs found — coverage only, no behaviour changes. `npm run check` green.
+
 Also done today, pure housekeeping (direct edits, no worktree needed — these
 turned out to be **mostly already done** by earlier work, not new today):
 - **H1** — migration STATUS headers: 33/34 already had one; added the missing
@@ -487,8 +506,8 @@ season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
-(G4 shipped, see v2.12.39 above), H5, H6 (H4 shipped, see v2.12.41; H7
-shipped, see v2.12.42 above).
+(G4 shipped, see v2.12.39 above), H5 (H4 shipped, see v2.12.41; H6 and H7
+shipped too, see above and v2.12.42 above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 
