@@ -29,6 +29,92 @@ below is accurate as of the last merge in this stretch.
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
 
+## Built 14 Dec, NOT yet merged into local `main` (2)
+
+- **v2.12.49 F8** — Self-service "Delete my account". Built in worktree
+  `wt-delete-account`, branch `feat/delete-account`, off a fresh `main` —
+  not yet reviewed/merged by a main session, and per the standing rules, not
+  pushed to `origin/main`. A new "Danger Zone" section at the bottom of
+  Account (`src/components/DeleteAccountSection.tsx`), separated from the
+  Session card by a border + margin so a mis-tap near Logout can't land on
+  it, with a de-emphasized trigger that only opens a sheet — nothing deletes
+  on a single tap. The sheet requires typing `DELETE` before the actually
+  destructive button enables, same two-step spirit as the existing
+  Delete-Game confirm modal in `HistoryActions.tsx` (reused its exact
+  overlay/modal styling), and names what is and isn't removed ("your
+  account, login and saved payment details are removed; your game history
+  stays, listed under your name").
+  - **Server side**: `POST /api/account/delete`
+    (`src/app/api/account/delete/route.ts`) takes no request body at all —
+    it reads the caller's own id from
+    `createSupabaseServerClient().auth.getUser()` and never trusts a
+    client-supplied id, so it can only ever delete the signed-in caller's
+    own account. The actual decision logic (admin-block check, the
+    `deleteUser` call, graceful failure handling) lives in
+    `src/lib/delete-account.ts` so it's unit-testable with a mocked
+    Supabase client, same shape as `game-confirm.ts`/`game-confirm.test.ts`.
+    Deletion itself is `serviceClient.auth.admin.deleteUser(user.id)` via
+    the existing `createSupabaseServiceClient()`.
+  - **Game history confirmed untouched**: read `create_games_tables.sql`
+    directly — `games`/`game_players` have no FK to `auth.users` at all;
+    `game_players.player_name` is a plain TEXT column (case-insensitively
+    unique per game). Deleting the auth user can't cascade into it.
+  - **Traced every `REFERENCES auth.users(id)` in `supabase/migrations/`**
+    myself rather than trusting the brief: CASCADE on `users`,
+    `notification_preferences`, `rsvps.user_id`, `push_tokens`,
+    `web_push_subscriptions`, `chip_count_requests.user_id` (so a deleted
+    account's own past declined chip-count requests — the "past miscounts"
+    signal — go with it; accepted, since that table is keyed by `user_id`,
+    which this feature removes, not by name) and `payment_claims.claimed_by`
+    (a deleted account's own claims vanish with it, same judgment call).
+    SET NULL on `games.created_by`, `live_games.created_by`,
+    `game_settlements.settled_by`, `payment_claims.resolved_by`,
+    `polls.created_by`, `site_visits.user_id`, and the
+    `phase_c_admin`/`phase_a_settlement`/`phase_e_media` audit columns.
+  - **Real latent bug found and handled**: `polls.created_by` is
+    `NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL` — a
+    contradiction Postgres only catches at delete time. Checked every
+    `INSERT INTO polls` in the codebase (there's exactly one,
+    `POST /api/polls/initialize-calendar`, admin-gated) — so only an admin
+    who's run that route can hit it, almost certainly including Toby's own
+    account. `delete-account.ts` catches *any* `deleteUser` failure
+    (whatever the cause) and returns the same friendly "contact Toby"
+    message, never a raw Postgres error. Also wrote the one-line fix as
+    `supabase/migrations/20261214_polls_created_by_nullable.sql` (NOT YET
+    APPLIED, per the standing rule) — the app doesn't depend on it landing,
+    it just makes the affected admin's delete actually succeed instead of
+    failing soft.
+  - **Admin self-delete blocked**: `src/lib/auth.ts` has no hard-coded
+    admin email — `is_admin` is a plain roster column on `public.users`, so
+    more than one account could be admin. `deleteOwnAccount()` calls the
+    existing `isAdminDb()` first and refuses with a clear message
+    ("ask another admin to remove your admin flag first, or ask Toby to
+    delete this account directly") for ANY admin account, not just one
+    fixed email.
+  - **Tests**: `src/lib/delete-account.test.ts` — missing id, admin-block
+    (and that it never calls `deleteUser`), a clean delete that checked
+    *exactly* the caller's own id was used (not the email, not anything
+    else), the polls-bug error turned into the generic friendly message
+    (and that the raw Postgres text never reaches the returned JSON, only
+    the server log), any other `deleteUser` failure also turned generic,
+    and that the admin lookup itself failing closed still lets a real
+    player's delete through. `npm run check` green (vitest/eslint/build/tsc).
+  - **Verified live, what's reachable signed-out**: built and ran the real
+    production server (`next start -p 3202`), confirmed `/account` still
+    redirects a signed-out visitor to `/login` with no new console/server
+    errors (one pre-existing, unrelated console error — "unknown error
+    fetching the script" — reproduces on `/` too, confirmed not caused by
+    this change), and confirmed `POST /api/account/delete` returns a plain
+    401 with no body parsing at all for an unauthenticated request.
+    **Not live-verified** (per the standing rule — never sign in as the
+    real admin account or create/delete a real or throwaway account against
+    the actual Supabase project `xoieumkfbuslquqgkeox`, since that's
+    production, not a sandbox): the confirm-sheet's own rendering as a
+    signed-in player, the actual `deleteUser` call succeeding, the
+    admin-block message appearing for a real admin session, or the
+    `polls.created_by` migration being applied. Verified instead by careful
+    code review and the unit tests above.
+
 ## Built 14 Dec, NOT yet merged into local `main`
 
 - **v2.12.48 Chip-count requests** (new feature agreed with Toby directly in
