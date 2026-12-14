@@ -97,7 +97,7 @@ export default async function AdminMergePage() {
             </h2>
           </header>
           {aliases.length === 0 ? (
-            <p className="px-4 py-6 text-center text-xs text-white/30">
+            <p className="px-4 py-6 text-center text-xs text-white/50">
               No aliases yet. Add one above to merge duplicate names.
             </p>
           ) : (

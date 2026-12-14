@@ -107,8 +107,8 @@ export default function LiveGameSaveIndicator({
     </>
   );
 
-  const className = `inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase whitespace-nowrap ${
-    clickable ? "text-amber-300/80 hover:text-amber-200 transition-colors" : "text-white/35"
+  const className = `inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase whitespace-nowrap ${
+    clickable ? "text-amber-300/80 hover:text-amber-200 transition-colors" : "text-white/50"
   }`;
 
   return (

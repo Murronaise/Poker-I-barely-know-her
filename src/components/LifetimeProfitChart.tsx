@@ -270,7 +270,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
 
   if (!isMounted) {
     content = (
-      <div className="w-full h-full flex items-center justify-center text-white/20 font-bold">
+      <div className="w-full h-full flex items-center justify-center text-white/50 font-bold">
         LOADING...
       </div>
     );
@@ -282,7 +282,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
           <TrendingUp size={24} className="absolute -bottom-2 -right-2 text-[#39FF14]" />
         </div>
         <p className="text-sm font-bold tracking-widest uppercase">No Session Data Yet</p>
-        <p className="text-xs text-white/30 mt-2 text-center max-w-[250px]">
+        <p className="text-xs text-white/50 mt-2 text-center max-w-[250px]">
           Play your first session to see player profit rankings here.
         </p>
       </div>
@@ -390,7 +390,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
         />
         <div
           aria-hidden
-          className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase text-[#39FF14]/80 transition-opacity duration-300 ${
+          className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold tracking-widest uppercase text-[#39FF14]/80 transition-opacity duration-300 ${
             scrolledToEnd ? "opacity-0" : "opacity-100"
           }`}
         >

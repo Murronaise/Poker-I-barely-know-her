@@ -242,7 +242,7 @@ export default function NotificationSettings() {
         )}
         <h2 className="text-lg font-black uppercase">Notifications</h2>
         {status === "on" && (
-          <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
+          <span className="ml-2 text-xs font-black uppercase tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
             On
           </span>
         )}

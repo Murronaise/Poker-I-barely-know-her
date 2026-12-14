@@ -87,7 +87,7 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
         <h2 className="text-sm md:text-base font-black tracking-widest uppercase">
           Achievements
         </h2>
-        <span className="text-[10px] font-bold tracking-widest uppercase text-white/30 ml-1 tabular-nums">
+        <span className="text-xs font-bold tracking-widest uppercase text-white/50 ml-1 tabular-nums">
           {unlockedCount} / {badges.length}
         </span>
       </div>
@@ -137,14 +137,14 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
                 </h3>
               </div>
               <p
-                className={`text-[10px] md:text-xs leading-snug line-clamp-3 ${
+                className={`text-xs leading-snug line-clamp-3 ${
                   b.unlocked ? "text-white/60" : "text-white/30"
                 }`}
               >
                 {b.description}
               </p>
               {b.unlocked && b.unlockedAt && (
-                <p className={`text-[9px] tracking-widest uppercase mt-2 ${tokens.iconColor}`}>
+                <p className={`text-xs tracking-widest uppercase mt-2 ${tokens.iconColor}`}>
                   {b.unlockedAt}
                 </p>
               )}

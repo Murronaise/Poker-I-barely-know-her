@@ -297,6 +297,61 @@ fix — it doesn't work, and a real one would be too risky for what it saves.**
 
 ## Built 14 Dec, NOT yet merged into local `main`
 
+- **v2.12.52 E5 (the whole-site "M" pass — the quick pass already shipped as
+  v2.12.31)**. Built in worktree `wt-e5-readable-text`, branch
+  `feat/e5-readable-text`, off a fresh `main` — not yet reviewed/merged by a
+  main session, and per the standing rules, not pushed to `origin/main`.
+  Reused the quick pass's own floor exactly rather than inventing a new one:
+  read its v2.12.31 diff first (`git show 3f9d9c4`) and confirmed its actual
+  shipped convention was a 12px `text-xs` size floor and `text-white/50` for
+  faint label/body text (not `/45` as its commit message summary implied —
+  the real diffs landed on `/50` for every genuine label, one exception for a
+  low-emphasis £-prefix left at `/40`).
+  - **Size pass (mechanical, sitewide)**: every Tailwind arbitrary
+    `text-[7px]`/`[8px]`/`[9px]`/[10px]`/`[11px]` across `src/` bumped to
+    `text-xs`, across ~55 files for the size pass plus a further ~20 files
+    for the color-only pass (68 source files touched in total) — grep
+    confirmed zero small arbitrary sizes remain except two
+    deliberate exceptions (below). Collapsed the resulting redundant
+    `text-xs md:text-xs` leftovers (from the common `text-[10px] md:text-xs`
+    idiom) back down to a single `text-xs`, which also fixes those labels'
+    true mobile size (they were 10px specifically at the 375px width
+    `AGENTS.md` calls out as the one to check).
+  - **Color pass (judgment-based, not blanket)**: every `text-white/20`
+    through `/35` sitewide on real informational text (labels, paragraphs,
+    dates, status words, counts) bumped to `text-white/50`. Deliberately did
+    **not** touch the far larger set of pre-existing `text-white/40` text —
+    the quick pass's own commit message named `/20-30` as the actual problem
+    range, `/40` reads fine at 12px+ with the bold/tracking-widest treatment
+    this app uses throughout, and bumping every `/40` sitewide would be a
+    much bigger, less-targeted change than a Should-tier consistency sweep
+    warrants.
+  - **Left alone on purpose** (same "deliberate visual hierarchy, not a bug"
+    judgment call the quick pass itself made): decorative icon colors
+    (chevrons, search/lock/clock glyphs — confirmed by checking each one
+    isn't wrapping visible text), disabled/`cursor-not-allowed`/
+    `pointer-events-none` states, punctuation separators ("·", "/", "–",
+    "→", "vs"), em-dash "no data" placeholders, `AchievementsGrid.tsx`'s
+    locked-badge dimming (a deliberate owned/not-owned signal, same spirit
+    as disabled-dimming), the poll calendar's muted out-of-range day-cell
+    colors (a datepicker convention), `src/app/install/StepVisuals.tsx` in
+    full (its own comment already says "Decorative only... every visual is
+    aria-hidden" — a hand-drawn look-alike of iOS/Android share-sheet UI,
+    not real app content), and two tiny fixed-size avatar-overflow badges
+    ("+3" in a 20px circle, in `MeDashboard.tsx` and `home/HomeHero.tsx`) —
+    bumping those to 12px risks the digit overflowing the circle.
+  - **`npm run check` green** (vitest/eslint/`next build --webpack`/tsc).
+    **Verified live**: production build on port 3210, checked `/leaderboards`,
+    `/changelog` (desktop and 375px, both collapsed and expanded states —
+    the mobile-only date strip that used to be 10px/`white-30` now reads
+    clearly), and `/profile/[player]` (375px — stat tile labels and the
+    "Biggest win/loss" dates, previously `white-30`, now readable). Money
+    screens, games list and live table spot-checked unchanged (still at the
+    quick pass's own v2.12.31 styling, untouched by this pass).
+  - Changelog entry added as v2.12.52. **Version numbers will very likely
+    collide at merge time** — see "Watch out" below; this is the expected,
+    already-documented pattern, not a mistake to fix pre-emptively.
+
 - **v2.12.48 Chip-count requests** (new feature agreed with Toby directly in
   conversation, 14 Dec 2026 — not from `docs/site-review-2026-12-11.md`, so
   there's no backlog checkbox for it). Built in worktree `wt-chip-requests`,
@@ -1070,9 +1125,11 @@ turned out to be **mostly already done** by earlier work, not new today):
 ## Not yet started (rough priority order from the backlog doc)
 
 Should-tier, not yet even scoped this session: B3's full fix (needs a DB
-column — the quick-step scope shipped, see above), E5's whole-site pass
-(the quick-pass scope shipped, see above), F10's quarterly season-wrap
+column — the quick-step scope shipped, see above), F10's quarterly season-wrap
 alert (the "check" half is done, see above).
+
+(E5, both tiers, shipped — quick-pass as v2.12.31, whole-site M-pass as
+v2.12.52, see "Built 14 Dec, NOT yet merged into local `main`" above.)
 
 (E7, both tiers, shipped — Should-tier form labels as v2.12.32, Nice-tier
 remainder as v2.12.47, see above.)

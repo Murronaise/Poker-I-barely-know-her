@@ -72,7 +72,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           <h2 className="text-sm md:text-base font-black tracking-widest uppercase text-cyan-400">
             Admin Notes
           </h2>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-cyan-400/70 bg-cyan-400/10 border border-cyan-400/20 rounded px-1.5 py-0.5">
+          <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-cyan-400/70 bg-cyan-400/10 border border-cyan-400/20 rounded px-1.5 py-0.5">
             <Lock size={9} />
             Private
           </span>
@@ -111,7 +111,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             {note.trim()}
           </p>
         ) : (
-          <p className="text-xs text-white/30 italic">
+          <p className="text-xs text-white/50 italic">
             No notes yet. Click <span className="font-bold">Add notes</span> to record context, disputes, or anything worth remembering.
           </p>
         )
@@ -128,7 +128,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-[10px] font-bold tracking-widest uppercase text-white/30 tabular-nums">
+            <span className="text-xs font-bold tracking-widest uppercase text-white/50 tabular-nums">
               {note.length}/{MAX_LENGTH}
             </span>
             {/* aria-live so screen readers hear the save status changes;
@@ -136,17 +136,17 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
                 assistive tech without a separate announcement per status. */}
             <div className="flex items-center gap-2" role="status" aria-live="polite" aria-busy={status === "saving"}>
               {status === "saving" && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-white/60">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/60">
                   <Loader2 size={11} className="animate-spin" /> Saving
                 </span>
               )}
               {status === "saved" && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-[#39FF14]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-[#39FF14]">
                   <Check size={11} /> Saved
                 </span>
               )}
               {status === "error" && error && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-red-400 max-w-[280px] truncate" title={error}>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-red-400 max-w-[280px] truncate" title={error}>
                   <X size={11} /> {error}
                 </span>
               )}
@@ -154,7 +154,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
                 type="button"
                 onClick={persist}
                 disabled={!dirty || status === "saving"}
-                className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/40 hover:bg-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed rounded-md px-2.5 py-1 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/40 hover:bg-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed rounded-md px-2.5 py-1 transition-colors"
               >
                 <Save size={11} />
                 {dirty ? "Save now" : "Saved"}
@@ -162,7 +162,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             </div>
           </div>
           {initialNote?.updatedAt && (
-            <p className="text-[10px] text-white/30 tabular-nums">
+            <p className="text-xs text-white/50 tabular-nums">
               Last updated {new Date(initialNote.updatedAt).toLocaleString()}
             </p>
           )}

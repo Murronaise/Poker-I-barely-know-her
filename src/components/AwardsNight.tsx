@@ -77,7 +77,7 @@ export default function AwardsNight({
               >
                 <div className="flex items-center gap-1.5 mb-3 min-w-0">
                   <Icon className={`${s.text} shrink-0`} size={hero ? 18 : 16} />
-                  <p className={`text-[10px] md:text-xs font-black tracking-widest uppercase truncate ${s.text}`}>
+                  <p className={`text-xs font-black tracking-widest uppercase truncate ${s.text}`}>
                     {a.title}
                   </p>
                 </div>

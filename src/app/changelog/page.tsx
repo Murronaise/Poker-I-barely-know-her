@@ -85,7 +85,7 @@ export default function ChangelogPage() {
           {authResolved && iAmAdmin && (
             <button
               onClick={() => setPreviewAsPlayer((v) => !v)}
-              className={`inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase rounded px-2 py-1 border transition-colors shrink-0 ${
+              className={`inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase rounded px-2 py-1 border transition-colors shrink-0 ${
                 showAdminItems
                   ? "text-cyan-400 bg-cyan-400/10 border-cyan-400/30 hover:bg-cyan-400/20"
                   : "text-yellow-400 bg-yellow-400/10 border-yellow-400/30 hover:bg-yellow-400/20"
@@ -127,7 +127,7 @@ export default function ChangelogPage() {
               <p className="text-sm font-bold tracking-widest uppercase text-white/50">
                 No public updates yet
               </p>
-              <p className="text-xs text-white/30 mt-2">
+              <p className="text-xs text-white/50 mt-2">
                 Check back after the next release.
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function ChangelogPage() {
                 defaultOpen={false}
                 icon={
                   isLatest ? (
-                    <span className="text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                    <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
                       Latest
                     </span>
                   ) : null
@@ -154,7 +154,7 @@ export default function ChangelogPage() {
                     <span className="text-xs font-mono text-white/40 uppercase tracking-widest">
                       {entry.date}
                     </span>
-                    <span className="text-[10px] text-white/30 tracking-widest uppercase">
+                    <span className="text-xs text-white/50 tracking-widest uppercase">
                       {summariseCounts(entry.items)}
                     </span>
                   </div>
@@ -168,7 +168,7 @@ export default function ChangelogPage() {
                 )}
 
                 {/* Mobile-only date strip */}
-                <div className="sm:hidden flex items-center justify-between text-[10px] tracking-widest uppercase text-white/30 mb-3 pb-3 border-b border-white/5">
+                <div className="sm:hidden flex items-center justify-between text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
                   <span className="font-mono">{entry.date}</span>
                   <span>{summariseCounts(entry.items)}</span>
                 </div>
@@ -230,7 +230,7 @@ function CategorySection({
             <div key={type}>
               <div className={`flex items-center gap-2 mb-2 ${config.color}`}>
                 <Icon size={14} />
-                <h4 className="text-[10px] font-black tracking-widest uppercase">
+                <h4 className="text-xs font-black tracking-widest uppercase">
                   {typeLabel(type)} ({typeItems.length})
                 </h4>
                 <div className="flex-1 h-px bg-white/5" />
@@ -248,7 +248,7 @@ function CategorySection({
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-white/85 leading-relaxed">{item.text}</p>
                       {item.adminOnly && showAdminBadge && (
-                        <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold tracking-widest uppercase text-cyan-400/80">
+                        <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-bold tracking-widest uppercase text-cyan-400/80">
                           <Lock size={9} />
                           Admin only — hidden from players
                         </span>

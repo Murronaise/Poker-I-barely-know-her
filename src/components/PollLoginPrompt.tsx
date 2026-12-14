@@ -202,7 +202,7 @@ export default function PollLoginPrompt() {
                 <Calendar className="text-[#39FF14]" size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">
+                <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
                   Upcoming Games
                 </p>
                 <h2 className="text-xl font-black tracking-tight uppercase truncate">
@@ -231,7 +231,7 @@ export default function PollLoginPrompt() {
                         </p>
                       </div>
                       {tally && (
-                        <p className="text-[10px] font-bold tracking-widest uppercase text-white/40 shrink-0">
+                        <p className="text-xs font-bold tracking-widest uppercase text-white/40 shrink-0">
                           {tally.yes} Yes
                         </p>
                       )}
@@ -284,7 +284,7 @@ function QuickVote({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full inline-flex items-center justify-center gap-1 px-2 py-2 rounded-md border font-bold uppercase text-[10px] tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-9 ${color} ${
+      className={`w-full inline-flex items-center justify-center gap-1 px-2 py-2 rounded-md border font-bold uppercase text-xs tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-9 ${color} ${
         active ? activeBg : "bg-black/30 hover:bg-white/5"
       }`}
     >

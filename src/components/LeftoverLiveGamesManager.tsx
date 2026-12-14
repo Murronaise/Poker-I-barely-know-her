@@ -99,7 +99,7 @@ export default function LeftoverLiveGamesManager() {
     return (
       <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
         <p className="text-sm font-bold tracking-widest uppercase text-white/40">Nothing leftover</p>
-        <p className="text-xs text-white/30 mt-2">Every live table is either running or already ended.</p>
+        <p className="text-xs text-white/50 mt-2">Every live table is either running or already ended.</p>
       </div>
     );
   }

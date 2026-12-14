@@ -71,7 +71,7 @@ export default async function AdminRestorePage() {
             <p className="text-sm font-bold tracking-widest uppercase text-white/40">
               Nothing in the bin
             </p>
-            <p className="text-xs text-white/30 mt-2">
+            <p className="text-xs text-white/50 mt-2">
               Deleted games show up here so you can put them back.
             </p>
           </div>
@@ -99,7 +99,7 @@ export default async function AdminRestorePage() {
                     <p className="text-xs text-white/40 tabular-nums">
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
-                    <p className="text-[10px] text-white/30 mt-1 tracking-widest uppercase">
+                    <p className="text-xs text-white/50 mt-1 tracking-widest uppercase">
                       Deleted {new Date(r.deletedAt).toLocaleString()}
                       {actor ? ` · by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}

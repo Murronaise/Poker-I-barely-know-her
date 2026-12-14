@@ -34,7 +34,7 @@ export default function OfflinePage() {
           <WifiOff size={28} className="text-[#39FF14]" aria-hidden="true" />
         </div>
 
-        <p className="text-[10px] md:text-xs font-black tracking-widest uppercase text-[#39FF14] mb-2">
+        <p className="text-xs font-black tracking-widest uppercase text-[#39FF14] mb-2">
           No signal at the table
         </p>
         <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-shimmer mb-3">

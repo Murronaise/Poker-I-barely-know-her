@@ -304,7 +304,7 @@ export default function PlayersClient({ games, avatarMap: serverAvatarMap, regis
           {isLoading ? (
             <SkeletonList rows={6} />
           ) : visiblePlayers.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-white/30">
+            <div className="h-full flex items-center justify-center text-white/50">
               <p className="text-base font-bold uppercase tracking-widest">
                 No players match &ldquo;{query}&rdquo;
               </p>

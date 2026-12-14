@@ -58,7 +58,7 @@ function UnlockCard({
         <p className="text-sm md:text-base font-black tracking-wider uppercase text-white/90 leading-tight break-words">
           {a.name}
         </p>
-        <p className="text-[10px] md:text-xs text-white/50 leading-snug line-clamp-2">{a.description}</p>
+        <p className="text-xs text-white/50 leading-snug line-clamp-2">{a.description}</p>
       </div>
       <motion.div
         className={`p-2 rounded-xl shrink-0 ${tokens.bg}`}
@@ -193,7 +193,7 @@ export function UnlockedThisGameRow({
                 className="rounded-full"
               />
               <Icon size={13} className={tokens.iconColor} />
-              <span className="text-[11px] font-bold tracking-wider uppercase text-white/80">
+              <span className="text-xs font-bold tracking-wider uppercase text-white/80">
                 {u.player} · {u.achievement.name}
               </span>
             </li>

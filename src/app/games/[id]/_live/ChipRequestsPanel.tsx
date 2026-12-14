@@ -59,7 +59,7 @@ function RequestRow({
           {row.kind === "final_count" ? "Final count" : "Exchange"} · {summary}
         </p>
       </div>
-      <span className="text-[10px] font-mono text-white/30 shrink-0">{ago(row.createdAt)}</span>
+      <span className="text-xs font-mono text-white/50 shrink-0">{ago(row.createdAt)}</span>
     </button>
   );
 }

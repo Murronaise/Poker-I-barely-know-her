@@ -311,7 +311,7 @@ export default async function LeaderboardsPage({
                           <span className={`text-base font-black leading-none ${rankColor}`}>
                             #{realRank}
                           </span>
-                          <span className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
+                          <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
                             {row.sessions} games
                           </span>
                         </div>
@@ -319,7 +319,7 @@ export default async function LeaderboardsPage({
                           <span className="text-sm font-bold text-cyan-400 leading-none">
                             {row.winRate}
                           </span>
-                          <span className="text-[9px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
+                          <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
                             win
                           </span>
                         </div>
@@ -330,7 +330,7 @@ export default async function LeaderboardsPage({
                         <span className={`text-xl font-black leading-none ${rankColor}`}>
                           #{realRank}
                         </span>
-                        <span className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
+                        <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
                           {row.sessions} games
                         </span>
                       </div>
@@ -341,7 +341,7 @@ export default async function LeaderboardsPage({
                         <span className="text-base font-bold text-cyan-400 leading-none">
                           {row.winRate}
                         </span>
-                        <span className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-0.5">
+                        <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
                           win
                         </span>
                       </div>

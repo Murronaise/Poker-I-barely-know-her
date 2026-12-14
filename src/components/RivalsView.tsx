@@ -18,7 +18,7 @@ import { rivalsHref, MIN_SHARED_GAMES_FOR_RIVAL, type HeadToHead, type RivalryPa
 import { profileSlug } from "@/lib/registered-players";
 
 const card = "bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
-const tileLabel = "text-[10px] font-bold tracking-widest uppercase text-white/40";
+const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/40";
 
 const reveal = (i: number) => ({
   initial: { opacity: 0, y: 12 },
@@ -165,7 +165,7 @@ export default function RivalsView({
                   {h2h.bAhead}
                 </span>
                 <span className={`${tileLabel} mt-1.5 text-center`}>finished ahead</span>
-                {h2h.level > 0 && <span className="text-[10px] text-white/30 mt-1">{h2h.level} level</span>}
+                {h2h.level > 0 && <span className="text-xs text-white/50 mt-1">{h2h.level} level</span>}
               </div>
               <Fighter name={b} net={h2h.bNet} color={RIVAL_B_COLOR} align="right" />
             </div>
@@ -205,7 +205,7 @@ export default function RivalsView({
               <p className="text-2xl md:text-3xl font-black tabular-nums">
                 {formatCurrency(Math.abs(h2h.aNet - h2h.bNet))}
               </p>
-              <p className="text-[11px] text-white/40 truncate">
+              <p className="text-xs text-white/40 truncate">
                 {Math.abs(h2h.aNet - h2h.bNet) < 0.005 ? "level" : `${h2h.aNet > h2h.bNet ? a : b} up`}
               </p>
             </div>
@@ -218,7 +218,7 @@ export default function RivalsView({
                   <Zap size={11} className="text-yellow-400" /> Biggest swing
                 </p>
                 <p className="text-2xl md:text-3xl font-black tabular-nums">{formatCurrency(Math.abs(swing.diff))}</p>
-                <p className="text-[11px] text-white/40 truncate flex items-center gap-1">
+                <p className="text-xs text-white/40 truncate flex items-center gap-1">
                   {swingWinner} ahead · {swing.date}
                   <ChevronRight size={12} className="text-white/30 group-hover:text-[#39FF14]" />
                 </p>
@@ -252,7 +252,7 @@ export default function RivalsView({
           {/* Shared games */}
           <motion.section {...reveal(5)} className={`${card} p-3 md:p-5`}>
             <h2 className="text-base md:text-lg font-black tracking-widest uppercase mb-2">Shared games</h2>
-            <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 md:gap-x-8 px-2 pb-2 text-[10px] font-bold tracking-widest uppercase text-white/30">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 md:gap-x-8 px-2 pb-2 text-xs font-bold tracking-widest uppercase text-white/50">
               <span>Date</span>
               <span className="text-right truncate max-w-[5.5rem]">{a}</span>
               <span className="text-right truncate max-w-[5.5rem]">{b}</span>

@@ -179,7 +179,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             Live{venue ? ` · ${venue}` : ""}
           </h1>
           {summary.startedAtMs && (
-            <span className="hidden sm:inline text-[min(1.8vw,3vh)] font-bold tracking-widest uppercase text-white/35">
+            <span className="hidden sm:inline text-[min(1.8vw,3vh)] font-bold tracking-widest uppercase text-white/50">
               Started {hhmm(summary.startedAtMs)}
             </span>
           )}
@@ -256,7 +256,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
               </p>
               <p className="font-black tabular-nums leading-tight text-[min(5vw,9vh)] truncate">
                 {summary.inCount}
-                <span className="text-white/35"> / {summary.players.length}</span>
+                <span className="text-white/50"> / {summary.players.length}</span>
               </p>
             </div>
             <div className="rounded-[2vh] border border-white/10 bg-white/5 backdrop-blur-xl px-[1.6vw] py-[1.6vh] min-w-0">
@@ -278,7 +278,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             </h2>
             <ul role="log" aria-live="polite" className="flex-1 min-h-0 overflow-hidden px-[1vw] py-[0.8vh] flex flex-col justify-start gap-[0.4vh]">
               {events.length === 0 && (
-                <li className="px-[0.6vw] py-[1vh] text-white/35 text-[min(2.2vw,3.6vh)]">Nothing yet.</li>
+                <li className="px-[0.6vw] py-[1vh] text-white/50 text-[min(2.2vw,3.6vh)]">Nothing yet.</li>
               )}
               {events.map((ev) => {
                 const color =
@@ -302,7 +302,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                       </span>
                     )}
                     <p className="flex-1 min-w-0 truncate font-bold text-white/80 text-[min(2.3vw,3.8vh)]">{ev.label}</p>
-                    <span className="font-mono text-white/25 shrink-0 text-[min(1.6vw,2.6vh)]">
+                    <span className="font-mono text-white/50 shrink-0 text-[min(1.6vw,2.6vh)]">
                       {Number.isFinite(ts) ? hhmm(ts) : ""}
                     </span>
                   </li>

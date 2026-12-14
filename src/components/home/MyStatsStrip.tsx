@@ -33,19 +33,19 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       className="grid grid-cols-3 gap-2 md:gap-3 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 rounded-2xl p-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
     >
       <div className="min-w-0">
-        <p className="text-[10px] sm:text-xs font-bold tracking-wider uppercase text-white/40 truncate">Your net</p>
+        <p className="text-xs font-bold tracking-wider uppercase text-white/40 truncate">Your net</p>
         <p className={`text-base md:text-lg font-black tabular-nums truncate ${tone(me.netLifetime)}`}>
           {formatMoney(me.netLifetime, { signed: true })}
         </p>
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] sm:text-xs font-bold tracking-wider uppercase text-white/40 truncate">Last result</p>
+        <p className="text-xs font-bold tracking-wider uppercase text-white/40 truncate">Last result</p>
         <p className={`text-base md:text-lg font-black tabular-nums truncate ${last ? tone(last.net) : "text-white/40"}`}>
           {last ? formatMoney(last.net, { signed: true }) : "—"}
         </p>
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] sm:text-xs font-bold tracking-wider uppercase text-white/40 truncate">Form</p>
+        <p className="text-xs font-bold tracking-wider uppercase text-white/40 truncate">Form</p>
         <div className="flex items-center gap-1 h-6 md:h-7" aria-label={`Last ${results.length} sessions`}>
           {results.length === 0 && <span className="text-white/40">—</span>}
           {[...results].reverse().map((r) => (

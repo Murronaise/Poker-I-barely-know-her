@@ -529,7 +529,7 @@ export default function CreateGamePage() {
               {selectedPlayers.length} / {availablePlayers.length}
             </span>
             {rsvpNote && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#39FF14]/80">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#39FF14]/80">
                 <CalendarCheck size={12} /> {rsvpNote}
               </span>
             )}
@@ -587,11 +587,11 @@ export default function CreateGamePage() {
                   </span>
                   {playerStats[player] && (
                     <div className="flex items-center gap-1.5">
-                      <span className={`text-[10px] font-bold tabular-nums ${isSelected ? "text-[#39FF14]/70" : "text-white/30"}`}>
+                      <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#39FF14]/70" : "text-white/50"}`}>
                         {playerStats[player].winRate}%
                       </span>
                       {playerStats[player].lastResult !== null && (
-                        <span className={`text-[10px] font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#39FF14]/60" : "text-red-400/60"}`}>
+                        <span className={`text-xs font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#39FF14]/60" : "text-red-400/60"}`}>
                           {formatMoney(playerStats[player].lastResult!, { signed: true })}
                         </span>
                       )}
@@ -626,7 +626,7 @@ export default function CreateGamePage() {
             placeholder={DEFAULT_VENUE}
             className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-pink-400 focus:ring-1 focus:ring-pink-400 transition-all"
           />
-          <p className="text-[11px] text-white/40 mt-2 font-bold tracking-widest uppercase">
+          <p className="text-xs text-white/40 mt-2 font-bold tracking-widest uppercase">
             Where the game is being played — saved as your default for next time.
           </p>
         </div>
@@ -829,7 +829,7 @@ export default function CreateGamePage() {
               );
             })}
           </div>
-          <p className="text-[11px] text-white/40 mt-2 font-bold tracking-widest uppercase">
+          <p className="text-xs text-white/40 mt-2 font-bold tracking-widest uppercase">
             Leave at £0 to start blank — buy-ins can still be edited live.
           </p>
         </div>

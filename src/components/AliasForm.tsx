@@ -45,7 +45,7 @@ export default function AliasForm({
       className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end"
     >
       <div>
-        <label htmlFor="alias-form-alias" className="block text-[10px] font-bold text-white/50 uppercase mb-1.5 tracking-widest">
+        <label htmlFor="alias-form-alias" className="block text-xs font-bold text-white/50 uppercase mb-1.5 tracking-widest">
           Alias (typed variant)
         </label>
         <input
@@ -60,7 +60,7 @@ export default function AliasForm({
         />
       </div>
       <div>
-        <label htmlFor="alias-form-canonical" className="block text-[10px] font-bold text-white/50 uppercase mb-1.5 tracking-widest">
+        <label htmlFor="alias-form-canonical" className="block text-xs font-bold text-white/50 uppercase mb-1.5 tracking-widest">
           Canonical display name
         </label>
         <input

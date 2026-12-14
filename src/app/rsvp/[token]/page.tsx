@@ -123,7 +123,7 @@ export default async function RsvpTokenPage({
           initialInCount={inCount}
         />
 
-        <p className="text-[11px] text-white/30 mt-5">No account needed — this link is just for you.</p>
+        <p className="text-xs text-white/50 mt-5">No account needed — this link is just for you.</p>
       </div>
     </main>
   );

@@ -285,7 +285,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
             )}
 
             <div>
-              <p className="text-[10px] font-black tracking-widest uppercase text-white/40 mb-1.5">TV link (smart TV, Fire TV, other devices)</p>
+              <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1.5">TV link (smart TV, Fire TV, other devices)</p>
               <div className="flex gap-2">
                 <input
                   readOnly

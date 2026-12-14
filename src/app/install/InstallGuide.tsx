@@ -249,7 +249,7 @@ export default function InstallGuide() {
             />
           </motion.div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">
+            <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
               Install
             </p>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
@@ -312,7 +312,7 @@ export default function InstallGuide() {
                 <BellRing className="text-[#39FF14]" size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">
+                <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
                   Then
                 </p>
                 <h2
@@ -410,10 +410,10 @@ function PlatformSwitch({
               <p.icon size={compact ? 20 : 32} className="text-[#39FF14]" aria-hidden="true" />
               <span>{p.label}</span>
               {!compact && (
-                <span className="text-[10px] font-bold tracking-widest text-white/40">{p.hint}</span>
+                <span className="text-xs font-bold tracking-widest text-white/40">{p.hint}</span>
               )}
               {detected === p.id && !compact && (
-                <span className="absolute top-2 right-2 text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                <span className="absolute top-2 right-2 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
                   This device
                 </span>
               )}
@@ -476,7 +476,7 @@ function PlatformPanel({
     >
       <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] font-black tracking-widest uppercase text-white/40">
+          <p className="text-xs font-black tracking-widest uppercase text-white/40">
             {eyebrow}
           </p>
           <h2 className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight">
@@ -484,7 +484,7 @@ function PlatformPanel({
           </h2>
         </div>
         {thisDevice && (
-          <span className="text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
+          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
             This device
           </span>
         )}
@@ -505,7 +505,7 @@ function PlatformPanel({
               <span className="flex items-center justify-center w-10 h-10 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
                 <step.icon size={18} aria-hidden="true" />
               </span>
-              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#39FF14]/50 bg-[#0E1117] font-mono text-[10px] font-black text-[#39FF14]">
+              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#39FF14]/50 bg-[#0E1117] font-mono text-xs font-black text-[#39FF14]">
                 {i + 1}
               </span>
             </div>
@@ -622,7 +622,7 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
   };
 
   const buttonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[10px] sm:text-xs font-black tracking-widest uppercase shrink-0 transition-colors";
+    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-black tracking-widest uppercase shrink-0 transition-colors";
 
   return (
     <motion.div
@@ -649,7 +649,7 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
       {env === "installed" ? (
         <Link
           href="/account"
-          className="inline-flex items-center justify-center gap-1 text-[10px] sm:text-xs font-black tracking-widest uppercase text-[#39FF14] shrink-0"
+          className="inline-flex items-center justify-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14] shrink-0"
         >
           Account
           <ArrowRight size={14} />

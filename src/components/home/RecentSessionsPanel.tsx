@@ -84,7 +84,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                       <Calendar size={11} className="text-[#39FF14]/60" />
                       {s.date}
                     </div>
-                    <span className="text-xs font-mono text-white/30">{s.duration}</span>
+                    <span className="text-xs font-mono text-white/50">{s.duration}</span>
                   </div>
 
                   <div className="flex items-center gap-2.5 mb-2.5">

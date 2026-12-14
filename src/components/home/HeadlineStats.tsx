@@ -120,7 +120,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
                     label on narrow cards. `truncate` stays only as a last-
                     resort guard so all four cards keep one line / one height. */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs font-bold tracking-wider lg:tracking-widest uppercase text-white/40 truncate">
+                  <p className="text-xs font-bold tracking-wider lg:tracking-widest uppercase text-white/40 truncate">
                     {s.shortLabel ? (
                       <>
                         <span className="lg:hidden">{s.shortLabel}</span>

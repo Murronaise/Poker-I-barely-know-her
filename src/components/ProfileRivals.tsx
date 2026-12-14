@@ -30,8 +30,8 @@ function RivalTile({
       <div className="bg-black/30 border border-white/5 rounded-xl p-3 flex items-center gap-3 min-h-[76px]">
         <Icon size={18} className="text-white/20 shrink-0" />
         <div className="min-w-0">
-          <p className="text-[10px] font-bold tracking-widest uppercase text-white/40">{label}</p>
-          <p className="text-sm text-white/30">{best ? "No profitable rivalry yet" : "Nobody has your number"}</p>
+          <p className="text-xs font-bold tracking-widest uppercase text-white/40">{label}</p>
+          <p className="text-sm text-white/50">{best ? "No profitable rivalry yet" : "Nobody has your number"}</p>
         </div>
       </div>
     );
@@ -47,7 +47,7 @@ function RivalTile({
     >
       <PlayerAvatar name={record.opponent} size={48} className="rounded-full border border-white/10 shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-bold tracking-widest uppercase text-white/40 flex items-center gap-1">
+        <p className="text-xs font-bold tracking-widest uppercase text-white/40 flex items-center gap-1">
           <Icon size={11} className={accent} /> {label}
         </p>
         <p className="text-base font-bold text-white/90 truncate">{record.opponent}</p>
@@ -88,7 +88,7 @@ export default function ProfileRivals({ playerName, games }: { playerName: strin
         <RivalTile player={playerName} record={best} kind="best" />
         <RivalTile player={playerName} record={nemesis} kind="nemesis" />
       </div>
-      <p className="text-[11px] text-white/30 mt-2">Your net in the games you both played.</p>
+      <p className="text-xs text-white/50 mt-2">Your net in the games you both played.</p>
     </section>
   );
 }

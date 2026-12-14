@@ -56,7 +56,7 @@ export default function SeasonRace({
           </div>
           <div className="min-w-0">
             <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
-            <p className="text-[10px] font-bold tracking-widest uppercase text-white/40 truncate">
+            <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {left} day{left === 1 ? "" : "s"} left
             </p>
           </div>
@@ -72,7 +72,7 @@ export default function SeasonRace({
               <span className="w-5 text-white/40 font-black tabular-nums">#{row.rank}</span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
               {i === 0 && row.eligible && row.net > 0 && (
-                <span className="text-[10px] font-black tracking-widest uppercase text-[#39FF14]">Leading</span>
+                <span className="text-xs font-black tracking-widest uppercase text-[#39FF14]">Leading</span>
               )}
               <span
                 className={`font-black tabular-nums ${row.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
@@ -83,7 +83,7 @@ export default function SeasonRace({
           ))}
         </ol>
         {top.length > 1 && (
-          <p className="text-[10px] text-white/30 mt-2 tabular-nums">
+          <p className="text-xs text-white/50 mt-2 tabular-nums">
             {formatMoney(leaderNet - top[1].net)} clear of 2nd · min {MIN_NIGHTS_FOR_CHAMPION} nights to lead
           </p>
         )}

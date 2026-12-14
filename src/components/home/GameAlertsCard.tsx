@@ -162,7 +162,7 @@ export default function GameAlertsCard() {
         </p>
       )}
 
-      <p className="text-xs text-white/30 mt-3">
+      <p className="text-xs text-white/50 mt-3">
         Dismissing hides it, and it won&apos;t come back — you can still turn alerts on later from your
         profile.
       </p>

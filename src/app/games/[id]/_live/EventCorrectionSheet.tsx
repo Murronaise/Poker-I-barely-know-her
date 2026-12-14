@@ -154,7 +154,7 @@ export default function EventCorrectionSheet({
                 <Trash2 size={16} /> Remove ({formatMoney(eff)})
               </button>
             )}
-            <p className="text-xs text-white/35 leading-relaxed">
+            <p className="text-xs text-white/50 leading-relaxed">
               The event stays in the log. A correction line is added to it and the totals update.
             </p>
           </div>

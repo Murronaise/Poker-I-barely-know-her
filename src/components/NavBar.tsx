@@ -326,7 +326,7 @@ export default function NavBar() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
               </span>
-              <span className="text-[10px] font-black text-red-400 tracking-widest uppercase">
+              <span className="text-xs font-black text-red-400 tracking-widest uppercase">
                 Live
               </span>
             </Link>
@@ -490,7 +490,7 @@ export default function NavBar() {
                         <span className="text-sm font-black text-white truncate">{displayName}</span>
                         {iAmAdmin && <Shield size={12} className="text-cyan-400/80 shrink-0" />}
                       </div>
-                      <span className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Account</span>
+                      <span className="text-xs text-white/40 uppercase tracking-widest font-bold">Account</span>
                     </div>
                   </Link>
                   <button
@@ -531,7 +531,7 @@ export default function NavBar() {
                 </Link>
               )}
 
-              <p className="pt-2 pb-1 text-[10px] font-black tracking-widest uppercase text-white/30">
+              <p className="pt-2 pb-1 text-xs font-black tracking-widest uppercase text-white/50">
                 More
               </p>
               {[...(iAmAdmin ? [ADMIN_LINK] : []), ...mobileMenuLinks].map((l) => {

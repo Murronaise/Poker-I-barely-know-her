@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.52",
+    date: "December 14, 2026",
+    summary: "Easier to read everywhere else, too",
+    items: [
+      { type: "improvement", text: "Finished the readable-text pass from a couple of releases back: the rest of the site's small, faint grey text — Leaderboards, Stats, Rivals, Account, Players, the changelog, the poll calendar, install guide, sign-up/login and the admin pages — is now the same 12px floor and readable grey as the money screens and live table already got." },
+    ],
+  },
+  {
     version: "2.12.51",
     date: "December 14, 2026",
     summary: "Rivalry share picture, and \"story of the night\" lines",

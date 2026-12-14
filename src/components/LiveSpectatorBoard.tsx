@@ -97,20 +97,20 @@ function Notice({
 function StatusPill({ p }: { p: SpectatorPlayer }) {
   if (p.status === "in") {
     return (
-      <span className="text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
+      <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
         In
       </span>
     );
   }
   if (p.status === "busted") {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
+      <span className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
         <Skull size={10} /> Bust
       </span>
     );
   }
   return (
-    <span className="text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/50 tabular-nums">
+    <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/50 tabular-nums">
       Out {money(p.cashOut ?? 0)}
     </span>
   );
@@ -268,7 +268,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               ? "Connected: changes appear as the host makes them"
               : "Live updates are unavailable, so this page checks every few seconds"
           }
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/50"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-bold tracking-widest uppercase text-white/50"
         >
           <Eye size={12} className="text-cyan-300/80" />
           Watching
@@ -278,14 +278,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
             }`}
           />
-          <span className="text-white/35 normal-case tracking-normal font-medium">
+          <span className="text-white/50 normal-case tracking-normal font-medium">
             updated {ago(now - lastChange)}
           </span>
         </div>
         <button
           type="button"
           onClick={() => setShowChipRequest(true)}
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-[10px] md:text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 transition-colors"
         >
           <Coins size={13} /> Count your chips
         </button>
@@ -316,7 +316,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             <div className="relative z-10 p-5 flex flex-col items-center justify-center min-h-[220px]">
               <div className="absolute top-3 right-3">
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase px-2 py-1 rounded-md border ${
+                  className={`inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md border ${
                     running
                       ? "bg-[#39FF14]/10 border-[#39FF14]/30 text-[#39FF14]"
                       : "bg-white/5 border-white/10 text-white/40"
@@ -345,7 +345,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               <p className="text-lg font-black text-cyan-300 tracking-widest tabular-nums">
                 {money(smallBlind)} / {money(bigBlind)}
               </p>
-              <p className="text-[11px] font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
+              <p className="text-xs font-bold tracking-widest text-white/40 uppercase mt-1 flex items-center gap-1">
                 <ArrowUp size={9} className="text-cyan-400/70" />
                 Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
               </p>
@@ -358,7 +358,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 key={s.label}
                 className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2.5 min-w-0"
               >
-                <p className="flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase text-white/40">
+                <p className="flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-white/40">
                   <s.icon size={11} className="text-cyan-300/70" /> {s.label}
                 </p>
                 <p className="text-lg md:text-xl font-black tabular-nums truncate">{s.value}</p>
@@ -378,7 +378,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           >
             <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
               <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Events</h2>
-              <span className="text-xs font-mono text-white/30">{snapshot.events.length}</span>
+              <span className="text-xs font-mono text-white/50">{snapshot.events.length}</span>
             </div>
             <div role="log" aria-live="polite" aria-label="Game events" className="overflow-auto p-2 flex flex-col gap-1">
               {events.map((ev) => {
@@ -399,7 +399,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                   <div key={ev.id} className="flex items-start gap-2 px-2 py-1.5 rounded-lg">
                     <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
                     <p className="flex-1 min-w-0 text-sm text-white/70 truncate">{ev.label}</p>
-                    <span className="text-xs font-mono text-white/20 shrink-0">
+                    <span className="text-xs font-mono text-white/50 shrink-0">
                       {Number.isFinite(ts) ? hhmm(ts) : ""}
                     </span>
                   </div>
@@ -416,7 +416,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         >
           <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
             <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Table</h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/30">Buy-ins</span>
+            <span className="text-xs font-bold tracking-widest uppercase text-white/50">Buy-ins</span>
           </div>
           <ul className="divide-y divide-white/5">
             {summary.players.map((p) => (

@@ -45,7 +45,7 @@ export default function SeasonStandings({
             </p>
           </div>
         </div>
-        <p className="hidden sm:block text-[10px] font-bold tracking-widest uppercase text-white/30 text-right shrink-0">
+        <p className="hidden sm:block text-xs font-bold tracking-widest uppercase text-white/50 text-right shrink-0">
           Net profit · min {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"}
         </p>
       </header>
@@ -150,7 +150,7 @@ export default function SeasonStandings({
 
 function Badge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#39FF14]/50 bg-[#39FF14]/10 px-2 py-0.5 text-[10px] font-black tracking-widest uppercase text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
+    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#39FF14]/50 bg-[#39FF14]/10 px-2 py-0.5 text-xs font-black tracking-widest uppercase text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
       <Trophy size={10} aria-hidden="true" />
       {label}
     </span>

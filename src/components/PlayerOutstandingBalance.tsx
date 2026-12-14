@@ -140,7 +140,7 @@ export default function PlayerOutstandingBalance({
             </li>
           ))}
           {entry.unsettled.length > 6 && (
-            <li className="text-[10px] text-white/30 px-2 py-1 col-span-full">
+            <li className="text-xs text-white/50 px-2 py-1 col-span-full">
               + {entry.unsettled.length - 6} more session
               {entry.unsettled.length - 6 === 1 ? "" : "s"} unsettled.
             </li>

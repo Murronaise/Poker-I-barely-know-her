@@ -123,7 +123,7 @@ export default async function AdminVisitsPage() {
             </h1>
             <p className="text-white/50 text-base mt-2">Who hasn&apos;t opened the app lately.</p>
             {hiddenCount > 0 && (
-              <p className="text-white/30 text-xs mt-1">
+              <p className="text-white/50 text-xs mt-1">
                 {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
               </p>
             )}
@@ -169,15 +169,15 @@ export default async function AdminVisitsPage() {
                         {p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}
                       </span>
                       {stale && (
-                        <span className="block text-[10px] font-black uppercase tracking-widest text-amber-400">
+                        <span className="block text-xs font-black uppercase tracking-widest text-amber-400">
                           {STALE_DAYS}+ days
                         </span>
                       )}
                     </div>
                     <div className="col-span-3 text-right">
                       <span
-                        className={`text-[10px] font-black uppercase tracking-widest ${
-                          p.alertsOn ? "text-[#39FF14]" : "text-white/30"
+                        className={`text-xs font-black uppercase tracking-widest ${
+                          p.alertsOn ? "text-[#39FF14]" : "text-white/50"
                         }`}
                       >
                         {p.alertsOn ? "On" : "Off"}

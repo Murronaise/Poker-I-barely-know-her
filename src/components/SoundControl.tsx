@@ -74,7 +74,7 @@ export default function SoundControl({
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] font-black tracking-widest uppercase text-white/50">
+              <p className="text-xs font-black tracking-widest uppercase text-white/50">
                 Sound on this device
               </p>
               <button
@@ -115,18 +115,18 @@ export default function SoundControl({
                 className="flex-1 accent-[#39FF14] disabled:opacity-30"
               />
               <Volume2 size={13} className="text-white/30 shrink-0" aria-hidden="true" />
-              <span className="w-8 text-right font-mono text-[11px] text-white/60">{pct}%</span>
+              <span className="w-8 text-right font-mono text-xs text-white/60">{pct}%</span>
             </label>
 
             <div className="mt-3 flex items-center justify-between gap-2">
-              <p className="text-[10px] text-white/35 leading-snug">
+              <p className="text-xs text-white/50 leading-snug">
                 Saved on this device only.
               </p>
               <button
                 type="button"
                 disabled={muted}
                 onClick={() => playSound("level")}
-                className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-black tracking-widest uppercase text-white/70 disabled:opacity-30 transition-colors"
+                className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-black tracking-widest uppercase text-white/70 disabled:opacity-30 transition-colors"
               >
                 Test
               </button>
