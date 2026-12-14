@@ -8,7 +8,8 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Loader2
+  Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Loader2,
+  Check, HelpCircle, X, Star, ChevronDown, Info,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
@@ -77,6 +78,14 @@ export default function PollsCalendarClient() {
   // ?date=YYYY-MM-DD (from a notification tap or a link): show that day's
   // month and scroll to / highlight the day once the calendar has loaded.
   const [focusIso, setFocusIso] = useState<string | null>(null);
+  // E10: tapping a day opens this sheet (Yes/Maybe/No picker + who's in/maybe/out
+  // + admin confirm/cancel) instead of immediately casting a "yes" vote and
+  // instead of needing a hidden long-press to see who's voted.
+  const [voteSheet, setVoteSheet] = useState<{ option: PollOption; date: Date; isConfirmed: boolean } | null>(null);
+  // E10: only the next 2-3 months show by default; "Show more months" below
+  // the grid reveals the rest of the rolling 6-month window.
+  const DEFAULT_VISIBLE_MONTHS = 3;
+  const [visibleMonths, setVisibleMonths] = useState(DEFAULT_VISIBLE_MONTHS);
 
   useEffect(() => {
     const iso = new URLSearchParams(window.location.search).get("date");
@@ -104,6 +113,22 @@ export default function PollsCalendarClient() {
     const el = document.getElementById(`day-${focusIso}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [focusIso, loading, pollsAggregated]);
+
+  // A linked date (?date=) can fall in a month beyond the default 2-3 shown —
+  // reveal however many months are needed to keep it visible (never fewer
+  // than whatever's already shown, so a manual "show more" tap never collapses).
+  // Deferred via setTimeout (same trick the ?date= effect above uses) so the
+  // state update isn't synchronous within the effect body itself.
+  useEffect(() => {
+    if (!focusIso) return;
+    const id = window.setTimeout(() => {
+      const [y, m] = focusIso.split("-").map((n) => parseInt(n, 10));
+      const target = new Date(y, m - 1, 1);
+      const diff = (target.getFullYear() - baseDate.getFullYear()) * 12 + (target.getMonth() - baseDate.getMonth());
+      if (diff >= 0) setVisibleMonths((v) => Math.max(v, Math.min(6, diff + 1)));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [focusIso, baseDate]);
 
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
@@ -232,21 +257,38 @@ export default function PollsCalendarClient() {
     }
   };
 
-  const handleVote = async (optionId: string, response: RsvpResponse) => {
+  /**
+   * The actual optimistic-update + write + refetch for one vote — no toast.
+   * Returns what happened (so a caller can decide what to tell the player),
+   * or null if it failed (an error toast is already shown by the time it
+   * returns null). Factored out of `handleVote` so the "Undo" action on its
+   * toast can call this directly instead of recursing into `handleVote`
+   * itself — a self-referencing closure there confused the React Compiler
+   * lint rule into flagging an unrelated `Date.now()` call a few lines up as
+   * an "impure render" even though nothing here runs during render.
+   */
+  const applyVote = async (
+    optionId: string,
+    response: RsvpResponse,
+  ): Promise<{ option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null } | null> => {
     if (!me || !pollsAggregated) {
       toast.error("You must be logged in to vote.");
-      return;
+      return null;
     }
     // A second tap while this day's request is still running would act on the temporary id.
-    if (pendingVotesRef.current.has(optionId)) return;
+    if (pendingVotesRef.current.has(optionId)) return null;
     const option = pollsAggregated.options.find(o => o.id === optionId);
-    if (!option) return;
+    if (!option) return null;
     const myId = me.id;
     const targetPollId = option.poll_id;
 
     const existing = pollsAggregated.rsvps.find((r) => r.user_id === myId && r.poll_option_id === optionId) ?? null;
-    if (existing?.id.startsWith("temp-")) return;
+    if (existing?.id.startsWith("temp-")) return null;
     const toggleOff = existing?.response === response;
+    // Captured before the optimistic update below, so an "Undo" tap on the
+    // toast can put back exactly what was there before this tap — whether
+    // that's a different response, or no vote at all.
+    const previousResponse = existing?.response ?? null;
     const now = new Date().toISOString();
     const optimistic: Rsvp | null = toggleOff
       ? null
@@ -291,7 +333,7 @@ export default function PollsCalendarClient() {
       // Undo just this day; other votes still in flight are left alone.
       setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, existing) } : p));
       pendingVotesRef.current.delete(optionId);
-      return;
+      return null;
     }
     pendingVotesRef.current.delete(optionId);
 
@@ -305,16 +347,50 @@ export default function PollsCalendarClient() {
       const requiredIsos = requiredYears.map(y => `${y}-01-01`);
 
       const { data: pollsData } = await supabase.from("polls").select("id").in("weekend_start_date", requiredIsos);
-      if (!pollsData) return;
-      const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pollsData.map(p => p.id));
-      // Skip if another vote or refetch started meanwhile; it brings its own, newer read.
-      if (!latestRsvps || seq !== rsvpSeqRef.current) return;
-      setPollsAggregated((p) =>
-        p ? { ...p, rsvps: overlayPendingVotes(latestRsvps as Rsvp[], pendingVotesRef.current) } : p,
-      );
+      if (pollsData) {
+        const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pollsData.map(p => p.id));
+        // Skip if another vote or refetch started meanwhile; it brings its own, newer read.
+        if (latestRsvps && seq === rsvpSeqRef.current) {
+          setPollsAggregated((p) =>
+            p ? { ...p, rsvps: overlayPendingVotes(latestRsvps as Rsvp[], pendingVotesRef.current) } : p,
+          );
+        }
+      }
     } catch (err) {
       console.warn("[polls] rsvp refetch failed:", err);
     }
+
+    return { option, toggleOff, previousResponse };
+  };
+
+  // E10: tapping a day opens a Yes/Maybe/No choice instead of silently
+  // casting "yes" (see <VoteSheet />) — this is what that choice calls. A
+  // visible confirmation plus a real "Undo" window follows the same 5-7s
+  // undo-toast pattern already used elsewhere (PaymentClaimControl,
+  // LiveGameBoard's showUndoBanner). `silent` is used only by the Undo
+  // button itself, so undoing a vote doesn't chain another undo toast.
+  const handleVote = async (optionId: string, response: RsvpResponse, opts?: { silent?: boolean }) => {
+    const result = await applyVote(optionId, response);
+    if (!result || opts?.silent) return;
+    const { option, toggleOff, previousResponse } = result;
+
+    const dateLabel = formatIsoDateShort(option.game_date);
+    const message = toggleOff
+      ? `Vote cleared for ${dateLabel}`
+      : response === "yes"
+        ? `You're in for ${dateLabel}`
+        : response === "maybe"
+          ? `Marked maybe for ${dateLabel}`
+          : `Marked you out for ${dateLabel}`;
+    // Whatever the response should become if this is undone: back to
+    // whatever it was before (even nothing), or — if nothing changed the
+    // response (a toggle-off) — the same value again, which re-toggles it
+    // back on.
+    const undoTarget = previousResponse ?? response;
+    toast.success(message, {
+      duration: 6000,
+      action: { label: "Undo", onClick: () => { void applyVote(optionId, undoTarget); } },
+    });
   };
 
   // Admin: lock in a date and notify everyone (yes-voters get "Game on",
@@ -738,9 +814,11 @@ export default function PollsCalendarClient() {
       ) : (
         <>
           <TopSummaryBanner poll={pollsAggregated} tallies={tallies} users={users} />
-          
+
+          <VoteLegend />
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, idx) => {
+            {Array.from({ length: visibleMonths }).map((_, idx) => {
               const mDate = new Date(baseDate);
               mDate.setMonth(mDate.getMonth() + idx);
               return (
@@ -750,20 +828,270 @@ export default function PollsCalendarClient() {
                   month={mDate.getMonth()}
                   poll={pollsAggregated}
                   tallies={tallies}
-                  users={users}
                   myUserId={me?.id}
-                  onToggleVote={(optId) => handleVote(optId, "yes")}
+                  onOpenDay={(option, date) => setVoteSheet({ option, date, isConfirmed: confirmedDates.has(option.game_date) })}
                   confirmedDates={confirmedDates}
-                  onConfirmDate={iAmAdmin ? handleConfirmDate : undefined}
-                  onCancelNight={iAmAdmin ? handleOpenCancelSheet : undefined}
                   focusIso={focusIso}
                 />
               );
             })}
           </div>
+
+          <div className="flex justify-center mt-6">
+            {visibleMonths < 6 ? (
+              <button
+                type="button"
+                onClick={() => setVisibleMonths(6)}
+                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/60 hover:text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors"
+              >
+                <ChevronDown size={14} aria-hidden="true" />
+                Show the next {6 - visibleMonths} months too
+              </button>
+            ) : (
+              DEFAULT_VISIBLE_MONTHS < 6 && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleMonths(DEFAULT_VISIBLE_MONTHS)}
+                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 hover:text-white/70 font-black uppercase text-xs tracking-widest transition-colors"
+                >
+                  <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
+                  Show fewer months
+                </button>
+              )
+            )}
+          </div>
         </>
       )}
+
+      <VoteSheet
+        state={voteSheet}
+        tally={voteSheet ? tallies.get(voteSheet.option.id) : undefined}
+        myVote={voteSheet && me ? pollsAggregated?.rsvps.find((r) => r.poll_option_id === voteSheet.option.id && r.user_id === me.id)?.response ?? null : null}
+        users={users}
+        isSignedIn={me !== null}
+        isAdmin={iAmAdmin}
+        onVote={(response) => {
+          if (!voteSheet) return;
+          void handleVote(voteSheet.option.id, response);
+          setVoteSheet(null);
+        }}
+        onConfirmDate={() => {
+          if (!voteSheet) return;
+          void handleConfirmDate(voteSheet.option);
+          setVoteSheet(null);
+        }}
+        onCancelNight={() => {
+          if (!voteSheet) return;
+          handleOpenCancelSheet(voteSheet.option);
+          setVoteSheet(null);
+        }}
+        onClose={() => setVoteSheet(null)}
+      />
     </motion.main>
+  );
+}
+
+// --- Legend: explains the day-cell colours (E10 — previously undocumented) ---
+function VoteLegend() {
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-white/50">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-[#39FF14] shrink-0" aria-hidden="true" />
+        You&apos;re in
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/80 shrink-0" aria-hidden="true" />
+        Maybe
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-red-500/70 shrink-0" aria-hidden="true" />
+        You said no
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full border border-white/30 bg-white/10 shrink-0" aria-hidden="true" />
+        No response yet
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <Lock size={11} className="text-[#39FF14]" aria-hidden="true" />
+        Confirmed
+      </span>
+      <span className="inline-flex items-center gap-1.5 text-white/35">
+        <Info size={12} aria-hidden="true" />
+        Tap a day to vote and see who&apos;s in
+      </span>
+    </div>
+  );
+}
+
+// --- Vote sheet: tap a day to choose Yes/Maybe/No, see who's voted, and (admin) confirm/cancel the night ---
+function VoteSheet({
+  state,
+  tally,
+  myVote,
+  users,
+  isSignedIn,
+  isAdmin,
+  onVote,
+  onConfirmDate,
+  onCancelNight,
+  onClose,
+}: {
+  state: { option: PollOption; date: Date; isConfirmed: boolean } | null;
+  tally: OptionTally | undefined;
+  myVote: RsvpResponse | null;
+  users: UserMap;
+  isSignedIn: boolean;
+  isAdmin: boolean;
+  onVote: (response: RsvpResponse) => void;
+  onConfirmDate: () => void;
+  onCancelNight: () => void;
+  onClose: () => void;
+}) {
+  if (!state) return null;
+  const { option, date, isConfirmed } = state;
+  const dateLabel = formatDateLong(option.game_date);
+  const isPastDay = date < todayUk();
+  const canConfirm = isAdmin && !isConfirmed && !isPastDay;
+  const canCancel = isAdmin && isConfirmed;
+
+  const groups: { key: RsvpResponse; label: string; icon: typeof Check; color: string }[] = [
+    { key: "yes", label: "In", icon: Check, color: "text-[#39FF14]" },
+    { key: "maybe", label: "Maybe", icon: HelpCircle, color: "text-yellow-400" },
+    { key: "no", label: "Can't make it", icon: X, color: "text-red-400" },
+  ];
+
+  const voteButtons: { value: RsvpResponse; label: string; icon: typeof Check; on: string }[] = [
+    { value: "yes", label: "Yes", icon: Check, on: "bg-[#39FF14]/25 border-[#39FF14]/60 text-[#39FF14]" },
+    { value: "maybe", label: "Maybe", icon: HelpCircle, on: "bg-yellow-400/20 border-yellow-400/50 text-yellow-400" },
+    { value: "no", label: "No", icon: X, on: "bg-red-500/20 border-red-500/50 text-red-400" },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-3"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-sm bg-[#0E1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label={`${dateLabel}, ${option.label}`}
+      >
+        <div className="flex items-start justify-between gap-3 mb-1">
+          <div>
+            <p className="text-lg font-black tracking-tight leading-tight">{dateLabel}</p>
+            <p className="text-sm text-white/40 font-semibold">
+              {option.start_time.slice(0, 5)}
+              {option.is_bank_holiday && (
+                <span className="inline-flex items-center gap-1 ml-2 text-amber-400">
+                  <Star size={11} aria-hidden="true" />
+                  Bank holiday weekend
+                </span>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-white/40 hover:text-white transition-colors shrink-0"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        {isConfirmed && (
+          <span className="inline-flex items-center gap-1 mt-2 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+            <Lock size={10} aria-hidden="true" />
+            Confirmed
+          </span>
+        )}
+
+        <div className="mt-4">
+          <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-2">Your RSVP</p>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your RSVP">
+            {voteButtons.map((b) => {
+              const active = myVote === b.value;
+              return (
+                <button
+                  key={b.value}
+                  type="button"
+                  onClick={() => onVote(b.value)}
+                  aria-pressed={active}
+                  className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs md:text-sm font-black uppercase tracking-widest transition-colors ${
+                    active ? b.on : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/30"
+                  }`}
+                >
+                  <b.icon size={15} aria-hidden="true" />
+                  {b.label}
+                </button>
+              );
+            })}
+          </div>
+          {!isSignedIn && (
+            <p className="text-xs text-white/40 mt-2">Sign in to vote.</p>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-col gap-4 max-h-56 overflow-y-auto pr-1">
+          {groups.map((g) => {
+            const voters = (tally?.voters[g.key] ?? []).map(
+              (uid) => users[uid] || { player_name: "Unknown", avatar_url: null },
+            );
+            if (voters.length === 0) return null;
+            return (
+              <div key={g.key}>
+                <p className={`text-xs font-black tracking-widest uppercase mb-2 flex items-center gap-1.5 ${g.color}`}>
+                  <g.icon size={13} aria-hidden="true" />
+                  {g.label} ({voters.length})
+                </p>
+                <div className="flex flex-col gap-2">
+                  {voters.map((u, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      {u.avatar_url ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img {...optimizedAvatarSrc(u.avatar_url, 36)} alt="" className="w-8 h-8 rounded-full object-cover border border-white/10 bg-white/5" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                          <span className="text-xs font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
+                        </div>
+                      )}
+                      <span className="text-sm font-bold">{u.player_name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          {(tally?.yes ?? 0) + (tally?.maybe ?? 0) + (tally?.no ?? 0) === 0 && (
+            <p className="text-white/40 text-sm italic flex items-center gap-1.5">
+              <Users size={14} aria-hidden="true" />
+              No one&apos;s answered yet
+            </p>
+          )}
+        </div>
+
+        {canConfirm && (
+          <button
+            type="button"
+            onClick={onConfirmDate}
+            className="mt-5 w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
+          >
+            <Lock size={14} aria-hidden="true" />
+            Confirm this date
+          </button>
+        )}
+        {canCancel && (
+          <button
+            type="button"
+            onClick={onCancelNight}
+            className="mt-5 w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-black uppercase text-sm tracking-widest transition-colors"
+          >
+            Cancel this game night
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -855,189 +1183,88 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 }
 
 // --- Day Cell ---
-function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConfirmed, onConfirmDate, onCancelNight, isFocused }: { date: Date, iso: string, option: PollOption | undefined, tally: OptionTally | null | undefined, myVote: string | null | undefined, users: UserMap, onToggleVote: (id: string) => void, isConfirmed: boolean, onConfirmDate?: (option: PollOption) => void, onCancelNight?: (option: PollOption) => void, isFocused?: boolean }) {
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const isLongPressRef = useRef(false);
-  const activeToastIdRef = useRef<string | number | null>(null);
 
-  const handlePointerDown = () => {
-    if (!option) return;
-    isLongPressRef.current = false;
-    timerRef.current = setTimeout(() => {
-      isLongPressRef.current = true;
-      const yesUsers = tally?.voters.yes.map(uid => users[uid] || { player_name: "Unknown", avatar_url: null }) || [];
-      // Admin-only "Confirm this date" for today or later, not yet locked in.
-      const isPastDay = date < todayUk();
-      const canConfirm = Boolean(onConfirmDate) && !isConfirmed && !isPastDay;
-      // Admin-only "Cancel this game night" for an already-locked-in day.
-      // Unlike confirming, this is allowed on a past day too: a night that
-      // got confirmed (by hand or by the auto-confirm cron) and then fell
-      // through shouldn't be stuck showing as "confirmed" on the calendar
-      // feed and reminders forever just because its date has passed.
-      const canCancel = Boolean(onCancelNight) && isConfirmed;
-
-      activeToastIdRef.current = toast.custom((t) => (
-        <div className="bg-[#1a1f29] border border-[#39FF14]/30 rounded-2xl p-6 shadow-2xl text-white w-full min-w-[240px] max-w-[340px]">
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-3">
-              <Users size={24} className="text-[#39FF14]" />
-              <h4 className="font-black tracking-widest uppercase text-[#39FF14] text-2xl">Players</h4>
-            </div>
-            {isConfirmed && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
-                <Lock size={10} />
-                Confirmed
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col gap-4 max-h-72 overflow-y-auto pr-2">
-            {yesUsers.length > 0 ? (
-              yesUsers.map((u, i) => (
-                <div key={i} className="flex items-center gap-4">
-                  {u.avatar_url ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img {...optimizedAvatarSrc(u.avatar_url, 48)} alt={u.player_name} className="w-12 h-12 rounded-full object-cover border border-white/10 bg-white/5 shadow-md" />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/10 shadow-md">
-                      <span className="text-lg font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
-                    </div>
-                  )}
-                  <span className="text-xl font-bold tracking-tight">{u.player_name}</span>
-                </div>
-              ))
-            ) : (
-              <span className="text-white/50 text-lg italic">No votes yet</span>
-            )}
-          </div>
-          {canConfirm && option && (
-            <button
-              type="button"
-              onClick={() => {
-                toast.dismiss(t);
-                onConfirmDate?.(option);
-              }}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
-            >
-              <Lock size={14} />
-              Confirm this date
-            </button>
-          )}
-          {canCancel && option && (
-            <button
-              type="button"
-              onClick={() => {
-                toast.dismiss(t);
-                onCancelNight?.(option);
-              }}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-black uppercase text-sm tracking-widest transition-colors"
-            >
-              Cancel this game night
-            </button>
-          )}
-        </div>
-      ), { duration: canConfirm || canCancel ? 8000 : 4000 });
-
-      if (window.navigator && window.navigator.vibrate) {
-        window.navigator.vibrate(50);
-      }
-    }, 500);
-  };
-
-  const handlePointerUp = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (isLongPressRef.current && activeToastIdRef.current !== null) {
-      toast.dismiss(activeToastIdRef.current);
-      activeToastIdRef.current = null;
-    }
-  };
-
-  const handleClick = (e: React.MouseEvent) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (isLongPressRef.current) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    if (option) onToggleVote(option.id);
-  };
-
-  const handleContextMenu = (e: React.MouseEvent) => {
-    if (option) e.preventDefault();
-  };
-
-  let btnClass = "aspect-square rounded-lg flex flex-col items-center justify-center relative transition-all border text-sm font-semibold ";
-  
-  if (option) {
-    if (myVote === "yes") {
-      if (option.is_bank_holiday) {
-        btnClass += "border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.4)] cursor-pointer";
-      } else {
-        btnClass += "border-[#39FF14] bg-[#39FF14] text-black hover:bg-[#32e612] shadow-[0_0_15px_rgba(57,255,20,0.4)] cursor-pointer";
-      }
-    } else {
-      if (option.is_bank_holiday) {
-        btnClass += "border-yellow-500/40 bg-yellow-500/10 text-yellow-400 hover:border-yellow-400 hover:shadow-[0_0_10px_rgba(234,179,8,0.3)] cursor-pointer";
-      } else {
-        btnClass += "border-[#39FF14]/30 bg-[#39FF14]/5 text-[#39FF14] hover:border-[#39FF14] hover:shadow-[0_0_10px_rgba(57,255,20,0.3)] cursor-pointer";
-      }
-    }
-  } else {
-    btnClass += "border-transparent text-white/30 cursor-default";
+/**
+ * Colour classes for one day cell, keyed only on vote state (never on
+ * bank-holiday — that's shown separately via a small star icon so the
+ * legend's 4 colours keep one meaning each, matching <VoteLegend />).
+ */
+function dayCellColorClasses(option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isPast: boolean): string {
+  if (!option) return "border-transparent text-white/30 cursor-default";
+  if (isPast) {
+    if (myVote === "yes") return "border-white/25 bg-white/15 text-white/80 cursor-pointer";
+    if (myVote === "maybe") return "border-yellow-500/20 bg-yellow-500/5 text-yellow-500/50 cursor-pointer";
+    if (myVote === "no") return "border-red-500/15 bg-red-500/5 text-red-500/50 cursor-pointer";
+    return "border-white/5 bg-black/20 text-white/30 cursor-pointer";
   }
+  if (myVote === "yes") return "border-[#39FF14] bg-[#39FF14] text-black hover:bg-[#32e612] shadow-[0_0_15px_rgba(57,255,20,0.4)] cursor-pointer";
+  if (myVote === "maybe") return "border-yellow-400/60 bg-yellow-400/10 text-yellow-300 hover:border-yellow-400 hover:shadow-[0_0_10px_rgba(234,179,8,0.25)] cursor-pointer";
+  if (myVote === "no") return "border-red-500/50 bg-red-500/10 text-red-400 hover:border-red-500/70 cursor-pointer";
+  return "border-white/15 bg-white/5 text-white/60 hover:border-white/35 hover:bg-white/10 cursor-pointer";
+}
 
+/** "Friday, 18 December 2026, you're in" — full date plus vote state, for screen readers. */
+function dayAriaLabel(date: Date, option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isConfirmed: boolean): string {
+  const full = date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (!option) return `${full}, no game planned`;
+  const voteText =
+    myVote === "yes" ? "you're in" :
+    myVote === "maybe" ? "you said maybe" :
+    myVote === "no" ? "you said no" :
+    "no response yet";
+  const bits = [full, voteText];
+  if (isConfirmed) bits.push("confirmed");
+  if (option.is_bank_holiday) bits.push("bank holiday weekend");
+  return bits.join(", ");
+}
+
+function DayCell({
+  date, iso, option, tally, myVote, isConfirmed, onOpen, isFocused,
+}: {
+  date: Date;
+  iso: string;
+  option: PollOption | undefined;
+  tally: OptionTally | null | undefined;
+  myVote: RsvpResponse | null | undefined;
+  isConfirmed: boolean;
+  onOpen: (option: PollOption) => void;
+  isFocused?: boolean;
+}) {
   const isPast = date < todayUk();
-  if (isPast && option) {
-    if (myVote === "yes") {
-      btnClass = btnClass.replace("border-[#39FF14]", "border-white/20").replace("bg-[#39FF14]", "bg-white/20").replace("text-black", "text-white").replace("shadow-[0_0_15px_rgba(57,255,20,0.4)]", "");
-      btnClass = btnClass.replace("border-yellow-400", "border-white/20").replace("bg-yellow-400", "bg-white/20").replace("text-black", "text-white").replace("shadow-[0_0_15px_rgba(234,179,8,0.4)]", "");
-    } else {
-      btnClass = btnClass.replace("border-[#39FF14]/30", "border-white/10").replace("bg-[#39FF14]/5", "bg-black/20").replace("text-[#39FF14]", "text-white/40");
-      btnClass = btnClass.replace("border-yellow-500/40", "border-white/10").replace("bg-yellow-500/10", "bg-black/20").replace("text-yellow-400", "text-white/40");
-    }
-  }
-
-  const yesVoters = tally?.voters.yes.map(uid => users[uid]?.player_name || "Unknown").join(", ") || "";
-  let tooltip = "";
-  if (option) {
-    tooltip = `${option.label}`;
-    if (isConfirmed) tooltip += `\nConfirmed`;
-    if (yesVoters) tooltip += `\nYes: ${yesVoters}`;
-    else tooltip += `\nNo votes yet`;
-  }
+  const btnClass = dayCellColorClasses(option, myVote, isPast);
 
   return (
     <button
       id={`day-${iso}`}
       aria-current={isFocused ? "date" : undefined}
-      className={btnClass + " select-none touch-manipulation scroll-mt-24" + (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "")}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onClick={handleClick}
-      onContextMenu={handleContextMenu}
+      aria-label={dayAriaLabel(date, option, myVote, isConfirmed)}
+      className={
+        "aspect-square min-h-11 rounded-lg flex flex-col items-center justify-center relative transition-all border text-sm font-semibold select-none touch-manipulation scroll-mt-24 " +
+        btnClass +
+        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "")
+      }
+      onClick={() => option && onOpen(option)}
       disabled={!option}
-      title={tooltip}
       style={{ WebkitTouchCallout: "none" }}
     >
-      <span>{date.getDate()}</span>
+      <span aria-hidden="true">{date.getDate()}</span>
+      {option?.is_bank_holiday && (
+        <Star
+          size={9}
+          aria-hidden="true"
+          className={`absolute top-1 left-1 ${myVote === "yes" && !isPast ? "text-black/50" : "text-amber-400"}`}
+        />
+      )}
       {isConfirmed && option && (
         <Lock
           size={9}
-          aria-label="Confirmed"
+          aria-hidden="true"
           className={`absolute top-1 right-1 ${myVote === "yes" && !isPast ? "text-black/60" : "text-[#39FF14]"}`}
         />
       )}
-      {tally && tally.yes > 0 && myVote !== "yes" && (
-        <div className="absolute bottom-1 w-full flex justify-center gap-0.5">
-          <span className={`text-[10px] leading-none font-bold ${option?.is_bank_holiday ? 'text-yellow-400' : 'text-[#39FF14]'}`}>
-            {tally.yes}
-          </span>
-        </div>
-      )}
-      {tally && tally.yes > 0 && myVote === "yes" && (
-        <div className="absolute bottom-1 w-full flex justify-center gap-0.5">
-          <span className="text-[10px] leading-none font-bold text-black/60">
+      {tally && tally.yes > 0 && (
+        <div className="absolute bottom-1 w-full flex justify-center gap-0.5" aria-hidden="true">
+          <span className={`text-[10px] leading-none font-bold ${myVote === "yes" ? "text-black/60" : "text-[#39FF14]"}`}>
             {tally.yes}
           </span>
         </div>
@@ -1047,7 +1274,7 @@ function DayCell({ date, iso, option, tally, myVote, users, onToggleVote, isConf
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, confirmedDates, onConfirmDate, onCancelNight, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap, myUserId?: string, onToggleVote: (optionId: string) => void, confirmedDates: Set<string>, onConfirmDate?: (option: PollOption) => void, onCancelNight?: (option: PollOption) => void, focusIso?: string | null }) {
+function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, focusIso?: string | null }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
   
   // Build calendar days
@@ -1090,11 +1317,8 @@ function MonthGrid({ year, month, poll, tallies, users, myUserId, onToggleVote, 
               option={option}
               tally={tally}
               myVote={myVote}
-              users={users}
-              onToggleVote={onToggleVote}
               isConfirmed={confirmedDates.has(iso)}
-              onConfirmDate={onConfirmDate}
-              onCancelNight={onCancelNight}
+              onOpen={(opt) => onOpenDay(opt, date)}
               isFocused={focusIso === iso}
             />
           );

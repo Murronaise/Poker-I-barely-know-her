@@ -211,13 +211,8 @@
 - [x] **E9. Redesign the live table for phones** · M-L · Must · DB: no · Visual: yes (design first) · [UX-1, UX-23]
   Shipped (v2.12.12): timer/log collapse into a toggle strip below `xl`, a sticky bottom bar (In/Out totals + End Game + MobileActionBar), roster-header "More" menu (seats/chips/add player/cast), cashed-out players collapse to a one-line row, and rebuy chip presets now derive from the night's actual buy-in. H5 (splitting the live-table code into smaller files) not done alongside it — still open, Should-tier, Nice to pair with a future change here.
 
-- [ ] **E10. Rework calendar voting** · M · Should · DB: no · Visual: yes · [UX-7]
-  - Tapping a day can only mean "yes" (no maybe or no, unlike Home).
-  - Seeing "who's in" needs a hidden long-press, and the colours aren't explained.
-  - Six months of calendars make stray taps easy.
-  - Screen readers just hear "15".
-
-  Fix: a Yes/Maybe/No choice (or an Undo) on tap, a short key and a hint, the next 2-3 months by default, and proper labels.
+- [x] **E10. Rework calendar voting** · M · Should · DB: no · Visual: yes · [UX-7]
+  Shipped (v2.12.38): tapping a day now opens a small sheet with a Yes/Maybe/No picker (matching Home's RSVP buttons — `MeDashboard.tsx`'s `NextGameCard`), the full list of who's in/maybe/out with avatars, and (admin) Confirm this date/Cancel this game night — replacing both the "tap always means yes" behaviour and the hidden long-press gesture in one move, since both problems shared the same fix (tap a day → see everything, choose anything). Voting now shows a 6-second "Undo" toast (same pattern as `PaymentClaimControl.tsx`/`LiveGameBoard.tsx`'s `showUndoBanner`) instead of silently committing. A small always-visible legend above the calendar explains the day colours (green = you're in, yellow = maybe, red = you said no, grey = no response yet, plus the confirmed-lock icon) — bank holidays are now marked with a small star icon instead of overloading the colour, so the legend's 4 colours keep one meaning each. Only the next 3 months show by default, with a "Show the next 3 months too" button to reach the rest of the rolling 6-month window (a `?date=` link from a notification still auto-expands to whichever month it needs). Every day cell now has a full `aria-label` ("Friday, 18 December 2026, you're in", "Saturday, 19 December 2026, no response yet") instead of a bare day number.
 
 - [x] **E11. Smoother sign-up and log-in** · M · Should · DB: no · Visual: yes · [UX-11, UX-25]
   Shipped (v2.12.30): signup now lands on the account page (so the Welcome card actually shows), "already taken" tells you to ask Toby if it's really you, a soft "Did you mean 'Toby'?" nudge fires on a near-miss typo of an existing name (never blocking, suppressed once there's already an exact match), and both signup and login got a password show/hide eye button plus a name-field autocomplete fix so phones stop suggesting an email address there.

@@ -10,7 +10,7 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.37` are all
+  batch, AND everything from today) — `v2.12.1` through `v2.12.38` are all
   sitting in local `main` only.
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
@@ -355,6 +355,23 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.38 E10**: reworked calendar voting (`PollsCalendarClient.tsx`,
+  built in its own worktree, `wt-calendar-voting`/
+  `feat/calendar-voting-rework`, not yet merged into this `main`). Tapping a
+  day now opens a sheet with a Yes/Maybe/No picker (same buttons/colours as
+  Home's `NextGameCard` RSVP row), the full who's-in/maybe/out list with
+  avatars, and the admin Confirm/Cancel actions — replacing both "a tap only
+  ever means yes" and the hidden long-press gesture that used to be the only
+  way to see who'd voted, since one sheet fixes both at once. Voting shows a
+  6-second "Undo" toast, the same pattern as `PaymentClaimControl.tsx`/
+  `LiveGameBoard.tsx`'s `showUndoBanner`. A small legend above the calendar
+  now explains the day colours (green/yellow/red/grey); bank holidays moved
+  to a small star icon so they don't double up with the vote colours. Only
+  the next 3 months show by default, with a "Show the next 3 months too"
+  button to reach the rest of the rolling 6-month window (a `?date=` link
+  still auto-expands to whichever month it needs). Every day cell has a full
+  `aria-label` (e.g. "Friday, 18 December 2026, you're in") instead of a
+  bare day number. `npm run check` green.
 - **v2.12.37 E8**: the bottom tab bar's mobile "Home" tab renamed to
   "Dashboard" (matching everywhere else); Leaderboards now shows a small
   "LEADERBOARDS" eyebrow above the active category name, since the word
