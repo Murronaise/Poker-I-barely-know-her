@@ -14,7 +14,7 @@ below is accurate as of the last merge in this stretch.
   sitting in local `main` only, F6, G4, E10, H4, H7, G5, H6 (test-only, no
   version bump), F7, G1, E7 and part of F9 included (their worktree
   branches, where there was one, have been merged in and deleted).
-- **Four migrations are written but NOT applied to the live Supabase project**
+- **Five migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
   doesn't exist:
@@ -23,9 +23,76 @@ below is accurate as of the last merge in this stretch.
   - `supabase/migrations/20261213_game_events.sql` (B10, rebuy/bust log)
   - `supabase/migrations/20261213_live_games_cas.sql` (B5, see below — a
     `version` column + an atomic check-and-write RPC for `live_games`)
+  - `supabase/migrations/20261214_chip_count_requests.sql` (chip-count
+    requests, see below — new `chip_count_requests` table)
 - **Local `main`** has every one of these merged, `npm run check` green after
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
+
+## Built 14 Dec, NOT yet merged into local `main`
+
+- **v2.12.48 Chip-count requests** (new feature agreed with Toby directly in
+  conversation, 14 Dec 2026 — not from `docs/site-review-2026-12-11.md`, so
+  there's no backlog checkbox for it). Built in worktree `wt-chip-requests`,
+  branch `feat/chip-requests`, off a fresh `main` — not yet reviewed/merged
+  by a main session, and per the standing rules, not pushed to `origin/main`.
+  One mechanism, two uses: a player counts their own chips on their phone and
+  sends it as a *request*; the host independently re-counts the same chips
+  and either confirms (applies it for real) or declines (nothing applies,
+  recount and resend). The host is always the one who actually writes the
+  live game — players only ever write a request row, never `live_games`
+  itself, so the existing single-writer/CAS model is untouched.
+  - **Use 1 — final count**: replaces the host typing every player's
+    cash-out by hand. Confirming sets that player's `cashOut` exactly the
+    way `ChipCounter`'s `applyChipCounts` already does. No new event-log
+    entry (typing a cash-out today logs nothing either).
+  - **Use 2 — mid-game exchange**: a player asks to trade small chips for
+    bigger ones *through the host*, not player-to-player (Toby's policy
+    going forward — unchecked player-to-player consolidation is a real
+    source of the chip discrepancies he's traced). The two sides must
+    balance in £ before it can even be sent. Confirming updates the
+    player's chip breakdown (net value unchanged — no `cashOut`/discrepancy
+    impact) and logs a new `"exchange"` event, so it shows up in both the
+    live event log and the post-game history card.
+  - **New table** `chip_count_requests`
+    (`supabase/migrations/20261214_chip_count_requests.sql`, NOT YET
+    APPLIED): RLS follows the same direct-`auth.uid()` pattern as
+    `create_payment_claims.sql` (player inserts/cancels their own row,
+    admin-only confirm/reject), with a CHECK constraint making the
+    pending/cancelled/resolved state machine self-enforcing. Deliberately no
+    FK to `live_games`/`games` — the live row is deleted on finalize, but
+    a player's past-declines history has to survive across games.
+  - **"Past miscounts" badge** (host-only, next to a player's name when
+    reviewing their request): derived live from the count of that player's
+    own past `rejected` rows (`countDeclinedRequests` /
+    `fetchDeclinedCount`) — never a separately-maintained counter, so it
+    can't drift from the real history.
+  - **Player UI**: `ChipRequestSheet.tsx`, opened from a new "Count your
+    chips" button on `/watch` (`LiveSpectatorBoard.tsx`). Reuses
+    `ChipCounter`'s `CountInput`/`ChipSwatch` (now exported for this) and
+    the live snapshot's own chip set.
+  - **Host UI**: `ChipRequestsPanel.tsx`, a pending-count pill + review sheet
+    wired into `LiveGameBoard.tsx` near the existing chip-balance flag;
+    Realtime via `usePendingChipRequests`/`useMyChipRequest`
+    (`src/lib/chip-requests-db.ts`), mirroring `live-spectator.ts`'s
+    channel + poll-fallback shape.
+  - **Renamed** the game-history "Rebuy & bust log" card to "Game log"
+    (`RebuyBustLog.tsx` → `GameLog.tsx`) now that it also shows confirmed
+    exchanges.
+  - `npm run check` green (vitest/eslint/build/tsc). New unit tests in
+    `src/lib/chip-requests.test.ts` (balance checks, claim parsing/matching,
+    the exchange-delta helper, the declined-count derivation, event-text
+    formatting).
+  - **Live-verified**: `/watch` signed-out still shows the existing
+    "Sign in to watch" notice with no console/server errors (the new button
+    and sheet are gated behind the same "live" status every other
+    spectator control already is, so a signed-out visitor never reaches
+    them). **Not live-verified** (can't be, without two real signed-in
+    sessions — a player and the admin/host — which this session doesn't
+    create per the standing rules): the actual submit → independent
+    recount → confirm/decline round trip, Realtime delivery between two
+    real devices, and the migration itself being applied. The migration's
+    SQL was read through carefully for self-consistency instead.
 
 ## What shipped today (13 Dec), merged into local `main`, not pushed
 

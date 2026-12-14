@@ -8,6 +8,7 @@ const COLOR: Partial<Record<GameEvent["type"], string>> = {
   bust: "text-red-400",
   level: "text-cyan-400",
   undo: "text-yellow-400",
+  exchange: "text-cyan-300",
 };
 
 const ICON: Partial<Record<GameEvent["type"], string>> = {
@@ -18,6 +19,7 @@ const ICON: Partial<Record<GameEvent["type"], string>> = {
   level: "▲",
   undo: "↩",
   seats: "◎",
+  exchange: "⇄",
 };
 
 const hhmm = (d: Date) =>

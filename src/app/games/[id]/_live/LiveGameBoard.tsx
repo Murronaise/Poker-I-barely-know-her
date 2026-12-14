@@ -45,7 +45,8 @@ import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounte
 import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
 import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
 import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
-import { loadRememberedChipSet, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
+import { loadRememberedChipSet, hasCounts, stackPence, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
+import { applyExchangeToRow, describeExchangeEvent, type ChipCountMap } from "@/lib/chip-requests";
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -59,6 +60,7 @@ import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
+import ChipRequestsPanel from "./ChipRequestsPanel";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
 import UndoBanner, { type UndoBannerState } from "./UndoBanner";
@@ -1073,6 +1075,42 @@ export default function LiveGameBoard({
     setLastLoggedCashOuts((s) => ({ ...s, ...cashOuts }));
   };
 
+  // Chip-count requests (src/lib/chip-requests.ts): a player claims a count,
+  // the host independently re-counts the same chips in ChipRequestsPanel,
+  // and only once it matches does either of these run. The DB row itself
+  // never touches the live game — these are the only two places a
+  // confirmed request actually changes anything on the table.
+  //
+  // Final count: identical effect to applyChipCounts above, for one player.
+  const applyChipRequestFinalCount = (playerName: string, hostCounts: ChipCountMap) => {
+    const set = chips?.set ?? loadRememberedChipSet();
+    const counts = { ...(chips?.counts ?? {}) };
+    if (hasCounts(hostCounts)) counts[playerName] = hostCounts;
+    else delete counts[playerName];
+    const cashOut = hasCounts(hostCounts) ? stackPence(set, hostCounts) / 100 : null;
+    setChips({ set, counts });
+    setPlayers((prev) => prev.map((p) => (p.name === playerName ? { ...p, cashOut } : p)));
+    setChipDiscrepancyPence(null);
+    clearDraft(playerName, "cashOut");
+    setLastLoggedCashOuts((s) => ({ ...s, [playerName]: cashOut }));
+  };
+
+  // Exchange: net value is unchanged by construction (the host only
+  // confirms once giving/receiving already balance), so this only updates
+  // the chip breakdown and logs the event — cashOut and the chip-discrepancy
+  // flag are deliberately left untouched.
+  const applyChipRequestExchange = (playerName: string, giving: ChipCountMap, receiving: ChipCountMap) => {
+    const set = chips?.set ?? loadRememberedChipSet();
+    const counts = { ...(chips?.counts ?? {}) };
+    counts[playerName] = applyExchangeToRow(counts[playerName], giving, receiving);
+    setChips({ set, counts });
+    addEvent({
+      type: "exchange",
+      player: playerName,
+      label: describeExchangeEvent(playerName, set, giving, receiving),
+    });
+  };
+
   const totalBuyIns = players.reduce((sum, p) => sum + p.buyIn, 0);
   const totalCashOuts = players.reduce((sum, p) => sum + (p.cashOut || 0), 0);
   // Rebuy chip amounts derived from the night's buy-in (half / full / double);
@@ -1686,6 +1724,13 @@ export default function LiveGameBoard({
             onOpen={() => setHostTool({ kind: "chips", initialSet: chips.set })}
           />
         )}
+        <ChipRequestsPanel
+          gameId={gameId}
+          chipSet={chips?.set ?? loadRememberedChipSet()}
+          players={players}
+          onApplyFinalCount={applyChipRequestFinalCount}
+          onApplyExchange={applyChipRequestExchange}
+        />
         {/* E9: below `xl` this moves into the sticky bottom bar (next to the
             In/Out totals) instead of sitting here, where it'd be buried
             under the (collapsed) timer/audit/log and the player list.

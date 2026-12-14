@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.48",
+    date: "December 14, 2026",
+    summary: "Count your own chips and request a trade through the host",
+    items: [
+      { type: "feature", text: "On the watch screen, you can now count your own chips on your phone and send it to the host as your claimed cash-out at the end of the night — the host independently re-counts the same chips and confirms it, instead of typing in every player's stack by hand." },
+      { type: "feature", text: "Want to trade small chips in for bigger ones mid-game? Count what you're giving and what you want back (they have to balance in £ before you can send), and ask the host to make the swap — consolidation now goes through the host only, not player-to-player, so a chip that quietly goes missing between two players never happens again." },
+      { type: "improvement", text: "If a request doesn't match what the host counts, it's simply declined — recount and resend, no public callout." },
+    ],
+  },
+  {
     version: "2.12.47",
     date: "December 14, 2026",
     summary: "Accessibility polish: reduce motion, chart descriptions, keyboard picker",

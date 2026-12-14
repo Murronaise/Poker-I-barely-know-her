@@ -150,9 +150,10 @@ const originalNoun = (eventType: string): string => {
 };
 
 /**
- * Maps one row to what the read-only "Rebuy & bust log" card shows, or
- * `null` when the row isn't part of that log (blind levels, seat draws, the
- * session start, or a bare "joined" with no money attached). `allRows`
+ * Maps one row to what the read-only "Game log" card (GameLog.tsx, renamed
+ * from "Rebuy & bust log" once it grew to cover chip exchanges too) shows,
+ * or `null` when the row isn't part of that log (blind levels, seat draws,
+ * the session start, or a bare "joined" with no money attached). `allRows`
  * should be every row for the same game, used to look up what an "undo" row
  * corrected.
  */
@@ -214,6 +215,19 @@ export function describeGameEventRow(
         signPrefix: "",
       };
     }
+    case "exchange":
+      // The live log already wrote the full sentence ("Toby exchanged 20 Red
+      // + 4 White for 2 Blue") into `label` — split off the bold name the
+      // same way every other row here does, rather than re-deriving it.
+      return {
+        boldText: name,
+        suffix: row.label.startsWith(name) ? row.label.slice(name.length) : ` ${row.label}`,
+        dimmed: false,
+        // Net value is unchanged by an exchange — nothing to highlight in £.
+        amountPence: null,
+        amountColor: null,
+        signPrefix: "",
+      };
     default:
       return null;
   }

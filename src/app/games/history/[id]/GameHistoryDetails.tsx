@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import RebuyBustLog from "@/components/RebuyBustLog";
+import GameLog from "@/components/GameLog";
 import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
@@ -89,10 +89,10 @@ type GameHistoryDetailsProps = {
   /** Soft-deleted game: hide every control that pays or reminds. */
   isDeleted: boolean;
   /**
-   * This game's rebuy/bust/undo log (B10), oldest first. Empty for an
-   * older game saved before this shipped, or when the game_events
-   * migration hasn't been applied yet — RebuyBustLog renders nothing in
-   * that case, so no card appears at all.
+   * This game's rebuy/bust/undo/exchange log (B10), oldest first. Empty for
+   * an older game saved before this shipped, or when the game_events
+   * migration hasn't been applied yet — GameLog renders nothing in that
+   * case, so no card appears at all.
    */
   eventLog: GameEventRow[];
 };
@@ -754,7 +754,7 @@ export default function GameHistoryDetails({
         )}
       </div>
     </div>
-    <RebuyBustLog rows={eventLog} />
+    <GameLog rows={eventLog} />
     </>
   );
 }
