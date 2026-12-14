@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.40",
+    date: "December 13, 2026",
+    summary: "Calendar voting, reworked",
+    items: [
+      { type: "feature", text: "Tapping a day on the voting calendar now opens Yes / Maybe / No instead of only ever marking you in — and voting now shows a quick confirmation with an Undo button if you tap the wrong one." },
+      { type: "improvement", text: "Tap any day to see who's voted (In / Maybe / Can't make it, with avatars) — no more secret long-press to find out who's coming." },
+      { type: "improvement", text: "Added a small colour key above the calendar (green = you're in, yellow = maybe, red = you said no, grey = no response yet) so the calendar explains itself." },
+      { type: "improvement", text: "The calendar now shows the next 2-3 months by default instead of all 6 at once, with a \"show more months\" button if you want to look further ahead — fewer stray taps on the wrong month." },
+    ],
+  },
+  {
     version: "2.12.39",
     date: "December 13, 2026",
     summary: "Site Activity now answers one question",

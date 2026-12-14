@@ -10,9 +10,9 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.39` are all
-  sitting in local `main` only, F6 and G4 included (their worktree branches
-  have been merged in and deleted).
+  batch, AND everything from today) — `v2.12.1` through `v2.12.40` are all
+  sitting in local `main` only, F6, G4 and E10 included (their worktree
+  branches have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -356,6 +356,26 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.40 E10**: reworked calendar voting (`PollsCalendarClient.tsx`,
+  built in its own worktree, `wt-calendar-voting`/`feat/calendar-voting-rework`
+  — the subagent hit a 5-hour API rate limit right after committing, before
+  it could update these docs itself; reviewed by the main session (full diff
+  read, independent `npm run check`, live-verified on desktop and mobile
+  viewports including the vote sheet and "show more months") and merged into
+  `main`). Tapping a day now opens a sheet with a Yes/Maybe/No picker (same
+  buttons/colours as Home's `NextGameCard` RSVP row), the full who's-in/maybe/out list with
+  avatars, and the admin Confirm/Cancel actions — replacing both "a tap only
+  ever means yes" and the hidden long-press gesture that used to be the only
+  way to see who'd voted, since one sheet fixes both at once. Voting shows a
+  6-second "Undo" toast, the same pattern as `PaymentClaimControl.tsx`/
+  `LiveGameBoard.tsx`'s `showUndoBanner`. A small legend above the calendar
+  now explains the day colours (green/yellow/red/grey); bank holidays moved
+  to a small star icon so they don't double up with the vote colours. Only
+  the next 3 months show by default, with a "Show the next 3 months too"
+  button to reach the rest of the rolling 6-month window (a `?date=` link
+  still auto-expands to whichever month it needs). Every day cell has a full
+  `aria-label` (e.g. "Friday, 18 December 2026, you're in") instead of a
+  bare day number. `npm run check` green.
 - **v2.12.37 E8**: the bottom tab bar's mobile "Home" tab renamed to
   "Dashboard" (matching everywhere else); Leaderboards now shows a small
   "LEADERBOARDS" eyebrow above the active category name, since the word
@@ -446,13 +466,14 @@ Should-tier, not yet even scoped this session: B3's full fix (needs a DB
 column — the quick-step scope shipped, see above), E5's whole-site pass
 (the quick-pass scope shipped, see above), E7's Nice-tier remainder
 (chart/tab descriptions, "reduce motion", keyboard player picker — the
-Should-tier form-label scope shipped, see below), E10 (rework calendar
-voting), F10's quarterly season-wrap alert (the "check" half is done,
-see above).
+Should-tier form-label scope shipped, see below), F10's quarterly
+season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
 (G4 shipped, see v2.12.39 above), H4-H7.
+
+(E10, Should-tier, shipped — see v2.12.40 above.)
 
 Toby-only questions nothing here can resolve: I4, I5, I7, I8, I12.
 
