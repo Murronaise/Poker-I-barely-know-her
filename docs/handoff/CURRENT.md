@@ -10,9 +10,10 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything since) — `v2.12.1` through `v2.12.42` are all
-  sitting in local `main` only, F6, G4, E10, H4 and H7 included (their
-  worktree branches, where there was one, have been merged in and deleted).
+  batch, AND everything since) — `v2.12.1` through `v2.12.43` are all
+  sitting in local `main` only, F6, G4, E10, H4, H7 and part of F9 included
+  (their worktree branches, where there was one, have been merged in and
+  deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -356,6 +357,14 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.43 F9 (one of three banter-extra sub-picks)**: a "Hall of Records"
+  section on the Stats page — Biggest Pot, Longest Game (parsed from the
+  stored duration label via a newly-exported `parseDurationMinutes` in
+  `src/lib/format.ts`), and Biggest Single-Night Win (best single-session
+  `cashOut - buyIn` across every game/player, not a lifetime total), each
+  linking to that session. The other two F9 sub-picks (a rivalry share
+  picture, "story of the night" lines) are still open. Verified live on
+  desktop and mobile.
 - **v2.12.42 H7**: trimmed the 17-step `docs/game-night-checklist.md` down
   to a 6-item "Pre-game check" fold-out card on Admin → Test Games
   (`src/components/admin/PreGameCheck.tsx`, collapsed by default, local
@@ -486,7 +495,8 @@ Should-tier form-label scope shipped, see below), F10's quarterly
 season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
-"needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
+"needs checking" on ROI), F7, F8, F9's other two sub-picks (one sub-pick
+shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above), G1-G3, G5
 (G4 shipped, see v2.12.39 above), H5, H6 (H4 shipped, see v2.12.41; H7
 shipped, see v2.12.42 above).
 

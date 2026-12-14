@@ -248,7 +248,8 @@
 - [ ] **F9. Banter extras (pick any)** · S-M each · Nice · DB: no · Visual: yes · [FEAT-17, FEAT-7, FEAT-11]
   - A share picture for a rivalry ("You vs Kai").
   - Three "story of the night" lines on the results screen and poster: first out, most rebuys, biggest comeback. This needs B10.
-  - A "Hall of records" card: biggest pot, longest game, biggest single-night win.
+  - ~~A "Hall of records" card: biggest pot, longest game, biggest single-night win.~~
+    **Shipped (v2.12.43):** a "Hall of Records" section on the Stats page (`src/app/stats/StatsClient.tsx`), below the existing Biggest/Smallest Pot row — three cards (Biggest Pot, Longest Game, Biggest Single-Night Win), each linking to that session's history page. Longest Game parses the stored duration label via a newly-exported `parseDurationMinutes` (`src/lib/format.ts`, was already there as a private helper inside `formatDuration`). Biggest Single-Night Win scans every (game, player) pair for the best single-session `cashOut - buyIn`, not a lifetime total. Verified live on desktop and mobile. The other two bullets in this item are still open — only this one sub-pick shipped.
 
 - [ ] **F10. A season wrap each quarter, and check that 2027 works** · S (check) / M (wrap) · Should (check) / Nice (wrap) · DB: no · Visual: yes · [FEAT-20]
   Awards night was built for 2026. Before 1 January, check that the recap, awards and seasons move into 2027 without code changes (needs checking). Later, reuse the awards for a quarterly "Season wrap" alert.

@@ -198,7 +198,7 @@ export function londonWallTimeToDate(
 // Durations
 // ---------------------------------------------------------------------------
 
-function parseDurationMinutes(input: number | string | null | undefined): number | null {
+export function parseDurationMinutes(input: number | string | null | undefined): number | null {
   if (input === null || input === undefined) return null;
   if (typeof input === "number") {
     return Number.isFinite(input) && input >= 0 ? Math.round(input) : null;

@@ -13,6 +13,9 @@ import {
   Pizza,
   Users,
   ArrowRight,
+  Trophy,
+  Clock,
+  Flame,
 } from "lucide-react";
 import {
   BarChart,
@@ -28,7 +31,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
-import { formatCurrency, formatGameDate, parseGameDate } from "@/lib/format";
+import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import BackLink from "@/components/BackLink";
 
@@ -105,6 +108,40 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
     (worst, g) => (g.totalPot < (worst?.totalPot ?? Infinity) ? g : worst),
     games[0] || null,
   ), [games]);
+
+  // Hall of records (F9): longest game, by parsed duration — games with an
+  // unparseable duration label are skipped rather than wrongly sorting as 0.
+  const longestGame = useMemo(() => {
+    let best: HistoricalGame | null = null;
+    let bestMins = -1;
+    for (const g of games) {
+      const mins = parseDurationMinutes(g.duration);
+      if (mins !== null && mins > bestMins) {
+        best = g;
+        bestMins = mins;
+      }
+    }
+    return best ? { game: best, minutes: bestMins } : null;
+  }, [games]);
+
+  // Hall of records: biggest single-night win — the best (cashOut - buyIn)
+  // by any one player in any one session, not a lifetime total.
+  const biggestSingleWin = useMemo(() => {
+    let bestPlayer: string | null = null;
+    let bestGame: HistoricalGame | null = null;
+    let bestNet = -Infinity;
+    for (const g of games) {
+      for (const p of g.players) {
+        const net = p.cashOut - p.buyIn;
+        if (net > bestNet) {
+          bestNet = net;
+          bestPlayer = p.name;
+          bestGame = g;
+        }
+      }
+    }
+    return bestGame && bestPlayer ? { game: bestGame, player: bestPlayer, net: bestNet } : null;
+  }, [games]);
 
   // Volume per player (sum of buy-ins across every session they joined).
   const playerVolume = useMemo(() => {
@@ -458,6 +495,85 @@ export default function StatsClient({ initialGames }: { initialGames: Historical
             />
           </Link>
         </div>
+
+        {/* Hall of Records (F9): biggest pot, longest game, biggest single-night win */}
+        <section aria-label="Hall of Records" className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+          <div className="flex items-center gap-3 mb-4">
+            <Trophy className="text-yellow-400" size={18} aria-hidden="true" />
+            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
+              Hall of Records
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Link
+              href={`/games/history/${biggestGame.id}`}
+              className="rounded-xl bg-black/20 border border-white/10 hover:border-[#39FF14]/40 p-4 flex flex-col gap-1 transition-colors group"
+            >
+              <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
+                <Coins size={13} className="text-[#39FF14]" aria-hidden="true" />
+                Biggest Pot
+              </span>
+              <span className="text-xl font-black text-[#39FF14] tabular-nums">
+                {formatCurrency(biggestGame.totalPot)}
+              </span>
+              <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
+                {biggestGame.date}
+              </span>
+            </Link>
+
+            {longestGame ? (
+              <Link
+                href={`/games/history/${longestGame.game.id}`}
+                className="rounded-xl bg-black/20 border border-white/10 hover:border-cyan-400/40 p-4 flex flex-col gap-1 transition-colors group"
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
+                  <Clock size={13} className="text-cyan-400" aria-hidden="true" />
+                  Longest Game
+                </span>
+                <span className="text-xl font-black text-cyan-400 tabular-nums">
+                  {longestGame.game.duration}
+                </span>
+                <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
+                  {longestGame.game.date}
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-xl bg-black/20 border border-white/10 p-4 flex flex-col gap-1">
+                <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
+                  <Clock size={13} className="text-cyan-400" aria-hidden="true" />
+                  Longest Game
+                </span>
+                <span className="text-xl font-black text-white/30">—</span>
+              </div>
+            )}
+
+            {biggestSingleWin ? (
+              <Link
+                href={`/games/history/${biggestSingleWin.game.id}`}
+                className="rounded-xl bg-black/20 border border-white/10 hover:border-orange-400/40 p-4 flex flex-col gap-1 transition-colors group"
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
+                  <Flame size={13} className="text-orange-400" aria-hidden="true" />
+                  Biggest Single-Night Win
+                </span>
+                <span className="text-xl font-black text-orange-400 tabular-nums">
+                  {formatCurrency(biggestSingleWin.net, true)}
+                </span>
+                <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
+                  {biggestSingleWin.player} · {biggestSingleWin.game.date}
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-xl bg-black/20 border border-white/10 p-4 flex flex-col gap-1">
+                <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
+                  <Flame size={13} className="text-orange-400" aria-hidden="true" />
+                  Biggest Single-Night Win
+                </span>
+                <span className="text-xl font-black text-white/30">—</span>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Volume per player */}
         <section

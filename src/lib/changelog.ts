@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.43",
+    date: "December 14, 2026",
+    summary: "A Hall of Records on the Stats page",
+    items: [
+      { type: "feature", text: "Stats now has a \"Hall of Records\" card: biggest pot, longest game, and the biggest single-night win by any player — each one links straight to that session." },
+    ],
+  },
+  {
     version: "2.12.42",
     date: "December 14, 2026",
     summary: "A shorter pre-game check",
