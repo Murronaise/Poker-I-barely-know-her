@@ -139,11 +139,13 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     });
   }, [gameId]);
 
-  // Backlog B3 (quick fix): editing buy-ins/cash-outs after someone's
-  // already been ticked paid silently makes their recorded balance wrong
-  // (the tick doesn't store an amount, so it just stays "Paid" against
-  // whatever the new numbers say they owe). Warn rather than block — the
-  // admin might be fixing a typo on someone unrelated to the one who's paid.
+  // Backlog B3: editing buy-ins/cash-outs after someone's already been
+  // ticked paid can make their tick stale — the full fix (see
+  // settlement-amount.ts) stores the amount a tick covered and the
+  // Payments tab shows "Paid £X, now owes £Y more" when a later edit makes
+  // the live amount no longer match. Still warn here rather than block —
+  // the admin might be fixing a typo on someone unrelated to the one who's
+  // paid, and the resulting staleness (if any) is now visible, not silent.
   const playersWithMoneyAtStake = useMemo(
     () =>
       editPlayers
@@ -328,7 +330,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
             {playersWithMoneyAtStake.length > 0 && (
               <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-xs text-amber-200/90">
                 <span className="font-black uppercase tracking-wider text-amber-300">Heads up —</span>{" "}
-                {playersWithMoneyAtStake.join(", ")} already {playersWithMoneyAtStake.length === 1 ? "has" : "have"} a payment tick on this game. Changing their buy-in or cash-out won&apos;t update what they&apos;re marked as owing or having paid — reset their tick first if the amount needs to change.
+                {playersWithMoneyAtStake.join(", ")} already {playersWithMoneyAtStake.length === 1 ? "has" : "have"} a payment tick on this game. Changing their buy-in or cash-out won&apos;t move their tick — if the new numbers mean they owe more, the Payments tab will flag it as &ldquo;now owes more&rdquo;; reset their tick first if you want a clean &ldquo;Paid&rdquo; state instead.
               </div>
             )}
 

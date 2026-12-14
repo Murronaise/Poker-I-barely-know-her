@@ -22,7 +22,26 @@ export type SettlementRecord = {
   playerKey: string;
   settledAt: string;
   settledByName: string | null;
+  /**
+   * B3 full fix: the signed pence amount (ledger.ts convention) that was
+   * true at the moment this tick was made — null for a tick made before
+   * this column existed, or while the migration that adds it
+   * (`20261214_game_settlements_amount.sql`) hasn't been applied yet.
+   */
+  settledAmountPence: number | null;
 };
+
+/**
+ * True when the error means the `settled_amount_pence` column hasn't been
+ * added yet (migration not applied): Postgres reports 42703 (undefined
+ * column) naming it. Anything else is a real failure and must not fall
+ * back — same pattern as games-db.ts's isMissingChipDiscrepancyColumn.
+ */
+function isMissingSettledAmountColumn(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && !!error.message?.includes("settled_amount_pence");
+}
 
 /** Lower-cased player names that have been ticked off as paid for this game. */
 export async function fetchSettledPlayers(
@@ -52,11 +71,31 @@ export async function fetchSettlementRecords(
   // the tick with who marked it. Supabase resolves this via the
   // `settled_by` FK to auth.users; the public.users row is joined manually
   // since there's no FK between the two.
+  type Row = {
+    player_key: string;
+    settled_at: string;
+    settled_by: string | null;
+    settled_amount_pence?: number | null;
+  };
   try {
-    const { data, error } = await client
+    let data: Row[] | null;
+    let error: { code?: string | null; message?: string | null } | null;
+    let hasAmountColumn = true;
+    ({ data, error } = await client
       .from(TABLE)
-      .select("player_key, settled_at, settled_by")
-      .eq("game_id", gameId);
+      .select("player_key, settled_at, settled_by, settled_amount_pence")
+      .eq("game_id", gameId));
+    if (error && isMissingSettledAmountColumn(error)) {
+      // Migration not applied yet on this environment — fall back to the
+      // base columns so the read still succeeds; every record's
+      // settledAmountPence comes back null, which the display logic treats
+      // as "nothing to compare" (plain "Paid", never a fabricated warning).
+      hasAmountColumn = false;
+      ({ data, error } = await client
+        .from(TABLE)
+        .select("player_key, settled_at, settled_by")
+        .eq("game_id", gameId));
+    }
     if (error) {
       if (strict) throw new Error(`settlements read: ${error.message}`);
       return out;
@@ -88,11 +127,13 @@ export async function fetchSettlementRecords(
       player_key: string;
       settled_at: string;
       settled_by: string | null;
+      settled_amount_pence?: number | null;
     }) => {
       out.set(row.player_key, {
         playerKey: row.player_key,
         settledAt: row.settled_at,
         settledByName: row.settled_by ? (nameById.get(row.settled_by) ?? null) : null,
+        settledAmountPence: hasAmountColumn ? (row.settled_amount_pence ?? null) : null,
       });
     });
   } catch (err) {
@@ -138,16 +179,22 @@ export async function togglePlayerSettledDb(
     });
     return false;
   }
-  const { data: { user } } = await sb.auth.getUser();
-  const { error } = await sb.from(TABLE).insert({
-    game_id: gameId,
-    player_key: playerKey,
-    player_name: playerName,
-    settled_by: user?.id ?? null,
+  // B3 full fix: marking paid goes through a server route instead of a
+  // direct client insert, so the amount this tick covers is computed from
+  // the authoritative game data server-side — never trusted from the
+  // client. See /api/settlements/mark-paid and settlement-amount.ts. The
+  // route also writes the audit entry (it already has the actor and the
+  // amount to hand), so this path doesn't call recordAudit itself.
+  const res = await fetch("/api/settlements/mark-paid", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ gameId, playerName }),
   });
-  if (error) throw error;
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(detail?.error ?? "Couldn't mark as paid — please try again.");
+  }
   await refreshSharedDataSafely();
-  await recordAudit("settlement", gameId, "mark_paid", { player: playerName, playerKey });
   return true;
 }
 

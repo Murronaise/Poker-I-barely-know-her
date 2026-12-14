@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.53",
+    date: "December 14, 2026",
+    summary: "Stale payment ticks now say so",
+    items: [
+      { type: "improvement", text: "If a game's buy-ins or cash-outs get edited after someone's already been ticked paid, the Payments tab now shows \"Paid £X, now owes £Y more\" instead of leaving a plain \"Paid\" tick that no longer matches reality." },
+    ],
+  },
+  {
     version: "2.12.52",
     date: "December 14, 2026",
     summary: "Easier to read everywhere else, too",
