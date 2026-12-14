@@ -295,8 +295,8 @@
 - [ ] **H6. Automatic checks for the tricky date and link logic** · M · Should · DB: no · Visual: no · [BUG-23, plus tests suggested in MON-1 and MON-3]
   There are no automatic checks for date reading (seasons, sorting), the RSVP links, the once-a-week reminder keys around New Year, the auto-confirm rules, or a game crossing midnight on 31 Dec. Add focused checks, so future changes can't quietly break these.
 
-- [ ] **H7. Trim the game-night checklist** · S · Nice · DB: no · Visual: small · [FEAT-21, previous review 2.4]
-  It has 17 manual steps. Cut it to the 6 that matter on the night and show it as a fold-out "Pre-game check" on the Test Games page.
+- [x] **H7. Trim the game-night checklist** · S · Nice · DB: no · Visual: small · [FEAT-21, previous review 2.4]
+  Shipped (v2.12.42): a new collapsed-by-default "Pre-game check" card on Admin → Test Games (`src/components/admin/PreGameCheck.tsx`), 6 checkboxes covering only what would actually ruin a real game night (creating the game correctly, the clock/sounds working, rebuy+bust Undo, the TV link/cast, the phone bottom bar, and a clean results screen) — condensed from the existing 17-step `docs/game-night-checklist.md`, which is kept in full (unchanged) for post-deploy feature QA, with a pointer added at its top to the new in-app shortcut. Checkmarks are local state only, not persisted — there was no need for more than "did I check these before tonight".
 
 ## I. Questions only Toby can answer
 

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.42",
+    date: "December 14, 2026",
+    summary: "A shorter pre-game check",
+    items: [
+      { type: "feature", text: "Admin → Test Games now has a fold-out \"Pre-game check\" with just the 6 things worth confirming before a real game night, instead of digging out the full 17-step testing doc.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.41",
     date: "December 14, 2026",
     summary: "A bit of housekeeping",

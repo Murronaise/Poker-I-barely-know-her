@@ -4,6 +4,7 @@ import { ChevronLeft, FlaskConical } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import TestGamesManager from "@/components/TestGamesManager";
+import PreGameCheck from "@/components/admin/PreGameCheck";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,8 @@ export default async function AdminTestGamesPage() {
             </p>
           </div>
         </div>
+
+        <PreGameCheck />
 
         <TestGamesManager />
       </div>

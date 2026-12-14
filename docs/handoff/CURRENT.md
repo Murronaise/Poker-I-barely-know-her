@@ -10,9 +10,9 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything since) — `v2.12.1` through `v2.12.41` are all
-  sitting in local `main` only, F6, G4, E10 and H4 included (their worktree
-  branches, where there was one, have been merged in and deleted).
+  batch, AND everything since) — `v2.12.1` through `v2.12.42` are all
+  sitting in local `main` only, F6, G4, E10, H4 and H7 included (their
+  worktree branches, where there was one, have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -356,6 +356,17 @@ In order, each built in its own worktree by a subagent, independently reviewed
   checked by code review and a passing production build only — simulating
   a real network failure or root-layout crash safely in a running instance
   wasn't practical, noted honestly rather than claimed as browser-tested.
+- **v2.12.42 H7**: trimmed the 17-step `docs/game-night-checklist.md` down
+  to a 6-item "Pre-game check" fold-out card on Admin → Test Games
+  (`src/components/admin/PreGameCheck.tsx`, collapsed by default, local
+  `useState` checkboxes, no persistence needed). Kept the full 17-step doc
+  as-is for post-deploy feature QA (a different job — verifying everything
+  that shipped recently still works, vs. a quick night-of sanity check) and
+  added a pointer to the new card at its top. Verified: `npm run check`
+  green; confirmed live that the server-side admin redirect still fires for
+  a signed-out visitor hitting `/admin/test-games` (same check as G4) —
+  couldn't verify the card's own rendering as admin without signing in as
+  Toby, which this session doesn't do.
 - **v2.12.41 H4**: renamed `src/middleware.ts` → `src/proxy.ts` and its
   `middleware()` export → `proxy()`, per Next 16's own docs (`middleware` is
   deprecated since v16.0.0). Matcher/config untouched. Verified live: a built
@@ -476,7 +487,8 @@ season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
-(G4 shipped, see v2.12.39 above), H5-H7 (H4 shipped, see v2.12.41 above).
+(G4 shipped, see v2.12.39 above), H5, H6 (H4 shipped, see v2.12.41; H7
+shipped, see v2.12.42 above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 

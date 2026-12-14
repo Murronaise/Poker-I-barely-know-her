@@ -4,6 +4,12 @@ Site: https://poker-i-barely-know-her.vercel.app
 
 This takes about 10 to 15 minutes. It checks last night's new features with real logins and real phones before the next proper game.
 
+**Just want a quick sanity check before tonight, not a full feature audit?**
+Open **Admin → Test Games** — there's a fold-out **Pre-game check** there with
+just the 6 things that would actually ruin the night if they were broken.
+This full 17-step list is for after a deploy, to check *everything* new is
+still working.
+
 **Before you start**
 
 - Use a **Test game** wherever you can. Admin → Test Games, or tick **Test game** on Create Game. Test games never touch real stats, history or money.
