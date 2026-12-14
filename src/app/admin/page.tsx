@@ -13,7 +13,6 @@ import {
   Shield,
   Undo2,
   UserPlus,
-  Vote,
   type LucideIcon,
 } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -65,13 +64,6 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Go through everyone you owe and pay them via PayPal.",
         icon: Banknote,
         tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
-      },
-      {
-        href: "/games/poll/new",
-        title: "New Poll",
-        blurb: "Ask the group which weekend works.",
-        icon: Vote,
-        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
       {
         href: "/players/new",
@@ -165,7 +157,7 @@ export default async function AdminHubPage() {
             <GameCard sb={sb} />
           </Suspense>
           <Suspense fallback={<CardSkeleton />}>
-            <PollCard sb={sb} />
+            <PollCard />
           </Suspense>
         </div>
 

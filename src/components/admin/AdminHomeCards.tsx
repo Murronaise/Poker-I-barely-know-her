@@ -20,7 +20,7 @@ import { loadLedger } from "@/lib/ledger";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
-import { tallyPoll, suggestWinner, type Poll, type PollOption, type Rsvp } from "@/lib/polls";
+import { fetchPollTiles, type PollTile } from "@/lib/poll-og-data";
 import { selectGameDayGroups } from "@/lib/reminder-recipients";
 import {
   fetchPushSendRefs,
@@ -312,87 +312,54 @@ export async function CronStatusSection() {
 }
 
 // ---- Poll ---------------------------------------------------------------------
+//
+// Shows the next upcoming Yearly Calendar date and its yes count — the same
+// public-safe tile data the share-image routes use (src/lib/poll-og-data.ts),
+// read with the service client the same way AlertsSection/CronStatusSection
+// above do. Before G1 (14 Dec 2026) this read the old per-weekend `polls`
+// row instead, which meant the card said "No open poll" once the group
+// switched entirely to the Yearly Calendar (that poll's own row is dated
+// 1 Jan, long before the "upcoming weekend" window this card used to filter
+// on) — fixed by switching to the same next-date lookup the poll poster uses.
 
 function fmtDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
-type PollSummary = {
-  id: string;
-  weekend: string;
-  confirmedDate: string | null;
-  leadDate: string | null;
-  yes: number;
-  minPlayers: number;
-};
-
-async function loadPoll(sb: SupabaseClient): Promise<PollSummary | null | "error"> {
+async function loadNextPollTile(): Promise<PollTile | null | "error"> {
   try {
-    const since = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
-    const { data: poll, error } = await sb
-      .from("polls")
-      .select("*")
-      .in("status", ["open", "confirmed"])
-      .gte("weekend_start_date", since)
-      .order("weekend_start_date", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (error) return "error";
-    if (!poll) return null;
-    const [opts, rsvps] = await Promise.all([
-      sb.from("poll_options").select("*").eq("poll_id", poll.id),
-      sb.from("rsvps").select("*").eq("poll_id", poll.id),
-    ]);
-    if (opts.error || rsvps.error) return "error";
-    const full = {
-      ...(poll as Poll),
-      options: (opts.data ?? []) as PollOption[],
-      rsvps: (rsvps.data ?? []) as Rsvp[],
-    };
-    const tallies = tallyPoll(full);
-    const confirmed =
-      full.status === "confirmed"
-        ? full.options.find((o) => o.id === full.confirmed_option_id) ?? null
-        : null;
-    const lead = confirmed ?? suggestWinner(full);
-    return {
-      id: full.id,
-      weekend: full.weekend_start_date,
-      confirmedDate: confirmed?.game_date ?? null,
-      leadDate: lead?.game_date ?? null,
-      yes: lead ? tallies.get(lead.id)?.yes ?? 0 : 0,
-      minPlayers: full.min_players,
-    };
+    const result = await fetchPollTiles();
+    if (!result.ok) return "error";
+    return result.tiles[0] ?? null;
   } catch {
     return "error";
   }
 }
 
-export async function PollCard({ sb }: { sb: SupabaseClient }) {
+export async function PollCard() {
   const title = "Poll";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
-  const p = await loadPoll(sb);
-  if (p === "error") return <CardError title={title} icon={CalendarDays} tone={tone} />;
-  if (!p) {
+  const tile = await loadNextPollTile();
+  if (tile === "error") return <CardError title={title} icon={CalendarDays} tone={tone} />;
+  if (!tile) {
     return (
-      <CardShell title={title} icon={CalendarDays} tone={tone} href="/games/poll/new" linkLabel="New poll">
-        <p className="text-sm text-white/50">No open poll. Start one to find a date.</p>
+      <CardShell title={title} icon={CalendarDays} tone={tone} href="/games/poll" linkLabel="Calendar">
+        <p className="text-sm text-white/50">No upcoming date on the calendar yet.</p>
       </CardShell>
     );
   }
   return (
-    <CardShell title={title} icon={CalendarDays} tone={tone} href={`/games/poll/${p.id}`} linkLabel="Open">
+    <CardShell title={title} icon={CalendarDays} tone={tone} href="/games/poll" linkLabel="Open">
       <div>
         <p className="text-lg font-black text-white">
-          {p.confirmedDate ? `Confirmed: ${fmtDate(p.confirmedDate)}` : "Voting open"}
+          {tile.confirmed ? `Confirmed: ${fmtDate(tile.date)}` : fmtDate(tile.date)}
         </p>
-        <p className="text-sm text-white/50">Weekend of {fmtDate(p.weekend)}</p>
+        <p className="text-sm text-white/50">Next up on the calendar</p>
       </div>
       <p className="text-sm text-white/70">
-        <span className="font-black text-[#39FF14] tabular-nums">{p.yes}</span> yes
-        {!p.confirmedDate && p.leadDate ? ` for ${fmtDate(p.leadDate)}` : ""}
-        <span className="text-white/40"> · need {p.minPlayers}</span>
+        <span className="font-black text-[#39FF14] tabular-nums">{tile.yes}</span> yes
+        <span className="text-white/40"> · need {tile.min}</span>
       </p>
     </CardShell>
   );
@@ -415,8 +382,7 @@ export async function PollCard({ sb }: { sb: SupabaseClient }) {
 // AlertsSection above does: web_push_subscriptions only grants SELECT on a
 // user's own row, so the cookie-bound admin `sb` would only ever see the
 // admin's own subscription. push_sends/poll_options/rsvps/user_directory are
-// all fine to read with the ordinary `sb` (same tables PollCard above already
-// reads the same way).
+// all fine to read with the ordinary `sb`.
 //
 // Note inherited from selectGameDayGroups: `inCount` is every "yes" RSVP,
 // but the `in` user-id list (and therefore the avatar row / the "Start game

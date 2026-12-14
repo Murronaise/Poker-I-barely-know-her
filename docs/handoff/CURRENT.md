@@ -10,10 +10,10 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything since) — `v2.12.1` through `v2.12.44` are all
+  batch, AND everything since) — `v2.12.1` through `v2.12.46` are all
   sitting in local `main` only, F6, G4, E10, H4, H7, G5, H6 (test-only, no
-  version bump) and part of F9 included (their worktree branches, where
-  there was one, have been merged in and deleted).
+  version bump), F7, G1 and part of F9 included (their worktree branches,
+  where there was one, have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -80,6 +80,37 @@ In order, each built in its own worktree by a subagent, independently reviewed
   merge-base, independent `npm run check`, live-verified the changelog entry
   and a settled game's Payments tab) and merged into `main` by the main
   session.
+- **v2.12.46 G1 (14 Dec)** — Removed the old weekend-by-weekend poll
+  create/vote pages per I1's answer (only the Yearly Calendar is used now).
+  Built in worktree `wt-remove-weekly-polls`, branch
+  `feat/remove-weekly-polls`. Reviewed (full diff read file-by-file against
+  the correct merge-base, independent `npm run check`, independent
+  reference-sweep grep, live-verified `/games/poll` and both deleted routes'
+  404s) and merged into `main` by the main session. Deleted
+  `/games/poll/new` (+ its admin layout gate) and `/games/poll/[id]` — about
+  1,100 lines. In `src/lib/polls.ts` only two helpers turned out to be truly
+  dead (`weekendDays`, `isFirstOrLastWeekend`) — everything else on the
+  backlog's "likely removal" list (`fridayOf`, `firstFridayOfMonth`/
+  `lastFridayOfMonth`, `upcomingFirstAndLastWeekends`,
+  `nextMonthlyBoundaryPair`, `currentOrNextBoundaryPair`) turned out to still
+  be load-bearing for the Yearly Calendar itself (the Monday reminder's
+  "soonest upcoming weekend" lookup, and the calendar's own "upcoming
+  weekend leader" banner) — kept, after checking each call site rather than
+  assuming the backlog's guess was right. Same carefulness paid off on
+  `rsvp-reminders.ts`, flagged as risky because of its brand-new New-Year
+  test coverage from this same day's H6 work — confirmed it's Yearly
+  Calendar code (looks up the "Yearly Calendar"-tagged poll specifically),
+  not old-poll code, so left untouched. Trimmed `poll-housekeeping`'s cron:
+  deleted `runHousekeeping`, the old per-weekend verdict pass (it already
+  skipped the Yearly Calendar poll, so nothing else in that route changed).
+  Admin "Poll" card (`AdminHomeCards.tsx`) no longer says "No open poll" —
+  now reads the same next-date/yes-count tile the WhatsApp poster uses
+  (`fetchPollTiles`) instead of querying the old `polls` table directly;
+  the Admin tools grid's "New Poll" shortcut is gone. No table/column
+  dropped — `create_polls.sql` got a `-- STATUS UPDATE` note (tables still
+  fully in use by the calendar; `parent_poll_id` is the one now-unused
+  column). `npm run check` green; live-verified `/games/poll` still renders
+  with no console/server errors, and both deleted routes now 404 cleanly.
 - **v2.12.7 A4** — Full backup export (admin). Migration not applied.
 - **v2.12.8 F1** — Turn on game alerts (push notification toggle card on Home).
   (The backlog checkbox for F1 was never ticked when this shipped — fixed
@@ -564,9 +595,9 @@ season-wrap alert (the "check" half is done, see above).
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F8, F9's other two sub-picks (one sub-pick
 shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above; F7 shipped
-too, see v2.12.45 below), G1-G3
-(G4 shipped, see v2.12.39 above; G5 shipped, see v2.12.44 above), H5 (H4
-shipped, see v2.12.41; H6 and H7 shipped too, see above).
+too, see v2.12.45 above), G2-G3 (G1, G4 and G5 shipped, see v2.12.46,
+v2.12.39 and v2.12.44 above), H5 (H4 shipped, see v2.12.41; H6 and H7
+shipped too, see above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 

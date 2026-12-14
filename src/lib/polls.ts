@@ -125,24 +125,14 @@ export function fridayOf(date: Date): Date {
   return d;
 }
 
-/** Day-by-day list (Fri/Sat/Sun) for the weekend that contains the given date. */
-export function weekendDays(weekendFriday: Date): { friday: Date; saturday: Date; sunday: Date } {
-  const friday = new Date(weekendFriday);
-  friday.setHours(0, 0, 0, 0);
-  const saturday = new Date(friday);
-  saturday.setDate(saturday.getDate() + 1);
-  const sunday = new Date(friday);
-  sunday.setDate(sunday.getDate() + 2);
-  return { friday, saturday, sunday };
-}
-
 /** Default minimum players for a viable game. */
 export const DEFAULT_MIN_PLAYERS = 4;
 
 // ---- "First / last weekend of the month" helpers ---------------------------
-// Group rule: we only play the first or last weekend of any month, so the
-// poll-create UI should steer the admin toward those. A "weekend" is keyed
-// off its Friday (matching `weekend_start_date` everywhere else).
+// Group rule: we only play the first or last weekend of any month — the
+// Yearly Calendar uses these to find and highlight those weekends. A
+// "weekend" is keyed off its Friday (matching `weekend_start_date`
+// everywhere else).
 
 /** Returns the date of the first Friday of `year`/`monthIdx` (0-based month). */
 export function firstFridayOfMonth(year: number, monthIdx: number): Date {
@@ -211,13 +201,14 @@ export function upcomingFirstAndLastWeekends(
 /**
  * Returns the next "monthly boundary pair" strictly after `after`. A pair is
  * the (last weekend of monthN, first weekend of monthN+1) tuple — both keyed
- * by their Friday. We use this to auto-create the single monthly poll after
- * a game ends: the new poll's options span both weekends so the group has
- * one decision per month with built-in flex around the calendar boundary.
+ * by their Friday. The Yearly Calendar's summary banner uses this (via
+ * `currentOrNextBoundaryPair` below) to find the leading vote count across
+ * the two nearest playable weekends, since the group plays only the first or
+ * last weekend of a month.
  *
  * A pair qualifies when its earliest Friday (the "last of monthN") is
- * strictly after `after` — i.e. there's no point creating a poll whose
- * earliest playable date has already passed.
+ * strictly after `after` — i.e. there's no point highlighting a weekend
+ * whose earliest playable date has already passed.
  */
 export function nextMonthlyBoundaryPair(after: Date): {
   lastFriday: Date;
@@ -270,17 +261,4 @@ export function currentOrNextBoundaryPair(today: Date): {
   const after = fridayOf(today);
   after.setDate(after.getDate() - 1);
   return nextMonthlyBoundaryPair(after);
-}
-
-/** Is `friday` the first OR last Friday of its month? */
-export function isFirstOrLastWeekend(friday: Date): boolean {
-  const year = friday.getFullYear();
-  const month = friday.getMonth();
-  const first = firstFridayOfMonth(year, month);
-  const last = lastFridayOfMonth(year, month);
-  const sameDay = (a: Date, b: Date) =>
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate();
-  return sameDay(friday, first) || sameDay(friday, last);
 }

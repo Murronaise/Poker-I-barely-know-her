@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.46",
+    date: "December 14, 2026",
+    summary: "Cleaned up the old weekend polls",
+    items: [
+      { type: "improvement", text: "The old \"pick a weekend, then vote\" poll pages are gone — everyone's used the Yearly Calendar for a while now. The Admin \"Poll\" card no longer says \"No open poll\"; it shows the next date on the calendar and its yes count instead.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.45",
     date: "December 14, 2026",
     summary: "An \"After the game\" checklist",
