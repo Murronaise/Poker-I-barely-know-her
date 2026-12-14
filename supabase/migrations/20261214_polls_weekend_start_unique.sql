@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — review before running.
+-- STATUS: APPLIED 14 Dec 2026.
 --
 -- Backlog item C7: stop two "Yearly Calendar" polls being created for the
 -- same year.

@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — review before running.
+-- STATUS: APPLIED 14 Dec 2026.
 --
 -- Fixes a latent contradiction in create_polls.sql: `polls.created_by` is
 -- declared `UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL`.

@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — review before running.
+-- STATUS: APPLIED 14 Dec 2026.
 --
 -- Backlog item B10: keep the rebuy and bust log after a game. Every rebuy
 -- and bust is already logged with a timestamp during a live game (the

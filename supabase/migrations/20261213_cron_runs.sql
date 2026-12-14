@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — review before running.
+-- STATUS: APPLIED 14 Dec 2026.
 --
 -- Backlog item F5: alert Toby when a scheduled job fails. Auto-confirm and
 -- payment reminders run on their own; if one fails, nobody finds out until

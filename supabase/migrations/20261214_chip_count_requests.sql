@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — review before running.
+-- STATUS: APPLIED 14 Dec 2026.
 --
 -- New feature (agreed with Toby directly in conversation, 14 Dec 2026 — not
 -- from docs/site-review-2026-12-11.md): chip-count requests.

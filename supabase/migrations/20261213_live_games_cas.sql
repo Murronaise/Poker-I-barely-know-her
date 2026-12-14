@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED.
+-- STATUS: APPLIED 14 Dec 2026.
 -- ============================================================================
 -- live_games: a version column + an atomic "save only if unchanged" RPC
 -- ----------------------------------------------------------------------------

@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED
+-- STATUS: APPLIED 14 Dec 2026.
 -- ============================================================================
 -- B3 full fix: store the amount a payment tick actually covered.
 -- ----------------------------------------------------------------------------
