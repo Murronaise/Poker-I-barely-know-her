@@ -11,9 +11,10 @@ import { motion } from "framer-motion";
 import { Swords, ArrowLeftRight, Zap, Users, Trophy, ChevronRight, ChevronDown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RivalryChart from "@/components/LazyRivalryChart";
+import ShareRivalryButton from "@/components/ShareRivalryButton";
 import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
 import { formatCurrency } from "@/lib/format";
-import { rivalsHref, type HeadToHead, type RivalryPair } from "@/lib/rivalries";
+import { rivalsHref, MIN_SHARED_GAMES_FOR_RIVAL, type HeadToHead, type RivalryPair } from "@/lib/rivalries";
 import { profileSlug } from "@/lib/registered-players";
 
 const card = "bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
@@ -150,6 +151,11 @@ export default function RivalsView({
         <>
           {/* Face-off */}
           <motion.section {...reveal(2)} className={`${card} p-4 md:p-6`}>
+            {shared >= MIN_SHARED_GAMES_FOR_RIVAL && (
+              <div className="flex justify-end mb-2">
+                <ShareRivalryButton a={a} b={b} />
+              </div>
+            )}
             <div className="flex items-start gap-2 md:gap-6">
               <Fighter name={a} net={h2h.aNet} color={RIVAL_A_COLOR} align="left" />
               <div className="flex flex-col items-center justify-center shrink-0 pt-4">

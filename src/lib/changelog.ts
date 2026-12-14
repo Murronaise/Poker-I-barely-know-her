@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.50",
+    date: "December 14, 2026",
+    summary: "Rivalry share picture, and \"story of the night\" lines",
+    items: [
+      { type: "feature", text: "Head-to-head on Rivals now has a \"Share\" button next to a real rivalry — makes a shareable \"You vs them\" picture with both players' photos, head-to-head record and who's ahead on money, ready for WhatsApp." },
+      { type: "feature", text: "Finished games can now show a \"Story of the night\" — first out, most rebuys, and biggest comeback — on the results page and on the results poster. This needs the night's rebuy/bust log, so it won't show anything until that catches up on older nights; new ones will light up automatically." },
+    ],
+  },
+  {
     version: "2.12.49",
     date: "December 14, 2026",
     summary: "Delete your own account",

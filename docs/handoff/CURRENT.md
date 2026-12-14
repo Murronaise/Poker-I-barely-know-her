@@ -29,7 +29,7 @@ below is accurate as of the last merge in this stretch.
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
 
-## Built 14 Dec, NOT yet merged into local `main` (2)
+## Built 14 Dec, NOT yet merged into local `main` (3)
 
 - **v2.12.49 F8** — Self-service "Delete my account". Built in worktree
   `wt-delete-account`, branch `feat/delete-account`, off a fresh `main` —
@@ -114,6 +114,127 @@ below is accurate as of the last merge in this stretch.
     admin-block message appearing for a real admin session, or the
     `polls.created_by` migration being applied. Verified instead by careful
     code review and the unit tests above.
+
+- **v2.12.50 F9 (the last two banter-extra sub-picks — the Hall of Records
+  card, the third, already shipped as v2.12.43)**. Built in worktree
+  `wt-f9-banter-extras`, branch `feat/f9-banter-extras`, off a fresh `main` —
+  not yet reviewed/merged by a main session, and per the standing rules, not
+  pushed to `origin/main`.
+  - **Read this bit first: "story of the night" needs B10's event log, which
+    is NOT YET APPLIED to production.** `supabase/migrations/20261213_game_events.sql`
+    is still unapplied (see "Live state" above), so `game_events` doesn't
+    exist in production yet — every game's event log reads back as `[]`
+    there right now, which means **none of the three "story of the night"
+    lines show on any game today**, not a bug. The code is built correctly
+    against the real log (`src/lib/story-of-night.ts`) and will light up on
+    its own, per game, the moment the migration is applied and a game is
+    played with it live — no further code change needed. Confirmed this is
+    really what happens: built the production server locally and checked a
+    real finished game's history page shows neither the new "Story of the
+    night" card nor the pre-existing B10 "Game log" card (same root cause,
+    same honest absence) with no console/server errors.
+  - **Rivalry share picture**: new `GET /api/share/rivalry?a=<name>&b=<name>`
+    (`src/app/api/share/rivalry/route.tsx`) — a 1200x630 landscape card (same
+    format as `/api/share/game/[id]` and `/api/share/poll`, not the portrait
+    results-poster format), built from this app's real `next/og` pieces
+    (`OgFrame`, `Avatar`, `StatTile`, the vendored local Geist fonts from D3)
+    rather than the reviewed mockup's raw CSS — the mockup's layout/copy
+    (names + avatars, head-to-head count, win/loss record, net lead) carried
+    over, its exact styling didn't. Data assembly is a pure, unit-tested
+    function (`src/lib/rivalry-poster-data.ts`, `computeRivalryCardData`),
+    separate from the Satori JSX, same split `game-poster-data.ts` already
+    uses for the results poster. **Share button**: `ShareRivalryButton.tsx`,
+    new "Share" button at the top of the Face-off card on `/rivals`
+    (`RivalsView.tsx`), reusing the exact `navigator.share`-with-file pattern
+    `ShareAwardsButton.tsx` already uses for the awards-night card (not
+    `ShareGamePosterButton.tsx`'s WhatsApp-caption variant — there's no
+    editable game to caption here). **Not enough history gate**: reuses the
+    existing `MIN_SHARED_GAMES_FOR_RIVAL` (3) constant from `rivalries.ts` —
+    the same threshold the profile page's best-opponent/nemesis picks already
+    use — rather than inventing a separate number for sharing; the button
+    itself only renders once a pairing clears it, and the route independently
+    re-checks the same threshold server-side (404 + `x-poster-empty`, same
+    pattern as the other poster routes, if hit directly below it).
+    **Verified live** against real production data: fetched the route for
+    the real "Toby vs Kai" pairing and visually inspected the PNG (both
+    avatars, names, nets, "games together"/"X leads"/"net lead" tiles all
+    correct against the real head-to-head numbers), confirmed the Share
+    button renders on `/rivals?a=Toby&b=Kai`, and confirmed an unknown/made-up
+    name correctly 404s.
+  - **Story of the night — exact definitions** (`src/lib/story-of-night.ts`):
+    **First out** — earliest `bust` row's player, with minutes from the
+    game's `start` event to that bust; omitted with no event log, no `start`
+    row, or no bust at all. **Most rebuys** — a real per-player COUNT of
+    `rebuy` rows from the log (not the buy-in-total estimate
+    `src/lib/awards.ts`'s "Rebuy Royalty" award uses — see that file's own
+    comment flagging this as "an easy follow-up once the migration's
+    applied"). **Biggest comeback** — the hardest one, because the event log
+    records money going IN (buy-ins/rebuys, with timestamps) but has no
+    "cash out" event and no live chip-stack/running-position signal at all.
+    Chosen definition: a player's running position during the night is
+    `-(cumulative buy-ins/rebuys so far)` — every pound invested and not yet
+    recovered counts against them until they actually cash out. Since that
+    cumulative total only grows, the "low" point is always right after their
+    LAST buy-in/rebuy of the night; the final point is their real result
+    (cashOut − buyIn, from the actual saved totals, since the log can't
+    supply it). The "comeback" is the swing from that low to the final net,
+    only counted when the low clears a £5 threshold
+    (`COMEBACK_THRESHOLD_PENCE`) and the final net is positive. This is an
+    honest approximation, not a true "down-then-up during play" signal (it
+    can't tell a player who lost early and clawed back apart from one who won
+    early, lost it, then won again) — documented as such in the code; it's
+    the best signal this data supports without continuous chip-stack
+    telemetry the app doesn't have. An `undo`'d bust/rebuy is excluded from
+    all three lines (a corrected mis-click shouldn't make someone "first
+    out" or inflate a rebuy count). Shown on the results page
+    (`StoryOfTheNightCard` in `GameHistoryDetails.tsx`, next to the existing
+    `GameLog` card) and on the results poster (extra lines under the winners
+    celebration in `/api/share/game-poster/[id]/route.tsx`) — each line is
+    independently omitted when its own condition doesn't hold, and the whole
+    section renders nothing when all three are null.
+  - **Poster layout bug found and fixed while verifying live**: the poster's
+    canvas height was fixed (1080×1350); adding the "story of the night"
+    block without growing the canvas pushed the closing "Lost tonight? / Open
+    the app to pay" card below the bottom edge, silently clipping it out of
+    the PNG entirely. Fixed by growing the canvas by a fixed `STORY_EXTRA_H`
+    (230px) only when `hasStory()` is true, instead of compressing anything
+    else. Caught this by temporarily feeding the route fake story data
+    locally (never committed) and inspecting the rendered PNG — a real
+    rendering issue the unit tests alone couldn't have caught, since they
+    only cover the pure derivation logic, not the Satori layout.
+  - **Tests**: `src/lib/story-of-night.test.ts` (first out / most rebuys /
+    biggest comeback, each covering: no events at all, the relevant "nobody
+    did X" case, the real case, an undone event excluded, a threshold miss
+    and hit for the comeback, a tie broken deterministically, and a
+    single-player game) and `src/lib/rivalry-poster-data.test.ts` (name
+    resolution, same-name rejection, the shared-games threshold gate with
+    both the default and a custom override, the full data shape once it
+    passes, and a dead-even net lead leaving `leader` null independently of
+    who's ahead on games). `npm run check` green (vitest/eslint/`next build
+    --webpack`/tsc).
+  - **The existing buy-in-estimate "Most rebuys" award — left untouched,
+    deliberately**: `awards.ts` computes its year-long "Rebuy Royalty" award
+    by estimating rebuys from each game's final buy-in total against that
+    night's modal buy-in, across every game in a season/year. Pointing it at
+    the real per-game event log instead would mean fetching `game_events` for
+    every game that contributes to an award computation (a real architectural
+    change, not a one-line swap — `computeAwards` takes a plain
+    `HistoricalGame[]` with no I/O today) — bigger than this round should
+    take on, so left alone per the brief's own guidance. This feature's own
+    "most rebuys" line is self-contained and only reads one game's log.
+  - **Verified live, what's reachable signed-out**: built and ran the real
+    production server (`next start -p 3208`) against real production data —
+    `/rivals` and the new rivalry share image for a real pairing (see
+    above), a real finished game's history page (confirms the "story of the
+    night" section stays absent, cleanly, with no errors, exactly as
+    expected given B10 isn't applied), and the real results poster for that
+    same game (still renders correctly, no story block, since there's
+    nothing to show). **Not live-verified**: the "story of the night" card
+    and poster block actually appearing with real data, because no game
+    anywhere in this environment has a `game_events` row yet — the pure
+    derivation logic is covered by the unit tests instead, and the Satori
+    layout (including the poster's canvas-height fix above) was checked by
+    temporarily feeding the route fake story data locally, never committed.
 
 ## Built 14 Dec, NOT yet merged into local `main`
 
@@ -785,11 +906,13 @@ alert (the "check" half is done, see above).
 remainder as v2.12.47, see above.)
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
-"needs checking" on ROI), F8, F9's other two sub-picks (one sub-pick
-shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above; F7 shipped
-too, see v2.12.45 above), G2-G3 (G1, G4 and G5 shipped, see v2.12.46,
-v2.12.39 and v2.12.44 above), H5 (H4 shipped, see v2.12.41; H6 and H7
-shipped too, see above).
+"needs checking" on ROI), F8 (built, not yet merged — see v2.12.49 above),
+F9 (all three sub-picks now built — Hall of Records as v2.12.43, the
+rivalry share picture and "story of the night" as v2.12.50, see above; the
+latter needs B10's migration applied before it shows anything; F6 shipped
+too, see v2.12.38 above; F7 shipped too, see v2.12.45 above), G2-G3 (G1, G4
+and G5 shipped, see v2.12.46, v2.12.39 and v2.12.44 above), H5 (H4 shipped,
+see v2.12.41; H6 and H7 shipped too, see above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 
