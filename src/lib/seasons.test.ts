@@ -5,6 +5,7 @@ import {
   gamesInSeason,
   isSeasonFinished,
   listSeasons,
+  parseQuarterRouteParams,
   parseSeasonId,
   playerTrophies,
   seasonChampion,
@@ -32,6 +33,15 @@ describe("seasons: ids and boundaries", () => {
     expect(parseSeasonId("1999")).toBeNull();
     expect(parseSeasonId("2026-Q5")).toBeNull();
     expect(parseSeasonId(null)).toBeNull();
+  });
+  it("parseQuarterRouteParams accepts the wrap URL's two segments, any case", () => {
+    expect(parseQuarterRouteParams("2026", "q4")?.id).toBe("2026-Q4");
+    expect(parseQuarterRouteParams("2026", "Q4")?.id).toBe("2026-Q4");
+    expect(parseQuarterRouteParams("2026", "q1")?.id).toBe("2026-Q1");
+    expect(parseQuarterRouteParams("2026", "q5")).toBeNull();
+    expect(parseQuarterRouteParams("2026", "4")).toBeNull();
+    expect(parseQuarterRouteParams("2026", "year")).toBeNull();
+    expect(parseQuarterRouteParams("not-a-year", "q4")).toBeNull();
   });
   it("one label per season: Q4 2026 with its months, years plain", () => {
     expect(q4.label).toBe("Q4 2026");

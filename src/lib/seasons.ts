@@ -103,6 +103,17 @@ export function parseSeasonId(input: string | null | undefined): Season | null {
   return m[2] ? quarterSeason(year, Number(m[2]) as 1 | 2 | 3 | 4) : yearSeason(year);
 }
 
+/**
+ * Parse a quarterly wrap URL's two segments — "2026", "q4" (any case) — into
+ * a Season, or null. Used by `/recap/[year]/[quarter]` and its matching
+ * share-image route, so both agree on exactly one URL shape.
+ */
+export function parseQuarterRouteParams(yearParam: string, quarterParam: string): Season | null {
+  const m = /^q([1-4])$/i.exec(quarterParam.trim());
+  if (!m) return null;
+  return parseSeasonId(`${yearParam}-Q${m[1]}`);
+}
+
 /** Season for a game's "YYYY-MM-DD" key, as year + quarter, or null. */
 function seasonKeysOf(dateKey: string): { year: number; quarter: 1 | 2 | 3 | 4 } | null {
   const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(dateKey);

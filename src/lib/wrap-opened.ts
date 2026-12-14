@@ -1,0 +1,28 @@
+// Tiny localStorage-backed "has this quarter's wrap been opened" flag —
+// backlog F10's Home banner needs to surface a just-finished quarter's wrap
+// "until opened, then stay dismissed". Same low-stakes, no-DB pattern as
+// InstallPrompt.tsx / SignInNudge.tsx's own dismiss cooldowns, just keyed by
+// season id instead of a timestamp, and set permanently rather than for N
+// days (there's only ever one wrap per quarter to open).
+//
+// Client-only; wrapped in try/catch for private-browsing/blocked storage,
+// same as every other localStorage read in this app.
+
+const PREFIX = "poker-wrap-opened:";
+
+export function isWrapOpened(seasonId: string): boolean {
+  try {
+    return localStorage.getItem(PREFIX + seasonId) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markWrapOpened(seasonId: string): void {
+  try {
+    localStorage.setItem(PREFIX + seasonId, "1");
+  } catch {
+    // Private mode / blocked storage: the banner just keeps showing, same
+    // fail-open behaviour as the other localStorage-backed dismiss flags.
+  }
+}

@@ -19,6 +19,10 @@ const ACCENT: Record<AwardId, string> = {
   "most-rebuys": "#FB923C",
   "comeback-kid": "#C084FC",
   "felt-collector": OG.red,
+  // Never produced by computeAwards (the yearly night) — only here to keep
+  // this Record<AwardId, string> exhaustive now that computeQuarterAwards
+  // (backlog F10) adds "quarter-champion" to the shared AwardId union.
+  "quarter-champion": OG.neon,
 };
 
 export async function GET(_req: Request, { params }: { params: Promise<{ year: string }> }) {
