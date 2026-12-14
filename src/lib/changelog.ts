@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.44",
+    date: "December 14, 2026",
+    summary: "Removed the unused \"I've paid\" button",
+    items: [
+      { type: "improvement", text: "The \"I've paid\" button is gone from the game page and your Account page — it went unused since everyone pays Toby directly by bank transfer or cash anyway. You can still see what you owe and use the Pay links; Toby ticks it off once he's got it." },
+      { type: "improvement", text: "The admin \"Payments to confirm\" list and \"Remind unpaid\" push button are gone along with it — there was nothing left to confirm or chase that way. The \"Copy WhatsApp reminder\" button still works for chasing people directly.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.43",
     date: "December 14, 2026",
     summary: "A Hall of Records on the Stats page",

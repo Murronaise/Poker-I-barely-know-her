@@ -35,17 +35,11 @@ type Props = {
    * so non-admins see the correct state on first paint.
    */
   initialSettledKeys: string[];
-  /**
-   * Lower-cased player names with a pending "I've paid" claim on this game.
-   * Admin-scoped by RLS (every claim, not just the viewer's own) — safe
-   * since only admins ever see the Edit modal this warns inside.
-   */
-  pendingClaimKeys: string[];
   /** Soft-deleted game: hide the settlement-reset control (a money action). */
   isDeleted: boolean;
 };
 
-export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys, pendingClaimKeys, isDeleted }: Props) {
+export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, initialSettledKeys, isDeleted }: Props) {
   const isMounted = useIsMounted();
   const router = useRouter();
 
@@ -146,21 +140,16 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   }, [gameId]);
 
   // Backlog B3 (quick fix): editing buy-ins/cash-outs after someone's
-  // already been ticked paid, or has a pending claim, silently makes their
-  // recorded balance wrong (the tick doesn't store an amount, so it just
-  // stays "Paid" against whatever the new numbers say they owe). Warn
-  // rather than block — the admin might be fixing a typo on someone
-  // unrelated to the one who's paid.
-  const pendingClaimKeySet = useMemo(() => new Set(pendingClaimKeys), [pendingClaimKeys]);
+  // already been ticked paid silently makes their recorded balance wrong
+  // (the tick doesn't store an amount, so it just stays "Paid" against
+  // whatever the new numbers say they owe). Warn rather than block — the
+  // admin might be fixing a typo on someone unrelated to the one who's paid.
   const playersWithMoneyAtStake = useMemo(
     () =>
       editPlayers
         .map((p) => p.name)
-        .filter((name) => {
-          const key = name.toLowerCase();
-          return settledKeys.has(key) || pendingClaimKeySet.has(key);
-        }),
-    [editPlayers, settledKeys, pendingClaimKeySet],
+        .filter((name) => settledKeys.has(name.toLowerCase())),
+    [editPlayers, settledKeys],
   );
 
   const totalBuyIn = useMemo(() => editPlayers.reduce((sum, p) => sum + p.buyIn, 0), [editPlayers]);
@@ -339,7 +328,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
             {playersWithMoneyAtStake.length > 0 && (
               <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-xs text-amber-200/90">
                 <span className="font-black uppercase tracking-wider text-amber-300">Heads up —</span>{" "}
-                {playersWithMoneyAtStake.join(", ")} already {playersWithMoneyAtStake.length === 1 ? "has" : "have"} a payment tick or pending claim on this game. Changing their buy-in or cash-out won&apos;t update what they&apos;re marked as owing or having paid — reset their tick first if the amount needs to change.
+                {playersWithMoneyAtStake.join(", ")} already {playersWithMoneyAtStake.length === 1 ? "has" : "have"} a payment tick on this game. Changing their buy-in or cash-out won&apos;t update what they&apos;re marked as owing or having paid — reset their tick first if the amount needs to change.
               </div>
             )}
 

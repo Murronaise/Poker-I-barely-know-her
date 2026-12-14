@@ -1,8 +1,8 @@
 "use client";
 
 // Account page running balance: one "You owe £X" / "You're owed £X" total
-// across every unsettled game, with a per-game breakdown, tap-to-pay links to
-// the host and an "I've paid" button per game.
+// across every unsettled game, with a per-game breakdown and tap-to-pay
+// links to the host.
 //
 // The fetch + ledger computation live in the shared useMyBalance hook
 // (src/lib/use-my-balance.ts), also used by the Home dashboard's balance
@@ -14,7 +14,6 @@ import { useMyBalance } from "@/lib/use-my-balance";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
-import PaymentClaimControl from "@/components/PaymentClaimControl";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 type Props = {
@@ -33,13 +32,11 @@ export default function AccountBalance({ userId }: Props) {
     total,
     owes,
     square,
-    pendingPence,
     handles,
     providers,
     isHost,
     keys,
     hostName,
-    claimFor,
   } = useMyBalance(userId);
 
   if (isHost) return null;
@@ -88,13 +85,11 @@ export default function AccountBalance({ userId }: Props) {
           <p className="text-xs text-white/40 mt-1">
             Across {rows.length} unsettled game{rows.length === 1 ? "" : "s"}
             {owes ? ` · pay ${hostName}` : ` · ${hostName} pays you`}
-            {pendingPence > 0 && ` · ${formatMoneyPence(pendingPence)} awaiting confirmation`}
           </p>
 
           <ul className="mt-4 flex flex-col gap-2">
             {rows.map((r) => {
               const owing = r.pence < 0;
-              const claim = owing ? claimFor(r.gameId, r.playerName) : null;
               return (
                 <li
                   key={`${r.gameId}:${r.playerName}`}
@@ -119,40 +114,24 @@ export default function AccountBalance({ userId }: Props) {
                       {owing ? "−" : "+"}{formatMoneyPence(Math.abs(r.pence))}
                     </span>
                   </div>
-                  {owing && (
-                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-white/5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {!claim && providers.length > 0 && (
-                          <>
-                            <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">Pay:</span>
-                            {providers.map((provider) => {
-                              const href = buildPaymentLink(provider, handles[provider], -r.pence);
-                              if (!href) return null;
-                              return (
-                                <a
-                                  key={provider}
-                                  href={href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-xs font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/80 hover:bg-white/10 hover:border-white/40 hover:text-white transition-colors"
-                                >
-                                  {PROVIDER_LABEL[provider]}
-                                </a>
-                              );
-                            })}
-                          </>
-                        )}
-                      </div>
-                      <PaymentClaimControl
-                        gameId={r.gameId}
-                        playerName={r.playerName}
-                        amountPence={-r.pence}
-                        initialClaim={claim}
-                        viewerOwnsRow
-                        isAdmin={false}
-                        initialSettled={false}
-                        onChanged={() => { void retry(); }}
-                      />
+                  {owing && providers.length > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-white/5">
+                      <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">Pay:</span>
+                      {providers.map((provider) => {
+                        const href = buildPaymentLink(provider, handles[provider], -r.pence);
+                        if (!href) return null;
+                        return (
+                          <a
+                            key={provider}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-xs font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/80 hover:bg-white/10 hover:border-white/40 hover:text-white transition-colors"
+                          >
+                            {PROVIDER_LABEL[provider]}
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
                 </li>

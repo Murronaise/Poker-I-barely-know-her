@@ -22,7 +22,6 @@ import BackLink from "@/components/BackLink";
 import {
   AlertsSection,
   CardSkeleton,
-  ClaimsSection,
   CronStatusSection,
   GameCard,
   MoneyCard,
@@ -169,10 +168,6 @@ export default async function AdminHubPage() {
             <PollCard sb={sb} />
           </Suspense>
         </div>
-
-        <Suspense fallback={<CardSkeleton className="mb-8" />}>
-          <ClaimsSection sb={sb} />
-        </Suspense>
 
         <Suspense fallback={<CardSkeleton className="mb-8" />}>
           <AlertsSection sb={sb} />

@@ -10,10 +10,10 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything since) — `v2.12.1` through `v2.12.43` are all
-  sitting in local `main` only, F6, G4, E10, H4, H7 and part of F9 included
-  (their worktree branches, where there was one, have been merged in and
-  deleted).
+  batch, AND everything since) — `v2.12.1` through `v2.12.44` are all
+  sitting in local `main` only, F6, G4, E10, H4, H7, G5 and part of F9
+  included (their worktree branches, where there was one, have been merged
+  in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -32,6 +32,26 @@ below is accurate as of the last merge in this stretch.
 In order, each built in its own worktree by a subagent, independently reviewed
 (diff read in full, `npm run check` re-run by the main session), then merged:
 
+- **v2.12.44 G5 (14 Dec)** — Removed the "I've paid" self-serve payment-claim
+  feature per Toby's I9 answer (remove, not promote — friends pay by bank
+  transfer/cash directly). Built in worktree `wt-remove-payment-claims`,
+  branch `feat/remove-payment-claims`. Deleted `PaymentClaimControl.tsx`,
+  `PendingPaymentClaims.tsx`, `src/lib/payment-claims.ts`, the
+  `/api/payments/claims` API, and the admin "Remind unpaid" flow
+  (`RemindUnpaidButton.tsx`, `/api/push/payment-reminder`,
+  `src/lib/payment-reminder.ts` — its push body said "tap to mark it paid in
+  the app", so it couldn't survive on its own). Moved the one still-needed
+  helper, `accountPlayerKeys`, into a new `src/lib/account-roster-keys.ts`.
+  The weekly settlement-reminder cron stays, minus its now-pointless
+  pending-claim skip step; the results-poster WhatsApp caption's "mark it
+  paid in the app" reworded to "settle up". Core balance/ledger logic
+  (`computeLedger`, Account page balance, history page settle buttons)
+  untouched. `payment_claims` is **not** dropped — `create_payment_claims.sql`
+  got a `-- STATUS UPDATE` note marking it orphaned, left for Toby to approve
+  dropping later. Reviewed (full diff read file-by-file against the correct
+  merge-base, independent `npm run check`, live-verified the changelog entry
+  and a settled game's Payments tab) and merged into `main` by the main
+  session.
 - **v2.12.7 A4** — Full backup export (admin). Migration not applied.
 - **v2.12.8 F1** — Turn on game alerts (push notification toggle card on Home).
   (The backlog checkbox for F1 was never ticked when this shipped — fixed
@@ -496,9 +516,9 @@ season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
 "needs checking" on ROI), F7, F8, F9's other two sub-picks (one sub-pick
-shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above), G1-G3, G5
-(G4 shipped, see v2.12.39 above), H5, H6 (H4 shipped, see v2.12.41; H7
-shipped, see v2.12.42 above).
+shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above), G1-G3
+(G4 shipped, see v2.12.39 above; G5 shipped, see v2.12.44 above), H5, H6
+(H4 shipped, see v2.12.41; H7 shipped, see v2.12.42 above).
 
 (E10, Should-tier, shipped — see v2.12.40 above.)
 
