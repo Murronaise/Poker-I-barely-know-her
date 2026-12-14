@@ -13,6 +13,44 @@ const SKIP_PATH_PREFIXES = [
   "/admin/visits",
 ];
 
+// Every top-level route this app actually serves a page at (one entry per
+// `src/app/<name>/` folder with a page.tsx), plus the root. A submitted path
+// whose first segment isn't in this list isn't a real destination in the
+// app — fabricated, not just mistyped. Add a new entry here whenever a new
+// top-level route ships (src/app/<name>/page.tsx).
+const KNOWN_TOP_LEVEL_ROUTES = [
+  "account",
+  "admin",
+  "changelog",
+  "forgot-password",
+  "games",
+  "install",
+  "leaderboards",
+  "login",
+  "offline",
+  "players",
+  "profile",
+  "recap",
+  "reset-password",
+  "rivals",
+  "rsvp",
+  "signup",
+  "stats",
+];
+
+// Characters that never appear in a real link inside this app: HTML/
+// attribute-injection characters, raw control characters, and path
+// traversal sequences. A path containing any of these is obviously
+// fabricated, not a real navigation.
+const SUSPICIOUS_PATH_PATTERN = /[<>"'`\x00-\x1f\x7f]|\.\./;
+
+/** True when `path` starts with "/" plus one of our real top-level routes. */
+function isKnownAppPath(path: string): boolean {
+  if (path === "/") return true;
+  const firstSegment = path.slice(1).split("/")[0];
+  return KNOWN_TOP_LEVEL_ROUTES.includes(firstSegment);
+}
+
 // Best-effort per-instance throttle: 60 requests/minute per IP.
 const THROTTLE_MAX = 60;
 const THROTTLE_WINDOW_MS = 60_000;
@@ -47,11 +85,22 @@ export async function POST(request: Request) {
   }
 
   const path = typeof body.path === "string" ? body.path : null;
-  if (!path || !path.startsWith("/") || path.length > 300) {
+  if (
+    !path ||
+    !path.startsWith("/") ||
+    path.length > 300 ||
+    SUSPICIOUS_PATH_PATTERN.test(path)
+  ) {
     return NextResponse.json({ ok: false, error: "invalid path" }, { status: 400 });
   }
   if (SKIP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p))) {
     return NextResponse.json({ ok: true, skipped: true });
+  }
+  // Not a real page in this app — someone (or something) POSTing a made-up
+  // path. Reject rather than silently skip, same as the other format checks
+  // above, so this never counts as a "visit".
+  if (!isKnownAppPath(path)) {
+    return NextResponse.json({ ok: false, error: "unknown route" }, { status: 400 });
   }
   // Bots, link previews, headless and test browsers each look like a new
   // visitor, and local copies of the app share the live database. Neither is

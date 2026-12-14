@@ -10,10 +10,9 @@ below is accurate as of the last merge in this stretch.
 
 - **Live: v2.12.0.** Nothing has been pushed to `origin/main` across two
   sessions now (the 12 Dec session's quick-fixes/achievements/chip-discrepancy
-  batch, AND everything from today) — `v2.12.1` through `v2.12.37` are all
-  sitting in local `main` only. `v2.12.38` (F6, below) is one step further
-  back still: committed on its own worktree branch
-  (`feat/next-game-calendar-faces`), not yet merged into local `main`.
+  batch, AND everything from today) — `v2.12.1` through `v2.12.39` are all
+  sitting in local `main` only, F6 and G4 included (their worktree branches
+  have been merged in and deleted).
 - **Four migrations are written but NOT applied to the live Supabase project**
   (`xoieumkfbuslquqgkeox`), each clearly marked `-- STATUS: NOT YET APPLIED`
   at the top, each with app code that fails soft if the table/column/function
@@ -372,8 +371,29 @@ In order, each built in its own worktree by a subagent, independently reviewed
   desktop after tracking down a stale-prerendered-HTML issue in my own
   test server (fixed with a clean `.next` rebuild — not a shipped-code
   bug, just my own verification environment).
+- **v2.12.39 G4** — Admin page/Site Activity tidy-up, built in worktree
+  `wt-admin-tidy` on branch `feat/admin-tidy-site-activity`, reviewed
+  (independent `npm run check`, redirect-on-signed-out confirmed live) and
+  merged into `main`. Checked all four backlog sub-points first: the Admin page's
+  tool grouping and the fake-visit path/length check were already done
+  before this round, so left alone. Built the two real gaps: a new weekly
+  `/api/cron/visit-cleanup` cron (Sundays 03:00 UTC) deletes `site_visits`
+  rows older than 6 months; `/api/track-visit` now also rejects paths with
+  HTML/control/traversal characters and paths whose first segment isn't a
+  real top-level route (small named allowlist in the route file). Site
+  Activity (`/admin/visits`) is rebuilt around "last seen per person" +
+  a 30-day-stale flag + "alerts on", reusing the admin home's
+  `reachablePushUserIds()`-based alerts logic via a new shared
+  `src/lib/admin-alerts-status.ts` helper (also now used by
+  `AdminHomeCards.tsx`'s `AlertsSection`, replacing its own copy of the
+  same query) instead of duplicating it; the old raw per-visit/per-device
+  list is kept as a collapsed "Raw visit log" section, closed by default.
+  `npm run check` green.
 
 - **v2.12.38 F6** — Next-game card shows who's in, plus a calendar button.
+  Built in worktree `wt-next-game-calendar`, reviewed (diff read file-by-file,
+  independent `npm run check`, visually confirmed the calendar link live) and
+  merged into `main`.
   Home's next-game hero (`HomeHero.tsx`) and the Me tab's next-game card
   (`MeDashboard.tsx`'s `NextGameCard`) both grew an overlapping yes-voters
   avatar stack — reusing the exact `-space-x-*`/`border-2 border-[#0E1117]`
@@ -430,8 +450,9 @@ Should-tier form-label scope shipped, see below), E10 (rework calendar
 voting), F10's quarterly season-wrap alert (the "check" half is done,
 see above).
 
-Nice-tier: C7, D3/D4 (half-shipped, D4's own backlog text says "needs
-checking" on ROI), E8, F7-F9 (F6 shipped, see v2.12.38 above), G1-G5, H4-H7.
+Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
+"needs checking" on ROI), F7-F9 (F6 shipped, see v2.12.38 above), G1-G3, G5
+(G4 shipped, see v2.12.39 above), H4-H7.
 
 Toby-only questions nothing here can resolve: I4, I5, I7, I8, I12.
 
