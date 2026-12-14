@@ -7,7 +7,7 @@
 //
 // Only ONE night per game weekend (Fri-Sun, plus a Monday) is ever confirmed:
 // a weekend that already has a confirmed night is skipped, and otherwise the
-// night with the most yes votes wins (ties: the earlier night).
+// night with the most yes votes wins (ties: the later night — answered I7).
 //
 // Yes voters are counted per date (unique users across every calendar option
 // on that date), the same way the confirmation push counts "N playing".
@@ -60,7 +60,7 @@ export function weekendKeyOf(iso: string): string {
  * (today .. today + windowDays). Nights before `today` are never candidates.
  * If the best night of a weekend is still beyond the window it waits for a
  * later run (the lower-voted night in the window is NOT confirmed instead).
- * Sorted by date.
+ * A tie picks the LATER night (Toby's answer to I7). Sorted by date.
  */
 export function selectAutoConfirmDates(input: {
   options: readonly AutoConfirmOption[];
@@ -99,13 +99,13 @@ export function selectAutoConfirmDates(input: {
     yesByDate.set(date, set);
   }
 
-  // Best night per weekend: most yes, then the earlier date.
+  // Best night per weekend: most yes, then the later date (I7).
   const bestByWeekend = new Map<string, AutoConfirmPick>();
   for (const [date, optionId] of firstOptionByDate) {
     const yes = yesByDate.get(date)?.size ?? 0;
     const key = weekendKeyOf(date);
     const best = bestByWeekend.get(key);
-    if (!best || yes > best.yes || (yes === best.yes && date < best.date)) {
+    if (!best || yes > best.yes || (yes === best.yes && date > best.date)) {
       bestByWeekend.set(key, { optionId, date, yes });
     }
   }

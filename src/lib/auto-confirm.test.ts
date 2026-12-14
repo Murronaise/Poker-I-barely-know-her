@@ -146,18 +146,18 @@ describe("selectAutoConfirmDates: one night per weekend", () => {
     expect(r).toEqual([{ optionId: "sat", date: "2026-12-19", yes: 6 }]);
   });
 
-  it("the same people voting yes on both nights: tie goes to the earlier night", () => {
+  it("the same people voting yes on both nights: tie goes to the later night (I7)", () => {
     const r = pickOn(monday, [fri, sat], [...votes("fri", "yes", 5), ...votes("sat", "yes", 5)]);
-    expect(r).toEqual([{ optionId: "fri", date: "2026-12-18", yes: 5 }]);
+    expect(r).toEqual([{ optionId: "sat", date: "2026-12-19", yes: 5 }]);
   });
 
-  it("a tie goes to the earlier night even when options are listed out of order", () => {
+  it("a tie goes to the later night even when options are listed out of order", () => {
     const r = pickOn(
       monday,
       [sun, sat, fri],
       [...votes("sun", "yes", 4), ...votes("sat", "yes", 4), ...votes("fri", "yes", 4)],
     );
-    expect(r.map((p) => p.date)).toEqual(["2026-12-18"]);
+    expect(r.map((p) => p.date)).toEqual(["2026-12-20"]);
   });
 
   it("a Saturday already confirmed blocks the Friday", () => {

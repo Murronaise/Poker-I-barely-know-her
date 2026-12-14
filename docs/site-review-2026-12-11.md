@@ -328,17 +328,22 @@
 - [x] **I2.** Who has notifications turned on? The database shows only 1 registered phone. Is it yours? (F1, C4)
   **Answered 11 Dec: yes, that's Toby.** No one else has turned notifications on — worth a nudge to the group.
 - [x] **I3.** 4 Dec game: the first (abandoned) table was never saved to the database at all — only the second table (7 players, £335, buy-ins = cash-outs) exists for that night. **Checked 11 Dec: nothing to merge or discard; the £225 was simply never recorded.** (B9, MON-10)
-- [ ] **I4.** Signed-out visitors can see the list of account names and your payment handles. Are you happy to keep that? My recommendation is yes (H2).
-- [ ] **I5.** Should players be able to change their own player name, or only you? I recommend only you (A2).
+- [x] **I4.** Signed-out visitors can see the list of account names and your payment handles. Are you happy to keep that? My recommendation is yes (H2).
+  **Answered 14 Dec: yes, keep it.** No change needed — already the shipped behaviour.
+- [x] **I5.** Should players be able to change their own player name, or only you? I recommend only you (A2).
+  **Answered 14 Dec: only you.** No change needed — already enforced since A2 shipped.
 - [x] **I6.** When someone signs up with an existing player's name, should you just get an alert, or should they wait for your approval? (A3)
   **Answered 11 Dec: just alert Toby**, no approval gate. (Note: since I5/A2 shipped as "lock only taken names", an existing name can't actually be claimed by someone else anyway — this only matters if that policy changes.)
-- [ ] **I7.** For auto-confirm, if Friday and Saturday tie on votes, which night should win? (C1)
-- [ ] **I8.** Should the site be hidden from Google and other search engines? (A7)
+- [x] **I7.** For auto-confirm, if Friday and Saturday tie on votes, which night should win? (C1)
+  **Answered 14 Dec: the later night (Saturday).** Shipped same day — `selectAutoConfirmDates` in `src/lib/auto-confirm.ts` now picks the later date on a tie (was the earlier date); `auto-confirm.test.ts` updated to match.
+- [x] **I8.** Should the site be hidden from Google and other search engines? (A7)
+  **Answered 14 Dec: yes, hide it.** No change needed — already the shipped behaviour (`src/app/robots.ts` + per-page noindex).
 - [x] **I9.** Do friends mostly pay you in cash or by bank transfer? Is "I've paid" worth keeping? (G5)
   **Answered 11 Dec: remove it.** This is a real build/removal task (payment-claims feature, `payment_claims` table, the Remind Unpaid flow, settlement-reminder copy) — not done yet, needs its own pass.
 - [x] **I10.** Correct two existing games' dates (30 Aug → 29 Aug, 5 Dec → 4 Dec). **Applied 11 Dec** (migration `i10_fix_two_game_dates`, backed up first; neither change moves a game into a different season). (B2)
 - [x] **I11.** Does anyone else ever host or pay for food? **Answered 11 Dec: no, leave fixed to Toby.** No build needed; revisit if this changes. (FEAT-12)
-- [ ] **I12.** Should people who voted "maybe" get the "Poker tonight" alert? (C3)
+- [x] **I12.** Should people who voted "maybe" get the "Poker tonight" alert? (C3)
+  **Answered 14 Dec: yes, send it.** No change needed — already the shipped behaviour (`selectGameDayGroups` in `src/lib/reminder-recipients.ts` already includes maybe-voters).
 
 ---
 
