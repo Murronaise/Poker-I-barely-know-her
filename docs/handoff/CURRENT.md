@@ -29,6 +29,65 @@ below is accurate as of the last merge in this stretch.
   every single merge (no exceptions this session — every subagent's work
   passed review and checks on the first or second pass).
 
+## Investigated 14 Dec, no code change: D4 (the Framer Motion half)
+
+D4's own backlog text flagged this as "needs checking" on ROI, so measured
+before building anything, in worktree `wt-d4-motion-slim`, branch
+`feat/d4-motion-slim`. **Conclusion: don't build the backlog's suggested
+fix — it doesn't work, and a real one would be too risky for what it saves.**
+
+- **The size claim is real but the backlog's diagnosis is wrong.** The
+  backlog blames `MotionProvider.tsx` (the `<MotionConfig reducedMotion="user">`
+  wrapper in the root layout) for forcing framer-motion onto every page,
+  including login. Grepping confirmed framer-motion really is in every
+  route's bundle (its vendor chunk is 130,642 bytes raw / 43,102 bytes
+  gzipped, measured from the actual `next build --webpack` output, not an
+  estimate) — but `MotionProvider` isn't why. Six *other* components mounted
+  unconditionally in `src/app/layout.tsx` — `NavBar`, `BottomTabBar`,
+  `PullToRefresh`, `SignInNudge`, `InstallPrompt`, `PollLoginPrompt` — all
+  `import { motion, ... } from "framer-motion"` directly and eagerly, and
+  all render (and in `NavBar`'s and `PullToRefresh`'s case, animate
+  immediately on mount — the nav bar's slide-down entrance, the shimmering
+  wordmark, the pull-to-refresh drag) on literally every route, login
+  included. Those six alone are enough to force the framer-motion chunk
+  into every page's initial JS regardless of what `MotionProvider` does.
+- **Proved it by actually building the backlog's suggested fix and
+  measuring, not just reasoning about it.** Made `MotionProvider` lazy
+  (`next/dynamic(() => import("framer-motion").then(m => m.MotionConfig), { ssr: false })`)
+  and rebuilt. Result: the login page's First Load JS got **bigger**, not
+  smaller — 340,728 bytes gzipped vs. 336,007 baseline (+4,721 bytes), because
+  `next/dynamic`'s loader machinery adds its own overhead while the full
+  framer-motion vendor chunk (now 3695-*, 46,607 bytes gzipped) still shipped
+  on login anyway, still pulled in eagerly by the six other components above.
+  Only a tiny, newly-split `MotionConfig`-only chunk (18,674 bytes gzipped)
+  actually became lazy — and it wasn't on login's initial chunk list either
+  way, so it bought nothing. Reverted the experiment; `MotionProvider.tsx` is
+  back to its original, unmodified state.
+- **What an actual fix would need, and why it wasn't attempted:** lazy-
+  loading framer-motion for real would mean touching all six of those
+  always-mounted chrome components too, not just `MotionProvider` — a much
+  wider blast radius than the backlog implied, hitting code that animates
+  immediately and visibly on every single page load (nav entrance, logo
+  shimmer, mobile menu open/close, bottom tab bar, pull-to-refresh's drag
+  mechanics, the install prompt and sign-in nudge sheets). That's exactly
+  the kind of risk-for-reward trade this session's standing discipline says
+  not to take for a Nice-tier bundle-size item, and it directly risks the
+  animation patterns `AGENTS.md` says never to break.
+- **The alternative (`LazyMotion`/the smaller `m` component) was also
+  considered and ruled out**, per the same reasoning: `grep` found 46 files
+  across the app importing `motion`/`AnimatePresence`/`useReducedMotion`
+  directly from `framer-motion` — switching the app over to the slimmer API
+  would mean rewriting dozens of call sites, not a clean low-risk swap.
+- **Net: D4's chart half (shipped v2.12.3) is the real, worthwhile part of
+  this backlog item.** The animation half, as actually measured in this
+  codebase, has no safe way to realize the backlog's estimated saving — mark
+  it investigated and closed, not "still open," unless a future session is
+  willing to take on rewriting the root-layout chrome components themselves.
+  No changelog entry added (backend/performance, not player-facing — same
+  pattern as D1-D3/D5-D7, none of which added one either; confirmed by
+  checking `src/lib/changelog.ts` before deciding). `npm run check` green
+  (vitest/eslint/build/tsc) on the final, unmodified code.
+
 ## Built 14 Dec, NOT yet merged into local `main` (2)
 
 - **v2.12.49 F8** — Self-service "Delete my account". Built in worktree
@@ -784,8 +843,10 @@ alert (the "check" half is done, see above).
 (E7, both tiers, shipped — Should-tier form labels as v2.12.32, Nice-tier
 remainder as v2.12.47, see above.)
 
-Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
-"needs checking" on ROI), F8, F9's other two sub-picks (one sub-pick
+Nice-tier: C7 (D3 and D4's chart half shipped, see v2.12.35 and v2.12.3;
+D4's animation half investigated 14 Dec and closed as not worth building —
+see "Investigated 14 Dec" above for the real numbers), F8, F9's other two
+sub-picks (one sub-pick
 shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above; F7 shipped
 too, see v2.12.45 above), G2-G3 (G1, G4 and G5 shipped, see v2.12.46,
 v2.12.39 and v2.12.44 above), H5 (H4 shipped, see v2.12.41; H6 and H7
