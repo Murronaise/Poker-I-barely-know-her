@@ -10,18 +10,14 @@ import {
   CircleDollarSign,
   Settings,
   ArrowRightSquare,
-  Plus,
-  Skull,
   Keyboard,
   ArrowUp,
-  Undo2,
   UserPlus,
   Armchair,
   Coins,
   Clock,
   ChevronDown,
 } from "lucide-react";
-import PlayerAvatar from "@/components/PlayerAvatar";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
   clearLiveGameId,
@@ -58,6 +54,7 @@ import {
 } from "./types";
 import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
+import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
 import ChipRequestsPanel from "./ChipRequestsPanel";
@@ -68,17 +65,8 @@ import { latestOpenBust, planCorrection, type CorrectionKind } from "./correctio
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney } from "@/lib/money";
-import {
-  catchUpSchedule,
-  decodeScheduleParam,
-  isOnBreak,
-  levelAt,
-  nextLevelText,
-  nextPlayingIndex,
-  stepLabel,
-  type BlindScheduleState,
-  type CatchUpResult,
-} from "@/lib/blind-schedule";
+import { nextLevelText } from "@/lib/blind-schedule";
+import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 
 export default function LiveGameBoard({
   gameId,
@@ -116,82 +104,29 @@ export default function LiveGameBoard({
   // state so a refresh, a reopened tab, or another device resumes buy-ins,
   // busts, rebuys, the event log, blinds and the timer instead of resetting.
 
-  // Blind schedule (src/lib/blind-schedule.ts). A restored game keeps
-  // whatever it had (none, for games from older builds); a fresh one reads
-  // the `schedule` URL param from the create page. With a schedule the clock
-  // moves itself onto the next level when one ends.
-  const [schedule, setSchedule] = useState<BlindScheduleState | undefined>(() => {
-    if (restored) return restored.schedule;
-    const levels = decodeScheduleParam(searchParams.get("schedule"));
-    return levels ? { levels, index: 0 } : undefined;
+  // Event log. Defined early (ahead of the blind-schedule/timer state right
+  // below) because useBlindScheduleTimer needs addEvent to log the "level"
+  // events a schedule advance or manual override produces.
+  const [events, setEvents] = useState<GameEvent[]>(() => {
+    if (restored) {
+      return restored.events.map((e) => ({ ...e, ts: new Date(e.ts) }));
+    }
+    return [{ id: 0, type: "start", label: "Session started", ts: new Date() }];
   });
-  // A fresh scheduled game starts on the schedule's first level.
-  const firstLevel = !restored && schedule ? levelAt(schedule.levels, 0) : null;
-
-  // Timer State — wall-clock based (see LiveGameSnapshot.timer). While
-  // running, `endsAt` is when the level ends and the display is derived from
-  // `endsAt - now`; `now` is just a re-render clock. Phones freeze timers
-  // when the screen is off, so counting ticks drifted (or stopped); deriving
-  // from timestamps means the clock is right the moment the screen wakes, a
-  // reload resumes a running level, and an expiry that happened while asleep
-  // is caught on wake.
-  const [maxTime, setMaxTime] = useState(
-    restored?.timer.maxTime ?? (firstLevel ? firstLevel.minutes : initialMinutes) * 60,
+  const nextEventId = useRef(
+    restored ? Math.max(0, ...restored.events.map((e) => e.id)) + 1 : 1,
   );
-  const [timerInit] = useState(() => {
-    const t = restored?.timer;
-    const at = Date.now();
-    if (!t) return { endsAt: null, remainingMs: maxTime * 1000, at };
-    if (t.isRunning && typeof t.endsAt === "number" && Number.isFinite(t.endsAt)) {
-      // Still running: carry on. Already ended while nobody was looking:
-      // without a schedule, land on the expired state ("Next Level") rather
-      // than resuming. With one, keep the past end time: the clock effect
-      // sees it has passed and catches the schedule up from it.
-      return t.endsAt > at || schedule
-        ? { endsAt: t.endsAt, remainingMs: 0, at }
-        : { endsAt: null, remainingMs: 0, at };
-    }
-    const ms =
-      typeof t.remainingMs === "number" && Number.isFinite(t.remainingMs)
-        ? t.remainingMs
-        : t.timeLeft * 1000;
-    return { endsAt: null, remainingMs: Math.max(0, ms), at };
-  });
-  const [endsAt, setEndsAt] = useState<number | null>(timerInit.endsAt);
-  const [remainingMs, setRemainingMs] = useState(timerInit.remainingMs);
-  const [now, setNow] = useState(timerInit.at);
-  const isRunning = endsAt !== null;
-  const timeLeft =
-    endsAt !== null
-      ? Math.max(0, Math.ceil((endsAt - now) / 1000))
-      : Math.max(0, Math.ceil(remainingMs / 1000));
-
-  /** Start (or resume) the current level from what's left on it. */
-  const startTimer = (leftMs: number = remainingMs) => {
-    const t = Date.now();
-    setNow(t);
-    setEndsAt(t + leftMs);
-  };
-  /** Stop the clock and remember exactly what was left. */
-  const pauseTimer = () => {
-    if (endsAt === null) return;
-    setRemainingMs(Math.max(0, endsAt - Date.now()));
-    setEndsAt(null);
-  };
-  /** Put a fresh level of `seconds` on the clock, running or paused. */
-  const loadLevel = (seconds: number, run: boolean) => {
-    if (run) {
-      startTimer(seconds * 1000);
-    } else {
-      setEndsAt(null);
-      setRemainingMs(seconds * 1000);
-    }
+  const addEvent = (ev: Omit<GameEvent, "id" | "ts">, ts: Date = new Date()): number => {
+    const id = nextEventId.current++;
+    setEvents((prev) => [{ ...ev, id, ts }, ...prev]);
+    return id;
   };
 
   // E3: bottom-anchored Undo banner (thumb zone) shared by bust, rebuy and
   // timer-reset — see UndoBanner.tsx. A new action replaces whatever banner
   // is already showing (same correction pattern as a rapid double bust/
-  // rebuy already used) rather than stacking a second one.
+  // rebuy already used) rather than stacking a second one. Defined before
+  // useBlindScheduleTimer below, which calls it from resetTimer.
   const [undoBanner, setUndoBanner] = useState<UndoBannerState | null>(null);
   const undoBannerKeyRef = useRef(0);
   const showUndoBanner = (message: string, onUndo: () => void) => {
@@ -199,28 +134,60 @@ export default function LiveGameBoard({
     setUndoBanner({ key: undoBannerKeyRef.current, message, onUndo });
   };
 
-  // Config Override State
-  const [showConfig, setShowConfig] = useState(false);
+  // Blind schedule + timer (src/lib/blind-schedule.ts, useBlindScheduleTimer.ts) —
+  // see that file for the full behavior; this component only owns the
+  // non-timer-specific UI toggle below and the keyboard-shortcut wiring
+  // further down.
+  const {
+    schedule,
+    setSchedule,
+    maxTime,
+    setMaxTime,
+    endsAt,
+    remainingMs,
+    now,
+    isRunning,
+    timeLeft,
+    showConfig,
+    setShowConfig,
+    editSmallBlind,
+    setEditSmallBlind,
+    editBigBlind,
+    setEditBigBlind,
+    editTimerMinutes,
+    setEditTimerMinutes,
+    editScheduleIndex,
+    blindLevel,
+    setBlindLevel,
+    smallBlind,
+    setSmallBlind,
+    bigBlind,
+    setBigBlind,
+    toggleTimer,
+    resetTimer,
+    openConfig,
+    applyConfig,
+    advanceToNextLevel,
+    formatTime,
+    fillPct,
+    lowTime,
+    expired,
+    onBreak,
+  } = useBlindScheduleTimer({
+    restored,
+    scheduleParam: searchParams.get("schedule"),
+    sbQuery,
+    bbQuery,
+    initialMinutes,
+    addEvent,
+    showUndoBanner,
+  });
+
   // E9: below `xl`, the Timer card / TableAudit / EventLog fold away behind
   // the compact blinds-and-time strip above the player list — collapsed by
   // default so players are the first thing the host sees. Always expanded
   // at `xl` and up regardless of this (desktop/tablet is unchanged).
   const [showTimerDetails, setShowTimerDetails] = useState(false);
-  const [editSmallBlind, setEditSmallBlind] = useState<number | string>(parseFloat(sbQuery));
-  const [editBigBlind, setEditBigBlind] = useState<number | string>(parseFloat(bbQuery));
-  const [editTimerMinutes, setEditTimerMinutes] = useState<number | string>(initialMinutes);
-  // Set while the Advance Level dialog is pre-filled from the schedule: the
-  // schedule index that applying it moves to.
-  const [editScheduleIndex, setEditScheduleIndex] = useState<number | null>(null);
-
-  // Blind State
-  const [blindLevel, setBlindLevel] = useState(restored?.blinds.blindLevel ?? 1);
-  const [smallBlind, setSmallBlind] = useState(
-    restored?.blinds.smallBlind ?? firstLevel?.sb ?? parseFloat(sbQuery),
-  );
-  const [bigBlind, setBigBlind] = useState(
-    restored?.blinds.bigBlind ?? firstLevel?.bb ?? parseFloat(bbQuery),
-  );
 
   // Player State — every player starts with the default buy-in supplied on
   // the create form (or 0 to leave blank). Players can still rebuy or edit.
@@ -296,20 +263,6 @@ export default function LiveGameBoard({
   const [hostTool, setHostTool] = useState<
     null | { kind: "seats"; animate: boolean } | { kind: "chips"; initialSet: ChipDenom[] }
   >(null);
-  const [events, setEvents] = useState<GameEvent[]>(() => {
-    if (restored) {
-      return restored.events.map((e) => ({ ...e, ts: new Date(e.ts) }));
-    }
-    return [{ id: 0, type: "start", label: "Session started", ts: new Date() }];
-  });
-  const nextEventId = useRef(
-    restored ? Math.max(0, ...restored.events.map((e) => e.id)) + 1 : 1,
-  );
-  const addEvent = (ev: Omit<GameEvent, "id" | "ts">, ts: Date = new Date()): number => {
-    const id = nextEventId.current++;
-    setEvents((prev) => [{ ...ev, id, ts }, ...prev]);
-    return id;
-  };
   // The event whose correction sheet is open (tap a row in the log).
   const [fixingId, setFixingId] = useState<number | null>(null);
   const [showTv, setShowTv] = useState(false);
@@ -486,124 +439,6 @@ export default function LiveGameBoard({
     return () => clearInterval(interval);
   }, [restoredStartMs]);
 
-  /**
-   * Put the result of `catchUpSchedule` on the table: blinds, level number,
-   * clock (running, with the true end time) and one "level" event per new
-   * level entered, stamped with when that level really began. Used by the
-   * automatic advance below and by the manual "next level" tap.
-   */
-  const applyScheduleAdvance = (sched: BlindScheduleState, r: CatchUpResult, at: number) => {
-    setSchedule({ levels: sched.levels, index: r.index });
-    setNow(at);
-    setEndsAt(r.endsAt);
-    playSound("level");
-    if (r.steps.length === 0) {
-      // The schedule has run out: the level on the table (blinds and length
-      // as they are now) just goes round again. Nothing new to log.
-      toast(`Final level again — blinds stay ${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`, {
-        duration: 6000,
-      });
-      return;
-    }
-    const level = r.steps[r.steps.length - 1].level;
-    setSmallBlind(level.sb);
-    setBigBlind(level.bb);
-    setBlindLevel(r.blindLevel);
-    setMaxTime(level.minutes * 60);
-    for (const step of r.steps) {
-      addEvent({ type: "level", label: stepLabel(step, formatMoney) }, new Date(step.startedAt));
-    }
-    const blinds = `${formatMoney(level.sb)} / ${formatMoney(level.bb)}`;
-    const lateMin = r.steps.length > 0 ? Math.floor((at - r.steps[0].startedAt) / 60_000) : 0;
-    const missed = r.steps.length > 1 || lateMin >= 1;
-    if (missed) {
-      const n = r.steps.length;
-      toast.success(
-        level.isBreak
-          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — on a break`
-          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — blinds now ${blinds}`,
-        { duration: 8000 },
-      );
-    } else if (level.isBreak) {
-      toast.success(`Break — ${level.minutes} min`, { duration: 6000 });
-    } else {
-      toast.success(`Level up — blinds now ${blinds}`);
-    }
-  };
-
-  // Timer clock. The interval only re-renders; the time itself comes from
-  // `endsAt`. Browsers throttle or freeze intervals while the screen is off
-  // or the tab is hidden, so also re-check the moment the page is visible
-  // again. An expiry that happened while asleep is caught there, and the
-  // toast says how long ago it was. All setState calls happen inside the
-  // callbacks, never in the effect body (react-hooks/set-state-in-effect).
-  useEffect(() => {
-    if (endsAt === null) return;
-    // Set once this level has been handed on, so a tick that lands before
-    // the re-render can't advance the schedule twice.
-    let advanced = false;
-    // Countdown cues fire when the time left *crosses* a mark between two
-    // checks, so pausing and resuming inside the last minute can't repeat
-    // them, and waking a sleeping phone after the level ended skips them.
-    let prevLeft = endsAt - Date.now();
-    const check = () => {
-      if (advanced) return;
-      const t = Date.now();
-      if (t < endsAt) {
-        const left = endsAt - t;
-        if (maxTime > 120 && prevLeft > 60_000 && left <= 60_000) {
-          playSound("warning");
-          toast("One minute left in this level", { duration: 4000 });
-        } else if (left <= 5_000 && Math.ceil(left / 1000) < Math.ceil(prevLeft / 1000)) {
-          playSound("tick");
-        }
-        prevLeft = left;
-        setNow(t);
-        return;
-      }
-      advanced = true;
-      if (schedule) {
-        // Scheduled: move straight on, and keep the clock running. After a
-        // long sleep this may cover several levels; catchUpSchedule finds
-        // the one in force now and its real end time.
-        applyScheduleAdvance(
-          schedule,
-          catchUpSchedule(schedule.levels, schedule.index, blindLevel, endsAt, t, maxTime / 60),
-          t,
-        );
-        return;
-      }
-      setEndsAt(null);
-      setRemainingMs(0);
-      setNow(t);
-      playSound("level");
-      const lateMin = Math.floor((t - endsAt) / 60_000);
-      toast.warning(
-        lateMin >= 1
-          ? `Blind level expired ${lateMin} min ago — bump the blinds!`
-          : "Blind level expired — bump the blinds!",
-        { duration: 6000 },
-      );
-    };
-    const interval = setInterval(check, 250);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") check();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("pageshow", check);
-    window.addEventListener("focus", check);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("pageshow", check);
-      window.removeEventListener("focus", check);
-    };
-    // The level's end time re-arms the clock; the schedule and level number
-    // are read when a level ends. The helpers are recreated every render and
-    // only touch state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endsAt, schedule, blindLevel, maxTime]);
-
   // Keep the screen awake while the game is on the table, so the host's
   // phone doesn't lock mid-level. Wake locks are dropped by the browser
   // whenever the page is hidden, so re-request on return. Unsupported
@@ -681,121 +516,13 @@ export default function LiveGameBoard({
     return () => window.removeEventListener("keydown", handler);
   }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, hostTool]);
 
-  // When the timer is expired, "Start" auto-advances to the next blind level
-  // (doubles SB/BB, keeps the same level duration) and resumes — saves a trip
-  // to the config dialog when you just want to keep the game moving.
-  const advanceToNextLevel = () => {
-    if (schedule) {
-      // Same step the clock takes on its own, starting now.
-      const t = Date.now();
-      applyScheduleAdvance(
-        schedule,
-        catchUpSchedule(schedule.levels, schedule.index, blindLevel, t, t, maxTime / 60),
-        t,
-      );
-      return;
-    }
-    const nextSb = Number((smallBlind * 2).toFixed(2));
-    const nextBb = Number((bigBlind * 2).toFixed(2));
-    setSmallBlind(nextSb);
-    setBigBlind(nextBb);
-    loadLevel(maxTime, true);
-    setBlindLevel((prev) => prev + 1);
-    toast.success(`Level up — blinds now ${formatMoney(nextSb)} / ${formatMoney(nextBb)}`);
-    addEvent({
-      type: "level",
-      label: `Level ${blindLevel + 1} · ${formatMoney(nextSb)}/${formatMoney(nextBb)}`,
-    });
-  };
-
-  const toggleTimer = () => {
-    if (timeLeft === 0) {
-      advanceToNextLevel();
-      return;
-    }
-    if (isRunning) {
-      pauseTimer();
-      playSound("pause");
-    } else {
-      startTimer();
-      playSound("resume");
-    }
-  };
-  // E3: Reset used to clear the clock with no way back. Snapshot exactly
-  // what loadLevel touches — whether the level was running and how much
-  // time was left on it — before resetting, so Undo can put the clock back
-  // exactly where it was. One level of undo (the state right before the
-  // most recent Reset), not a full history.
-  const resetTimer = () => {
-    const wasRunning = isRunning;
-    const msLeft = endsAt !== null ? Math.max(0, endsAt - Date.now()) : remainingMs;
-    loadLevel(maxTime, false);
-    showUndoBanner("Clock reset", () => loadLevel(Math.round(msLeft / 1000), wasRunning));
-  };
-
-  // The manual override. With a schedule it pre-fills the next scheduled
-  // playing level (skipping a break); applying it jumps the schedule there.
-  // Once the schedule has run out, or with none, it pre-fills 2x blinds.
-  const openConfig = () => {
-    const target = schedule ? nextPlayingIndex(schedule.levels, schedule.index) : null;
-    if (schedule && target !== null && target < schedule.levels.length) {
-      const l = schedule.levels[target];
-      setEditSmallBlind(l.sb);
-      setEditBigBlind(l.bb);
-      setEditTimerMinutes(l.minutes);
-      setEditScheduleIndex(target);
-    } else {
-      setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
-      setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
-      setEditTimerMinutes(Math.round(maxTime / 60));
-      setEditScheduleIndex(null);
-    }
-    setShowConfig(true);
-  };
-
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
-  // a stale `endsAt`.
+  // a stale `endsAt`. toggleTimer/resetTimer/openConfig come from
+  // useBlindScheduleTimer above.
   useEffect(() => {
     timerKeysRef.current = { toggle: toggleTimer, reset: resetTimer, advance: openConfig };
   });
-
-  const applyConfig = () => {
-    const sb = parseFloat(editSmallBlind as string) || 0;
-    const bb = parseFloat(editBigBlind as string) || 0;
-    const tm = parseInt(editTimerMinutes as string) || 0;
-
-    if (bb <= sb) {
-      toast.error("Big blind must be greater than the small blind.");
-      return;
-    }
-
-    setSmallBlind(sb);
-    setBigBlind(bb);
-
-    const newMax = tm * 60;
-    setMaxTime(newMax);
-    loadLevel(newMax, false);
-
-    setBlindLevel((prev) => prev + 1);
-    if (schedule) {
-      // Carry on from the level that was pre-filled (or stay in the repeating
-      // tail); the next automatic step follows the schedule from there.
-      setSchedule({
-        levels: schedule.levels,
-        index: editScheduleIndex ?? schedule.levels.length,
-      });
-    }
-    setShowConfig(false);
-    toast.success(`Level advanced — now ${formatMoney(sb)} / ${formatMoney(bb)}`);
-    addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${formatMoney(sb)}/${formatMoney(bb)}` });
-  };
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
 
   const setPlayerInput = (name: string, field: keyof PlayerState, val: string) => {
     // Preserve the raw keystrokes so "2." and "0.5" survive a re-render.
@@ -1224,10 +951,22 @@ export default function LiveGameBoard({
     })();
   };
 
-  const fillPct = Math.max(0, Math.min(100, (timeLeft / (maxTime || 1)) * 100));
-  const lowTime = timeLeft > 0 && timeLeft < 60;
-  const expired = timeLeft === 0;
-  const onBreak = isOnBreak(schedule);
+  // fillPct/lowTime/expired/onBreak come from useBlindScheduleTimer above.
+
+  // ===================== Player row handlers (stable bundle) =====================
+  // The row components (PlayerRosterRows.tsx) are pure given a player, the
+  // rebuy presets and this bundle — see that file for why the split is safe
+  // (same handlers, just passed as props instead of closed over inline).
+  const playerRowHandlers: PlayerRowHandlers = {
+    displayMoney,
+    setPlayerInput,
+    clearDraft,
+    commitBuyInChange,
+    commitCashOutChange,
+    bustPlayer,
+    rebuyPlayer,
+    undoBust,
+  };
 
   // ===================== Mobile Cards (memo) =====================
   // A per-player card view used on portrait phones. Same handlers as the
@@ -1235,156 +974,9 @@ export default function LiveGameBoard({
   // touch instead of a 7-column scrollable spreadsheet. Tablet+ keeps the
   // table because it's the right shape on a wide screen.
   const mobileCards = useMemo(() => {
-    return players.map((p) => {
-      const cashedOut = p.cashOut !== null;
-      const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
-
-      // E9: a settled player shrinks to one compact row (avatar, name, net)
-      // instead of the full buy-in/food/cash-out/rebuy card — on a long
-      // roster that's most of the list by the end of the night, and none of
-      // it is still actionable except Undo.
-      if (cashedOut) {
-        return (
-          <div
-            key={p.name}
-            className="rounded-lg border border-white/5 bg-black/30 opacity-75 px-3 py-2 flex items-center gap-2.5"
-          >
-            <PlayerAvatar
-              name={p.name}
-              avatarUrl={p.avatar_url}
-              size={28}
-              className="rounded-full border border-white/10 shrink-0"
-            />
-            <span className="text-sm font-bold flex-1 truncate">{p.name}</span>
-            <span
-              className={`text-sm font-black tabular-nums shrink-0 ${
-                net >= 0 ? "text-[#39FF14]" : "text-red-400"
-              }`}
-            >
-              {formatMoney(net, { signed: true })}
-            </span>
-            <button
-              onClick={() => undoBust(p.name)}
-              title="Undo cash-out"
-              aria-label={`Undo ${p.name}'s cash-out`}
-              className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border border-red-500/30 transition-colors shrink-0"
-            >
-              <Undo2 size={13} />
-            </button>
-          </div>
-        );
-      }
-
-      return (
-        <div
-          key={p.name}
-          className="rounded-xl border p-3 flex flex-col gap-3 transition-colors bg-white/[0.03] border-white/10"
-        >
-          {/* Header — avatar + name + bust */}
-          <div className="flex items-center gap-3">
-            <PlayerAvatar
-              name={p.name}
-              avatarUrl={p.avatar_url}
-              size={44}
-              className="rounded-full border border-white/10 shrink-0"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-bold truncate">{p.name}</span>
-              </div>
-              <span className="text-xs text-[#39FF14]/70 tabular-nums">
-                {formatMoney(p.buyIn)} in
-              </span>
-            </div>
-            <button
-              onClick={() => bustPlayer(p.name)}
-              title="Mark as busted (cash-out £0)"
-              className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-white/5 hover:bg-red-500/15 active:bg-red-500/25 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
-            >
-              <Skull size={14} /> Bust
-            </button>
-          </div>
-
-          {/* Money inputs — 3 columns so they line up vertically */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Buy-in</span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Buy-in for ${p.name}`}
-                  value={displayMoney(p.name, "buyIn", p.buyIn)}
-                  onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
-                  onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
-                  placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50">
-                <Pizza size={10} className="text-yellow-400/70" /> Food
-              </span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Food for ${p.name}`}
-                  value={displayMoney(p.name, "foodSpend", p.foodSpend)}
-                  onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
-                  onBlur={() => clearDraft(p.name, "foodSpend")}
-                  placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Cash Out</span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Cash out for ${p.name}`}
-                  value={displayMoney(p.name, "cashOut", p.cashOut)}
-                  onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
-                  onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
-                  placeholder="—"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Rebuy presets + running net */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50 mr-1">Rebuy</span>
-              {rebuyPresets.map((amt) => (
-                <button
-                  key={amt}
-                  onClick={() => rebuyPlayer(p.name, amt)}
-                  title={`Add £${amt} to buy-in`}
-                  className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
-                >
-                  <Plus size={11} />
-                  {formatMoney(amt)}
-                </button>
-              ))}
-            </div>
-            <span className="text-lg font-black tabular-nums shrink-0 text-white/50">
-              {formatMoney(-p.buyIn)}
-            </span>
-          </div>
-        </div>
-      );
-    });
+    return players.map((p) => (
+      <MobilePlayerCard key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
+    ));
     // `inputDrafts` matters: the inputs render via displayMoney(), which reads
     // the draft buffer. A keystroke that changes the draft but not the parsed
     // number (the "." in "6.", the trailing "0" in "6.30") leaves `players`
@@ -1396,154 +988,10 @@ export default function LiveGameBoard({
 
   // ===================== Spreadsheet ROW (memo) =====================
   const tableBody = useMemo(() => {
-    return players.map((p) => {
-      const cashedOut = p.cashOut !== null;
-      const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
-      return (
-        <tr
-          key={p.name}
-          className={`group border-b border-white/5 last:border-b-0 transition-colors ${
-            cashedOut ? "opacity-60 bg-black/20" : "hover:bg-white/[0.03]"
-          }`}
-        >
-          {/* Player */}
-          <td className="px-3 md:px-4 py-4 sticky left-0 bg-[#0E1117] group-hover:bg-[#161a22] z-10">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <PlayerAvatar
-                name={p.name}
-                avatarUrl={p.avatar_url}
-                size={52}
-                className="rounded-full border border-white/10 shrink-0"
-              />
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-lg font-bold truncate">{p.name}</span>
-              </div>
-            </div>
-          </td>
-
-          {/* Buy-in */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Buy-in for ${p.name}`}
-                value={displayMoney(p.name, "buyIn", p.buyIn)}
-                onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
-                onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
-                placeholder="0"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Rebuy chips */}
-          <td className="px-2 py-4">
-            {!cashedOut && (
-              <div className="flex gap-1 justify-center">
-                {rebuyPresets.map((amt) => (
-                  <button
-                    key={amt}
-                    onClick={() => rebuyPlayer(p.name, amt)}
-                    title={`Add £${amt} to buy-in`}
-                    className="text-sm font-bold tracking-wider uppercase px-2 py-1 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors flex items-center gap-0.5"
-                  >
-                    <Plus size={9} />
-                    {formatMoney(amt)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </td>
-
-          {/* Food */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Food for ${p.name}`}
-                value={displayMoney(p.name, "foodSpend", p.foodSpend)}
-                onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
-                onBlur={() => clearDraft(p.name, "foodSpend")}
-                placeholder="0"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Cash Out */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Cash out for ${p.name}`}
-                value={displayMoney(p.name, "cashOut", p.cashOut)}
-                onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
-                onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
-                placeholder="—"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Net */}
-          <td className="px-2 py-4 text-right">
-            {cashedOut ? (
-              <span
-                className={`text-lg font-black tabular-nums ${
-                  net >= 0 ? "text-[#39FF14]" : "text-red-400"
-                }`}
-              >
-                {formatMoney(net, { signed: true })}
-              </span>
-            ) : (
-              <span className="text-sm font-mono text-white/50 tabular-nums">{formatMoney(-p.buyIn)}</span>
-            )}
-          </td>
-
-          {/* Action */}
-          <td className="px-2 py-4 pr-3 md:pr-4">
-            <div className="flex justify-end">
-              {cashedOut ? (
-                <button
-                  onClick={() => undoBust(p.name)}
-                  title="Undo cash-out"
-                  className="text-xs flex items-center gap-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border border-red-500/30"
-                >
-                  <Undo2 size={10} /> Undo
-                </button>
-              ) : (
-                <button
-                  onClick={() => bustPlayer(p.name)}
-                  title="Mark as busted (cash-out £0)"
-                  className="text-xs flex items-center gap-1 bg-white/5 text-white/60 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border border-white/10 transition-colors"
-                >
-                  <Skull size={10} /> Bust
-                </button>
-              )}
-            </div>
-          </td>
-        </tr>
-      );
-    });
-    // `inputDrafts` is required here for the same reason as the mobile cards:
-    // decimal keystrokes that don't move the parsed number must still trigger
-    // a re-render or they get swallowed in the input. `rebuyPresets` is read
-    // inside too (the rebuy chip amounts).
+    return players.map((p) => (
+      <PlayerTableRow key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
+    ));
+    // Same reasoning as mobileCards above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players, inputDrafts, rebuyPresets]);
 
