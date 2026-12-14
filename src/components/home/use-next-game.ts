@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
 import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
+import { todayUk } from "@/lib/format";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
@@ -23,6 +24,9 @@ export type NextGame =
 
 export type NextGameState = { loading: boolean; next: NextGame };
 
+// Reads back the local Y/M/D of whatever Date it's given — correct here only
+// because todayUk() (below) already anchors "today" to the UK calendar day
+// before this runs, same convention as src/lib/bank-holidays.ts's toIsoDate.
 function toIsoDate(d: Date): string {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
@@ -74,7 +78,10 @@ export function useNextGame(): NextGameState {
         };
         const tallies = tallyPoll(poll);
         const minPlayers = poll.min_players ?? 4;
-        const todayIso = toIsoDate(new Date());
+        // UK-anchored "today" (E6) — this is a client component, so `new
+        // Date()` alone would read the visitor's own device timezone, which
+        // can disagree with the UK calendar day near midnight during BST.
+        const todayIso = toIsoDate(todayUk());
         const upcoming = poll.options
           .filter((o) => o.game_date >= todayIso)
           .sort((a, b) => a.game_date.localeCompare(b.game_date));

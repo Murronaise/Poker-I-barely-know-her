@@ -29,6 +29,28 @@ const MONTHS_SHORT = [
 const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const GAME_TIME_ZONE = "Europe/London";
 
+/**
+ * "Today" as a local-midnight Date whose year/month/day match the UK's
+ * calendar date, not the runtime's own timezone. A server process running in
+ * UTC, or a browser for someone travelling abroad, can have a local midnight
+ * that falls on a different UK calendar day — especially during BST (late
+ * March to late October) near midnight — which makes raw `new Date()` wrong
+ * wherever the caller reads back `getFullYear`/`getMonth`/`getDate` or does
+ * `setDate`/`setHours` arithmetic on "today" (E6). Shared here instead of
+ * duplicated per call site; isomorphic (no "use server"/"use client"), so
+ * safe to import from both client components and server code.
+ */
+export function todayUk(): Date {
+  const iso = new Intl.DateTimeFormat("en-CA", {
+    timeZone: GAME_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  return new Date(y, m - 1, d);
+}
+
 export type GameCalendarDate = {
   year: number;
   /** 1..12 */

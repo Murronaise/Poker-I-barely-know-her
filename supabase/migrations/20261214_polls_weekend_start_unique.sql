@@ -1,0 +1,77 @@
+-- STATUS: NOT YET APPLIED — review before running.
+--
+-- Backlog item C7: stop two "Yearly Calendar" polls being created for the
+-- same year.
+--
+-- The problem, in plain English:
+--   src/app/api/polls/initialize-calendar/route.ts first checks whether a
+--   `polls` row with `weekend_start_date = '<year>-01-01'` exists, and only
+--   if not does it insert one. Two near-simultaneous calls (a double-click,
+--   a retry) can both pass the check before either insert lands, leaving two
+--   calendar rows for the same year. Every reader then picks one of them
+--   more or less at random, so votes can end up split across the two.
+--
+-- What it does:
+--   * Adds a UNIQUE index on `polls.weekend_start_date`, so the database
+--     itself refuses the second insert (Postgres error 23505). The route
+--     catches 23505, re-reads the row that won the race, and answers
+--     exactly as if it had found it in the first check
+--     (`{ ok: true, created: false, pollId }`).
+--
+-- Why a plain unique index and not a partial one (e.g. `WHERE notes LIKE
+-- 'Yearly Calendar %'`):
+--   * No existing duplicates. Checked read-only against production on
+--     14 Dec 2026: 5 rows, 0 dates shared by more than one row —
+--       2026-01-01  Yearly Calendar 2026
+--       2026-06-26  (old weekend poll, no notes)
+--       2026-07-03  (old weekend poll, no notes)
+--       2026-07-31  (old weekend poll, "Auto-created after game-end ...")
+--       2027-01-01  Yearly Calendar 2027
+--     So creating the index cannot fail on existing data.
+--   * Nothing else can create a poll row any more. A search of src/ (and
+--     of supabase/ for INSERT INTO polls) finds exactly one writer:
+--     initialize-calendar/route.ts. The old weekend-by-weekend create /
+--     re-poll pages (including whatever auto-created the 2026-07-31 row)
+--     were removed by backlog G1 — see the STATUS UPDATE in
+--     create_polls.sql. That matters because 2027-01-01 is a Friday: under
+--     the old system a weekend poll for that date would have collided with
+--     the 2027 calendar. With that system gone, the only rows ever created
+--     on a 1 January are calendar rows, and the 3 surviving old rows are on
+--     other dates.
+--   * Every reader keys the calendar on the date alone, not on `notes`
+--     (PollsCalendarClient, MeDashboard, use-next-game, PollLoginPrompt,
+--     rsvp-reminders, poll-housekeeping all query
+--     `weekend_start_date = 'YYYY-01-01'` / `IN (...)` with no notes
+--     filter). So "one row per date" is the rule the app already assumes;
+--     a plain index enforces exactly that.
+--   * A partial index keyed on `notes` would be weaker: `notes` is free
+--     text, so a row whose notes were edited or written slightly
+--     differently would fall outside the index and duplicates could come
+--     back, while the readers above would still treat it as the calendar.
+--
+-- If a weekend-poll feature ever comes back and needs two rows on the same
+-- date, drop this index and replace it with a partial one scoped to
+-- calendar rows (for example WHERE extract(month FROM weekend_start_date) = 1
+-- AND extract(day FROM weekend_start_date) = 1), rather than one on notes.
+--
+-- The existing non-unique `idx_polls_weekend` on the same column becomes
+-- redundant once this exists. It is left alone here to keep the change
+-- minimal; it can be dropped later.
+--
+-- Until this is applied the route behaves exactly as before: the 23505
+-- branch simply never fires.
+--
+-- Safe to re-run: CREATE UNIQUE INDEX IF NOT EXISTS. Runs as one
+-- transaction. If it fails with a duplicate-key error, duplicates have
+-- appeared since 14 Dec; find them with
+--   SELECT weekend_start_date, count(*) FROM public.polls
+--   GROUP BY 1 HAVING count(*) > 1;
+-- and resolve them by hand (with Toby) before re-running.
+-- ============================================================================
+
+BEGIN;
+
+CREATE UNIQUE INDEX IF NOT EXISTS polls_weekend_start_date_unique
+  ON public.polls (weekend_start_date);
+
+COMMIT;

@@ -11,6 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { toIsoDate } from "@/lib/bank-holidays";
+import { insertYearlyCalendarPoll } from "@/lib/yearly-calendar-poll";
 
 export const dynamic = "force-dynamic";
 
@@ -63,25 +64,27 @@ export async function POST(req: NextRequest) {
     console.error("[initialize-calendar] failed to load gov.uk feed", err);
   }
 
-  // Create the poll
-  const { data: insertedPoll, error: insertErr } = await sb
-    .from("polls")
-    .insert({
-      weekend_start_date: weekendStartIso,
-      status: "open",
-      created_by: user.id,
-      notes: `Yearly Calendar ${year}`,
-      min_players: 4,
-    })
-    .select("id")
-    .single();
+  // Create the poll. If a concurrent request beat us to it (unique violation
+  // once 20261214_polls_weekend_start_unique.sql is applied), answer the same
+  // way as the "already initialized" check above.
+  const insertResult = await insertYearlyCalendarPoll(sb, {
+    weekend_start_date: weekendStartIso,
+    status: "open",
+    created_by: user.id,
+    notes: `Yearly Calendar ${year}`,
+    min_players: 4,
+  });
 
-  if (insertErr || !insertedPoll) {
+  if (insertResult.kind === "exists") {
+    return NextResponse.json({ ok: true, created: false, pollId: insertResult.pollId });
+  }
+  if (insertResult.kind === "error") {
     return NextResponse.json(
-      { ok: false, error: insertErr?.message ?? "Failed to insert poll" },
+      { ok: false, error: insertResult.message },
       { status: 500 }
     );
   }
+  const insertedPoll = { id: insertResult.pollId };
 
   // Generate all playable days: Fri, Sat, always, plus any day (Sun-Thu)
   // whose following day is a bank holiday — not just Sunday-before-a-Monday.

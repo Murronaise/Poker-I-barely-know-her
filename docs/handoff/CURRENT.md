@@ -180,6 +180,119 @@ below is accurate as of the last merge in this stretch.
     real devices, and the migration itself being applied. The migration's
     SQL was read through carefully for self-consistency instead.
 
+- **v2.12.49 C7 (14 Dec)** — the four small, independent, behind-the-scenes
+  fixes from the backlog's C7 batch. Built in worktree `wt-c7-small-fixes`,
+  branch `feat/c7-small-fixes`, each of the four pieces delegated to its own
+  helper agent in parallel (Opus for the one with a real DB-design decision,
+  Sonnet for the rest, per the mix-models rule) since the four touch
+  entirely disjoint files; reviewed file-by-file by the main session and
+  `npm run check` re-run independently before merging.
+  - **Duplicate "Yearly Calendar" poll race (the one DB-touching part)**:
+    confirmed real — `initialize-calendar/route.ts`'s check-then-insert has
+    a genuine gap. Fixed with
+    `supabase/migrations/20261214_polls_weekend_start_unique.sql` (NOT YET
+    APPLIED): a **plain** unique index on `polls.weekend_start_date`, not a
+    partial one. Checked read-only against production first: 5 rows total,
+    0 shared dates, and the only 3 non-yearly-calendar rows are historical
+    (pre-G1 weekend-by-weekend polls); grepped `src/` and confirmed
+    `initialize-calendar/route.ts` is the only remaining code that inserts
+    into `polls` at all (G1 removed the old create/re-poll pages, including
+    whatever used to auto-create those historical rows) — so nothing can
+    ever create a new row that collides with a yearly `YYYY-01-01` row,
+    making the plain index safe (worth knowing: 2027-01-01 really is a
+    Friday, so this would have been a live risk if that old mechanism still
+    existed). The route now catches Postgres `23505` on insert and answers
+    `{ ok: true, created: false, pollId }` by re-reading the winning row,
+    same shape as the existing "already initialized" branch, instead of a
+    500. New `src/lib/yearly-calendar-poll.ts` (unit-tested with a mock
+    Supabase client, same pattern as `rsvp-reminders.test.ts`). **Not
+    verified live**: reproducing the actual two-concurrent-requests race
+    needs the migration applied to a live table — can't do that here.
+  - **Calendar feed (`/api/calendar.ics`) growing forever, plus RFC 5545
+    faults**: the historical-games loop had no limit — capped to the last
+    365 days (a "season of scroll-back" without unbounded growth), without
+    shrinking the separate `playedDates`/`emittedDates` dedup set used above
+    it, so an 11-month-old game still correctly suppresses a stale
+    "confirmed" push for that date even though it no longer gets its own
+    VEVENT. `foldLine` was folding at 75 JS UTF-16 code units, not the 75
+    UTF-8 octets RFC 5545 actually requires — could split a multi-byte
+    character (accent, emoji) mid-byte-sequence for a strict parser; fixed
+    in a new shared, unit-tested `src/lib/ics-fold.ts` (iterates by Unicode
+    code point so a surrogate pair is never torn across a fold). Added
+    `SEQUENCE:0` to every VEVENT in both this feed and the one-off
+    `calendar-share.ts` builder (Outlook expects the property to exist at
+    all to detect updates to an already-synced event; there's no persisted
+    per-event revision counter, so this fixes "property absent" without
+    giving real update-detection across edits — noted as a limitation in
+    the code). Also found and fixed in the RFC pass: `calendar-share.ts`
+    never folded long lines at all (now does, via the same shared helper),
+    its `icsEscape` missed `\r` before a bare `\n` on Windows-style input,
+    and it was missing the trailing CRLF after `END:VCALENDAR`. The
+    deliberate floating-local-time (no TZID) design was left untouched.
+    **Live-verified**: fetched the feed from a real `npx next start -p
+    3204` against production data — correctly capped (confirmed a real
+    2020-12-31 historical game is excluded, 365+ days old), `SEQUENCE:0` on
+    every VEVENT, CRLF line endings, floating local DTSTART preserved.
+    Incidental finding, not fixed (out of scope for C7, pre-existing): the
+    confirmed-poll loop doesn't check `playedDates` before emitting, so a
+    poll whose confirmed date has since actually been played can show up
+    twice (a timed VEVENT and an all-day historical one) — worth a look
+    separately.
+  - **TV countdown clock drift**: investigated rather than assumed either
+    way. Concluded it's a real, if narrow, risk worth a small, fail-open
+    fix — the devices TV mode targets (Fire TV sticks, Chromecast-via-
+    browser, smart-TV browsers) can have their wall-clock epoch wrong
+    (failed/no NTP, a dead RTC battery, NTP-blocking networks that still
+    allow HTTPS) in a way a phone usually doesn't, and this would be a
+    silent, steady-state failure (unlike an hours-off clock, which would
+    usually break TLS and surface as a connectivity error instead). Added
+    `GET /api/server-time` (no auth/DB, just `Date.now()`) and a new shared
+    `useServerSyncedNow()` hook (`src/lib/use-server-synced-now.ts`): one
+    round trip on mount, offset computed via the midpoint-of-round-trip
+    technique (pure, unit-tested `computeClockOffset`), applied for the
+    rest of that page's life — not continuous re-syncing, judged
+    proportionate for a single poker night. Wired into both `TvBoard.tsx`
+    and `LiveSpectatorBoard.tsx` (`/watch`) — sharing it turned out genuinely
+    trivial (both had byte-for-byte identical local `useNow()` hooks), so
+    it wasn't scoped to TV-only after all. Fails open: if the sync fetch
+    fails, the offset stays 0, identical to the old behaviour. **Not
+    verified live**: can't test against a real device with a deliberately
+    wrong clock in this session; verified via the offset-math unit tests
+    and a careful read of the wiring only.
+  - **Bank-holiday fetch timeout + UK/UTC date trace**: added
+    `AbortSignal.timeout(5000)` to `bank-holidays.ts`'s gov.uk fetch
+    (confirmed it coexists with the existing `next: { revalidate }` option,
+    and that a timeout lands in the same fail-soft `catch` as any other
+    fetch error — checked Next's own docs under `node_modules/next/dist/docs`
+    per this app's convention). Traced the UK/UTC claim all the way through
+    rather than assuming it: **the file itself is a non-issue** — its two
+    call sites (`initialize-calendar`'s day-by-day loop,
+    `sunday-playable`'s explicit `?date=` parse) both construct pure
+    calendar-date `Date` objects, never a genuine "now" moment, so the
+    UTC-server-vs-Europe/London mismatch the backlog worried about can't
+    actually manifest in this file's own call chain. (Aside, not fixed —
+    out of scope: `/api/bank-holidays/sunday-playable` has had zero callers
+    anywhere in `src/` since G1 removed the page that used to call it —
+    orphaned, same pattern as `payment_claims`.) **The real bug was
+    elsewhere**: two of the three duplicated `toIsoDate`/"today" helpers the
+    backlog pointed at — `use-next-game.ts` and `PollLoginPrompt.tsx` — used
+    the *visiting browser's own* local timezone for "today," never adopting
+    the UK-anchored `todayUk()` that `PollsCalendarClient.tsx` already got
+    from the E6 fix. A UK player travelling abroad near UK midnight during
+    BST could get the wrong "today" on Home's next-game card and the
+    post-login RSVP prompt. Fixed by extracting `todayUk()` out of
+    `PollsCalendarClient.tsx` into the already-isomorphic, already
+    Europe/London-aware `src/lib/format.ts` and importing it in all three
+    files, killing the 3-way duplication instead of adding a fourth copy.
+    New tests in `format.test.ts` force non-UK runtime timezones (UTC,
+    Pacific/Honolulu) via `process.env.TZ` to prove the UK answer isn't
+    coincidental.
+  - Player-facing bits (the UK-date fix and the lighter calendar feed, plus
+    the TV/watch clock correction) got a changelog entry (v2.12.49); the
+    race-condition fix and the fetch timeout are pure invisible backend
+    hardening and didn't.
+  - `npm run check` green (vitest/eslint/build/tsc).
+
 ## What shipped today (13 Dec), merged into local `main`, not pushed
 
 In order, each built in its own worktree by a subagent, independently reviewed

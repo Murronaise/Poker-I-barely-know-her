@@ -18,6 +18,7 @@ import {
 } from "@/lib/live-spectator";
 import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
@@ -49,16 +50,6 @@ function ago(ms: number) {
   const m = Math.round(s / 60);
   if (m < 60) return `${m} min ago`;
   return `${Math.floor(m / 60)}h ${m % 60}m ago`;
-}
-
-/** Re-render every second for the clock and "updated … ago". */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -166,7 +157,7 @@ function useSpectatorSounds(events: { id: number; type: string }[] | undefined) 
 
 export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
-  const now = useNow();
+  const now = useServerSyncedNow();
   const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
 

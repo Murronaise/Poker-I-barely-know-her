@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.50",
+    date: "December 14, 2026",
+    summary: "Travelling-friendly dates, a lighter calendar feed",
+    items: [
+      { type: "fix", text: "Home's \"next game\" card and the \"you haven't voted yet\" prompt after signing in now work out \"today\" using UK time instead of your device's clock, so they no longer show the wrong day if you're signed in from a different timezone." },
+      { type: "improvement", text: "Your subscribed calendar feed (\"Add to my calendar\") no longer keeps every game you've ever played — just the last year — so it stays a reasonable size instead of growing forever." },
+      { type: "improvement", text: "The TV screen and the watch-along countdown now correct for the device's own clock being wrong, so a TV or streaming stick with a bad system clock still shows the right time left on the blind timer." },
+    ],
+  },
+  {
     version: "2.12.49",
     date: "December 14, 2026",
     summary: "Delete your own account",

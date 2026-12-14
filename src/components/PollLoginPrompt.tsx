@@ -10,6 +10,7 @@ import {
   Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse,
   tallyPoll,
 } from "@/lib/polls";
+import { todayUk } from "@/lib/format";
 
 const FRESH_LOGIN_KEY = "pt:freshLogin";
 const SNOOZE_KEY = "pt:pollPromptSnoozedFor"; 
@@ -58,9 +59,11 @@ export default function PollLoginPrompt() {
       rsvps: (rsvps as Rsvp[]) ?? [],
     };
 
-    // Find upcoming options (next 7 days) where the user hasn't voted
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Find upcoming options (next 7 days) where the user hasn't voted.
+    // UK-anchored "today" (E6) — this is a client component, so raw
+    // `new Date()` would read the visitor's own device timezone, which can
+    // disagree with the UK calendar day near midnight during BST.
+    const today = todayUk();
     const inAWeek = new Date(today);
     inAWeek.setDate(inAWeek.getDate() + 7);
     
@@ -297,6 +300,10 @@ function formatDateLong(iso: string): string {
   });
 }
 
+// Reads back the local Y/M/D of whatever Date it's given — correct here only
+// because todayUk() (used above) already anchors "today" to the UK calendar
+// day before this runs, same convention as src/lib/bank-holidays.ts's
+// toIsoDate.
 function toIsoDate(d: Date): string {
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, "0");
