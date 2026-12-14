@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RebuyBustLog from "@/components/RebuyBustLog";
+import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
 import SettlementSettleButton from "@/components/SettlementSettleButton";
 import ShareGamePosterButton, { useResultsPosterShare } from "@/components/ShareGamePosterButton";
@@ -131,6 +132,23 @@ export default function GameHistoryDetails({
   // Losers who haven't paid: who the WhatsApp reminder would chase.
   const unpaidRows = settlements.filter((s) => !settledPlayers.has(s.from.toLowerCase()));
   const unpaidCount = unpaidRows.length;
+  // Winners who haven't been paid out yet — vacuously "all settled" when
+  // there are no payouts at all.
+  const allPayoutsSettled = payouts.every((p) => settledPlayers.has(p.to.toLowerCase()));
+
+  // F7 "After the game" checklist — local-only "poster shared" tick (see
+  // AfterGameChecklist.tsx for why; no DB field tracks this). Resets every
+  // page load, same as H7's PreGameCheck.
+  const [posterShared, setPosterShared] = useState(false);
+  // Shown only when there's something a data-backed row still flags: a chip
+  // discrepancy, unpaid incoming settlements, or unpaid outgoing payouts.
+  // Deliberately NOT gated on the unpersisted poster checkbox — otherwise a
+  // long-settled game from months ago would show this card on every single
+  // visit purely because that one row always starts unticked. The standalone
+  // "Share results on WhatsApp" button in the Payments tab still works
+  // regardless of whether this card is showing.
+  const showAfterGameChecklist =
+    userIsAdmin && !isDeleted && (!!game.chipDiscrepancyPence || unpaidCount > 0 || !allPayoutsSettled);
 
   // Builds a plain-text WhatsApp chase message (names, amounts, the admin's
   // payment links) and copies it. No server call.
@@ -194,6 +212,21 @@ export default function GameHistoryDetails({
 
   return (
     <>
+    {showAfterGameChecklist && (
+      <AfterGameChecklist
+        hasChipDiscrepancy={!!game.chipDiscrepancyPence}
+        unpaidCount={unpaidCount}
+        allPayoutsSettled={allPayoutsSettled}
+        posterShared={posterShared}
+        onTogglePosterShared={() => setPosterShared((v) => !v)}
+        onViewResults={() => setActiveTab("standings")}
+        onChaseUnpaid={() => {
+          setActiveTab("payments");
+          void copyWhatsAppReminder();
+        }}
+        onViewPayouts={() => setActiveTab("payments")}
+      />
+    )}
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-8 shadow-xl">
       {/* Full-Width Segmented Tab Switcher (Evenly Split) */}
       <div className="flex bg-black/35 border-b border-white/10 p-1 shrink-0 w-full">

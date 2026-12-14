@@ -32,6 +32,34 @@ below is accurate as of the last merge in this stretch.
 In order, each built in its own worktree by a subagent, independently reviewed
 (diff read in full, `npm run check` re-run by the main session), then merged:
 
+- **v2.12.45 F7 (14 Dec)** — "After the game" checklist card at the top of the
+  admin view on the game history page. Built in worktree
+  `wt-after-game-checklist`, branch `feat/after-game-checklist` (not yet
+  merged into local `main` — another engineer was working in parallel in
+  `wt-remove-weekly-polls` on the unrelated G1 removal, so this branch
+  deliberately avoided touching anything under `src/app/games/poll/`,
+  `src/lib/polls.ts`, or poll cron/push routes). New
+  `src/components/AfterGameChecklist.tsx`, rendered above the existing tabbed
+  card in `GameHistoryDetails.tsx`, same `userIsAdmin` gate already used
+  elsewhere on that page. 4 rows, not the backlog's 5 — "chase unpaid
+  players" merged into "tick payments" since both are the same
+  `unpaidCount === 0` condition. Three rows are genuinely data-derived (no
+  new queries): results checked (`game.chipDiscrepancyPence`), payments
+  collected (reuses the page's existing `unpaidRows`/`unpaidCount`), winners
+  paid (new `payouts.every(p => settledPlayers.has(p.to.toLowerCase()))`
+  over data already on the page). The fourth, "share the poster", has no
+  tracking field anywhere (checked — confirmed no `shared_at`/
+  `poster_shared`/`share_count` column exists), so it's an honest
+  un-persisted local checkbox, same precedent as H7's PreGameCheck. The card
+  only shows when one of the three data-backed rows is actually outstanding,
+  not gated on the poster checkbox (which always starts unticked, so that
+  would keep the card showing on every visit to every game, including ones
+  settled months ago); also suppressed on a soft-deleted game. `npm run
+  check` green. Verified live signed-out at desktop and 375px (card
+  correctly absent, no new console/server errors); the admin-only render and
+  the click-through actions were verified by code review only — this session
+  doesn't sign in as the real admin account. See F7 in the backlog doc for
+  the full write-up.
 - **v2.12.44 G5 (14 Dec)** — Removed the "I've paid" self-serve payment-claim
   feature per Toby's I9 answer (remove, not promote — friends pay by bank
   transfer/cash directly). Built in worktree `wt-remove-payment-claims`,
@@ -534,8 +562,9 @@ Should-tier form-label scope shipped, see below), F10's quarterly
 season-wrap alert (the "check" half is done, see above).
 
 Nice-tier: C7, D4 (D3 shipped, see v2.12.35; D4's own backlog text says
-"needs checking" on ROI), F7, F8, F9's other two sub-picks (one sub-pick
-shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above), G1-G3
+"needs checking" on ROI), F8, F9's other two sub-picks (one sub-pick
+shipped, see v2.12.43 above; F6 shipped too, see v2.12.38 above; F7 shipped
+too, see v2.12.45 below), G1-G3
 (G4 shipped, see v2.12.39 above; G5 shipped, see v2.12.44 above), H5 (H4
 shipped, see v2.12.41; H6 and H7 shipped too, see above).
 
