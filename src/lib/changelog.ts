@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.45",
+    date: "December 14, 2026",
+    summary: "An \"After the game\" checklist",
+    items: [
+      { type: "feature", text: "The game page now opens with an \"After the game\" checklist for the host — results checked, poster shared, payments collected and winners paid, ticking itself off from the same data already on the page. It only shows up when something's still outstanding, and tapping an unticked item jumps straight to the right control (e.g. the WhatsApp chase message).", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.44",
     date: "December 14, 2026",
     summary: "Removed the unused \"I've paid\" button",
