@@ -303,6 +303,68 @@ fix — it doesn't work, and a real one would be too risky for what it saves.**
 
 ## Built 14 Dec, NOT yet merged into local `main`
 
+- **H5 (partial — no version bump, pure refactor, not player-facing, so no
+  changelog entry, same convention as D1-D3/D5-D7/D4/H6)**. Built in worktree
+  `wt-h5-live-table-split`, branch `feat/h5-live-table-split`, off a fresh
+  `main` — not yet reviewed/merged by a main session, and per the standing
+  rules, not pushed to `origin/main`. This was handed to a dedicated agent
+  with explicit instructions to treat caution as more important than
+  completeness, given the backlog's own "L/large, risky" sizing and that
+  `LiveGameBoard.tsx` had grown to 2,026 lines by 14 Dec (more features
+  landed in it this session, including chip-count requests). It deliberately
+  stopped after two of the four suggested candidates — 1,474 lines now (27%
+  smaller) — rather than forcing a full decomposition.
+  - **Player roster rows → `src/app/games/[id]/_live/PlayerRosterRows.tsx`**:
+    the `mobileCards`/`tableBody` memo blocks (~300 lines of per-player JSX
+    closing directly over component state) became two presentational
+    components, `MobilePlayerCard` and `PlayerTableRow`, taking the player,
+    rebuy presets and an explicit `PlayerRowHandlers` bundle as props instead
+    — same JSX, same handlers, just passed in rather than closed over.
+  - **Blind schedule/timer → `src/app/games/[id]/_live/useBlindScheduleTimer.ts`**:
+    the schedule/timer state (schedule, maxTime, endsAt, blindLevel,
+    smallBlind, bigBlind, the advance-level dialog's edit state), the clock
+    effect, `applyScheduleAdvance`, and
+    toggle/reset/openConfig/applyConfig/advanceToNextLevel/formatTime moved
+    into a hook. `LiveGameBoard` destructures the hook's return using the
+    exact same variable names, so the persist-to-cloud effect, the render
+    JSX (timer card, mobile strip, `MobileActionBar`, `AdvanceLevelDialog`)
+    and `finalizeGame`'s save (which reads `smallBlind`/`bigBlind`) needed no
+    changes beyond the destructure itself — a standard low-risk hook
+    extraction, not a rename-everything refactor. `showTimerDetails`
+    (an E9 mobile-layout toggle), `timerKeysRef` and its keyboard-shortcut
+    effects, and `showUndoBanner` itself (shared by bust/rebuy/correction,
+    not timer-specific) were deliberately left in `LiveGameBoard`.
+  - **Deliberately NOT extracted**: the "Add a player part way through" and
+    "Host tools" blocks (seat draw, chip counter, chip-request confirm/
+    exchange) — these mutate `players`/`cashOut` directly, the exact
+    money-adjacent state the brief said to touch only as verbatim
+    relocation. Judged that the safe, verified reduction already achieved
+    was a better stopping point than pushing into that coupling under time
+    pressure. A future session can follow the same hook-destructuring
+    pattern (see `useBlindScheduleTimer.ts`'s header comment) if more size
+    reduction is wanted.
+  - **`npm run check` green after every single extraction**, not just the
+    final one (vitest/eslint/`next build --webpack`/tsc).
+  - **Live-verified after every extraction**, using the existing test-game
+    mechanism (`?test=1`, `src/lib/test-games.ts`) against a real
+    `npx next start -p 3216` build — never a real game, never signed in as
+    admin: desktop table and 375px mobile roster cards; rebuy, bust, and
+    undo (both the row button and the undo-banner path) on both layouts;
+    timer start/pause/reset+undo; the manual advance-level dialog via the
+    gear icon, the `B` keyboard shortcut, and Escape to close; the `?`
+    shortcuts dialog and `Space`/`R` shortcuts; a real *scheduled* game
+    (two 1-minute levels) auto-advancing from Level 1 to Level 2 on its own
+    after the level actually ran out, with the correct blinds, event-log
+    entry and "Next: Final level · repeats" preview; a resumed game
+    continuing its running clock correctly from `sessionStorage`, plus a
+    rebuy on that resumed game; and a full End Game → results-screen run
+    with the correct buy-in/cash-out/profit numbers (confirms
+    `finalizeGame`'s reads of the hook's `smallBlind`/`bigBlind` are intact).
+  - **No bugs found or fixed** — this was pure relocation, reviewed line by
+    line against the original to confirm zero behavior change, not a
+    rewrite. See H5 in the backlog doc for the full write-up and why the
+    remaining two candidates were left alone.
+
 - **v2.12.52 E5 (the whole-site "M" pass — the quick pass already shipped as
   v2.12.31)**. Built in worktree `wt-e5-readable-text`, branch
   `feat/e5-readable-text`, off a fresh `main` — not yet reviewed/merged by a
