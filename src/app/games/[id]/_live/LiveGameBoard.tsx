@@ -10,18 +10,14 @@ import {
   CircleDollarSign,
   Settings,
   ArrowRightSquare,
-  Plus,
-  Skull,
   Keyboard,
   ArrowUp,
-  Undo2,
   UserPlus,
   Armchair,
   Coins,
   Clock,
   ChevronDown,
 } from "lucide-react";
-import PlayerAvatar from "@/components/PlayerAvatar";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
   clearLiveGameId,
@@ -58,6 +54,7 @@ import {
 } from "./types";
 import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
+import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
 import ChipRequestsPanel from "./ChipRequestsPanel";
@@ -1229,162 +1226,30 @@ export default function LiveGameBoard({
   const expired = timeLeft === 0;
   const onBreak = isOnBreak(schedule);
 
+  // ===================== Player row handlers (stable bundle) =====================
+  // The row components (PlayerRosterRows.tsx) are pure given a player, the
+  // rebuy presets and this bundle — see that file for why the split is safe
+  // (same handlers, just passed as props instead of closed over inline).
+  const playerRowHandlers: PlayerRowHandlers = {
+    displayMoney,
+    setPlayerInput,
+    clearDraft,
+    commitBuyInChange,
+    commitCashOutChange,
+    bustPlayer,
+    rebuyPlayer,
+    undoBust,
+  };
+
   // ===================== Mobile Cards (memo) =====================
   // A per-player card view used on portrait phones. Same handlers as the
   // table below — inputs, rebuy chips, bust/undo button — laid out for
   // touch instead of a 7-column scrollable spreadsheet. Tablet+ keeps the
   // table because it's the right shape on a wide screen.
   const mobileCards = useMemo(() => {
-    return players.map((p) => {
-      const cashedOut = p.cashOut !== null;
-      const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
-
-      // E9: a settled player shrinks to one compact row (avatar, name, net)
-      // instead of the full buy-in/food/cash-out/rebuy card — on a long
-      // roster that's most of the list by the end of the night, and none of
-      // it is still actionable except Undo.
-      if (cashedOut) {
-        return (
-          <div
-            key={p.name}
-            className="rounded-lg border border-white/5 bg-black/30 opacity-75 px-3 py-2 flex items-center gap-2.5"
-          >
-            <PlayerAvatar
-              name={p.name}
-              avatarUrl={p.avatar_url}
-              size={28}
-              className="rounded-full border border-white/10 shrink-0"
-            />
-            <span className="text-sm font-bold flex-1 truncate">{p.name}</span>
-            <span
-              className={`text-sm font-black tabular-nums shrink-0 ${
-                net >= 0 ? "text-[#39FF14]" : "text-red-400"
-              }`}
-            >
-              {formatMoney(net, { signed: true })}
-            </span>
-            <button
-              onClick={() => undoBust(p.name)}
-              title="Undo cash-out"
-              aria-label={`Undo ${p.name}'s cash-out`}
-              className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border border-red-500/30 transition-colors shrink-0"
-            >
-              <Undo2 size={13} />
-            </button>
-          </div>
-        );
-      }
-
-      return (
-        <div
-          key={p.name}
-          className="rounded-xl border p-3 flex flex-col gap-3 transition-colors bg-white/[0.03] border-white/10"
-        >
-          {/* Header — avatar + name + bust */}
-          <div className="flex items-center gap-3">
-            <PlayerAvatar
-              name={p.name}
-              avatarUrl={p.avatar_url}
-              size={44}
-              className="rounded-full border border-white/10 shrink-0"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-bold truncate">{p.name}</span>
-              </div>
-              <span className="text-xs text-[#39FF14]/70 tabular-nums">
-                {formatMoney(p.buyIn)} in
-              </span>
-            </div>
-            <button
-              onClick={() => bustPlayer(p.name)}
-              title="Mark as busted (cash-out £0)"
-              className="inline-flex items-center gap-1 px-4 min-h-11 min-w-11 rounded-xl bg-white/5 hover:bg-red-500/15 active:bg-red-500/25 hover:text-red-400 hover:border-red-500/30 text-white/60 font-bold text-xs uppercase tracking-widest border border-white/10 transition-colors shrink-0"
-            >
-              <Skull size={14} /> Bust
-            </button>
-          </div>
-
-          {/* Money inputs — 3 columns so they line up vertically */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Buy-in</span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Buy-in for ${p.name}`}
-                  value={displayMoney(p.name, "buyIn", p.buyIn)}
-                  onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
-                  onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
-                  placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50">
-                <Pizza size={10} className="text-yellow-400/70" /> Food
-              </span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Food for ${p.name}`}
-                  value={displayMoney(p.name, "foodSpend", p.foodSpend)}
-                  onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
-                  onBlur={() => clearDraft(p.name, "foodSpend")}
-                  placeholder="0"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50">Cash Out</span>
-              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  pattern="[0-9]*[.,]?[0-9]*"
-                  aria-label={`Cash out for ${p.name}`}
-                  value={displayMoney(p.name, "cashOut", p.cashOut)}
-                  onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
-                  onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
-                  placeholder="—"
-                  className="w-full bg-black/40 border border-white/10 rounded-md min-h-11 py-2 pl-5 pr-2 font-bold text-base text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Rebuy presets + running net */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold tracking-widest uppercase text-white/50 mr-1">Rebuy</span>
-              {rebuyPresets.map((amt) => (
-                <button
-                  key={amt}
-                  onClick={() => rebuyPlayer(p.name, amt)}
-                  title={`Add £${amt} to buy-in`}
-                  className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
-                >
-                  <Plus size={11} />
-                  {formatMoney(amt)}
-                </button>
-              ))}
-            </div>
-            <span className="text-lg font-black tabular-nums shrink-0 text-white/50">
-              {formatMoney(-p.buyIn)}
-            </span>
-          </div>
-        </div>
-      );
-    });
+    return players.map((p) => (
+      <MobilePlayerCard key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
+    ));
     // `inputDrafts` matters: the inputs render via displayMoney(), which reads
     // the draft buffer. A keystroke that changes the draft but not the parsed
     // number (the "." in "6.", the trailing "0" in "6.30") leaves `players`
@@ -1396,154 +1261,10 @@ export default function LiveGameBoard({
 
   // ===================== Spreadsheet ROW (memo) =====================
   const tableBody = useMemo(() => {
-    return players.map((p) => {
-      const cashedOut = p.cashOut !== null;
-      const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
-      return (
-        <tr
-          key={p.name}
-          className={`group border-b border-white/5 last:border-b-0 transition-colors ${
-            cashedOut ? "opacity-60 bg-black/20" : "hover:bg-white/[0.03]"
-          }`}
-        >
-          {/* Player */}
-          <td className="px-3 md:px-4 py-4 sticky left-0 bg-[#0E1117] group-hover:bg-[#161a22] z-10">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <PlayerAvatar
-                name={p.name}
-                avatarUrl={p.avatar_url}
-                size={52}
-                className="rounded-full border border-white/10 shrink-0"
-              />
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-lg font-bold truncate">{p.name}</span>
-              </div>
-            </div>
-          </td>
-
-          {/* Buy-in */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Buy-in for ${p.name}`}
-                value={displayMoney(p.name, "buyIn", p.buyIn)}
-                onChange={(e) => setPlayerInput(p.name, "buyIn", e.target.value)}
-                onBlur={() => { clearDraft(p.name, "buyIn"); commitBuyInChange(p.name); }}
-                placeholder="0"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-[#39FF14] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Rebuy chips */}
-          <td className="px-2 py-4">
-            {!cashedOut && (
-              <div className="flex gap-1 justify-center">
-                {rebuyPresets.map((amt) => (
-                  <button
-                    key={amt}
-                    onClick={() => rebuyPlayer(p.name, amt)}
-                    title={`Add £${amt} to buy-in`}
-                    className="text-sm font-bold tracking-wider uppercase px-2 py-1 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors flex items-center gap-0.5"
-                  >
-                    <Plus size={9} />
-                    {formatMoney(amt)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </td>
-
-          {/* Food */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Food for ${p.name}`}
-                value={displayMoney(p.name, "foodSpend", p.foodSpend)}
-                onChange={(e) => setPlayerInput(p.name, "foodSpend", e.target.value)}
-                onBlur={() => clearDraft(p.name, "foodSpend")}
-                placeholder="0"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-yellow-400 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Cash Out */}
-          <td className="px-2 py-4">
-            <div className="relative w-28 ml-auto">
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
-                £
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                aria-label={`Cash out for ${p.name}`}
-                value={displayMoney(p.name, "cashOut", p.cashOut)}
-                onChange={(e) => setPlayerInput(p.name, "cashOut", e.target.value)}
-                onBlur={() => { clearDraft(p.name, "cashOut"); commitCashOutChange(p.name); }}
-                placeholder="—"
-                className="w-full bg-black/40 border border-white/10 rounded-md py-1 pl-5 pr-2 font-bold text-base md:text-lg text-white focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400 transition-all text-right tabular-nums"
-              />
-            </div>
-          </td>
-
-          {/* Net */}
-          <td className="px-2 py-4 text-right">
-            {cashedOut ? (
-              <span
-                className={`text-lg font-black tabular-nums ${
-                  net >= 0 ? "text-[#39FF14]" : "text-red-400"
-                }`}
-              >
-                {formatMoney(net, { signed: true })}
-              </span>
-            ) : (
-              <span className="text-sm font-mono text-white/50 tabular-nums">{formatMoney(-p.buyIn)}</span>
-            )}
-          </td>
-
-          {/* Action */}
-          <td className="px-2 py-4 pr-3 md:pr-4">
-            <div className="flex justify-end">
-              {cashedOut ? (
-                <button
-                  onClick={() => undoBust(p.name)}
-                  title="Undo cash-out"
-                  className="text-xs flex items-center gap-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border border-red-500/30"
-                >
-                  <Undo2 size={10} /> Undo
-                </button>
-              ) : (
-                <button
-                  onClick={() => bustPlayer(p.name)}
-                  title="Mark as busted (cash-out £0)"
-                  className="text-xs flex items-center gap-1 bg-white/5 text-white/60 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border border-white/10 transition-colors"
-                >
-                  <Skull size={10} /> Bust
-                </button>
-              )}
-            </div>
-          </td>
-        </tr>
-      );
-    });
-    // `inputDrafts` is required here for the same reason as the mobile cards:
-    // decimal keystrokes that don't move the parsed number must still trigger
-    // a re-render or they get swallowed in the input. `rebuyPresets` is read
-    // inside too (the rebuy chip amounts).
+    return players.map((p) => (
+      <PlayerTableRow key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
+    ));
+    // Same reasoning as mobileCards above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players, inputDrafts, rebuyPresets]);
 
