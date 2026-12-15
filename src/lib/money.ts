@@ -38,3 +38,12 @@ export function formatMoney(pounds: number, options: FormatMoneyOptions = {}): s
 export function formatMoneyPence(pence: number, options: FormatMoneyOptions = {}): string {
   return formatMoney((Number.isFinite(pence) ? pence : 0) / 100, options);
 }
+
+/**
+ * True when an already-formatted amount (or percentage) is negative. Checks for
+ * both the true minus formatMoney writes (U+2212) and a plain hyphen, so callers
+ * never need to remember which one a string uses.
+ */
+export function isNegativeFormatted(text: string | null | undefined): boolean {
+  return !!text && (text.startsWith(MINUS) || text.startsWith("-"));
+}

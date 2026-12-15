@@ -11,6 +11,7 @@ import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
+import { isNegativeFormatted } from "@/lib/money";
 import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
@@ -166,7 +167,7 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
 }
 
 function ShiftRow({ change: c, signed }: { change: PositionChange; signed?: boolean }) {
-  const negative = c.value.startsWith("-");
+  const negative = isNegativeFormatted(c.value);
   const valueClass = !signed ? "text-white/70" : negative ? "text-red-400" : "text-[#39FF14]";
   const label =
     c.before === null
