@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.82",
+    date: "December 15, 2026",
+    summary: "Undo on a game vote works again",
+    items: [
+      { type: "fix", category: "Game Polls", text: "Tapping Undo after voting on a game night used to fail with \"Failed to save vote\" and leave you with no vote at all. Undo now puts back exactly what you had before: your old answer if you switched, or no vote if it was your first tap." },
+    ],
+  },
+  {
     version: "2.12.81",
     date: "December 15, 2026",
     summary: "A celebration when you unlock an achievement",
