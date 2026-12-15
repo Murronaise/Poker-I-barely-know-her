@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.90",
+    date: "December 15, 2026",
+    summary: "Home: the Pot tile now matches the other stat tiles",
+    items: [
+      { type: "fix", text: "On Home, the Pot tile was the only stat tile in cyan, so it didn't match Sessions and Biggest Pot next to it. It now uses the same neon green border, glow and icon colour as those tiles. Its numbers and where it links to haven't changed." },
+    ],
+  },
+  {
     version: "2.12.89",
     date: "December 15, 2026",
     summary: "End game: removed the redundant \"Fix\" button",

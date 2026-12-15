@@ -58,8 +58,8 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: loaded,
         value: formatCurrency(totalVolume),
         icon: Coins,
-        tint: "border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 to-transparent hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(34,211,238,0.25)]",
-        color: "text-cyan-400",
+        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
+        color: "text-[#39FF14]",
         href: "/stats",
         ariaLabel: loaded
           ? `Total pot ${formatCurrency(totalVolume)}. Open the breakdown.`
