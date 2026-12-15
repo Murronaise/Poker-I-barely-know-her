@@ -184,6 +184,9 @@ export default function StatsClient({
         id: g.id,
         pot: g.totalPot,
         short: formatGameDate(g.date, { year: false }),
+        // Same date split in two, for the stacked axis label ("31" / "Dec").
+        dayLabel: parsed ? String(parsed.day) : "",
+        monthLabel: parsed ? parsed.monthShort : "",
         year: parsed ? `’${String(parsed.year).slice(-2)}` : "",
         full: formatGameDate(g.date),
         yearNum: parsed?.year ?? null,
@@ -207,6 +210,16 @@ export default function StatsClient({
   // Fit the card width; only a long history on a narrow phone scrolls.
   const chartMinWidth = chartYAxisWidth + 16 + chartData.length * MIN_SESSION_SLOT;
   const chartNeedsScroll = chartBoxWidth > 0 && chartMinWidth > chartBoxWidth;
+  // Width each session gets on the axis. When a one-line date ("31 Dec") won't
+  // fit in that width with a small gap, the date is stacked over two lines
+  // (day, then month) so no chip stack is left without its label.
+  const chartSlotWidth = chartNeedsScroll
+    ? MIN_SESSION_SLOT
+    : chartBoxWidth > 0 && chartData.length > 0
+      ? Math.max(0, chartBoxWidth - chartYAxisWidth - (chartCompact ? 8 : 16)) / chartData.length
+      : 0;
+  // Widest one-line date is about 3.2em; 3.4em plus a 6px gap is the cutoff.
+  const chartStackedLabels = chartSlotWidth < chartTickFont * 3.4 + 6;
 
   const headline = useMemo(() => [
     {
@@ -366,27 +379,39 @@ export default function StatsClient({
                         dataKey="id"
                         stroke="#ffffff40"
                         fontSize={chartTickFont}
-                        // Size-measurement for tick thinning uses the short
-                        // label, the custom tick draws it (plus the year).
-                        tickFormatter={(id) => chartMeta.get(String(id))?.short ?? ""}
+                        // Every session gets its label: Recharts' own
+                        // thinning (preserveStartEnd) silently dropped some,
+                        // so the custom tick below draws all of them, stacked
+                        // over two lines when a one-line date won't fit.
+                        interval={0}
                         tick={(props: { x: number | string; y: number | string; payload: { value: unknown } }) => {
                           const row = chartMeta.get(String(props.payload.value));
+                          const lines =
+                            chartStackedLabels && row?.monthLabel
+                              ? [row.dayLabel, row.monthLabel]
+                              : [row?.short ?? ""];
                           return (
                             <g transform={`translate(${props.x},${props.y})`}>
-                              <text dy={12} textAnchor="middle" fill="#ffffff80" fontSize={chartTickFont}>
-                                {row?.short ?? ""}
-                              </text>
+                              {lines.map((text, i) => (
+                                <text
+                                  key={i}
+                                  dy={12 + 13 * i}
+                                  textAnchor="middle"
+                                  fill="#ffffff80"
+                                  fontSize={chartTickFont}
+                                >
+                                  {text}
+                                </text>
+                              ))}
                               {multiYear && row?.year ? (
-                                <text dy={25} textAnchor="middle" fill="#ffffff59" fontSize={10}>
+                                <text dy={12 + 13 * lines.length} textAnchor="middle" fill="#ffffff59" fontSize={10}>
                                   {row.year}
                                 </text>
                               ) : null}
                             </g>
                           );
                         }}
-                        height={multiYear ? 38 : 30}
-                        interval="preserveStartEnd"
-                        minTickGap={6}
+                        height={chartStackedLabels ? (multiYear ? 48 : 34) : multiYear ? 38 : 30}
                         axisLine={false}
                         tickLine={false}
                       />

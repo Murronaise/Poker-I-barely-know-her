@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.95",
+    date: "December 15, 2026",
+    summary: "Stats: every session in the pot chart now has its date",
+    items: [
+      { type: "fix", text: "On the Stats page, the \"Pot Size Per Session\" chart on a phone was hiding some of the dates under its chip stacks, so a session could appear with no date to tell it apart. Every session now shows its date. When the chart is too narrow for a date on one line, it's stacked over two lines (day, then month) instead." },
+    ],
+  },
+  {
     version: "2.12.94",
     date: "December 15, 2026",
     summary: "New Game: 60-minute blind timer preset",
