@@ -258,6 +258,22 @@ able to see it's actually being looked at, not just sent into a void.
 |---|------|-----------------|-------|
 | CH1 | **"Coming up" section on the What's New / Changelog page.** Extends FB1's inbox with a status beyond seen/done (e.g. received → planned → in progress → done) and an optional short admin-written public blurb per item. The Changelog page (which already lists versions newest-first) gets a new section above the version list showing anything currently "planned" or "in progress," in Toby's own words, not the raw feedback text. Depends on FB1 shipping first. The nav's "More" menu (Leaderboards / Stats / Rivals / What's New / Install the app) is the natural place for both FB1's entry point and UX2-3's how-to page, alongside the existing What's New link. | Sonnet / medium | B |
 
+### Changelog: fix the bloat — Toby's own complaint, 15 Dec
+
+Toby's words: "it feels bloated and hard to see what was added when." Checked
+the actual page: `src/app/changelog/page.tsx` already collapses each version
+by default and shows its date in the header — but it's a flat list of every
+version ever shipped. `src/lib/changelog.ts` is 1,194 lines, well over 100
+releases, several of them same-day patches sitting as separate near-identical
+rows. That's the bloat: no grouping by month, no merging of same-day
+releases. Should ship **before** CH1, not after — CH1 adds a whole new
+section on top of this same page, which only makes the problem worse if the
+underlying list isn't cleaned up first.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| CH2 | **Group the changelog by month; merge same-day releases.** Two changes to `src/app/changelog/page.tsx` (plus a new grouping helper in `src/lib/changelog.ts`, alongside the existing `groupItemsByCategory`/`groupItemsByType`): (1) a sticky month header (e.g. "December 2026") over each month's versions, with only the current month expanded by default and older months collapsed as one unit; (2) several releases dated the same day merge into a single entry instead of sitting as separate rows. Both approved — A+B together, Toby's words. | Sonnet / medium | B |
+
 ---
 
 ## Build order (15 Dec) — starting now
@@ -301,14 +317,15 @@ has to be settled before that item is picked up, not during it.
 | 4 | R2 — chip-stack timeline chart | Low/medium effort, data already logged (`game_events`). |
 | 5 | R6 — informal side-bets | Medium effort, independent. |
 | — | *Week 1 ends here* | |
-| 6 | M4 — admin attendance analytics | No new tables, pure derivation. |
-| 7 | M5 — multi-host support | Small, safe Admin UI over an existing boolean. |
-| 8 | UX2-3 — "how it works" page | Medium effort, independent. |
-| 9 | UI-2 — Stats page chart consistency | Doesn't need to wait on UI-1 (pot size is never negative). |
-| 10 | UI-9 — profile picture crop/reposition tool | Medium effort, independent. |
-| 11 | UI-12 — medal icons on Season Race | Cheap, reuses existing Leaderboards styling. |
-| 12 | UI-13 — chip-stack blind timer | Medium effort, independent. |
-| 13 | **CH1 — changelog "coming up" section** | **Blocked until Track A's FB1 (#16) merges** — don't start this before then. Last item on Track B for that reason, not because it's hard. |
+| 6 | **CH2 — group changelog by month, merge same-day releases** | Toby's own complaint ("bloated, hard to see what was added when"), and it has to land before CH1 — no point adding a new section to a page that's still hard to scan. |
+| 7 | M4 — admin attendance analytics | No new tables, pure derivation. |
+| 8 | M5 — multi-host support | Small, safe Admin UI over an existing boolean. |
+| 9 | UX2-3 — "how it works" page | Medium effort, independent. |
+| 10 | UI-2 — Stats page chart consistency | Doesn't need to wait on UI-1 (pot size is never negative). |
+| 11 | UI-9 — profile picture crop/reposition tool | Medium effort, independent. |
+| 12 | UI-12 — medal icons on Season Race | Cheap, reuses existing Leaderboards styling. |
+| 13 | UI-13 — chip-stack blind timer | Medium effort, independent. |
+| 14 | **CH1 — changelog "coming up" section** | **Blocked until Track A's FB1 (#16) merges** — don't start this before then. Last item on Track B for that reason, not because it's hard. |
 
 ### Solo (needs Toby, not split across tracks)
 
@@ -332,7 +349,7 @@ actually exists.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, UI-12, UI-13, UI-14, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, UI-12, UI-13, UI-14, CH1, CH2.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
