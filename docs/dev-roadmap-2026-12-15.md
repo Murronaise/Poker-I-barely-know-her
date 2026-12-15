@@ -189,6 +189,20 @@ data) rather than guessing. Screenshots and exact locations below.
 | UI-4 | **Fix the player-card sparkline for 1-2 session players.** Confirmed live on a real 1-session player's card: with only one data point, the "trend" renders as an odd angular solid wedge instead of a sensible mark. Special-case low-session players (a dot, or no sparkline below 2-3 games). | Haiku / low | A |
 | UI-5 | **Colour-accent the Home page's four stat tiles.** The Calendar, Awards Night and Season Race cards each get their own coloured border/glow (teal, gold, green) tied to their icon. The Sessions/Pot/Players/Biggest Pot tiles below them are plain grey boxes despite already having coloured icons — a matching subtle tint per tile would make the dashboard read as one consistent system. | Haiku / low | A |
 
+## Round 5 (15 Dec) — full-site pass, signed in as Toby · **Approved**
+
+Checked every signed-out page, then had Toby sign in (in the browser pane
+himself — his credentials, never entered by me) to check Account, Home
+signed-in, and the Admin hub.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| UI-6 | **Home's calendar banner truncates awkwardly once signed in.** Signed out it reads "Vote on the next date" in full. Signed in, "LOG IN" becomes "VOTE NOW" (wider), squeezing the heading down to "Vote on the next d...". Confirmed live on Toby's own account. Let the heading wrap to a second line, or shorten it responsively, instead of truncating mid-word. | Haiku / low | A |
+| UI-7 | **Explain the bank-holiday star on the poll calendar.** Some dates show a small gold star (confirmed in `PollsCalendarClient.tsx`: `option.is_bank_holiday`) meaning "bank holiday weekend" — explained in the per-date detail sheet, but not in the calendar's own legend, and marked `aria-hidden` so even a screen reader gets nothing. Add it to the legend row and give the grid icon a label. | Haiku / low | B |
+
+Admin hub, Login, Install and Account pages all checked out clean — no new
+issues. Live table not yet checked (needs an active game); next step.
+
 ### Changelog: a "Coming up" section — Toby's own request
 
 Ties directly to FB1: once feedback has somewhere to land, players should be
@@ -203,7 +217,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3, UI-4 and UI-5 (the cheapest items) split across both
+   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6 and UI-7 (the cheapest items) split across both
    tracks, running in parallel across your two accounts.
 2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3 and
    UI-2, one or two per track at a time, each reviewed and merged before the
@@ -225,7 +239,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, CH1.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
