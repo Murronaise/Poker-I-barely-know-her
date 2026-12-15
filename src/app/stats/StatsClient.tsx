@@ -31,6 +31,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
+import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import BackLink from "@/components/BackLink";
@@ -58,13 +59,25 @@ function useElementWidth<T extends HTMLElement>() {
 // Rendered by the server page (./page.tsx) with the games from the shared
 // server cache, so the numbers are in the HTML and the phone makes no
 // Supabase calls for them.
-export default function StatsClient({ initialGames }: { initialGames: HistoricalGame[] }) {
+export default function StatsClient({
+  initialGames,
+  aliasPairs,
+}: {
+  initialGames: HistoricalGame[];
+  /** Admin name merges as [alias, canonical] pairs. */
+  aliasPairs: [string, string][];
+}) {
   const isMounted = useIsMounted();
   const router = useRouter();
   const [chartBoxRef, chartBoxWidth] = useElementWidth<HTMLDivElement>();
   const [chartScrolledToEnd, setChartScrolledToEnd] = useState(false);
 
-  const gamesList = initialGames;
+  // Stats use the games with name merges applied; the cache below keeps the
+  // names as written on the night because money screens read it.
+  const gamesList = useMemo(
+    () => applyAliasesToGames(initialGames, aliasMapFromPairs(aliasPairs)),
+    [initialGames, aliasPairs],
+  );
   // Data always arrives with the page now; kept so the skeleton branch below
   // stays available if that ever changes.
   const loaded = true;

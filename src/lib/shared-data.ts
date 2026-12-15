@@ -24,6 +24,7 @@ import type { HistoricalGame } from "./historical-games";
 import { fetchSavedGamesOrThrow } from "./games-db";
 import { getEffectiveHistoricalGamesWith } from "./game-store";
 import { SHARED_DATA_TAG } from "./shared-data-tag";
+import { aliasMapFromRows, applyAliasesToGames } from "./player-aliases";
 
 export { SHARED_DATA_TAG };
 
@@ -34,8 +35,15 @@ export const SAFETY_REVALIDATE_SECONDS = 300;
 export type DirectoryEntry = { userId: string; playerName: string };
 
 export type SharedData = {
-  /** Effective games, newest first (same as fetchEffectiveGames). */
+  /** Effective games, newest first (same as fetchEffectiveGames), with names
+   *  exactly as written on the night. Use for money screens (settlements,
+   *  who-paid-whom, the per-game page). */
   games: HistoricalGame[];
+  /** The same games with admin name merges applied ("Tobby" -> "Toby"), for
+   *  every stats screen: leaderboards, seasons, awards, profiles, recaps. */
+  statGames: HistoricalGame[];
+  /** Name merges as [lowercase alias, canonical name] pairs. */
+  aliasPairs: [string, string][];
   /** players.name -> avatar_url, only players with a picture. */
   avatarMap: Record<string, string>;
   /** Registered accounts (user_directory), newest first, capped at 500. */
@@ -59,7 +67,7 @@ function anonClient(): SupabaseClient {
 // Throws on any read error so a failed read is never cached.
 async function loadSharedData(): Promise<SharedData> {
   const sb = anonClient();
-  const [saved, deleted, players, directory, settlements] = await Promise.all([
+  const [saved, deleted, players, directory, settlements, aliasRows] = await Promise.all([
     fetchSavedGamesOrThrow(sb),
     sb.from("deleted_games").select("game_id"),
     sb.from("players").select("name, avatar_url"),
@@ -69,8 +77,11 @@ async function loadSharedData(): Promise<SharedData> {
       .order("created_at", { ascending: false })
       .limit(500),
     sb.from("game_settlements").select("game_id, player_key"),
+    sb.from("player_aliases").select("alias_lower, canonical_name"),
   ]);
-  for (const r of [deleted, players, directory, settlements]) {
+  // A failed merges read must fail the whole load (and so never be cached):
+  // caching "no merges" would split merged players apart for five minutes.
+  for (const r of [deleted, players, directory, settlements, aliasRows]) {
     if (r.error) throw r.error;
   }
 
@@ -83,6 +94,10 @@ async function loadSharedData(): Promise<SharedData> {
   });
 
   const games = getEffectiveHistoricalGamesWith(deletedIds, saved);
+  const aliases = aliasMapFromRows(
+    (aliasRows.data ?? []) as { alias_lower: string; canonical_name: string }[],
+  );
+  const statGames = applyAliasesToGames(games, aliases);
   const directoryEntries: DirectoryEntry[] = (directory.data ?? [])
     .filter((r: { user_id: string | null; player_name: string | null }) => r.user_id && r.player_name)
     .map((r: { user_id: string; player_name: string }) => ({
@@ -96,9 +111,14 @@ async function loadSharedData(): Promise<SharedData> {
   (players.data ?? []).forEach((p: { name: string }) => allPlayerNamesSet.add(p.name));
   directoryEntries.forEach((d) => allPlayerNamesSet.add(d.playerName));
   games.forEach((g) => g.players.forEach((p) => allPlayerNamesSet.add(p.name)));
+  // Merged names resolve to the canonical player, so a profile link for the
+  // canonical name always finds them.
+  aliases.forEach((canonical) => allPlayerNamesSet.add(canonical));
 
   return {
     games,
+    statGames,
+    aliasPairs: [...aliases.entries()],
     avatarMap,
     directory: directoryEntries,
     settlements: (settlements.data ?? []).map(
@@ -108,7 +128,7 @@ async function loadSharedData(): Promise<SharedData> {
   };
 }
 
-const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v1"], {
+const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v2"], {
   tags: [SHARED_DATA_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });

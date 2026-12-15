@@ -1,6 +1,7 @@
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency, gameDateKey } from "./format";
 import { computeSeason, gamesInSeason, parseSeasonId, type Season } from "./seasons";
+import { isWin } from "./win-rule";
 
 // ---------------------------------------------------------------------------
 // End-of-year awards night
@@ -251,7 +252,7 @@ function biggestWinnerAward(all: Player[]): Award | null {
 function luckiestNightAward(all: Player[]): Award | null {
   type L = { p: Player; n: Night };
   const cands: L[] = [];
-  for (const p of all) for (const n of p.nights) if (n.net > EPS) cands.push({ p, n });
+  for (const p of all) for (const n of p.nights) if (isWin(n.net)) cands.push({ p, n });
   cands.sort((a, b) =>
     Math.abs(a.n.net - b.n.net) > EPS ? b.n.net - a.n.net
       : a.n.key.localeCompare(b.n.key) || a.n.order - b.n.order || a.p.name.localeCompare(b.p.name));

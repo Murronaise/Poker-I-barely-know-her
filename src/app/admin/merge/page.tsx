@@ -59,7 +59,7 @@ export default async function AdminMergePage() {
               Player Merge
             </h1>
             <p className="text-white/50 text-base mt-2">
-              Collapse duplicate names (case variants, typos) so they roll up into one roster entry.
+              Merge duplicate names (case variants, typos) so they count as one player in leaderboards, seasons, awards, badges and profiles. Who owes what stays under the name written on the night.
             </p>
           </div>
         </div>
@@ -71,7 +71,9 @@ export default async function AdminMergePage() {
             </h2>
             <p className="text-xs text-white/60 mb-3">
               These names show up with multiple capitalisations across the
-              session log. Adding an alias for one of them collapses them all.
+              session log. Capitalisation differences already count as the same
+              player in the stats; add a merge below for real spelling
+              differences (typos, nicknames).
             </p>
             <ul className="flex flex-col gap-1.5">
               {variantSuggestions.map((s) => (

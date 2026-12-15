@@ -29,7 +29,7 @@ export default async function QuarterWrapPage({
   // recap). This route is strictly a closing summary.
   if (!isSeasonFinished(season, now)) notFound();
 
-  const { games: allGames, avatarMap } = await getSharedData();
+  const { statGames: allGames, avatarMap } = await getSharedData();
   const seasonGames = gamesInSeason(allGames, season);
   if (seasonGames.length === 0) notFound();
 

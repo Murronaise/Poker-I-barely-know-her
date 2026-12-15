@@ -1,5 +1,6 @@
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency } from "./format";
+import { isWin, isLoss } from "./win-rule";
 
 export type LeaderboardRow = {
   rank: number;
@@ -105,7 +106,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     const netLifetime = sessions.reduce((sum, s) => sum + s.net, 0);
     const totalBuyIn = sessions.reduce((sum, s) => sum + s.buyIn, 0);
     const totalFood = sessions.reduce((sum, s) => sum + s.food, 0);
-    const winSessions = sessions.filter(s => s.net >= 0).length;
+    const winSessions = sessions.filter((s) => isWin(s.net)).length;
     const winRate = n > 0 ? (winSessions / n) * 100 : 0;
 
     const worstNet = sessions.reduce((worst, s) => Math.min(worst, s.net), sessions[0]?.net ?? 0);
@@ -147,8 +148,8 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       roi,
       comeback,
       formNet,
-      winStreak: longestRun(sessions, (s) => s.net > EPS),
-      lossStreak: longestRun(sessions, (s) => s.net < -EPS),
+      winStreak: longestRun(sessions, (s) => isWin(s.net)),
+      lossStreak: longestRun(sessions, (s) => isLoss(s.net)),
     };
   });
   type PlayerStat = (typeof playerStats)[number];

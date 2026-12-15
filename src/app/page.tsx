@@ -8,10 +8,11 @@ import { getSharedData } from "@/lib/shared-data";
 export const revalidate = 300;
 
 export default async function Home() {
-  const { games, avatarMap, directory } = await getSharedData();
+  const { games, aliasPairs, avatarMap, directory } = await getSharedData();
   return (
     <Dashboard
       initialGames={games}
+      aliasPairs={aliasPairs}
       avatarMap={avatarMap}
       registeredNames={directory.map((d) => d.playerName)}
       renderedAt={new Date().toISOString()}

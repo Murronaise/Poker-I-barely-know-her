@@ -5,6 +5,9 @@
 import { supabase } from "@/lib/supabase";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchAliasMap } from "@/lib/aliases-db";
+import { applyAliasesToGames } from "@/lib/player-aliases";
+import { isWin } from "@/lib/win-rule";
 import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
@@ -30,8 +33,17 @@ export async function fetchGameForOg(id: string): Promise<HistoricalGame | null>
   return (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
 }
 
+/**
+ * Every game, for the share images and recap/profile cards. These are all
+ * stats, so admin name merges are applied ("Tobby" and "Toby" are one player).
+ * A failed merges read just means no merges: the images are best-effort.
+ */
 export async function fetchAllGamesForOg(): Promise<HistoricalGame[]> {
-  return fetchEffectiveGames(supabase);
+  const [games, aliases] = await Promise.all([
+    fetchEffectiveGames(supabase),
+    fetchAliasMap(supabase),
+  ]);
+  return applyAliasesToGames(games, aliases);
 }
 
 /** Same year test the recap page uses. */
@@ -64,7 +76,7 @@ export function aggregatePlayers(games: HistoricalGame[]): PlayerAgg[] {
       }
       a.games += 1;
       a.net += net;
-      if (net >= 0) a.wins += 1; // matches the profile page's win-rate rule
+      if (isWin(net)) a.wins += 1; // the shared win rule: strictly above £0
       if (net > a.best) a.best = net;
     }
   }

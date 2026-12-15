@@ -24,7 +24,8 @@ export default async function LeaderboardsPage({
 }) {
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
-  const { games: effectiveGames, avatarMap } = await getSharedData();
+  // statGames = games with admin name merges applied, so a merged player is one row.
+  const { statGames: effectiveGames, avatarMap } = await getSharedData();
 
   const resolvedParams = searchParams ? await searchParams : {};
 

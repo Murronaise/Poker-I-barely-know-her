@@ -20,6 +20,8 @@ import { useEffect, useMemo, useState } from "react";
 import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
+import { isWin } from "@/lib/win-rule";
+import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { isRegistered, type RegisteredPlayerMap } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
@@ -59,7 +61,7 @@ function computeSeedPlayers(games: HistoricalGame[]): PlayerRow[] {
 
   return [...byName.entries()].map(([name, sessions]) => {
     const profit = sessions.reduce((sum, s) => sum + s.net, 0);
-    const wins = sessions.filter((s) => s.net >= 0).length;
+    const wins = sessions.filter((s) => isWin(s.net)).length;
     const winRate = Math.round((wins / sessions.length) * 100);
     // Running cumulative net — drives the sparkline trend.
     const trend = sessions.reduce<number[]>((acc, s) => {
@@ -117,12 +119,19 @@ function computeLocalPlayers(seed: PlayerRow[]): { rows: PlayerRow[]; avatarMap:
 type Props = {
   /** Effective games, newest first, from the server cache. */
   games: HistoricalGame[];
+  /** Admin name merges as [alias, canonical] pairs. */
+  aliasPairs: [string, string][];
   avatarMap: Record<string, string>;
   /** Registered accounts' player names (user_directory), newest first. */
   registeredNames: string[];
 };
 
-export default function PlayersClient({ games, avatarMap: serverAvatarMap, registeredNames }: Props) {
+export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: serverAvatarMap, registeredNames }: Props) {
+  // The roster and its stats use the games with name merges applied.
+  const games = useMemo(
+    () => applyAliasesToGames(rawGames, aliasMapFromPairs(aliasPairs)),
+    [rawGames, aliasPairs],
+  );
   // Players added only in this browser (localStorage) are read after mount so
   // the server render and the first client render match.
   const mounted = useIsMounted();
@@ -162,9 +171,11 @@ export default function PlayersClient({ games, avatarMap: serverAvatarMap, regis
   }, []);
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
+  // (names as written on the night; money screens read this cache)
   useEffect(() => {
-    setGameStoreCache(games);
-  }, [games]);
+    setGameStoreCache(rawGames);
+  }, [rawGames]);
+
 
   const seedPlayers = useMemo(() => computeSeedPlayers(games), [games]);
 

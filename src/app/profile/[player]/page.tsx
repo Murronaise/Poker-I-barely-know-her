@@ -1,5 +1,6 @@
 import { getSharedData } from "@/lib/shared-data";
 import { resolvePlayerNameFromSlug } from "@/lib/registered-players";
+import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
 import ProfileClient from "./ProfileClient";
 
 // Built on the server from the shared cache (src/lib/shared-data.ts), so the
@@ -15,7 +16,7 @@ export default async function ProfilePage({
 }) {
   const { player } = await params;
 
-  const { games, avatarMap, directory, settlements, allPlayerNames } = await getSharedData();
+  const { games, aliasPairs, avatarMap, directory, settlements, allPlayerNames } = await getSharedData();
 
   // Find the real stored name whose profileSlug() matches this URL slug
   // (e.g. "jo-jo" -> "Jo-Jo", "dj" -> "DJ") instead of guessing it by
@@ -24,8 +25,12 @@ export default async function ProfilePage({
   // for a slug that matches nothing we know about yet (e.g. a typo'd URL, or
   // a brand-new player with zero games/avatar/account so far).
   const resolvedName = resolvePlayerNameFromSlug(player, allPlayerNames);
-  const playerName =
-    resolvedName ?? player.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  // A merged name (e.g. "Tobby") opens the canonical player's profile ("Toby"),
+  // because that is the name their stats are filed under.
+  const playerName = canonicalisePlayerName(
+    resolvedName ?? player.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    aliasMapFromPairs(aliasPairs),
+  );
   const lower = playerName.toLowerCase();
 
   // Case-insensitive, like the old `ilike` lookups.
@@ -36,6 +41,7 @@ export default async function ProfilePage({
     <ProfileClient
       playerName={playerName}
       initialGames={games}
+      aliasPairs={aliasPairs}
       initialAvatarUrl={avatarKey ? avatarMap[avatarKey] : null}
       ownerUserId={owner?.userId ?? null}
       settlementPairs={settlements}

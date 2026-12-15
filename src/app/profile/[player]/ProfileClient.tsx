@@ -44,6 +44,8 @@ import CollapsibleSection from "@/components/CollapsibleSection";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
+import { isWin, isLoss } from "@/lib/win-rule";
+import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -76,6 +78,8 @@ type Props = {
   playerName: string;
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** Admin name merges as [alias, canonical] pairs. */
+  aliasPairs: [string, string][];
   /** This player's avatar from the database, if they have one. */
   initialAvatarUrl: string | null;
   /** user_id of the account that owns this player name, if any. */
@@ -89,6 +93,7 @@ type Props = {
 export default function ProfileClient({
   playerName,
   initialGames,
+  aliasPairs,
   initialAvatarUrl,
   ownerUserId,
   settlementPairs,
@@ -117,17 +122,24 @@ export default function ProfileClient({
 
   // Legacy per-browser "deleted" list (empty for almost everyone), applied
   // only after mount so the first render matches the server.
-  const games = useMemo(() => {
+  const rawGames = useMemo(() => {
     if (!isMounted) return initialGames;
     const localDeleted = getDeletedGameIds();
     return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
   }, [isMounted, initialGames]);
   const loaded = true;
 
-  // Warm the browser-side games cache so other pages that read it open instantly.
+  // Warm the browser-side games cache (names as written on the night, since
+  // money screens read it) so other pages open instantly.
   useEffect(() => {
-    setGameStoreCache(games);
-  }, [games]);
+    setGameStoreCache(rawGames);
+  }, [rawGames]);
+
+  // The profile's numbers use the games with name merges applied.
+  const games = useMemo(
+    () => applyAliasesToGames(rawGames, aliasMapFromPairs(aliasPairs)),
+    [rawGames, aliasPairs],
+  );
 
   const settlements = useMemo<SettlementsByGame>(() => {
     const m: SettlementsByGame = new Map();
@@ -313,7 +325,7 @@ export default function ProfileClient({
     const biggestLoss = sessions.length > 0 ? Math.min(...sessions.map((s) => s.net)) : 0;
     const totalFoodSpend = sessions.reduce((sum, s) => sum + s.food, 0);
     const totalNet = sessions.reduce((sum, s) => sum + s.net, 0);
-    const winsCount = sessions.filter((s) => s.net >= 0).length;
+    const winsCount = sessions.filter((s) => isWin(s.net)).length;
     const winRatePct = sessions.length > 0 ? Math.round((winsCount / sessions.length) * 100) : 0;
     const avgBuyIn = sessions.length > 0 ? sessions.reduce((sum, s) => sum + s.buyIn, 0) / sessions.length : 0;
     return { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn };
@@ -360,13 +372,19 @@ export default function ProfileClient({
   }, [performanceData]);
 
   const { streakCount, streakWin, longestWinStreak, longestLossStreak } = useMemo(() => {
+    // Current streak, newest night first. A break-even night is neither a win
+    // nor a loss, so it breaks a streak (and a streak that starts with one
+    // doesn't exist).
     let streakCount = 0;
     let streakWin = true;
     for (const s of playerSessions) {
+      const win = isWin(s.net);
+      const loss = isLoss(s.net);
+      if (!win && !loss) break;
       if (streakCount === 0) {
-        streakWin = s.net >= 0;
+        streakWin = win;
         streakCount = 1;
-      } else if ((streakWin && s.net >= 0) || (!streakWin && s.net < 0)) {
+      } else if (win === streakWin) {
         streakCount++;
       } else {
         break;
@@ -378,15 +396,10 @@ export default function ProfileClient({
     let runWin = 0;
     let runLoss = 0;
     for (const s of [...playerSessions].reverse()) {
-      if (s.net >= 0) {
-        runWin += 1;
-        runLoss = 0;
-        if (runWin > longestWinStreak) longestWinStreak = runWin;
-      } else {
-        runLoss += 1;
-        runWin = 0;
-        if (runLoss > longestLossStreak) longestLossStreak = runLoss;
-      }
+      runWin = isWin(s.net) ? runWin + 1 : 0;
+      runLoss = isLoss(s.net) ? runLoss + 1 : 0;
+      if (runWin > longestWinStreak) longestWinStreak = runWin;
+      if (runLoss > longestLossStreak) longestLossStreak = runLoss;
     }
     return { streakCount, streakWin, longestWinStreak, longestLossStreak };
   }, [playerSessions]);
@@ -635,7 +648,7 @@ export default function ProfileClient({
         {/* Running balance tile — only renders for non-admin players with an
             actual outstanding balance. Self-suppresses for the admin and
             for genuinely-clean accounts. */}
-        <PlayerOutstandingBalance playerName={playerName} games={games} settlements={settlements} />
+        <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} />
 
         {/* Lifetime Performance Chart — collapsible. Stroke + fill flip red
             when the player's cumulative net is below £0 so the colour matches

@@ -39,7 +39,7 @@ export default async function YearlyRecapPage({
   const year = parseYear(yearParam);
   if (!year) notFound();
 
-  const { games: allGames, avatarMap } = await getSharedData();
+  const { statGames: allGames, avatarMap } = await getSharedData();
   const games = allGames.filter((g) => yearOfDate(g.date) === year);
   if (games.length === 0) notFound();
 

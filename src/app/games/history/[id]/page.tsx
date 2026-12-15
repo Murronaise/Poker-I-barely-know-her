@@ -14,6 +14,11 @@ import GameHistoryDetails from "./GameHistoryDetails";
 import { fetchGameNote } from "@/lib/game-notes-db";
 import { compareGamesNewestFirst } from "@/lib/game-store";
 import { newlyEarned } from "@/lib/achievements";
+import {
+  aliasMapFromPairs,
+  applyAliasesToGames,
+  canonicalisePlayerName,
+} from "@/lib/player-aliases";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
@@ -107,9 +112,21 @@ export default async function HistoricalGamePage({
   }
 
   // Achievements this game unlocked: games up to and including it vs before.
-  const allGames = shared.games.filter((g) => g.id !== game.id);
-  const upToHere = [game, ...allGames.filter((g) => compareGamesNewestFirst(g, game) > 0)];
+  // Badges are stats, so name merges apply here ("Tobby" earns it for "Toby").
+  const aliases = aliasMapFromPairs(shared.aliasPairs);
+  const [statGame] = applyAliasesToGames([game], aliases);
+  const allGames = applyAliasesToGames(
+    shared.games.filter((g) => g.id !== game.id),
+    aliases,
+  );
+  const upToHere = [statGame, ...allGames.filter((g) => compareGamesNewestFirst(g, statGame) > 0)];
   const unlocked = newlyEarned(upToHere.slice(1), upToHere);
+  // The unlock chips look the picture up by the merged name.
+  for (const p of game.players) {
+    const canonical = canonicalisePlayerName(p.name, aliases);
+    const url = shared.avatarMap[canonical] ?? shared.avatarMap[p.name];
+    if (url && canonical !== p.name) avatarMap[canonical] = url;
+  }
 
   // Net = pure poker performance (cash-out minus buy-in). Food is handled
   // separately via the food-settlement section, so we don't subtract it here.

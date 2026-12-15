@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.57",
+    date: "December 15, 2026",
+    summary: "Stats now agree everywhere",
+    items: [
+      { type: "fix", text: "A break-even night (you finish exactly £0) is no longer counted as a win. Before, the leaderboards, win rates and badges treated it as one while the season tables didn't, so the numbers disagreed. Now a win always means finishing above £0, everywhere: win rates, win streaks, the home dashboard, your profile and the badges. A break-even night also no longer counts as a loss, so it breaks a losing streak too, and it shows as a grey dash instead of a W or L." },
+      { type: "fix", text: "The \"In The Black\" and \"Comeback Kid\" badges no longer disappear. Once your lifetime total has gone above £0 after 5+ sessions, the badge is yours for good, dated to the night that did it, even if a rough night later dips you back down. It also stops the same badge being announced twice." },
+      { type: "fix", adminOnly: true, text: "Player Merge now really merges. If you merge \"Tobby\" into \"Toby\", they count as one player on the leaderboards, season tables, awards, badges, profiles, rivals, recaps and share images, including their wins and streaks. Visiting the old name's profile opens the merged player's. Who owes what is still kept under the name written on the night, so no payments or balances change." },
+    ],
+  },
+  {
     version: "2.12.56",
     date: "December 15, 2026",
     summary: "Pay winners now nets off what they owe you",

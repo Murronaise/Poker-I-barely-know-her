@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import type { HistoricalGame } from "@/lib/historical-games";
+import { isWin, isLoss } from "@/lib/win-rule";
 import type { PlayerLifetimeStats } from "./lifetime-stats";
 
 type Props = {
@@ -52,7 +53,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
             <span
               key={r.id}
               title={formatMoney(r.net, { signed: true })}
-              className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full ${r.net >= 0 ? "bg-[#39FF14]" : "bg-red-400"}`}
+              className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full ${isWin(r.net) ? "bg-[#39FF14]" : isLoss(r.net) ? "bg-red-400" : "bg-white/30"}`}
             />
           ))}
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePlayerAchievements } from "./achievements";
+import { evaluatePlayerAchievements, newlyEarned } from "./achievements";
 import type { HistoricalGame } from "./historical-games";
 
 // Builds a single-game fixture. Players are [name, buyIn, cashOut, food?].
@@ -135,7 +135,7 @@ describe("Clean Sweep", () => {
     expect(find(games, "Hank", "clean-sweep").unlocked).toBe(false);
   });
 
-  it("requires every session in the year to be net >=0, and picks the earliest qualifying year's last session", () => {
+  it("requires every session in the year to be a win (above £0), and picks the earliest qualifying year's last session", () => {
     const games = [
       // 2024: 2 perfect sessions — too few to count.
       g("a", "2024-01-01", [["Hank", 20, 30]]),
@@ -146,11 +146,142 @@ describe("Clean Sweep", () => {
       g("e", "2025-03-01", [["Hank", 20, 30]]),
       // 2026: 3 perfect sessions — a clean sweep.
       g("f", "2026-01-01", [["Hank", 20, 30]]),
-      g("g", "2026-02-01", [["Hank", 20, 20]]), // net 0, still counts as a win
+      g("g", "2026-02-01", [["Hank", 20, 25]]), // net +5
       g("h", "2026-03-01", [["Hank", 20, 40]]),
     ];
     const after = find(games, "Hank", "clean-sweep");
     expect(after.unlocked).toBe(true);
     expect(after.unlockedAt).toBe("2026-03-01");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// B12: "win" means net strictly above £0. A break-even night is neither a win
+// nor a loss, and the lifetime-total badges never un-earn themselves.
+// ---------------------------------------------------------------------------
+
+describe("break-even nights are not wins", () => {
+  it("First Blood needs a first session above £0, not break-even", () => {
+    const breakEvenFirst = [g("1", dateAt(0), [["Ivy", 20, 20]]), g("2", dateAt(1), [["Ivy", 20, 40]])];
+    expect(find(breakEvenFirst, "Ivy", "first-blood").unlocked).toBe(false);
+    const winFirst = [g("1", dateAt(0), [["Ivy", 20, 21]])];
+    expect(find(winFirst, "Ivy", "first-blood").unlocked).toBe(true);
+  });
+
+  it("a break-even night breaks a Hat Trick (win, win, break-even, win)", () => {
+    const games = [
+      g("1", dateAt(0), [["Jon", 20, 30]]),
+      g("2", dateAt(1), [["Jon", 20, 30]]),
+      g("3", dateAt(2), [["Jon", 20, 20]]), // break-even
+      g("4", dateAt(3), [["Jon", 20, 30]]),
+    ];
+    expect(find(games, "Jon", "hat-trick").unlocked).toBe(false);
+    games.push(g("5", dateAt(4), [["Jon", 20, 30]]), g("6", dateAt(5), [["Jon", 20, 30]]));
+    expect(find(games, "Jon", "hat-trick").unlocked).toBe(true);
+  });
+
+  it("a break-even night is not a loss either, so it breaks The Tank's losing run", () => {
+    const games = [
+      g("1", dateAt(0), [["Kit", 20, 10]]),
+      g("2", dateAt(1), [["Kit", 20, 10]]),
+      g("3", dateAt(2), [["Kit", 20, 20]]), // break-even
+      g("4", dateAt(3), [["Kit", 20, 10]]),
+    ];
+    expect(find(games, "Kit", "the-tank").unlocked).toBe(false);
+  });
+
+  it("Clean Sweep fails if one night of the year was break-even", () => {
+    const games = [
+      g("a", "2026-01-01", [["Lou", 20, 30]]),
+      g("b", "2026-02-01", [["Lou", 20, 20]]), // break-even
+      g("c", "2026-03-01", [["Lou", 20, 30]]),
+    ];
+    expect(find(games, "Lou", "clean-sweep").unlocked).toBe(false);
+  });
+
+  it("floating-point dust around £0 still counts as break-even", () => {
+    // 0.1 + 0.2 - 0.3 is not exactly 0 in floating point.
+    const games = [g("1", dateAt(0), [["Mia", 0.3, 0.1 + 0.2]])];
+    expect(find(games, "Mia", "first-blood").unlocked).toBe(false);
+  });
+});
+
+describe("In The Black", () => {
+  // +10, +10, +10, +10, +10 -> total +50 after 5 sessions.
+  const fiveWins = (name: string) =>
+    [0, 1, 2, 3, 4].map((i) => g(`w${i}`, dateAt(i), [[name, 20, 30]]));
+
+  it("unlocks on the 5th session once the lifetime total is above £0, dated that night", () => {
+    const a = find(fiveWins("Ned"), "Ned", "in-the-black");
+    expect(a.unlocked).toBe(true);
+    expect(a.unlockedAt).toBe(dateAt(4));
+  });
+
+  it("needs 5 sessions, not 4", () => {
+    expect(find(fiveWins("Ned").slice(0, 4), "Ned", "in-the-black").unlocked).toBe(false);
+  });
+
+  it("is not unlocked when the lifetime total is only break-even", () => {
+    const games = [0, 1, 2, 3, 4].map((i) => g(`b${i}`, dateAt(i), [["Oli", 20, 20]]));
+    expect(find(games, "Oli", "in-the-black").unlocked).toBe(false);
+  });
+
+  it("stays earned, with its original date, after a big losing night drops the total below £0", () => {
+    const games = [...fiveWins("Pat"), g("big-loss", dateAt(5), [["Pat", 100, 0]])]; // total -50
+    const a = find(games, "Pat", "in-the-black");
+    expect(a.unlocked).toBe(true);
+    expect(a.unlockedAt).toBe(dateAt(4));
+  });
+
+  it("is dated the night the total first went above £0, not the latest game", () => {
+    // -10, -10, -10, -10, +45 (total +5 on the 5th), then +10.
+    const games = [
+      g("1", dateAt(0), [["Quin", 20, 10]]),
+      g("2", dateAt(1), [["Quin", 20, 10]]),
+      g("3", dateAt(2), [["Quin", 20, 10]]),
+      g("4", dateAt(3), [["Quin", 20, 10]]),
+      g("5", dateAt(4), [["Quin", 20, 65]]),
+      g("6", dateAt(5), [["Quin", 20, 30]]),
+    ];
+    const a = find(games, "Quin", "in-the-black");
+    expect(a.unlocked).toBe(true);
+    expect(a.unlockedAt).toBe(dateAt(4));
+  });
+});
+
+describe("Comeback Kid", () => {
+  it("needs a LOST first session; a break-even start doesn't count", () => {
+    const games = [
+      g("1", dateAt(0), [["Rae", 20, 20]]), // break-even first night
+      ...[1, 2, 3, 4].map((i) => g(`w${i}`, dateAt(i), [["Rae", 20, 30]])),
+    ];
+    expect(find(games, "Rae", "comeback-kid").unlocked).toBe(false);
+  });
+
+  it("unlocks the night the total first goes above £0 and stays earned after a later dip", () => {
+    const games = [
+      g("1", dateAt(0), [["Sam", 20, 10]]), // -10
+      g("2", dateAt(1), [["Sam", 20, 30]]), // 0
+      g("3", dateAt(2), [["Sam", 20, 30]]), // +10
+      g("4", dateAt(3), [["Sam", 20, 30]]), // +20
+      g("5", dateAt(4), [["Sam", 20, 30]]), // +30 -> first time above £0 with 5+ sessions
+      g("6", dateAt(5), [["Sam", 100, 0]]), // -70 total
+    ];
+    const a = find(games, "Sam", "comeback-kid");
+    expect(a.unlocked).toBe(true);
+    expect(a.unlockedAt).toBe(dateAt(4));
+  });
+});
+
+describe("newlyEarned", () => {
+  it("does not announce In The Black again after it was earned and the total dipped", () => {
+    const base = [0, 1, 2, 3, 4].map((i) => g(`w${i}`, dateAt(i), [["Tia", 20, 30]]));
+    const dip = g("dip", dateAt(5), [["Tia", 100, 0]]);
+    const recover = g("recover", dateAt(6), [["Tia", 20, 200]]); // back above £0
+    // games are most-recent-first
+    const before = [dip, ...base];
+    const after = [recover, dip, ...base];
+    const earned = newlyEarned(before, after);
+    expect(earned.some((e) => e.achievement.id === "in-the-black")).toBe(false);
   });
 });
