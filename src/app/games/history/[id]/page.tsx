@@ -17,6 +17,7 @@ import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
+import { computeStackTimeline } from "@/lib/stack-timeline";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -197,6 +198,14 @@ export default async function HistoricalGamePage({
   );
   const story = computeStoryOfTheNight(eventLog, finalNetPenceByPlayer);
 
+  // R2 "stack timeline": each player's money-on-the-table line, from the same
+  // log plus what each player actually cashed out with. `null` (no log, or
+  // nothing worth drawing) means the card doesn't render.
+  const stackTimeline = computeStackTimeline(
+    eventLog,
+    new Map(game.players.map((p) => [p.name.toLowerCase(), Math.round(p.cashOut * 100)])),
+  );
+
   const facts = [
     { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
     { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
@@ -299,6 +308,7 @@ export default async function HistoricalGamePage({
         isDeleted={isDeleted}
         eventLog={eventLog}
         story={story}
+        stackTimeline={stackTimeline}
       />
     </main>
   );

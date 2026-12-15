@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.58",
+    date: "December 15, 2026",
+    summary: "See how the night unfolded",
+    items: [
+      { type: "feature", text: "New \"Stack timeline\" chart on a finished game's page. Each player gets a line showing the money they had on the table through the night: it steps up when they buy in or rebuy, drops to £0 when they bust, and the far right shows what they cashed out with. Tap a name underneath to light up just their line. It only appears for games played since the rebuy log started (14 December) where someone rebought or busted." },
+    ],
+  },
+  {
     version: "2.12.57",
     date: "December 15, 2026",
     summary: "Tune auto-confirm from Admin",

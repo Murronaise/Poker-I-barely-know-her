@@ -16,6 +16,8 @@ import {
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import GameLog from "@/components/GameLog";
+import StackTimelineChart from "@/components/StackTimelineChart";
+import type { StackTimeline } from "@/lib/stack-timeline";
 import StoryOfTheNightCard from "@/components/StoryOfTheNight";
 import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
@@ -105,6 +107,8 @@ type GameHistoryDetailsProps = {
    * renders nothing when all three are null (see that component).
    */
   story: StoryOfTheNight;
+  /** R2 stack-over-time lines, or null when there's nothing worth drawing. */
+  stackTimeline: StackTimeline | null;
 };
 
 export default function GameHistoryDetails({
@@ -125,6 +129,7 @@ export default function GameHistoryDetails({
   isDeleted,
   eventLog,
   story,
+  stackTimeline,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -795,6 +800,7 @@ export default function GameHistoryDetails({
       </div>
     </div>
     <StoryOfTheNightCard story={story} />
+    <StackTimelineChart timeline={stackTimeline} />
     <GameLog rows={eventLog} />
     </>
   );
