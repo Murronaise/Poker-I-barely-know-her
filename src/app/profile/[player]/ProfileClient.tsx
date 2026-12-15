@@ -27,6 +27,8 @@ import {
   Shield,
   Crown,
   BadgeCheck,
+  Flame,
+  CalendarCheck,
 } from "lucide-react";
 import {
   AreaChart,
@@ -47,6 +49,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { isWin, isLoss } from "@/lib/win-rule";
+import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import type { SettlementsByGame } from "@/lib/ledger";
@@ -414,6 +417,12 @@ export default function ProfileClient({
     return { streakCount, streakWin, longestWinStreak, longestLossStreak };
   }, [playerSessions]);
 
+  // Small streak lines under the name (roadmap R3). The win streak reuses the
+  // current streak above and only shows from 2 wins in a row; the attendance
+  // streak comes from the same games and shows only when it's notable.
+  const showWinStreak = streakWin && streakCount >= 2;
+  const attendance = useMemo(() => attendanceStreak(games, playerName), [games, playerName]);
+
   // The session that produced biggestWin / biggestLoss (for date stamps).
   const { biggestWinSession, biggestLossSession, firstSession, mostRecentSession } = useMemo(() => {
     const biggestWinSession = playerSessions.find((s) => s.net === biggestWin) ?? null;
@@ -563,6 +572,22 @@ export default function ProfileClient({
               <Calendar size={13} className="text-[#39FF14]/70" />
               <span>{loaded ? playerSessions.length : "…"} sessions tracked</span>
             </div>
+            {(showWinStreak || attendance) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-sm font-semibold">
+                {showWinStreak && (
+                  <span className="inline-flex items-center gap-1.5 text-[#39FF14]">
+                    <Flame size={13} aria-hidden="true" />
+                    {streakCount}-game win streak
+                  </span>
+                )}
+                {attendance && (
+                  <span className="inline-flex items-center gap-1.5 text-cyan-400">
+                    <CalendarCheck size={13} aria-hidden="true" />
+                    Hasn&apos;t missed a game night in {attendance.weeks} weeks
+                  </span>
+                )}
+              </div>
+            )}
             {canEdit && taglinesAvailable && (
               <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
             )}
