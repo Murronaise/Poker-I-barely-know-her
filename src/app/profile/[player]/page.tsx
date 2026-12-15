@@ -16,7 +16,8 @@ export default async function ProfilePage({
 }) {
   const { player } = await params;
 
-  const { games, aliasPairs, avatarMap, directory, settlements, allPlayerNames } = await getSharedData();
+  const { games, aliasPairs, avatarMap, taglineMap, taglinesAvailable, directory, settlements, allPlayerNames } =
+    await getSharedData();
 
   // Find the real stored name whose profileSlug() matches this URL slug
   // (e.g. "jo-jo" -> "Jo-Jo", "dj" -> "DJ") instead of guessing it by
@@ -35,6 +36,7 @@ export default async function ProfilePage({
 
   // Case-insensitive, like the old `ilike` lookups.
   const avatarKey = Object.keys(avatarMap).find((n) => n.toLowerCase() === lower);
+  const taglineKey = Object.keys(taglineMap).find((n) => n.toLowerCase() === lower);
   const owner = directory.find((d) => d.playerName.toLowerCase() === lower);
 
   return (
@@ -46,6 +48,8 @@ export default async function ProfilePage({
       ownerUserId={owner?.userId ?? null}
       settlementPairs={settlements}
       renderedAt={new Date().toISOString()}
+      initialTagline={taglineKey ? taglineMap[taglineKey] : null}
+      taglinesAvailable={taglinesAvailable}
     />
   );
 }

@@ -39,6 +39,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import PlayerTagline from "@/components/PlayerTagline";
+import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
 import AvatarPositioner from "@/components/AvatarPositioner";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -88,6 +90,10 @@ type Props = {
   settlementPairs: [string, string][];
   /** When the server rendered this (ISO), so the first client render matches. */
   renderedAt: string;
+  /** This player's tagline, if they have one. */
+  initialTagline: string | null;
+  /** False until the tagline migration is applied: the editor stays hidden. */
+  taglinesAvailable: boolean;
 };
 
 export default function ProfileClient({
@@ -98,6 +104,8 @@ export default function ProfileClient({
   ownerUserId,
   settlementPairs,
   renderedAt,
+  initialTagline,
+  taglinesAvailable,
 }: Props) {
   // A picture set in this browser session (upload / preview). Takes priority
   // over the server's avatar.
@@ -118,6 +126,8 @@ export default function ProfileClient({
   const [showPositioner, setShowPositioner] = useState(false);
   const [showAvatarMenu, setShowAvatarMenu] = useState(false);
   const [posBump, setPosBump] = useState(0); // forces PlayerAvatar to re-read stored position
+  // Starts from the server's tagline; the editor updates it after a save.
+  const [tagline, setTagline] = useState<string | null>(initialTagline);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Legacy per-browser "deleted" list (empty for almost everyone), applied
@@ -548,10 +558,14 @@ export default function ProfileClient({
                 </span>
               )}
             </div>
+            <PlayerTagline text={tagline} className="text-sm md:text-base" />
             <div className="flex items-center gap-2 text-white/50 text-base mt-2 font-semibold">
               <Calendar size={13} className="text-[#39FF14]/70" />
               <span>{loaded ? playerSessions.length : "…"} sessions tracked</span>
             </div>
+            {canEdit && taglinesAvailable && (
+              <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
+            )}
             {canEdit && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button

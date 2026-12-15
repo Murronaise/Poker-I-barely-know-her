@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.68",
+    date: "December 15, 2026",
+    summary: "Player taglines",
+    items: [
+      { type: "feature", text: "Add a one-line tagline under your name: a bit of banter, up to 40 characters. Open your own profile and tap \"Add a tagline\" (or \"Edit tagline\" if you already have one). Clear the box to remove it." },
+      { type: "feature", text: "Taglines show under each player's name on the Leaderboards, including the season standings." },
+      { type: "feature", adminOnly: true, text: "Host control: on any player's profile, the host can add, change or remove their tagline." },
+    ],
+  },
+  {
     version: "2.12.67",
     date: "December 15, 2026",
     summary: "A tidier What's New page",

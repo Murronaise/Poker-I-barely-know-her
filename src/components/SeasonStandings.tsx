@@ -9,15 +9,18 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Trophy, Crown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import PlayerTagline from "@/components/PlayerTagline";
 import { formatMoney } from "@/lib/money";
 import { MIN_NIGHTS_FOR_CHAMPION, type SeasonResult } from "@/lib/seasons";
 
 export default function SeasonStandings({
   result,
   avatarMap,
+  taglineMap = {},
 }: {
   result: SeasonResult;
   avatarMap: Record<string, string>;
+  taglineMap?: Record<string, string>;
 }) {
   const { season, standings, champion, finished, gameCount } = result;
   const badge = finished ? "Champion" : "Leading";
@@ -99,6 +102,7 @@ export default function SeasonStandings({
                         <p className="font-bold text-sm truncate group-hover:text-[#39FF14] transition-colors">
                           {row.player}
                         </p>
+                        <PlayerTagline text={taglineMap[row.player]} />
                         <p className="text-xs text-white/40 tabular-nums truncate">
                           {row.nights} night{row.nights === 1 ? "" : "s"} · {row.wins} win{row.wins === 1 ? "" : "s"} · best {formatMoney(row.bestNight, { signed: true })}
                         </p>
@@ -123,9 +127,12 @@ export default function SeasonStandings({
                           size={40}
                           className="rounded-full border border-white/10 group-hover:border-[#39FF14]/50 transition-colors shrink-0"
                         />
-                        <span className="font-bold truncate group-hover:text-[#39FF14] transition-colors">
-                          {row.player}
-                        </span>
+                        <div className="min-w-0">
+                          <span className="block font-bold truncate group-hover:text-[#39FF14] transition-colors">
+                            {row.player}
+                          </span>
+                          <PlayerTagline text={taglineMap[row.player]} />
+                        </div>
                         {isChampion && <Badge label={badge} />}
                       </div>
                       <div className="col-span-1 text-center text-white/70 font-semibold tabular-nums">{row.nights}</div>
