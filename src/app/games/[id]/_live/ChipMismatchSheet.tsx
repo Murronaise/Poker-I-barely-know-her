@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Pencil, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { PlayerState } from "./types";
 import { formatMoney } from "@/lib/money";
@@ -110,7 +110,6 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
     amountsPence: number[];
     diffCents: number;
   } | null>(null);
-  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const parseEditPence = (raw: string | undefined, fallback: number | null): number => {
     if (raw === undefined) return Math.round((fallback ?? 0) * 100);
@@ -142,12 +141,6 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
     if (!splitPreview) return;
     const { amountsPence, diffCents: splitDiff } = splitPreview;
     onResolved(buildCashOuts(amountsPence), splitDiff === 0 ? null : splitDiff);
-  };
-
-  const focusRow = (name: string) => {
-    const el = inputRefs.current[name];
-    el?.focus();
-    el?.select();
   };
 
   return (
@@ -274,9 +267,6 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                     £
                   </span>
                   <input
-                    ref={(el) => {
-                      inputRefs.current[p.name] = el;
-                    }}
                     type="text"
                     inputMode="decimal"
                     pattern="[0-9]*[.,]?[0-9]*"
@@ -286,19 +276,12 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                     className="w-full bg-black/40 border border-white/10 rounded-md min-h-9 py-1 pl-5 pr-1.5 font-bold text-sm text-white focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => focusRow(p.name)}
-                  className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-black uppercase tracking-wide text-white/60 shrink-0 inline-flex items-center gap-1 transition-colors"
-                >
-                  <Pencil size={10} /> Fix
-                </button>
               </div>
             ))}
           </div>
 
           <p className="mt-3 text-xs text-white/45 leading-relaxed">
-            Fix whichever player&apos;s cash-out is wrong — check the event log and chip counter first. Split the
+            Edit whichever player&apos;s cash-out is wrong (tap its box) — check the event log and chip counter first. Split the
             gap evenly only as a last resort, if nobody can tell whose count is off.
           </p>
 
