@@ -16,8 +16,10 @@
 // the shared SignedInUserContext (resolved once for the whole Home page)
 // instead of calling getSignedInUser() itself.
 
+import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, BellOff } from "lucide-react";
+import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/lib/owe-chip-snooze";
 import { useMyBalance } from "@/lib/use-my-balance";
 import { formatMoneyPence } from "@/lib/money";
 import { useSignedInUserCtx } from "./SignedInUserContext";
@@ -26,16 +28,28 @@ export default function BalanceChip() {
   const { user } = useSignedInUserCtx();
   const { loading, loadFailed, square, owes, total, isHost, hostName } = useMyBalance(user?.id ?? null);
 
+  // "Remind me tomorrow" (owe chip only). The chip only renders after the
+  // client-side balance load, so reading localStorage during render is safe.
+  const userId = user?.id ?? null;
+  const [, rerender] = useState(0);
+
   if (loading || loadFailed || square || isHost) return null;
+  if (owes && userId && isSnoozed(loadSnoozedUntil(userId))) return null;
 
   const amount = formatMoneyPence(Math.abs(total));
   const label = owes ? `You owe ${hostName} ${amount}` : `${hostName} owes you ${amount}`;
 
-  return (
+  const snooze = () => {
+    const until = tomorrowStart();
+    if (userId) saveSnoozedUntil(userId, until);
+    rerender((n) => n + 1);
+  };
+
+  const chip = (
     <Link
       href="/account#balance"
       aria-label={`${label}. View balance.`}
-      className={`flex items-center justify-between gap-2 rounded-xl px-4 py-3 border backdrop-blur-xl transition-colors ${
+      className={`flex flex-1 min-w-0 items-center justify-between gap-2 rounded-xl px-4 py-3 border backdrop-blur-xl transition-colors ${
         owes
           ? "bg-red-400/[0.06] border-red-400/30 hover:border-red-400/50"
           : "bg-[#39FF14]/[0.06] border-[#39FF14]/30 hover:border-[#39FF14]/50"
@@ -54,5 +68,23 @@ export default function BalanceChip() {
         aria-hidden="true"
       />
     </Link>
+  );
+
+  if (!owes) return chip;
+
+  return (
+    <div className="flex items-stretch gap-2">
+      {chip}
+      <button
+        type="button"
+        onClick={snooze}
+        aria-label="Remind me tomorrow"
+        title="Remind me tomorrow"
+        className="shrink-0 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 border border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/30 transition-colors"
+      >
+        <BellOff size={15} aria-hidden="true" />
+        <span className="text-xs font-bold hidden sm:inline">Tomorrow</span>
+      </button>
+    </div>
   );
 }
