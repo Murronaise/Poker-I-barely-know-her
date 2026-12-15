@@ -18,6 +18,7 @@ import {
 import { formatMoney } from "./money";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
 import { saveGameEventLog, type GameEventWrite } from "./game-events-db";
+import { splitGuests } from "./guests";
 
 const GAMES_TABLE = "games";
 const PLAYERS_TABLE = "game_players";
@@ -41,6 +42,8 @@ type PlayerRow = {
   buy_in: number | string;
   cash_out: number | string;
   food: number | string;
+  /** Absent until supabase/migrations/20261215_game_players_is_guest.sql is applied. */
+  is_guest?: boolean | null;
 };
 
 type GameRowWithPlayers = GameRow & { game_players: PlayerRow[] | null };
@@ -53,7 +56,8 @@ type GameRowWithPlayers = GameRow & { game_players: PlayerRow[] | null };
 const GAME_COLUMNS_BASE =
   "id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot";
 const GAME_COLUMNS = `${GAME_COLUMNS_BASE}, chip_discrepancy_pence`;
-const PLAYER_COLUMNS = "game_id, player_name, buy_in, cash_out, food";
+const PLAYER_COLUMNS_BASE = "game_id, player_name, buy_in, cash_out, food";
+const PLAYER_COLUMNS = `${PLAYER_COLUMNS_BASE}, is_guest`;
 
 /**
  * True when the error means the `chip_discrepancy_pence` column hasn't been
@@ -64,6 +68,68 @@ function isMissingChipDiscrepancyColumn(
   error: { code?: string | null; message?: string | null } | null | undefined,
 ): boolean {
   return error?.code === "42703" && !!error.message?.includes("chip_discrepancy_pence");
+}
+
+/**
+ * True when the error means `game_players.is_guest` doesn't exist yet
+ * (migration 20261215_game_players_is_guest.sql not applied). Reads then fall
+ * back to "nobody is a guest"; writes that include a guest refuse to run.
+ */
+function isMissingGuestColumn(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && !!error.message?.includes("is_guest");
+}
+
+/**
+ * Read games with their players, tolerating either optional column being
+ * absent (chip_discrepancy_pence, is_guest): on a "column missing" error it
+ * drops that column and asks again. One game when `id` is given (data is the
+ * row or null), otherwise every game newest first (data is an array).
+ */
+async function selectGamesWithPlayers(
+  client: SupabaseClient,
+  id?: string,
+): Promise<{ data: unknown; error: { code?: string | null; message?: string | null } | null }> {
+  let chip = true;
+  let guest = true;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cols = `${chip ? GAME_COLUMNS : GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${
+      guest ? PLAYER_COLUMNS : PLAYER_COLUMNS_BASE
+    })`;
+    const q = client.from(GAMES_TABLE).select(cols);
+    const res = id
+      ? await q.eq("id", id).maybeSingle()
+      : await q.order("played_at", { ascending: false });
+    if (res.error) {
+      if (chip && isMissingChipDiscrepancyColumn(res.error)) {
+        chip = false;
+        continue;
+      }
+      if (guest && isMissingGuestColumn(res.error)) {
+        guest = false;
+        continue;
+      }
+    }
+    return { data: res.data, error: res.error };
+  }
+  return { data: null, error: { message: "could not read games" } };
+}
+
+/**
+ * A guest can only be saved once the `is_guest` column exists; otherwise the
+ * old save would store them as an ordinary player and they'd leak into every
+ * leaderboard. Checked before writing, only for a game that has guests.
+ */
+async function assertGuestsSupported(client: SupabaseClient): Promise<void> {
+  const { error } = await client.from(PLAYERS_TABLE).select("is_guest").limit(1);
+  if (!error) return;
+  if (isMissingGuestColumn(error)) {
+    throw new Error(
+      "Guest players need a database update that hasn't been applied yet. Remove the guest, or ask Toby to apply it.",
+    );
+  }
+  throw error;
 }
 
 // Postgres NUMERIC columns come back as strings via PostgREST to preserve
@@ -87,6 +153,8 @@ export type SaveFinalizedGameInput = {
     buyIn: number;
     cashOut: number;
     food: number;
+    /** One-night guest: stored with `is_guest`, kept out of lifetime stats. */
+    guest?: boolean;
   }[];
   /** Set when a chip mismatch was auto-balanced evenly before finalizing
    * (positive = over the pot, negative = short); null when the buy-ins and
@@ -116,6 +184,8 @@ export type GamePlayerWrite = {
   buyIn: number;
   cashOut: number;
   food: number;
+  /** One-night guest (see src/lib/guests.ts). */
+  guest?: boolean;
 };
 
 /** Everything one save writes: the game row plus its complete player list. */
@@ -187,6 +257,7 @@ export function isMissingSaveGameRpc(
  */
 async function persistGame(client: SupabaseClient, w: GameWrite): Promise<void> {
   validateGameWrite(w.players);
+  if (w.players.some((p) => p.guest)) await assertGuestsSupported(client);
 
   const { error } = await client.rpc("save_game", {
     p_game: {
@@ -205,6 +276,7 @@ async function persistGame(client: SupabaseClient, w: GameWrite): Promise<void> 
       buy_in: p.buyIn,
       cash_out: p.cashOut,
       food: p.food,
+      ...(p.guest ? { is_guest: true } : {}),
     })),
   });
   if (!error) return;
@@ -252,6 +324,7 @@ async function persistGameLegacy(client: SupabaseClient, w: GameWrite): Promise<
     buy_in: p.buyIn,
     cash_out: p.cashOut,
     food: p.food,
+    ...(p.guest ? { is_guest: true } : {}),
   }));
   const { error: insErr } = await client
     .from(PLAYERS_TABLE)
@@ -349,12 +422,17 @@ const rowToHistoricalPlayer = (r: PlayerRow): HistoricalPlayer => ({
   buyIn: num(r.buy_in),
   cashOut: num(r.cash_out),
   food: num(r.food),
+  ...(r.is_guest ? { guest: true } : {}),
 });
 
 const rowsToHistoricalGame = (
   game: GameRow,
   players: PlayerRow[],
-): HistoricalGame => ({
+): HistoricalGame => {
+  // Guests are split off `players` here, at the one place every saved game is
+  // read, so no lifetime screen can pick them up by accident.
+  const { players: registered, guests } = splitGuests(players.map(rowToHistoricalPlayer));
+  return {
   id: game.id,
   playedAt: game.played_at,
   date: formatGameDate(game.date_label),
@@ -362,11 +440,13 @@ const rowsToHistoricalGame = (
   blinds: game.blinds_label,
   totalPot: num(game.total_pot),
   location: game.location,
-  players: players.map(rowToHistoricalPlayer),
+  players: registered,
+  ...(guests.length > 0 ? { guests } : {}),
   // Plain integer column (not NUMERIC), so no string-coercion needed — it
   // comes back from Postgres as a number or null already.
   chipDiscrepancyPence: game.chip_discrepancy_pence,
-});
+  };
+};
 
 /**
  * Fetch every saved game in the same shape the hardcoded historical array
@@ -395,24 +475,10 @@ export async function fetchSavedGamesOrThrow(
   client: SupabaseClient,
 ): Promise<HistoricalGame[]> {
   // One request: PostgREST embeds each game's player rows via the
-  // game_players.game_id foreign key, instead of a second round trip
-  // keyed on the ids from the first.
-  const first = await client
-    .from(GAMES_TABLE)
-    .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
-    .order("played_at", { ascending: false });
-  let data: unknown[] | null = first.data;
-  let error = first.error;
-  if (error && isMissingChipDiscrepancyColumn(error)) {
-    // Migration not applied yet — read without the new column and treat
-    // every game as having no recorded discrepancy.
-    const fallback = await client
-      .from(GAMES_TABLE)
-      .select(`${GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
-      .order("played_at", { ascending: false });
-    data = fallback.data;
-    error = fallback.error;
-  }
+  // game_players.game_id foreign key, instead of a second round trip keyed on
+  // the ids from the first.
+  const { data: raw, error } = await selectGamesWithPlayers(client);
+  const data = raw as unknown[] | null;
   if (error) throw error;
   if (!data || data.length === 0) return [];
 
@@ -427,22 +493,7 @@ export async function fetchSavedGame(
   id: string,
 ): Promise<HistoricalGame | null> {
   try {
-    const first = await client
-      .from(GAMES_TABLE)
-      .select(`${GAME_COLUMNS}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
-      .eq("id", id)
-      .maybeSingle();
-    let game: unknown = first.data;
-    let gameErr = first.error;
-    if (gameErr && isMissingChipDiscrepancyColumn(gameErr)) {
-      const fallback = await client
-        .from(GAMES_TABLE)
-        .select(`${GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${PLAYER_COLUMNS})`)
-        .eq("id", id)
-        .maybeSingle();
-      game = fallback.data;
-      gameErr = fallback.error;
-    }
+    const { data: game, error: gameErr } = await selectGamesWithPlayers(client, id);
     if (gameErr || !game) return null;
 
     const row = game as GameRowWithPlayers;
@@ -485,6 +536,7 @@ export async function updateGameAndPlayers(
       buyIn: number;
       cashOut: number;
       food: number;
+      guest?: boolean;
     }[];
   }
 ): Promise<void> {

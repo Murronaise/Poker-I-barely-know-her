@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Check, Crown, Plus, Scale, Users } from "lucide-react";
+import { Check, Crown, Plus, Scale, UserRound, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
+import { GuestBadge } from "./PlayerRosterRows";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
 
 /** Shown when a game was opened with nobody at the table. */
@@ -58,6 +59,11 @@ export default function ResultsScreen({
 
   const hasDiscrepancy = !!chipDiscrepancyPence;
 
+  // One-night guests are part of tonight's record above, but never of the
+  // lifetime panels below (leaderboard moves, achievements).
+  const guests = ranked.filter((p) => p.guest);
+  const registered = players.filter((p) => !p.guest);
+
   return (
     <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
       {isTest && <TestGameBanner ended />}
@@ -102,6 +108,7 @@ export default function ResultsScreen({
                         className={`shrink-0 ${i === 0 ? "text-yellow-400" : "invisible"}`}
                       />
                       <span>{p.name}</span>
+                      {p.guest && <GuestBadge />}
                     </div>
                     <div className="text-right text-white/70 text-base">{formatMoney(p.buyIn)}</div>
                     <div className="text-right text-white/70 text-base">{formatMoney(p.cashOut || 0)}</div>
@@ -146,6 +153,18 @@ export default function ResultsScreen({
           </div>
         )}
 
+        {guests.length > 0 && (
+          <div className="mt-4 flex items-start gap-3 bg-cyan-400/5 border border-cyan-400/20 rounded-xl px-4 py-3">
+            <UserRound size={16} className="text-cyan-300 shrink-0 mt-0.5" />
+            <p className="text-sm text-white/70">
+              {guests.map((g) => g.name).join(", ")} {guests.length === 1 ? "is a" : "are"} one-night{" "}
+              {guests.length === 1 ? "guest" : "guests"}: counted in tonight&apos;s results, but not in
+              leaderboards or lifetime stats. They have no account, so settle up with{" "}
+              {guests.length === 1 ? "them" : "each of them"} in person.
+            </p>
+          </div>
+        )}
+
         <div className="mt-5 flex flex-wrap justify-start gap-3">
           {saved && !isTest && (
             <ShareResultsButton
@@ -171,10 +190,10 @@ export default function ResultsScreen({
         </div>
 
         {saved && !isTest && (
-          <UnlockedAchievements gameId={gameId} players={players} location={venue} />
+          <UnlockedAchievements gameId={gameId} players={registered} location={venue} />
         )}
 
-        <LeaderboardShifts gameId={gameId} players={players} location={venue} />
+        <LeaderboardShifts gameId={gameId} players={registered} location={venue} />
       </div>
     </main>
   );

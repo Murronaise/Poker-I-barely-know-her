@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.101",
+    date: "December 15, 2026",
+    summary: "Guests: a friend-of-a-friend can play one night without an account",
+    items: [
+      { type: "feature", adminOnly: true, text: "On the live table, \"Add\" now has a \"Guest \u00b7 one night\" choice. Type a name, set their buy-in, and they join the table like anyone else: rebuys, busts, cash-out and the game log all work the same, and they show a small \"Guest\" tag. A guest can't share a name with a registered player. Guests have no account, so you settle up with them in person." },
+      { type: "feature", text: "Games can now include a one-night guest. They appear on that game's results and history page (tagged \"Guest\"), but never on Leaderboards, Stats, Players, profiles, recaps or anyone's balance, and they don't get notifications or payment lines." },
+    ],
+  },
+  {
     version: "2.12.100",
     date: "December 15, 2026",
     summary: "What's New: each update now says whether it's major or minor",

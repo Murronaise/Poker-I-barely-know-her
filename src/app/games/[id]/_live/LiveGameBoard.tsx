@@ -38,6 +38,7 @@ import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
 import { addPlayerBuyInText, resolveDefaultBuyIn, startingRoster } from "@/lib/live-buyin";
+import { checkGuestName } from "@/lib/guests";
 import TestGameBanner from "@/components/TestGameBanner";
 import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
 import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
@@ -264,6 +265,11 @@ export default function LiveGameBoard({
   const [showAddPlayer, setShowAddPlayer] = useState(false);
   const [addName, setAddName] = useState("");
   const [addBuyIn, setAddBuyIn] = useState("");
+  // M1: the dialog can add a one-night guest instead of a regular. Only offered
+  // once the database has the `is_guest` column (probed below), so a guest can
+  // never be saved as an ordinary player by mistake.
+  const [addGuest, setAddGuest] = useState(false);
+  const [guestsAvailable, setGuestsAvailable] = useState(false);
   // Host tools (src/components/host-tools): seat draw and chip counter.
   // Both results ride in the snapshot so a reload or spectator sees them.
   const [seating, setSeating] = useState<SeatDraw | undefined>(restored?.seating);
@@ -338,6 +344,22 @@ export default function LiveGameBoard({
     fetchAvatars();
   }, []);
 
+  // Is the guest column in the database yet? Hidden until it is, or if the
+  // check itself fails. A game that already has a guest keeps working either way.
+  useEffect(() => {
+    let cancelled = false;
+    void supabase
+      .from("game_players")
+      .select("is_guest")
+      .limit(1)
+      .then(({ error }) => {
+        if (!cancelled) setGuestsAvailable(!error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Nothing to persist on the "No Players" screen (no URL players, nothing
   // restored): the default placeholder roster must never reach the cloud.
   const noPlayers = !hasPlayersInUrl && !restored;
@@ -359,7 +381,7 @@ export default function LiveGameBoard({
     // avatar_url is display-only and arrives async after mount; leave it out
     // of the change key so fetching avatars isn't treated as an edit.
     const key = JSON.stringify([
-      players.map((p) => [p.name, p.buyIn, p.foodSpend, p.cashOut]),
+      players.map((p) => [p.name, p.buyIn, p.foodSpend, p.cashOut, p.guest ?? false]),
       serializedEvents,
       blinds,
       maxTime,
@@ -740,12 +762,57 @@ export default function LiveGameBoard({
     .sort((a, b) => a.name.localeCompare(b.name));
   const openAddPlayer = () => {
     setAddName("");
+    setAddGuest(false);
     // Default to the game's starting buy-in when the create form set one —
     // from the URL, or from the saved game when it was reopened without one.
     setAddBuyIn(addPlayerBuyInText(defaultBuyIn));
     setShowAddPlayer(true);
   };
+  // A one-night guest: same money handling as anyone else (buy-in, rebuys,
+  // cash-out, event log), but flagged so End Game saves them as a guest and
+  // every lifetime screen leaves them out. Their name is typed freely, never
+  // matched to the players table (a clash with a registered name is refused).
+  const addGuestMidGame = () => {
+    const check = checkGuestName(
+      addName,
+      knownPlayers.map((k) => k.name),
+      players.map((p) => p.name),
+    );
+    if (!check.ok) {
+      toast.error(check.error);
+      return;
+    }
+    const buyIn = addBuyIn.trim() === "" ? 0 : parseFloat(addBuyIn.replace(",", "."));
+    if (!Number.isFinite(buyIn) || buyIn < 0) {
+      toast.error("Enter a buy-in of £0 or more.");
+      return;
+    }
+    const name = check.name;
+    const amount = Number(buyIn.toFixed(2));
+    setPlayers((prev) => [
+      ...prev,
+      { name, buyIn: amount, foodSpend: 0, cashOut: null, guest: true },
+    ]);
+    setLastLoggedBuyIns((s) => ({ ...s, [name]: amount }));
+    setLastLoggedCashOuts((s) => ({ ...s, [name]: null }));
+    addEvent({
+      type: "join",
+      player: name,
+      amount,
+      label:
+        amount > 0
+          ? `${name} joined as a guest · bought in for ${formatMoney(amount)}`
+          : `${name} joined as a guest`,
+    });
+    playSound("join");
+    toast.success(`${name} added as a guest.`);
+    setShowAddPlayer(false);
+  };
   const addPlayerMidGame = () => {
+    if (addGuest) {
+      addGuestMidGame();
+      return;
+    }
     const typed = addName.trim().replace(/\s+/g, " ");
     if (!typed) {
       toast.error("Pick or type the player's name.");
@@ -931,6 +998,7 @@ export default function LiveGameBoard({
             buyIn: p.buyIn,
             cashOut: p.cashOut ?? 0,
             food: p.foodSpend,
+            guest: p.guest === true,
           })),
           chipDiscrepancyPence,
           // The full rebuy/bust/undo log for this game (B10) — saved
@@ -1408,6 +1476,13 @@ export default function LiveGameBoard({
           candidates={addCandidates}
           name={addName}
           buyIn={addBuyIn}
+          guest={addGuest}
+          guestsAvailable={guestsAvailable || addGuest}
+          onGuest={(v) => {
+            setAddGuest(v);
+            // A name picked as a regular must not carry over as a guest's name.
+            setAddName("");
+          }}
           onName={setAddName}
           onBuyIn={setAddBuyIn}
           onSubmit={addPlayerMidGame}

@@ -6,6 +6,7 @@ vi.mock("./refresh-shared-data", () => ({
 }));
 
 import {
+  fetchSavedGamesOrThrow,
   isMissingSaveGameRpc,
   playedAtFromEvents,
   resolveEditedPlayedAt,
@@ -335,5 +336,96 @@ describe("edit date picker", () => {
       }),
     ).rejects.toThrow(/Use a date like/);
     expect(calls).toEqual([]);
+  });
+});
+
+describe("one-night guests (M1)", () => {
+  const withGuest = (): Partial<SaveFinalizedGameInput> => ({
+    players: [
+      { name: "Toby", buyIn: 25, cashOut: 40, food: 0 },
+      { name: "Dan", buyIn: 25, cashOut: 10, food: 0, guest: true },
+    ],
+  });
+
+  /** A client whose guest-column probe and games read are scripted. */
+  function guestClient(opts: {
+    probeError?: { code: string; message: string } | null;
+    readRows?: unknown[];
+    readErrors?: { code: string; message: string }[];
+  }) {
+    const rpc = vi.fn(async () => OK);
+    const selects: string[] = [];
+    const errors = [...(opts.readErrors ?? [])];
+    const from = vi.fn((table: string) => ({
+      select: vi.fn((cols: string) => {
+        selects.push(`${table}:${cols}`);
+        const read = async () => {
+          const err = errors.shift();
+          return err ? { data: null, error: err } : { data: opts.readRows ?? [], error: null };
+        };
+        return {
+          limit: vi.fn(async () => ({ data: [], error: opts.probeError ?? null })),
+          order: vi.fn(read),
+        };
+      }),
+    }));
+    const client = { rpc, from } as unknown as SupabaseClient;
+    return { client, rpc, selects };
+  }
+
+  it("sends is_guest only for the guest, after checking the column exists", async () => {
+    const { client, rpc } = guestClient({});
+    await saveFinalizedGame(client, input(withGuest()));
+    const args = rpc.mock.calls[0] as unknown as [string, { p_players: Record<string, unknown>[] }];
+    expect(args[1].p_players[0]).not.toHaveProperty("is_guest");
+    expect(args[1].p_players[1]).toMatchObject({ player_name: "Dan", is_guest: true });
+  });
+
+  it("refuses to save a guest while the column is missing (they'd leak into stats)", async () => {
+    const { client, rpc } = guestClient({
+      probeError: { code: "42703", message: 'column "is_guest" does not exist' },
+    });
+    await expect(saveFinalizedGame(client, input(withGuest()))).rejects.toThrow(/database update/i);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("a game with no guests never touches the guest column", async () => {
+    const { client, rpc, selects } = guestClient({
+      probeError: { code: "42703", message: 'column "is_guest" does not exist' },
+    });
+    await saveFinalizedGame(client, input());
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(selects).toEqual([]);
+  });
+
+  it("reads guests off `players` into `guests`", async () => {
+    const { client } = guestClient({
+      readRows: [
+        {
+          id: "g1", played_at: "2026-12-05T20:00:00Z", date_label: "5 Dec 2026", duration_label: "2h 30m",
+          blinds_label: "£0.25 / £0.50", small_blind: 0.25, big_blind: 0.5, location: "Toby's", total_pot: "50",
+          chip_discrepancy_pence: null,
+          game_players: [
+            { game_id: "g1", player_name: "Toby", buy_in: "25", cash_out: "40", food: "0", is_guest: false },
+            { game_id: "g1", player_name: "Dan", buy_in: "25", cash_out: "10", food: "0", is_guest: true },
+          ],
+        },
+      ],
+    });
+    const [g] = await fetchSavedGamesOrThrow(client);
+    expect(g.players.map((p) => p.name)).toEqual(["Toby"]);
+    expect(g.guests).toEqual([{ name: "Dan", buyIn: 25, cashOut: 10, food: 0, guest: true }]);
+    expect(g.totalPot).toBe(50);
+  });
+
+  it("still reads games before the column exists (nobody is a guest)", async () => {
+    const { client, selects } = guestClient({
+      readErrors: [{ code: "42703", message: 'column game_players_1.is_guest does not exist' }],
+      readRows: [],
+    });
+    await expect(fetchSavedGamesOrThrow(client)).resolves.toEqual([]);
+    expect(selects).toHaveLength(2);
+    expect(selects[0]).toContain("is_guest");
+    expect(selects[1]).not.toContain("is_guest");
   });
 });

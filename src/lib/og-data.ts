@@ -4,6 +4,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { fetchSavedGame } from "@/lib/games-db";
+import { withGuests } from "@/lib/guests";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames } from "@/lib/player-aliases";
@@ -30,7 +31,9 @@ export async function fetchPlayerRows(): Promise<PlayerRow[]> {
  */
 export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
   if (await isGameDeletedOrThrow(supabase, id)) return null;
-  return (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
+  const game = (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
+  // This is one game's own picture, so its one-night guests belong on it.
+  return game ? withGuests(game) : null;
 }
 
 /**

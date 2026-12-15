@@ -79,12 +79,15 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     blinds: game.blinds,
   });
 
-  const [editPlayers, setEditPlayers] = useState(() =>
+  const [editPlayers, setEditPlayers] = useState<
+    { name: string; buyIn: number; cashOut: number; food: number; guest?: boolean }[]
+  >(() =>
     game.players.map((p) => ({
       name: p.name,
       buyIn: p.buyIn,
       cashOut: p.cashOut,
       food: p.food,
+      guest: p.guest,
     }))
   );
 
@@ -105,6 +108,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
         buyIn: p.buyIn,
         cashOut: p.cashOut,
         food: p.food,
+        guest: p.guest,
       }))
     );
     setShowEditModal(true);
@@ -398,6 +402,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     <div className="flex items-center gap-2 sm:w-1/3 min-w-0">
                       <PlayerAvatar name={p.name} size={28} className="rounded-full shrink-0" />
                       <span className="font-bold text-xs truncate text-white/90">{p.name}</span>
+                      {p.guest && (
+                        <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300">
+                          Guest
+                        </span>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-3 gap-1.5 flex-1">

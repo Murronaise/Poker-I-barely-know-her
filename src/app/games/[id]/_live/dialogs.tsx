@@ -5,6 +5,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
 import { formatMoney } from "@/lib/money";
+import { GUEST_NAME_MAX } from "@/lib/guests";
 
 /** Dimmed full-screen overlay with a centred card and a close button. */
 function LiveGameDialog({
@@ -148,6 +149,9 @@ export function AddPlayerDialog({
   candidates,
   name,
   buyIn,
+  guest,
+  guestsAvailable,
+  onGuest,
   onName,
   onBuyIn,
   onSubmit,
@@ -156,6 +160,11 @@ export function AddPlayerDialog({
   candidates: KnownPlayer[];
   name: string;
   buyIn: string;
+  /** Adding a one-night guest instead of a regular (M1). */
+  guest: boolean;
+  /** False until the database update for guests is applied: hides the choice. */
+  guestsAvailable: boolean;
+  onGuest: (v: boolean) => void;
   onName: (v: string) => void;
   onBuyIn: (v: string) => void;
   onSubmit: () => void;
@@ -170,14 +179,45 @@ export function AddPlayerDialog({
         }}
       >
         <h2 id="add-player-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10 flex items-center gap-2">
-          <UserPlus size={20} className="text-[#39FF14]" /> Add Player
+          <UserPlus size={20} className="text-[#39FF14]" /> {guest ? "Add Guest" : "Add Player"}
         </h2>
-        <p className="text-white/50 mb-5 text-base">
-          Joins the table now. Their buy-in goes in the event log with the time.
+        <p className="text-white/50 mb-4 text-base">
+          {guest
+            ? "A friend-of-a-friend for tonight only. They play and settle up like anyone else, but get no account and don't count in lifetime stats."
+            : "Joins the table now. Their buy-in goes in the event log with the time."}
         </p>
 
+        {guestsAvailable && (
+          <div
+            role="group"
+            aria-label="Who are you adding?"
+            className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-black/40 border border-white/10 p-1"
+          >
+            {[
+              { value: false, label: "Regular" },
+              { value: true, label: "Guest · one night" },
+            ].map((o) => (
+              <button
+                type="button"
+                key={o.label}
+                onClick={() => onGuest(o.value)}
+                aria-pressed={guest === o.value}
+                className={`min-h-10 rounded-lg px-2 text-xs font-black uppercase tracking-wider transition-colors ${
+                  guest === o.value
+                    ? o.value
+                      ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/50"
+                      : "bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/50"
+                    : "text-white/50 hover:text-white/80 border border-transparent"
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="space-y-5">
-          {candidates.length > 0 && (
+          {!guest && candidates.length > 0 && (
             <div>
               <span className={fieldLabel}>Regulars</span>
               <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -210,15 +250,20 @@ export function AddPlayerDialog({
           )}
 
           <div>
-            <label htmlFor="add-player-name" className={fieldLabel}>Name</label>
+            <label htmlFor="add-player-name" className={fieldLabel}>
+              {guest ? "Guest's name" : "Name"}
+            </label>
             <input
               id="add-player-name"
               type="text"
               autoComplete="off"
               value={name}
               onChange={(e) => onName(e.target.value)}
-              placeholder="Pick above or type a name"
-              className={`${fieldInput} text-white focus:border-[#39FF14] focus:ring-[#39FF14]`}
+              maxLength={guest ? GUEST_NAME_MAX : undefined}
+              placeholder={guest ? "e.g. Dan (Tony's mate)" : "Pick above or type a name"}
+              className={`${fieldInput} text-white ${
+                guest ? "focus:border-cyan-400 focus:ring-cyan-400" : "focus:border-[#39FF14] focus:ring-[#39FF14]"
+              }`}
             />
           </div>
 
@@ -246,7 +291,7 @@ export function AddPlayerDialog({
           type="submit"
           className="mt-6 w-full py-3 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all shadow-lg"
         >
-          Add to Table
+          {guest ? "Add Guest to Table" : "Add to Table"}
         </button>
       </form>
     </LiveGameDialog>

@@ -1,0 +1,75 @@
+// One-night guests (roadmap M1): an unregistered friend-of-a-friend who plays a
+// single game. They sit in that game's player list like anyone else, flagged
+// `is_guest` in the database, but they must never reach a lifetime screen.
+//
+// How that is guaranteed: when games are read from the database (games-db.ts)
+// guests are split OFF `HistoricalGame.players` into `HistoricalGame.guests`.
+// Every leaderboard, stat, profile, balance and settlement iterates `players`,
+// so they skip guests without knowing guests exist. Only the screens about one
+// game's own record call `withGuests()` to put them back.
+
+import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
+
+/** Longest guest name the live table accepts. */
+export const GUEST_NAME_MAX = 30;
+
+/** Put a game's guests back into `players` (each flagged `guest: true`), for
+ * screens that show THAT game's whole table: its results, history page, share
+ * poster. Returns the game untouched when it had no guests. */
+export function withGuests(game: HistoricalGame): HistoricalGame {
+  if (!game.guests || game.guests.length === 0) return game;
+  const { guests, ...rest } = game;
+  return {
+    ...rest,
+    players: [...game.players, ...guests.map((g) => ({ ...g, guest: true }))],
+  };
+}
+
+/** Split a flat list of player rows into registered players and guests. */
+export function splitGuests<T extends { guest?: boolean }>(
+  rows: readonly T[],
+): { players: T[]; guests: T[] } {
+  const players: T[] = [];
+  const guests: T[] = [];
+  for (const r of rows) (r.guest ? guests : players).push(r);
+  return { players, guests };
+}
+
+export type GuestNameCheck = { ok: true; name: string } | { ok: false; error: string };
+
+/**
+ * Validate a typed guest name. A guest may not share a name with a registered
+ * player (or anyone already at the table): the same name would blur the two
+ * in the saved game and in notifications. `registeredNames` is everyone in the
+ * `players` table, `tableNames` is who is already in this game.
+ */
+export function checkGuestName(
+  raw: string,
+  registeredNames: readonly string[],
+  tableNames: readonly string[],
+): GuestNameCheck {
+  const name = raw.trim().replace(/\s+/g, " ");
+  if (!name) return { ok: false, error: "Type the guest's name." };
+  if (name.length > GUEST_NAME_MAX) {
+    return { ok: false, error: `Keep the name to ${GUEST_NAME_MAX} characters or fewer.` };
+  }
+  const key = name.toLowerCase();
+  if (tableNames.some((n) => n.toLowerCase() === key)) {
+    return { ok: false, error: `${name} is already in this game.` };
+  }
+  if (registeredNames.some((n) => n.toLowerCase() === key)) {
+    return {
+      ok: false,
+      error: `${name} is a registered player. Pick them from the Regulars list instead, or give the guest a different name (e.g. "${name} B").`,
+    };
+  }
+  return { ok: true, name };
+}
+
+/** Settle-up text for the guests of a game: they have no account, so the host
+ * squares up with them in person. Positive net = the host owes them. */
+export function guestSettleLine(g: HistoricalPlayer): string {
+  const net = Math.round((g.cashOut - g.buyIn) * 100) / 100;
+  if (Math.abs(net) < 0.005) return "all square";
+  return net > 0 ? "host pays them" : "they pay the host";
+}

@@ -3,6 +3,10 @@ export type HistoricalPlayer = {
   buyIn: number;
   cashOut: number;
   food: number;
+  /** True for a one-night guest (no account, no lifetime stats). Only ever set
+   * on entries of `HistoricalGame.guests`, or after `withGuests()` merges them
+   * back in for a single game's own screens. See src/lib/guests.ts. */
+  guest?: boolean;
 };
 
 export type HistoricalGame = {
@@ -21,7 +25,15 @@ export type HistoricalGame = {
   blinds: string;
   totalPot: number;
   location: string;
+  /**
+   * The registered players only. Every lifetime screen (leaderboards, stats,
+   * profiles, balances...) iterates this, so one-night guests are left out of
+   * them by default. Screens about THIS game alone merge guests back in with
+   * `withGuests()` (src/lib/guests.ts).
+   */
   players: HistoricalPlayer[];
+  /** One-night guests who played this game (M1). Absent/empty for most games. */
+  guests?: HistoricalPlayer[];
   /** Set when a chip mismatch was auto-balanced evenly before finalizing
    * (positive = over the pot, negative = short). Absent/null/0 means no
    * auto-balance was needed — buy-ins and cash-outs already matched. */
