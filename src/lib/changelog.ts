@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.86",
+    date: "December 15, 2026",
+    summary: "What's New: the month header now stays at the top",
+    items: [
+      { type: "fix", text: "On What's New, the month header (e.g. \"December 2026\") could get stuck partway down your screen instead of staying pinned at the top while you scroll. It happened when you opened the page from the phone menu. It now always sits just under the top bar, however you got there." },
+    ],
+  },
+  {
     version: "2.12.85",
     date: "December 15, 2026",
     summary: "Attendance page: Back to Admin now leaves the page",
