@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  defaultCustomLevels,
   MAX_LEVELS,
   catchUpSchedule,
   decodeScheduleParam,
@@ -116,5 +117,21 @@ describe("catchUpSchedule", () => {
     const r = catchUpSchedule(levels, 0, 1, t0, now, 7);
     expect(r.endsAt).toBeGreaterThan(now);
     expect(r.endsAt - now).toBeLessThanOrEqual(7 * MIN);
+  });
+});
+
+describe("defaultCustomLevels", () => {
+  it("is the host's 10p/20p to 50p/£1 progression", () => {
+    expect(defaultCustomLevels(45)).toEqual([
+      { sb: 0.1, bb: 0.2, minutes: 45 },
+      { sb: 0.2, bb: 0.3, minutes: 45 },
+      { sb: 0.3, bb: 0.6, minutes: 45 },
+      { sb: 0.4, bb: 0.8, minutes: 45 },
+      { sb: 0.5, bb: 1, minutes: 45 },
+    ]);
+    expect(defaultCustomLevels().every((l) => l.minutes === 60)).toBe(true);
+  });
+  it("is accepted as a valid schedule", () => {
+    expect(normalizeLevels(defaultCustomLevels())).toHaveLength(5);
   });
 });
