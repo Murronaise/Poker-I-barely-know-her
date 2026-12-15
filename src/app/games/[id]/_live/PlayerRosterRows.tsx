@@ -16,12 +16,15 @@ import { Pizza, Plus, Skull, Undo2 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 import type { PlayerState } from "./types";
+import { rowStatus } from "./rowStatus";
 
 type DraftField = "buyIn" | "foodSpend" | "cashOut";
 
 /** The handlers both row components call — all owned and defined by LiveGameBoard. */
 export type PlayerRowHandlers = {
   displayMoney: (name: string, field: DraftField, numeric: number | null) => string;
+  /** True while the host has the Cash Out box open and is still typing (BUG7). */
+  isEditingCashOut: (name: string) => boolean;
   setPlayerInput: (name: string, field: DraftField, val: string) => void;
   clearDraft: (name: string, field: DraftField) => void;
   commitBuyInChange: (name: string) => void;
@@ -31,6 +34,13 @@ export type PlayerRowHandlers = {
   undoBust: (name: string) => void;
 };
 
+/** Undo button colours: red only for a real bust; a normal cash-out stays neutral (BUG7). */
+const UNDO_TONE = {
+  busted: "bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border-red-500/30",
+  "cashed-out": "bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/70 border-white/15",
+  playing: "bg-white/5 text-white/70 border-white/15",
+} as const;
+
 type RowProps = {
   player: PlayerState;
   rebuyPresets: number[];
@@ -39,7 +49,9 @@ type RowProps = {
 
 /** Phone layout (< md) — one card per player, stacked. */
 export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps) {
-  const cashedOut = p.cashOut !== null;
+  const status = rowStatus(p, handlers.isEditingCashOut(p.name));
+  const cashedOut = status !== "playing";
+  const undoTone = UNDO_TONE[status];
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
 
   // E9: a settled player shrinks to one compact row (avatar, name, net)
@@ -70,7 +82,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
           onClick={() => handlers.undoBust(p.name)}
           title="Undo cash-out"
           aria-label={`Undo ${p.name}'s cash-out`}
-          className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border border-red-500/30 transition-colors shrink-0"
+          className={`inline-flex items-center justify-center min-h-9 min-w-9 rounded-lg border transition-colors shrink-0 ${undoTone}`}
         >
           <Undo2 size={13} />
         </button>
@@ -192,7 +204,9 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
 
 /** Tablet+ (md:) layout — one spreadsheet row per player. */
 export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) {
-  const cashedOut = p.cashOut !== null;
+  const status = rowStatus(p, handlers.isEditingCashOut(p.name));
+  const cashedOut = status !== "playing";
+  const undoTone = UNDO_TONE[status];
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
   return (
     <tr
@@ -317,7 +331,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             <button
               onClick={() => handlers.undoBust(p.name)}
               title="Undo cash-out"
-              className="text-xs flex items-center gap-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border border-red-500/30"
+              className={`text-xs flex items-center gap-1 font-bold px-2 py-1 rounded-xl uppercase tracking-wider border ${undoTone}`}
             >
               <Undo2 size={10} /> Undo
             </button>

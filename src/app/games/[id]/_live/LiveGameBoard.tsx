@@ -965,6 +965,7 @@ export default function LiveGameBoard({
   // (same handlers, just passed as props instead of closed over inline).
   const playerRowHandlers: PlayerRowHandlers = {
     displayMoney,
+    isEditingCashOut: (name: string) => draftKey(name, "cashOut") in inputDrafts,
     setPlayerInput,
     clearDraft,
     commitBuyInChange,
