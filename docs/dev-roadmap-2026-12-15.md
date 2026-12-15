@@ -8,7 +8,11 @@ feasible with Toby (camera, home bridge, and trigger logic all settled); see
 its own section below. M2 (the IOU ledger) is **dropped** — keeps the app
 scoped to poker rather than becoming a general ledger with friends. Round 3
 adds a feedback mechanism (FB1), haptic feedback (UX2-1) and a "how it
-works" page (UX2-3) — all approved; PWA shortcuts (UX2-2) dropped.
+works" page (UX2-3) — all approved; PWA shortcuts (UX2-2) dropped. Round 4
+(checked live against the running app) adds a chip-stack chart rework
+(UI-1, needs a design pass), a Stats-page visual fix (UI-2), a pill-row
+scroll fade (UI-3), a sparkline fix (UI-4), and a "Coming up" section on
+the changelog (CH1, depends on FB1) — all approved.
 
 ## Where this comes from
 
@@ -172,18 +176,47 @@ bigger cost. Decide this before the build starts.
 
 ---
 
+## Round 4 (15 Dec) — UI craft pass · **Approved**
+
+Checked these live against the running app (localhost, read-only, your real
+data) rather than guessing. Screenshots and exact locations below.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| UI-1 | **Rework the chip-stack chart, especially negative stacks.** Confirmed live: positive (green) bars render as a proper 3D ridged chip stack, but negative (red) bars — once a player is down overall — render as flat vertical candy-stripes with no visible rounded chip face at all. Toby flagged this before (on the other account) as "looks weird, especially negative" — confirmed it's real and reproducible, not a one-off. Lives in `src/components/LifetimeProfitChart.tsx`'s `ChipStackShape`, used on Home, Leaderboards and Stats. This is a visual-craft problem, not a numbers bug — needs a design pass (sketch how a "losing" stack should actually look) before any code changes, not a quick tweak. | Opus / high, design mockup first | Solo |
+| UI-2 | **Bring the Stats page's plain bar chart in line visually.** "Pot size per session" is a flat teal bar chart next to Home's and Leaderboards' bespoke chip-styled ones. Unlike UI-1, pot size is never negative, so this can reuse the chip visual immediately — no need to wait on the negative-stack rework. | Sonnet / medium | B |
+| UI-3 | **Edge-fade on horizontally-scrolling pill rows.** Leaderboards' time-period filter and category tabs get hard-cut at the screen edge with no hint there's more. The exact fix already exists in the codebase — `LifetimeProfitChart.tsx` has a `scrolledToEnd` state, a gradient fade, and a "Swipe/Scroll →" pill for its own horizontal scroll case. Reuse that pattern rather than inventing a new one. | Haiku / low | A |
+| UI-4 | **Fix the player-card sparkline for 1-2 session players.** Confirmed live on a real 1-session player's card: with only one data point, the "trend" renders as an odd angular solid wedge instead of a sensible mark. Special-case low-session players (a dot, or no sparkline below 2-3 games). | Haiku / low | A |
+
+### Changelog: a "Coming up" section — Toby's own request
+
+Ties directly to FB1: once feedback has somewhere to land, players should be
+able to see it's actually being looked at, not just sent into a void.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| CH1 | **"Coming up" section on the What's New / Changelog page.** Extends FB1's inbox with a status beyond seen/done (e.g. received → planned → in progress → done) and an optional short admin-written public blurb per item. The Changelog page (which already lists versions newest-first) gets a new section above the version list showing anything currently "planned" or "in progress," in Toby's own words, not the raw feedback text. Depends on FB1 shipping first. The nav's "More" menu (Leaderboards / Stats / Rivals / What's New / Install the app) is the natural place for both FB1's entry point and UX2-3's how-to page, alongside the existing What's New link. | Sonnet / medium | B |
+
+---
+
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3 and UX2-1 (the cheapest items) split across both tracks,
-   running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1 and UX2-3, one
-   or two per track at a time, each reviewed and merged before the next
-   starts (same worktree-per-task discipline as before).
+   Q1-Q5 plus R3, UX2-1, UI-3 and UI-4 (the cheapest items) split across both
+   tracks, running in parallel across your two accounts.
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3 and
+   UI-2, one or two per track at a time, each reviewed and merged before the
+   next starts (same worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
    needs Toby's own camera to test against.
+4. **Once FB1 is live:** CH1 (changelog "coming up" section) — depends on
+   FB1's status field existing first.
+5. **Whenever there's room for a design pass:** UI-1 (chip-stack rework) —
+   needs a mockup/design decision on how a losing stack should look before
+   any code changes. Not urgent, but the one visual item with real craft
+   risk if rushed.
 
 **Still open:** whether FB1's feedback should be named or anonymous
 (recommendation: named).
@@ -191,7 +224,9 @@ bigger cost. Decide this before the build starts.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, CH1.
+- **Approved, needs a design pass first:** UI-1 (chip-stack rework,
+  especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
   feature (replaces old R1) — camera, bridge and trigger logic all confirmed
   with Toby on 15 Dec.
