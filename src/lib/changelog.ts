@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.59",
+    date: "December 15, 2026",
+    summary: "Clearer trend lines for players with only a few nights",
+    items: [
+      { type: "fix", text: "Player cards and the Home page no longer draw a misleading solid shape for players with only one or two nights logged. One night now shows a single dot, and two nights show a plain line. Players with three or more nights look the same as before." },
+    ],
+  },
+  {
     version: "2.12.58",
     date: "December 15, 2026",
     summary: "Calendar banner reads properly when signed in",

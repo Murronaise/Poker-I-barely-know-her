@@ -16,6 +16,7 @@ import {
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
+import { padSparklineTrend } from "@/lib/sparkline";
 import { useEffect, useMemo, useState } from "react";
 import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -69,15 +70,14 @@ function computeSeedPlayers(games: HistoricalGame[]): PlayerRow[] {
       acc.push(Number((last + s.net).toFixed(2)));
       return acc;
     }, []);
-    // Pad to 6 points so every sparkline has the same shape.
-    while (trend.length < 6) trend.unshift(0);
     return {
       name,
       profit: Number(profit.toFixed(2)),
       winRate,
       sessions: sessions.length,
       lastPlayed: sessions[sessions.length - 1].date,
-      trend,
+      // Padded to 6 points for 3+ sessions so the shape matches; 1-2 stay raw.
+      trend: padSparklineTrend(trend),
     };
   });
 }
