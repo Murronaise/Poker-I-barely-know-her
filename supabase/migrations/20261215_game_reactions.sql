@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED to production. Waiting for Toby's go-ahead (M3).
+-- STATUS: APPLIED to production, 15 Dec 2026, with Toby's go-ahead.
 --
 -- Roadmap item M3: lightweight emoji reactions on a finished game
 -- (👍 🔥 😂 💰 😅 under the results). Pure social glue, no moderation.

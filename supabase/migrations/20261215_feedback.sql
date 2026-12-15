@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED. Waiting for Toby's explicit go-ahead (HANDOFF rule 4).
+-- STATUS: APPLIED to production, 15 Dec 2026, with Toby's go-ahead.
 --
 -- FB1 (in-app "Send feedback"): a player writes a short message from the
 -- More menu, and the host reads it in an inbox on the Admin page.

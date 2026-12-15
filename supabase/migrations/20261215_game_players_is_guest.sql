@@ -1,8 +1,7 @@
 -- ============================================================================
 -- M1: guest / one-off players (`game_players.is_guest`)
 -- ----------------------------------------------------------------------------
--- STATUS: NOT APPLIED - written for Toby's review. Do NOT run on production
--- until he says so (docs/HANDOFF.md rule 4).
+-- STATUS: APPLIED to production, 15 Dec 2026, with Toby's go-ahead.
 --
 -- Roadmap item M1: let an unregistered friend-of-a-friend play ONE night. They
 -- are tracked in that game's buy-ins, cash-outs and rebuy log like anyone else,
