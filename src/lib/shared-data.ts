@@ -25,6 +25,7 @@ import { fetchSavedGamesOrThrow } from "./games-db";
 import { getEffectiveHistoricalGamesWith } from "./game-store";
 import { SHARED_DATA_TAG } from "./shared-data-tag";
 import { aliasMapFromRows, applyAliasesToGames } from "./player-aliases";
+import { taglineMapFromRows } from "./player-tagline";
 
 export { SHARED_DATA_TAG };
 
@@ -46,6 +47,12 @@ export type SharedData = {
   aliasPairs: [string, string][];
   /** players.name -> avatar_url, only players with a picture. */
   avatarMap: Record<string, string>;
+  /** players.name -> tagline, only players who have one. Always empty while
+   *  the tagline migration isn't applied (see taglinesAvailable). */
+  taglineMap: Record<string, string>;
+  /** False until players.tagline exists in the database; the tagline editor
+   *  stays hidden until then. */
+  taglinesAvailable: boolean;
   /** Registered accounts (user_directory), newest first, capped at 500. */
   directory: DirectoryEntry[];
   /** [game_id, player_key] pairs ticked off as paid. */
@@ -67,7 +74,7 @@ function anonClient(): SupabaseClient {
 // Throws on any read error so a failed read is never cached.
 async function loadSharedData(): Promise<SharedData> {
   const sb = anonClient();
-  const [saved, deleted, players, directory, settlements, aliasRows] = await Promise.all([
+  const [saved, deleted, players, directory, settlements, aliasRows, taglines] = await Promise.all([
     fetchSavedGamesOrThrow(sb),
     sb.from("deleted_games").select("game_id"),
     sb.from("players").select("name, avatar_url"),
@@ -78,6 +85,9 @@ async function loadSharedData(): Promise<SharedData> {
       .limit(500),
     sb.from("game_settlements").select("game_id, player_key"),
     sb.from("player_aliases").select("alias_lower, canonical_name"),
+    // Taglines are read on their own so a missing column (migration not yet
+    // applied) can never fail the rest of the shared data. Errors are ignored.
+    sb.from("players").select("name, tagline"),
   ]);
   // A failed merges read must fail the whole load (and so never be cached):
   // caching "no merges" would split merged players apart for five minutes.
@@ -92,6 +102,10 @@ async function loadSharedData(): Promise<SharedData> {
   (players.data ?? []).forEach((p: { name: string; avatar_url: string | null }) => {
     if (p.avatar_url) avatarMap[p.name] = p.avatar_url;
   });
+  const taglinesAvailable = !taglines.error;
+  const taglineMap = taglinesAvailable
+    ? taglineMapFromRows((taglines.data ?? []) as { name: string; tagline: string | null }[])
+    : {};
 
   const games = getEffectiveHistoricalGamesWith(deletedIds, saved);
   const aliases = aliasMapFromRows(
@@ -120,6 +134,8 @@ async function loadSharedData(): Promise<SharedData> {
     statGames,
     aliasPairs: [...aliases.entries()],
     avatarMap,
+    taglineMap,
+    taglinesAvailable,
     directory: directoryEntries,
     settlements: (settlements.data ?? []).map(
       (r: { game_id: string; player_key: string }) => [r.game_id, r.player_key] as [string, string],
@@ -128,7 +144,9 @@ async function loadSharedData(): Promise<SharedData> {
   };
 }
 
-const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v2"], {
+// Key bumped (v2 -> v3) when SharedData gained taglineMap, so an entry cached
+// in the old shape is never served.
+const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v3"], {
   tags: [SHARED_DATA_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });

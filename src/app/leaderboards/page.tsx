@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus, Swords } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import PlayerTagline from "@/components/PlayerTagline";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 import { getSharedData } from "@/lib/shared-data";
 import {
@@ -26,7 +27,7 @@ export default async function LeaderboardsPage({
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
   // statGames = games with admin name merges applied, so a merged player is one row.
-  const { statGames: effectiveGames, avatarMap } = await getSharedData();
+  const { statGames: effectiveGames, avatarMap, taglineMap } = await getSharedData();
 
   const resolvedParams = searchParams ? await searchParams : {};
 
@@ -150,7 +151,7 @@ export default async function LeaderboardsPage({
         </EdgeFadeRow>
       </nav>
 
-      {seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} />}
+      {seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} taglineMap={taglineMap} />}
 
       {/* Category Switcher — sticky on mobile so users can change category
           without scrolling back to the top. Becomes static again from md up. */}
@@ -307,6 +308,7 @@ export default async function LeaderboardsPage({
                       <p className="font-black text-white text-sm text-center truncate w-full px-1">
                         {row.player}
                       </p>
+                      <PlayerTagline text={taglineMap[row.player]} className="text-center truncate w-full px-1" />
                       <div className="flex items-center justify-between w-full gap-1">
                         <div className="flex flex-col items-center shrink-0">
                           <span className={`text-base font-black leading-none ${rankColor}`}>
@@ -335,9 +337,12 @@ export default async function LeaderboardsPage({
                           {row.sessions} games
                         </span>
                       </div>
-                      <p className="font-black text-white text-base text-center truncate flex-1 min-w-0 px-1">
-                        {row.player}
-                      </p>
+                      <div className="flex-1 min-w-0 px-1">
+                        <p className="font-black text-white text-base text-center truncate">
+                          {row.player}
+                        </p>
+                        <PlayerTagline text={taglineMap[row.player]} className="text-center" />
+                      </div>
                       <div className="flex flex-col items-center shrink-0">
                         <span className="text-base font-bold text-cyan-400 leading-none">
                           {row.winRate}
@@ -433,6 +438,7 @@ export default async function LeaderboardsPage({
                       <p className="font-bold text-base group-hover:text-[#39FF14] transition-colors truncate">
                         {row?.player || ""}
                       </p>
+                      <PlayerTagline text={taglineMap[row?.player || ""]} />
                       <p className="text-xs text-white/40 mt-0.5 tabular-nums">
                         {row?.winRate || "" } win · {row?.sessions || 0} games
                       </p>
@@ -469,9 +475,12 @@ export default async function LeaderboardsPage({
                         size={48}
                         className="rounded-full border border-white/10 group-hover:border-[#39FF14]/50 transition-colors"
                       />
-                      <span className="font-bold text-base group-hover:text-[#39FF14] transition-colors truncate">
-                        {row?.player || ""}
-                      </span>
+                      <div className="min-w-0">
+                        <span className="block font-bold text-base group-hover:text-[#39FF14] transition-colors truncate">
+                          {row?.player || ""}
+                        </span>
+                        <PlayerTagline text={taglineMap[row?.player || ""]} />
+                      </div>
                     </div>
                     <div className="col-span-2 text-right">
                       <span
