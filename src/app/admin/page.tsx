@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   Banknote,
+  BarChart3,
   CalendarCheck,
   ChevronRight,
   Download,
@@ -90,6 +91,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "Site Activity",
         blurb: "Who hasn't opened the app lately.",
         icon: Eye,
+        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
+      },
+      {
+        href: "/admin/attendance",
+        title: "Attendance",
+        blurb: "Who hasn't played lately, best night of the week, turnout trend.",
+        icon: BarChart3,
         tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
       {
