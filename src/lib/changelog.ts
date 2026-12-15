@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.76",
+    date: "December 15, 2026",
+    summary: "Streaks on your profile",
+    items: [
+      { type: "feature", text: "Your profile page now shows a streak under your name when you have one. If you've won your last two or more games in a row, it says so (\"3-game win streak\"). If you've sat in on the last few game nights in a row, it says how many weeks you've gone without missing one. A streak only appears when it's worth mentioning, so you won't see anything if you don't have one." },
+    ],
+  },
+  {
     version: "2.12.75",
     date: "December 15, 2026",
     summary: "Medals on the Season Race",
