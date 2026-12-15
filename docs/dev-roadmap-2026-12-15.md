@@ -274,6 +274,35 @@ underlying list isn't cleaned up first.
 |---|------|-----------------|-------|
 | CH2 | **Group the changelog by month; merge same-day releases.** Two changes to `src/app/changelog/page.tsx` (plus a new grouping helper in `src/lib/changelog.ts`, alongside the existing `groupItemsByCategory`/`groupItemsByType`): (1) a sticky month header (e.g. "December 2026") over each month's versions, with only the current month expanded by default and older months collapsed as one unit; (2) several releases dated the same day merge into a single entry instead of sitting as separate rows. Both approved — A+B together, Toby's words. | Sonnet / medium | B |
 
+### Round 6 — bugs from Toby's own testing, 15 Dec · **Approved, prioritize first**
+
+Toby tested the live app directly and found these. Recorded as-is, not scoped
+or built now — usage ran out for this session. These are regressions/issues,
+not new features, so when work resumes they should be picked up **before**
+anything else on this roadmap, same logic as UI-8 earlier: a real bug a host
+hits mid-game beats a new feature every time.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| BUG1 | **Home:** the "Dashboard" heading should read "Home" — as worded today it overlaps the button box next to it. | Haiku / low | A |
+| BUG2 | **Home:** the "Pot" stat pill's colour doesn't match the "Sessions", "Players" and "Biggest Pot" pills next to it — bring it in line. | Haiku / low | B |
+| BUG3 | **New Game:** the default blind schedule should be 10/20 → 20/30 → 30/60 → 40/80 → 50/100 (Toby's own numbers), and the "Blind Schedule: Custom" option on the create-game page should start pre-filled with this same sequence rather than blank. | Sonnet / low | A |
+| BUG4 | **New Game:** the Blind Timer's "increase every" preset buttons (10m/15m/20m/30m) are missing a 60-minute option — add it. | Haiku / low | B |
+| BUG5 | **Live table:** it isn't clear the Timer-and-log panel is actually open — it's shown under the player cards with no clear visual cue that it expanded. | Sonnet / low | A |
+| BUG6 | **Live table:** the buy-in field doesn't come pre-filled even when a default (e.g. £25) was selected at game creation. | Sonnet / low | B |
+| BUG7 | **Live table — real money, highest priority of this batch:** entering any value into Cash Out incorrectly busts the player, regardless of the value entered. | Sonnet / medium | A |
+| BUG8 | **End game:** the "Fix" button is redundant — a value can already be entered directly next to a player without it. Remove it. | Sonnet / low | B |
+| BUG9 | **End game:** "Split evenly" doesn't show a before-and-after preview of how it changes each player's result before applying it. | Sonnet / medium | A |
+| BUG10 | **End game:** the "Back to table" and "Return to dashboard" buttons should be left-aligned, not centred. | Haiku / low | B |
+| BUG11 | **Polls:** tapping Undo on a vote fails ("failed to save vote") and reverts to no vote, instead of restoring the vote it had before. | Sonnet / low | A |
+| BUG12 | **Install the app:** the page tells you to turn on notifications even when they're already on. | Sonnet / low | B |
+| BUG13 | **What's New:** the date header stays stuck in the middle of the screen while scrolling, and every December release appears to render expanded rather than only the current month (CH2's "only latest month open" behaviour isn't holding). | Sonnet / medium | A |
+| BUG14 | **What's New:** entries should show whether a release is a major or minor update. | Sonnet / medium | B |
+| BUG15 | **Stats:** one of the chip stacks in "Pot size per session" is missing its date label underneath. | Haiku / low | A |
+| BUG16 | **Leaderboards:** some players show both a + and a − next to their name at once. | Sonnet / low | B |
+| BUG17 | **Admin → Attendance:** changing a filter (e.g. 12w → 8w) and then tapping "Back to Admin" doesn't leave the page — it undoes the last filter change instead (back to 12w) rather than navigating away. | Sonnet / medium | A |
+| BUG18 | **Throughout the app:** remove the second "Poker Tracker" footer line at the bottom of every page — the same branding already sits in the header, so the bottom one is redundant. | Haiku / low | B |
+
 ---
 
 ## Build order (15 Dec) — starting now
@@ -348,6 +377,10 @@ actually exists.
 
 ## What's settled
 
+- **Approved, prioritize first (bugs, not features):** BUG1-BUG18, from
+  Toby's own testing on 15 Dec. BUG7 (Cash Out busting the player) is the
+  single highest-priority item on this whole doc — real money, live table,
+  every game night.
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
   UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, UI-12, UI-13, UI-14, CH1, CH2.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
