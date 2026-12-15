@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.68",
+    date: "December 15, 2026",
+    summary: "Attendance analytics for the host",
+    items: [
+      { type: "feature", adminOnly: true, text: "New Attendance page in Admin. It lists who hasn't played in 4, 6, 8 or 12 weeks (longest gap first), shows which night of the week gets the most games and the best turnout, and charts the average number of players per game month by month. It's worked out from your existing games, with merged names counted as one person." },
+    ],
+  },
+  {
     version: "2.12.67",
     date: "December 15, 2026",
     summary: "A tidier What's New page",
