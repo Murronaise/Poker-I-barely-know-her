@@ -89,12 +89,12 @@ export default async function AdminAttendancePage({
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <Stat icon={CalendarDays} label="Games on record" value={summary.games.toLocaleString()} accent="text-cyan-400" />
+          <Stat icon={CalendarDays} label="Games" value={summary.games.toLocaleString()} accent="text-cyan-400" />
           <Stat icon={Users} label="Avg players" value={summary.avgPlayers ? summary.avgPlayers.toFixed(1) : "—"} accent="text-[#39FF14]" />
-          <Stat icon={Moon} label="Busiest night" value={busiest ? busiest.label : "—"} accent="text-white/60" />
+          <Stat icon={Moon} label="Best night" value={busiest ? busiest.label : "—"} accent="text-white/60" />
           <Stat
             icon={UserX}
-            label={`Away ${weeks}+ weeks`}
+            label={`Away ${weeks}+ wks`}
             value={away.length.toLocaleString()}
             accent={away.length > 0 ? "text-amber-400" : "text-[#39FF14]"}
           />
@@ -230,12 +230,12 @@ export default async function AdminAttendancePage({
 
 function Stat({ icon: Icon, label, value, accent }: { icon: typeof Users; label: string; value: string; accent: string }) {
   return (
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex items-center gap-3">
+    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex items-center gap-2.5">
       <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
         <Icon className={accent} size={16} aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">{label}</p>
+        <p className="text-xs font-bold tracking-wider uppercase text-white/40 truncate">{label}</p>
         <p className="text-base md:text-lg font-black text-white truncate">{value}</p>
       </div>
     </div>
