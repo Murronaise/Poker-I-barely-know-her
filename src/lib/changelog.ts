@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.55",
+    date: "December 15, 2026",
+    summary: "Rebuy buttons fit on phones",
+    items: [
+      { type: "fix", text: "On the live table, the rebuy buttons (+£10.00, +£25.00, +£50.00) were cut off at the edge of the card on phones, so the last one looked like \"+£50.0\". They now fit on one line, and the running net drops to its own line underneath on the narrowest screens." },
+    ],
+  },
+  {
     version: "2.12.54",
     date: "December 14, 2026",
     summary: "Quarterly Season Wrap",
