@@ -563,6 +563,7 @@ export default function LiveGameBoard({
     setChipDiscrepancyPence(null);
     clearDraft(name, "cashOut");
     playSound("bust");
+    navigator.vibrate?.(10);
     const id = addEvent({ type: "bust", player: name, label: `${name} busted out` });
     showUndoBanner(`${name} busted out — cash-out set to £0.`, () => applyCorrection(id, "unbust"));
   };
@@ -596,6 +597,7 @@ export default function LiveGameBoard({
     );
     clearDraft(name, "buyIn");
     playSound("rebuy");
+    navigator.vibrate?.(10);
     const id = addEvent({ type: "rebuy", player: name, amount, label: `${name} rebought +${formatMoney(amount)}` });
     // Preset rebuys already log themselves, so the onBlur on the buy-in
     // input must not double-log the same delta. Sync the tracker now.

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.79",
+    date: "December 15, 2026",
+    summary: "Buzz on the live table",
+    items: [
+      { type: "improvement", adminOnly: true, text: "On the live table, your phone now gives a short buzz when you rebuy a player, bust a player out, or confirm a chip count, so you can feel it went through without looking. Phones without vibration support just skip it." },
+    ],
+  },
+  {
     version: "2.12.78",
     date: "December 15, 2026",
     summary: "Chip stacks on the Stats page",
