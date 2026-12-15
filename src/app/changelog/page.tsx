@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Zap, Bug, Lightbulb, AlertTriangle, History, Lock, Eye, EyeOff } from "lucide-react";
+import { Zap, Bug, Lightbulb, AlertTriangle, History, Lock, Eye, EyeOff, ChevronDown } from "lucide-react";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import {
   changelog,
@@ -11,8 +11,11 @@ import {
   typeLabel,
   TYPE_ORDER,
   filterChangelogForViewer,
+  groupChangelogByMonth,
   type ChangelogItemType,
   type ChangelogItem,
+  type ChangelogDay,
+  type ChangelogMonth,
 } from "@/lib/changelog";
 import { motion } from "framer-motion";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -65,6 +68,26 @@ export default function ChangelogPage() {
     () => filterChangelogForViewer(changelog, showAdminItems),
     [showAdminItems],
   );
+
+  // Months (newest first), each holding its release days with same-day
+  // versions already merged into one entry.
+  const months = useMemo(() => groupChangelogByMonth(visibleEntries), [visibleEntries]);
+
+  // On phones the site's top bar scrolls with the page and sticks at the top,
+  // so the month headers need to stick just beneath it. On desktop the bar sits
+  // outside the scrolling area (which has 20px of top padding that the header
+  // must cover, hence -20), so they stick right at the top.
+  const [stickyTop, setStickyTop] = useState(-20);
+  useEffect(() => {
+    const update = () => {
+      const nav = document.querySelector("nav");
+      const desktop = window.matchMedia("(min-width: 768px)").matches;
+      setStickyTop(desktop || !nav ? -20 : Math.round(nav.getBoundingClientRect().height));
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -132,62 +155,24 @@ export default function ChangelogPage() {
               </p>
             </div>
           )}
-          {visibleEntries.map((entry, idx) => {
-            const isLatest = idx === 0;
-            const categoryGroups = groupItemsByCategory(entry.items);
-            const hasCategories = categoryGroups.some((g) => g.name !== null);
-
-            return (
-              <CollapsibleSection
-                key={entry.version}
-                title={`v${entry.version}`}
-                defaultOpen={false}
-                icon={
-                  isLatest ? (
-                    <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
-                      Latest
-                    </span>
-                  ) : null
-                }
-                rightSlot={
-                  <div className="hidden sm:flex flex-col items-end gap-0.5 text-right">
-                    <span className="text-xs font-mono text-white/40 uppercase tracking-widest">
-                      {entry.date}
-                    </span>
-                    <span className="text-xs text-white/50 tracking-widest uppercase">
-                      {summariseCounts(entry.items)}
-                    </span>
-                  </div>
-                }
-              >
-                {/* Summary tagline */}
-                {entry.summary && (
-                  <p className="text-sm text-white/60 italic mb-4 -mt-1">
-                    {entry.summary}
-                  </p>
-                )}
-
-                {/* Mobile-only date strip */}
-                <div className="sm:hidden flex items-center justify-between text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
-                  <span className="font-mono">{entry.date}</span>
-                  <span>{summariseCounts(entry.items)}</span>
-                </div>
-
-                {/* Items grouped by category, then by type within each */}
-                <div className="space-y-6">
-                  {categoryGroups.map((group) => (
-                    <CategorySection
-                      key={group.name ?? "_uncategorised"}
-                      name={group.name}
-                      items={group.items}
-                      showCategoryHeader={hasCategories && group.name !== null}
-                      showAdminBadge={showAdminItems}
-                    />
-                  ))}
-                </div>
-              </CollapsibleSection>
-            );
-          })}
+          {months.map((month, monthIdx) => (
+            <MonthGroup
+              key={month.key}
+              month={month}
+              // Only the newest month starts open; older months are one tap away.
+              defaultOpen={monthIdx === 0}
+              stickyTop={stickyTop}
+            >
+              {month.days.map((day, dayIdx) => (
+                <DayEntry
+                  key={day.date}
+                  day={day}
+                  isLatest={monthIdx === 0 && dayIdx === 0}
+                  showAdminBadge={showAdminItems}
+                />
+              ))}
+            </MonthGroup>
+          ))}
         </div>
 
         {/* Footer */}
@@ -198,6 +183,131 @@ export default function ChangelogPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+/** "v2.12.59", or "v2.12.20 – v2.12.49" when several versions shipped that day. */
+function versionLabel(versions: string[]): string {
+  const newest = versions[0];
+  const oldest = versions[versions.length - 1];
+  return versions.length === 1 ? `v${newest}` : `v${oldest} – v${newest}`;
+}
+
+/**
+ * One month of releases behind a sticky header. The header stays pinned while
+ * you scroll through that month, and tapping it folds the whole month away.
+ */
+function MonthGroup({
+  month, defaultOpen, stickyTop, children,
+}: {
+  month: ChangelogMonth;
+  defaultOpen: boolean;
+  stickyTop: number;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = `changelog-month-${month.key}`;
+
+  return (
+    <section>
+      <h2 className="sticky z-20 m-0" style={{ top: stickyTop }}>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          className="w-full min-h-11 flex items-center justify-between gap-3 px-4 py-2 rounded-xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl hover:bg-[#161b24] transition-colors select-none"
+        >
+          <span className="text-sm md:text-base font-black tracking-widest uppercase text-white truncate">
+            {month.label}
+          </span>
+          <span className="flex items-center gap-3 shrink-0">
+            <span className="text-xs text-white/50 tracking-widest uppercase">
+              {month.releaseCount} {month.releaseCount === 1 ? "release" : "releases"}
+            </span>
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className={`text-white/40 transition-transform ${open ? "rotate-180" : ""}`}
+            />
+          </span>
+        </button>
+      </h2>
+      {open && (
+        <div id={bodyId} className="flex flex-col gap-4 mt-4">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One release day: every version shipped that day merged under a single date. */
+function DayEntry({
+  day, isLatest, showAdminBadge,
+}: {
+  day: ChangelogDay;
+  isLatest: boolean;
+  showAdminBadge: boolean;
+}) {
+  const categoryGroups = groupItemsByCategory(day.items);
+  const hasCategories = categoryGroups.some((g) => g.name !== null);
+  const merged = day.versions.length > 1;
+  const counts = summariseCounts(day.items);
+  const versions = versionLabel(day.versions);
+  // A merged day can have a lot of taglines; list them only while it stays short.
+  const tagline = merged
+    ? day.summaries.length > 0 && day.summaries.length <= 4 ? day.summaries.join(" · ") : null
+    : day.summaries[0] ?? null;
+
+  return (
+    <CollapsibleSection
+      title={day.date}
+      defaultOpen={false}
+      icon={
+        isLatest ? (
+          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+            Latest
+          </span>
+        ) : null
+      }
+      rightSlot={
+        <div className="hidden sm:flex flex-col items-end gap-0.5 text-right">
+          <span className="text-xs font-mono text-white/40 uppercase tracking-widest">
+            {versions}
+            {merged && ` · ${day.versions.length} releases`}
+          </span>
+          <span className="text-xs text-white/50 tracking-widest uppercase">{counts}</span>
+        </div>
+      }
+    >
+      {/* Summary tagline(s) */}
+      {tagline && (
+        <p className="text-sm text-white/60 italic mb-4 -mt-1">{tagline}</p>
+      )}
+
+      {/* Mobile-only version strip */}
+      <div className="sm:hidden flex items-center justify-between gap-3 text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
+        <span className="font-mono">
+          {versions}
+          {merged && ` · ${day.versions.length} releases`}
+        </span>
+        <span className="text-right">{counts}</span>
+      </div>
+
+      {/* Items grouped by category, then by type within each */}
+      <div className="space-y-6">
+        {categoryGroups.map((group) => (
+          <CategorySection
+            key={group.name ?? "_uncategorised"}
+            name={group.name}
+            items={group.items}
+            showCategoryHeader={hasCategories && group.name !== null}
+            showAdminBadge={showAdminBadge}
+          />
+        ))}
+      </div>
+    </CollapsibleSection>
   );
 }
 
@@ -241,7 +351,7 @@ function CategorySection({
                     key={itemIdx}
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: itemIdx * 0.03 }}
+                    transition={{ delay: Math.min(itemIdx, 10) * 0.03 }}
                     className={`flex items-start gap-3 px-3 py-2 rounded-md ${config.bg} border ${config.border}`}
                   >
                     <span className={`mt-1.5 w-1 h-1 rounded-full ${config.color.replace("text-", "bg-")} shrink-0`} />

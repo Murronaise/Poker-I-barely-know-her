@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.60",
+    date: "December 15, 2026",
+    summary: "A tidier What's New page",
+    items: [
+      { type: "improvement", text: "The What's New page is much easier to scan. Releases are now grouped under a month heading (like \"December 2026\") that stays pinned at the top as you scroll, and only the latest month is open. Tap an older month to unfold it." },
+      { type: "improvement", text: "When several updates came out on the same day, they now sit together under that one date instead of as a pile of separate rows, with each day's changes still grouped into New, Improved and Fixed." },
+    ],
+  },
+  {
     version: "2.12.59",
     date: "December 15, 2026",
     summary: "Side bets for the night",
@@ -1233,4 +1242,73 @@ export function groupItemsByCategory(items: ChangelogItem[]): CategoryGroup[] {
   return order
     .sort((a, b) => (a === null ? -1 : b === null ? 1 : 0))
     .map((name) => ({ name, items: buckets.get(name)! }));
+}
+
+/**
+ * One calendar day of releases, merged. Several versions shipped on the same
+ * day collapse into a single entry so the page doesn't show a wall of
+ * near-identical rows.
+ */
+export type ChangelogDay = {
+  date: string;
+  /** Every version released that day, newest first. */
+  versions: string[];
+  /** The one-line taglines of those versions (those that have one), newest first. */
+  summaries: string[];
+  /** All the versions' items, newest version first, original order kept. */
+  items: ChangelogItem[];
+};
+
+/** A calendar month of release days, newest day first. */
+export type ChangelogMonth = {
+  /** Sortable key, e.g. "2026-12". Falls back to the raw date if it can't be read. */
+  key: string;
+  /** Display label, e.g. "December 2026". */
+  label: string;
+  days: ChangelogDay[];
+  /** How many separate versions were released in the month (before same-day merging). */
+  releaseCount: number;
+};
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Reads a changelog date like "December 13, 2026" into its month. */
+function monthOf(date: string): { key: string; label: string } {
+  const m = /^([A-Za-z]+)\s+\d{1,2},\s*(\d{4})$/.exec(date.trim());
+  const idx = m ? MONTH_NAMES.findIndex((n) => n.toLowerCase() === m[1].toLowerCase()) : -1;
+  if (!m || idx === -1) return { key: date, label: date };
+  return { key: `${m[2]}-${String(idx + 1).padStart(2, "0")}`, label: `${MONTH_NAMES[idx]} ${m[2]}` };
+}
+
+/**
+ * Group changelog entries into months, merging same-day releases into one
+ * day entry. Input is expected newest first (as `changelog` is); month and day
+ * order follow the order they first appear, so the result is newest first too.
+ */
+export function groupChangelogByMonth(entries: ChangelogEntry[]): ChangelogMonth[] {
+  const months = new Map<string, ChangelogMonth>();
+  const days = new Map<string, ChangelogDay>();
+  for (const entry of entries) {
+    const { key, label } = monthOf(entry.date);
+    let month = months.get(key);
+    if (!month) {
+      month = { key, label, days: [], releaseCount: 0 };
+      months.set(key, month);
+    }
+    month.releaseCount += 1;
+
+    let day = days.get(entry.date);
+    if (!day) {
+      day = { date: entry.date, versions: [], summaries: [], items: [] };
+      days.set(entry.date, day);
+      month.days.push(day);
+    }
+    day.versions.push(entry.version);
+    if (entry.summary) day.summaries.push(entry.summary);
+    day.items.push(...entry.items);
+  }
+  return [...months.values()];
 }
