@@ -155,12 +155,18 @@ export default function ChipRequestsPanel({
       const resolved: ChipRequestClaim = { counts: hostCounts };
       const resolvedTotalPence = stackPence(chipSet, hostCounts);
       const result = await confirmChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
-      if (result.ok) onApplyFinalCount(selected.playerName, hostCounts);
+      if (result.ok) {
+        onApplyFinalCount(selected.playerName, hostCounts);
+        navigator.vibrate?.(10);
+      }
     } else {
       const resolved: ChipRequestClaim = { giving: hostGiving, receiving: hostReceiving };
       const resolvedTotalPence = stackPence(chipSet, hostGiving);
       const result = await confirmChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
-      if (result.ok) onApplyExchange(selected.playerName, hostGiving, hostReceiving);
+      if (result.ok) {
+        onApplyExchange(selected.playerName, hostGiving, hostReceiving);
+        navigator.vibrate?.(10);
+      }
     }
     setBusy(false);
     setSelectedId(null);
