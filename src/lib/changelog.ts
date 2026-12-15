@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.102",
+    date: "December 15, 2026",
+    summary: "Emoji reactions on finished games",
+    items: [
+      { type: "feature", text: "You can now react to a finished game with an emoji: \ud83d\udc4d \ud83d\udd25 \ud83d\ude02 \ud83d\udcb0 \ud83d\ude05. The row sits under the results when the night ends, and on the game's page in the history afterwards. Tap an emoji to add yours and tap it again to take it back. Each emoji shows how many people used it and glows green when you're one of them; hold or hover over it to see who. Only the people who played that night can react, everyone else can still see them." },
+    ],
+  },
+  {
     version: "2.12.101",
     date: "December 15, 2026",
     summary: "Guests: a friend-of-a-friend can play one night without an account",
