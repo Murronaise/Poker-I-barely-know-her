@@ -1,0 +1,61 @@
+// GET /api/account/export
+//
+// Self-service "Download my data" (roadmap Q3). Streams a CSV of the
+// CALLER's own game history and payment status — the player-scoped version
+// of the admin "Export everything" backup (src/app/api/admin/export).
+//
+// Scoping: the player is worked out only from the caller's own session
+// cookie (`auth.getUser()`) and their own `users` row — nothing in the
+// request (no id, no name, no query string) is read, so there is no way to
+// ask for another player's data, even with a hand-crafted request.
+//
+// Reads use the caller's own session client, not the service role, so RLS
+// applies too. The builder itself is in src/lib/my-data-export.ts.
+
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { accountPlayerKeys } from "@/lib/account-roster-keys";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { buildMyDataCsv, fetchMyPaymentRecords, myDataFileName } from "@/lib/my-data-export";
+
+export const dynamic = "force-dynamic";
+
+function fail(status: number, error: string) {
+  return NextResponse.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function GET() {
+  const sb = await createSupabaseServerClient();
+  const { data: authData } = await sb.auth.getUser();
+  const user = authData.user;
+  if (!user) return fail(401, "unauthorised");
+
+  // Roster names this account answers to (player name + admin-set aliases).
+  // Empty when the account isn't linked to a player — nothing to export.
+  const acct = await accountPlayerKeys(sb, user.id);
+  if (!acct.playerName || acct.keys.length === 0) {
+    return fail(404, "Your account isn't linked to a player yet, so there's no game history to download.");
+  }
+
+  let csv: string;
+  try {
+    const [games, payments] = await Promise.all([
+      fetchEffectiveGamesOrThrow(sb),
+      fetchMyPaymentRecords(sb, acct.keys),
+    ]);
+    csv = buildMyDataCsv({ games, keys: acct.keys, payments });
+  } catch (err) {
+    console.error("[account/export] build failed", err);
+    return fail(500, "Couldn't build your data right now — please try again in a minute.");
+  }
+
+  // A byte-order mark lets Excel read the £ signs correctly.
+  return new NextResponse("﻿" + csv, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${myDataFileName()}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

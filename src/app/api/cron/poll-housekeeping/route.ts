@@ -1,8 +1,10 @@
 // Daily poll-housekeeping cron.
 //
 // Auto-confirm (year-round calendar poll): every calendar date that is
-// within the next 7 days (UK date, today included) and has at least
-// DEFAULT_MIN_PLAYERS yes voters, and isn't already confirmed, is locked in
+// within the next N days (UK date, today included) and has at least
+// the quorum of yes voters (both set by the admin on Admin > Auto-confirm,
+// defaulting to 7 days and 4 votes; see src/lib/auto-confirm-settings.ts),
+// and isn't already confirmed, is locked in
 // via confirmDate (src/lib/game-confirm.ts), exactly as if the admin had
 // pressed "Confirm this date" (push_sends "game-confirmed" row + "Game on"
 // pushes), with no one excluded. Reported as `summary.autoConfirm`. Since
@@ -39,11 +41,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
-import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
+import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
-import { addDaysIso, AUTO_CONFIRM_WINDOW_DAYS, selectAutoConfirmDates } from "@/lib/auto-confirm";
+import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
@@ -52,12 +54,13 @@ export const dynamic = "force-dynamic";
 
 const JOB_NAME = "poll-housekeeping";
 
-// Auto-confirm calendar dates that reached quorum within the next 7 days.
+// Auto-confirm calendar dates that reached quorum within the configured window.
 // Never changes any poll's status. Never throws.
 async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
   const today = todayIsoLondon(now);
-  const cutoff = addDaysIso(today, AUTO_CONFIRM_WINDOW_DAYS);
-  const threshold = DEFAULT_MIN_PLAYERS;
+  // Admin-tunable (Admin > Auto-confirm); falls back to 4 votes / 7 days.
+  const { quorum: threshold, windowDays } = await loadAutoConfirmSettings();
+  const cutoff = addDaysIso(today, windowDays);
   const out = {
     dryRun,
     window: { from: today, to: cutoff },
@@ -122,6 +125,7 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
       confirmedDates: confirmed.refs,
       today,
       threshold,
+      windowDays,
     });
 
     for (const pick of out.candidates) {

@@ -21,7 +21,9 @@ import {
 } from "@/lib/player-aliases";
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
+import { fetchSideBets } from "@/lib/side-bets-db";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
+import { computeStackTimeline } from "@/lib/stack-timeline";
 import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -55,7 +57,7 @@ export default async function HistoricalGamePage({
   // are loaded immediately, falling back to the hardcoded seed array.
   // The game itself, who is signed in (claims check, no network call) and the
   // shared cached data (all games + avatars) are independent: fetch together.
-  const [savedGame, user, shared, eventLog] = await Promise.all([
+  const [savedGame, user, shared, eventLog, sideBets] = await Promise.all([
     fetchSavedGame(sb, id),
     getSignedInUser(sb),
     getSharedData(),
@@ -63,6 +65,8 @@ export default async function HistoricalGamePage({
     // (older game, or the game_events migration not applied yet), in which
     // case GameHistoryDetails simply doesn't render the card.
     fetchGameEventLog(sb, id),
+    // R6: side-bets for the night; `[]` if none or the migration isn't applied.
+    fetchSideBets(sb, id),
   ]);
   const game = savedGame ?? getHistoricalGame(id);
   if (!game) notFound();
@@ -214,6 +218,14 @@ export default async function HistoricalGamePage({
   );
   const story = computeStoryOfTheNight(eventLog, finalNetPenceByPlayer);
 
+  // R2 "stack timeline": each player's money-on-the-table line, from the same
+  // log plus what each player actually cashed out with. `null` (no log, or
+  // nothing worth drawing) means the card doesn't render.
+  const stackTimeline = computeStackTimeline(
+    eventLog,
+    new Map(game.players.map((p) => [p.name.toLowerCase(), Math.round(p.cashOut * 100)])),
+  );
+
   const facts = [
     { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
     { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
@@ -316,6 +328,8 @@ export default async function HistoricalGamePage({
         isDeleted={isDeleted}
         eventLog={eventLog}
         story={story}
+        stackTimeline={stackTimeline}
+        sideBets={sideBets}
       />
     </main>
   );

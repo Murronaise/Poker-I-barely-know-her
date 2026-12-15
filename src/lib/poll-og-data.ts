@@ -9,6 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
+import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 
 export const MAX_POLL_TILES = 4;
 
@@ -167,7 +168,7 @@ export async function fetchPollTiles(sb?: SupabaseClient): Promise<PollTilesResu
     }
     const confirmedDates = confirmedRes.refs;
     const tiles = buildPollTiles(
-      polls as PollRow[], opts as OptionRow[], counts, today, DEFAULT_MIN_PLAYERS, MAX_POLL_TILES, confirmedDates,
+      polls as PollRow[], opts as OptionRow[], counts, today, (await loadAutoConfirmSettings(client)).quorum, MAX_POLL_TILES, confirmedDates,
     );
     return {
       ok: true,

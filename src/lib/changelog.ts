@@ -27,6 +27,57 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.67",
+    date: "December 15, 2026",
+    summary: "A tidier What's New page",
+    items: [
+      { type: "improvement", text: "The What's New page is much easier to scan. Releases are now grouped under a month heading (like \"December 2026\") that stays pinned at the top as you scroll, and only the latest month is open. Tap an older month to unfold it." },
+      { type: "improvement", text: "When several updates came out on the same day, they now sit together under that one date instead of as a pile of separate rows, with each day's changes still grouped into New, Improved and Fixed." },
+    ],
+  },
+  {
+    version: "2.12.66",
+    date: "December 15, 2026",
+    summary: "Side bets for the night",
+    items: [
+      { type: "feature", text: "New \"Side bets\" card on the live watch page. Sign in and add a bit of fun for the night, like \"first to bust buys pizza\", with a tap-to-use idea or two if you're stuck. It's just for bragging rights: there's no money in it." },
+      { type: "feature", text: "Once the game is saved, its page shows the night's side bets. The host picks who won each one (or \"No winner\"), and the winner shows up with a trophy." },
+      { type: "feature", adminOnly: true, text: "Host controls for side bets: remove a bet from the live watch page, and set or change the winner on the finished-game page. Needs the new game_side_bets table (migration 20261215_game_side_bets.sql, not applied yet) before bets can be saved." },
+    ],
+  },
+  {
+    version: "2.12.65",
+    date: "December 15, 2026",
+    summary: "See how the night unfolded",
+    items: [
+      { type: "feature", text: "New \"Stack timeline\" chart on a finished game's page. Each player gets a line showing the money they had on the table through the night: it steps up when they buy in or rebuy, drops to £0 when they bust, and the far right shows what they cashed out with. Tap a name underneath to light up just their line. It only appears for games played since the rebuy log started (14 December) where someone rebought or busted." },
+    ],
+  },
+  {
+    version: "2.12.64",
+    date: "December 15, 2026",
+    summary: "Tune auto-confirm from Admin",
+    items: [
+      { type: "feature", adminOnly: true, text: "New \"Auto-confirm Rules\" page in Admin. You can now change how many yes votes lock a game night in (it was fixed at 4) and how many days ahead the morning check looks (fixed at 7), without needing a code change. Until you save something, nothing changes. Needs a one-off database step to switch on saving." },
+    ],
+  },
+  {
+    version: "2.12.63",
+    date: "December 15, 2026",
+    summary: "Download your own poker data",
+    items: [
+      { type: "feature", text: "The Account page has a new \"Download my data\" button. It saves a spreadsheet (CSV) of every game you've played: your buy-in, cash-out and food, what that game left you owing or owed, and whether it's been paid. It only ever includes your own games and payments." },
+    ],
+  },
+  {
+    version: "2.12.62",
+    date: "December 15, 2026",
+    summary: "The bank-holiday star is explained on the poll calendar",
+    items: [
+      { type: "improvement", text: "The poll calendar's key now includes a gold star for \"Bank holiday weekend\", so you can tell what the star means without opening a date first." },
+    ],
+  },
+  {
     version: "2.12.61",
     date: "December 15, 2026",
     summary: "Leaderboard tabs now show when there's more to scroll",
@@ -1249,4 +1300,73 @@ export function groupItemsByCategory(items: ChangelogItem[]): CategoryGroup[] {
   return order
     .sort((a, b) => (a === null ? -1 : b === null ? 1 : 0))
     .map((name) => ({ name, items: buckets.get(name)! }));
+}
+
+/**
+ * One calendar day of releases, merged. Several versions shipped on the same
+ * day collapse into a single entry so the page doesn't show a wall of
+ * near-identical rows.
+ */
+export type ChangelogDay = {
+  date: string;
+  /** Every version released that day, newest first. */
+  versions: string[];
+  /** The one-line taglines of those versions (those that have one), newest first. */
+  summaries: string[];
+  /** All the versions' items, newest version first, original order kept. */
+  items: ChangelogItem[];
+};
+
+/** A calendar month of release days, newest day first. */
+export type ChangelogMonth = {
+  /** Sortable key, e.g. "2026-12". Falls back to the raw date if it can't be read. */
+  key: string;
+  /** Display label, e.g. "December 2026". */
+  label: string;
+  days: ChangelogDay[];
+  /** How many separate versions were released in the month (before same-day merging). */
+  releaseCount: number;
+};
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Reads a changelog date like "December 13, 2026" into its month. */
+function monthOf(date: string): { key: string; label: string } {
+  const m = /^([A-Za-z]+)\s+\d{1,2},\s*(\d{4})$/.exec(date.trim());
+  const idx = m ? MONTH_NAMES.findIndex((n) => n.toLowerCase() === m[1].toLowerCase()) : -1;
+  if (!m || idx === -1) return { key: date, label: date };
+  return { key: `${m[2]}-${String(idx + 1).padStart(2, "0")}`, label: `${MONTH_NAMES[idx]} ${m[2]}` };
+}
+
+/**
+ * Group changelog entries into months, merging same-day releases into one
+ * day entry. Input is expected newest first (as `changelog` is); month and day
+ * order follow the order they first appear, so the result is newest first too.
+ */
+export function groupChangelogByMonth(entries: ChangelogEntry[]): ChangelogMonth[] {
+  const months = new Map<string, ChangelogMonth>();
+  const days = new Map<string, ChangelogDay>();
+  for (const entry of entries) {
+    const { key, label } = monthOf(entry.date);
+    let month = months.get(key);
+    if (!month) {
+      month = { key, label, days: [], releaseCount: 0 };
+      months.set(key, month);
+    }
+    month.releaseCount += 1;
+
+    let day = days.get(entry.date);
+    if (!day) {
+      day = { date: entry.date, versions: [], summaries: [], items: [] };
+      days.set(entry.date, day);
+      month.days.push(day);
+    }
+    day.versions.push(entry.version);
+    if (entry.summary) day.summaries.push(entry.summary);
+    day.items.push(...entry.items);
+  }
+  return [...months.values()];
 }

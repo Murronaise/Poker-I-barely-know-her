@@ -16,6 +16,10 @@ import {
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import GameLog from "@/components/GameLog";
+import SideBets from "@/components/SideBets";
+import type { SideBet } from "@/lib/side-bets-db";
+import StackTimelineChart from "@/components/StackTimelineChart";
+import type { StackTimeline } from "@/lib/stack-timeline";
 import StoryOfTheNightCard from "@/components/StoryOfTheNight";
 import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
@@ -105,6 +109,10 @@ type GameHistoryDetailsProps = {
    * renders nothing when all three are null (see that component).
    */
   story: StoryOfTheNight;
+  /** R2 stack-over-time lines, or null when there's nothing worth drawing. */
+  stackTimeline: StackTimeline | null;
+  /** R6: side-bets set for this night (`[]` = none, or migration not applied). */
+  sideBets: SideBet[];
 };
 
 export default function GameHistoryDetails({
@@ -125,6 +133,8 @@ export default function GameHistoryDetails({
   isDeleted,
   eventLog,
   story,
+  stackTimeline,
+  sideBets,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -795,6 +805,13 @@ export default function GameHistoryDetails({
       </div>
     </div>
     <StoryOfTheNightCard story={story} />
+    <StackTimelineChart timeline={stackTimeline} />
+    <SideBets
+      gameId={game.id}
+      mode="history"
+      initialBets={sideBets}
+      playerNames={game.players.map((p) => p.name)}
+    />
     <GameLog rows={eventLog} />
     </>
   );

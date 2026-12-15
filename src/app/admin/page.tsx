@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   Banknote,
+  CalendarCheck,
   ChevronRight,
   Download,
   Eye,
@@ -90,6 +91,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Who hasn't opened the app lately.",
         icon: Eye,
         tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
+      },
+      {
+        href: "/admin/auto-confirm",
+        title: "Auto-confirm Rules",
+        blurb: "How many yes votes lock a night in, and how far ahead.",
+        icon: CalendarCheck,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
       },
       {
         href: "/admin/merge",

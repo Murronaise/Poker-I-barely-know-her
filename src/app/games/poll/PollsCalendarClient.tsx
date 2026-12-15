@@ -916,6 +916,10 @@ function VoteLegend() {
         <Lock size={11} className="text-[#39FF14]" aria-hidden="true" />
         Confirmed
       </span>
+      <span className="inline-flex items-center gap-1.5">
+        <Star size={11} className="text-amber-400" aria-hidden="true" />
+        Bank holiday weekend
+      </span>
       <span className="inline-flex items-center gap-1.5 text-white/50">
         <Info size={12} aria-hidden="true" />
         Tap a day to vote and see who&apos;s in
