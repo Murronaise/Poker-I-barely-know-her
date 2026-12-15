@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.55",
+    date: "December 15, 2026",
+    summary: "The bank-holiday star is explained on the poll calendar",
+    items: [
+      { type: "improvement", text: "The poll calendar's key now includes a gold star for \"Bank holiday weekend\", so you can tell what the star means without opening a date first." },
+    ],
+  },
+  {
     version: "2.12.54",
     date: "December 14, 2026",
     summary: "Quarterly Season Wrap",
