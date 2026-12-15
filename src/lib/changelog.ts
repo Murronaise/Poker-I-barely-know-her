@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.73",
+    date: "December 15, 2026",
+    summary: "A \"How it works\" guide",
+    items: [
+      { type: "feature", text: "New \"How it works\" page: a plain-English walk through voting on game nights, how a game gets locked in by itself, the live table, settling up, and what the leaderboards and stats mean. It's for new friends finding their feet, and for anyone who wants a reminder. You'll find it in the menu (under your name on a computer, under More on a phone) and on your Account page." },
+    ],
+  },
+  {
     version: "2.12.72",
     date: "December 15, 2026",
     summary: "A pat on the back for a personal best",

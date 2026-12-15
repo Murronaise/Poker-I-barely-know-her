@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet, UserX, Settings } from "lucide-react";
+import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet, UserX, Settings, BookOpen } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
 import { fallbackPlayerName, RENAME_HINT } from "@/lib/player-name-claims";
@@ -647,6 +647,23 @@ export default function AccountPage() {
         <div className="mb-4">
           <DownloadMyDataSection />
         </div>
+
+        {/* Revisitable guide to the app's features (UX2-3) */}
+        <Link
+          href="/how-it-works"
+          className="mb-4 flex items-center gap-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] rounded-2xl p-5 transition-all"
+        >
+          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
+            <BookOpen className="text-[#39FF14]" size={20} aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-black uppercase">How it works</h2>
+            <p className="text-sm text-white/60">
+              A plain-English guide to voting, the live table, settling up and the stats.
+            </p>
+          </div>
+          <ChevronRight size={18} className="text-white/40 shrink-0" aria-hidden="true" />
+        </Link>
 
         {/* Session info + logout */}
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mt-6">
