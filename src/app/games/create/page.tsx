@@ -35,8 +35,8 @@ import { formatMoney } from "@/lib/money";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
 import {
   buildScheduleLevels,
+  defaultCustomLevels,
   encodeScheduleParam,
-  roundBlind,
   type BlindLevel,
   type ScheduleConfig,
 } from "@/lib/blind-schedule";
@@ -208,13 +208,7 @@ export default function CreateGamePage() {
   const [customLevels, setCustomLevels] = useState<BlindLevel[]>(() =>
     rememberedSchedule?.mode === "custom"
       ? rememberedSchedule.levels
-      : [
-          { sb: 0.1, bb: 0.2, minutes: 60 },
-          { sb: 0.2, bb: 0.4, minutes: 60 },
-          { sb: 0.3, bb: 0.6, minutes: 60 },
-          { sb: 0.4, bb: 0.8, minutes: 60 },
-          { sb: 0.5, bb: 1.0, minutes: 60 },
-        ],
+      : defaultCustomLevels(),
   );
   const scheduleConfig: ScheduleConfig =
     scheduleMode === "double"
@@ -228,13 +222,14 @@ export default function CreateGamePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, customLevels],
   );
+  const [customSeeded, setCustomSeeded] = useState(false);
   const changeScheduleMode = (m: ScheduleMode) => {
-    // First time into Custom with the default list: start it from the
-    // blinds and timer already on the form.
-    if (m === "custom" && rememberedSchedule?.mode !== "custom" && scheduleMode !== "custom") {
-      setCustomLevels(
-        [1, 2, 4].map((k) => ({ sb: roundBlind(smallBlind * k), bb: roundBlind(bigBlind * k), minutes: blindTimer })),
-      );
+    // First time into Custom (with nothing remembered from a past game):
+    // start from the standard 10/20 to 50/100 list, using the timer already
+    // on the form for each level. Later visits keep whatever was edited.
+    if (m === "custom" && !customSeeded && rememberedSchedule?.mode !== "custom") {
+      setCustomLevels(defaultCustomLevels(blindTimer));
+      setCustomSeeded(true);
     }
     setScheduleMode(m);
   };

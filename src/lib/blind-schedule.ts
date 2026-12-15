@@ -104,6 +104,21 @@ export function normalizeLevels(input: readonly unknown[]): BlindLevel[] | null 
 }
 
 /**
+ * The host's standard progression, used to pre-fill the Custom schedule:
+ * 10p/20p, 20p/30p, 30p/60p, 40p/80p, 50p/£1 (blinds are in pounds, so 0.1 is
+ * 10p). `minutes` is how long each level lasts.
+ */
+export function defaultCustomLevels(minutes = 60): BlindLevel[] {
+  return [
+    [0.1, 0.2],
+    [0.2, 0.3],
+    [0.3, 0.6],
+    [0.4, 0.8],
+    [0.5, 1.0],
+  ].map(([sb, bb]) => ({ sb, bb, minutes }));
+}
+
+/**
  * "Double every N minutes up to a cap": start at sb/bb and double both each
  * level until the big blind reaches `capBb`. If a doubling would overshoot
  * the cap, the last level lands exactly on it (small blind = half the cap).
