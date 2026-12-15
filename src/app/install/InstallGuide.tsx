@@ -50,6 +50,7 @@ import {
 } from "./StepVisuals";
 import { runInstallPrompt, useCanOneTapInstall } from "@/components/InstallPrompt";
 import BackLink from "@/components/BackLink";
+import { usePushStatus, type PushStatus } from "@/lib/use-push-status";
 
 type Step = {
   icon: ComponentType<LucideProps>;
@@ -210,6 +211,10 @@ const PLATFORMS: { id: Platform; label: string; hint: string; icon: ComponentTyp
 
 export default function InstallGuide() {
   const env = useInstallEnvironment();
+  // Whether this phone/browser already has notifications switched on, so the
+  // page can say so instead of telling people to turn them on again.
+  const { status: pushStatus } = usePushStatus();
+  const pushOn = pushStatus === "on";
   const [picked, setPicked] = useState<Platform | null>(null);
   // env is only non-null on the client, so this is null on the server and
   // during hydration: nothing is pre-selected until after mount.
@@ -262,7 +267,7 @@ export default function InstallGuide() {
           </div>
         </motion.header>
 
-        <StatusBanner env={env} />
+        <StatusBanner env={env} pushStatus={pushStatus} />
 
         {/* Platform choice: big cards until one is picked, then a compact toggle */}
         <PlatformSwitch value={platform} detected={detected} onChange={setPicked} />
@@ -294,7 +299,9 @@ export default function InstallGuide() {
           )}
         </AnimatePresence>
 
-        {/* Notifications */}
+        {/* Notifications. Held back until the status check finishes so a phone that
+            already has them on never flashes the "turn them on" steps. */}
+        {pushStatus !== "checking" && (
         <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -313,21 +320,49 @@ export default function InstallGuide() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
-                  Then
+                  {pushOn ? "All set" : "Then"}
                 </p>
                 <h2
                   id="install-notifications"
                   className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight"
                 >
-                  Turn on notifications
+                  {pushOn ? "Notifications are on" : "Turn on notifications"}
                 </h2>
               </div>
             </div>
 
+            {pushOn ? (
+              <>
+                <p className="text-sm md:text-base text-white/60 leading-relaxed">
+                  This phone will get a nudge when a game weekend is coming up. You can switch
+                  them off any time from your <Ui>Account</Ui> page.
+                </p>
+                <div className="mt-5">
+                  <Link
+                    href="/account"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                  >
+                    Notification settings
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </>
+            ) : (
+            <>
             <p className="text-sm md:text-base text-white/60 leading-relaxed">
-              Open the app from your home screen, go to <Ui>Account</Ui> and tap{" "}
-              <Ui>Turn on notifications</Ui>, then <Ui>Allow</Ui>. You&apos;ll get a nudge when a
-              game weekend is coming up.
+              {pushStatus === "denied" ? (
+                <>
+                  Notifications are blocked for this site on this phone. Allow them in your
+                  phone&apos;s or browser&apos;s site settings, then go to <Ui>Account</Ui> and
+                  tap <Ui>Turn on notifications</Ui>.
+                </>
+              ) : (
+                <>
+                  Open the app from your home screen, go to <Ui>Account</Ui> and tap{" "}
+                  <Ui>Turn on notifications</Ui>, then <Ui>Allow</Ui>. You&apos;ll get a nudge
+                  when a game weekend is coming up.
+                </>
+              )}
             </p>
 
             <ol className="mt-4 flex flex-wrap items-center gap-2" aria-label="Notification steps">
@@ -363,8 +398,11 @@ export default function InstallGuide() {
                 iOS 16.4 or newer.
               </p>
             </div>
+            </>
+            )}
           </div>
         </motion.section>
+        )}
       </div>
     </main>
   );
@@ -586,7 +624,13 @@ const BANNERS: Partial<Record<InstallEnvironment, Banner>> = {
   },
 };
 
-function StatusBanner({ env }: { env: InstallEnvironment | null }) {
+function StatusBanner({
+  env,
+  pushStatus,
+}: {
+  env: InstallEnvironment | null;
+  pushStatus: PushStatus;
+}) {
   const [safariFailed, setSafariFailed] = useState(false);
   const banner = env ? BANNERS[env] : undefined;
   if (!banner) return null;
@@ -594,7 +638,13 @@ function StatusBanner({ env }: { env: InstallEnvironment | null }) {
   const inApp = env === "ios-in-app";
   // Name the app when we can ("You're in WhatsApp's built-in browser…").
   const app = inApp ? iosAppName() : null;
-  const body = app ? `You're in ${app}'s built-in browser, which can't add to your home screen.` : banner.body;
+  const body = app
+    ? `You're in ${app}'s built-in browser, which can't add to your home screen.`
+    : env === "installed" && pushStatus === "on"
+      ? "Notifications are on, so you're all set for game-weekend reminders."
+      : env === "installed" && pushStatus === "checking"
+        ? "Checking your notification settings…"
+        : banner.body;
 
   const onCopy = async () => {
     if (await copySiteLink("/install")) {
