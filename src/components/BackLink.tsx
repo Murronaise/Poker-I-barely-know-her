@@ -19,20 +19,27 @@ type Props = {
   /** Label for the fallback, e.g. "Games" → "Back to Games". */
   fallbackLabel: string;
   className?: string;
+  /**
+   * Always go straight to `fallbackHref`, never step back through browser
+   * history. For pages whose own filters add history entries, where "back"
+   * would only undo the last filter tap instead of leaving the page.
+   */
+  direct?: boolean;
 };
 
-export default function BackLink({ fallbackHref, fallbackLabel, className = "" }: Props) {
+export default function BackLink({ fallbackHref, fallbackLabel, className = "", direct = false }: Props) {
   const router = useRouter();
   const previous = usePreviousPath();
+  const useHistory = !direct && previous !== null;
 
-  const href = previous ?? fallbackHref;
-  const label = previous ? labelForPath(previous) : fallbackLabel;
+  const href = useHistory ? previous : fallbackHref;
+  const label = useHistory ? labelForPath(previous) : fallbackLabel;
 
   return (
     <Link
       href={href}
       onClick={(e) => {
-        if (!previous) return;
+        if (!useHistory) return;
         // Plain click: real history back (keeps scroll). Modified clicks
         // (new tab etc.) keep the normal link behaviour.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

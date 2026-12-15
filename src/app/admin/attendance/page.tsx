@@ -71,7 +71,7 @@ export default async function AdminAttendancePage({
 
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
+      <BackLink fallbackHref="/admin" fallbackLabel="Admin" direct className="mb-6" />
 
       <div className="max-w-5xl">
         <div className="flex items-center gap-3 mb-6">
@@ -111,6 +111,7 @@ export default async function AdminAttendancePage({
                 <Link
                   key={w}
                   href={`/admin/attendance?weeks=${w}`}
+                  replace
                   scroll={false}
                   aria-current={w === weeks ? "true" : undefined}
                   className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-xs font-black tabular-nums transition-colors ${

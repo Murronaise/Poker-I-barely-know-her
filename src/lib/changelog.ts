@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.85",
+    date: "December 15, 2026",
+    summary: "Attendance page: Back to Admin now leaves the page",
+    items: [
+      { type: "fix", adminOnly: true, text: "On the Attendance page, changing the weeks filter (say 12w to 8w) and then tapping \"Back to Admin\" used to just undo the last filter change instead of leaving. \"Back to Admin\" now always takes you straight to Admin, and the weeks buttons no longer pile up in your browser history." },
+    ],
+  },
+  {
     version: "2.12.84",
     date: "December 15, 2026",
     summary: "The buy-in you pick comes through on the live table",
