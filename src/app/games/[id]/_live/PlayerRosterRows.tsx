@@ -20,6 +20,18 @@ import { rowStatus } from "./rowStatus";
 
 type DraftField = "buyIn" | "foodSpend" | "cashOut";
 
+/** Small tag next to a one-night guest's name (M1). */
+export function GuestBadge() {
+  return (
+    <span
+      title="One-night guest: counted in tonight's money, not in lifetime stats"
+      className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300"
+    >
+      Guest
+    </span>
+  );
+}
+
 /** The handlers both row components call — all owned and defined by LiveGameBoard. */
 export type PlayerRowHandlers = {
   displayMoney: (name: string, field: DraftField, numeric: number | null) => string;
@@ -70,7 +82,9 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
           size={28}
           className="rounded-full border border-white/10 shrink-0"
         />
-        <span className="text-sm font-bold flex-1 truncate">{p.name}</span>
+        <span className="text-sm font-bold truncate">{p.name}</span>
+        {p.guest && <GuestBadge />}
+        <span className="flex-1" />
         <span
           className={`text-sm font-black tabular-nums shrink-0 ${
             net >= 0 ? "text-[#39FF14]" : "text-red-400"
@@ -106,6 +120,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-base font-bold truncate">{p.name}</span>
+            {p.guest && <GuestBadge />}
           </div>
           <span className="text-xs text-[#39FF14]/70 tabular-nums">
             {formatMoney(p.buyIn)} in
@@ -226,6 +241,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
           />
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-lg font-bold truncate">{p.name}</span>
+            {p.guest && <GuestBadge />}
           </div>
         </div>
       </td>

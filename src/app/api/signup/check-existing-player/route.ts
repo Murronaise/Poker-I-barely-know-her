@@ -52,11 +52,19 @@ export async function POST(_req: NextRequest) {
     return NextResponse.json({ ok: true, alerted: false });
   }
 
-  const { data: matches, error } = await sb
-    .from("game_players")
-    .select("game_id")
-    .ilike("player_name", escapeIlike(playerName))
-    .limit(50);
+  // A one-night guest isn't an existing player: someone signing up with a
+  // guest's name hasn't claimed any history. (Before the is_guest column
+  // exists the filter errors with 42703, so ask again without it.)
+  const lookup = (excludeGuests: boolean) => {
+    const q = sb
+      .from("game_players")
+      .select("game_id")
+      .ilike("player_name", escapeIlike(playerName))
+      .limit(50);
+    return excludeGuests ? q.eq("is_guest", false) : q;
+  };
+  let { data: matches, error } = await lookup(true);
+  if (error?.code === "42703") ({ data: matches, error } = await lookup(false));
   if (error) {
     console.warn("[check-existing-player] game_players lookup failed:", error.message);
     return NextResponse.json({ ok: true, alerted: false });

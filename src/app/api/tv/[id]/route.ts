@@ -29,7 +29,7 @@ function validId(id: string): boolean {
 type RawSnapshot = {
   v?: number;
   meta?: { venue?: unknown };
-  players?: { name?: unknown; avatar_url?: unknown; buyIn?: unknown; cashOut?: unknown }[];
+  players?: { name?: unknown; avatar_url?: unknown; buyIn?: unknown; cashOut?: unknown; guest?: unknown }[];
   events?: unknown;
   timer?: unknown;
   blinds?: unknown;
@@ -82,6 +82,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
       buyIn: Number(p.buyIn) || 0,
       foodSpend: 0,
       cashOut: typeof p.cashOut === "number" ? p.cashOut : null,
+      ...(p.guest === true ? { guest: true } : {}),
     })),
     events: Array.isArray(s.events) ? s.events : [],
     timer: s.timer,

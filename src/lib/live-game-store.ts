@@ -170,6 +170,8 @@ export type LiveGameSnapshot = {
     buyIn: number;
     foodSpend: number;
     cashOut: number | null;
+    /** One-night guest (M1): saved to `game_players.is_guest` on End Game. Optional, so older snapshots load. */
+    guest?: boolean;
   }[];
   events: {
     id: number;

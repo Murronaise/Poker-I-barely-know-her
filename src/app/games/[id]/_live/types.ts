@@ -9,6 +9,8 @@ export type PlayerState = {
   buyIn: number;
   foodSpend: number;
   cashOut: number | null;
+  /** One-night guest (no account, no lifetime stats): see src/lib/guests.ts. */
+  guest?: boolean;
 };
 
 export type GameEvent = {

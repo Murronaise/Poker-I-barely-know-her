@@ -14,6 +14,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { guestSettleLine } from "@/lib/guests";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import GameLog from "@/components/GameLog";
 import SideBets from "@/components/SideBets";
@@ -55,6 +56,27 @@ const getProviderStyle = (provider: PaymentProvider): string => {
 };
 
 
+/** A standings row: a link to the player's profile, or a plain box for a
+ * one-night guest (they have no profile page). */
+function RankRow({
+  guest,
+  href,
+  className,
+  children,
+}: {
+  guest?: boolean;
+  href: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (guest) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 type GameHistoryDetailsProps = {
   game: HistoricalGame;
   ranked: Array<{
@@ -63,6 +85,8 @@ type GameHistoryDetailsProps = {
     cashOut: number;
     food: number;
     net: number;
+    /** One-night guest: no profile page, no payments (see src/lib/guests.ts). */
+    guest?: boolean;
   }>;
   avatarMap: Record<string, string>;
   settlements: Array<{
@@ -140,6 +164,7 @@ export default function GameHistoryDetails({
   const settledPlayers = new Set(settledPlayersList);
   // Made when an admin opens the page, so the share sheet can open on the tap.
   // The fingerprint (players + poker nets) makes it remake the poster after an edit.
+  const guestRows = ranked.filter((p) => p.guest);
   const posterFingerprint = game.players
     .map((p) => `${p.name}:${p.buyIn}:${p.cashOut}`)
     .join("|");
@@ -364,8 +389,9 @@ export default function GameHistoryDetails({
               {ranked.map((p, i) => {
                 const isProfit = p.net >= 0;
                 return (
-                  <Link
+                  <RankRow
                     key={p.name}
+                    guest={p.guest}
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
                     className="bg-white/[0.02] border border-white/5 hover:border-white/15 rounded-xl p-3 flex items-center justify-between gap-4 hover:bg-white/[0.04] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-200 group"
                   >
@@ -381,7 +407,14 @@ export default function GameHistoryDetails({
                         className="rounded-full border border-white/10 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm text-white group-hover:text-[#39FF14] transition-colors truncate">{p.name}</p>
+                        <p className="font-bold text-sm text-white group-hover:text-[#39FF14] transition-colors truncate flex items-center gap-1.5">
+                          <span className="truncate">{p.name}</span>
+                          {p.guest && (
+                            <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300">
+                              Guest
+                            </span>
+                          )}
+                        </p>
                         {/* Mobile view sub-stats */}
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-white/40 font-semibold md:hidden">
                           <span>In: {formatCurrency(p.buyIn)}</span>
@@ -427,10 +460,29 @@ export default function GameHistoryDetails({
                         {formatCurrency(p.net, true)}
                       </span>
                     </div>
-                  </Link>
+                  </RankRow>
                 );
               })}
             </div>
+
+            {guestRows.length > 0 && (
+              <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-3 text-xs text-white/70">
+                <p className="font-black uppercase tracking-widest text-cyan-300 mb-1">
+                  One-night {guestRows.length === 1 ? "guest" : "guests"}
+                </p>
+                <p>
+                  Counted in this game&apos;s results, but not in leaderboards or lifetime stats, and not in the
+                  Payments tab (no account). Settle up in person:{" "}
+                  {guestRows
+                    .map(
+                      (g) =>
+                        `${g.name} ${formatCurrency(g.net, true)} (${guestSettleLine(g)})`,
+                    )
+                    .join(" · ")}
+                  .
+                </p>
+              </div>
+            )}
 
             {/* Totals highlighted cards */}
             <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/10">
@@ -810,7 +862,7 @@ export default function GameHistoryDetails({
       gameId={game.id}
       mode="history"
       initialBets={sideBets}
-      playerNames={game.players.map((p) => p.name)}
+      playerNames={game.players.filter((p) => !p.guest).map((p) => p.name)}
     />
     <GameLog rows={eventLog} />
     </>

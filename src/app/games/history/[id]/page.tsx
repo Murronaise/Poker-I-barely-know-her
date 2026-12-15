@@ -13,6 +13,7 @@ import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { fetchGameNote } from "@/lib/game-notes-db";
 import { compareGamesNewestFirst } from "@/lib/game-store";
+import { withGuests } from "@/lib/guests";
 import { newlyEarned } from "@/lib/achievements";
 import {
   aliasMapFromPairs,
@@ -68,8 +69,14 @@ export default async function HistoricalGamePage({
     // R6: side-bets for the night; `[]` if none or the migration isn't applied.
     fetchSideBets(sb, id),
   ]);
-  const game = savedGame ?? getHistoricalGame(id);
-  if (!game) notFound();
+  const rawGame = savedGame ?? getHistoricalGame(id);
+  if (!rawGame) notFound();
+  // `rawGame.players` is registered players only (what stats use); `game`
+  // below puts this night's one-night guests back in, because this page is
+  // that game's own record. Stats, achievements and payments below are still
+  // fed the guest-free rawGame / registered subset.
+  const game = withGuests(rawGame);
+  const registeredPlayers = game.players.filter((p) => !p.guest);
   // Everything below only needs the game and the user, so run it side by side
   // instead of one round trip after another. The handles and the admin note
   // wait only for the admin check.
@@ -98,7 +105,7 @@ export default async function HistoricalGamePage({
     // Payment handles for every player on the roster. The helper tolerates the
     // Phase A migration not being applied yet (returns an empty map).
     adminP.then((isAdmin) =>
-      loadPaymentHandlesForPlayers(sb, game.players.map((p) => p.name), isAdmin),
+      loadPaymentHandlesForPlayers(sb, registeredPlayers.map((p) => p.name), isAdmin),
     ),
     // Admin notes: only fetched when the viewer is admin (RLS rejects others
     // anyway; skipping the call saves a round trip).
@@ -110,7 +117,7 @@ export default async function HistoricalGamePage({
 
   // Avatar URLs for this roster, from the shared cache (no database call).
   const avatarMap: Record<string, string> = {};
-  for (const p of game.players) {
+  for (const p of registeredPlayers) {
     const url = shared.avatarMap[p.name];
     if (url) avatarMap[p.name] = url;
   }
@@ -118,7 +125,7 @@ export default async function HistoricalGamePage({
   // Achievements this game unlocked: games up to and including it vs before.
   // Badges are stats, so name merges apply here ("Tobby" earns it for "Toby").
   const aliases = aliasMapFromPairs(shared.aliasPairs);
-  const [statGame] = applyAliasesToGames([game], aliases);
+  const [statGame] = applyAliasesToGames([rawGame], aliases);
   const allGames = applyAliasesToGames(
     shared.games.filter((g) => g.id !== game.id),
     aliases,
@@ -126,7 +133,7 @@ export default async function HistoricalGamePage({
   const upToHere = [statGame, ...allGames.filter((g) => compareGamesNewestFirst(g, statGame) > 0)];
   const unlocked = newlyEarned(upToHere.slice(1), upToHere);
   // The unlock chips look the picture up by the merged name.
-  for (const p of game.players) {
+  for (const p of registeredPlayers) {
     const canonical = canonicalisePlayerName(p.name, aliases);
     const url = shared.avatarMap[canonical] ?? shared.avatarMap[p.name];
     if (url && canonical !== p.name) avatarMap[canonical] = url;
@@ -154,7 +161,9 @@ export default async function HistoricalGamePage({
   // admin pot at reconciliation time.
   const adminLower = ADMIN_PLAYER.toLowerCase();
   const foodPayerLower = FOOD_PAYER.toLowerCase();
-  const nonAdminPlayers = game.players.filter(
+  // Guests have no account: they never get a payment line (the host settles
+  // with them in person; the standings tab says so).
+  const nonAdminPlayers = registeredPlayers.filter(
     (p) => p.name.toLowerCase() !== adminLower,
   );
 
@@ -229,7 +238,13 @@ export default async function HistoricalGamePage({
   const facts = [
     { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
     { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
-    { label: "Players", value: String(game.players.length), icon: Users, color: "text-purple-400" },
+    {
+      label: "Players",
+      value:
+        game.players.length > registeredPlayers.length
+          ? `${game.players.length} (${game.players.length - registeredPlayers.length} guest${game.players.length - registeredPlayers.length === 1 ? "" : "s"})`
+          : String(game.players.length),
+      icon: Users, color: "text-purple-400" },
     { label: "Pot", value: formatMoney(game.totalPot), icon: CircleDollarSign, color: "text-[#39FF14]" },
   ];
 
