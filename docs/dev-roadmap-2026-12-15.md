@@ -260,29 +260,74 @@ able to see it's actually being looked at, not just sent into a void.
 
 ---
 
-## Suggested running order
+## Build order (15 Dec) — starting now
 
-1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-11 and UI-12 (the cheapest
-   items, UI-8 first given it's real money on the live table) split across
-   both tracks, running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3, UI-2,
-   UI-9, UI-10, UI-13 and UI-14 (animation only, no camera sync yet), one or
-   two per track at a time, each reviewed and merged before the next starts
-   (same worktree-per-task discipline as before).
-3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
-   the HA automation shape, then the two new API routes, the `game_clips`
-   table, and playback UI. Run alone, not split across Track A/B, since it
-   needs Toby's own camera to test against.
-4. **Once FB1 is live:** CH1 (changelog "coming up" section) — depends on
-   FB1's status field existing first.
-5. **Whenever there's room for a design pass:** UI-1 (chip-stack rework) —
-   needs a mockup/design decision on how a losing stack should look before
-   any code changes. Not urgent, but the one visual item with real craft
-   risk if rushed.
+Reviewed everything approved above and sequenced it by value-vs-risk, not
+just by size. One rule before anything starts: **decide named vs anonymous
+for FB1** (recommendation: named) — it changes the table schema, so it
+has to be settled before that item is picked up, not during it.
 
-**Still open:** whether FB1's feedback should be named or anonymous
-(recommendation: named).
+### Track A
+
+| Order | Item | Why here |
+|---|---|---|
+| 1 | **UI-8** — rebuy button cutoff | Ships first, full stop — it's a real-money bug on the live table, used every game night. Cheap and zero-risk. |
+| 2 | B11 — pay-winners netting | Carried over, already scoped, no new thinking needed. |
+| 3 | B12 — stats agreement (merges + break-even) | Same — already scoped. |
+| 4 | UI-6 — calendar banner truncation | Cheap, already confirmed live. |
+| 5 | UI-4 — sparkline fix (1-2 session players) | Cheap, already confirmed live. |
+| 6 | UI-5 — stat tile colour accent | Cheap, pure CSS. |
+| 7 | UI-3 — edge-fade scroll pattern | Cheap, pattern already exists elsewhere to copy. |
+| 8 | UI-11 — table-felt texture | Cheap, decorative, no dependencies. |
+| 9 | Q1 — nickname/tagline | Quick win, no dependencies. |
+| 10 | Q2 — personal-best push nudge | Quick win, reuses existing per-player computation. |
+| 11 | Q4 — snooze on "you owe" chip | Quick win. |
+| 12 | R3 — win/attendance streaks | Low effort, no new tables. |
+| 13 | UX2-1 — haptic feedback on live-table taps | Low effort, pattern already exists to copy. |
+| — | *Week 1 ends here* | |
+| 14 | M1 — guest/one-off player support | Closes a real gap (a friend-of-a-friend has no path tonight); do this before FB1 so feedback-giving players are never blocked by missing guest accounts. |
+| 15 | M3 — lightweight reactions | Independent, no schema overlap with M1. |
+| 16 | **FB1 — feedback mechanism** | Decide named/anonymous first (see above). Once live, Track B's CH1 can start. |
+| 17 | UI-10 — achievement celebration (confetti + chips) | Medium effort, no dependencies. |
+| 18 | UI-14 — cards-dealt animation (**animation only**, no camera sync) | Medium effort, no dependencies yet — the camera-sync half waits on the CCTV feature existing. |
+
+### Track B
+
+| Order | Item | Why here |
+|---|---|---|
+| 1 | UI-7 — bank-holiday star legend | Cheap, already confirmed live. |
+| 2 | Q3 — self-service "export my data" | Quick win, reuses existing queries. |
+| 3 | Q5 — admin auto-confirm settings | Quick win. |
+| 4 | R2 — chip-stack timeline chart | Low/medium effort, data already logged (`game_events`). |
+| 5 | R6 — informal side-bets | Medium effort, independent. |
+| — | *Week 1 ends here* | |
+| 6 | M4 — admin attendance analytics | No new tables, pure derivation. |
+| 7 | M5 — multi-host support | Small, safe Admin UI over an existing boolean. |
+| 8 | UX2-3 — "how it works" page | Medium effort, independent. |
+| 9 | UI-2 — Stats page chart consistency | Doesn't need to wait on UI-1 (pot size is never negative). |
+| 10 | UI-9 — profile picture crop/reposition tool | Medium effort, independent. |
+| 11 | UI-12 — medal icons on Season Race | Cheap, reuses existing Leaderboards styling. |
+| 12 | UI-13 — chip-stack blind timer | Medium effort, independent. |
+| 13 | **CH1 — changelog "coming up" section** | **Blocked until Track A's FB1 (#16) merges** — don't start this before then. Last item on Track B for that reason, not because it's hard. |
+
+### Solo (needs Toby, not split across tracks)
+
+- **Week 3-4:** CCTV clip-capture — design-first pass on the HA automation
+  shape (so Toby can build/import it), then the two new API routes, the
+  `game_clips` table, and playback UI. Can run alongside both tracks since
+  it touches entirely different files, but needs Toby's own camera to test
+  against, so it's not parallelizable the way Track A/B are.
+- **Whenever there's room for a design pass:** UI-1 (chip-stack rework,
+  especially negative stacks) — needs a mockup/design decision first, not
+  urgent, but the one item with real craft risk if rushed. Good candidate
+  for a quiet week once Track A/B's queues are flowing.
+
+### Not on this timeline — hardware doesn't exist yet
+
+The dealing-machine card-tracking vision and live hand-strength assistance
+(both under "Noted for later" above) stay off this timeline entirely —
+no hardware, nothing scoped. Revisit once the camera or dealing machine
+actually exists.
 
 ## What's settled
 
