@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.103",
+    date: "December 15, 2026",
+    summary: "Crop your profile picture so your face sits right in the circle",
+    items: [
+      { type: "feature", text: "Choosing a profile picture now opens a crop step first. Drag the photo around inside a circle (and pinch, scroll or use the slider to zoom) until your face is where you want it, then tap Save. Everyone in the group now sees the framing you picked, not the app's guess at the middle of the photo. Tap your picture and choose Reposition / Crop any time to redo it. The Add Player page has the same crop step." },
+    ],
+  },
+  {
     version: "2.12.102",
     date: "December 15, 2026",
     summary: "Emoji reactions on finished games",

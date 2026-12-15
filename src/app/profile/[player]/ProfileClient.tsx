@@ -5,10 +5,9 @@
 // numbers are in the HTML. Only the personal checks (who is signed in, are
 // they the owner / an admin) run in the browser.
 
-import { shrinkAvatar } from "@/lib/shrink-avatar";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -43,7 +42,8 @@ import {
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
-import AvatarPositioner from "@/components/AvatarPositioner";
+import AvatarCropper from "@/components/AvatarCropper";
+import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -54,7 +54,7 @@ import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
-import { getStoredPlayers, getDeletedGameIds } from "@/lib/local-store";
+import { getStoredPlayers, getDeletedGameIds, setAvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { lookupIsAdmin } from "@/lib/auth";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
@@ -126,9 +126,13 @@ export default function ProfileClient({
   }, [isMounted, playerName]);
   const avatarUrl = avatarOverride ?? initialAvatarUrl ?? localAvatar;
   const setAvatarUrl = setAvatarOverride;
-  const [showPositioner, setShowPositioner] = useState(false);
+  // The picture being cropped (a freshly picked file, or the current avatar
+  // when reframing). Nothing is uploaded until the player confirms the crop.
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [cropView, setCropView] = useState<CropView>(DEFAULT_CROP);
+  const [cropReady, setCropReady] = useState(false);
   const [showAvatarMenu, setShowAvatarMenu] = useState(false);
-  const [posBump, setPosBump] = useState(0); // forces PlayerAvatar to re-read stored position
+  const [posBump, setPosBump] = useState(0); // forces PlayerAvatar to re-read its framing after a save
   // Starts from the server's tagline; the editor updates it after a save.
   const [tagline, setTagline] = useState<string | null>(initialTagline);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -219,18 +223,28 @@ export default function ProfileClient({
     return () => document.removeEventListener("click", close);
   }, [showAvatarMenu]);
 
-  // Close positioner on Escape
+  const openCropper = (src: string) => {
+    setCropView(DEFAULT_CROP);
+    setCropReady(false);
+    setCropSrc(src);
+  };
+
+  const closeCropper = useCallback(() => {
+    setCropSrc((src) => {
+      if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
+      return null;
+    });
+  }, []);
+
+  // Close the cropper on Escape (unless a save is in flight)
   useEffect(() => {
-    if (!showPositioner) return;
+    if (!cropSrc || isUploading) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowPositioner(false);
-        setPosBump((b) => b + 1);
-      }
+      if (e.key === "Escape") closeCropper();
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [showPositioner]);
+  }, [cropSrc, isUploading, closeCropper]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -255,24 +269,27 @@ export default function ProfileClient({
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
-    setAvatarUrl(objectUrl);
-    setShowPositioner(true); // open positioner immediately so user can frame the new image
+    // Open the crop step first; the upload happens when they confirm it.
+    openCropper(URL.createObjectURL(file));
+  };
 
+  // Cuts the chosen square out of the picture, uploads that, and saves it.
+  // The crop is baked into the stored file, so everyone sees the framing the
+  // player chose (not just this browser).
+  const handleCropSave = async () => {
+    if (!cropSrc || isUploading) return;
     try {
       setIsUploading(true);
-      // Shrink big photos in the browser first (256 px is plenty for an avatar).
-      const toUpload = await shrinkAvatar(file);
-      const uploadExt = toUpload.name.split(".").pop()?.toLowerCase() ?? ext;
+      const toUpload = await renderCrop(cropSrc, cropView, "avatar");
+      const uploadExt = toUpload.name.split(".").pop()?.toLowerCase() ?? "webp";
 
       // Use the SSR-aware client so the upload + upsert carry the user's
       // auth cookie. Storage RLS and the players-table policy reject
       // unauthenticated writes, which is what was happening with the plain
       // module client.
       const sb = createSupabaseBrowserClient();
-      // Use the validated extension rather than blindly trusting whatever
-      // the filename ended in — a "totally-safe.png.exe" would otherwise
-      // sneak through.
+      // The extension comes from our own rendered file, never from the
+      // original filename.
       const fileName = `${playerName.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${uploadExt}`;
 
       const { error: uploadError } = await sb.storage
@@ -286,7 +303,6 @@ export default function ProfileClient({
       }
 
       const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
-      setAvatarUrl(data.publicUrl);
       const { error: upsertError } = await sb
         .from("players")
         .upsert({ name: playerName, avatar_url: data.publicUrl }, { onConflict: "name" });
@@ -295,7 +311,15 @@ export default function ProfileClient({
       if (upsertError) {
         console.error("Error saving avatar URL:", upsertError);
         toast.error("Avatar uploaded, but saving it to your profile failed.");
+        return;
       }
+      // The new file is already framed, so drop any older per-browser framing
+      // or it would be applied on top of the crop.
+      setAvatarPosition(playerName, defaultAvatarPosition);
+      setAvatarUrl(data.publicUrl);
+      setPosBump((n) => n + 1);
+      closeCropper();
+      toast.success("Profile picture updated");
     } catch (error) {
       console.error("Error uploading avatar:", error);
       toast.error("Something went wrong uploading your avatar.");
@@ -538,10 +562,10 @@ export default function ProfileClient({
                 <button
                   type="button"
                   disabled={!avatarUrl}
-                  onClick={() => { setShowAvatarMenu(false); setShowPositioner(true); }}
+                  onClick={() => { setShowAvatarMenu(false); if (avatarUrl) openCropper(avatarUrl); }}
                   className="w-full flex items-center gap-3 px-4 py-3 text-base font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left disabled:text-white/25 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 >
-                  <Crop size={15} className="text-cyan-400" /> Adjust Frame
+                  <Crop size={15} className="text-cyan-400" /> Reposition / Crop
                 </button>
               </div>
             )}
@@ -1012,48 +1036,61 @@ export default function ProfileClient({
         )}
       </div>
 
-      {/* Avatar Positioner Modal — sizing is responsive so the positioner
-          circle never overflows on phones (was hard-coded 220px inside a
-          24px-padded modal => clipped on 375px). */}
-      {showPositioner && avatarUrl && (
+      {/* Crop dialog. The stage is capped to the viewport so it never
+          overflows on a 375px phone. */}
+      {cropSrc && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Frame profile picture"
+          aria-label="Crop profile picture"
           className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-          onClick={() => {
-            setShowPositioner(false);
-            setPosBump((b) => b + 1);
-          }}
+          onClick={() => { if (!isUploading) closeCropper(); }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117] border border-white/10 rounded-3xl p-4 sm:p-6 w-full max-w-[min(92vw,22rem)] relative"
+            className="bg-[#0E1117]/95 border border-white/10 rounded-3xl p-4 sm:p-6 w-full max-w-[min(92vw,22rem)] max-h-[92dvh] overflow-y-auto relative shadow-[0_0_40px_rgba(57,255,20,0.12)]"
           >
             <button
-              onClick={() => {
-                setShowPositioner(false);
-                setPosBump((b) => b + 1);
-              }}
-              className="absolute top-2 right-2 inline-flex items-center justify-center w-11 h-11 text-white/50 hover:text-white"
-              aria-label="Close frame picture dialog"
+              onClick={closeCropper}
+              disabled={isUploading}
+              className="absolute top-2 right-2 inline-flex items-center justify-center w-11 h-11 text-white/50 hover:text-white disabled:opacity-40"
+              aria-label="Cancel and close crop dialog"
             >
               <X size={20} />
             </button>
             <h3 className="text-xl font-black tracking-tight uppercase mb-1 pr-10">
-              Frame Picture
+              Crop Picture
             </h3>
-            <p className="text-sm text-white/50 mb-5">
-              Drag to pan · scroll or slide to zoom · saves automatically.
+            <p className="text-sm text-white/50 mb-4">
+              Line your face up inside the circle — that&apos;s exactly what everyone will see.
             </p>
-            <div className="flex justify-center">
-              {/* Cap at min(viewport-padding, design max). On a 360px phone
-                  this lands around 240px; on desktop it stays at 220px. */}
-              <AvatarPositioner
-                name={playerName}
-                avatarUrl={avatarUrl}
-                size={Math.min(220, typeof window !== "undefined" ? window.innerWidth - 96 : 220)}
-              />
+            <AvatarCropper
+              src={cropSrc}
+              size={Math.min(240, typeof window !== "undefined" ? window.innerWidth - 96 : 240)}
+              view={cropView}
+              onViewChange={setCropView}
+              onLoadState={(ok) => {
+                setCropReady(ok);
+                if (!ok) toast.error("Couldn't open that picture. Try a different one.");
+              }}
+            />
+            <div className="grid grid-cols-2 gap-3 mt-5">
+              <button
+                type="button"
+                onClick={closeCropper}
+                disabled={isUploading}
+                className="px-3 py-3 rounded-xl text-sm font-bold tracking-widest uppercase bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition-colors disabled:opacity-40"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCropSave}
+                disabled={isUploading || !cropReady}
+                className="px-3 py-3 rounded-xl text-sm font-black tracking-widest uppercase bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
+              >
+                {isUploading ? <span className="animate-pulse">Saving…</span> : "Save"}
+              </button>
             </div>
           </div>
         </div>

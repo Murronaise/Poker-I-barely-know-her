@@ -1,17 +1,17 @@
 "use client";
 
-import { shrinkAvatar } from "@/lib/shrink-avatar";
+import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, User, Save, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import AvatarPositioner from "@/components/AvatarPositioner";
+import AvatarCropper from "@/components/AvatarCropper";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { addStoredPlayer, setAvatarPosition, type AvatarPosition } from "@/lib/local-store";
+import { addStoredPlayer } from "@/lib/local-store";
 import { toast } from "sonner";
 import BackLink from "@/components/BackLink";
 
@@ -21,7 +21,9 @@ export default function NewPlayerPage() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [position, setPosition] = useState<AvatarPosition | null>(null);
+  const [cropView, setCropView] = useState<CropView>(DEFAULT_CROP);
+  // Live, already-cropped preview for the round avatar on the left.
+  const [croppedPreview, setCroppedPreview] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -32,8 +34,33 @@ export default function NewPlayerPage() {
     if (!file) return;
     const objectUrl = URL.createObjectURL(file);
     setAvatarUrl(objectUrl);
+    setCropView(DEFAULT_CROP);
     setSelectedFile(file);
   };
+
+  // Re-render the small preview a moment after the player stops dragging.
+  useEffect(() => {
+    if (!avatarUrl) return;
+    let cancelled = false;
+    let made: string | null = null;
+    const t = setTimeout(async () => {
+      try {
+        const f = await renderCrop(avatarUrl, cropView);
+        if (cancelled) return;
+        made = URL.createObjectURL(f);
+        setCroppedPreview((old) => {
+          if (old) URL.revokeObjectURL(old);
+          return made;
+        });
+      } catch {
+        /* the cropper itself shows load problems */
+      }
+    }, 120);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [avatarUrl, cropView]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,8 +85,13 @@ export default function NewPlayerPage() {
 
       // 1. Try Supabase storage upload (best effort)
       if (selectedFile) {
-        // Shrink big photos in the browser first (256 px is plenty for an avatar).
-        const toUpload = await shrinkAvatar(selectedFile);
+        // Bake the player's chosen crop into a small square picture, so the
+        // framing shows up the same for everyone.
+        const toUpload = await renderCrop(
+          avatarUrl ?? URL.createObjectURL(selectedFile),
+          cropView,
+          trimmed.replace(/ /g, "-").toLowerCase() || "avatar",
+        );
         const fileExt = toUpload.name.split(".").pop();
         const fileName = `${trimmed.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${fileExt}`;
         const { error: uploadError } = await sb.storage
@@ -95,11 +127,6 @@ export default function NewPlayerPage() {
         avatarUrl: finalAvatarUrl,
         createdAt: Date.now(),
       });
-
-      // Save the avatar position too
-      if (position) {
-        setAvatarPosition(trimmed, position);
-      }
 
       toast.success(
         dbSucceeded ? `${trimmed} added` : `${trimmed} added locally`,
@@ -140,7 +167,7 @@ export default function NewPlayerPage() {
               Add New Player
             </h1>
             <p className="text-white/50 text-base mt-2">
-              Upload an avatar and adjust how it sits inside the circle.
+              Upload an avatar, then drag it into place inside the circle.
             </p>
           </div>
         </div>
@@ -171,10 +198,10 @@ export default function NewPlayerPage() {
                   >
                     <PlayerAvatar
                       name={name || "?"}
-                      avatarUrl={avatarUrl}
+                      avatarUrl={croppedPreview ?? avatarUrl}
                       size={128}
                       className="w-full h-full"
-                      position={position ?? undefined}
+                      position={{ x: 50, y: 50, scale: 1 }}
                     />
                   </div>
 
@@ -229,22 +256,21 @@ export default function NewPlayerPage() {
             {/* Right: positioner — visible once an image is selected */}
             <div className="bg-black/20 border border-white/10 rounded-xl p-5">
               <h3 className="text-sm font-bold tracking-widest uppercase text-white/60 mb-4">
-                Frame the Avatar
+                Crop the Avatar
               </h3>
               {avatarUrl ? (
-                <AvatarPositioner
-                  name={name || "__draft__"}
-                  avatarUrl={avatarUrl}
+                <AvatarCropper
+                  src={avatarUrl}
                   size={200}
-                  autosave={false}
-                  onChange={setPosition}
+                  view={cropView}
+                  onViewChange={setCropView}
                 />
               ) : (
                 <div
                   className="flex flex-col items-center justify-center text-center text-white/50 text-sm font-bold tracking-widest uppercase rounded-2xl border-2 border-dashed border-white/10"
                   style={{ minHeight: 240 }}
                 >
-                  Upload an image to position it
+                  Upload an image to crop it
                 </div>
               )}
             </div>
