@@ -48,7 +48,7 @@ export const NOTIFICATION_TYPES: readonly {
     type: "results",
     column: "results",
     label: "Results",
-    description: "When a game you played is settled",
+    description: "When a game you played is settled, or you set a new personal best",
   },
   {
     type: "money-owed",
