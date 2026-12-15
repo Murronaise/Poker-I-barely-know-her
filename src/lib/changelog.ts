@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.90",
+    date: "December 15, 2026",
+    summary: "Home tab label fits on phones",
+    items: [
+      { type: "fix", text: "The home tab at the bottom of the screen now says \"Home\" again. The word \"Dashboard\" was too long for its slot on phones: it ran off the edge of the screen and into the Games tab." },
+    ],
+  },
+  {
     version: "2.12.89",
     date: "December 15, 2026",
     summary: "End game: removed the redundant \"Fix\" button",
