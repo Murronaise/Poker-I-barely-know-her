@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.93",
+    date: "December 15, 2026",
+    summary: "Live table: it's now obvious when the timer & log opens",
+    items: [
+      { type: "fix", text: "On a phone or tablet, tapping \"Show timer & log\" on the live table now makes it obvious it worked: the page scrolls down to the panel, which fades in, while the bar at the top stays highlighted and its arrow flips to show it's open." },
+    ],
+  },
+  {
     version: "2.12.92",
     date: "December 15, 2026",
     summary: "Home: the Players tile now matches too",

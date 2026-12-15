@@ -191,6 +191,22 @@ export default function LiveGameBoard({
   // default so players are the first thing the host sees. Always expanded
   // at `xl` and up regardless of this (desktop/tablet is unchanged).
   const [showTimerDetails, setShowTimerDetails] = useState(false);
+  // BUG5: below `xl` the revealed panel sits under the whole player list, so
+  // opening it from the strip at the top changed nothing on screen. When it
+  // opens, scroll it into view (smoothly, unless reduced motion is on).
+  const timerDetailsRef = useRef<HTMLDivElement>(null);
+  const timerDetailsMounted = useRef(false);
+  useEffect(() => {
+    if (!timerDetailsMounted.current) {
+      timerDetailsMounted.current = true;
+      return;
+    }
+    if (!showTimerDetails) return;
+    // Only when it's actually the collapsible layout (hidden at xl:+, always shown).
+    if (window.matchMedia("(min-width: 1280px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timerDetailsRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [showTimerDetails]);
 
   // Player State — every player starts with the default buy-in supplied on
   // the create form (or 0 to leave blank). Players can still rebuy or edit.
@@ -1031,7 +1047,8 @@ export default function LiveGameBoard({
             unconditionally at `xl` and up (desktop/tablet is unchanged). */}
         <div
           id="live-timer-details"
-          className={`${showTimerDetails ? "flex" : "hidden"} xl:flex flex-col gap-3 min-h-0`}
+          ref={timerDetailsRef}
+          className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-3`}
         >
         <div
           className={`relative rounded-2xl border overflow-hidden shrink-0 transition-colors ${
@@ -1266,6 +1283,8 @@ export default function LiveGameBoard({
           aria-expanded={showTimerDetails}
           aria-controls="live-timer-details"
           className={`xl:hidden w-full px-3 py-2 flex items-center justify-between gap-2 border-b shrink-0 transition-colors ${
+            showTimerDetails ? "ring-1 ring-inset ring-white/30 shadow-[inset_0_-2px_0_rgba(255,255,255,0.35)] " : ""
+          }${
             expired
               ? "border-red-500/30 bg-red-500/10"
               : lowTime
@@ -1283,9 +1302,16 @@ export default function LiveGameBoard({
               {formatTime(timeLeft)}
             </span>
           </span>
-          <span className="flex items-center gap-1 text-xs font-black uppercase tracking-widest text-white/55 shrink-0">
+          <span
+            className={`flex items-center gap-1 text-xs font-black uppercase tracking-widest shrink-0 transition-colors ${
+              showTimerDetails ? "text-white" : "text-white/55"
+            }`}
+          >
             {showTimerDetails ? "Hide" : "Show"} timer & log
-            <ChevronDown size={11} className={`transition-transform ${showTimerDetails ? "rotate-180" : ""}`} />
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-300 ${showTimerDetails ? "rotate-180" : ""}`}
+            />
           </span>
         </button>
 
