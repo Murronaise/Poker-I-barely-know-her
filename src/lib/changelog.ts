@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.81",
+    date: "December 15, 2026",
+    summary: "A celebration when you unlock an achievement",
+    items: [
+      { type: "feature", text: "When a game ends and someone unlocks an achievement, poker chips and confetti now burst up from the middle of the screen and tumble back down for a few seconds. It plays once per unlock on your phone, so opening the results again won't replay it, and it never blocks the \"Unlocked Tonight\" cards underneath. If your phone is set to reduce motion, it's skipped." },
+    ],
+  },
+  {
     version: "2.12.80",
     date: "December 15, 2026",
     summary: "A chip stack for the blind timer",
