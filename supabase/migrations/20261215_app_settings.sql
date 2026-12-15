@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED (Q5, 15 Dec 2026) — needs Toby's go-ahead first.
+-- STATUS: APPLIED to production 15 Dec 2026 (Q5), with Toby's go-ahead.
 --
 -- What it does, in plain English:
 --   * Creates `app_settings`, a tiny "settings drawer": one row per setting

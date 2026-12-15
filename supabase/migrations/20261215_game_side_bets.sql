@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED. Do not run against production without Toby's go-ahead.
+-- STATUS: APPLIED to production 15 Dec 2026 (R6), with Toby's go-ahead.
 --
 -- Roadmap item R6: informal side-bets for the night ("first to bust buys
 -- pizza"). Deliberately lightweight: free text, no odds, NO MONEY attached.

@@ -42,7 +42,7 @@ export const changelog: ChangelogEntry[] = [
     items: [
       { type: "feature", text: "New \"Side bets\" card on the live watch page. If you're playing that night, add a bit of fun, like \"first to bust buys pizza\", with a tap-to-use idea or two if you're stuck. Only players in the game can add one, and it's just for bragging rights: there's no money in it." },
       { type: "feature", text: "Once the game is saved, its page shows the night's side bets. The host picks who won each one (or \"No winner\"), and the winner shows up with a trophy." },
-      { type: "feature", adminOnly: true, text: "Host controls for side bets: remove a bet from the live watch page, and set or change the winner on the finished-game page. Needs the new game_side_bets table (migration 20261215_game_side_bets.sql, not applied yet) before bets can be saved." },
+      { type: "feature", adminOnly: true, text: "Host controls for side bets: remove a bet from the live watch page, and set or change the winner on the finished-game page." },
     ],
   },
   {
@@ -58,7 +58,7 @@ export const changelog: ChangelogEntry[] = [
     date: "December 15, 2026",
     summary: "Tune auto-confirm from Admin",
     items: [
-      { type: "feature", adminOnly: true, text: "New \"Auto-confirm Rules\" page in Admin. You can now change how many yes votes lock a game night in (it was fixed at 4) and how many days ahead the morning check looks (fixed at 7), without needing a code change. Until you save something, nothing changes. Needs a one-off database step to switch on saving." },
+      { type: "feature", adminOnly: true, text: "New \"Auto-confirm Rules\" page in Admin. You can now change how many yes votes lock a game night in (it was fixed at 4) and how many days ahead the morning check looks (fixed at 7), without needing a code change. Until you save something, it keeps using those same defaults." },
     ],
   },
   {
