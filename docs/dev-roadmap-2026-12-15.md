@@ -6,8 +6,9 @@ rejected. R4/R5 are dropped. R1 turned into a bigger idea — live camera clip
 capture from a Tapo CCTV above the table — researched, then confirmed
 feasible with Toby (camera, home bridge, and trigger logic all settled); see
 its own section below. M2 (the IOU ledger) is **dropped** — keeps the app
-scoped to poker rather than becoming a general ledger with friends. Every
-item on this roadmap is now settled.
+scoped to poker rather than becoming a general ledger with friends. Round 3
+adds a feedback mechanism (FB1), haptic feedback (UX2-1) and a "how it
+works" page (UX2-3) — all approved; PWA shortcuts (UX2-2) dropped.
 
 ## Where this comes from
 
@@ -144,26 +145,56 @@ features here can.
 
 ---
 
+## Round 3 (15 Dec) — feedback and a how-to page · **Approved**
+
+### Feedback — a way for players to tell Toby something
+
+Toby's own ask, not a brainstormed idea. Nothing like this exists today
+(checked — no `feedback` table, no form anywhere).
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| FB1 | **In-app "Send feedback."** A small entry point (Account page, or a persistent icon) opens a short sheet: free-text message, optional category (bug / idea / other), submitted against a new `feedback` table (RLS: insert your own row only). An Admin inbox page lists every submission newest-first with a "mark seen/done" toggle, and Toby gets a push when a new one lands (reusing the existing push pipeline). | Sonnet / medium | A |
+
+**Still open:** named or anonymous feedback. Recommendation: named — this
+group doesn't need the social distance an anonymous box is usually for, and
+losing the ability to follow up ("what did you mean by X?") seems like the
+bigger cost. Decide this before the build starts.
+
+### UI/UX, round 2
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| UX2-1 | **Haptic feedback on live-table money taps.** Rebuy, bust, confirm-payment already have visual feedback; a short `navigator.vibrate()` buzz (same pattern `PullToRefresh.tsx` already uses) on each gives a tactile confirmation for a host tapping one-handed at the table. | Haiku / low | A |
+| UX2-3 | **A "how it works" page.** Toby's actual ask, not the one-time tour I first proposed (dropped): a dedicated, revisitable page (reachable from the nav or Account) that walks through the app's own features — calendar voting, auto-confirm, the live table, settle-up, stats — rather than a modal shown once at signup. Doubles as a place for brand-new friends to self-serve, and for existing players to be reminded a feature exists. | Sonnet / medium | B |
+
+~~UX2-2~~ (PWA home-screen shortcuts) — **dropped, Toby's call.**
+
+---
+
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3 (the cheapest Round 2 item) split across both tracks,
+   Q1-Q5 plus R3 and UX2-1 (the cheapest items) split across both tracks,
    running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2 and R6, one or two per
-   track at a time, each reviewed and merged before the next starts (same
-   worktree-per-task discipline as before).
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1 and UX2-3, one
+   or two per track at a time, each reviewed and merged before the next
+   starts (same worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
    needs Toby's own camera to test against.
 
-**Every item on this roadmap is now settled — nothing left pending a decision.**
+**Still open:** whether FB1's feedback should be named or anonymous
+(recommendation: named).
 
 ## What's settled
 
-- **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6.
+- **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
+  UX2-1, UX2-3.
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
   feature (replaces old R1) — camera, bridge and trigger logic all confirmed
   with Toby on 15 Dec.
 - **Dropped:** L1 (tournament mode), L2 (H5's remainder, parked with it),
-  M2 (IOU ledger), R4 (monthly digest), R5 (buy-in cap).
+  M2 (IOU ledger), R4 (monthly digest), R5 (buy-in cap), UX2-2 (PWA
+  shortcuts).
