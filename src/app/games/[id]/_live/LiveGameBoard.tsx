@@ -1019,7 +1019,9 @@ export default function LiveGameBoard({
   }
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
+    <main className="relative isolate flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
+      {/* UI-11: faint felt backdrop behind the cards (decorative only). */}
+      <div aria-hidden="true" className="table-felt pointer-events-none absolute inset-0 -z-10" />
       {isTest && <TestGameBanner />}
       {/* LEFT COLUMN — Timer + Audit + End.
           E9: below `xl`, this moves visually AFTER the player roster (order
