@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
+import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 import PollsCalendarClient from "./PollsCalendarClient";
 
 // Server wrapper around the (client) poll calendar so the page can set
@@ -12,7 +12,7 @@ import PollsCalendarClient from "./PollsCalendarClient";
 // Calendar remains.
 
 const TITLE = "Vote for the next poker night 🃏";
-const DESCRIPTION = `Tap the dates you can make — ${DEFAULT_MIN_PLAYERS}+ votes and it's game on.`;
+const describe = (quorum: number) => `Tap the dates you can make — ${quorum}+ votes and it's game on.`;
 
 export async function generateMetadata({
   searchParams,
@@ -20,6 +20,7 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const sp = await searchParams;
+  const DESCRIPTION = describe((await loadAutoConfirmSettings()).quorum);
   const raw = Array.isArray(sp.v) ? sp.v[0] : sp.v;
   const v = raw && /^[A-Za-z0-9_-]{1,24}$/.test(raw) ? raw : undefined;
   const query = v ? `?v=${v}` : "";

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.57",
+    date: "December 15, 2026",
+    summary: "Tune auto-confirm from Admin",
+    items: [
+      { type: "feature", adminOnly: true, text: "New \"Auto-confirm Rules\" page in Admin. You can now change how many yes votes lock a game night in (it was fixed at 4) and how many days ahead the morning check looks (fixed at 7), without needing a code change. Until you save something, nothing changes. Needs a one-off database step to switch on saving." },
+    ],
+  },
+  {
     version: "2.12.56",
     date: "December 15, 2026",
     summary: "Download your own poker data",

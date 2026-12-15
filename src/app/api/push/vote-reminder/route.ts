@@ -20,7 +20,7 @@ import { isAdminDb } from "@/lib/auth";
 import { sendPushToUsers } from "@/lib/push";
 import { claimPushSend, releasePushSend, reachablePushUserIds } from "@/lib/push-sends";
 import { fetchPollTiles } from "@/lib/poll-og-data";
-import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
+import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 import {
   VOTE_REMINDER_TITLE,
   collectVoters,
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
 
   const result = await sendPushToUsers(recipients, {
     title: VOTE_REMINDER_TITLE,
-    body: voteReminderPushBody(DEFAULT_MIN_PLAYERS),
+    body: voteReminderPushBody((await loadAutoConfirmSettings()).quorum),
     url: "/",
     webUrl: "/games/poll",
     type: "rsvp-reminder",
