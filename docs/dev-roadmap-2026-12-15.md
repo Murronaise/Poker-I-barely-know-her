@@ -199,9 +199,11 @@ signed-in, and the Admin hub.
 |---|------|-----------------|-------|
 | UI-6 | **Home's calendar banner truncates awkwardly once signed in.** Signed out it reads "Vote on the next date" in full. Signed in, "LOG IN" becomes "VOTE NOW" (wider), squeezing the heading down to "Vote on the next d...". Confirmed live on Toby's own account. Let the heading wrap to a second line, or shorten it responsively, instead of truncating mid-word. | Haiku / low | A |
 | UI-7 | **Explain the bank-holiday star on the poll calendar.** Some dates show a small gold star (confirmed in `PollsCalendarClient.tsx`: `option.is_bank_holiday`) meaning "bank holiday weekend" — explained in the per-date detail sheet, but not in the calendar's own legend, and marked `aria-hidden` so even a screen reader gets nothing. Add it to the legend row and give the grid icon a label. | Haiku / low | B |
+| UI-8 | **Rebuy preset buttons cut off their own text on the live table.** Opened a real test game to check: on a real phone width, the row reads "REBUY · +£10.00 · +£25.00 · +£50.0" — the third button's label is genuinely clipped mid-digit (the underlying label is "£50.00" in full; this is a rendering overflow, not a content issue). The highest-value fix of this whole pass — it's the screen in front of a host's thumb handling real money every game night. | Haiku / low | A |
+| UI-9 | **Profile pictures aren't centred in their circular frame.** Toby's own catch. Confirmed on Jake's profile — `PlayerAvatar.tsx` uses plain `object-cover` (defaults to centring the geometric middle of the photo), but a photo's face often isn't in the geometric middle of the uploaded image, so the crop can land oddly (seen: face pushed to one side, empty space filling the rest of the circle). Framed as an addition rather than a one-line CSS tweak: add a simple crop/reposition step to the picture uploader (drag to position within the circle before saving) so players control their own crop, rather than trusting `object-cover` to guess correctly. | Sonnet / medium | B |
 
-Admin hub, Login, Install and Account pages all checked out clean — no new
-issues. Live table not yet checked (needs an active game); next step.
+Admin hub, Login, Install and Account pages all checked out clean. Live
+table checked via a real test game (never touches stats) — only UI-8 found.
 
 ### Changelog: a "Coming up" section — Toby's own request
 
@@ -217,11 +219,12 @@ able to see it's actually being looked at, not just sent into a void.
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6 and UI-7 (the cheapest items) split across both
-   tracks, running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3 and
-   UI-2, one or two per track at a time, each reviewed and merged before the
-   next starts (same worktree-per-task discipline as before).
+   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7 and UI-8 (the cheapest
+   items, UI-8 first given it's real money on the live table) split across
+   both tracks, running in parallel across your two accounts.
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3, UI-2
+   and UI-9, one or two per track at a time, each reviewed and merged before
+   the next starts (same worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
@@ -239,7 +242,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, CH1.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
