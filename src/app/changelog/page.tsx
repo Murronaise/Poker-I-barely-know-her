@@ -11,6 +11,7 @@ import {
   typeLabel,
   TYPE_ORDER,
   filterChangelogForViewer,
+  type ReleaseKind,
   groupChangelogByMonth,
   type ChangelogItemType,
   type ChangelogItem,
@@ -283,10 +284,15 @@ function DayEntry({
       defaultOpen={false}
       icon={
         isLatest ? (
-          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
             Latest
           </span>
         ) : null
+      }
+      subtitle={
+        <span className="flex flex-wrap items-center gap-1.5">
+          <ReleaseKindBadges day={day} />
+        </span>
       }
       rightSlot={
         <div className="hidden sm:flex flex-col items-end gap-0.5 text-right">
@@ -325,6 +331,43 @@ function DayEntry({
         ))}
       </div>
     </CollapsibleSection>
+  );
+}
+
+/**
+ * A day with one release gets a plain "Major" or "Minor"; a day with several
+ * shows how many of each ("12 Major", "32 Minor"), since a busy day almost
+ * always contains at least one major release.
+ */
+function ReleaseKindBadges({ day }: { day: ChangelogDay }) {
+  const single = day.majorCount + day.minorCount === 1;
+  return (
+    <>
+      {day.majorCount > 0 && <ReleaseKindBadge kind="major" count={single ? undefined : day.majorCount} />}
+      {day.minorCount > 0 && <ReleaseKindBadge kind="minor" count={single ? undefined : day.minorCount} />}
+    </>
+  );
+}
+
+/**
+ * "Major" (something new was added) in the cyan accent (neon green is taken by
+ * "Latest"), "Minor" (only fixes and improvements) in a quiet neutral so it
+ * doesn't compete with it.
+ */
+function ReleaseKindBadge({ kind, count }: { kind: ReleaseKind; count?: number }) {
+  const major = kind === "major";
+  return (
+    <span
+      title={major ? "Added something new or changed how the app works" : "Only fixes and small improvements"}
+      className={`text-xs font-black tracking-widest uppercase rounded px-1.5 py-0.5 border shrink-0 ${
+        major
+          ? "text-cyan-300 bg-cyan-400/10 border-cyan-400/30 shadow-[0_0_8px_rgba(34,211,238,0.25)]"
+          : "text-white/60 bg-white/5 border-white/15"
+      }`}
+    >
+      {count !== undefined && `${count} `}
+      {major ? "Major" : "Minor"}
+    </span>
   );
 }
 
