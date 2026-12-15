@@ -8,6 +8,7 @@ import {
   leaderboardCategoryOrder,
 } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
+import EdgeFadeRow from "@/components/EdgeFadeRow";
 import SeasonStandings from "@/components/SeasonStandings";
 import {
   computeSeason,
@@ -121,33 +122,32 @@ export default async function LeaderboardsPage({
       {/* Season switcher — All time (default) / this year / each year and
           quarter that has games. URL-driven (?season=2026-Q4), keeps the
           selected category when switching. */}
-      <nav
-        aria-label="Season"
-        className="mb-3 shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {[{ id: null as string | null, label: "All time", kind: "all" }, ...seasons.map((s) => ({
-          id: s.id as string | null,
-          label: s.kind === "year" && s.id === thisYearId ? "This year" : s.label,
-          kind: s.kind,
-        }))].map((s) => {
-          const active = (s.id ?? null) === (activeSeason?.id ?? null);
-          return (
-            <Link
-              key={s.id ?? "all"}
-              href={hrefFor(category.slug, s.id)}
-              aria-current={active ? "page" : undefined}
-              className={`shrink-0 min-h-9 inline-flex items-center text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border transition-colors ${
-                active
-                  ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25)]"
-                  : s.kind === "quarter"
-                    ? "bg-black/20 border-white/5 text-white/40 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
-                    : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
-              }`}
-            >
-              {s.label}
-            </Link>
-          );
-        })}
+      <nav aria-label="Season" className="mb-3 shrink-0">
+        <EdgeFadeRow className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {[{ id: null as string | null, label: "All time", kind: "all" }, ...seasons.map((s) => ({
+            id: s.id as string | null,
+            label: s.kind === "year" && s.id === thisYearId ? "This year" : s.label,
+            kind: s.kind,
+          }))].map((s) => {
+            const active = (s.id ?? null) === (activeSeason?.id ?? null);
+            return (
+              <Link
+                key={s.id ?? "all"}
+                href={hrefFor(category.slug, s.id)}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 min-h-9 inline-flex items-center text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border transition-colors ${
+                  active
+                    ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25)]"
+                    : s.kind === "quarter"
+                      ? "bg-black/20 border-white/5 text-white/40 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                      : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                }`}
+              >
+                {s.label}
+              </Link>
+            );
+          })}
+        </EdgeFadeRow>
       </nav>
 
       {seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} />}
@@ -158,7 +158,7 @@ export default async function LeaderboardsPage({
         aria-label="Leaderboard categories"
         className="sticky top-[60px] md:top-0 md:static -mx-4 md:mx-0 px-4 md:px-0 py-2 md:py-0 mb-4 shrink-0 z-30 bg-[#0E1117]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-0 border-b border-white/5 md:border-0"
       >
-        <div className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <EdgeFadeRow className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {leaderboardCategoryOrder.map((slug) => {
             const c = leaderboardCategories[slug];
             const active = slug === category.slug;
@@ -177,7 +177,7 @@ export default async function LeaderboardsPage({
               </Link>
             );
           })}
-        </div>
+        </EdgeFadeRow>
       </nav>
 
       {/* "The Rich List" landing: lead with the dashboard's chip-stack

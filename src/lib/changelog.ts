@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.61",
+    date: "December 15, 2026",
+    summary: "Leaderboard tabs now show when there's more to scroll",
+    items: [
+      { type: "improvement", text: "The season and category tabs on Leaderboards now fade out at the right-hand edge when there are more options to scroll to, so it's clear the row keeps going on a phone. The fade goes away once you reach the end." },
+    ],
+  },
+  {
     version: "2.12.60",
     date: "December 15, 2026",
     summary: "Home's stat tiles now match the cards above them",
