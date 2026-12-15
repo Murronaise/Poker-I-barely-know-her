@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.96",
+    date: "December 15, 2026",
+    summary: "End of game: buttons line up on the left",
+    items: [
+      { type: "fix", text: "On the end-of-game results screen, the \"Back to Table\" and \"Return to Dashboard\" buttons now sit on the left, not the centre, so they line up with the rest of the page." },
+    ],
+  },
+  {
     version: "2.12.95",
     date: "December 15, 2026",
     summary: "Stats: every session in the pot chart now has its date",
