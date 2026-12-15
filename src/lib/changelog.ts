@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.68",
+    date: "December 15, 2026",
+    summary: "A felt table for live nights",
+    items: [
+      { type: "improvement", text: "The live table screen now has a faint green felt backdrop with a soft darkened edge, so it feels a bit more like a real card table. Everything else on the screen, including the money figures and buttons, is unchanged and just as easy to read." },
+    ],
+  },
+  {
     version: "2.12.67",
     date: "December 15, 2026",
     summary: "A tidier What's New page",
