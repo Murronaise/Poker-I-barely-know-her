@@ -9,6 +9,7 @@ import {
   leaderboardCategoryOrder,
 } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
+import { isNegativeFormatted } from "@/lib/money";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
 import SeasonStandings from "@/components/SeasonStandings";
 import {
@@ -358,7 +359,7 @@ export default async function LeaderboardsPage({
                   <div className="w-full text-center border-t border-white/10 pt-2 shrink-0">
                     <p
                       className={`text-base md:text-lg font-black ${
-                        row?.value?.startsWith("-") ? "text-red-400" : "text-[#39FF14]"
+                        isNegativeFormatted(row?.value) ? "text-red-400" : "text-[#39FF14]"
                       }`}
                     >
                       {row?.value || ""}
@@ -401,7 +402,7 @@ export default async function LeaderboardsPage({
                   : row?.trendDirection === "down"
                     ? "trending down"
                     : "no change";
-              const valueIsNegative = row?.value?.startsWith("-") ?? false;
+              const valueIsNegative = isNegativeFormatted(row?.value);
               return (
                 <Link
                   key={row?.player || idx}
@@ -448,7 +449,7 @@ export default async function LeaderboardsPage({
                         valueIsNegative ? "text-red-400" : "text-[#39FF14]"
                       }`}
                     >
-                      {valueIsNegative || !category.signed ? (row?.value || "") : `+${(row?.value || "").replace(/^\+?/, "")}`}
+                      {row?.value || ""}
                     </span>
                   </div>
 

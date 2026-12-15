@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.99",
+    date: "December 15, 2026",
+    summary: "Leaderboards: no more + and − at the same time",
+    items: [
+      { type: "fix", text: "On Leaderboards, a player with a loss no longer shows both a + and a − next to their figure (like \"+−£12.00\"). Losses now show a single − and appear in red, the same as on the other pages." },
+    ],
+  },
+  {
     version: "2.12.98",
     date: "December 15, 2026",
     summary: "Install page: no more telling you to turn on notifications that are already on",

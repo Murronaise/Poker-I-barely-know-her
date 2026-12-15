@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatMoneyPence } from "./money";
+import { formatMoney, formatMoneyPence, isNegativeFormatted } from "./money";
 
 const M = "\u2212";
 
@@ -46,5 +46,19 @@ describe("formatMoneyPence", () => {
     expect(formatMoneyPence(7500, { signed: true })).toBe("+£75.00");
     expect(formatMoneyPence(0, { signed: true })).toBe("£0.00");
     expect(formatMoneyPence(NaN)).toBe("£0.00");
+  });
+});
+
+describe("isNegativeFormatted", () => {
+  it("spots formatMoney negatives (true minus) and plain-hyphen percentages", () => {
+    expect(isNegativeFormatted(formatMoney(-12, { signed: true }))).toBe(true);
+    expect(isNegativeFormatted("-8%")).toBe(true);
+  });
+  it("is false for positives, zero and empty values", () => {
+    expect(isNegativeFormatted(formatMoney(12, { signed: true }))).toBe(false);
+    expect(isNegativeFormatted(formatMoney(0, { signed: true }))).toBe(false);
+    expect(isNegativeFormatted("+8%")).toBe(false);
+    expect(isNegativeFormatted("")).toBe(false);
+    expect(isNegativeFormatted(undefined)).toBe(false);
   });
 });
