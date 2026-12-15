@@ -77,16 +77,33 @@ export default function ChangelogPage() {
   // so the month headers need to stick just beneath it. On desktop the bar sits
   // outside the scrolling area (which has 20px of top padding that the header
   // must cover, hence -20), so they stick right at the top.
+  //
+  // The bar's height is watched live rather than read once: arriving from the
+  // phone menu means the bar is still tall while the menu folds away, and a
+  // one-off reading left the header pinned partway down the screen. The open
+  // menu panel is left out of the height so the header doesn't jump when the
+  // menu opens.
   const [stickyTop, setStickyTop] = useState(-20);
   useEffect(() => {
+    const nav = document.querySelector("nav");
     const update = () => {
-      const nav = document.querySelector("nav");
       const desktop = window.matchMedia("(min-width: 768px)").matches;
-      setStickyTop(desktop || !nav ? -20 : Math.round(nav.getBoundingClientRect().height));
+      if (desktop || !nav) {
+        setStickyTop(-20);
+        return;
+      }
+      const menu = document.getElementById("mobile-nav");
+      const barHeight = nav.getBoundingClientRect().height - (menu?.getBoundingClientRect().height ?? 0);
+      setStickyTop(Math.round(barHeight));
     };
     update();
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    const observer = nav ? new ResizeObserver(update) : null;
+    if (nav) observer?.observe(nav);
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
