@@ -25,7 +25,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
 } from "recharts";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -34,11 +33,17 @@ import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
 import { niceAxis } from "@/components/LifetimeProfitChart";
+import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
 // and falls back to a horizontal scroller with a visible swipe hint.
 const MIN_SESSION_SLOT = 22;
+
+// Pot-size chips: cyan like the old flat bars, with the biggest pot in neon
+// green. Defined once so the chart doesn't rebuild them on every render.
+const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
+const BIGGEST_POT_CHIPS: ChipPalette = { base: "#39FF14", dark: "#14532d" };
 
 /** Track an element's width from a ResizeObserver callback (not an effect
  *  body); React 19 runs the returned cleanup when the node detaches. */
@@ -352,6 +357,8 @@ export default function StatsClient({
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={chartData}
+                      // Chips drop in from above the plot; don't clip them.
+                      style={{ overflow: "visible" }}
                       margin={{ top: 12, right: chartCompact ? 8 : 16, bottom: 0, left: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
@@ -410,24 +417,23 @@ export default function StatsClient({
                       />
                       <Bar
                         dataKey="pot"
-                        radius={[6, 6, 0, 0]}
+                        shape={
+                          <ChipStackShape
+                            valueKey="pot"
+                            idKey="id"
+                            // A long history means lots of chips; thicker ones
+                            // keep the drawing light on a phone.
+                            chipThickness={chartData.length > 40 ? 14 : 10}
+                            palette={(row) => (row.id === biggestGame?.id ? BIGGEST_POT_CHIPS : POT_CHIPS)}
+                          />
+                        }
+                        isAnimationActive={false}
                         className="cursor-pointer"
                         onClick={(bar) => {
                           const id = (bar?.payload as { id?: string } | undefined)?.id;
                           if (id) router.push(`/games/history/${id}`);
                         }}
-                      >
-                        {chartData.map((entry) => (
-                          <Cell
-                            key={entry.id}
-                            fill={
-                              entry.id === biggestGame?.id
-                                ? "#39FF14"
-                                : "rgba(34,211,238,0.7)"
-                            }
-                          />
-                        ))}
-                      </Bar>
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

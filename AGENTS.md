@@ -22,11 +22,13 @@ only the UI design system, which doesn't belong there.
   match the existing high-fidelity, premium look.
 
 ## Critical animation & interaction patterns — do not break these
-- **`ChipStackShape`** (in `src/app/page.tsx`): a custom SVG bar shape for
-  Recharts that replaces bars with 3D isometric poker chips, dropped in via
-  Framer Motion (`<motion.g>`) on load. The `<BarChart>` needs
-  `overflow="visible"` and `isAnimationActive={false}` — removing either
-  breaks the chip-drop physics and clipping.
+- **`ChipStackShape`** (in `src/components/ChipStackShape.tsx`, shared by the
+  Home/Leaderboards profit chart and the Stats pot-size chart): a custom SVG bar
+  shape for Recharts that replaces bars with 3D isometric poker chips, dropped in
+  by the CSS `chip-drop` animation. The `<BarChart>` needs
+  `style={{ overflow: "visible" }}` and the `<Bar>` needs
+  `isAnimationActive={false}` — removing either breaks the chip-drop physics and
+  clipping. Reuse it for new bar charts rather than copying it.
 - **Drag-to-scroll metric cards** (also `page.tsx`): distinguish a swipe from
   a click using a tracked drag-distance (`dragged` state). Don't alter the
   `onClick`/`onMouseDown`/`onMouseMove` wiring on the wrapper or you'll break

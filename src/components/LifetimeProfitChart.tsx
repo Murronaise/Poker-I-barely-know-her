@@ -19,6 +19,7 @@ import { ArrowRight, Coins, TrendingUp } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
+import { ChipStackShape } from "@/components/ChipStackShape";
 
 export type ChipChartPlayer = {
   name: string;
@@ -111,75 +112,6 @@ const DEFAULT_Y_AXIS_WIDTH = 60;
 const MIN_CATEGORY_SLOT = 24;
 // Rotated labels longer than this get an ellipsis so the axis stays short.
 const COMPACT_NAME_MAX = 8;
-
-// =========================================================================
-// Chip-stack SVG shape — drop-in custom shape for Recharts <Bar>.
-// =========================================================================
-
-type ChipStackProps = {
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  payload?: { name: string; profit: number };
-};
-
-const ChipStackShape = (props: ChipStackProps) => {
-  const { x = 0, y = 0, width = 0, height = 0, payload } = props;
-  if (!payload || height === 0 || isNaN(height)) return null;
-
-  // Recharts reports a negative bar either as (y = zero line, height > 0) or
-  // (y = bar end, height < 0) depending on version; normalise to the top edge.
-  const top = Math.min(y, y + height);
-  const barHeight = Math.abs(height);
-
-  const isPositive = payload.profit >= 0;
-  const chipThickness = 10;
-  const numChips = Math.max(1, Math.ceil(barHeight / chipThickness));
-
-  const cx = x + width / 2;
-  // Bars wider than 50px keep the original 6px inset. Narrow phone-width
-  // bars use a proportional inset so the chips stay chunky instead of
-  // shrinking to slivers.
-  const rx = width / 2 - Math.min(6, width * 0.12);
-  const ry = rx * 0.35;
-  // Positive stacks grow up from the zero line (bar bottom); negative stacks
-  // hang down from it (bar top).
-  const baseLine = top + barHeight;
-  const zeroLine = top;
-  const baseColor = isPositive ? "#22c55e" : "#ef4444";
-  const darkColor = isPositive ? "#14532d" : "#7f1d1d";
-
-  // CSS-driven drop-in (see `chip-drop` keyframes in globals.css). One
-  // animation per chip, GPU-composited, suppressed by prefers-reduced-motion.
-  const chips = [];
-  for (let i = 0; i < numChips; i++) {
-    const chipY = isPositive
-      ? baseLine - chipThickness * (i + 1)
-      : zeroLine + chipThickness * i;
-    const delay = `${i * 60}ms`;
-    chips.push(
-      <g
-        key={`${payload.name}-${i}`}
-        className="chip-drop"
-        style={{ animationDelay: delay }}
-      >
-        <ellipse cx={cx} cy={chipY + chipThickness} rx={rx} ry={ry} fill={darkColor} />
-        <rect x={cx - rx} y={chipY} width={rx * 2} height={chipThickness} fill={darkColor} />
-        <rect x={cx - rx} y={chipY} width={3} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <rect x={cx + rx - 3} y={chipY} width={3} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <rect x={cx - 3} y={chipY} width={6} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <ellipse cx={cx} cy={chipY} rx={rx} ry={ry} fill={baseColor} />
-        <ellipse cx={cx} cy={chipY} rx={rx * 0.75} ry={ry * 0.75} fill="transparent" stroke="#ffffff" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.9} />
-        <ellipse cx={cx} cy={chipY} rx={rx * 0.4} ry={ry * 0.4} fill={darkColor} opacity={0.3} />
-      </g>
-    );
-  }
-
-  // Negative stacks hang down: paint the deepest chip first so the chips
-  // nearer the zero line overlap it, keeping the 3D perspective correct.
-  return <g>{isPositive ? chips : chips.reverse()}</g>;
-};
 
 // =========================================================================
 // Public component
