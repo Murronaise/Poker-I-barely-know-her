@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.89",
+    date: "December 15, 2026",
+    summary: "End game: removed the redundant \"Fix\" button",
+    items: [
+      { type: "improvement", adminOnly: true, text: "On the \"Who's wrong?\" screen at the end of a game, each player had a \"Fix\" button next to their cash-out box that only jumped the cursor into that same box. You can already tap the box and type the right amount, so the button has been removed to keep the screen simpler. Nothing else about editing cash-outs has changed." },
+    ],
+  },
+  {
     version: "2.12.88",
     date: "December 15, 2026",
     summary: "New Game: Custom blind schedule starts with the standard levels",
