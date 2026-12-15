@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.104",
+    date: "December 15, 2026",
+    summary: "Send feedback: tell the host about a bug or an idea from inside the app",
+    items: [
+      { type: "feature", text: "There's now a \"Send Feedback\" button in the menu (under More on a phone, in your account menu on a computer). Tap it, write a message, and optionally tag it as a Bug, an Idea or Other. It goes straight to the host. Your name goes with it, so they can ask what you meant." },
+      { type: "feature", adminOnly: true, text: "New Feedback inbox on the Admin page. Every message shows who sent it, what kind it is and when, newest first. Mark each one New, Seen or Done, and filter by status. You also get a notification on your phone when a new one arrives. Needs a one-off database update before it switches on." },
+    ],
+  },
+  {
     version: "2.12.103",
     date: "December 15, 2026",
     summary: "Crop your profile picture so your face sits right in the circle",
