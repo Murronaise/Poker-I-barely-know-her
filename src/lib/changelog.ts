@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.92",
+    date: "December 15, 2026",
+    summary: "Home: the Players tile now matches too",
+    items: [
+      { type: "fix", text: "On Home, the Players tile was still gold after the Pot tile was brought in line with Sessions and Biggest Pot. It's now the same neon green as the other three." },
+    ],
+  },
+  {
     version: "2.12.91",
     date: "December 15, 2026",
     summary: "Home: the Pot tile now matches the other stat tiles",

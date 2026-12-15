@@ -70,8 +70,8 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: playersLoaded,
         value: String(totalPlayerCount),
         icon: Users,
-        tint: "border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 to-transparent hover:border-yellow-400/60 hover:shadow-[0_0_20px_rgba(250,204,21,0.3)]",
-        color: "text-yellow-400",
+        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
+        color: "text-[#39FF14]",
         href: "/players",
         ariaLabel: playersLoaded
           ? `${totalPlayerCount} players. Open roster.`
