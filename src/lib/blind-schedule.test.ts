@@ -124,7 +124,7 @@ describe("defaultCustomLevels", () => {
   it("is the host's 10p/20p to 50p/£1 progression", () => {
     expect(defaultCustomLevels(45)).toEqual([
       { sb: 0.1, bb: 0.2, minutes: 45 },
-      { sb: 0.2, bb: 0.3, minutes: 45 },
+      { sb: 0.2, bb: 0.4, minutes: 45 },
       { sb: 0.3, bb: 0.6, minutes: 45 },
       { sb: 0.4, bb: 0.8, minutes: 45 },
       { sb: 0.5, bb: 1, minutes: 45 },

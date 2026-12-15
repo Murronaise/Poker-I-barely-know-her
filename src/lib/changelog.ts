@@ -39,7 +39,7 @@ export const changelog: ChangelogEntry[] = [
     date: "December 15, 2026",
     summary: "New Game: Custom blind schedule starts with the standard levels",
     items: [
-      { type: "fix", adminOnly: true, text: "On the New Game page, choosing Blind Schedule \u2192 Custom now starts pre-filled with the standard levels: 10p/20p, 20p/30p, 30p/60p, 40p/80p and 50p/\u00a31, instead of a list worked out from whatever blinds were typed above. Each level uses the Blind Timer minutes from the form. You can still edit, add or remove levels, and if you switch Custom off and back on your edits are kept." },
+      { type: "fix", adminOnly: true, text: "On the New Game page, choosing Blind Schedule \u2192 Custom now starts pre-filled with the standard levels: 10p/20p, 20p/40p, 30p/60p, 40p/80p and 50p/\u00a31, instead of a list worked out from whatever blinds were typed above. Each level uses the Blind Timer minutes from the form. You can still edit, add or remove levels, and if you switch Custom off and back on your edits are kept." },
     ],
   },
   {
