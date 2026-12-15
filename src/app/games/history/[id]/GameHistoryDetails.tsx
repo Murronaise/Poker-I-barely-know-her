@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import GameLog from "@/components/GameLog";
 import SideBets from "@/components/SideBets";
+import GameReactions from "@/components/GameReactions";
+import type { GameReaction } from "@/lib/game-reactions-db";
 import type { SideBet } from "@/lib/side-bets-db";
 import StackTimelineChart from "@/components/StackTimelineChart";
 import type { StackTimeline } from "@/lib/stack-timeline";
@@ -113,6 +115,8 @@ type GameHistoryDetailsProps = {
   stackTimeline: StackTimeline | null;
   /** R6: side-bets set for this night (`[]` = none, or migration not applied). */
   sideBets: SideBet[];
+  /** M3: emoji reactions, or `null` when the table isn't available yet. */
+  reactions: GameReaction[] | null;
 };
 
 export default function GameHistoryDetails({
@@ -135,6 +139,7 @@ export default function GameHistoryDetails({
   story,
   stackTimeline,
   sideBets,
+  reactions,
 }: GameHistoryDetailsProps) {
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
@@ -804,6 +809,7 @@ export default function GameHistoryDetails({
         )}
       </div>
     </div>
+    <GameReactions gameId={game.id} initialReactions={reactions} />
     <StoryOfTheNightCard story={story} />
     <StackTimelineChart timeline={stackTimeline} />
     <SideBets

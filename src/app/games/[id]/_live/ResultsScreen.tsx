@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Crown, Plus, Scale, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
+import GameReactions from "@/components/GameReactions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
@@ -145,6 +146,10 @@ export default function ResultsScreen({
             </p>
           </div>
         )}
+
+        {/* Emoji reactions: only once the game is saved (that's when the
+            history page exists) and never on a practice game. */}
+        {saved && !isTest && <GameReactions gameId={gameId} />}
 
         <div className="mt-5 flex flex-wrap justify-start gap-3">
           {saved && !isTest && (

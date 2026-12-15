@@ -22,6 +22,7 @@ import {
 import { fetchSavedGame } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { fetchSideBets } from "@/lib/side-bets-db";
+import { fetchGameReactions } from "@/lib/game-reactions-db";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
 import { computeStackTimeline } from "@/lib/stack-timeline";
 import { getHistoricalGame } from "@/lib/historical-games";
@@ -57,7 +58,7 @@ export default async function HistoricalGamePage({
   // are loaded immediately, falling back to the hardcoded seed array.
   // The game itself, who is signed in (claims check, no network call) and the
   // shared cached data (all games + avatars) are independent: fetch together.
-  const [savedGame, user, shared, eventLog, sideBets] = await Promise.all([
+  const [savedGame, user, shared, eventLog, sideBets, reactions] = await Promise.all([
     fetchSavedGame(sb, id),
     getSignedInUser(sb),
     getSharedData(),
@@ -67,6 +68,8 @@ export default async function HistoricalGamePage({
     fetchGameEventLog(sb, id),
     // R6: side-bets for the night; `[]` if none or the migration isn't applied.
     fetchSideBets(sb, id),
+    // M3: emoji reactions; `null` (table not applied yet) hides the row.
+    fetchGameReactions(sb, id),
   ]);
   const game = savedGame ?? getHistoricalGame(id);
   if (!game) notFound();
@@ -330,6 +333,7 @@ export default async function HistoricalGamePage({
         story={story}
         stackTimeline={stackTimeline}
         sideBets={sideBets}
+        reactions={reactions}
       />
     </main>
   );
