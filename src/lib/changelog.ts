@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.82",
+    date: "December 15, 2026",
+    summary: "The buy-in you pick comes through on the live table",
+    items: [
+      { type: "fix", text: "The buy-in you choose when starting a game (e.g. £25) now always shows up where it should on the live table. Adding a late player used to open with a blank buy-in box whenever the game had been reopened from the home screen or on another phone; it now starts on the night's buy-in every time." },
+    ],
+  },
+  {
     version: "2.12.81",
     date: "December 15, 2026",
     summary: "A celebration when you unlock an achievement",
