@@ -1,0 +1,298 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  BookOpen,
+  CalendarDays,
+  Lock,
+  Spade,
+  Banknote,
+  BarChart3,
+  Lightbulb,
+  ArrowRight,
+  type LucideIcon,
+} from "lucide-react";
+import BackLink from "@/components/BackLink";
+
+// A calm, static reference page: nothing to dismiss, nothing stored. It is
+// written for friends who've never opened the app, and as a reminder for
+// regulars that a feature exists. Every claim here should match what the
+// app actually does; if a feature changes, change the words here too.
+
+type Section = {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  intro: string;
+  points: { heading: string; body: string }[];
+  link: { href: string; label: string };
+};
+
+const SECTIONS: Section[] = [
+  {
+    id: "voting",
+    icon: CalendarDays,
+    title: "Voting on a game night",
+    intro:
+      "The Polls page is a calendar of nights the game could happen. This is where everyone says what they can make, so the host doesn't have to chase people on WhatsApp.",
+    points: [
+      {
+        heading: "Tap a day to vote",
+        body: "A little sheet opens with three choices: Yes, Maybe or Can't make it. You'll also see who else has said what. You need to be signed in to vote.",
+      },
+      {
+        heading: "Changed your mind? No problem",
+        body: "Tap a different answer to switch, or tap the same one again to clear your vote. After you vote there's a few seconds to hit Undo as well.",
+      },
+      {
+        heading: "What the colours mean",
+        body: "Green means you're in, yellow means maybe, red means you said no, and an empty circle means you haven't answered yet. A padlock means that night is locked in. A gold star marks a bank holiday weekend. There's a key at the top of the page if you forget.",
+      },
+      {
+        heading: "Which nights are on offer",
+        body: "Fridays and Saturdays, plus the night before a bank holiday. You can vote on any of them, as many as you like.",
+      },
+    ],
+    link: { href: "/games/poll", label: "Open the Polls page" },
+  },
+  {
+    id: "locking-in",
+    icon: Lock,
+    title: "How a game gets locked in",
+    intro:
+      "Nobody has to press a button for it to be official. When enough people say Yes to a night that's coming up soon, the app locks it in by itself.",
+    points: [
+      {
+        heading: "Enough yeses",
+        body: "A night needs at least 4 people saying Yes. Maybe and Can't make it don't count towards that. (The host can change the number, so if the app behaves differently from this page, ask them.)",
+      },
+      {
+        heading: "Close enough to the date",
+        body: "The app checks once each morning. It locks in a night that's within the next 7 days and has enough yeses. So if a night is three weeks away, it just waits.",
+      },
+      {
+        heading: "One night per weekend",
+        body: "If a weekend already has a locked-in night, the app leaves it there. If two nights on the same weekend both have enough yeses, the one with more yeses wins. If it's a tie, the later night wins.",
+      },
+      {
+        heading: "What you'll get",
+        body: "If you have alerts switched on, you'll get a \"Game on\" message when a night is locked in. You can still vote Yes, Maybe or No on a locked-in night, so late joiners are welcome. The host can also lock a night in by hand, or call it off, and you'll get a message for that too.",
+      },
+    ],
+    link: { href: "/games/poll", label: "See what's locked in" },
+  },
+  {
+    id: "live-table",
+    icon: Spade,
+    title: "The live table",
+    intro:
+      "On the night, the host runs the game from their phone. It keeps track of the money and the clock so nobody has to do sums at the end.",
+    points: [
+      {
+        heading: "Buy-ins and rebuys",
+        body: "Everyone's buy-in is logged as they sit down. If you go again, the host taps a rebuy button and it's added to your total. Every tap goes in a log, so a slip can be fixed afterwards.",
+      },
+      {
+        heading: "Bust-outs and cash-outs",
+        body: "When you're out, the host taps Bust. When you leave with chips, they enter what you cashed out. The app works out your profit or loss for the night from that: what you took out minus what you put in.",
+      },
+      {
+        heading: "The blind timer",
+        body: "The clock counts down each blind level and moves on to the next one. It can be put on a TV so the whole table can see it.",
+      },
+      {
+        heading: "Watching from your own phone",
+        body: "You don't have to be the host to follow the game. Open the live game and you can watch it update as it happens: who's still in, the pot, rebuys and busts. If you're playing, there's a \"Count your chips\" button to tell the host how many chips you've got left, or to ask for a swap. If you're playing, you can also add a side bet for a bit of fun. Those are bragging rights only, with no money involved.",
+      },
+      {
+        heading: "When the night ends",
+        body: "The host ends the game and it's saved to the history. From then on it counts towards the stats and leaderboards.",
+      },
+    ],
+    link: { href: "/games", label: "Go to Games" },
+  },
+  {
+    id: "settling-up",
+    icon: Banknote,
+    title: "Settling up",
+    intro:
+      "After the game, the app tells everyone exactly what they owe or are owed. It's all worked out for you, with the host as the one person everybody pays or gets paid by.",
+    points: [
+      {
+        heading: "One number per person",
+        body: "Your number is what you cashed out, minus what you put in, minus your share of any food that was ordered. If it's negative you pay the host. If it's positive, the host pays you. If you came out exactly level and had no food, there's nothing to do.",
+      },
+      {
+        heading: "Paying the host",
+        body: "If the host has added their Monzo or PayPal, you'll see a button next to what you owe that opens the right payment screen with the amount already filled in.",
+      },
+      {
+        heading: "Getting paid",
+        body: "If you won, the host pays you, usually by PayPal. If you also owe the host from another night, they can pay you just the difference and tick both nights off together, rather than money going back and forth.",
+      },
+      {
+        heading: "Who's paid up",
+        body: "When money has changed hands, the host ticks that person as Paid. The game's Payments tab shows the tick for everyone. If a game is edited after someone's been ticked, it'll say how much extra they now owe.",
+      },
+      {
+        heading: "Your balance",
+        body: "Your Account page adds up every night into one line: \"You owe £X\" or \"You're owed £X\". The same note shows on the Dashboard whenever there's something outstanding. There's also a Download my data button on your Account page if you'd like your own games and payments as a spreadsheet.",
+      },
+    ],
+    link: { href: "/account#balance", label: "Check your balance" },
+  },
+  {
+    id: "stats",
+    icon: BarChart3,
+    title: "Leaderboards and stats",
+    intro:
+      "Every finished game feeds the numbers. Nothing is typed in twice: it all comes from the nights you actually played.",
+    points: [
+      {
+        heading: "What counts as a win",
+        body: "A night is a win if you finished with more money than you put in. Finishing exactly level isn't a win or a loss. Food spend is kept separate and doesn't change whether you won.",
+      },
+      {
+        heading: "Leaderboards",
+        body: "Lots of little tables, from the Rich List (total profit) to Probably Cheating (how often you finish up) and Part of the Furniture (most nights played). Tap a tab to switch. Some are based on averages, so you need at least 3 nights to appear in those.",
+      },
+      {
+        heading: "Seasons",
+        body: "You can look at All time, a whole year, or a single quarter. A quarter's champion needs to have played at least 2 nights in it. When a quarter finishes you get a Season Wrap with the highlights.",
+      },
+      {
+        heading: "Stats page",
+        body: "Pot sizes night by night, the Hall of Records (biggest pot, longest game, biggest single-night win) and a table of how much each player has bought in, all time.",
+      },
+      {
+        heading: "Your profile and rivals",
+        body: "Every player has a profile with their form, streaks and badges. Rivals lets you put two players head to head.",
+      },
+    ],
+    link: { href: "/leaderboards", label: "Open the Leaderboards" },
+  },
+  {
+    id: "good-to-know",
+    icon: Lightbulb,
+    title: "Handy things to know",
+    intro: "A few small things that make it nicer to use.",
+    points: [
+      {
+        heading: "Put it on your home screen",
+        body: "It works like a normal app once it's added to your phone. The Install guide has the steps for iPhone and Android.",
+      },
+      {
+        heading: "Turn on alerts",
+        body: "Alerts are how you hear that a game is on, or off, and when the weekend's reminders go out. You can switch them on from the Account page.",
+      },
+      {
+        heading: "Something looks wrong?",
+        body: "Tell the host. They can fix a game's numbers after it's been saved, and the changes show up everywhere.",
+      },
+      {
+        heading: "What's new",
+        body: "The What's New page lists everything that's been added or fixed, with the newest at the top.",
+      },
+    ],
+    link: { href: "/install", label: "Open the Install guide" },
+  },
+];
+
+const fade = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: Math.min(i, 6) * 0.06, duration: 0.35, ease: "easeOut" as const },
+  }),
+};
+
+export default function HowItWorksPage() {
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      <div className="max-w-3xl mx-auto">
+        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+
+        <motion.header initial="hidden" animate="show" custom={0} variants={fade} className="mb-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
+              <BookOpen className="text-[#39FF14]" size={22} aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[#39FF14] text-xs font-black tracking-widest uppercase mb-1">Guide</p>
+              <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+                How it works
+              </h1>
+            </div>
+          </div>
+          <p className="text-white/60 text-base max-w-xl">
+            A quick tour of what this app does, in plain English. There&apos;s nothing to set up
+            and nothing to remember. Come back whenever you need a reminder.
+          </p>
+        </motion.header>
+
+        <motion.nav
+          aria-label="Sections on this page"
+          initial="hidden"
+          animate="show"
+          custom={1}
+          variants={fade}
+          className="mb-6 flex flex-wrap gap-2"
+        >
+          {SECTIONS.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 transition-colors"
+            >
+              <s.icon size={14} className="text-[#39FF14]" aria-hidden="true" />
+              {s.title}
+            </a>
+          ))}
+        </motion.nav>
+
+        <div className="flex flex-col gap-5 pb-8">
+          {SECTIONS.map((s, i) => (
+            <motion.section
+              key={s.id}
+              id={s.id}
+              aria-labelledby={`${s.id}-heading`}
+              initial="hidden"
+              animate="show"
+              custom={i + 2}
+              variants={fade}
+              className="scroll-mt-20 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 md:p-6"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2 bg-[#39FF14]/10 rounded-lg border border-[#39FF14]/20 shrink-0">
+                  <s.icon className="text-[#39FF14]" size={18} aria-hidden="true" />
+                </div>
+                <h2 id={`${s.id}-heading`} className="text-lg md:text-xl font-black tracking-widest uppercase">
+                  <span className="text-white/40 mr-2 tabular-nums">{i + 1}.</span>
+                  {s.title}
+                </h2>
+              </div>
+              <p className="text-base text-white/70 mb-4">{s.intro}</p>
+              <dl className="flex flex-col gap-3">
+                {s.points.map((p) => (
+                  <div key={p.heading} className="rounded-xl bg-black/20 border border-white/5 px-4 py-3">
+                    <dt className="text-sm font-black tracking-wide text-[#39FF14]/90 mb-1">{p.heading}</dt>
+                    <dd className="text-sm md:text-base text-white/70 leading-relaxed">{p.body}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link
+                href={s.link.href}
+                className="mt-4 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-xs font-black tracking-widest uppercase text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+              >
+                {s.link.label}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </motion.section>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
