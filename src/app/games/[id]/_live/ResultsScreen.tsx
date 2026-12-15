@@ -146,7 +146,7 @@ export default function ResultsScreen({
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap justify-end gap-3">
+        <div className="mt-5 flex flex-wrap justify-start gap-3">
           {saved && !isTest && (
             <ShareResultsButton
               gameId={gameId}
