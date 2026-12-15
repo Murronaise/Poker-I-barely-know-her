@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.59",
+    date: "December 15, 2026",
+    summary: "Side bets for the night",
+    items: [
+      { type: "feature", text: "New \"Side bets\" card on the live watch page. Sign in and add a bit of fun for the night, like \"first to bust buys pizza\", with a tap-to-use idea or two if you're stuck. It's just for bragging rights: there's no money in it." },
+      { type: "feature", text: "Once the game is saved, its page shows the night's side bets. The host picks who won each one (or \"No winner\"), and the winner shows up with a trophy." },
+      { type: "feature", adminOnly: true, text: "Host controls for side bets: remove a bet from the live watch page, and set or change the winner on the finished-game page. Needs the new game_side_bets table (migration 20261215_game_side_bets.sql, not applied yet) before bets can be saved." },
+    ],
+  },
+  {
     version: "2.12.58",
     date: "December 15, 2026",
     summary: "See how the night unfolded",

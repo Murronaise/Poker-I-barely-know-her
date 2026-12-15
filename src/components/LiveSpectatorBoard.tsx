@@ -8,6 +8,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import SoundControl from "@/components/SoundControl";
 import ChipRequestSheet from "@/components/ChipRequestSheet";
+import SideBets from "@/components/SideBets";
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
@@ -371,6 +372,11 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />
             </motion.div>
           )}
+
+          {/* R6: informal side-bets. Self-contained card; works before the game is saved. */}
+          <motion.div {...fade(3)}>
+            <SideBets gameId={gameId} mode="live" />
+          </motion.div>
 
           <motion.div
             {...fade(3)}
