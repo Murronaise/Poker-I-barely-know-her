@@ -33,6 +33,7 @@ import SoundControl from "@/components/SoundControl";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
+import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
@@ -934,6 +935,8 @@ export default function LiveGameBoard({
         clearOfflineResumeGameId();
         setGameSaved(true);
         toast.success("Game saved to history.");
+        // Quietly push a "new personal best" to any player who just set one.
+        notifyPersonalBests(gameId);
         // The game is safely in `games`; drop the live cloud copy (retried
         // on reconnect if this fails).
         void sync.discardRemote();

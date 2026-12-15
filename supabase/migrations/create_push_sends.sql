@@ -9,6 +9,7 @@
 --   kind                  ref                        meaning
 --   --------------------  -------------------------  --------------------------
 --   game-settled          <game id>                  "Results are in" sent
+--   personal-best         <game id>                  "New personal best" pushes sent
 --   game-confirmed        <YYYY-MM-DD>               admin locked in that date
 --                                                    (also the record the poll
 --                                                    page / weekend reminder

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.70",
+    date: "December 15, 2026",
+    summary: "A pat on the back for a personal best",
+    items: [
+      { type: "feature", text: "If you win more in one night than you ever have before, you now get a push notification as soon as the game is saved: \"New personal best! You won £X tonight, your biggest night ever.\" It only fires for a real record (not a tie, and not your first game), and it follows your \"Results\" notification switch on the Account page." },
+    ],
+  },
+  {
     version: "2.12.67",
     date: "December 15, 2026",
     summary: "A tidier What's New page",
