@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.107",
+    date: "December 15, 2026",
+    summary: "Fixed: a past game's page could scroll sideways on phones",
+    items: [
+      { type: "fix", text: "On a past game's page, the row of buttons at the top (Back, Share, and the admin's Settled/Edit/Delete controls) no longer forces the whole page to scroll sideways on a phone — they wrap onto a new line instead." },
+    ],
+  },
+  {
     version: "2.12.106",
     date: "December 15, 2026",
     summary: "A \"Coming up\" list on What's New, so you can see what's being worked on",

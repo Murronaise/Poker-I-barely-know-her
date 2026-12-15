@@ -255,7 +255,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center flex-wrap gap-2">
         {settled && (
           <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-bold text-xs tracking-widest uppercase">
             <BadgeCheck size={14} />

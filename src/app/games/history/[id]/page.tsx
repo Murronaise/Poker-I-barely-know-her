@@ -252,11 +252,11 @@ export default async function HistoricalGamePage({
   ];
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4 shrink-0">
+      <div className="flex items-center justify-between flex-wrap gap-y-2 mb-4 shrink-0">
         <BackLink fallbackHref="/games" fallbackLabel="Games" />
-        <div className="flex items-center gap-4">
+        <div className="flex items-center flex-wrap gap-2 md:gap-4">
           <ShareResultsButton gameId={game.id} />
           <HistoryActions
             gameId={game.id}
@@ -269,7 +269,7 @@ export default async function HistoricalGamePage({
             initialSettledKeys={Array.from(settledPlayers)}
             isDeleted={isDeleted}
           />
-          <span className="font-mono text-xs tracking-widest uppercase text-white/50">
+          <span className="hidden sm:inline font-mono text-xs tracking-widest uppercase text-white/50">
             session #{game.id}
           </span>
         </div>
