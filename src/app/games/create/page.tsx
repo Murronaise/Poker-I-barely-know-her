@@ -150,7 +150,7 @@ export default function CreateGamePage() {
     { sb: 5, bb: 10, label: "£5 / £10" },
   ];
 
-  const timerPresets = [10, 15, 20, 30];
+  const timerPresets = [10, 15, 20, 30, 60];
   const buyInPresets = [0, 20, 25, 50, 100];
 
   // Pull avatar URLs once on mount so the player picker shows real photos

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.94",
+    date: "December 15, 2026",
+    summary: "New Game: 60-minute blind timer preset",
+    items: [
+      { type: "fix", adminOnly: true, text: "On the New Game page, the Blind Timer's \"Increase every\" quick buttons were 10, 15, 20 and 30 minutes, with no 60-minute option, even though 60 is now the default. A 60m button has been added next to them. It works the same way as the others and sets the same timer." },
+    ],
+  },
+  {
     version: "2.12.93",
     date: "December 15, 2026",
     summary: "Live table: it's now obvious when the timer & log opens",
