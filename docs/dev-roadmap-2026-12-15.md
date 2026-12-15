@@ -6,9 +6,8 @@ rejected. R4/R5 are dropped. R1 turned into a bigger idea — live camera clip
 capture from a Tapo CCTV above the table — researched, then confirmed
 feasible with Toby (camera, home bridge, and trigger logic all settled); see
 its own section below. M2 (the IOU ledger) is **dropped** — keeps the app
-scoped to poker rather than becoming a general ledger with friends. A third
-batch (Round 3) adds a feedback mechanism (FB1) and three more UI/UX ideas
-(UX2-1 to UX2-3), proposed and awaiting Toby's review.
+scoped to poker rather than becoming a general ledger with friends. Every
+item on this roadmap is now settled.
 
 ## Where this comes from
 
@@ -145,59 +144,24 @@ features here can.
 
 ---
 
-## Round 3 (15 Dec) — feedback mechanism and more UI/UX, at Toby's request
-
-### Feedback — a way for players to tell Toby something
-
-Nothing like this exists today (checked — no `feedback` table, no form anywhere).
-
-| # | Item | Model / effort | Track |
-|---|------|-----------------|-------|
-| FB1 | **In-app "Send feedback."** A small entry point (Account page, or a persistent icon) opens a short sheet: free-text message, optional category (bug / idea / other), submitted against a new `feedback` table (RLS: insert your own row only). An Admin inbox page lists every submission newest-first with a "mark seen/done" toggle, and Toby gets a push when a new one lands (reusing the existing push pipeline). | Sonnet / medium | A |
-
-**One decision only Toby can make: named or anonymous?** Attributed feedback (shows who sent it) lets Toby follow up ("what did you mean by X?") — natural for a 9-12 person friend group who already know each other. Anonymous might get more honest criticism but removes the ability to ask a follow-up. **My recommendation: named** — this group doesn't need the social distance an anonymous box is usually for, and losing the ability to close the loop with someone seems like the bigger cost. Flag if you'd rather go anonymous (or offer a choice per submission).
-
-### UI/UX, round 2
-
-The original UX review (`docs/review-2026-12-11/ux.md`, 27 items) is **fully
-shipped** — every one of UX-1 through UX-27 is checked off in the backlog
-(`E1`-`E11` and others). So these are genuinely new, not leftovers. Checked
-first for overlap with what's already built: pull-to-refresh and a haptic
-buzz already exist sitewide (`PullToRefresh.tsx`), and money already shows a
-proper +/− sign, not just colour, so a few ideas I'd otherwise have
-suggested are dropped as already done.
-
-| # | Item | Model / effort | Track |
-|---|------|-----------------|-------|
-| UX2-1 | **Haptic feedback on live-table money taps.** Rebuy, bust, confirm-payment already have the visual feedback; a short `navigator.vibrate()` buzz (same pattern `PullToRefresh.tsx` already uses) on each gives a tactile confirmation for a host tapping one-handed at the table. | Haiku / low | A |
-| UX2-2 | **PWA home-screen shortcuts.** `manifest.webmanifest` has no `shortcuts` entry today. Add "Start Game" and "My Balance" as long-press shortcuts on the installed app icon — a couple of lines of manifest JSON plus two routes that already exist. | Haiku / low | B |
-| UX2-3 | **A short first-run tour for brand-new signups.** UX-11 (shipped) fixed *where* a new friend lands after signing up, but there's still no explanation of the app's own concepts — calendar voting, auto-confirm, what "owing" means. A skippable 3-card tour (voting, auto-confirm, balance) on first login would close that gap. | Sonnet / medium | B |
-
-**My take:** FB1 is the one with real value — a feedback channel genuinely doesn't exist and is cheap to build. UX2-1 and UX2-2 are tiny, low-risk polish. UX2-3 is the only one I'd call a judgment call: the app already explains itself reasonably well page-by-page, so a dedicated tour is more "nice" than "needed" — happy to build it, but it's the one I'd cut first if the list needs trimming.
-
----
-
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UX2-2 (the cheapest items) split across both tracks,
+   Q1-Q5 plus R3 (the cheapest Round 2 item) split across both tracks,
    running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1 and UX2-3, one
-   or two per track at a time, each reviewed and merged before the next
-   starts (same worktree-per-task discipline as before).
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2 and R6, one or two per
+   track at a time, each reviewed and merged before the next starts (same
+   worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
    needs Toby's own camera to test against.
 
-**Still open:** whether FB1's feedback should be named or anonymous
-(recommendation: named).
+**Every item on this roadmap is now settled — nothing left pending a decision.**
 
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6.
-- **Proposed, awaiting your review:** FB1 (feedback — one small decision
-  needed, see above), UX2-1, UX2-2, UX2-3.
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
   feature (replaces old R1) — camera, bridge and trigger logic all confirmed
   with Toby on 15 Dec.
