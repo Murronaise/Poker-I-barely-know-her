@@ -72,6 +72,8 @@ import { formatMoney } from "@/lib/money";
 import { nextLevelText } from "@/lib/blind-schedule";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 import { ChipStackTimer } from "@/components/ChipStackTimer";
+import DealAnimation from "./DealAnimation";
+import { markDealt, shouldDeal } from "@/lib/deal-animation";
 
 export default function LiveGameBoard({
   gameId,
@@ -314,6 +316,24 @@ export default function LiveGameBoard({
     const t = setTimeout(() => playSound("start"), 250);
     return () => clearTimeout(t);
   }, [restored]);
+
+  // UI-14: the one-time "cards dealt" flourish on a brand-new game. Decided
+  // once on mount (never for a restored game, and never twice for the same
+  // game id on this device), and marked as dealt straight away so a reload
+  // mid-animation doesn't replay it. `dealNames` is who gets cards.
+  const dealDecidedRef = useRef(false);
+  const [dealNames, setDealNames] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (dealDecidedRef.current) return;
+    dealDecidedRef.current = true;
+    if (!shouldDeal({ restored: !!restored, gameId, playerCount: players.length })) return;
+    markDealt(gameId);
+    // Start with the shuffle sound (250ms in) rather than before it.
+    // No cleanup: dev Strict Mode runs this effect twice and would cancel it.
+    setTimeout(() => setDealNames(players.map((p) => p.name)), 250);
+    // Mount-only on purpose: later roster changes must not re-deal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Everyone in the `players` table — avatars for the table, and the
   // picker in the "Add player" dialog.
@@ -1102,6 +1122,7 @@ export default function LiveGameBoard({
     <main className="relative isolate flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
       {/* UI-11: faint felt backdrop behind the cards (decorative only). */}
       <div aria-hidden="true" className="table-felt pointer-events-none absolute inset-0 -z-10" />
+      {dealNames && <DealAnimation names={dealNames} onDone={() => setDealNames(null)} />}
       {isTest && <TestGameBanner />}
       {/* LEFT COLUMN — Timer + Audit + End.
           E9: below `xl`, this moves visually AFTER the player roster (order

@@ -17,6 +17,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 import type { PlayerState } from "./types";
 import { rowStatus } from "./rowStatus";
+import { DEAL_TARGET_ATTR } from "@/lib/deal-animation";
 
 type DraftField = "buyIn" | "foodSpend" | "cashOut";
 
@@ -110,7 +111,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
       className="rounded-xl border p-3 flex flex-col gap-3 transition-colors bg-white/[0.03] border-white/10"
     >
       {/* Header — avatar + name + bust */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3" {...{ [DEAL_TARGET_ATTR]: p.name }}>
         <PlayerAvatar
           name={p.name}
           avatarUrl={p.avatar_url}
@@ -232,7 +233,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
     >
       {/* Player */}
       <td className="px-3 md:px-4 py-4 sticky left-0 bg-[#0E1117] group-hover:bg-[#161a22] z-10">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0" {...{ [DEAL_TARGET_ATTR]: p.name }}>
           <PlayerAvatar
             name={p.name}
             avatarUrl={p.avatar_url}
