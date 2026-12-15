@@ -211,8 +211,34 @@ table checked via a real test game (never touches stats) — only UI-8 found.
 |---|------|-----------------|-------|
 | UI-10 | **A themed celebration when an achievement unlocks.** Confetti exists today only in the static share-poster images (`api/share/game-poster`), never as a live moment in the app — unlocking one of the 21 achievements currently just appears, next time the page loads. Add a burst animation the moment it unlocks, themed to the app rather than generic confetti: poker chips flying out alongside the confetti, not just paper scraps. | Sonnet / medium | A |
 | UI-11 | **Table-felt texture on the live table screen.** The one purely decorative idea here — a subtle green felt texture or vignette behind the player cards, only during a live game, since it's the one screen that's an actual poker table. Every other screen shares the same dark theme; this would be the only screen with its own mood. Nice-to-have. | Haiku / low | A |
+| UI-12 | **Medal icons on Home's Season Race widget.** The full Leaderboards page already shows gold/silver/bronze medal icons for the top 3; the smaller Season Race list on Home just uses plain grey "#1/#2/#3" numbers. Bring the same medals to that widget — reuses what's already built. | Haiku / low | B |
+| UI-13 | **A chip-stack blind-level timer.** Instead of the level countdown just being a plain number, visualize time-to-next-level as a stack of chips depleting — the same chip-visual language already used on Home, Leaderboards and Stats, applied to the timer instead of a chart. | Sonnet / medium | B |
+| UI-14 | **A one-time "cards dealt" animation when a live game starts.** When the host taps Start, cards visually deal out to each player's avatar before settling into the live table — a small flourish exactly once per session, not an ongoing animation. **Toby's own extension:** eventually sync this to the CCTV camera actually seeing the real deal happen, rather than it being a purely cosmetic animation. Not buildable yet (the camera feature itself isn't built, and this would need the camera to detect a deal event specifically, not just save clips) — flagged as a future direction for the CCTV feature once that's live, not scoped now. | Sonnet / medium (animation only, for now) | A |
 
 ~~A personal "Share my profile" card~~ — **dropped, Toby's call.**
+
+### Noted for later — not scoped, not approved to build
+
+Two things Toby mentioned that don't change anything on this roadmap today,
+but matter for how future card-level features get designed:
+
+- **The group plays Omaha, not Hold'em.** Hold'em is rare — a few rounds
+  within an otherwise-Omaha night, never a whole session. Nothing in the
+  app currently tracks individual hands or hole cards, so this hasn't
+  mattered yet — but it will the moment anything does (see below). Saved
+  to memory so it isn't lost before that day comes.
+- **Toby plans to eventually get a card-shuffling/dealing machine, with a
+  camera underneath to track which cards each player is actually dealt.**
+  The goal: real card-level stats and achievements (hand histories, bad
+  beats, biggest pot by hand strength, bluff stats) — a much deeper
+  category of feature than anything on this roadmap, which only covers
+  buy-in/cash-out-level stats. No hardware exists yet and no timeline was
+  given. When this does get scoped, it needs to be designed for Omaha's
+  4-hole-card hands from the start (2 used + 3 board, not Hold'em's best-5-
+  of-7), not retrofitted from a Hold'em-shaped assumption. This is the
+  same underlying capability UI-14's "sync to camera" idea and the CCTV
+  clip-capture feature both point at: a camera that can see the table and
+  feed real events back into the app, not just capture video.
 
 ### Changelog: a "Coming up" section — Toby's own request
 
@@ -228,12 +254,13 @@ able to see it's actually being looked at, not just sent into a void.
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8 and UI-11 (the cheapest
+   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-11 and UI-12 (the cheapest
    items, UI-8 first given it's real money on the live table) split across
    both tracks, running in parallel across your two accounts.
 2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3, UI-2,
-   UI-9 and UI-10, one or two per track at a time, each reviewed and merged before
-   the next starts (same worktree-per-task discipline as before).
+   UI-9, UI-10, UI-13 and UI-14 (animation only, no camera sync yet), one or
+   two per track at a time, each reviewed and merged before the next starts
+   (same worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
@@ -251,7 +278,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, UI-12, UI-13, UI-14, CH1.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
