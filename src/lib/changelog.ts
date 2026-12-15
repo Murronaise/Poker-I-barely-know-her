@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.60",
+    date: "December 15, 2026",
+    summary: "Home's stat tiles now match the cards above them",
+    items: [
+      { type: "improvement", text: "The four stat tiles on Home (Sessions, Pot, Players and Biggest Pot) now have a subtle coloured border and glow, matching their icons, the same way the Calendar and Season Race cards do. Sessions and Biggest Pot are green, Pot is cyan and Players is gold." },
+    ],
+  },
+  {
     version: "2.12.59",
     date: "December 15, 2026",
     summary: "Clearer trend lines for players with only a few nights",

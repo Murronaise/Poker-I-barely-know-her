@@ -41,6 +41,9 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: loaded,
         value: String(games.length),
         icon: Activity,
+        // Matches the Calendar / Season Race cards: a subtle coloured border
+        // and glow, tied to the icon colour.
+        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
         color: "text-[#39FF14]",
         href: "/games",
         ariaLabel: loaded
@@ -55,6 +58,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: loaded,
         value: formatCurrency(totalVolume),
         icon: Coins,
+        tint: "border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 to-transparent hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(34,211,238,0.25)]",
         color: "text-cyan-400",
         href: "/stats",
         ariaLabel: loaded
@@ -66,6 +70,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: playersLoaded,
         value: String(totalPlayerCount),
         icon: Users,
+        tint: "border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 to-transparent hover:border-yellow-400/60 hover:shadow-[0_0_20px_rgba(250,204,21,0.3)]",
         color: "text-yellow-400",
         href: "/players",
         ariaLabel: playersLoaded
@@ -77,6 +82,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: loaded,
         value: biggest ? formatCurrency(biggest.totalPot) : "£0.00",
         icon: TrendingUp,
+        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
         color: "text-[#39FF14]",
         href: biggest ? `/games/history/${biggest.id}` : "/games",
         ariaLabel: !loaded
@@ -109,7 +115,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
               <Link
                 href={s.href}
                 aria-label={s.ariaLabel}
-                className="h-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3 hover:border-[#39FF14]/40 hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 group"
+                className={`h-full bg-white/5 backdrop-blur-xl border rounded-2xl p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3 ${s.tint} hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 group`}
               >
                 <div className="p-1.5 sm:p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
                   <s.icon className={`${s.color} w-3.5 h-3.5 sm:w-4 sm:h-4`} size={16} aria-hidden="true" />
