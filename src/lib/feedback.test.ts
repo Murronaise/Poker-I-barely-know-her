@@ -4,7 +4,9 @@ import {
   feedbackPushCopy,
   isMissingFeedbackTable,
   validateFeedback,
-  validateStatusChange,
+  parseComingUp,
+  validateFeedbackUpdate,
+  PUBLIC_NOTE_MAX_LENGTH,
 } from "./feedback";
 
 describe("validateFeedback", () => {
@@ -31,18 +33,60 @@ describe("validateFeedback", () => {
   });
 });
 
-describe("validateStatusChange", () => {
+describe("validateFeedbackUpdate", () => {
   const id = "11111111-2222-3333-4444-555555555555";
-  it("accepts the three statuses", () => {
-    for (const status of ["new", "seen", "done"]) {
-      expect(validateStatusChange({ id, status })).toEqual({ id, status });
+  it("accepts each of the five statuses on their own", () => {
+    for (const status of ["new", "seen", "planned", "in_progress", "done"]) {
+      expect(validateFeedbackUpdate({ id, status })).toEqual({ id, status });
     }
   });
-  it("rejects bad ids and statuses", () => {
-    expect(validateStatusChange({ id: "short", status: "seen" })).toBeNull();
-    expect(validateStatusChange({ id, status: "closed" })).toBeNull();
-    expect(validateStatusChange({ id })).toBeNull();
-    expect(validateStatusChange(undefined)).toBeNull();
+  it("accepts a note on its own, trimmed, and turns a blank one into null", () => {
+    expect(validateFeedbackUpdate({ id, publicNote: "  Working on it " })).toEqual({ id, publicNote: "Working on it" });
+    expect(validateFeedbackUpdate({ id, publicNote: "   " })).toEqual({ id, publicNote: null });
+    expect(validateFeedbackUpdate({ id, publicNote: null })).toEqual({ id, publicNote: null });
+  });
+  it("accepts a status and a note together", () => {
+    expect(validateFeedbackUpdate({ id, status: "planned", publicNote: "Soon" })).toEqual({
+      id,
+      status: "planned",
+      publicNote: "Soon",
+    });
+  });
+  it("rejects bad ids, statuses and notes, and an update that changes nothing", () => {
+    expect(validateFeedbackUpdate({ id: "short", status: "seen" })).toBeNull();
+    expect(validateFeedbackUpdate({ id, status: "closed" })).toBeNull();
+    expect(validateFeedbackUpdate({ id })).toBeNull();
+    expect(validateFeedbackUpdate(undefined)).toBeNull();
+    expect(validateFeedbackUpdate({ id, publicNote: 5 })).toBeNull();
+    expect(validateFeedbackUpdate({ id, publicNote: "a".repeat(PUBLIC_NOTE_MAX_LENGTH + 1) })).toBeNull();
+    expect(validateFeedbackUpdate({ id, publicNote: "a".repeat(PUBLIC_NOTE_MAX_LENGTH) })).not.toBeNull();
+  });
+});
+
+describe("parseComingUp", () => {
+  it("keeps only the host's note and puts in progress first", () => {
+    const rows = [
+      { status: "planned", public_note: "Dark mode" },
+      { status: "in_progress", public_note: " Crop tool ", message: "secret", player_name: "Sam" },
+      { status: "planned", public_note: "Stats export" },
+    ];
+    expect(parseComingUp(rows)).toEqual([
+      { status: "in_progress", note: "Crop tool" },
+      { status: "planned", note: "Dark mode" },
+      { status: "planned", note: "Stats export" },
+    ]);
+  });
+  it("drops done items, blank notes and junk, and copes with a non-array", () => {
+    expect(
+      parseComingUp([
+        { status: "done", public_note: "Old" },
+        { status: "planned", public_note: "  " },
+        { status: "planned", public_note: null },
+        null,
+        "x",
+      ]),
+    ).toEqual([]);
+    expect(parseComingUp(null)).toEqual([]);
   });
 });
 

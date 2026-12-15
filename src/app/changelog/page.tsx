@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Zap, Bug, Lightbulb, AlertTriangle, History, Lock, Eye, EyeOff, ChevronDown } from "lucide-react";
+import { Zap, Bug, Lightbulb, AlertTriangle, History, Lock, Eye, EyeOff, ChevronDown, Hammer, CalendarClock } from "lucide-react";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import {
   changelog,
@@ -22,6 +22,7 @@ import { motion } from "framer-motion";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
+import { parseComingUp, type ComingUpItem } from "@/lib/feedback";
 
 const typeConfig: Record<
   ChangelogItemType,
@@ -59,6 +60,18 @@ export default function ChangelogPage() {
       }
     };
     resolve();
+    return () => { cancelled = true; };
+  }, [supabase]);
+
+  // "Coming up": the host's own words about what's planned or in progress.
+  // Comes from a database function that never returns anyone's actual feedback.
+  // If it can't be read (or isn't set up yet) the section simply doesn't show.
+  const [comingUp, setComingUp] = useState<ComingUpItem[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    supabase.rpc("coming_up").then(({ data, error }) => {
+      if (!cancelled && !error) setComingUp(parseComingUp(data));
+    });
     return () => { cancelled = true; };
   }, [supabase]);
 
@@ -163,6 +176,7 @@ export default function ChangelogPage() {
 
         {/* Entries */}
         <div className="flex flex-col gap-4">
+          {comingUp.length > 0 && <ComingUp items={comingUp} />}
           {authResolved && visibleEntries.length === 0 && (
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center">
               <p className="text-sm font-bold tracking-widest uppercase text-white/50">
@@ -201,6 +215,44 @@ export default function ChangelogPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+/** What's in progress and what's planned, in the host's own words. Hidden when there's nothing. */
+function ComingUp({ items }: { items: ComingUpItem[] }) {
+  const groups = [
+    { status: "in_progress" as const, label: "In progress", icon: Hammer, tone: "text-orange-300", chip: "bg-orange-400/10 border-orange-400/25" },
+    { status: "planned" as const, label: "Planned", icon: CalendarClock, tone: "text-yellow-300", chip: "bg-yellow-400/10 border-yellow-400/25" },
+  ];
+  return (
+    <section aria-labelledby="coming-up-heading" className="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <h2 id="coming-up-heading" className="text-sm md:text-base font-black tracking-widest uppercase text-white">
+        Coming up
+      </h2>
+      <p className="text-xs text-white/50 mt-1">What the host is working on, from your feedback.</p>
+      <div className="mt-4 space-y-4">
+        {groups.map(({ status, label, icon: Icon, tone, chip }) => {
+          const list = items.filter((i) => i.status === status);
+          if (list.length === 0) return null;
+          return (
+            <div key={status}>
+              <div className={`flex items-center gap-2 mb-2 ${tone}`}>
+                <Icon size={14} aria-hidden="true" />
+                <h3 className="text-xs font-black tracking-widest uppercase">{label} ({list.length})</h3>
+                <div className="flex-1 h-px bg-white/5" />
+              </div>
+              <ul className="space-y-2">
+                {list.map((item, idx) => (
+                  <li key={`${status}-${idx}`} className={`px-3 py-2 rounded-md border text-sm text-white/85 leading-relaxed ${chip}`}>
+                    {item.note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
