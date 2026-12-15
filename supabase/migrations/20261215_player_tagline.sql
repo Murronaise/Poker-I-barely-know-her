@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED — needs Toby's go-ahead.
+-- STATUS: APPLIED to production 15 Dec 2026 (Q1), with Toby's go-ahead.
 --
 -- Q1 (player nickname / tagline): one short line of banter shown under a
 -- player's name on the leaderboards (and on their profile page).
