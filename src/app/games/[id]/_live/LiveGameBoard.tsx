@@ -37,6 +37,7 @@ import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
+import { addPlayerBuyInText, resolveDefaultBuyIn, startingRoster } from "@/lib/live-buyin";
 import TestGameBanner from "@/components/TestGameBanner";
 import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
 import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
@@ -89,7 +90,6 @@ export default function LiveGameBoard({
   const sbQuery = searchParams.get("sb") || "0.10";
   const bbQuery = searchParams.get("bb") || "0.20";
   const timerQuery = searchParams.get("timer") || "15";
-  const buyInQuery = parseFloat(searchParams.get("buyin") || "0") || 0;
   const venueQuery = searchParams.get("venue") || "";
 
   const initialMinutes = parseInt(timerQuery, 10) || 15;
@@ -99,7 +99,7 @@ export default function LiveGameBoard({
   // Same reasoning as venue: a game restored on another device opens as a
   // bare /games/<id>, so the night's buy-in (used to size the rebuy chips)
   // has to travel inside the snapshot too, not just the URL.
-  const defaultBuyIn = buyInQuery || restored?.meta?.defaultBuyIn || 0;
+  const defaultBuyIn = resolveDefaultBuyIn(searchParams.get("buyin"), restored?.meta?.defaultBuyIn);
   // Admin test game: never saved to `games` (see src/lib/test-games.ts).
   const isTest = restored ? restored.meta?.test === true : searchParams.get(TEST_GAME_PARAM) === "1";
 
@@ -196,13 +196,7 @@ export default function LiveGameBoard({
   // the create form (or 0 to leave blank). Players can still rebuy or edit.
   const [players, setPlayers] = useState<PlayerState[]>(() => {
     if (restored) return restored.players;
-    if (playersQuery.length > 0) {
-      return playersQuery.map((p) => ({ name: p, buyIn: buyInQuery, foodSpend: 0, cashOut: null }));
-    }
-    return [
-      { name: "Player A", buyIn: buyInQuery, foodSpend: 0, cashOut: null },
-      { name: "Player B", buyIn: buyInQuery, foodSpend: 0, cashOut: null },
-    ];
+    return startingRoster(playersQuery, defaultBuyIn);
   });
 
   // Raw string buffers for the buy-in / food / cash-out inputs, keyed by
@@ -649,14 +643,7 @@ export default function LiveGameBoard({
   // matching the initial state — no spurious event-log entry or cue when
   // the user blurs a field they haven't actually changed.
   const initialBaseline = useMemo(() => {
-    const baselinePlayers =
-      restored?.players ??
-      (playersQuery.length > 0
-        ? playersQuery.map((n) => ({ name: n, buyIn: buyInQuery, cashOut: null as number | null }))
-        : [
-            { name: "Player A", buyIn: buyInQuery, cashOut: null as number | null },
-            { name: "Player B", buyIn: buyInQuery, cashOut: null as number | null },
-          ]);
+    const baselinePlayers = restored?.players ?? startingRoster(playersQuery, defaultBuyIn);
     const buyIns: Record<string, number> = {};
     const cashOuts: Record<string, number | null> = {};
     baselinePlayers.forEach((p) => {
@@ -665,7 +652,7 @@ export default function LiveGameBoard({
     });
     return { buyIns, cashOuts };
     // Intentionally mount-only — `restored`, `playersQuery`, and
-    // `buyInQuery` are themselves stable for the life of the component
+    // `defaultBuyIn` are themselves stable for the life of the component
     // (they come from useSearchParams / sessionStorage at first render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -737,8 +724,9 @@ export default function LiveGameBoard({
     .sort((a, b) => a.name.localeCompare(b.name));
   const openAddPlayer = () => {
     setAddName("");
-    // Default to the game's starting buy-in when the create form set one.
-    setAddBuyIn(buyInQuery > 0 ? String(buyInQuery) : "");
+    // Default to the game's starting buy-in when the create form set one —
+    // from the URL, or from the saved game when it was reopened without one.
+    setAddBuyIn(addPlayerBuyInText(defaultBuyIn));
     setShowAddPlayer(true);
   };
   const addPlayerMidGame = () => {
