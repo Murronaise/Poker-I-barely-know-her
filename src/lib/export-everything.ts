@@ -32,7 +32,7 @@ export const BACKUP_TABLES = [
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
 /** One field as CSV: quoted (with doubled quotes) if it needs it. */
-function csvField(value: unknown): string {
+export function csvField(value: unknown): string {
   if (value === null || value === undefined) return "";
   let s: string;
   if (typeof value === "object") {

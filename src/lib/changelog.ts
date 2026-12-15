@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.56",
+    date: "December 15, 2026",
+    summary: "Download your own poker data",
+    items: [
+      { type: "feature", text: "The Account page has a new \"Download my data\" button. It saves a spreadsheet (CSV) of every game you've played: your buy-in, cash-out and food, what that game left you owing or owed, and whether it's been paid. It only ever includes your own games and payments." },
+    ],
+  },
+  {
     version: "2.12.55",
     date: "December 15, 2026",
     summary: "The bank-holiday star is explained on the poll calendar",

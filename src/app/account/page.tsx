@@ -24,6 +24,7 @@ import AccountBalance from "@/components/AccountBalance";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
+import DownloadMyDataSection from "@/components/DownloadMyDataSection";
 import WelcomeCard from "@/components/WelcomeCard";
 import { NextGameCard, FormCard } from "@/components/MeDashboard";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
@@ -638,6 +639,13 @@ export default function AccountPage() {
         {/* Push notifications for this browser / home-screen install */}
         <div className="mb-4">
           <NotificationSettings />
+        </div>
+
+        {/* Self-service CSV of the player's own games and payments. The
+            /api/account/export route works out whose data it is from the
+            signed-in session on the server, not from anything sent here. */}
+        <div className="mb-4">
+          <DownloadMyDataSection />
         </div>
 
         {/* Session info + logout */}
