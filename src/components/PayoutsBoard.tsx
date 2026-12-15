@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ExternalLink, Info, Loader2, PartyPopper } from "lucide-react";
+import { Check, ExternalLink, Info, Loader2, PartyPopper, Scale } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import {
@@ -19,6 +19,7 @@ import {
 import { notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { formatCurrency } from "@/lib/format";
+import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
 
 export type PayoutItem = {
   gameId: string;
@@ -32,17 +33,28 @@ type Props = {
   items: PayoutItem[];
   /** Lower-cased roster name → that winner's payment handles. */
   handles: Record<string, PaymentHandles>;
+  /**
+   * B11: lower-cased roster name → games where that winner still owes the host
+   * (oldest first). Used to offer "settle the difference".
+   */
+  debts: Record<string, NettingDebt[]>;
+  /** The one game on screen (single-game view), so the server limits winnings to it. */
+  scopeGameId: string | null;
   singleGame: boolean;
   allGamesHref: string | null;
 };
 
 const itemKey = (i: PayoutItem) => `${i.gameId}:${i.playerName.toLowerCase()}`;
 
-export default function PayoutsBoard({ items, handles, singleGame, allGamesHref }: Props) {
+export default function PayoutsBoard({ items, handles, debts, scopeGameId, singleGame, allGamesHref }: Props) {
   const [paid, setPaid] = useState<Set<string>>(
     () => new Set(items.filter((i) => i.paid).map(itemKey)),
   );
   const [busy, setBusy] = useState<Set<string>>(new Set());
+  // B11: debt games already cancelled this visit (`${gameId}:${playerKey}`) and
+  // winners with a "settle the difference" request in flight.
+  const [offsetDone, setOffsetDone] = useState<Set<string>>(new Set());
+  const [netBusy, setNetBusy] = useState<Set<string>>(new Set());
 
   // Group by winner, biggest total first.
   const groups = useMemo(() => {
@@ -89,6 +101,61 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
       setBusy((s) => {
         const n = new Set(s);
         n.delete(k);
+        return n;
+      });
+    }
+  };
+
+  const settleDifference = async (
+    playerName: string,
+    expectedNetPence: number,
+  ) => {
+    const pk = playerName.toLowerCase();
+    if (netBusy.has(pk)) return;
+    setNetBusy((s) => new Set(s).add(pk));
+    try {
+      const res = await fetch("/api/payments/payouts/settle-difference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          playerName,
+          expectedNetPence,
+          ...(scopeGameId ? { gameId: scopeGameId } : {}),
+        }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | {
+            ok: boolean;
+            error?: string;
+            netPence?: number;
+            paidGameIds?: string[];
+            offsetGameIds?: string[];
+            fullySettledGameIds?: string[];
+          }
+        | null;
+      if (!res.ok || !body?.ok) throw new Error(body?.error || `Request failed (${res.status})`);
+      setPaid((s) => {
+        const n = new Set(s);
+        (body.paidGameIds ?? []).forEach((id) => n.add(`${id}:${pk}`));
+        return n;
+      });
+      setOffsetDone((s) => {
+        const n = new Set(s);
+        (body.offsetGameIds ?? []).forEach((id) => n.add(`${id}:${pk}`));
+        return n;
+      });
+      if (!getLiveGameIdIfFresh()) (body.fullySettledGameIds ?? []).forEach((id) => notifyGameSettled(id));
+      toast.success(
+        (body.netPence ?? 0) > 0
+          ? `${playerName} settled: you pay ${formatCurrency((body.netPence ?? 0) / 100)}.`
+          : `${playerName} settled: the amounts cancel out.`,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't settle the difference.");
+    } finally {
+      setNetBusy((s) => {
+        const n = new Set(s);
+        n.delete(pk);
         return n;
       });
     }
@@ -160,7 +227,13 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
         const allPaid = unpaid.length === 0;
         const paypalHref = unpaidPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, unpaidPence) : null;
         const others = (["monzo"] as PaymentProvider[]).filter((p) => normaliseHandle(h?.[p]));
-        const groupBusy = g.items.some((i) => busy.has(itemKey(i)));
+        const groupBusy = g.items.some((i) => busy.has(itemKey(i))) || netBusy.has(k);
+        // B11: what they still owe you from other games, and what cancelling
+        // those against this payout would leave you paying.
+        const openDebts = (debts[k] ?? []).filter((d) => !offsetDone.has(`${d.gameId}:${k}`));
+        const plan = !allPaid && openDebts.length > 0 ? planPayoutNetting(unpaidPence, openDebts) : null;
+        const netHref = plan && plan.netPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, plan.netPence) : null;
+        const dateList = (ds: NettingDebt[]) => ds.map((d) => d.date).join(", ");
         return (
           <section
             key={k}
@@ -236,6 +309,60 @@ export default function PayoutsBoard({ items, handles, singleGame, allGamesHref 
                     {groupBusy ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                     Mark all paid
                   </button>
+                )}
+              </div>
+            )}
+
+            {plan && (plan.offsets.length > 0 || plan.skipped.length > 0) && (
+              <div className="mt-3 flex flex-col gap-2">
+                {plan.offsets.length > 0 && (
+                  <div className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-3">
+                    <p className="text-sm text-cyan-100 flex items-start gap-1.5">
+                      <Scale size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        {g.name} owes you <strong>{formatCurrency(plan.offsetPence / 100)}</strong> from{" "}
+                        {dateList(plan.offsets)}. Settle the difference and you pay{" "}
+                        <strong>{plan.netPence > 0 ? formatCurrency(plan.netPence / 100) : "nothing"}</strong>{" "}
+                        instead of {formatCurrency(plan.grossPence / 100)}.
+                      </span>
+                    </p>
+                    <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+                      {netHref && (
+                        <a
+                          href={netHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-wide uppercase border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 hover:text-blue-200 transition-colors"
+                        >
+                          Pay {formatCurrency(plan.netPence / 100)} with PayPal
+                          <ExternalLink size={12} aria-hidden="true" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => settleDifference(g.name, plan.netPence)}
+                        disabled={groupBusy}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border text-cyan-200 bg-cyan-400/10 border-cyan-400/50 hover:bg-cyan-400/20 disabled:opacity-60 transition-colors"
+                      >
+                        {netBusy.has(k) ? <Loader2 size={12} className="animate-spin" /> : <Scale size={12} />}
+                        Settle the difference
+                      </button>
+                    </div>
+                    <p className="text-xs text-cyan-100/60 mt-2">
+                      Pay in PayPal first, then tap this. It marks their winnings as paid and the{" "}
+                      {plan.offsets.length === 1 ? "game they owed on" : "games they owed on"} as settled, in one go.
+                    </p>
+                  </div>
+                )}
+                {plan.skipped.length > 0 && (
+                  <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
+                    <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      {g.name} also owes you {formatCurrency(plan.skipped.reduce((n, d) => n + d.owedPence, 0) / 100)} from{" "}
+                      {dateList(plan.skipped)}, which is too big to cancel against this payout (a game can&apos;t be
+                      settled in part), so it stays open to collect separately.
+                    </span>
+                  </p>
                 )}
               </div>
             )}

@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.56",
+    date: "December 15, 2026",
+    summary: "Pay winners now nets off what they owe you",
+    items: [
+      { type: "improvement", adminOnly: true, text: "On the Pay winners page, a winner who still owes you from another night now shows \"owes you £20 from Sat 5 Dec\" on their card, plus a \"Settle the difference\" button. Pay them just the difference, tap it, and both nights are marked settled together — no more paying £30 and then chasing £20. A debt too big to cancel against that payout is left open and flagged, since a night can't be settled in part." },
+    ],
+  },
+  {
     version: "2.12.55",
     date: "December 15, 2026",
     summary: "Rebuy buttons fit on phones",

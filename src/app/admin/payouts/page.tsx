@@ -9,7 +9,9 @@ import { Banknote } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
-import { loadAllSettlements } from "@/lib/ledger";
+import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { formatGameDateShort } from "@/lib/push-sends";
+import type { NettingDebt } from "@/lib/payout-netting";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
 import BackLink from "@/components/BackLink";
@@ -58,6 +60,20 @@ export default async function PayoutsPage({
         paid,
       });
     });
+  });
+
+  // ---- B11: what each winner still owes the host from OTHER games -------------
+  // Always worked out from every game (not just the one on screen), straight
+  // from the ledger so settled games never count twice. Oldest first, which is
+  // the order the netting rule cancels them in.
+  const ledger = computeLedger(allGames, settlements);
+  const debts: Record<string, NettingDebt[]> = {};
+  items.forEach((i) => {
+    const k = i.playerName.toLowerCase();
+    if (debts[k]) return;
+    debts[k] = (ledger.get(k)?.unsettled ?? [])
+      .filter((u) => u.pence < 0)
+      .map((u) => ({ gameId: u.gameId, date: formatGameDateShort(u.date, u.gameId), owedPence: -u.pence }));
   });
 
   // ---- Winners' payment handles (roster names may be aliases) ------------------
@@ -118,6 +134,8 @@ export default async function PayoutsPage({
         <PayoutsBoard
           items={items}
           handles={handles}
+          debts={debts}
+          scopeGameId={singleGame?.id ?? null}
           singleGame={Boolean(singleGame)}
           allGamesHref={singleGame ? "/admin/payouts" : null}
         />
