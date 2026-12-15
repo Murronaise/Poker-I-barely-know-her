@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.98",
+    date: "December 15, 2026",
+    summary: "Install page: no more telling you to turn on notifications that are already on",
+    items: [
+      { type: "fix", text: "The Install page no longer tells you to turn on notifications when they're already on. It now says \"Notifications are on\", and only shows the turn-on steps if they're actually off." },
+    ],
+  },
+  {
     version: "2.12.97",
     date: "December 15, 2026",
     summary: "Footer: the repeated Poker Tracker line is gone",
