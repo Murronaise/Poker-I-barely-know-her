@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.58",
+    date: "December 15, 2026",
+    summary: "Calendar banner reads properly when signed in",
+    items: [
+      { type: "fix", text: "When you're signed in, the \"Vote on the next date\" banner on Home no longer cuts its heading off mid-word (\"Vote on the next d...\") once the button says \"Vote now\". The heading now wraps onto a second line when it needs the room." },
+    ],
+  },
+  {
     version: "2.12.57",
     date: "December 15, 2026",
     summary: "Stats now agree everywhere",

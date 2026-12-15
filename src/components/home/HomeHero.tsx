@@ -137,7 +137,7 @@ export default function HomeHero() {
         <Calendar size={22} className="text-cyan-400 shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-black tracking-widest uppercase text-cyan-400/80">Calendar open</p>
-          <p className="text-base md:text-lg font-black truncate">Vote on the next date</p>
+          <p className="text-base md:text-lg font-black leading-snug">Vote on the next date</p>
           <p className="text-xs md:text-sm text-white/60 truncate">Earliest option: {formatDay(next.dateIso)}</p>
         </div>
         <span className="inline-flex items-center gap-1 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
