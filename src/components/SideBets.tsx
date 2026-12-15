@@ -56,6 +56,9 @@ export default function SideBets({
   const [bets, setBets] = useState<SideBet[]>(initialBets ?? []);
   const [viewer, setViewer] = useState<Viewer>(null);
   const [viewerLoaded, setViewerLoaded] = useState(false);
+  // Is the viewer on this game's roster? Decided by the database
+  // (is_player_in_game); only players may add a bet.
+  const [inGame, setInGame] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -80,6 +83,8 @@ export default function SideBets({
           .maybeSingle();
         if (!cancelled && data?.player_name) {
           setViewer({ name: data.player_name as string, isAdmin: Boolean(data.is_admin) });
+          const { data: member } = await sb.rpc("is_player_in_game", { p_game_id: gameId });
+          if (!cancelled) setInGame(member === true);
         }
       }
       if (!cancelled) setViewerLoaded(true);
@@ -271,7 +276,7 @@ export default function SideBets({
       )}
 
       {mode === "live" &&
-        (viewer ? (
+        (viewer && inGame ? (
           <div>
             <form
               onSubmit={(e) => {
@@ -309,6 +314,8 @@ export default function SideBets({
               ))}
             </div>
           </div>
+        ) : viewerLoaded && viewer ? (
+          <p className="text-sm text-white/50">Only players in this game can add side bets.</p>
         ) : viewerLoaded ? (
           <p className="text-sm text-white/50">
             <Link href="/login" className="text-yellow-400 font-bold hover:underline">

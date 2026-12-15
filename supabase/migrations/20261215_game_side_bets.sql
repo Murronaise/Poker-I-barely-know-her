@@ -17,10 +17,14 @@
 --     to its bets; they are tiny and harmless, and the host can delete them.
 --   * RLS SELECT: open to everyone, like `games` / `game_events` (the history
 --     page renders server-side with the anon key).
---   * RLS INSERT: any signed-in player, only as themselves
---     (proposed_by = auth.uid()). A player can't be "in the game" in the
---     database before the game is saved, so "has an account with a player
---     name" is the check.
+--   * RLS INSERT: only a player who is actually in that game, and only as
+--     themselves (proposed_by = auth.uid()). "In the game" is decided by the
+--     new helper public.is_player_in_game(game_id) below: the caller's roster
+--     name (or an alias of it, same matching as payment_claims) must be on
+--     the game's roster - in the live game's saved state while it's being
+--     played (live_games.state -> players), or in game_players once the
+--     game has been saved. (game_events can't be copied here: its INSERT is
+--     admin-only and does no per-player check.)
 --   * RLS UPDATE / DELETE: admins (the host) only, and column-level grants
 --     limit UPDATE to the three "resolution" columns, so nobody can rewrite
 --     what a bet says after the fact.
@@ -55,6 +59,49 @@ CREATE TABLE IF NOT EXISTS public.game_side_bets (
 CREATE INDEX IF NOT EXISTS idx_game_side_bets_game_id
   ON public.game_side_bets (game_id, created_at);
 
+-- ---- "Is the caller a player in this game?" --------------------------------
+-- SECURITY DEFINER so the check can read the roster tables regardless of the
+-- caller's own access; it only ever answers yes/no about the caller (it uses
+-- auth.uid(), never a passed-in user), so it leaks nothing.
+CREATE OR REPLACE FUNCTION public.is_player_in_game(p_game_id TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  WITH me AS (
+    SELECT lower(u.player_name) AS name_lower
+    FROM public.users u
+    WHERE u.user_id = auth.uid() AND u.player_name IS NOT NULL
+  ),
+  mine AS (  -- my name plus every alias that points at me
+    SELECT name_lower FROM me
+    UNION
+    SELECT a.alias_lower
+    FROM public.player_aliases a
+    JOIN me ON lower(a.canonical_name) = me.name_lower
+  )
+  SELECT
+    EXISTS (
+      SELECT 1
+      FROM public.live_games g, jsonb_array_elements(g.state -> 'players') AS p
+      WHERE g.id = p_game_id
+        AND jsonb_typeof(g.state -> 'players') = 'array'
+        AND lower(btrim(p ->> 'name')) IN (SELECT name_lower FROM mine)
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM public.game_players gp
+      WHERE gp.game_id = p_game_id
+        AND lower(btrim(gp.player_name)) IN (SELECT name_lower FROM mine)
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_player_in_game(TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.is_player_in_game(TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.is_player_in_game(TEXT) TO authenticated;
+
 -- ---- RLS -------------------------------------------------------------------
 
 ALTER TABLE public.game_side_bets ENABLE ROW LEVEL SECURITY;
@@ -68,11 +115,12 @@ CREATE POLICY "game_side_bets_select_all"
   ON public.game_side_bets FOR SELECT
   USING (true);
 
--- Any signed-in account, only as itself, and only a not-yet-resolved bet.
+-- Only a player in that game, only as themselves, and only a not-yet-resolved bet.
 CREATE POLICY "game_side_bets_insert_self"
   ON public.game_side_bets FOR INSERT TO authenticated
   WITH CHECK (
     proposed_by = (SELECT auth.uid())
+    AND (SELECT public.is_player_in_game(game_id))
     AND winner_name IS NULL
     AND resolved_at IS NULL
     AND resolved_by IS NULL
