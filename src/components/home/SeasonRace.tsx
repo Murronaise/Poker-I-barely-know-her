@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, ArrowRight, Crown, Medal } from "lucide-react";
 import { SkeletonCard } from "@/components/Skeleton";
 import { formatMoney } from "@/lib/money";
 import { currentSeasonIds, computeSeason, parseSeasonId, MIN_NIGHTS_FOR_CHAMPION } from "@/lib/seasons";
@@ -69,7 +69,17 @@ export default function SeasonRace({
               style={{ "--rise-delay": `${220 + i * 60}ms` } as CSSProperties}
               className="rise-in flex items-center gap-2 text-sm"
             >
-              <span className="w-5 text-white/40 font-black tabular-nums">#{row.rank}</span>
+              <span className="w-5 flex items-center justify-center shrink-0" role="img" aria-label={`Rank ${row.rank}`}>
+                {row.rank === 1 ? (
+                  <Crown size={16} className="text-yellow-400 drop-shadow-[0_0_12px_rgba(250,204,21,0.7)]" aria-hidden="true" />
+                ) : row.rank === 2 ? (
+                  <Medal size={16} className="text-cyan-400" aria-hidden="true" />
+                ) : row.rank === 3 ? (
+                  <Medal size={16} className="text-orange-400" aria-hidden="true" />
+                ) : (
+                  <span className="text-white/40 font-black tabular-nums">#{row.rank}</span>
+                )}
+              </span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
               {i === 0 && row.eligible && row.net > 0 && (
                 <span className="text-xs font-black tracking-widest uppercase text-[#39FF14]">Leading</span>

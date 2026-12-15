@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.75",
+    date: "December 15, 2026",
+    summary: "Medals on the Season Race",
+    items: [
+      { type: "improvement", text: "The Season Race card on Home now shows the same medals as the Leaderboards page: a crown for the leader and a medal for 2nd and 3rd, instead of plain #1, #2 and #3 numbers." },
+    ],
+  },
+  {
     version: "2.12.74",
     date: "December 15, 2026",
     summary: "Snooze the \"You owe\" reminder",
