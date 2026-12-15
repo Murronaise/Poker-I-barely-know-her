@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.105",
+    date: "December 15, 2026",
+    summary: "Cards dealt: a little flourish when a new game starts",
+    items: [
+      { type: "feature", text: "When the host starts a new game, the live table now deals a hand. A small deck appears in the middle of the screen and four cards fly out to each player's picture, one at a time round the table like a real Omaha deal, with a green glow as they land. It plays once when the game starts and never again if you reload or come back to a game in progress. It skips itself if your phone is set to reduce motion." },
+    ],
+  },
+  {
     version: "2.12.104",
     date: "December 15, 2026",
     summary: "Send feedback: tell the host about a bug or an idea from inside the app",
