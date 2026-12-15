@@ -205,6 +205,15 @@ signed-in, and the Admin hub.
 Admin hub, Login, Install and Account pages all checked out clean. Live
 table checked via a real test game (never touches stats) — only UI-8 found.
 
+### Additions (15 Dec) — not fixes, new things to add · **Approved (minus one)**
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| UI-10 | **A themed celebration when an achievement unlocks.** Confetti exists today only in the static share-poster images (`api/share/game-poster`), never as a live moment in the app — unlocking one of the 21 achievements currently just appears, next time the page loads. Add a burst animation the moment it unlocks, themed to the app rather than generic confetti: poker chips flying out alongside the confetti, not just paper scraps. | Sonnet / medium | A |
+| UI-11 | **Table-felt texture on the live table screen.** The one purely decorative idea here — a subtle green felt texture or vignette behind the player cards, only during a live game, since it's the one screen that's an actual poker table. Every other screen shares the same dark theme; this would be the only screen with its own mood. Nice-to-have. | Haiku / low | A |
+
+~~A personal "Share my profile" card~~ — **dropped, Toby's call.**
+
 ### Changelog: a "Coming up" section — Toby's own request
 
 Ties directly to FB1: once feedback has somewhere to land, players should be
@@ -219,11 +228,11 @@ able to see it's actually being looked at, not just sent into a void.
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7 and UI-8 (the cheapest
+   Q1-Q5 plus R3, UX2-1, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8 and UI-11 (the cheapest
    items, UI-8 first given it's real money on the live table) split across
    both tracks, running in parallel across your two accounts.
-2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3, UI-2
-   and UI-9, one or two per track at a time, each reviewed and merged before
+2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3, UI-2,
+   UI-9 and UI-10, one or two per track at a time, each reviewed and merged before
    the next starts (same worktree-per-task discipline as before).
 3. **Week 3-4, solo:** the CCTV clip-capture feature — design-first pass on
    the HA automation shape, then the two new API routes, the `game_clips`
@@ -242,7 +251,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, CH1.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
