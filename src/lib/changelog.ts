@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.80",
+    date: "December 15, 2026",
+    summary: "A chip stack for the blind timer",
+    items: [
+      { type: "improvement", text: "The blind-level timer on the live table now has a stack of poker chips beside the clock. The chips disappear from the top as the level runs down, so you can see at a glance how much time is left. The exact time is still shown in numbers. The stack turns yellow in the last minute, red when the level is over, and amber during a break." },
+    ],
+  },
+  {
     version: "2.12.79",
     date: "December 15, 2026",
     summary: "Buzz on the live table",
