@@ -68,6 +68,7 @@ import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDia
 import { formatMoney } from "@/lib/money";
 import { nextLevelText } from "@/lib/blind-schedule";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
+import { ChipStackTimer } from "@/components/ChipStackTimer";
 
 export default function LiveGameBoard({
   gameId,
@@ -1111,12 +1112,20 @@ export default function LiveGameBoard({
                 {schedule && <span className="text-cyan-400/60"> · Auto</span>}
               </p>
             )}
-            <div
-              className={`text-5xl md:text-6xl font-black tracking-tighter drop-shadow-lg tabular-nums mb-1 ${
-                expired ? "text-red-500 animate-pulse" : lowTime ? "text-yellow-300" : "text-white"
-              }`}
-            >
-              {formatTime(timeLeft)}
+            <div className="flex items-end justify-center gap-4 mb-1">
+              {/* UI-13: chips melt off the top as the level runs down. The
+                  number stays: it's the exact time. */}
+              <ChipStackTimer
+                fillPct={fillPct}
+                tone={onBreak ? "break" : expired ? "expired" : lowTime ? "low" : "ok"}
+              />
+              <div
+                className={`text-5xl md:text-6xl font-black tracking-tighter drop-shadow-lg tabular-nums ${
+                  expired ? "text-red-500 animate-pulse" : lowTime ? "text-yellow-300" : "text-white"
+                }`}
+              >
+                {formatTime(timeLeft)}
+              </div>
             </div>
             <p className={`text-lg font-black tracking-widest ${onBreak ? "text-cyan-300/40" : "text-cyan-300"}`}>
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}

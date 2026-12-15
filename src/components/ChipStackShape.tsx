@@ -35,6 +35,36 @@ type ChipStackProps = {
   chipThickness?: number;
 };
 
+/**
+ * One isometric chip (side wall, white edge stripes, top face with dashed
+ * ring). The single source of the chip look: the chart bars above and the
+ * blind-level timer (ChipStackTimer) both draw chips with it. Render inside
+ * an <svg>. `y` is the centre of the chip's top face.
+ */
+export function ChipDisc(props: {
+  cx: number;
+  y: number;
+  rx: number;
+  ry: number;
+  thickness: number;
+  base: string;
+  dark: string;
+}) {
+  const { cx, y, rx, ry, thickness, base, dark } = props;
+  return (
+    <>
+      <ellipse cx={cx} cy={y + thickness} rx={rx} ry={ry} fill={dark} />
+      <rect x={cx - rx} y={y} width={rx * 2} height={thickness} fill={dark} />
+      <rect x={cx - rx} y={y} width={3} height={thickness} fill="#ffffff" opacity={0.8} />
+      <rect x={cx + rx - 3} y={y} width={3} height={thickness} fill="#ffffff" opacity={0.8} />
+      <rect x={cx - 3} y={y} width={6} height={thickness} fill="#ffffff" opacity={0.8} />
+      <ellipse cx={cx} cy={y} rx={rx} ry={ry} fill={base} />
+      <ellipse cx={cx} cy={y} rx={rx * 0.75} ry={ry * 0.75} fill="transparent" stroke="#ffffff" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.9} />
+      <ellipse cx={cx} cy={y} rx={rx * 0.4} ry={ry * 0.4} fill={dark} opacity={0.3} />
+    </>
+  );
+}
+
 const GREEN: ChipPalette = { base: "#22c55e", dark: "#14532d" };
 const RED: ChipPalette = { base: "#ef4444", dark: "#7f1d1d" };
 
@@ -91,14 +121,7 @@ export function ChipStackShape(props: ChipStackProps) {
         className="chip-drop"
         style={{ animationDelay: delay }}
       >
-        <ellipse cx={cx} cy={chipY + chipThickness} rx={rx} ry={ry} fill={darkColor} />
-        <rect x={cx - rx} y={chipY} width={rx * 2} height={chipThickness} fill={darkColor} />
-        <rect x={cx - rx} y={chipY} width={3} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <rect x={cx + rx - 3} y={chipY} width={3} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <rect x={cx - 3} y={chipY} width={6} height={chipThickness} fill="#ffffff" opacity={0.8} />
-        <ellipse cx={cx} cy={chipY} rx={rx} ry={ry} fill={baseColor} />
-        <ellipse cx={cx} cy={chipY} rx={rx * 0.75} ry={ry * 0.75} fill="transparent" stroke="#ffffff" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.9} />
-        <ellipse cx={cx} cy={chipY} rx={rx * 0.4} ry={ry * 0.4} fill={darkColor} opacity={0.3} />
+        <ChipDisc cx={cx} y={chipY} rx={rx} ry={ry} thickness={chipThickness} base={baseColor} dark={darkColor} />
       </g>
     );
   }
