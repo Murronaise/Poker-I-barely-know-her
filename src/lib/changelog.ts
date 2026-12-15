@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.106",
+    date: "December 15, 2026",
+    summary: "A \"Coming up\" list on What's New, so you can see what's being worked on",
+    items: [
+      { type: "feature", text: "What's New now has a \"Coming up\" section at the top whenever the host has something planned or in progress, such as an idea someone sent in. It's a short line in the host's own words, split into In progress and Planned. It never shows what anyone actually wrote in their feedback or who sent it. When nothing's on the list, the section isn't there." },
+      { type: "feature", adminOnly: true, text: "The Feedback inbox now has five steps: New, Seen, Planned, In progress and Done (with a filter for each). Mark something Planned or In progress and a box appears to write a short line for players, like \"Working on letting you reposition your profile picture\". Only that line shows on What's New, and only once you've written it; leave it empty and the item stays hidden. Needs a one-off database update before it switches on." },
+    ],
+  },
+  {
     version: "2.12.105",
     date: "December 15, 2026",
     summary: "Cards dealt: a little flourish when a new game starts",

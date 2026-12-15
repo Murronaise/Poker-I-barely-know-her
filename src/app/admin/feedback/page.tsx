@@ -1,5 +1,6 @@
 // Admin-only: the feedback inbox. Every message players sent from "Send
-// feedback", newest first, with who sent it and a New / Seen / Done toggle.
+// feedback", newest first, with who sent it, a five-step status toggle and, for
+// planned / in-progress items, the public note shown on What's New.
 
 import { redirect } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
@@ -24,6 +25,7 @@ type DbRow = {
   message: string;
   category: string | null;
   status: string;
+  public_note?: string | null;
   created_at: string;
 };
 
@@ -33,19 +35,22 @@ export default async function AdminFeedbackPage() {
   if (!user || !(await isAdminDb(sb, user.email))) redirect("/");
 
   // Row-level security limits this read to admins as well.
-  const { data, error } = await sb
-    .from("feedback")
-    .select("id, player_name, message, category, status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(INBOX_LIMIT);
+  const read = (columns: string) =>
+    sb.from("feedback").select(columns).order("created_at", { ascending: false }).limit(INBOX_LIMIT);
+  let { data, error } = await read("id, player_name, message, category, status, public_note, created_at");
+  // The "Coming up" database update (public_note) may not be applied yet:
+  // fall back to the original columns so the inbox keeps working.
+  const noteColumnMissing = error?.code === "42703" || error?.code === "PGRST204";
+  if (noteColumnMissing) ({ data, error } = await read("id, player_name, message, category, status, created_at"));
 
   const missing = isMissingFeedbackTable(error);
-  const rows: FeedbackRow[] = ((data ?? []) as DbRow[]).map((r) => ({
+  const rows: FeedbackRow[] = ((data ?? []) as unknown as DbRow[]).map((r) => ({
     id: r.id,
     playerName: r.player_name,
     message: r.message,
     category: isFeedbackCategory(r.category) ? r.category : null,
     status: isFeedbackStatus(r.status) ? r.status : "new",
+    publicNote: r.public_note ?? null,
     createdAt: r.created_at,
   }));
 
@@ -73,7 +78,7 @@ export default async function AdminFeedbackPage() {
         ) : error ? (
           <p className="text-sm text-red-400">Couldn&apos;t load the feedback. Try refreshing.</p>
         ) : (
-          <AdminFeedbackList initial={rows} />
+          <AdminFeedbackList initial={rows} comingUpReady={!noteColumnMissing} />
         )}
       </div>
     </main>
