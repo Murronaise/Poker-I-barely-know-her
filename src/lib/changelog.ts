@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.87",
+    date: "December 15, 2026",
+    summary: "End game: preview the \"Split evenly\" before it's applied",
+    items: [
+      { type: "improvement", adminOnly: true, text: "When the chip count doesn't match the pot at the end of a game, tapping \"Split evenly instead\" used to change everyone's cash-out straight away. It now shows each player's result before and after (for example +\u00a35.00 \u2192 +\u00a33.50) and only applies the split when you tap \"Confirm split\". \"Cancel\" takes you back to fixing the counts. The way the gap is split hasn't changed." },
+    ],
+  },
+  {
     version: "2.12.86",
     date: "December 15, 2026",
     summary: "What's New: the month header now stays at the top",
