@@ -13,6 +13,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, type RsvpResponse } from "@/lib/polls";
 import { saveRsvp } from "@/lib/rsvp-client";
 import { formatMoney } from "@/lib/money";
+import { isWin, isLoss } from "@/lib/win-rule";
 import { type HistoricalGame } from "@/lib/historical-games";
 import Sparkline from "@/components/Sparkline";
 import { Skeleton } from "@/components/Skeleton";
@@ -350,12 +351,14 @@ export function FormCard({
                     transition={{ delay: i * 0.06 }}
                     title={`${s.date}: ${formatMoney(s.net, { signed: true })}`}
                     className={`w-6 h-6 rounded-md text-xs font-black flex items-center justify-center border ${
-                      s.net >= 0
+                      isWin(s.net)
                         ? "bg-[#39FF14]/15 border-[#39FF14]/40 text-[#39FF14]"
-                        : "bg-red-500/15 border-red-500/40 text-red-400"
+                        : isLoss(s.net)
+                          ? "bg-red-500/15 border-red-500/40 text-red-400"
+                          : "bg-white/10 border-white/20 text-white/60"
                     }`}
                   >
-                    {s.net >= 0 ? "W" : "L"}
+                    {isWin(s.net) ? "W" : isLoss(s.net) ? "L" : "–"}
                   </motion.span>
                 ))}
               </div>

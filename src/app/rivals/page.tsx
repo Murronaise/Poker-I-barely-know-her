@@ -18,7 +18,7 @@ export default async function RivalsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   // Public data only: read from the shared server cache, no database call.
-  const { games } = await getSharedData();
+  const { statGames: games } = await getSharedData();
   const params = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 

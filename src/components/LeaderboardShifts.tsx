@@ -10,6 +10,8 @@ import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
+import { fetchAliasMap } from "@/lib/aliases-db";
+import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
   type CategoryPositionChanges,
@@ -41,10 +43,16 @@ export default function LeaderboardShifts({
   location: string;
 }) {
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
+  const [aliases, setAliases] = useState<AliasMap>(() => new Map());
 
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
+    // Admin name merges, so "Tobby" and "Toby" are one player in these
+    // rankings and unlocks. A failed read just means no merges.
+    fetchAliasMap(sb).then((map) => {
+      if (!cancelled) setAliases(map);
+    });
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
       .then(([remoteDeleted, saved]) => {
         const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
@@ -77,8 +85,9 @@ export default function LeaderboardShifts({
         food: p.foodSpend,
       })),
     };
-    return computeLeaderboardPositionChanges(games, thisGame);
-  }, [games, gameId, players, location]);
+    const [merged] = applyAliasesToGames([thisGame], aliases);
+    return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged);
+  }, [games, aliases, gameId, players, location]);
 
   return (
     <section className="mt-8" aria-labelledby="leaderboard-shifts-title">

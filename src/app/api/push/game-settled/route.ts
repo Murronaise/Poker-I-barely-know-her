@@ -24,6 +24,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
+import { fetchAliasMap } from "@/lib/aliases-db";
+import { applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGame } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
@@ -161,21 +163,30 @@ export async function POST(req: NextRequest) {
   // notification preference via sendPushToUsers.
   let achievementPushes = 0;
   try {
-    const all = (await fetchEffectiveGames(sb)).filter((g) => g.id !== game.id);
-    const upToHere = [game, ...all.filter((g) => compareGamesNewestFirst(g, game) > 0)];
+    // Badges are stats: merged names ("Tobby" -> "Toby") count as one player.
+    // `messages` is keyed by the name as written in this game, so both sides
+    // are canonicalised before matching a badge to the people to notify.
+    const aliases = await fetchAliasMap(sb);
+    const canon = (n: string) => canonicalisePlayerName(n, aliases).toLowerCase();
+    const [statGame] = applyAliasesToGames([game], aliases);
+    const all = applyAliasesToGames(
+      (await fetchEffectiveGames(sb)).filter((g) => g.id !== game.id),
+      aliases,
+    );
+    const upToHere = [statGame, ...all.filter((g) => compareGamesNewestFirst(g, statGame) > 0)];
     const unlocks = newlyEarned(upToHere.slice(1), upToHere);
     if (unlocks.length > 0) {
       const achClaim = await claimPushSend(sb, "achievement-unlocked", game.id);
       if (achClaim.status === "claimed") {
         const byPlayer = new Map<string, string[]>();
         for (const u of unlocks) {
-          const list = byPlayer.get(u.player.toLowerCase()) ?? [];
+          const list = byPlayer.get(canon(u.player)) ?? [];
           list.push(u.achievement.name);
-          byPlayer.set(u.player.toLowerCase(), list);
+          byPlayer.set(canon(u.player), list);
         }
         const achResults = await Promise.all(
           messages.flatMap((m) => {
-            const names = byPlayer.get(m.player.toLowerCase());
+            const names = byPlayer.get(canon(m.player));
             if (!names) return [];
             return [
               sendPushToUsers(m.userIds, {

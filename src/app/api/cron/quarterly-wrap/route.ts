@@ -32,6 +32,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { fetchAliasMapOrThrow } from "@/lib/aliases-db";
+import { applyAliasesToGames } from "@/lib/player-aliases";
 import { computeQuarterAwards } from "@/lib/awards";
 import { buildWrapPush, quarterToWrapToday } from "@/lib/quarterly-wrap";
 import { claimPushSend, releasePushSend } from "@/lib/push-sends";
@@ -53,7 +55,12 @@ async function runWrap({ dryRun, now }: { dryRun: boolean; now: Date }) {
   // forceRefresh: same reasoning as settlement-reminders — a warm server
   // instance's module-level cache must not drive a once-a-quarter send off
   // stale data.
-  const games = await fetchEffectiveGamesOrThrow(sb, true);
+  // Stats, so admin name merges apply ("Tobby" and "Toby" are one player).
+  // Throws on a failed read so a bad read can't announce the wrong champion.
+  const games = applyAliasesToGames(
+    await fetchEffectiveGamesOrThrow(sb, true),
+    await fetchAliasMapOrThrow(sb),
+  );
   const wrap = computeQuarterAwards(games, season, now);
   const push = buildWrapPush(season, wrap);
   if (!push) {

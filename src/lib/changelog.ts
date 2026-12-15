@@ -27,6 +27,64 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.61",
+    date: "December 15, 2026",
+    summary: "Leaderboard tabs now show when there's more to scroll",
+    items: [
+      { type: "improvement", text: "The season and category tabs on Leaderboards now fade out at the right-hand edge when there are more options to scroll to, so it's clear the row keeps going on a phone. The fade goes away once you reach the end." },
+    ],
+  },
+  {
+    version: "2.12.60",
+    date: "December 15, 2026",
+    summary: "Home's stat tiles now match the cards above them",
+    items: [
+      { type: "improvement", text: "The four stat tiles on Home (Sessions, Pot, Players and Biggest Pot) now have a subtle coloured border and glow, matching their icons, the same way the Calendar and Season Race cards do. Sessions and Biggest Pot are green, Pot is cyan and Players is gold." },
+    ],
+  },
+  {
+    version: "2.12.59",
+    date: "December 15, 2026",
+    summary: "Clearer trend lines for players with only a few nights",
+    items: [
+      { type: "fix", text: "Player cards and the Home page no longer draw a misleading solid shape for players with only one or two nights logged. One night now shows a single dot, and two nights show a plain line. Players with three or more nights look the same as before." },
+    ],
+  },
+  {
+    version: "2.12.58",
+    date: "December 15, 2026",
+    summary: "Calendar banner reads properly when signed in",
+    items: [
+      { type: "fix", text: "When you're signed in, the \"Vote on the next date\" banner on Home no longer cuts its heading off mid-word (\"Vote on the next d...\") once the button says \"Vote now\". The heading now wraps onto a second line when it needs the room." },
+    ],
+  },
+  {
+    version: "2.12.57",
+    date: "December 15, 2026",
+    summary: "Stats now agree everywhere",
+    items: [
+      { type: "fix", text: "A break-even night (you finish exactly £0) is no longer counted as a win. Before, the leaderboards, win rates and badges treated it as one while the season tables didn't, so the numbers disagreed. Now a win always means finishing above £0, everywhere: win rates, win streaks, the home dashboard, your profile and the badges. A break-even night also no longer counts as a loss, so it breaks a losing streak too, and it shows as a grey dash instead of a W or L." },
+      { type: "fix", text: "The \"In The Black\" and \"Comeback Kid\" badges no longer disappear. Once your lifetime total has gone above £0 after 5+ sessions, the badge is yours for good, dated to the night that did it, even if a rough night later dips you back down. It also stops the same badge being announced twice." },
+      { type: "fix", adminOnly: true, text: "Player Merge now really merges. If you merge \"Tobby\" into \"Toby\", they count as one player on the leaderboards, season tables, awards, badges, profiles, rivals, recaps and share images, including their wins and streaks. Visiting the old name's profile opens the merged player's. Who owes what is still kept under the name written on the night, so no payments or balances change." },
+    ],
+  },
+  {
+    version: "2.12.56",
+    date: "December 15, 2026",
+    summary: "Pay winners now nets off what they owe you",
+    items: [
+      { type: "improvement", adminOnly: true, text: "On the Pay winners page, a winner who still owes you from another night now shows \"owes you £20 from Sat 5 Dec\" on their card, plus a \"Settle the difference\" button. Pay them just the difference, tap it, and both nights are marked settled together — no more paying £30 and then chasing £20. A debt too big to cancel against that payout is left open and flagged, since a night can't be settled in part." },
+    ],
+  },
+  {
+    version: "2.12.55",
+    date: "December 15, 2026",
+    summary: "Rebuy buttons fit on phones",
+    items: [
+      { type: "fix", text: "On the live table, the rebuy buttons (+£10.00, +£25.00, +£50.00) were cut off at the edge of the card on phones, so the last one looked like \"+£50.0\". They now fit on one line, and the running net drops to its own line underneath on the narrowest screens." },
+    ],
+  },
+  {
     version: "2.12.54",
     date: "December 14, 2026",
     summary: "Quarterly Season Wrap",

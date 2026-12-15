@@ -18,6 +18,7 @@ import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import QuarterWrapBanner from "@/components/QuarterWrapBanner";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
+import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
 import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
 import HomeHero from "@/components/home/HomeHero";
 import GameAlertsCard from "@/components/home/GameAlertsCard";
@@ -43,6 +44,8 @@ export const rise = (delayMs: number): { className: string; style: CSSProperties
 type Props = {
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** Admin name merges as [alias, canonical] pairs; applied to every stat below. */
+  aliasPairs: [string, string][];
   avatarMap: Record<string, string>;
   /** Player names that have an account (user_directory). */
   registeredNames: string[];
@@ -64,7 +67,7 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt }: Props) {
+function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.
@@ -75,17 +78,27 @@ function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt
 
   // Legacy per-browser "deleted" list from before deletions were stored in
   // the database; empty for almost everyone.
-  const games = useMemo(() => {
+  const rawGames = useMemo(() => {
     if (!mounted) return initialGames;
     const localDeleted = getDeletedGameIds();
     return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
   }, [mounted, initialGames]);
 
   // Warm the browser-side games cache so other pages that still read it
-  // (games list, history) open instantly.
+  // (games list, history) open instantly. This gets the games with names as
+  // written on the night: money screens read this cache and must not see
+  // merged names.
   useEffect(() => {
-    setGameStoreCache(games);
-  }, [games]);
+    setGameStoreCache(rawGames);
+  }, [rawGames]);
+
+  // Everything on this page is a stat, so it uses the games with name merges
+  // applied ("Tobby" and "Toby" are one player).
+  const aliasMap = useMemo(() => aliasMapFromPairs(aliasPairs), [aliasPairs]);
+  const games = useMemo(
+    () => applyAliasesToGames(rawGames, aliasMap),
+    [rawGames, aliasMap],
+  );
 
   const lifetimeStats = useMemo(() => computeLifetimeStats(games), [games]);
   const metrics = useMemo(() => computeMetrics(lifetimeStats), [lifetimeStats]);
@@ -136,7 +149,7 @@ function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}
       <div className={GUTTER}>
-        <AdminLedgerSummary games={games} />
+        <AdminLedgerSummary games={rawGames} />
       </div>
 
       {/* Quarterly "Season Wrap" banner — self-suppresses once opened or
@@ -170,7 +183,7 @@ function DashboardContent({ initialGames, avatarMap, registeredNames, renderedAt
       {/* Signed-in player's quick stats (hidden unless linked). */}
       {myPlayerName && (
         <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
-          <MyStatsStrip playerName={myPlayerName} games={games} stats={lifetimeStats} />
+          <MyStatsStrip playerName={canonicalisePlayerName(myPlayerName, aliasMap)} games={games} stats={lifetimeStats} />
         </div>
       )}
 

@@ -7,6 +7,6 @@ import { getSharedData } from "@/lib/shared-data";
 export const revalidate = 300;
 
 export default async function StatsPage() {
-  const { games } = await getSharedData();
-  return <StatsClient initialGames={games} />;
+  const { games, aliasPairs } = await getSharedData();
+  return <StatsClient initialGames={games} aliasPairs={aliasPairs} />;
 }

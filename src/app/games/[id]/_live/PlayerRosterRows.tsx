@@ -166,22 +166,23 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
       </div>
 
       {/* Rebuy presets + running net */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-        <div className="flex items-center gap-1.5">
+      {/* Wraps on narrow phones (≤ ~380px) so the running net drops to its own line instead of pushing the last preset off the card. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-1 border-t border-white/5">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <span className="text-xs font-bold tracking-widest uppercase text-white/50 mr-1">Rebuy</span>
           {rebuyPresets.map((amt) => (
             <button
               key={amt}
               onClick={() => handlers.rebuyPlayer(p.name, amt)}
               title={`Add £${amt} to buy-in`}
-              className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
+              className="inline-flex items-center justify-center gap-0.5 text-sm font-bold tracking-wider uppercase px-2 sm:px-3 min-h-11 min-w-11 rounded-xl bg-[#39FF14]/5 hover:bg-[#39FF14]/15 active:bg-[#39FF14]/25 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] transition-colors"
             >
               <Plus size={11} />
               {formatMoney(amt)}
             </button>
           ))}
         </div>
-        <span className="text-lg font-black tabular-nums shrink-0 text-white/50">
+        <span className="text-lg font-black tabular-nums shrink-0 ml-auto text-white/50">
           {formatMoney(-p.buyIn)}
         </span>
       </div>

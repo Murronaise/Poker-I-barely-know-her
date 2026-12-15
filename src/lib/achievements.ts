@@ -8,6 +8,7 @@
 
 import { historicalGames, type HistoricalGame } from "./historical-games";
 import { gameDateKey } from "./format";
+import { isWin, isLoss } from "./win-rule";
 
 type PlayerSession = {
   id: string;
@@ -54,7 +55,7 @@ type Eval = (
 const evalFirstBlood: Eval = (s) => {
   if (s.length === 0) return { unlocked: false, unlockedAt: null, progress: 0 };
   const first = s[0];
-  return first.net >= 0
+  return isWin(first.net)
     ? { unlocked: true, unlockedAt: first.date, progress: 1 }
     : { unlocked: false, unlockedAt: null, progress: 0 };
 };
@@ -64,7 +65,7 @@ function runStreak(sessions: PlayerSession[], length: number): { unlocked: boole
   let best = 0;
   let unlockedAt: string | null = null;
   for (const sess of sessions) {
-    if (sess.net >= 0) {
+    if (isWin(sess.net)) {
       run += 1;
       if (run > best) best = run;
       if (run === length && !unlockedAt) unlockedAt = sess.date;
@@ -117,30 +118,41 @@ const evalCenturion: Eval = (s) => ({
   progress: Math.min(1, s.length / 25),
 });
 
-const evalInTheBlack: Eval = (s) => {
-  if (s.length < 5) {
-    return { unlocked: false, unlockedAt: null, progress: Math.min(1, s.length / 5) };
+/**
+ * The first session (at least the `minSessions`-th) at which the player's
+ * running lifetime total was above £0, or null if it never was. Badges that
+ * use this stay earned: once the total has been up, later bad nights can't
+ * take the badge away, and the unlock date is the night that tipped it, not
+ * simply the latest game.
+ */
+function firstSessionInTheBlack(
+  sessions: PlayerSession[],
+  minSessions: number,
+): PlayerSession | null {
+  let running = 0;
+  for (let i = 0; i < sessions.length; i++) {
+    running += sessions[i].net;
+    if (i + 1 >= minSessions && isWin(running)) return sessions[i];
   }
-  const total = s.reduce((sum, x) => sum + x.net, 0);
-  return {
-    unlocked: total > 0,
-    unlockedAt: total > 0 ? s[s.length - 1].date : null,
-    progress: total > 0 ? 1 : 0,
-  };
+  return null;
+}
+
+const evalInTheBlack: Eval = (s) => {
+  const hit = firstSessionInTheBlack(s, 5);
+  if (hit) return { unlocked: true, unlockedAt: hit.date, progress: 1 };
+  return { unlocked: false, unlockedAt: null, progress: s.length < 5 ? s.length / 5 : 0 };
 };
 
 const evalComebackKid: Eval = (s) => {
   if (s.length < 5) {
     return { unlocked: false, unlockedAt: null, progress: Math.min(1, s.length / 5) };
   }
-  const first = s[0];
-  if (first.net >= 0) return { unlocked: false, unlockedAt: null, progress: 0 };
-  const total = s.reduce((sum, x) => sum + x.net, 0);
-  return {
-    unlocked: total > 0,
-    unlockedAt: total > 0 ? s[s.length - 1].date : null,
-    progress: total > 0 ? 1 : 0,
-  };
+  // Must have LOST the first session; a break-even start doesn't count.
+  if (!isLoss(s[0].net)) return { unlocked: false, unlockedAt: null, progress: 0 };
+  const hit = firstSessionInTheBlack(s, 5);
+  return hit
+    ? { unlocked: true, unlockedAt: hit.date, progress: 1 }
+    : { unlocked: false, unlockedAt: null, progress: 0 };
 };
 
 const evalFoodie: Eval = (s) => {
@@ -162,7 +174,7 @@ function loseStreak(sessions: PlayerSession[], length: number): { unlocked: bool
   let best = 0;
   let unlockedAt: string | null = null;
   for (const sess of sessions) {
-    if (sess.net < 0) {
+    if (isLoss(sess.net)) {
       run += 1;
       if (run > best) best = run;
       if (run === length && !unlockedAt) unlockedAt = sess.date;
@@ -266,7 +278,7 @@ const evalCleanSweep: Eval = (s) => {
   let unlockedAt: string | null = null;
   let bestRatio = 0;
   for (const yearSessions of byYear.values()) {
-    const wins = yearSessions.filter((x) => x.net >= 0).length;
+    const wins = yearSessions.filter((x) => isWin(x.net)).length;
     const ratio = wins / yearSessions.length;
     if (ratio > bestRatio) bestRatio = ratio;
     if (!unlockedAt && yearSessions.length >= 3 && wins === yearSessions.length) {
@@ -354,7 +366,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "in-the-black",
     name: "In The Black",
-    description: "Stay net-positive lifetime after 5+ sessions.",
+    description: "Get your lifetime total above £0 after 5+ sessions. Once earned, it stays.",
     iconKey: "TrendingUp",
     theme: "green",
     evaluate: evalInTheBlack,
@@ -362,7 +374,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "comeback-kid",
     name: "Comeback Kid",
-    description: "Lose your first session, but turn it around to net-positive after 5+ sessions.",
+    description: "Lose your first session, then get your lifetime total above £0 after 5+ sessions.",
     iconKey: "Award",
     theme: "purple",
     evaluate: evalComebackKid,

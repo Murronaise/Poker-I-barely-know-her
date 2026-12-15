@@ -1,5 +1,6 @@
 import { type HistoricalGame } from "./historical-games";
 import { gameDateKey } from "./format";
+import { isWin } from "./win-rule";
 
 // ---------------------------------------------------------------------------
 // Seasons
@@ -195,7 +196,7 @@ export function seasonStandings(games: HistoricalGame[], season: Season): Season
       }
       a.net += net;
       a.nights += 1;
-      if (net > EPS) a.wins += 1;
+      if (isWin(net)) a.wins += 1;
       a.bestNight = Math.max(a.bestNight, net);
     }
   }

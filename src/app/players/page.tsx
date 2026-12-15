@@ -7,10 +7,11 @@ import PlayersClient from "./PlayersClient";
 export const revalidate = 300;
 
 export default async function PlayersIndexPage() {
-  const { games, avatarMap, directory } = await getSharedData();
+  const { games, aliasPairs, avatarMap, directory } = await getSharedData();
   return (
     <PlayersClient
       games={games}
+      aliasPairs={aliasPairs}
       avatarMap={avatarMap}
       registeredNames={directory.map((d) => d.playerName)}
     />

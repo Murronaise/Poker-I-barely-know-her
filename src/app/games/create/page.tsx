@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { getVenue, setVenue, DEFAULT_VENUE, getBlindTemplates, saveBlindTemplate, deleteBlindTemplate, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-store";
+import { isWin } from "@/lib/win-rule";
 import { supabase } from "@/lib/supabase";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -64,7 +65,9 @@ export default function CreateGamePage() {
     const byName = new Map<string, { date: string; net: number; idx: number }[]>();
     games.forEach((g, idx) => {
       g.players.forEach((p) => {
-        const net = p.cashOut - p.buyIn - p.food;
+        // Poker result only (food is settled separately), the same net the
+        // leaderboards and profiles use, so win rates agree everywhere.
+        const net = p.cashOut - p.buyIn;
         if (!byName.has(p.name)) byName.set(p.name, []);
         byName.get(p.name)!.push({ date: g.date, net, idx });
       });
@@ -74,7 +77,7 @@ export default function CreateGamePage() {
     const names: string[] = [];
     byName.forEach((sessions, name) => {
       names.push(name);
-      const wins = sessions.filter((s) => s.net >= 0).length;
+      const wins = sessions.filter((s) => isWin(s.net)).length;
       const winRate = Math.round((wins / sessions.length) * 100);
       // Most recent session is the smallest idx (since list is recent-first).
       const mostRecent = sessions.length > 0 ? sessions.reduce((a, b) => (a.idx < b.idx ? a : b)) : null;

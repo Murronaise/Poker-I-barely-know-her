@@ -12,6 +12,9 @@ import {
   netColor,
   ogOptions,
 } from "@/lib/og";
+import { fetchAliasMap } from "@/lib/aliases-db";
+import { canonicalisePlayerName } from "@/lib/player-aliases";
+import { supabase } from "@/lib/supabase";
 import { aggregatePlayers, fetchAllGamesForOg, fetchPlayerRows, playerNameFromSlug } from "@/lib/og-data";
 
 // Link preview for /profile/<player>: avatar, lifetime net, games, win rate.
@@ -22,11 +25,13 @@ export const dynamic = "force-dynamic";
 
 export default async function Image({ params }: { params: Promise<{ player: string }> }) {
   const { player } = await params;
-  const wanted = playerNameFromSlug(player).toLowerCase();
-  const [games, rows] = await Promise.all([
+  const [games, rows, aliases] = await Promise.all([
     fetchAllGamesForOg().catch(() => []),
     fetchPlayerRows(),
+    fetchAliasMap(supabase),
   ]);
+  // A merged name's card shows the canonical player.
+  const wanted = canonicalisePlayerName(playerNameFromSlug(player), aliases).toLowerCase();
   const row = rows.find((r) => r.name.toLowerCase() === wanted);
   const agg = aggregatePlayers(
     games.filter((g) => g.players.some((p) => p.name.toLowerCase() === wanted)),

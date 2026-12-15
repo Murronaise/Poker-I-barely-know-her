@@ -15,6 +15,8 @@ import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
+import { fetchAliasMap } from "@/lib/aliases-db";
+import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
 
 type FinishedPlayer = {
   name: string;
@@ -84,10 +86,16 @@ export default function UnlockedAchievements({
 }) {
   const reduceMotion = !!useReducedMotion();
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
+  const [aliases, setAliases] = useState<AliasMap>(() => new Map());
 
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
+    // Admin name merges, so "Tobby" and "Toby" are one player in these
+    // rankings and unlocks. A failed read just means no merges.
+    fetchAliasMap(sb).then((map) => {
+      if (!cancelled) setAliases(map);
+    });
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
       .then(([remoteDeleted, saved]) => {
         const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
@@ -121,11 +129,15 @@ export default function UnlockedAchievements({
       })),
     };
     const others = games.filter((g) => g && g.id !== gameId);
-    return newlyEarned(others, [thisGame, ...others]);
-  }, [games, gameId, players, location]);
+    const [merged] = applyAliasesToGames([thisGame], aliases);
+    const mergedOthers = applyAliasesToGames(others, aliases);
+    return newlyEarned(mergedOthers, [merged, ...mergedOthers]);
+  }, [games, aliases, gameId, players, location]);
 
   if (unlocks.length === 0) return null;
-  const avatars = new Map(players.map((p) => [p.name.toLowerCase(), p.avatar_url]));
+  const avatars = new Map(
+    players.map((p) => [canonicalisePlayerName(p.name, aliases).toLowerCase(), p.avatar_url]),
+  );
 
   return (
     <section className="mt-8" aria-labelledby="unlocked-tonight-title">

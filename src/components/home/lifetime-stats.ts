@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { formatCurrency } from "@/lib/format";
+import { padSparklineTrend } from "@/lib/sparkline";
+import { isWin } from "@/lib/win-rule";
 import { MIN_SESSIONS_FOR_RATE_AWARDS } from "@/lib/leaderboard-data";
 
 export type MetricCard = {
@@ -67,17 +69,11 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
     });
   });
 
-  const padTrend = (trend: number[]): number[] => {
-    const out = [...trend];
-    while (out.length < 6) out.unshift(0);
-    return out;
-  };
-
   return [...byName.entries()].map(([name, sessions]): PlayerLifetimeStats => {
     const netLifetime = sessions.reduce((s, x) => s + x.net, 0);
     const totalBuyIn = sessions.reduce((s, x) => s + x.buyIn, 0);
     const totalFood = sessions.reduce((s, x) => s + x.food, 0);
-    const wins = sessions.filter((x) => x.net >= 0).length;
+    const wins = sessions.filter((x) => isWin(x.net)).length;
     const winRate = sessions.length > 0 ? Math.round((100 * wins) / sessions.length) : 0;
     const bestSingleNet = sessions.reduce((b, x) => Math.max(b, x.net), -Infinity);
     const worstEntry = sessions.reduce(
@@ -101,7 +97,7 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
     let runningBest = -Infinity;
     sessions.forEach((s, idx) => {
       runningNet += s.net;
-      if (s.net >= 0) runningWins += 1;
+      if (isWin(s.net)) runningWins += 1;
       runningVolume += s.buyIn;
       runningFood += s.food;
       runningWorst = Math.min(runningWorst, s.net);
@@ -126,13 +122,13 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
       worstSingleNet: Number(worstEntry.net.toFixed(2)),
       worstSingleDate: worstEntry.date,
       swing: Number((bestSingleNet - worstEntry.net).toFixed(2)),
-      netTrend: padTrend(netTrend),
-      winRateTrend: padTrend(winRateTrend),
-      volumeTrend: padTrend(volumeTrend),
-      foodTrend: padTrend(foodTrend),
-      worstTrend: padTrend(worstTrend),
-      sessionCountTrend: padTrend(sessionCountTrend),
-      swingTrend: padTrend(swingTrend),
+      netTrend: padSparklineTrend(netTrend),
+      winRateTrend: padSparklineTrend(winRateTrend),
+      volumeTrend: padSparklineTrend(volumeTrend),
+      foodTrend: padSparklineTrend(foodTrend),
+      worstTrend: padSparklineTrend(worstTrend),
+      sessionCountTrend: padSparklineTrend(sessionCountTrend),
+      swingTrend: padSparklineTrend(swingTrend),
     };
   });
 }

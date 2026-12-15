@@ -9,38 +9,40 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { recordAudit } from "./audit-log";
+import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { aliasMapFromRows, type AliasMap } from "./player-aliases";
+
+// The pure bits (the AliasMap type, canonicalisePlayerName, applying merges
+// to games) live in player-aliases.ts so server code can use them without
+// pulling in the browser Supabase client.
+export type { AliasMap } from "./player-aliases";
+export { canonicalisePlayerName } from "./player-aliases";
 
 const TABLE = "player_aliases";
 
-export type AliasMap = Map<string, string>; // lower → canonical
-
 export async function fetchAliasMap(client: SupabaseClient): Promise<AliasMap> {
-  const out: AliasMap = new Map();
   try {
-    const { data, error } = await client
-      .from(TABLE)
-      .select("alias_lower, canonical_name");
-    if (error || !data) return out;
-    data.forEach((r: { alias_lower: string; canonical_name: string }) => {
-      out.set(r.alias_lower, r.canonical_name);
-    });
+    return await fetchAliasMapOrThrow(client);
   } catch {
     // Migration not applied — empty map means "no aliases", which is the
     // safe failure mode (the system behaves as it did pre-aliases).
+    return new Map();
   }
-  return out;
 }
 
 /**
- * Resolve a name to its canonical form via the alias map. Falls back to
- * the input when there's no alias entry — so canonicalising a clean name
- * is a no-op.
+ * Like fetchAliasMap but throws when the read fails. Stats pages use this so
+ * a failed read is never cached as "no merges" (which would quietly split a
+ * merged player back into two on the leaderboards).
  */
-export function canonicalisePlayerName(
-  name: string,
-  aliases: AliasMap,
-): string {
-  return aliases.get(name.toLowerCase()) ?? name;
+export async function fetchAliasMapOrThrow(client: SupabaseClient): Promise<AliasMap> {
+  const { data, error } = await client
+    .from(TABLE)
+    .select("alias_lower, canonical_name");
+  if (error) throw error;
+  return aliasMapFromRows(
+    (data ?? []) as { alias_lower: string; canonical_name: string }[],
+  );
 }
 
 export type AliasRecord = {
@@ -114,6 +116,8 @@ export async function addAlias(
   });
   if (error) throw error;
   void recordAudit("alias", trimmed.toLowerCase(), "add", { canonical });
+  // Stats pages are cached on the server; drop it so the merge shows at once.
+  await refreshSharedDataSafely();
 }
 
 export async function deleteAlias(aliasLower: string): Promise<void> {
@@ -121,4 +125,5 @@ export async function deleteAlias(aliasLower: string): Promise<void> {
   const { error } = await sb.from(TABLE).delete().eq("alias_lower", aliasLower);
   if (error) throw error;
   void recordAudit("alias", aliasLower, "remove");
+  await refreshSharedDataSafely();
 }

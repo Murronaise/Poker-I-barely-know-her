@@ -22,7 +22,7 @@ export default function AliasForm({
     setPending(true);
     try {
       await addAlias(alias, canonical);
-      toast.success(`"${alias}" will now render as "${canonical}".`);
+      toast.success(`"${alias}" will now count as "${canonical}" in all stats.`);
       setAlias("");
       setCanonical("");
       router.refresh();
