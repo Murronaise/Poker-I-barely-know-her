@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Award, Sparkles } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import AchievementBurst from "@/components/AchievementBurst";
+import { markCelebrated, uncelebrated, unlockKey } from "@/lib/achievement-celebrated";
 import {
   ACHIEVEMENT_ICONS,
   ACHIEVEMENT_THEME_TOKENS,
@@ -134,6 +136,20 @@ export default function UnlockedAchievements({
     return newlyEarned(mergedOthers, [merged, ...mergedOthers]);
   }, [games, aliases, gameId, players, location]);
 
+  // Play the confetti-and-chips burst once per unlock on this device, so
+  // reopening the results screen doesn't replay it.
+  const [burst, setBurst] = useState(false);
+  useEffect(() => {
+    const keys = unlocks.map((u) => unlockKey(gameId, u.player, u.achievement.id));
+    if (uncelebrated(keys).length === 0) return;
+    // Slight delay so the burst lands as the unlock cards start sliding in.
+    const t = setTimeout(() => {
+      markCelebrated(keys);
+      setBurst(true);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [unlocks, gameId]);
+
   if (unlocks.length === 0) return null;
   const avatars = new Map(
     players.map((p) => [canonicalisePlayerName(p.name, aliases).toLowerCase(), p.avatar_url]),
@@ -141,6 +157,7 @@ export default function UnlockedAchievements({
 
   return (
     <section className="mt-8" aria-labelledby="unlocked-tonight-title">
+      {burst && <AchievementBurst onDone={() => setBurst(false)} />}
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30 shrink-0 shadow-[0_0_20px_rgba(250,204,21,0.2)]">
           <Sparkles className="text-yellow-400" size={20} />
