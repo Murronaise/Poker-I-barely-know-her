@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.78",
+    date: "December 15, 2026",
+    summary: "Chip stacks on the Stats page",
+    items: [
+      { type: "improvement", text: "The \"Pot size per session\" chart on the Stats page now shows each session as a stack of poker chips, like the profit chart on Home and Leaderboards, instead of a flat bar. The biggest pot is still picked out in green, and tapping a stack still opens that session." },
+    ],
+  },
+  {
     version: "2.12.76",
     date: "December 15, 2026",
     summary: "Streaks on your profile",
