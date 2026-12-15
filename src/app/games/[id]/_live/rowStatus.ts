@@ -16,3 +16,8 @@ export function rowStatus(p: Pick<PlayerState, "cashOut">, editingCashOut: boole
   if (p.cashOut === null || editingCashOut) return "playing";
   return p.cashOut === 0 ? "busted" : "cashed-out";
 }
+
+/** Event-log wording for the Undo button on a settled row: a "bust" only if it really was one. */
+export function undoCashOutLabel(name: string, cashOutBeforeUndo: number | null): string {
+  return cashOutBeforeUndo === 0 ? `${name} bust undone` : `${name} cash-out undone`;
+}

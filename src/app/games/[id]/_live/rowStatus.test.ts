@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rowStatus } from "./rowStatus";
+import { rowStatus, undoCashOutLabel } from "./rowStatus";
 
 // BUG7: typing into Cash Out used to settle (and visually "bust") the player on
 // the very first keystroke, because any non-null cash-out counted as finished.
@@ -23,5 +23,14 @@ describe("rowStatus", () => {
   it("an empty cash-out is still playing", () => {
     expect(rowStatus({ cashOut: null }, false)).toBe("playing");
     expect(rowStatus({ cashOut: null }, true)).toBe("playing");
+  });
+});
+
+describe("undoCashOutLabel", () => {
+  it("calls undoing a £0 cash-out a bust undo", () => {
+    expect(undoCashOutLabel("Ann", 0)).toBe("Ann bust undone");
+  });
+  it("does not call undoing a normal cash-out a bust", () => {
+    expect(undoCashOutLabel("Ann", 50)).toBe("Ann cash-out undone");
   });
 });

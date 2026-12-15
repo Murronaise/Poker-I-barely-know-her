@@ -31,7 +31,7 @@ export const changelog: ChangelogEntry[] = [
     date: "December 15, 2026",
     summary: "Cash Out no longer busts the player",
     items: [
-      { type: "fix", adminOnly: true, text: "Fixed the live table treating a player as busted the moment you typed anything into their Cash Out box. As soon as you typed the first digit, the player was greyed out with a red Undo button, and on phones their whole card collapsed away before you could finish typing, so a cash-out of £50 could be left sitting at £5. The player now stays as they are while you type, and settles when you tap away. The Undo button is only red for a real £0 bust, and a normal cash-out shows a plain grey Undo." },
+      { type: "fix", adminOnly: true, text: "Fixed the live table treating a player as busted the moment you typed anything into their Cash Out box. As soon as you typed the first digit, the player was greyed out with a red Undo button, and on phones their whole card collapsed away before you could finish typing, so a cash-out of £50 could be left sitting at £5. The player now stays as they are while you type, and settles when you tap away. The Undo button is only red for a real £0 bust, and a normal cash-out shows a plain grey Undo. Undoing a normal cash-out is now logged as \"cash-out undone\" instead of \"bust undone\"." },
     ],
   },
   {

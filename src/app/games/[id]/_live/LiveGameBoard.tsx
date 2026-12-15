@@ -62,6 +62,7 @@ import ChipRequestsPanel from "./ChipRequestsPanel";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
 import UndoBanner, { type UndoBannerState } from "./UndoBanner";
+import { undoCashOutLabel } from "./rowStatus";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
@@ -585,7 +586,7 @@ export default function LiveGameBoard({
     addEvent({
       type: "undo",
       player: name,
-      label: `${name} bust undone`,
+      label: undoCashOutLabel(name, player?.cashOut ?? null),
       ...(bust ? { reverts: bust.id } : {}),
     });
   };
