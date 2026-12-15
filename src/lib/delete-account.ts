@@ -27,6 +27,9 @@
 //       feature is removing, and the backlog's whole premise is "only game
 //       history survives, because it's keyed by name" — this table isn't
 //       game history.
+//     - feedback.user_id (20261215_feedback.sql) — messages a deleted account
+//       sent through "Send feedback" go with it (they're named, so they
+//       belong to the person who is leaving).
 //     - payment_claims.claimed_by (create_payment_claims.sql) — a deleted
 //       account's own payment claims vanish with it (same judgment call).
 //

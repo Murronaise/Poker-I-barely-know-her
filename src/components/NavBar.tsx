@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords, BookOpen,
+  Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords, BookOpen, MessageSquarePlus,
   type LucideIcon,
 } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
@@ -17,6 +17,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import FeedbackSheet from "@/components/FeedbackSheet";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
 import { escapeIlike } from "@/lib/sql-escape";
@@ -66,6 +67,7 @@ export default function NavBar() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   // `MotionConfig reducedMotion="user"` (MotionProvider.tsx) doesn't suppress
   // this wordmark's shimmer: it animates `backgroundPosition`, which Framer
@@ -424,6 +426,16 @@ export default function NavBar() {
                             {label}
                           </Link>
                         ))}
+                        <button
+                          onClick={() => {
+                            setShowUserMenu(false);
+                            setFeedbackOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left"
+                        >
+                          <MessageSquarePlus size={14} />
+                          Send Feedback
+                        </button>
                         <div className="border-t border-white/10" />
                         <button
                           onClick={() => {
@@ -558,10 +570,24 @@ export default function NavBar() {
                   </Link>
                 );
               })}
+              {!loading && user && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setFeedbackOpen(true);
+                  }}
+                  className="min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 text-left text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                  <MessageSquarePlus size={18} aria-hidden="true" className="shrink-0 opacity-80" />
+                  Send Feedback
+                </button>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
     </motion.nav>
   );
 }
