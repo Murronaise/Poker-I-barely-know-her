@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.74",
+    date: "December 15, 2026",
+    summary: "Snooze the \"You owe\" reminder",
+    items: [
+      { type: "improvement", text: "The \"You owe\" note on the Home page now has a little bell button. Tap it to hide the note until tomorrow instead of seeing it every time you open the app. It comes back the next day if you still owe, and your Account page always shows the full balance." },
+    ],
+  },
+  {
     version: "2.12.73",
     date: "December 15, 2026",
     summary: "A \"How it works\" guide",
