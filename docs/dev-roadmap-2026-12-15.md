@@ -239,6 +239,15 @@ but matter for how future card-level features get designed:
   same underlying capability UI-14's "sync to camera" idea and the CCTV
   clip-capture feature both point at: a camera that can see the table and
   feed real events back into the app, not just capture video.
+- **Live hand-strength assistance for new players.** Once the camera can
+  see both the community cards and each player's hole cards, Toby wants
+  each player's own app to show their current hand strength in real time
+  ("pair of jacks," "flush draw") — aimed at helping new or inexperienced
+  players read the table, not a feature for regulars. Needs a hand-
+  evaluation engine on top of card recognition (Omaha's rules, not
+  Hold'em's), and has to be strictly per-player and private — each
+  person only ever sees their own hand in their own app, the same way
+  push notifications already work per-user, never a shared table display.
 
 ### Changelog: a "Coming up" section — Toby's own request
 
