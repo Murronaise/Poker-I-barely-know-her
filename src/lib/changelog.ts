@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.71",
+    date: "December 15, 2026",
+    summary: "Pick a co-host",
+    items: [
+      { type: "feature", adminOnly: true, text: "New \"Co-hosts\" tool on the Admin page. It lists everyone with an account and whether they're an admin or a player. Tap \"Make admin\" on a trusted friend so they can run the game when you can't, or \"Remove admin\" to take it back. You're asked to confirm each change first, and every change is logged." },
+      { type: "improvement", adminOnly: true, text: "You can't change your own admin access from that page, so you can't lock yourself out by accident, and the last admin can never be removed." },
+    ],
+  },
+  {
     version: "2.12.70",
     date: "December 15, 2026",
     summary: "Player taglines",
