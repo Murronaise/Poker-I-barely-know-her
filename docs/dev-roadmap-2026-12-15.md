@@ -5,7 +5,9 @@ ready to build. Tournament mode (L1, and L2 which only paired with it) is
 rejected. R4/R5 are dropped. R1 turned into a bigger idea — live camera clip
 capture from a Tapo CCTV above the table — researched, then confirmed
 feasible with Toby (camera, home bridge, and trigger logic all settled); see
-its own section below. Only M2 (the IOU ledger) is still an open yes/no.
+its own section below. M2 (the IOU ledger) is **dropped** — keeps the app
+scoped to poker rather than becoming a general ledger with friends. Every
+item on this roadmap is now settled.
 
 ## Where this comes from
 
@@ -51,17 +53,17 @@ monthly games, casual home-game group), not a generic SaaS feature list.
 
 ---
 
-## Medium (M) — a day-ish each, real design decisions · **M1/M3/M4/M5 approved, M2 still open**
+## Medium (M) — a day-ish each, real design decisions · **M1/M3/M4/M5 approved, M2 dropped**
 
 | # | Item | Model / effort | Track |
 |---|------|-----------------|-------|
 | M1 | **Guest / one-off player support.** Let an unregistered friend-of-a-friend play one night — tracked in that game's buy-in/cash-out and rebuy log like anyone else, but with no account, no push, no lifetime stats. Needs a small schema addition (a guest marker on `game_players`) and UI for "add a guest" on the live table. | Sonnet / medium | A |
-| M2 | **Casual IOU ledger.** A lightweight "Kai owes Toby £15 (not poker)" entry players can log and settle through the same tick-off UI as game settlements, kept clearly separate from the money ledger (`ledger.ts`). New table, admin or self-entry with confirmation from the other side. | Sonnet / medium | B |
 | M3 | **Lightweight reactions on a finished game.** A row of emoji reactions (👍🔥😂) under the results screen — pure social glue, new table + RLS, no moderation needed for a 9-person friend group. | Sonnet / medium | A |
 | M4 | **Admin attendance analytics.** "Who hasn't played in N weeks," turnout by day-of-week, a simple trend line — entirely derivable from existing `games`/`game_players` data, no new tables. | Sonnet / medium | B |
 | M5 | **Multi-host support.** `is_admin` is already a plain per-row boolean (checked: no code assumes exactly one admin) — this is really just a safe Admin UI to grant/revoke a second trusted player's admin flag, instead of needing SQL. Worth doing if you ever want someone to co-host when you can't make it. | Sonnet / medium | B |
+| ~~M2~~ | ~~Casual IOU ledger.~~ **Dropped 15 Dec 2026** — keeps the app scoped to poker rather than a general ledger with friends. | — | — |
 
-**My take:** M1 and M3 are the most "fun" ones — guest support in particular closes a real gap (a friend-of-a-friend playing tonight currently has no clean path). M4 and M5 are useful admin plumbing, lower excitement but genuinely useful. M2 (IOU ledger) is the one I'd sanity-check with you first — it's scope creep beyond "poker tracker" into "general ledger with friends," which might be more than you want this app to be.
+**My take:** M1 and M3 are the most "fun" ones — guest support in particular closes a real gap (a friend-of-a-friend playing tonight currently has no clean path). M4 and M5 are useful admin plumbing, lower excitement but genuinely useful.
 
 ---
 
@@ -154,7 +156,8 @@ features here can.
    the HA automation shape, then the two new API routes, the `game_clips`
    table, and playback UI. Run alone, not split across Track A/B, since it
    needs Toby's own camera to test against.
-4. **Still open:** M2 (the IOU ledger) — the one item with no yes/no yet.
+
+**Every item on this roadmap is now settled — nothing left pending a decision.**
 
 ## What's settled
 
@@ -162,6 +165,5 @@ features here can.
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
   feature (replaces old R1) — camera, bridge and trigger logic all confirmed
   with Toby on 15 Dec.
-- **Still needs a yes/no:** M2 (IOU ledger).
 - **Dropped:** L1 (tournament mode), L2 (H5's remainder, parked with it),
-  R4 (monthly digest), R5 (buy-in cap).
+  M2 (IOU ledger), R4 (monthly digest), R5 (buy-in cap).
