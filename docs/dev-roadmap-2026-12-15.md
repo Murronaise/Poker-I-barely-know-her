@@ -187,6 +187,7 @@ data) rather than guessing. Screenshots and exact locations below.
 | UI-2 | **Bring the Stats page's plain bar chart in line visually.** "Pot size per session" is a flat teal bar chart next to Home's and Leaderboards' bespoke chip-styled ones. Unlike UI-1, pot size is never negative, so this can reuse the chip visual immediately — no need to wait on the negative-stack rework. | Sonnet / medium | B |
 | UI-3 | **Edge-fade on horizontally-scrolling pill rows.** Leaderboards' time-period filter and category tabs get hard-cut at the screen edge with no hint there's more. The exact fix already exists in the codebase — `LifetimeProfitChart.tsx` has a `scrolledToEnd` state, a gradient fade, and a "Swipe/Scroll →" pill for its own horizontal scroll case. Reuse that pattern rather than inventing a new one. | Haiku / low | A |
 | UI-4 | **Fix the player-card sparkline for 1-2 session players.** Confirmed live on a real 1-session player's card: with only one data point, the "trend" renders as an odd angular solid wedge instead of a sensible mark. Special-case low-session players (a dot, or no sparkline below 2-3 games). | Haiku / low | A |
+| UI-5 | **Colour-accent the Home page's four stat tiles.** The Calendar, Awards Night and Season Race cards each get their own coloured border/glow (teal, gold, green) tied to their icon. The Sessions/Pot/Players/Biggest Pot tiles below them are plain grey boxes despite already having coloured icons — a matching subtle tint per tile would make the dashboard read as one consistent system. | Haiku / low | A |
 
 ### Changelog: a "Coming up" section — Toby's own request
 
@@ -202,7 +203,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## Suggested running order
 
 1. **Week 1:** B11 + B12 (carried over, already scoped) on Track A; Quick wins
-   Q1-Q5 plus R3, UX2-1, UI-3 and UI-4 (the cheapest items) split across both
+   Q1-Q5 plus R3, UX2-1, UI-3, UI-4 and UI-5 (the cheapest items) split across both
    tracks, running in parallel across your two accounts.
 2. **Week 2-3:** Medium items M1, M3, M4, M5 plus R2, R6, FB1, UX2-3 and
    UI-2, one or two per track at a time, each reviewed and merged before the
@@ -224,7 +225,7 @@ able to see it's actually being looked at, not just sent into a void.
 ## What's settled
 
 - **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, CH1.
+  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, CH1.
 - **Approved, needs a design pass first:** UI-1 (chip-stack rework,
   especially negative stacks).
 - **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
