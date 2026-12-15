@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.97",
+    date: "December 15, 2026",
+    summary: "Footer: the repeated Poker Tracker line is gone",
+    items: [
+      { type: "fix", text: "The bar at the bottom of every page no longer repeats the \"Poker Tracker\" name and tagline, since the header already shows them. On a phone the bottom bar is now hidden altogether, as it held nothing else. On a computer it still has \"What's new\" and the keyboard shortcuts hint." },
+    ],
+  },
+  {
     version: "2.12.96",
     date: "December 15, 2026",
     summary: "End of game: buttons line up on the left",

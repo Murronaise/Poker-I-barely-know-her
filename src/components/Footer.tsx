@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Spade, X, Keyboard } from "lucide-react";
+import { X, Keyboard } from "lucide-react";
 
 const shortcuts: { keys: string[]; label: string }[] = [
   { keys: ["?"], label: "Show keyboard shortcuts" },
@@ -72,17 +72,8 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="border-t border-white/10 bg-black/40 backdrop-blur-xl px-6 xl:px-12 py-2 text-sm text-white/40 shrink-0 safe-pb">
-        <div className="w-full flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Spade size={11} className="text-[#39FF14] shrink-0" aria-hidden="true" />
-            <span className="font-bold tracking-widest uppercase text-white/60">
-              Poker Tracker
-            </span>
-            <span className="hidden md:inline text-white/50 truncate">
-              — for the games you barely remember.
-            </span>
-          </div>
+      <footer className="hidden md:block border-t border-white/10 bg-black/40 backdrop-blur-xl px-6 xl:px-12 py-2 text-sm text-white/40 shrink-0 safe-pb">
+        <div className="w-full flex items-center justify-end gap-3">
           <div className="hidden md:flex items-center gap-5 shrink-0">
           {/* Changelog left the top bar to make room for Stats; keep it one
               click away for signed-out visitors too. */}
