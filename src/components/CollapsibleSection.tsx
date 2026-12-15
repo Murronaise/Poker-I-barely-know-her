@@ -6,6 +6,8 @@ import { ChevronDown } from "lucide-react";
 type Props = {
   title: string;
   icon?: ReactNode;
+  /** Small line shown under the title in the header (e.g. status badges). */
+  subtitle?: ReactNode;
   rightSlot?: ReactNode;
   children: ReactNode;
   /** If viewport height is below this threshold, auto-collapse. Responds to resize. */
@@ -20,6 +22,7 @@ type Props = {
 export default function CollapsibleSection({
   title,
   icon,
+  subtitle,
   rightSlot,
   children,
   collapseUnderHeight = 0,
@@ -76,9 +79,18 @@ export default function CollapsibleSection({
       >
         <div className="flex items-center gap-3 min-w-0">
           {icon}
-          <h2 className="text-base md:text-lg font-black tracking-widest uppercase truncate">
-            {title}
-          </h2>
+          {subtitle ? (
+            <div className="min-w-0 text-left">
+              <h2 className="text-base md:text-lg font-black tracking-widest uppercase truncate">
+                {title}
+              </h2>
+              <div className="mt-1">{subtitle}</div>
+            </div>
+          ) : (
+            <h2 className="text-base md:text-lg font-black tracking-widest uppercase truncate">
+              {title}
+            </h2>
+          )}
         </div>
         <div className="flex items-center gap-3">
           {rightSlot}

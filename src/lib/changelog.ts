@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.99",
+    date: "December 15, 2026",
+    summary: "What's New: each update now says whether it's major or minor",
+    items: [
+      { type: "feature", text: "On the What's New page, every day of updates now carries \"Major\" and \"Minor\" labels next to its date. A release is major if it added something new (or changed how the app works) and minor if it was only fixes and small improvements. On a busy day the labels show how many of each, e.g. \"12 Major\" and \"32 Minor\". It's worked out automatically, so it covers all the past updates too." },
+    ],
+  },
+  {
     version: "2.12.98",
     date: "December 15, 2026",
     summary: "Install page: no more telling you to turn on notifications that are already on",
@@ -1504,6 +1512,19 @@ export function summariseCounts(items: ChangelogItem[]): string {
     .join(" · ");
 }
 
+export type ReleaseKind = "major" | "minor";
+
+/**
+ * Whether a release is a major or minor update, worked out from its items so
+ * no entry needs hand-labelling: anything that adds a new capability ("feature")
+ * or changes how something works ("breaking") is major; a release of only
+ * fixes and improvements is minor. Pass the items the viewer can actually see,
+ * so a release whose only new feature is admin-only reads as minor to players.
+ */
+export function releaseKind(items: ChangelogItem[]): ReleaseKind {
+  return items.some((i) => i.type === "feature" || i.type === "breaking") ? "major" : "minor";
+}
+
 /**
  * Strip admin-only items unless `viewerIsAdmin` is true. Empty entries
  * (everything was admin-only) are dropped. Used by the changelog page so
@@ -1558,6 +1579,9 @@ export type ChangelogDay = {
   summaries: string[];
   /** All the versions' items, newest version first, original order kept. */
   items: ChangelogItem[];
+  /** How many of that day's releases were major / minor (see `releaseKind`). */
+  majorCount: number;
+  minorCount: number;
 };
 
 /** A calendar month of release days, newest day first. */
@@ -1603,11 +1627,13 @@ export function groupChangelogByMonth(entries: ChangelogEntry[]): ChangelogMonth
 
     let day = days.get(entry.date);
     if (!day) {
-      day = { date: entry.date, versions: [], summaries: [], items: [] };
+      day = { date: entry.date, versions: [], summaries: [], items: [], majorCount: 0, minorCount: 0 };
       days.set(entry.date, day);
       month.days.push(day);
     }
     day.versions.push(entry.version);
+    if (releaseKind(entry.items) === "major") day.majorCount += 1;
+    else day.minorCount += 1;
     if (entry.summary) day.summaries.push(entry.summary);
     day.items.push(...entry.items);
   }
