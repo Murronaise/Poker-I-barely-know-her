@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
-import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, currentOrNextBoundaryPair, overlayPendingVotes, type PendingVote } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, currentOrNextBoundaryPair, overlayPendingVotes, planVoteChange, type PendingVote, type VoteIntent } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
@@ -46,6 +46,12 @@ export default function PollsCalendarClient() {
     return d;
   });
   const [pollsAggregated, setPollsAggregated] = useState<PollWithDetails | null>(null);
+  // Always the newest poll data. The "Undo" button on a vote toast runs long after the render that made
+  // it, so it must read votes from here, not from the copy it was created with (that was BUG11).
+  const pollsRef = useRef<PollWithDetails | null>(null);
+  useEffect(() => {
+    pollsRef.current = pollsAggregated;
+  }, [pollsAggregated]);
   // Distinguishes "the calendar genuinely has nothing for this window" from
   // "the load failed" — a bad connection must not look like an empty
   // calendar (E6).
@@ -270,28 +276,33 @@ export default function PollsCalendarClient() {
    */
   const applyVote = async (
     optionId: string,
-    response: RsvpResponse,
+    intent: VoteIntent,
   ): Promise<{ option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null } | null> => {
-    if (!me || !pollsAggregated) {
+    // The latest poll data, not this render's copy: an Undo tap arrives from an old render.
+    const current = pollsRef.current;
+    if (!me || !current) {
       toast.error("You must be logged in to vote.");
       return null;
     }
     // A second tap while this day's request is still running would act on the temporary id.
     if (pendingVotesRef.current.has(optionId)) return null;
-    const option = pollsAggregated.options.find(o => o.id === optionId);
+    const option = current.options.find(o => o.id === optionId);
     if (!option) return null;
     const myId = me.id;
     const targetPollId = option.poll_id;
 
-    const existing = pollsAggregated.rsvps.find((r) => r.user_id === myId && r.poll_option_id === optionId) ?? null;
+    const existing = current.rsvps.find((r) => r.user_id === myId && r.poll_option_id === optionId) ?? null;
     if (existing?.id.startsWith("temp-")) return null;
-    const toggleOff = existing?.response === response;
+    const plan = planVoteChange(current.rsvps, myId, optionId, intent);
+    if (plan.action === "none") return null;
+    const response = plan.next;
+    const toggleOff = plan.action === "delete";
     // Captured before the optimistic update below, so an "Undo" tap on the
     // toast can put back exactly what was there before this tap — whether
     // that's a different response, or no vote at all.
-    const previousResponse = existing?.response ?? null;
+    const previousResponse = plan.previous;
     const now = new Date().toISOString();
-    const optimistic: Rsvp | null = toggleOff
+    const optimistic: Rsvp | null = !response
       ? null
       : existing
         ? { ...existing, response }
@@ -310,13 +321,13 @@ export default function PollsCalendarClient() {
     setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, optimistic) } : p));
 
     try {
-      if (toggleOff && existing) {
+      if (plan.action === "delete" && existing) {
         const { error } = await supabase.from("rsvps").delete().eq("id", existing.id);
         if (error) throw error;
-      } else if (existing) {
+      } else if (plan.action === "update" && existing && response) {
         const { error } = await supabase.from("rsvps").update({ response }).eq("id", existing.id);
         if (error) throw error;
-      } else {
+      } else if (response) {
         const { data, error } = await supabase
           .from("rsvps")
           .insert({ poll_id: targetPollId, poll_option_id: optionId, user_id: myId, response })
@@ -371,7 +382,7 @@ export default function PollsCalendarClient() {
   // LiveGameBoard's showUndoBanner). `silent` is used only by the Undo
   // button itself, so undoing a vote doesn't chain another undo toast.
   const handleVote = async (optionId: string, response: RsvpResponse, opts?: { silent?: boolean }) => {
-    const result = await applyVote(optionId, response);
+    const result = await applyVote(optionId, { kind: "tap", response });
     if (!result || opts?.silent) return;
     const { option, toggleOff, previousResponse } = result;
 
@@ -383,14 +394,11 @@ export default function PollsCalendarClient() {
         : response === "maybe"
           ? `Marked maybe for ${dateLabel}`
           : `Marked you out for ${dateLabel}`;
-    // Whatever the response should become if this is undone: back to
-    // whatever it was before (even nothing), or — if nothing changed the
-    // response (a toggle-off) — the same value again, which re-toggles it
-    // back on.
-    const undoTarget = previousResponse ?? response;
+    // Undo sets the vote back to exactly what it was before this tap (a different answer, or no
+    // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
     toast.success(message, {
       duration: 6000,
-      action: { label: "Undo", onClick: () => { void applyVote(optionId, undoTarget); } },
+      action: { label: "Undo", onClick: () => { void applyVote(optionId, { kind: "set", response: previousResponse }); } },
     });
   };
 
