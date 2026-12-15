@@ -13,6 +13,7 @@ import {
   Plus,
   Shield,
   Undo2,
+  UserCog,
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
@@ -98,6 +99,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "How many yes votes lock a night in, and how far ahead.",
         icon: CalendarCheck,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        href: "/admin/roles",
+        title: "Co-hosts",
+        blurb: "Choose who else can run the game.",
+        icon: UserCog,
+        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
       {
         href: "/admin/merge",
