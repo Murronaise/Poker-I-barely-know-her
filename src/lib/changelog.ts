@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.121",
+    date: "December 16, 2026",
+    summary: "Chip stacks are easier to read",
+    items: [
+      { type: "improvement", text: "The chip stacks in the charts are now easier to make out, especially on a phone. Each chip is a little thicker, with a dark line between chips and white edge marks that spiral up the stack." },
+    ],
+  },
+  {
     version: "2.12.120",
     date: "December 16, 2026",
     summary: "Leaderboards fit laptop screens",

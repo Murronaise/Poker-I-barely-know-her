@@ -37,77 +37,72 @@ type ChipStackProps = {
   idKey?: string;
   /** Override the colours for a row. Defaults to green for >= 0, red below. */
   palette?: (payload: Record<string, unknown>) => ChipPalette;
-  /** Height of one chip in px. Raise it to draw fewer chips on crowded charts. */
+  /** Height of one chip in px (wide bars add 2). Raise it to draw fewer chips
+   *  on crowded charts. */
   chipThickness?: number;
 };
 
 const GREEN: ChipPalette = { base: "#22c55e", dark: "#14532d" };
 const RED: ChipPalette = { base: "#ef4444", dark: "#7f1d1d" };
 
-// Bell-curve segment widths for one chip's edge pattern: narrow near the
-// stack's left/right silhouette, wide in the middle, so the checker reads as
-// a curved cylinder edge rather than an evenly printed grid. Three tiers so
-// narrow phone-width bars don't get slivers.
-const SEGMENTS_WIDE = [0.5, 0.72, 0.95, 1.18, 1.35, 1.35, 1.18, 0.95, 0.72, 0.5];
-const SEGMENTS_MED = [0.6, 0.95, 1.3, 1.3, 0.95, 0.6];
-const SEGMENTS_NARROW = [0.7, 1.2, 1.2, 0.7];
+// White edge inserts painted round each chip, every chip turned a little
+// further than the one under it, so the marks wind up the stack in a gentle
+// spiral. Phone-width chips carry three inserts; wide desktop chips six half as
+// long, so both are a third white.
+const TURN_PER_CHIP = (15 * Math.PI) / 180;
+const INSERT_HALF_ARC = (20 * Math.PI) / 180;
+const WIDE_CHIP = 70;
 
-function segmentWeightsFor(width: number): number[] {
-  if (width >= 70) return SEGMENTS_WIDE;
-  if (width >= 40) return SEGMENTS_MED;
-  return SEGMENTS_NARROW;
-}
-
-/** Left edge of each segment, given their relative weights and the row's
- * start x / total width. A plain pure function (not computed inline during
- * render) so nothing mutates across the JSX `.map()` below. */
-function segmentOffsets(weights: number[], total: number, startX: number, rowWidth: number): number[] {
-  const offsets: number[] = [];
-  for (let i = 0; i < weights.length; i++) {
-    const prevOffset = i === 0 ? startX : offsets[i - 1];
-    const prevWidth = i === 0 ? 0 : (weights[i - 1] / total) * rowWidth;
-    offsets.push(prevOffset + prevWidth);
+/** Where the inserts facing the viewer fall on a chip `width` wide, as offsets
+ * from its left edge. They foreshorten towards the sides, like paint on a
+ * real cylinder. */
+function visibleInserts(width: number, turn: number): { left: number; width: number }[] {
+  const count = width >= WIDE_CHIP ? 6 : 3;
+  const radius = width / 2;
+  const halfArc = INSERT_HALF_ARC / (count / 3);
+  const inserts: { left: number; width: number }[] = [];
+  for (let k = 0; k < count; k++) {
+    const raw = turn * TURN_PER_CHIP + (k * 2 * Math.PI) / count;
+    const angle = Math.atan2(Math.sin(raw), Math.cos(raw));
+    const from = Math.max(-Math.PI / 2, angle - halfArc);
+    const to = Math.min(Math.PI / 2, angle + halfArc);
+    if (to <= from) continue;
+    const left = radius * (1 + Math.sin(from));
+    const insertWidth = radius * (Math.sin(to) - Math.sin(from));
+    if (insertWidth >= 0.8) inserts.push({ left, width: insertWidth });
   }
-  return offsets;
+  return inserts;
 }
 
 // Per-chip brightness jitter (cycling over 3 chips) so a tall stack doesn't
 // read as one repeated tile.
 const BRIGHTNESS_CYCLE = [1.04, 0.97, 1.01];
 
-/** One side-on chip slice: a row of bevelled checker segments, alternating
- * a near-white tone with the row's colour gradient. `phase` flips which tone
- * leads, so each chip's pattern is rotated relative to the one below it. */
+/** One side-on chip slice: the row's colour with white edge inserts. `turn`
+ * is how many chips' worth of twist it has. */
 function ChipSideSlice(props: {
   x: number;
   y: number;
   width: number;
   height: number;
-  phase: 0 | 1;
+  turn: number;
   lightGradId: string;
   colorGradId: string;
 }) {
-  const { x, y, width, height, phase, lightGradId, colorGradId } = props;
-  const weights = segmentWeightsFor(width);
-  const total = weights.reduce((sum, w) => sum + w, 0);
-  const offsets = segmentOffsets(weights, total, x, width);
+  const { x, y, width, height, turn, lightGradId, colorGradId } = props;
   return (
     <>
-      {weights.map((weight, i) => {
-        const segWidth = (weight / total) * width;
-        const isLight = (i + phase) % 2 === 0;
-        return (
-          <rect
-            key={i}
-            x={offsets[i]}
-            y={y}
-            width={segWidth}
-            height={height}
-            rx={Math.min(1.5, height * 0.3)}
-            fill={`url(#${isLight ? lightGradId : colorGradId})`}
-          />
-        );
-      })}
+      <rect x={x} y={y} width={width} height={height} rx={Math.min(2, height * 0.3)} fill={`url(#${colorGradId})`} />
+      {visibleInserts(width, turn).map((insert) => (
+        <rect
+          key={insert.left}
+          x={x + insert.left}
+          y={y}
+          width={insert.width}
+          height={height}
+          fill={`url(#${lightGradId})`}
+        />
+      ))}
     </>
   );
 }
@@ -164,9 +159,10 @@ export function ChipGradientDefs({ ids, palette }: { ids: ChipGradientIds; palet
 }
 
 /**
- * One chip seen side-on: the checkered edge plus the line along its top, which
- * is a highlight if the chip faces open air and a shadow if another chip sits
- * on it. `index` is its place in the stack and varies the pattern.
+ * One chip seen side-on: the striped edge plus the line along its top, which
+ * is a highlight if the chip faces open air and a dark seam if another chip
+ * sits on it. `index` is its place in the stack and varies the shade; `turn`
+ * (defaults to `index`) sets how far round the spiral it is.
  */
 export function SideChip({
   x,
@@ -174,6 +170,7 @@ export function SideChip({
   width,
   height,
   index,
+  turn = index,
   topExposed,
   ids,
 }: {
@@ -182,6 +179,7 @@ export function SideChip({
   width: number;
   height: number;
   index: number;
+  turn?: number;
   topExposed: boolean;
   ids: ChipGradientIds;
 }) {
@@ -192,7 +190,7 @@ export function SideChip({
         y={y}
         width={width}
         height={height}
-        phase={(index % 2) as 0 | 1}
+        turn={turn}
         lightGradId={ids.light}
         colorGradId={ids.color}
       />
@@ -200,9 +198,9 @@ export function SideChip({
         x={x}
         y={y}
         width={width}
-        height={1.5}
-        fill={topExposed ? "#ffffff" : "#000000"}
-        opacity={topExposed ? 0.35 : 0.55}
+        height={topExposed ? 1.5 : 2}
+        fill={topExposed ? "#ffffff" : "#0E1117"}
+        opacity={topExposed ? 0.35 : 0.9}
       />
     </g>
   );
@@ -260,7 +258,9 @@ export function LoneChip({
   const box = { x: cx - width / 2, y: cy - height / 2, width, height };
   return (
     <>
-      <SideChip {...box} index={0} topExposed ids={ids} />
+      {/* Turned so two edge marks show: one centred mark looks plain on a
+          chip by itself. */}
+      <SideChip {...box} index={0} turn={4} topExposed ids={ids} />
       <ChipShade {...box} ids={ids} />
     </>
   );
@@ -276,7 +276,7 @@ export function ChipStackShape(props: ChipStackProps) {
     valueKey = "profit",
     idKey = "name",
     palette,
-    chipThickness = 5,
+    chipThickness: baseThickness = 7,
   } = props;
   if (!payload || height === 0 || isNaN(height)) return null;
 
@@ -285,6 +285,8 @@ export function ChipStackShape(props: ChipStackProps) {
   const top = Math.min(y, y + height);
   const barHeight = Math.abs(height);
 
+  // Wide desktop bars need taller chips or they look like thin slats.
+  const chipThickness = width >= WIDE_CHIP ? baseThickness + 2 : baseThickness;
   const isPositive = Number(payload[valueKey] ?? 0) >= 0;
   const numChips = Math.max(1, Math.ceil(barHeight / chipThickness));
 
@@ -319,6 +321,8 @@ export function ChipStackShape(props: ChipStackProps) {
           width={rx * 2}
           height={chipThickness}
           index={i}
+          // Hanging stacks are built downwards, so their twist counts back.
+          turn={isPositive ? i : -i}
           topExposed={i === topExposedIndex}
           ids={ids}
         />
