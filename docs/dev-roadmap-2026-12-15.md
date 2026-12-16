@@ -401,11 +401,16 @@ actually exists.
   shipped named (Toby's call, via the app). CH1's migration (feedback
   status widened to 5 steps + admin public notes) is applied — the
   "Coming up" section is live, not just the code.
-- **Approved, ready to build:** UX2-4 (visual demos on the "How it works"
-  page, replacing its text blocks — Toby's own request, 16 Dec).
-- **Items left that need Toby, not more autonomous building:**
-  - **UI-1** (chip-stack rework, especially negative stacks) — needs a
-    design pass/mockup decision first, not a quick tweak.
+- **Built, merged and deployed, 16 Dec:** UX2-4 (visual demos on the "How it
+  works" page) and UI-1 (chip-stack rework). UI-1 needed a real design pass
+  with Toby — several SVG/CSS mockup rounds landed on a new side-on chip
+  (flat elevation, curved bevelled checker edge, alternating rotation,
+  shorter chip height) that fixes the "top-down view on a downward-hanging
+  stack" problem for negative bars, applied to both positive and negative
+  stacks on Home, Leaderboards and Stats. **Not yet unified:** the blind-level
+  timer (`ChipStackTimer`) and the How It Works page's chip demo still use
+  the old chip look — flagged as an optional follow-up, not yet requested.
+- **Only item left, and it needs Toby, not more autonomous building:**
   - **CCTV clip-capture** (replaces old R1) — scoped and confirmed
     feasible, but needs a design-first pass on the Home Assistant
     automation shape (for Toby to build/import) before any poker-tracker
