@@ -24,6 +24,7 @@ const KNOWN_TOP_LEVEL_ROUTES = [
   "changelog",
   "forgot-password",
   "games",
+  "how-it-works",
   "install",
   "leaderboards",
   "login",

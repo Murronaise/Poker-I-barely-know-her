@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.109",
+    date: "December 16, 2026",
+    summary: "Fixed: How It Works visits weren't counted in Site Activity",
+    items: [
+      { type: "fix", adminOnly: true, text: "The How It Works page was missing from Site Activity's list of known pages, so every visit to it was silently rejected instead of counted. Fixed." },
+    ],
+  },
+  {
     version: "2.12.108",
     date: "December 16, 2026",
     summary: "How It Works now shows each feature moving, not just in words",
