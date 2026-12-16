@@ -334,10 +334,34 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 key={game.id}
                 id={`game-${game.id}`}
                 href={`/games/history/${game.id}`}
-                className={`group rounded-2xl p-4 border transition-all duration-300 flex flex-col md:grid md:grid-cols-[auto_1fr_auto_auto_auto] md:items-center gap-4 ${cardHighlight}`}
+                className={`group min-w-0 rounded-2xl p-3 md:p-4 border transition-all duration-300 flex flex-col md:grid md:grid-cols-[auto_1fr_auto_auto_auto] md:items-center gap-4 ${cardHighlight}`}
               >
+                {/* Phones: one slim row */}
+                <div className="md:hidden flex items-center gap-2 min-[360px]:gap-3 min-w-0">
+                  <div className="w-11 h-12 bg-black/45 border border-white/10 rounded-lg flex flex-col items-center justify-center shrink-0">
+                    <span className="text-[10px] font-black tracking-widest uppercase text-white/50 leading-none">{month.slice(0, 3)}</span>
+                    <span className="text-lg font-black text-white leading-tight">{day}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-black text-[#39FF14] tabular-nums">{formatCurrency(game.totalPot)} <span className="text-white/40 font-bold">pot</span></p>
+                    <p className="text-xs text-white/50 truncate">
+                      {table.length} players · {game.date.split(" ").pop()}
+                      {unsettledGameIds.has(game.id) && <span className="text-red-400 font-bold"> · Unsettled</span>}
+                    </p>
+                  </div>
+                  {winner && (
+                    <>
+                      <div className="text-right min-w-0">
+                        <p className="text-sm font-bold text-white truncate max-w-[90px]">{winner.name}</p>
+                        <p className="text-xs text-[#39FF14] font-black tabular-nums">+{formatCurrency(winner.net)}</p>
+                      </div>
+                      <PlayerAvatar name={winner.name} avatarUrl={avatarMap[winner.name]} size={36} className="max-[359px]:hidden rounded-full border border-yellow-500/40 shrink-0" />
+                    </>
+                  )}
+                </div>
+
                 {/* Left: Calendar & Details */}
-                <div className="flex items-center gap-4 min-w-0">
+                <div className="hidden md:flex items-center gap-4 min-w-0">
                   {/* Calendar Sheet Widget */}
                   <div className="w-12 h-14 bg-black/45 border border-white/10 rounded-xl overflow-hidden flex flex-col items-center shrink-0 shadow-lg group-hover:border-[#39FF14]/30 transition-colors">
                     <span className="w-full text-center text-xs font-black tracking-widest uppercase bg-white/5 py-1 text-white/50 border-b border-white/10 group-hover:bg-[#39FF14]/15 group-hover:text-[#39FF14] transition-colors">
@@ -380,7 +404,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 </div>
 
                 {/* Middle-Left: Stats (Players & Pot) */}
-                <div className="flex items-center gap-3 bg-black/20 border border-white/5 rounded-xl p-2 self-start md:self-auto shrink-0 w-full sm:w-auto justify-around sm:justify-start">
+                <div className="hidden md:flex items-center gap-3 bg-black/20 border border-white/5 rounded-xl p-2 self-start md:self-auto shrink-0 w-full sm:w-auto justify-around sm:justify-start">
                   {/* Players */}
                   <div className="px-4 py-0.5 flex flex-col justify-center border-r border-white/5 flex-1 sm:flex-initial">
                     <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5">Players</span>
@@ -400,7 +424,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 </div>
 
                 {/* Middle-Right: Winner Spotlight */}
-                <div className="flex items-center gap-3 bg-yellow-500/5 border border-yellow-500/10 rounded-xl p-2 w-full sm:w-auto shrink-0">
+                <div className="hidden md:flex items-center gap-3 bg-yellow-500/5 border border-yellow-500/10 rounded-xl p-2 w-full sm:w-auto shrink-0">
                   {winner ? (
                     <>
                       <div className="relative shrink-0">

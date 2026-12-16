@@ -329,7 +329,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                     key={player.name}
                     href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
                   >
-                    <div className="relative group bg-black/20 hover:bg-[#39FF14]/[0.07] border border-white/5 hover:border-[#39FF14]/30 rounded-xl p-4 transition-all cursor-pointer h-full flex gap-4 items-start">
+                    <div className={`relative group bg-black/20 hover:bg-[#39FF14]/[0.07] border border-white/5 hover:border-[#39FF14]/30 rounded-xl p-3 sm:p-4 transition-all cursor-pointer h-full flex gap-3 sm:gap-4 items-center sm:items-start ${player.isLocal ? "max-sm:pr-11" : ""}`}>
                       {/* Remove button — only for local-only players (Test
                           accounts etc). Stops propagation so it doesn't
                           navigate into the profile page. */}
@@ -348,13 +348,30 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           <X size={13} />
                         </button>
                       )}
-                      {/* Larger avatar — easy to recognize */}
+                      {/* Phones: one slim row */}
                       <PlayerAvatar
                         name={player.name}
                         avatarUrl={avatarMap[player.name] ?? player.avatarUrl ?? undefined}
-                        size={80}
-                        className="sm:hidden rounded-full border-2 border-white/10 group-hover:border-[#39FF14]/50 transition-colors shrink-0"
+                        size={52}
+                        className="sm:hidden rounded-full border-2 border-white/10 shrink-0"
                       />
+                      <div className="sm:hidden flex-1 min-w-0">
+                        <p className="flex items-center gap-1.5 text-base font-bold text-white/90">
+                          <span className="truncate">{player.name}</span>
+                          {isRegistered(registered, player.name) && (
+                            <BadgeCheck size={13} className="text-[#39FF14] shrink-0" aria-label="Verified" />
+                          )}
+                        </p>
+                        <p className="text-xs text-white/40">
+                          {player.sessions} {player.sessions === 1 ? "game" : "games"} · {player.winRate}%<span className="max-[359px]:hidden"> won</span>
+                        </p>
+                      </div>
+                      <div className="sm:hidden flex flex-col items-end gap-0.5 shrink-0">
+                        <span className={`font-black text-base tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
+                          {formatProfit(player.profit)}
+                        </span>
+                        <Sparkline data={player.trend} positive={isPositive} width={64} height={18} />
+                      </div>
                       <PlayerAvatar
                         name={player.name}
                         avatarUrl={avatarMap[player.name] ?? player.avatarUrl ?? undefined}
@@ -362,7 +379,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                         className="hidden sm:block rounded-full border-2 border-white/10 group-hover:border-[#39FF14]/50 transition-colors shrink-0"
                       />
 
-                      <div className="flex-1 min-w-0 flex flex-col gap-2">
+                      <div className="hidden sm:flex flex-1 min-w-0 flex-col gap-2">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">

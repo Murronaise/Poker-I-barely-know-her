@@ -87,7 +87,7 @@ export default function CollapsibleSection({
               <div className="mt-1">{subtitle}</div>
             </div>
           ) : (
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase truncate">
+            <h2 className="text-base md:text-lg font-black tracking-wider sm:tracking-widest uppercase text-left leading-tight">
               {title}
             </h2>
           )}

@@ -928,9 +928,9 @@ export default function ProfileClient({
             <Link
               href="/games"
               onClick={(e) => e.stopPropagation()}
-              className="text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+              className="whitespace-nowrap text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
             >
-              View All →
+              <span className="hidden sm:inline">View </span>All →
             </Link>
           }
           collapseUnderHeight={900}

@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.123",
+    date: "December 16, 2026",
+    summary: "Easier to scan on a phone",
+    items: [
+      { type: "improvement", text: "A past game now opens straight on the results. The achievements unlocked that night sit just below them." },
+      { type: "improvement", text: "Player profiles show earned achievements and the next three to aim for. Tap Show all to see the rest." },
+      { type: "improvement", text: "On a phone, the Games and Players lists use slimmer rows, so you can see several times as many without scrolling." },
+      { type: "fix", text: "The Recent Sessions heading on a player profile is no longer cut off." },
+    ],
+  },
+  {
     version: "2.12.122",
     date: "December 16, 2026",
     summary: "Three small phone fixes",

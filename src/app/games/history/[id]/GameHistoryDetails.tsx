@@ -122,6 +122,8 @@ function PaymentBreakdown({
 }
 
 type GameHistoryDetailsProps = {
+  /** Shown straight under the results card. */
+  afterResults?: React.ReactNode;
   game: HistoricalGame;
   ranked: Array<{
     name: string;
@@ -186,6 +188,7 @@ type GameHistoryDetailsProps = {
 };
 
 export default function GameHistoryDetails({
+  afterResults,
   game,
   ranked,
   avatarMap,
@@ -352,7 +355,7 @@ export default function GameHistoryDetails({
         {activeTab === "standings" ? (
           <div className="flex flex-col gap-5">
             {/* Ranks Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-2">
+            <div className="hidden md:flex items-center justify-between border-b border-white/10 pb-4 mb-2">
               <div>
                 <h2 className="text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <Crown className="text-yellow-400" size={20} />
@@ -881,6 +884,7 @@ export default function GameHistoryDetails({
         )}
       </div>
     </div>
+    {afterResults}
     <GameReactions gameId={game.id} initialReactions={reactions} />
     <StoryOfTheNightCard story={story} />
     <StackTimelineChart timeline={stackTimeline} />

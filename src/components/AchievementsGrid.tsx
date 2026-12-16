@@ -6,6 +6,7 @@
 //
 // Rendering is fully synchronous off historicalGames — no Supabase calls.
 
+import { useState } from "react";
 import {
   Trophy, Swords, Flame, Coins, Wallet, Timer,
   Skull, Pizza, TrendingUp, TrendingDown, Star, Award,
@@ -77,6 +78,9 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
   });
 
   const unlockedCount = sorted.filter((b) => b.unlocked).length;
+  // Folded: what's been earned plus the three closest to being earned.
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? sorted : sorted.slice(0, unlockedCount + 3);
 
   return (
     <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4">
@@ -93,7 +97,7 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
-        {sorted.map((b) => {
+        {shown.map((b) => {
           const Icon = ACHIEVEMENT_ICONS[b.iconKey];
           const tokens = ACHIEVEMENT_THEME_TOKENS[b.theme];
           return (
@@ -160,6 +164,16 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
           );
         })}
       </div>
+      {sorted.length > unlockedCount + 3 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          className="mt-3 w-full min-h-11 rounded-xl border border-white/10 bg-black/20 text-xs font-black tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+        >
+          {showAll ? "Show fewer" : `Show all ${sorted.length}`}
+        </button>
+      )}
     </section>
   );
 }

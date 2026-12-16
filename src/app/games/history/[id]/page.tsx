@@ -295,12 +295,15 @@ export default async function HistoricalGamePage({
           <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
             {game.date}
           </h1>
-          <p className="text-white/50 text-sm mt-2">{game.location} · {game.duration}</p>
+          <p className="text-white/50 text-sm mt-2">
+            {game.location} · {game.duration}
+            <span className="md:hidden"> · {game.players.length} players</span>
+          </p>
         </div>
       </div>
 
       {/* Facts */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 shrink-0">
+      <div className="hidden md:grid md:grid-cols-4 gap-3 mb-4 shrink-0">
         {facts.map((f) => (
           <div
             key={f.label}
@@ -318,8 +321,6 @@ export default async function HistoricalGamePage({
           </div>
         ))}
       </div>
-
-      <UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />
 
       {/* Admin-only notes — private context for this session. RLS gates the
           server-side fetch, this conditional gates the render. */}
@@ -349,6 +350,7 @@ export default async function HistoricalGamePage({
         stackTimeline={stackTimeline}
         sideBets={sideBets}
         reactions={reactions}
+        afterResults={<UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />}
       />
     </main>
   );
