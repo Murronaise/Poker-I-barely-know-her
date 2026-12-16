@@ -9,9 +9,9 @@
 // Callers mount these only for a tick made just now, never because a game
 // that was already paid has rendered.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChipDisc } from "@/components/ChipStackShape";
+import { ChipGradientDefs, LoneChip, chipGradientIds } from "@/components/ChipStackShape";
 
 export const PAID_MOMENT_MS = 600;
 
@@ -63,6 +63,7 @@ export function PaidRowGlow() {
 
 /** The flipping chip and sparks. Put it inside a `relative` wrapper around the badge. */
 export function PaidBurst() {
+  const ids = chipGradientIds(useId());
   if (useReducedMotion()) return null;
   return (
     <span
@@ -94,7 +95,8 @@ export function PaidBurst() {
         transition={{ duration: 0.55, times: [0, 0.55, 1], ease: "easeOut" }}
       >
         <svg width="32" height="24" viewBox="0 0 32 24" className="overflow-visible">
-          <ChipDisc cx={16} y={9} rx={15} ry={8.5} thickness={5} base="#22c55e" dark="#14532d" />
+          <ChipGradientDefs ids={ids} palette={{ base: "#22c55e", dark: "#14532d" }} />
+          <LoneChip cx={16} cy={12} width={30} height={9} ids={ids} />
         </svg>
       </motion.span>
     </span>

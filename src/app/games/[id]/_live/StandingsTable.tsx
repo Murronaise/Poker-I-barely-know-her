@@ -71,7 +71,7 @@ function RowCells({
         {formatMoney(p.cashOut || 0)}
       </div>
       <div
-        className={`text-right font-black text-xl ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
+        className={`text-right font-black text-xl whitespace-nowrap ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
       >
         {winner && revealAt !== undefined ? (
           <motion.span

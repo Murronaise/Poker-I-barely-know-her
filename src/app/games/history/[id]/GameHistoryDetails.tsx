@@ -364,12 +364,13 @@ export default function GameHistoryDetails({
 
             {/* Winner Podium (Top 3) */}
             {ranked.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 mb-4 items-end pt-2 px-1">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 items-end pt-2 sm:px-1">
                 {/* 2nd Place */}
                 {ranked[1] && (
-                  <div className="flex flex-col items-center text-center p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
-                    <div className="absolute top-0 -translate-y-1/2 bg-slate-300/10 text-slate-300 border border-slate-300/20 text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
-                      2nd Place
+                  <div className="flex flex-col items-center text-center px-1 py-3 sm:p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
+                    <div className="absolute top-0 -translate-y-1/2 bg-slate-300/10 text-slate-300 border border-slate-300/20 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full">
+                      {/* The narrowest phones only have room for "2nd". */}
+                      2nd<span className="max-[359px]:hidden"> Place</span>
                     </div>
                     <div className="relative mt-2">
                       <PlayerAvatar
@@ -381,7 +382,7 @@ export default function GameHistoryDetails({
                     </div>
                     <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[1].name}</p>
                     {ranked[1].guest && <GuestTag className="mt-1" />}
-                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums">
+                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
                       {formatCurrency(ranked[1].net, true)}
                     </span>
                   </div>
@@ -389,8 +390,8 @@ export default function GameHistoryDetails({
 
                 {/* 1st Place */}
                 {ranked[0] && (
-                  <div className="flex flex-col items-center text-center p-4 bg-[#39FF14]/5 border border-[#39FF14]/20 rounded-2xl relative min-w-0 shadow-[0_0_20px_rgba(57,255,20,0.04)] scale-105 z-10">
-                    <div className="absolute top-0 -translate-y-1/2 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <div className="flex flex-col items-center text-center px-1 py-4 sm:p-4 bg-[#39FF14]/5 border border-[#39FF14]/20 rounded-2xl relative min-w-0 shadow-[0_0_20px_rgba(57,255,20,0.04)] scale-105 z-10">
+                    <div className="absolute top-0 -translate-y-1/2 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       <Crown size={9} className="fill-yellow-400 text-yellow-400" />
                       Winner
                     </div>
@@ -404,7 +405,7 @@ export default function GameHistoryDetails({
                     </div>
                     <p className="text-sm font-black text-white truncate w-full mt-2">{ranked[0].name}</p>
                     {ranked[0].guest && <GuestTag className="mt-1" />}
-                    <span className="text-sm font-black text-[#39FF14] mt-1 tabular-nums">
+                    <span className="text-sm font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
                       {formatCurrency(ranked[0].net, true)}
                     </span>
                   </div>
@@ -412,9 +413,10 @@ export default function GameHistoryDetails({
 
                 {/* 3rd Place */}
                 {ranked[2] && (
-                  <div className="flex flex-col items-center text-center p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
-                    <div className="absolute top-0 -translate-y-1/2 bg-amber-600/10 text-amber-500 border border-amber-600/20 text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
-                      3rd Place
+                  <div className="flex flex-col items-center text-center px-1 py-3 sm:p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
+                    <div className="absolute top-0 -translate-y-1/2 bg-amber-600/10 text-amber-500 border border-amber-600/20 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full">
+                      {/* The narrowest phones only have room for "3rd". */}
+                      3rd<span className="max-[359px]:hidden"> Place</span>
                     </div>
                     <div className="relative mt-2">
                       <PlayerAvatar
@@ -426,7 +428,7 @@ export default function GameHistoryDetails({
                     </div>
                     <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[2].name}</p>
                     {ranked[2].guest && <GuestTag className="mt-1" />}
-                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums">
+                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
                       {formatCurrency(ranked[2].net, true)}
                     </span>
                   </div>
