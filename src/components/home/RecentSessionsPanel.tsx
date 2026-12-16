@@ -8,6 +8,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
+import { rankTable } from "@/lib/guests";
 
 type Props = {
   games: HistoricalGame[];
@@ -21,9 +22,7 @@ type Props = {
 export default function RecentSessionsPanel({ games, loaded, avatarsLoading, avatarMap, riseDelayMs = 0 }: Props) {
   const recentSessions = useMemo(() => {
     return games.slice(0, 4).map((g) => {
-      const ranked = [...g.players]
-        .map((p) => ({ ...p, net: p.cashOut - p.buyIn }))
-        .sort((a, b) => b.net - a.net);
+      const ranked = rankTable(g);
       const winner = ranked[0];
       return {
         id: g.id,
@@ -31,7 +30,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
         duration: g.duration,
         blinds: g.blinds,
         pot: g.totalPot,
-        playerCount: g.players.length,
+        playerCount: ranked.length,
         winner: winner ? { name: winner.name, net: winner.net, cashOut: winner.cashOut, buyIn: winner.buyIn } : null,
       };
     });

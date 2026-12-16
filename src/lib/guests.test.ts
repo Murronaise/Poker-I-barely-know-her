@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalGame } from "./historical-games";
-import { checkGuestName, guestSettleLine, splitGuests, withGuests } from "./guests";
+import { checkGuestName, guestSettleLine, rankTable, splitGuests, withGuests } from "./guests";
 
 const base: HistoricalGame = {
   id: "g1",
@@ -21,6 +21,27 @@ describe("withGuests", () => {
     const g = withGuests({ ...base, guests: [{ name: "Dan", buyIn: 25, cashOut: 0, food: 0 }] });
     expect(g.guests).toBeUndefined();
     expect(g.players.map((p) => [p.name, p.guest])).toEqual([["Toby", undefined], ["Dan", true]]);
+  });
+});
+
+describe("rankTable", () => {
+  it("lets a guest who won the most come first and counts them in the table", () => {
+    const table = rankTable({ ...base, guests: [{ name: "Dan", buyIn: 25, cashOut: 75, food: 0 }] });
+    expect(table.map((p) => [p.name, p.net, p.guest])).toEqual([
+      ["Dan", 50, true],
+      ["Toby", 25, undefined],
+    ]);
+  });
+  it("ranks a guest-free game without reordering the stored rows", () => {
+    const game = {
+      ...base,
+      players: [
+        { name: "Kai", buyIn: 25, cashOut: 0, food: 0 },
+        { name: "Toby", buyIn: 25, cashOut: 50, food: 0 },
+      ],
+    };
+    expect(rankTable(game).map((p) => p.name)).toEqual(["Toby", "Kai"]);
+    expect(game.players.map((p) => p.name)).toEqual(["Kai", "Toby"]);
   });
 });
 

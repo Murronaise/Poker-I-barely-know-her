@@ -36,6 +36,7 @@ import CountUpNumber from "@/components/CountUpNumber";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
+import { withGuests } from "@/lib/guests";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
 // and falls back to a horizontal scroller with a visible swipe hint.
@@ -510,7 +511,7 @@ export default function StatsClient({
               </p>
               <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
                 <Calendar size={12} className="text-[#39FF14]/60" aria-hidden="true" />
-                {biggestGame.date} · {biggestGame.players.length}p
+                {biggestGame.date} · {withGuests(biggestGame).players.length}p
               </p>
             </div>
             <ChevronRight
@@ -536,7 +537,7 @@ export default function StatsClient({
               </p>
               <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
                 <Calendar size={12} className="text-white/40" aria-hidden="true" />
-                {smallestGame.date} · {smallestGame.players.length}p
+                {smallestGame.date} · {withGuests(smallestGame).players.length}p
               </p>
             </div>
             <ChevronRight

@@ -31,6 +31,7 @@ import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { formatCurrency, parseGameDate } from "@/lib/format";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { rankTable, withGuests } from "@/lib/guests";
 
 const parseDateParts = (dateStr: string) => {
   const d = parseGameDate(dateStr);
@@ -165,15 +166,9 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const filteredGames = useMemo(() => games.filter(game => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
-    const winner = [...game.players]
-      .map(p => ({ ...p, net: p.cashOut - p.buyIn }))
-      .sort((a, b) => b.net - a.net)[0];
-
     if (game.date.toLowerCase().includes(q)) return true;
-    // `winner` is undefined if the session has no players at all — an empty
-    // historical record. Treat that as a non-match rather than crashing.
-    if (winner && winner.name.toLowerCase().includes(q)) return true;
-    if (game.players.some(p => p.name.toLowerCase().includes(q))) return true;
+    // Everyone who sat at that table, one-night guests included.
+    if (withGuests(game).players.some(p => p.name.toLowerCase().includes(q))) return true;
     return false;
   }), [games, searchQuery]);
 
@@ -327,9 +322,8 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             <SkeletonList rows={4} />
           ) : filteredGames.length > 0 ? (
             filteredGames.map((game) => {
-            const winner = [...game.players]
-              .map((p) => ({ ...p, net: p.cashOut - p.buyIn }))
-              .sort((a, b) => b.net - a.net)[0] ?? null;
+            const table = rankTable(game);
+            const winner = table[0] ?? null;
             const isSelected = game.id === selectId;
             const cardHighlight = isSelected
               ? "border-[#22d3ee]/80 shadow-[0_0_30px_rgba(34,211,238,0.25)] ring-2 ring-[#22d3ee]/40 bg-[#22d3ee]/[0.03]"
@@ -392,7 +386,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                     <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5">Players</span>
                     <div className="flex items-center gap-1.5">
                       <Users size={12} className="text-white/40 shrink-0" />
-                      <span className="text-sm font-bold text-white/80">{game.players.length}</span>
+                      <span className="text-sm font-bold text-white/80">{table.length}</span>
                     </div>
                   </div>
                   {/* Pot */}
