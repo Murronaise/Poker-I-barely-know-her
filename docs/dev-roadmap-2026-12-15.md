@@ -20,8 +20,8 @@ The original review (`docs/site-review-2026-12-11.md`) is now fully worked
 through: every Must/Should item is shipped and live, and Toby closed out the
 remaining Nice-tier items on 15 Dec except two:
 
-- [ ] **B11** — Pay-winners should net off what they owe you (carried over)
-- [ ] **B12** — Make the stats agree: name merges + break-even nights (carried over)
+- [x] **B11** — Pay-winners should net off what they owe you (carried over) — shipped
+- [x] **B12** — Make the stats agree: name merges + break-even nights (carried over) — shipped
 
 Everything else below is **new** — proposed by me, not drawn from an existing
 backlog, because the earlier specialist reports (`docs/review-2026-12-11/`)
