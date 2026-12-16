@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.112",
+    date: "December 16, 2026",
+    summary: "A drumroll for tonight's results",
+    items: [
+      { type: "feature", text: "When a game ends, the final standings are now revealed one by one, from last place up to first, with a drumroll before the biggest winner lands in a shower of chips and confetti. It takes a few seconds, plays once per game, and a tap on the table skips it." },
+    ],
+  },
+  {
     version: "2.12.111",
     date: "December 16, 2026",
     summary: "The blind timer and How It Works chips match the charts",

@@ -28,11 +28,13 @@ type Piece = {
   size: number;
 };
 
-function makePieces(): Piece[] {
+function makePieces(amount: number): Piece[] {
   const rand = (min: number, max: number) => min + Math.random() * (max - min);
   const pieces: Piece[] = [];
-  for (let i = 0; i < CHIP_COUNT + CONFETTI_COUNT; i++) {
-    const chip = i < CHIP_COUNT;
+  const chips = Math.round(CHIP_COUNT * amount);
+  const total = chips + Math.round(CONFETTI_COUNT * amount);
+  for (let i = 0; i < total; i++) {
+    const chip = i < chips;
     pieces.push({
       id: i,
       kind: chip ? "chip" : "confetti",
@@ -49,10 +51,20 @@ function makePieces(): Piece[] {
   return pieces;
 }
 
-export default function AchievementBurst({ onDone }: { onDone?: () => void }) {
+export default function AchievementBurst({
+  onDone,
+  amount = 1,
+  originTop = "45%",
+}: {
+  onDone?: () => void;
+  /** Share of the full burst's chips and confetti, for lighter moments. */
+  amount?: number;
+  /** Where it bursts from, measured from the top of the screen. */
+  originTop?: number | string;
+}) {
   const reduceMotion = !!useReducedMotion();
   const [show, setShow] = useState(true);
-  const [pieces] = useState(makePieces);
+  const [pieces] = useState(() => makePieces(amount));
   const doneRef = useRef(onDone);
   useEffect(() => {
     doneRef.current = onDone;
@@ -74,7 +86,7 @@ export default function AchievementBurst({ onDone }: { onDone?: () => void }) {
       className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
       data-testid="achievement-burst"
     >
-      <div className="absolute left-1/2 top-[45%]">
+      <div className="absolute left-1/2" style={{ top: originTop }}>
         {pieces.map((p) => (
           <motion.span
             key={p.id}

@@ -1,5 +1,9 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Crown, Plus, Scale, UserRound, Users } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { Check, Plus, Scale, UserRound, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
 import GameReactions from "@/components/GameReactions";
@@ -7,7 +11,9 @@ import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
 import { GuestBadge } from "./PlayerRosterRows";
-import { formatMoney, formatMoneyPence } from "@/lib/money";
+import StandingsTable from "./StandingsTable";
+import { formatMoneyPence } from "@/lib/money";
+import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
 
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
@@ -65,6 +71,16 @@ export default function ResultsScreen({
   const guests = ranked.filter((p) => p.guest);
   const registered = players.filter((p) => !p.guest);
 
+  // AN2: the drumroll reveal plays the first time this game's results appear,
+  // and never for people who've asked their device for reduced motion.
+  const reduceMotion = !!useReducedMotion();
+  const [revealing, setRevealing] = useState(
+    () => !reduceMotion && shouldReveal({ gameId, playerCount: players.length }),
+  );
+  useEffect(() => {
+    markRevealed(gameId);
+  }, [gameId]);
+
   return (
     <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
       {isTest && <TestGameBanner ended />}
@@ -81,51 +97,11 @@ export default function ResultsScreen({
           </div>
         </div>
 
-        {/* Mobile portrait can't fit the money columns side-by-side.
-            Wrapping in a horizontal scroll container with a min-width
-            keeps every column readable instead of being crushed
-            off-screen. */}
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-          <div className="overflow-x-auto">
-            <div className="min-w-[560px]">
-              <div className="grid grid-cols-4 gap-4 px-5 py-3 border-b border-white/10 bg-black/40 text-sm font-bold text-white/40 uppercase tracking-wider">
-                <div>Player</div>
-                <div className="text-right">Buy-in</div>
-                <div className="text-right">Cash Out</div>
-                <div className="text-right text-[#39FF14]">Game Profit</div>
-              </div>
-              <div className="divide-y divide-white/5">
-                {ranked.map((p, i) => (
-                  <div
-                    key={p.name}
-                    className="grid grid-cols-4 gap-4 px-5 py-3 items-center hover:bg-white/5 transition-colors"
-                  >
-                    <div className="font-bold flex items-center gap-2">
-                      {/* Crown is always in the DOM so the column
-                          width doesn't jump when the leader changes
-                          between players. */}
-                      <Crown
-                        size={14}
-                        className={`shrink-0 ${i === 0 ? "text-yellow-400" : "invisible"}`}
-                      />
-                      <span>{p.name}</span>
-                      {p.guest && <GuestBadge />}
-                    </div>
-                    <div className="text-right text-white/70 text-base">{formatMoney(p.buyIn)}</div>
-                    <div className="text-right text-white/70 text-base">{formatMoney(p.cashOut || 0)}</div>
-                    <div
-                      className={`text-right font-black text-xl ${
-                        p.net >= 0 ? "text-[#39FF14]" : "text-red-400"
-                      }`}
-                    >
-                      {formatMoney(p.net, { signed: true })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <StandingsTable
+          ranked={ranked}
+          revealing={revealing}
+          onRevealDone={() => setRevealing(false)}
+        />
 
         {hasDiscrepancy && (
           <div className="mt-4 flex items-start gap-3 bg-yellow-400/5 border border-yellow-400/20 rounded-xl px-4 py-3">
@@ -194,11 +170,15 @@ export default function ResultsScreen({
           </Link>
         </div>
 
-        {saved && !isTest && (
+        {/* Held back until the reveal is over, so they can't give away the
+            winner or set off their own confetti first. */}
+        {!revealing && saved && !isTest && (
           <UnlockedAchievements gameId={gameId} players={registered} location={venue} />
         )}
 
-        <LeaderboardShifts gameId={gameId} players={registered} location={venue} />
+        {!revealing && (
+          <LeaderboardShifts gameId={gameId} players={registered} location={venue} />
+        )}
       </div>
     </main>
   );
