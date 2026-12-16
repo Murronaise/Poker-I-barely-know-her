@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.111",
+    date: "December 16, 2026",
+    summary: "The blind timer and How It Works chips match the charts",
+    items: [
+      { type: "improvement", text: "The little chip stack on the live table's blind timer, and the stacks in the How It Works animations, now use the same side-on chips as the charts." },
+    ],
+  },
+  {
     version: "2.12.110",
     date: "December 16, 2026",
     summary: "Redesigned the chip-stack charts, especially losing stacks",

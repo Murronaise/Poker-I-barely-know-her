@@ -1,5 +1,3 @@
-"use client";
-
 // Chip-stack SVG shape: a drop-in custom shape for a Recharts <Bar> that
 // draws each bar as a stack of poker chips instead of a flat rectangle.
 // Shared by the lifetime-profit chart (Home, Leaderboards) and the Stats
@@ -11,12 +9,13 @@
 // above the plot (CSS `chip-drop` keyframes in globals.css) so the chart must
 // not clip them, and Recharts' own bar animation would fight the drop.
 //
-// The chips here are drawn side-on (a dead-on elevation of the stack, no top
-// face/ellipse) rather than the bird's-eye view ChipDisc below uses: a top
-// perspective reads fine for a stack growing up but wrong for one hanging
-// below a zero line (UI-1). ChipDisc keeps its own look because
-// ChipStackTimer and the how-it-works demos draw single small chips, not
-// tall stacks, so they don't hit that problem.
+// The chips are drawn side-on (a dead-on elevation of the stack, no top
+// face/ellipse): a bird's-eye view reads fine for a stack growing up but wrong
+// for one hanging below a zero line (UI-1). The pieces that make up that look
+// (ChipGradientDefs, SideChip, ChipShade, ChipContactShadow) are exported so
+// the blind-level timer and the how-it-works demos, which are plain SVGs, draw
+// the same chips. ChipDisc below is the one flat top-down icon left, for the
+// single chips that hop between players in the settle-up demo.
 
 export type ChipPalette = {
   /** Top face of each chip. */
@@ -43,9 +42,8 @@ type ChipStackProps = {
 };
 
 /**
- * One isometric chip (side wall, white edge stripes, top face with dashed
- * ring). Used by the blind-level timer (ChipStackTimer) and the how-it-works
- * demos, which draw a single small chip or two rather than a tall stack.
+ * One flat top-down chip (side wall, white edge stripes, top face with dashed
+ * ring), for a lone chip used as an icon. Stacks use SideChip instead.
  * Render inside an <svg>. `y` is the centre of the chip's top face.
  */
 export function ChipDisc(props: {
@@ -143,6 +141,134 @@ function ChipSideSlice(props: {
   );
 }
 
+export type ChipGradientIds = {
+  light: string;
+  color: string;
+  shade: string;
+  contact: string;
+};
+
+/** Gradient ids for one stack. `key` must be unique among the SVGs on the page. */
+export function chipGradientIds(key: string): ChipGradientIds {
+  const safeKey = key.replace(/[^a-zA-Z0-9_-]/g, "_") || "chip";
+  return {
+    light: `chip-light-${safeKey}`,
+    color: `chip-color-${safeKey}`,
+    shade: `chip-shade-${safeKey}`,
+    contact: `chip-contact-${safeKey}`,
+  };
+}
+
+/** The gradients SideChip, ChipShade and ChipContactShadow paint with. */
+export function ChipGradientDefs({ ids, palette }: { ids: ChipGradientIds; palette: ChipPalette }) {
+  return (
+    <defs>
+      <linearGradient id={ids.light} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="100%" stopColor="#d7dbd8" />
+      </linearGradient>
+      <linearGradient id={ids.color} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={palette.base} />
+        <stop offset="100%" stopColor={palette.dark} />
+      </linearGradient>
+      {/* Cylindrical edge-darkening + a gloss sweep across the whole
+          stack: the only cue for roundness now that there's no top face. */}
+      <linearGradient id={ids.shade} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#000000" stopOpacity={0.5} />
+        <stop offset="10%" stopColor="#000000" stopOpacity={0.08} />
+        <stop offset="24%" stopColor="#000000" stopOpacity={0} />
+        <stop offset="40%" stopColor="#000000" stopOpacity={0} />
+        <stop offset="46%" stopColor="#ffffff" stopOpacity={0.3} />
+        <stop offset="54%" stopColor="#ffffff" stopOpacity={0.08} />
+        <stop offset="70%" stopColor="#000000" stopOpacity={0} />
+        <stop offset="88%" stopColor="#000000" stopOpacity={0.08} />
+        <stop offset="100%" stopColor="#000000" stopOpacity={0.5} />
+      </linearGradient>
+      <radialGradient id={ids.contact} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#000000" stopOpacity={0.5} />
+        <stop offset="70%" stopColor="#000000" stopOpacity={0} />
+      </radialGradient>
+    </defs>
+  );
+}
+
+/**
+ * One chip seen side-on: the checkered edge plus the line along its top, which
+ * is a highlight if the chip faces open air and a shadow if another chip sits
+ * on it. `index` is its place in the stack and varies the pattern.
+ */
+export function SideChip({
+  x,
+  y,
+  width,
+  height,
+  index,
+  topExposed,
+  ids,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  index: number;
+  topExposed: boolean;
+  ids: ChipGradientIds;
+}) {
+  return (
+    <g style={{ filter: `brightness(${BRIGHTNESS_CYCLE[index % BRIGHTNESS_CYCLE.length]})` }}>
+      <ChipSideSlice
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        phase={(index % 2) as 0 | 1}
+        lightGradId={ids.light}
+        colorGradId={ids.color}
+      />
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={1.5}
+        fill={topExposed ? "#ffffff" : "#000000"}
+        opacity={topExposed ? 0.35 : 0.55}
+      />
+    </g>
+  );
+}
+
+/** The rounding-and-gloss overlay. Lay it over one chip or a whole stack. */
+export function ChipShade({
+  x,
+  y,
+  width,
+  height,
+  ids,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  ids: ChipGradientIds;
+}) {
+  return <rect x={x} y={y} width={width} height={height} fill={`url(#${ids.shade})`} pointerEvents="none" />;
+}
+
+/** The soft shadow under a stack of chips `width` wide whose bottom is at `y`. */
+export function ChipContactShadow({
+  cx,
+  y,
+  width,
+  ids,
+}: {
+  cx: number;
+  y: number;
+  width: number;
+  ids: ChipGradientIds;
+}) {
+  return <ellipse cx={cx} cy={y + 1} rx={(width / 2) * 0.95} ry={4} fill={`url(#${ids.contact})`} />;
+}
+
 export function ChipStackShape(props: ChipStackProps) {
   const {
     x = 0,
@@ -174,17 +300,9 @@ export function ChipStackShape(props: ChipStackProps) {
   // hang down from it (bar top).
   const baseLine = top + barHeight;
   const zeroLine = top;
-  const { base: baseColor, dark: darkColor } = palette
-    ? palette(payload)
-    : isPositive
-      ? GREEN
-      : RED;
+  const colours = palette ? palette(payload) : isPositive ? GREEN : RED;
   const id = String(payload[idKey] ?? "");
-  const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "_") || "chip";
-  const lightGradId = `chip-light-${safeId}`;
-  const colorGradId = `chip-color-${safeId}`;
-  const shadeGradId = `chip-shade-${safeId}`;
-  const contactGradId = `chip-contact-${safeId}`;
+  const ids = chipGradientIds(id);
 
   // The chip whose top edge faces open air rather than another chip: the
   // highest one on screen, which is the last one built for a positive stack
@@ -196,31 +314,16 @@ export function ChipStackShape(props: ChipStackProps) {
     const chipY = isPositive
       ? baseLine - chipThickness * (i + 1)
       : zeroLine + chipThickness * i;
-    const delay = `${i * 60}ms`;
-    const brightness = BRIGHTNESS_CYCLE[i % BRIGHTNESS_CYCLE.length];
-    const isTopExposed = i === topExposedIndex;
     chips.push(
-      <g
-        key={`${id}-${i}`}
-        className="chip-drop"
-        style={{ animationDelay: delay, filter: `brightness(${brightness})` }}
-      >
-        <ChipSideSlice
+      <g key={`${id}-${i}`} className="chip-drop" style={{ animationDelay: `${i * 60}ms` }}>
+        <SideChip
           x={cx - rx}
           y={chipY}
           width={rx * 2}
           height={chipThickness}
-          phase={(i % 2) as 0 | 1}
-          lightGradId={lightGradId}
-          colorGradId={colorGradId}
-        />
-        <rect
-          x={cx - rx}
-          y={chipY}
-          width={rx * 2}
-          height={1.5}
-          fill={isTopExposed ? "#ffffff" : "#000000"}
-          opacity={isTopExposed ? 0.35 : 0.55}
+          index={i}
+          topExposed={i === topExposedIndex}
+          ids={ids}
         />
       </g>,
     );
@@ -231,43 +334,10 @@ export function ChipStackShape(props: ChipStackProps) {
 
   return (
     <g>
-      <defs>
-        <linearGradient id={lightGradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#d7dbd8" />
-        </linearGradient>
-        <linearGradient id={colorGradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={baseColor} />
-          <stop offset="100%" stopColor={darkColor} />
-        </linearGradient>
-        {/* Cylindrical edge-darkening + a gloss sweep across the whole
-            stack: the only cue for roundness now that there's no top face. */}
-        <linearGradient id={shadeGradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#000000" stopOpacity={0.5} />
-          <stop offset="10%" stopColor="#000000" stopOpacity={0.08} />
-          <stop offset="24%" stopColor="#000000" stopOpacity={0} />
-          <stop offset="40%" stopColor="#000000" stopOpacity={0} />
-          <stop offset="46%" stopColor="#ffffff" stopOpacity={0.3} />
-          <stop offset="54%" stopColor="#ffffff" stopOpacity={0.08} />
-          <stop offset="70%" stopColor="#000000" stopOpacity={0} />
-          <stop offset="88%" stopColor="#000000" stopOpacity={0.08} />
-          <stop offset="100%" stopColor="#000000" stopOpacity={0.5} />
-        </linearGradient>
-        <radialGradient id={contactGradId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#000000" stopOpacity={0.5} />
-          <stop offset="70%" stopColor="#000000" stopOpacity={0} />
-        </radialGradient>
-      </defs>
+      <ChipGradientDefs ids={ids} palette={colours} />
       {chips}
-      <rect
-        x={cx - rx}
-        y={stackTop}
-        width={rx * 2}
-        height={stackBottom - stackTop}
-        fill={`url(#${shadeGradId})`}
-        pointerEvents="none"
-      />
-      <ellipse cx={cx} cy={stackBottom + 1} rx={rx * 0.95} ry={4} fill={`url(#${contactGradId})`} />
+      <ChipShade x={cx - rx} y={stackTop} width={rx * 2} height={stackBottom - stackTop} ids={ids} />
+      <ChipContactShadow cx={cx} y={stackBottom} width={rx * 2} ids={ids} />
     </g>
   );
 }
