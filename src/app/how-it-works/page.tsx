@@ -106,6 +106,10 @@ const SECTIONS: Section[] = [
         body: "Everyone's buy-in is logged as they sit down. If you go again, the host taps a rebuy button and it's added to your total. Every tap goes in a log, so a slip can be fixed afterwards.",
       },
       {
+        heading: "Guests for one night",
+        body: "Brought a mate who isn't a regular? The host can add them as a guest for the night, with a name and a buy-in. They're tagged Guest, and they don't have an account, so you settle up with them in person.",
+      },
+      {
         heading: "Bust-outs and cash-outs",
         body: "When you're out, the host taps Bust. When you leave with chips, they enter what you cashed out. The app works out your profit or loss for the night from that: what you took out minus what you put in.",
       },
@@ -119,7 +123,7 @@ const SECTIONS: Section[] = [
       },
       {
         heading: "When the night ends",
-        body: "The host ends the game and it's saved to the history. From then on it counts towards the stats and leaderboards.",
+        body: "The host ends the game and it's saved to the history. From then on it counts towards the stats and leaderboards. Everyone who played can then react to the night with an emoji, and the reactions show on the game's history page too.",
       },
     ],
     link: { href: "/games", label: "Go to Games" },
@@ -202,7 +206,7 @@ const SECTIONS: Section[] = [
       },
       {
         heading: "Something looks wrong?",
-        body: "Tell the host. They can fix a game's numbers after it's been saved, and the changes show up everywhere.",
+        body: "Tell the host, or tap Send Feedback in the menu (under More on a phone, in your account menu on a computer) to send them a bug or an idea from inside the app. They can fix a game's numbers after it's been saved, and the changes show up everywhere.",
       },
       {
         heading: "What's new",

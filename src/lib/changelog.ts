@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.116",
+    date: "December 16, 2026",
+    summary: "How It Works now covers guests, reactions and Send Feedback",
+    items: [
+      { type: "improvement", text: "The How It Works guide now mentions guests (a one-night guest at the live table), emoji reactions on a finished game, and the Send Feedback button for reporting a bug or sending an idea." },
+      { type: "improvement", text: "On a phone, the \"Latest\" tag on the newest day in What's New now sits with its Major and Minor labels instead of pushing that day's date out of line with the days below." },
+    ],
+  },
+  {
     version: "2.12.115",
     date: "December 16, 2026",
     summary: "A padlock moment when a poker night locks in",
