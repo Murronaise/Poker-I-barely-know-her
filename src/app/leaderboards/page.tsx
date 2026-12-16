@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Trophy, Crown, Medal, ArrowUpRight, ArrowDownRight, Minus, Swords } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
+import CountUpNumber from "@/components/CountUpNumber";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 import { getSharedData } from "@/lib/shared-data";
 import {
@@ -362,7 +363,7 @@ export default async function LeaderboardsPage({
                         isNegativeFormatted(row?.value) ? "text-red-400" : "text-[#39FF14]"
                       }`}
                     >
-                      {row?.value || ""}
+                      <CountUpNumber text={row?.value || ""} />
                     </p>
                   </div>
                 </div>

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Activity, Coins, Users, TrendingUp, ChevronRight } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { Skeleton } from "@/components/Skeleton";
+import CountUpNumber from "@/components/CountUpNumber";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -138,7 +139,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
                   </p>
                   {s.ready ? (
                     <p className="text-base sm:text-lg lg:text-xl font-black text-white tabular-nums truncate animate-count-pop">
-                      {s.value}
+                      <CountUpNumber text={s.value} />
                     </p>
                   ) : (
                     <Skeleton className="mt-1 h-6 w-16" />

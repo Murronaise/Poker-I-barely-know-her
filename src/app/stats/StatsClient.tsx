@@ -32,6 +32,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
+import CountUpNumber from "@/components/CountUpNumber";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
@@ -304,7 +305,7 @@ export default function StatsClient({
                   {m.label}
                 </p>
                 <p className="text-base sm:text-lg md:text-xl font-black text-white truncate tabular-nums">
-                  {m.value}
+                  <CountUpNumber text={m.value} />
                   {m.suffix ? (
                     <span className="ml-1 text-xs font-bold text-white/40 tracking-wider">
                       {m.suffix}
@@ -505,7 +506,7 @@ export default function StatsClient({
                 Biggest Pot
               </p>
               <p className="text-2xl font-black text-[#39FF14] tabular-nums">
-                {formatCurrency(biggestGame.totalPot)}
+                <CountUpNumber text={formatCurrency(biggestGame.totalPot)} />
               </p>
               <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
                 <Calendar size={12} className="text-[#39FF14]/60" aria-hidden="true" />
@@ -531,7 +532,7 @@ export default function StatsClient({
                 Smallest Pot
               </p>
               <p className="text-2xl font-black text-white/80 tabular-nums">
-                {formatCurrency(smallestGame.totalPot)}
+                <CountUpNumber text={formatCurrency(smallestGame.totalPot)} />
               </p>
               <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
                 <Calendar size={12} className="text-white/40" aria-hidden="true" />
@@ -564,7 +565,7 @@ export default function StatsClient({
                 Biggest Pot
               </span>
               <span className="text-xl font-black text-[#39FF14] tabular-nums">
-                {formatCurrency(biggestGame.totalPot)}
+                <CountUpNumber text={formatCurrency(biggestGame.totalPot)} />
               </span>
               <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
                 {biggestGame.date}
@@ -607,7 +608,7 @@ export default function StatsClient({
                   Biggest Single-Night Win
                 </span>
                 <span className="text-xl font-black text-orange-400 tabular-nums">
-                  {formatCurrency(biggestSingleWin.net, true)}
+                  <CountUpNumber text={formatCurrency(biggestSingleWin.net, true)} />
                 </span>
                 <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
                   {biggestSingleWin.player} · {biggestSingleWin.game.date}
