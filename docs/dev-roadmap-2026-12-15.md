@@ -390,7 +390,7 @@ The dealing-machine card-tracking vision and live hand-strength assistance
 no hardware, nothing scoped. Revisit once the camera or dealing machine
 actually exists.
 
-## Round 7 (16 Dec) — more animated moments, Toby's own request · **Approved**
+## Round 7 (16 Dec) — more animated moments, Toby's own request · **Built, merged and deployed**
 
 Toby asked where animation could still add something across the app. Surveyed
 what already has a bespoke, high-fidelity animated moment (the chip-drop on
@@ -406,6 +406,15 @@ proposed the gaps below. Toby picked all four.
 | AN4 | **Bring the poll lock-in flourish to the real Polls page.** The padlock-closing animation already exists as a mockup on the How It Works page (UX2-4's `LockInDemo.tsx`) — reuse that visual language for when a night actually locks in on `/games/poll`. | Sonnet / low-medium | B |
 
 **My take:** AN1 and AN2 are the ones with real emotional weight (money and the night's outcome); AN3 and AN4 are smaller, broadly-applicable polish. All four are independent — different files, safe to build in parallel.
+
+**Shipped 16 Dec.** AN3 (stat count-up) and AN4 (poll lock-in) verified for real in a
+local preview — Home, Leaderboards, Stats and the Polls page all render correctly,
+375px included. AN1 (paid flourish) and AN2 (results drumroll) only reach real UI
+behind a live-game/admin flow that can't be driven from a local preview without
+touching production data, so those two were verified by their build sessions on a
+throwaway preview page with fake data, not on the real signed-in screens — worth
+a glance on the next real game night to confirm the paid-tick flourish and the
+end-of-game reveal look right in practice.
 
 ---
 
