@@ -19,6 +19,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { fetchPushSendRefs } from "@/lib/push-sends";
 import { gameDateKey } from "@/lib/format";
 import { fetchEffectiveGames } from "@/lib/game-store";
+import { withGuests } from "@/lib/guests";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import { foldIcsLine as foldLine } from "@/lib/ics-fold";
@@ -241,7 +242,7 @@ export async function GET(): Promise<NextResponse> {
     lines.push(`DTSTART;VALUE=DATE:${start}`);
     // See the SEQUENCE comment in pushTimedEvent above — same limitation.
     lines.push("SEQUENCE:0");
-    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${g.players.length} players · ${formatMoney(g.totalPot)}`)}`));
+    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${withGuests(g).players.length} players · ${formatMoney(g.totalPot)}`)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(g.location)}`));
     lines.push(foldLine(`DESCRIPTION:${icsEscape(`Duration ${g.duration} · Blinds ${g.blinds}`)}`));
     lines.push("END:VEVENT");

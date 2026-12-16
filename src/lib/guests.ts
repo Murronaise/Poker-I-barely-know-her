@@ -25,6 +25,15 @@ export function withGuests(game: HistoricalGame): HistoricalGame {
   };
 }
 
+/** One game's whole table, guests included, biggest net (cash-out − buy-in)
+ * first. Use this to name a game's winner: `game.players` alone would crown the
+ * best registered player even when a guest won more. */
+export function rankTable(game: HistoricalGame): (HistoricalPlayer & { net: number })[] {
+  return withGuests(game)
+    .players.map((p) => ({ ...p, net: p.cashOut - p.buyIn }))
+    .sort((a, b) => b.net - a.net);
+}
+
 /** Split a flat list of player rows into registered players and guests. */
 export function splitGuests<T extends { guest?: boolean }>(
   rows: readonly T[],

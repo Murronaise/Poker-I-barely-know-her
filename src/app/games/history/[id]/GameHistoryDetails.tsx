@@ -58,6 +58,17 @@ const getProviderStyle = (provider: PaymentProvider): string => {
 };
 
 
+/** Small "Guest" pill next to a one-night guest's name. */
+function GuestTag({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300 ${className}`}
+    >
+      Guest
+    </span>
+  );
+}
+
 /** A standings row: a link to the player's profile, or a plain box for a
  * one-night guest (they have no profile page). */
 function RankRow({
@@ -369,6 +380,7 @@ export default function GameHistoryDetails({
                       />
                     </div>
                     <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[1].name}</p>
+                    {ranked[1].guest && <GuestTag className="mt-1" />}
                     <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums">
                       {formatCurrency(ranked[1].net, true)}
                     </span>
@@ -391,6 +403,7 @@ export default function GameHistoryDetails({
                       />
                     </div>
                     <p className="text-sm font-black text-white truncate w-full mt-2">{ranked[0].name}</p>
+                    {ranked[0].guest && <GuestTag className="mt-1" />}
                     <span className="text-sm font-black text-[#39FF14] mt-1 tabular-nums">
                       {formatCurrency(ranked[0].net, true)}
                     </span>
@@ -412,6 +425,7 @@ export default function GameHistoryDetails({
                       />
                     </div>
                     <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[2].name}</p>
+                    {ranked[2].guest && <GuestTag className="mt-1" />}
                     <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums">
                       {formatCurrency(ranked[2].net, true)}
                     </span>
@@ -445,11 +459,7 @@ export default function GameHistoryDetails({
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-sm text-white group-hover:text-[#39FF14] transition-colors truncate flex items-center gap-1.5">
                           <span className="truncate">{p.name}</span>
-                          {p.guest && (
-                            <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300">
-                              Guest
-                            </span>
-                          )}
+                          {p.guest && <GuestTag />}
                         </p>
                       </div>
                     </div>

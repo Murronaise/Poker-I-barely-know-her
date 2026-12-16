@@ -27,6 +27,21 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.117",
+    date: "December 16, 2026",
+    summary: "Guests show up properly in the night they played",
+    items: [
+      {
+        type: "fix",
+        text: "If a one-night guest won the most, Recent on Home and the Games list now name them as the winner instead of the next-best regular.",
+      },
+      {
+        type: "fix",
+        text: "Guests are now counted in a night's player number and found when you search the Games list by name. The top-three podium marks them with a Guest tag.",
+      },
+    ],
+  },
+  {
     version: "2.12.116",
     date: "December 16, 2026",
     summary: "Past games read properly on phones",
