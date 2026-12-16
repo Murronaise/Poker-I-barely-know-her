@@ -382,13 +382,20 @@ actually exists.
 - **Fixed and shipped, 15 Dec:** BUG1-BUG18, from Toby's own testing. All 18
   are live in production, same day. BUG7 (Cash Out busting the player) was
   the highest-priority fix — real money, live table, every game night.
-- **Approved, ready to build:** Q1-Q5, M1, M3, M4, M5, R2, R3, R6, FB1,
-  UX2-1, UX2-3, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9, UI-10, UI-11, UI-12, UI-13, UI-14, CH1, CH2.
-- **Approved, needs a design pass first:** UI-1 (chip-stack rework,
-  especially negative stacks).
-- **Confirmed feasible, scoped, ready to design:** the CCTV clip-capture
-  feature (replaces old R1) — camera, bridge and trigger logic all confirmed
-  with Toby on 15 Dec.
+- **Built, merged and deployed, 15-16 Dec:** every other approved item on
+  this roadmap. Both tracks' full build order: Q1-Q5, M1, M3, M4, M5, R2,
+  R3, R6, B11, B12, FB1, UX2-1, UX2-3, UI-2 through UI-14, CH1, CH2. FB1
+  shipped named (Toby's call, via the app). CH1's migration (feedback
+  status widened to 5 steps + admin public notes) is applied — the
+  "Coming up" section is live, not just the code.
+- **Only two roadmap items left, both need Toby, not more autonomous
+  building:**
+  - **UI-1** (chip-stack rework, especially negative stacks) — needs a
+    design pass/mockup decision first, not a quick tweak.
+  - **CCTV clip-capture** (replaces old R1) — scoped and confirmed
+    feasible, but needs a design-first pass on the Home Assistant
+    automation shape (for Toby to build/import) before any poker-tracker
+    code, and testing needs Toby's actual camera.
 - **Dropped:** L1 (tournament mode), L2 (H5's remainder, parked with it),
   M2 (IOU ledger), R4 (monthly digest), R5 (buy-in cap), UX2-2 (PWA
   shortcuts).
