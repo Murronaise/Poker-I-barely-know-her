@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   // the favicon <link> on top of this.
   icons: {
     apple: [
-      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/icons/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
     ],
   },
   appleWebApp: {

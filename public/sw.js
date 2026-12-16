@@ -21,7 +21,7 @@
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v4";
+const CACHE_VERSION = "poker-tracker-v5";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico"];
 

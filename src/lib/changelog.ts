@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.125",
+    date: "December 16, 2026",
+    summary: "A new app icon",
+    items: [
+      { type: "improvement", text: "The app icon now matches the chip in the top left of the app. If your home screen still shows the old one on iPhone, remove the app and add it again." },
+    ],
+  },
+  {
     version: "2.12.124",
     date: "December 16, 2026",
     summary: "New looks for results, leaderboards and profiles",
