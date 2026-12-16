@@ -79,6 +79,37 @@ function RankRow({
   );
 }
 
+/** The buy-in / cash-out / food figures behind a payment. Label sits above the
+ * figures on phones, and each figure stays on one line. */
+function PaymentBreakdown({
+  buyInPence,
+  cashOutPence,
+  foodPence,
+}: {
+  buyInPence: number;
+  cashOutPence: number;
+  foodPence: number;
+}) {
+  const parts = [
+    { label: "Buy-in", pence: buyInPence },
+    { label: "Cash-out", pence: cashOutPence },
+    { label: "Food", pence: foodPence },
+  ].filter((part) => part.pence > 0);
+
+  return (
+    <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-3 text-xs text-white/40 font-mono">
+      <span>Breakdown:</span>
+      <span className="flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
+        {parts.map((part) => (
+          <span key={part.label} className="whitespace-nowrap">
+            {part.label} {formatCurrency(part.pence / 100)}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 type GameHistoryDetailsProps = {
   game: HistoricalGame;
   ranked: Array<{
@@ -398,7 +429,7 @@ export default function GameHistoryDetails({
                     key={p.name}
                     guest={p.guest}
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="bg-white/[0.02] border border-white/5 hover:border-white/15 rounded-xl p-3 flex items-center justify-between gap-4 hover:bg-white/[0.04] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-200 group"
+                    className="bg-white/[0.02] border border-white/5 hover:border-white/15 rounded-xl p-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2 hover:bg-white/[0.04] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-200 group"
                   >
                     {/* Left: Rank, Avatar, Name */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -420,18 +451,6 @@ export default function GameHistoryDetails({
                             </span>
                           )}
                         </p>
-                        {/* Mobile view sub-stats */}
-                        <div className="flex items-center gap-2 mt-0.5 text-xs text-white/40 font-semibold md:hidden">
-                          <span>In: {formatCurrency(p.buyIn)}</span>
-                          <span>·</span>
-                          <span>Out: {formatCurrency(p.cashOut)}</span>
-                          {p.food > 0 && (
-                            <>
-                              <span>·</span>
-                              <span className="text-yellow-400/80">Food: {formatCurrency(p.food)}</span>
-                            </>
-                          )}
-                        </div>
                       </div>
                     </div>
 
@@ -464,6 +483,15 @@ export default function GameHistoryDetails({
                       >
                         {formatCurrency(p.net, true)}
                       </span>
+                    </div>
+
+                    {/* Phones: sub-stats on their own line, so Food never runs into the profit badge */}
+                    <div className="basis-full flex flex-wrap items-center gap-x-4 gap-y-0.5 pl-8 text-xs text-white/40 font-semibold tabular-nums md:hidden">
+                      <span className="whitespace-nowrap">In: {formatCurrency(p.buyIn)}</span>
+                      <span className="whitespace-nowrap">Out: {formatCurrency(p.cashOut)}</span>
+                      {p.food > 0 && (
+                        <span className="whitespace-nowrap text-yellow-400/80">Food: {formatCurrency(p.food)}</span>
+                      )}
                     </div>
                   </RankRow>
                 );
@@ -647,17 +675,7 @@ export default function GameHistoryDetails({
                               </p>
                             </div>
 
-                            {/* Details: small mono box */}
-                            <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs text-white/40 font-mono">
-                              <span>Breakdown:</span>
-                              <span className="tabular-nums">
-                                {[
-                                  s.buyInPence > 0 ? `Buy-in ${formatCurrency(s.buyInPence / 100)}` : null,
-                                  s.cashOutPence > 0 ? `Cash-out ${formatCurrency(s.cashOutPence / 100)}` : null,
-                                  s.foodPence > 0 ? `Food ${formatCurrency(s.foodPence / 100)}` : null,
-                                ].filter(Boolean).join(" · ")}
-                              </span>
-                            </div>
+                            <PaymentBreakdown {...s} />
 
                             {/* Footer actions: settle state/links + button */}
                             <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 flex-wrap">
@@ -781,17 +799,7 @@ export default function GameHistoryDetails({
                               </p>
                             </div>
 
-                            {/* Details: small mono box */}
-                            <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs text-white/40 font-mono">
-                              <span>Breakdown:</span>
-                              <span className="tabular-nums">
-                                {[
-                                  p.buyInPence > 0 ? `Buy-in ${formatCurrency(p.buyInPence / 100)}` : null,
-                                  p.cashOutPence > 0 ? `Cash-out ${formatCurrency(p.cashOutPence / 100)}` : null,
-                                  p.foodPence > 0 ? `Food ${formatCurrency(p.foodPence / 100)}` : null,
-                                ].filter(Boolean).join(" · ")}
-                              </span>
-                            </div>
+                            <PaymentBreakdown {...p} />
 
                             {/* Footer actions: settle state/links + button */}
                             <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 flex-wrap">
