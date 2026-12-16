@@ -1,7 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { COUNT_UP_MS, countFrame, easeOutCubic, parseCountable } from "@/lib/count-up";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { COUNT_UP_MS, canCountUp, countFrame, easeOutCubic, parseCountable } from "@/lib/count-up";
+
+const subscribeNever = () => () => {};
 
 type Props = {
   /** The final text, already formatted by the page (formatMoney, String(n), …). */
@@ -16,9 +18,11 @@ type Props = {
  * - Animates once: when it first mounts on screen (or as soon as it scrolls
  *   into view, for figures below the fold). Later re-renders or new text
  *   show the new value straight away, so an unrelated update never replays it.
- * - Server-rendered and first paint show the final text, so the HTML stays
- *   correct with no JavaScript and no flash of "0" on pages that are already
- *   showing their numbers.
+ * - The server renders the final text, so the HTML stays correct with no
+ *   JavaScript. On a full page load that figure is already on screen before
+ *   the JavaScript arrives, so it stays put: dropping it to zero to count up
+ *   again would look like a glitch. It only counts when the zero can be in
+ *   place before the number is first seen (see canCountUp).
  * - Respects prefers-reduced-motion: the final text, no animation.
  * - Text without exactly one number is shown as it is (see parseCountable).
  */
@@ -27,6 +31,10 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
   // The text on first mount. The count-up is decided once, from that text;
   // a later change to `text` just shows the new value (see below).
   const initialText = useRef(text);
+  // React answers with the server value while hydrating server HTML, and the
+  // browser value on any later mount. Only the first answer is kept.
+  const inBrowser = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [mountedInBrowser] = useState(inBrowser);
   // null = show the real text. A number = the animation is running.
   const [magnitude, setMagnitude] = useState<number | null>(null);
 
@@ -37,6 +45,8 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     // Not rendered (display: none, a hidden breakpoint): skip, show the value.
     if (el.getClientRects().length === 0) return;
+    const r = el.getBoundingClientRect();
+    if (!canCountUp({ mountedInBrowser, top: r.top, viewportHeight: window.innerHeight })) return;
 
     let frame = 0;
     let observer: IntersectionObserver | undefined;
@@ -59,7 +69,6 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
     // Hold at zero until it is actually on screen, so a below-the-fold figure
     // doesn't sit at its final value and then jump back to zero.
     setMagnitude(0);
-    const r = el.getBoundingClientRect();
     const inView = r.bottom > 0 && r.top < window.innerHeight;
     if (inView || typeof IntersectionObserver === "undefined") {
       run();
@@ -79,7 +88,7 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
     };
-  }, [duration]);
+  }, [duration, mountedInBrowser]);
 
   if (magnitude === null) {
     return <span ref={ref}>{text}</span>;

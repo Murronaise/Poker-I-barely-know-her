@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COUNT_UP_MS, countFrame, easeOutCubic, parseCountable } from "./count-up";
+import { COUNT_UP_MS, canCountUp, countFrame, easeOutCubic, parseCountable } from "./count-up";
 import { formatMoney } from "./money";
 
 describe("parseCountable", () => {
@@ -71,5 +71,24 @@ describe("easeOutCubic", () => {
   it("uses a short, shared duration", () => {
     expect(COUNT_UP_MS).toBeGreaterThanOrEqual(600);
     expect(COUNT_UP_MS).toBeLessThanOrEqual(900);
+  });
+});
+
+describe("canCountUp", () => {
+  const viewportHeight = 800;
+
+  it("counts anything mounted in the browser, on screen or not", () => {
+    expect(canCountUp({ mountedInBrowser: true, top: 100, viewportHeight })).toBe(true);
+    expect(canCountUp({ mountedInBrowser: true, top: 1200, viewportHeight })).toBe(true);
+  });
+
+  it("leaves a server-rendered number alone once it has been on screen", () => {
+    expect(canCountUp({ mountedInBrowser: false, top: 100, viewportHeight })).toBe(false);
+    // Already scrolled past.
+    expect(canCountUp({ mountedInBrowser: false, top: -300, viewportHeight })).toBe(false);
+  });
+
+  it("counts a server-rendered number that is still below the fold", () => {
+    expect(canCountUp({ mountedInBrowser: false, top: 800, viewportHeight })).toBe(true);
   });
 });

@@ -85,6 +85,26 @@ export function countFrame(parsed: CountableText, magnitude: number): string {
   return `${prefix}${body}${parsed.suffix}`;
 }
 
+/**
+ * Whether a number can count up without the reader first seeing its final
+ * value and then watching it drop to zero. A mount that happens in the browser
+ * (moving between pages, data arriving) is always clean: nothing has been
+ * painted yet. Server HTML that React is only now hydrating has already been
+ * on screen unless it's still below the fold.
+ */
+export function canCountUp({
+  mountedInBrowser,
+  top,
+  viewportHeight,
+}: {
+  mountedInBrowser: boolean;
+  /** The number's distance from the top of the viewport, in px. */
+  top: number;
+  viewportHeight: number;
+}): boolean {
+  return mountedInBrowser || top >= viewportHeight;
+}
+
 /** Ease-out (fast start, gentle landing). Input and output both run 0 to 1. */
 export function easeOutCubic(t: number): number {
   const clamped = Math.min(1, Math.max(0, t));

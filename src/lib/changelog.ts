@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.116",
+    date: "December 16, 2026",
+    summary: "Steadier numbers, a tidier podium and matching chips",
+    items: [
+      { type: "fix", text: "Numbers on Home, Stats and Leaderboards no longer flash up, drop to zero and count again while a page is loading. They still count up when you move between pages." },
+      { type: "fix", text: "On small phones, the top three on a past game now fit properly: \"2nd Place\", \"3rd Place\" and the winner's amount each stay on one line." },
+      { type: "improvement", text: "The chips in the paid tick, the celebration bursts and the How It Works settle-up demo are now the same side-on chips as the charts." },
+    ],
+  },
+  {
     version: "2.12.115",
     date: "December 16, 2026",
     summary: "A padlock moment when a poker night locks in",

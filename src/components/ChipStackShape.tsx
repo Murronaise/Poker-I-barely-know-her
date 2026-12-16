@@ -12,10 +12,10 @@
 // The chips are drawn side-on (a dead-on elevation of the stack, no top
 // face/ellipse): a bird's-eye view reads fine for a stack growing up but wrong
 // for one hanging below a zero line (UI-1). The pieces that make up that look
-// (ChipGradientDefs, SideChip, ChipShade, ChipContactShadow) are exported so
-// the blind-level timer and the how-it-works demos, which are plain SVGs, draw
-// the same chips. ChipDisc below is the one flat top-down icon left, for the
-// single chips that hop between players in the settle-up demo.
+// (ChipGradientDefs, SideChip, ChipShade, ChipContactShadow, and LoneChip for
+// a chip on its own) are exported so the blind-level timer, the how-it-works
+// demos and the celebration animations, which are plain SVGs, draw the same
+// chips.
 
 export type ChipPalette = {
   /** Top face of each chip. */
@@ -40,35 +40,6 @@ type ChipStackProps = {
   /** Height of one chip in px. Raise it to draw fewer chips on crowded charts. */
   chipThickness?: number;
 };
-
-/**
- * One flat top-down chip (side wall, white edge stripes, top face with dashed
- * ring), for a lone chip used as an icon. Stacks use SideChip instead.
- * Render inside an <svg>. `y` is the centre of the chip's top face.
- */
-export function ChipDisc(props: {
-  cx: number;
-  y: number;
-  rx: number;
-  ry: number;
-  thickness: number;
-  base: string;
-  dark: string;
-}) {
-  const { cx, y, rx, ry, thickness, base, dark } = props;
-  return (
-    <>
-      <ellipse cx={cx} cy={y + thickness} rx={rx} ry={ry} fill={dark} />
-      <rect x={cx - rx} y={y} width={rx * 2} height={thickness} fill={dark} />
-      <rect x={cx - rx} y={y} width={3} height={thickness} fill="#ffffff" opacity={0.8} />
-      <rect x={cx + rx - 3} y={y} width={3} height={thickness} fill="#ffffff" opacity={0.8} />
-      <rect x={cx - 3} y={y} width={6} height={thickness} fill="#ffffff" opacity={0.8} />
-      <ellipse cx={cx} cy={y} rx={rx} ry={ry} fill={base} />
-      <ellipse cx={cx} cy={y} rx={rx * 0.75} ry={ry * 0.75} fill="transparent" stroke="#ffffff" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.9} />
-      <ellipse cx={cx} cy={y} rx={rx * 0.4} ry={ry * 0.4} fill={dark} opacity={0.3} />
-    </>
-  );
-}
 
 const GREEN: ChipPalette = { base: "#22c55e", dark: "#14532d" };
 const RED: ChipPalette = { base: "#ef4444", dark: "#7f1d1d" };
@@ -267,6 +238,32 @@ export function ChipContactShadow({
   ids: ChipGradientIds;
 }) {
   return <ellipse cx={cx} cy={y + 1} rx={(width / 2) * 0.95} ry={4} fill={`url(#${ids.contact})`} />;
+}
+
+/**
+ * A single side-on chip centred on (`cx`, `cy`), for chips that fly about on
+ * their own. Put ChipGradientDefs with the same `ids` in the same <svg>.
+ */
+export function LoneChip({
+  cx,
+  cy,
+  width,
+  height,
+  ids,
+}: {
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  ids: ChipGradientIds;
+}) {
+  const box = { x: cx - width / 2, y: cy - height / 2, width, height };
+  return (
+    <>
+      <SideChip {...box} index={0} topExposed ids={ids} />
+      <ChipShade {...box} ids={ids} />
+    </>
+  );
 }
 
 export function ChipStackShape(props: ChipStackProps) {

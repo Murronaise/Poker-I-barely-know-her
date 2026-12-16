@@ -2,8 +2,9 @@
 
 // Settling up: the loser pays the host, the host pays the winner, both ticked.
 
+import { useId } from "react";
 import { motion } from "framer-motion";
-import { ChipDisc, type ChipPalette } from "@/components/ChipStackShape";
+import { ChipGradientDefs, LoneChip, chipGradientIds, type ChipPalette } from "@/components/ChipStackShape";
 import { Avatar, CHIPS, DemoFrame, Label, NEON, RED, WHITE } from "./shared";
 
 const DURATIONS = [1500, 1600, 1000, 1600, 1000, 2000, 500];
@@ -18,8 +19,10 @@ const CAPTIONS = [
 
 /** Three chips hopping from one avatar to the next along an arc. */
 function Payment({ from, palette }: { from: number; palette: ChipPalette }) {
+  const ids = chipGradientIds(useId());
   return (
     <>
+      <ChipGradientDefs ids={ids} palette={palette} />
       {[0, 1, 2].map((i) => (
         <motion.g
           key={i}
@@ -31,7 +34,7 @@ function Payment({ from, palette }: { from: number; palette: ChipPalette }) {
           }}
           transition={{ duration: 0.85, delay: i * 0.22, ease: "easeInOut" }}
         >
-          <ChipDisc cx={0} y={-3} rx={10} ry={5} thickness={4} base={palette.base} dark={palette.dark} />
+          <LoneChip cx={0} cy={0} width={20} height={7} ids={ids} />
         </motion.g>
       ))}
     </>
