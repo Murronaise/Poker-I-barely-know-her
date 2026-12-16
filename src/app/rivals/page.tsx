@@ -18,7 +18,7 @@ export default async function RivalsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   // Public data only: read from the shared server cache, no database call.
-  const { statGames: games } = await getSharedData();
+  const { statGames: games, avatarMap } = await getSharedData();
   const params = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
@@ -47,7 +47,7 @@ export default async function RivalsPage({
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-5xl mx-auto">
         <BackLink fallbackHref="/leaderboards" fallbackLabel="Leaderboards" className="mb-4" />
-        <RivalsView players={players.map((p) => p.name)} h2h={h2h} pairs={pairs} />
+        <RivalsView players={players.map((p) => p.name)} h2h={h2h} pairs={pairs} avatarMap={avatarMap} />
       </div>
     </main>
   );

@@ -68,22 +68,24 @@ function PlayerSelect({
   );
 }
 
-function Fighter({ name, net, color, align }: { name: string; net: number; color: string; align: "left" | "right" }) {
+function Fighter({ name, avatarUrl, net, color, align }: { name: string; avatarUrl?: string | null; net: number; color: string; align: "left" | "right" }) {
   return (
     <Link
       href={`/profile/${profileSlug(name)}`}
       className={`flex flex-col items-center gap-2 min-w-0 flex-1 group ${align === "right" ? "md:items-end" : "md:items-start"}`}
     >
       <span className="rounded-full p-0.5" style={{ boxShadow: `0 0 0 2px ${color}, 0 0 18px ${color}55` }}>
-        <PlayerAvatar name={name} size={64} className="rounded-full" />
+        <PlayerAvatar name={name} avatarUrl={avatarUrl} size={64} className="rounded-full" />
       </span>
       <span className="text-base md:text-xl font-black truncate max-w-full group-hover:text-[#39FF14] transition-colors">
         {name}
       </span>
-      <span className={`text-xl md:text-3xl font-black tabular-nums leading-none ${netClass(net)}`}>
+      <span className={`whitespace-nowrap text-lg min-[360px]:text-xl md:text-3xl font-black tabular-nums leading-none ${netClass(net)}`}>
         {formatCurrency(net, true)}
       </span>
-      <span className={tileLabel}>net in shared games</span>
+      <span className={tileLabel}>
+        net<span className="hidden md:inline"> in shared games</span>
+      </span>
     </Link>
   );
 }
@@ -92,7 +94,9 @@ export default function RivalsView({
   players,
   h2h,
   pairs,
+  avatarMap,
 }: {
+  avatarMap: Record<string, string | null | undefined>;
   players: string[];
   h2h: HeadToHead | null;
   pairs: RivalryPair[];
@@ -157,7 +161,7 @@ export default function RivalsView({
               </div>
             )}
             <div className="flex items-start gap-2 md:gap-6">
-              <Fighter name={a} net={h2h.aNet} color={RIVAL_A_COLOR} align="left" />
+              <Fighter name={a} avatarUrl={avatarMap[a]} net={h2h.aNet} color={RIVAL_A_COLOR} align="left" />
               <div className="flex flex-col items-center justify-center shrink-0 pt-4">
                 <span className="text-2xl md:text-4xl font-black tabular-nums leading-none">
                   {h2h.aAhead}
@@ -167,7 +171,7 @@ export default function RivalsView({
                 <span className={`${tileLabel} mt-1.5 text-center`}>finished ahead</span>
                 {h2h.level > 0 && <span className="text-xs text-white/50 mt-1">{h2h.level} level</span>}
               </div>
-              <Fighter name={b} net={h2h.bNet} color={RIVAL_B_COLOR} align="right" />
+              <Fighter name={b} avatarUrl={avatarMap[b]} net={h2h.bNet} color={RIVAL_B_COLOR} align="right" />
             </div>
             {/* Ahead-more-often bar: A's share of decided games. */}
             <div className="mt-5" aria-hidden>

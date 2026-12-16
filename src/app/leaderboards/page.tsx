@@ -102,16 +102,23 @@ export default async function LeaderboardsPage({
         </div>
         <Link
           href="/rivals"
-          className="ml-auto shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] transition-all"
+          className="ml-auto shrink-0 min-h-11 hidden sm:inline-flex items-center gap-1.5 px-3 rounded-xl border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] transition-all"
         >
           <Swords size={14} className="text-[#39FF14]" />
-          <span className="hidden sm:inline">Head-to-head</span>
-          <span className="sm:hidden">Rivals</span>
+          Head-to-head
         </Link>
       </div>
 
-      {hasAwardsYear && (
-        <div className="mb-3 shrink-0 flex">
+      {/* On phones the Rivals button sits here so the title has the full width */}
+      <div className={`mb-3 shrink-0 flex items-stretch gap-2 ${hasAwardsYear ? "" : "sm:hidden"}`}>
+        <Link
+          href="/rivals"
+          className="sm:hidden min-h-11 inline-flex items-center gap-1.5 px-3 rounded-lg border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70"
+        >
+          <Swords size={14} className="text-[#39FF14]" />
+          Rivals
+        </Link>
+        {hasAwardsYear && (
           <Link
             href={`/recap/${awardsYear}#awards`}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 hover:bg-yellow-400/20 transition-colors font-bold text-xs tracking-widest uppercase"
@@ -119,8 +126,8 @@ export default async function LeaderboardsPage({
             <Trophy size={14} />
             {awardsYear} Awards
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Season switcher — All time (default) / this year / each year and
           quarter that has games. URL-driven (?season=2026-Q4), keeps the
@@ -229,10 +236,10 @@ export default async function LeaderboardsPage({
             // there's no overlap once the layout switches back to single-row.
             const heightClass =
               realRank === 1
-                ? "h-[260px] sm:h-[240px] md:h-[270px]"
+                ? "h-[215px] sm:h-[240px] md:h-[270px]"
                 : realRank === 2
-                  ? "h-[240px] sm:h-[215px] md:h-[240px]"
-                  : "h-[230px] sm:h-[200px] md:h-[225px]";
+                  ? "h-[186px] sm:h-[215px] md:h-[240px]"
+                  : "h-[176px] sm:h-[200px] md:h-[225px]";
             // Rank-2 used `gray-300` which sits outside the rest of the
             // palette (cyan is the canonical "informational" secondary).
             // Switching to cyan keeps the podium tonally inside the app's
@@ -263,7 +270,7 @@ export default async function LeaderboardsPage({
                 className="group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
               >
                 <div
-                  className={`relative rounded-2xl border ${accent} ${heightClass} flex flex-col items-center p-3 md:p-4 pt-6 md:pt-7 gap-2 transition-transform group-hover:-translate-y-1`}
+                  className={`relative rounded-2xl border ${accent} ${heightClass} flex flex-col items-center px-1 min-[360px]:px-3 py-3 md:p-4 pt-6 md:pt-7 gap-2 transition-transform group-hover:-translate-y-1`}
                 >
                   <div className="absolute -top-5 md:-top-6 left-1/2 -translate-x-1/2 flex items-center justify-center">
                     {realRank === 1 ? (
@@ -309,29 +316,14 @@ export default async function LeaderboardsPage({
                         and they were truncating with an ellipsis. From sm up
                         we keep the original single-row layout where there's
                         plenty of width. */}
-                    <div className="flex flex-col w-full gap-1.5 mt-auto sm:hidden">
+                    <div className="flex flex-col w-full gap-1 mt-auto sm:hidden">
                       <p className="font-black text-white text-sm text-center truncate w-full px-1">
                         {row.player}
                       </p>
                       <PlayerTagline text={taglineMap[row.player]} className="text-center truncate w-full px-1" />
-                      <div className="flex items-center justify-between w-full gap-1">
-                        <div className="flex flex-col items-center shrink-0">
-                          <span className={`text-base font-black leading-none ${rankColor}`}>
-                            #{realRank}
-                          </span>
-                          <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
-                            {row.sessions} games
-                          </span>
-                        </div>
-                        <div className="flex flex-col items-center shrink-0">
-                          <span className="text-sm font-bold text-cyan-400 leading-none">
-                            {row.winRate}
-                          </span>
-                          <span className="text-xs text-white/40 font-bold uppercase tracking-widest mt-0.5">
-                            win
-                          </span>
-                        </div>
-                      </div>
+                      <p className="text-xs text-white/40 font-bold min-[360px]:uppercase min-[360px]:tracking-widest text-center whitespace-nowrap">
+                        <span className={rankColor}>#{realRank}</span> · {row.sessions} {row.sessions === 1 ? "game" : "games"}
+                      </p>
                     </div>
                     <div className="hidden sm:flex items-center justify-between w-full gap-2 mt-auto">
                       <div className="flex flex-col items-center shrink-0">

@@ -594,7 +594,7 @@ export default function ProfileClient({
             <PlayerTagline text={tagline} className="text-sm md:text-base" />
             <div className="flex items-center gap-2 text-white/50 text-base mt-2 font-semibold">
               <Calendar size={13} className="text-[#39FF14]/70" />
-              <span>{loaded ? playerSessions.length : "…"} sessions tracked</span>
+              <span>{loaded ? playerSessions.length : "…"} {loaded && playerSessions.length === 1 ? "session" : "sessions"} tracked</span>
             </div>
             {(showWinStreak || attendance) && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-sm font-semibold">
@@ -716,7 +716,12 @@ export default function ProfileClient({
         {/* Lifetime Performance Chart — collapsible. Stroke + fill flip red
             when the player's cumulative net is below £0 so the colour matches
             the financial reality (green-on-loss was misleading). */}
-        {!showWelcome && (
+        {!showWelcome && playerSessions.length === 1 && (
+          <p className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm text-white/50">
+            The profit chart appears after a second night.
+          </p>
+        )}
+        {!showWelcome && playerSessions.length !== 1 && (
         <CollapsibleSection
           title="Lifetime Performance"
           collapseUnderHeight={900}

@@ -103,8 +103,9 @@ export default function SeasonStandings({
                           {row.player}
                         </p>
                         <PlayerTagline text={taglineMap[row.player]} />
-                        <p className="text-xs text-white/40 tabular-nums truncate">
-                          {row.nights} night{row.nights === 1 ? "" : "s"} · {row.wins} win{row.wins === 1 ? "" : "s"} · best {formatMoney(row.bestNight, { signed: true })}
+                        <p className="text-xs text-white/40 tabular-nums">
+                          {row.nights} night{row.nights === 1 ? "" : "s"} · {row.wins} win{row.wins === 1 ? "" : "s"}
+                          <span className="block">best {formatMoney(row.bestNight, { signed: true })}</span>
                         </p>
                       </div>
                       <div className="flex flex-col items-end shrink-0 gap-1">
