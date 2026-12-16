@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.116",
+    date: "December 16, 2026",
+    summary: "Past games read properly on phones",
+    items: [
+      { type: "fix", text: "On a past game's Standings tab, food amounts no longer overlap the profit figure on phones. Money in, money out and food now sit on their own line under each player." },
+      { type: "fix", text: "The payment breakdown on a past game's Payments tab is no longer squashed on phones: the label sits above the figures, and words like \"Cash-out\" stay on one line." },
+    ],
+  },
+  {
     version: "2.12.115",
     date: "December 16, 2026",
     summary: "A padlock moment when a poker night locks in",
