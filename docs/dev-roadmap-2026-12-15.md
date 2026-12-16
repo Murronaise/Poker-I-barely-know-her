@@ -390,6 +390,25 @@ The dealing-machine card-tracking vision and live hand-strength assistance
 no hardware, nothing scoped. Revisit once the camera or dealing machine
 actually exists.
 
+## Round 7 (16 Dec) — more animated moments, Toby's own request · **Approved**
+
+Toby asked where animation could still add something across the app. Surveyed
+what already has a bespoke, high-fidelity animated moment (the chip-drop on
+chart bars, the achievement-unlock burst, the cards-dealt flourish, the five
+How It Works demo loops) versus pages that only use plain fade-ins, and
+proposed the gaps below. Toby picked all four.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| AN1 | **A moment when someone's marked "Paid."** Real money, happens every game, currently just a tick with no flourish. | Sonnet / low-medium | A |
+| AN2 | **A drumroll-style reveal of the night's final standings** on the results screen, instead of an instant display — the actual climax of the evening, biggest winner revealed last. | Sonnet / medium | A |
+| AN3 | **Stat numbers animate up to their value on load** instead of appearing instantly — Home's headline stats, Leaderboards, Stats page. Cheap, broad polish across several pages. | Haiku / low | B |
+| AN4 | **Bring the poll lock-in flourish to the real Polls page.** The padlock-closing animation already exists as a mockup on the How It Works page (UX2-4's `LockInDemo.tsx`) — reuse that visual language for when a night actually locks in on `/games/poll`. | Sonnet / low-medium | B |
+
+**My take:** AN1 and AN2 are the ones with real emotional weight (money and the night's outcome); AN3 and AN4 are smaller, broadly-applicable polish. All four are independent — different files, safe to build in parallel.
+
+---
+
 ## What's settled
 
 - **Fixed and shipped, 15 Dec:** BUG1-BUG18, from Toby's own testing. All 18
@@ -407,9 +426,10 @@ actually exists.
   (flat elevation, curved bevelled checker edge, alternating rotation,
   shorter chip height) that fixes the "top-down view on a downward-hanging
   stack" problem for negative bars, applied to both positive and negative
-  stacks on Home, Leaderboards and Stats. **Not yet unified:** the blind-level
-  timer (`ChipStackTimer`) and the How It Works page's chip demo still use
-  the old chip look — flagged as an optional follow-up, not yet requested.
+  stacks on Home, Leaderboards and Stats. The blind-level timer
+  (`ChipStackTimer`) and the How It Works page's live-table demo were then
+  brought in line with the same new chip look too, so the whole app is
+  visually consistent.
 - **Only item left, and it needs Toby, not more autonomous building:**
   - **CCTV clip-capture** (replaces old R1) — scoped and confirmed
     feasible, but needs a design-first pass on the Home Assistant
