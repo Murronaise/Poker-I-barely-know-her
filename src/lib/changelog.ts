@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.122",
+    date: "December 16, 2026",
+    summary: "Three small phone fixes",
+    items: [
+      { type: "fix", text: "On a player profile, the last date under the Lifetime Performance chart is no longer cut off." },
+      { type: "fix", text: "On the Players page, the sort buttons no longer break onto two lines on a phone." },
+      { type: "improvement", text: "On a phone, the Recent list on the home page now shows your last three games in full, without its own scroll box." },
+    ],
+  },
+  {
     version: "2.12.121",
     date: "December 16, 2026",
     summary: "Chip stacks are easier to read",

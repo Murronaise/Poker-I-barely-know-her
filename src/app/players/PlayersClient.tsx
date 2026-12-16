@@ -294,12 +294,12 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           </div>
 
           <div className="flex items-center gap-1 bg-black/30 border border-white/10 rounded-lg p-1">
-            <ArrowUpDown size={12} className="text-white/30 ml-1.5 mr-0.5" />
+            <ArrowUpDown size={12} className="hidden min-[360px]:block text-white/30 ml-1.5 mr-0.5" />
             {sortOptions.map((opt) => (
               <button
                 key={opt.key}
                 onClick={() => setSortKey(opt.key)}
-                className={`text-xs md:text-sm font-bold tracking-widest uppercase px-2 md:px-2.5 py-1 rounded-md transition-colors ${
+                className={`whitespace-nowrap text-xs md:text-sm font-bold min-[360px]:tracking-widest uppercase px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
                   sortKey === opt.key
                     ? "bg-[#39FF14]/15 text-[#39FF14]"
                     : "text-white/50 hover:text-white"

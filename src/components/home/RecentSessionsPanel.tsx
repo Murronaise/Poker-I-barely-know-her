@@ -40,7 +40,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
         <aside
           style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}
           aria-label="Recent sessions"
-          className="rise-in flex flex-col bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 min-h-0 max-h-[420px] lg:max-h-none"
+          className="rise-in flex flex-col bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 min-h-0 max-h-[420px] max-md:max-h-none lg:max-h-none"
         >
           <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-3">
@@ -66,17 +66,21 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
               ? [0, 1, 2, 3].map((i) => (
                   <Skeleton
                     key={`recent-skeleton-${i}`}
-                    className="h-[124px] rounded-xl"
+                    className={`h-[124px] rounded-xl ${i === 3 ? "max-md:hidden" : ""}`}
                   />
                 ))
-              : recentSessions.map((s) => {
+              : recentSessions.map((s, i) => {
               if (!s.winner) return null;
               const positive = s.winner.net >= 0;
               return (
                 <Link
                   key={s.id}
                   href={`/games/history/${s.id}`}
-                  className="block bg-black/20 border border-white/5 hover:bg-white/[0.05] hover:border-[#39FF14]/30 rounded-xl p-3 transition-all group"
+                  // Phones show three whole games; the panel grows to fit
+                  // them rather than scrolling inside the page.
+                  className={`block bg-black/20 border border-white/5 hover:bg-white/[0.05] hover:border-[#39FF14]/30 rounded-xl p-3 transition-all group ${
+                    i === 3 ? "max-md:hidden" : ""
+                  }`}
                 >
                   <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-1.5 text-sm font-bold text-white/80">

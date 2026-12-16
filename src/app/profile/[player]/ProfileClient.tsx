@@ -761,6 +761,9 @@ export default function ProfileClient({
                     axisLine={false}
                     tickLine={false}
                     dy={10}
+                    // Keeps the last date's label inside the chart: it's
+                    // centred on the final point, so half of it sticks out.
+                    padding={{ right: 28 }}
                     // Show only the first and last session date so the axis
                     // stays clean regardless of how many sessions a player has
                     // (matches Jake's 2-session look for everyone).
