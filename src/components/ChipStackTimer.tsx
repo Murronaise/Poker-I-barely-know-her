@@ -59,12 +59,13 @@ export function ChipStackTimer({ fillPct, tone }: { fillPct: number; tone: ChipT
           />
         </g>
       ) : (
-        <ellipse
+        <rect
           key={i}
-          cx={cx}
-          cy={y + THICKNESS}
-          rx={RX}
-          ry={RY}
+          x={cx - RX}
+          y={y}
+          width={RX * 2}
+          height={THICKNESS}
+          rx={2}
           fill="none"
           stroke="#ffffff"
           strokeWidth={1}
