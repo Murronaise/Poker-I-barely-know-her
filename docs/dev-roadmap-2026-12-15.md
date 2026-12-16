@@ -418,6 +418,29 @@ end-of-game reveal look right in practice.
 
 ---
 
+## Round 8 (16 Dec) — fresh UI audit, Toby's own request · **Fixed and shipped**
+
+A standalone session audited everything that's shipped recently (guests, reactions,
+feedback, the new chip art, the How It Works demos, Round 7's animations) for rough
+edges, without fixing anything yet. It found 9 things: 6 genuine bugs/gaps and 2
+taste calls about chip-style consistency, plus one note that nothing looked broken
+layout-wise anywhere it could check.
+
+Toby approved fixing all 6 bugs plus one of the two taste calls (bringing the paid
+flourish, settle-up demo and results-drumroll burst onto the same side-on chip as
+the charts; left the "chips look like a checkerboard pattern" one alone for now).
+Fixed: the food/profit overlap on a past game's Standings tab, the squashed payment
+Breakdown box, guests being skipped as a night's winner/count/search outside their
+own game, a count-up flash-to-zero glitch, a podium-wrap bug at 375px, chip-style
+consistency across the paid flourish/results burst/settle-up demo, How It Works
+copy catching up to guests/reactions/Send Feedback, and What's New's "Latest" badge
+crowding the newest day's header on phones. Verified for real wherever reachable
+without signing in; two of the guest-visibility fixes were only traced through the
+code (no live guest game to test against) — worth a glance once a guest actually
+plays and wins.
+
+---
+
 ## What's settled
 
 - **Fixed and shipped, 15 Dec:** BUG1-BUG18, from Toby's own testing. All 18
