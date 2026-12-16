@@ -1,9 +1,17 @@
 // A small stack of poker chips that melts away from the top as a blind level
-// runs out. Same chip drawing as the charts (ChipDisc in ChipStackShape.tsx);
+// runs out. Same side-on chips as the charts (the pieces in ChipStackShape.tsx);
 // this is just a plain SVG, not a Recharts shape. Purely decorative: the exact
 // time is always shown next to it as text, so it's hidden from screen readers.
 
-import { ChipDisc, type ChipPalette } from "./ChipStackShape";
+import { useId } from "react";
+import {
+  ChipContactShadow,
+  ChipGradientDefs,
+  ChipShade,
+  SideChip,
+  chipGradientIds,
+  type ChipPalette,
+} from "./ChipStackShape";
 
 export type ChipTimerTone = "ok" | "low" | "expired" | "break";
 
@@ -30,6 +38,7 @@ export function chipsRemaining(fillPct: number): number {
 export function ChipStackTimer({ fillPct, tone }: { fillPct: number; tone: ChipTimerTone }) {
   const left = chipsRemaining(fillPct);
   const palette = PALETTES[tone];
+  const ids = chipGradientIds(useId());
   const cx = WIDTH / 2;
   const baseLine = HEIGHT - RY;
   const slots = [];
@@ -39,7 +48,15 @@ export function ChipStackTimer({ fillPct, tone }: { fillPct: number; tone: ChipT
     slots.push(
       i < left ? (
         <g key={i}>
-          <ChipDisc cx={cx} y={y} rx={RX} ry={RY} thickness={THICKNESS} base={palette.base} dark={palette.dark} />
+          <SideChip
+            x={cx - RX}
+            y={y}
+            width={RX * 2}
+            height={THICKNESS}
+            index={i}
+            topExposed={i === left - 1}
+            ids={ids}
+          />
         </g>
       ) : (
         <ellipse
@@ -67,7 +84,20 @@ export function ChipStackTimer({ fillPct, tone }: { fillPct: number; tone: ChipT
       className="shrink-0"
       data-chips-left={left}
     >
+      <ChipGradientDefs ids={ids} palette={palette} />
       {slots}
+      {left > 0 && (
+        <>
+          <ChipShade
+            x={cx - RX}
+            y={baseLine - THICKNESS * left}
+            width={RX * 2}
+            height={THICKNESS * left}
+            ids={ids}
+          />
+          <ChipContactShadow cx={cx} y={baseLine} width={RX * 2} ids={ids} />
+        </>
+      )}
     </svg>
   );
 }

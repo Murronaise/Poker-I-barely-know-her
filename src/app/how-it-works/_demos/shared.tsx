@@ -9,9 +9,16 @@
 // A demo only plays while it's on screen. For people who've asked their device
 // for reduced motion it never plays: it shows the finished picture, still.
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
-import { ChipDisc, type ChipPalette } from "@/components/ChipStackShape";
+import {
+  ChipContactShadow,
+  ChipGradientDefs,
+  ChipShade,
+  SideChip,
+  chipGradientIds,
+  type ChipPalette,
+} from "@/components/ChipStackShape";
 
 export const VIEW_W = 300;
 export const VIEW_H = 170;
@@ -243,8 +250,11 @@ export function ChipColumn({
   still: boolean;
   scattered?: boolean;
 }) {
+  const ids = chipGradientIds(useId());
   return (
     <>
+      <ChipGradientDefs ids={ids} palette={palette} />
+      {count > 0 && !scattered && <ChipContactShadow cx={cx} y={baseY} width={rx * 2} ids={ids} />}
       {Array.from({ length: count }, (_, i) => (
         <motion.g
           key={i}
@@ -261,14 +271,22 @@ export function ChipColumn({
             damping: 20,
           }}
         >
-          <ChipDisc
-            cx={cx}
+          <SideChip
+            x={cx - rx}
             y={baseY - thickness * (i + 1)}
-            rx={rx}
-            ry={rx * 0.35}
-            thickness={thickness}
-            base={palette.base}
-            dark={palette.dark}
+            width={rx * 2}
+            height={thickness}
+            index={i}
+            topExposed={i === count - 1}
+            ids={ids}
+          />
+          {/* Shaded chip by chip so the shading travels with a moving chip. */}
+          <ChipShade
+            x={cx - rx}
+            y={baseY - thickness * (i + 1)}
+            width={rx * 2}
+            height={thickness}
+            ids={ids}
           />
         </motion.g>
       ))}
