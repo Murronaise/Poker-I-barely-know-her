@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Check, ExternalLink, Info, Loader2, PartyPopper, Scale } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { DrawnCheck, PAID_MOMENT_MS, PaidBurst, PaidRowGlow } from "@/components/PaidMoment";
 import {
   buildPaymentLink,
   normaliseHandle,
@@ -51,6 +52,9 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
     () => new Set(items.filter((i) => i.paid).map(itemKey)),
   );
   const [busy, setBusy] = useState<Set<string>>(new Set());
+  // Rows ticked in the last moment, so only those play the "settled" flourish
+  // (never rows that loaded already paid).
+  const [justPaid, setJustPaid] = useState<Set<string>>(new Set());
   // B11: debt games already cancelled this visit (`${gameId}:${playerKey}`) and
   // winners with a "settle the difference" request in flight.
   const [offsetDone, setOffsetDone] = useState<Set<string>>(new Set());
@@ -77,6 +81,17 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
   const paidPence = items.filter((i) => paid.has(itemKey(i))).reduce((n, i) => n + i.pence, 0);
   const pct = total === 0 ? 0 : Math.round((paidCount / total) * 100);
 
+  const celebrate = (keys: string[]) => {
+    setJustPaid((s) => new Set([...s, ...keys]));
+    setTimeout(() => {
+      setJustPaid((s) => {
+        const n = new Set(s);
+        keys.forEach((k) => n.delete(k));
+        return n;
+      });
+    }, PAID_MOMENT_MS);
+  };
+
   const markPaid = async (item: PayoutItem): Promise<boolean> => {
     const k = itemKey(item);
     if (paid.has(k) || busy.has(k)) return true;
@@ -92,6 +107,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
         | null;
       if (!res.ok || !body?.ok) throw new Error(body?.error || `Request failed (${res.status})`);
       setPaid((s) => new Set(s).add(k));
+      celebrate([k]);
       if (body.gameFullySettled && !getLiveGameIdIfFresh()) notifyGameSettled(item.gameId);
       return true;
     } catch (err) {
@@ -139,6 +155,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
         (body.paidGameIds ?? []).forEach((id) => n.add(`${id}:${pk}`));
         return n;
       });
+      celebrate((body.paidGameIds ?? []).map((id) => `${id}:${pk}`));
       setOffsetDone((s) => {
         const n = new Set(s);
         (body.offsetGameIds ?? []).forEach((id) => n.add(`${id}:${pk}`));
@@ -372,11 +389,13 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
                 const ik = itemKey(i);
                 const isPaid = paid.has(ik);
                 const isBusy = busy.has(ik);
+                const celebrating = justPaid.has(ik);
                 return (
                   <li
                     key={ik}
-                    className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-xl px-3 py-2"
+                    className="relative flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-xl px-3 py-2"
                   >
+                    {celebrating && <PaidRowGlow />}
                     <Link
                       href={`/games/history/${encodeURIComponent(i.gameId)}`}
                       className="text-sm text-white/70 hover:text-[#39FF14] truncate min-w-0 transition-colors"
@@ -388,8 +407,9 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
                         {formatCurrency(i.pence / 100)}
                       </span>
                       {isPaid ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
-                          <Check size={10} aria-hidden="true" /> Paid
+                        <span className="relative inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                          {celebrating ? <DrawnCheck size={10} /> : <Check size={10} aria-hidden="true" />} Paid
+                          {celebrating && <PaidBurst />}
                         </span>
                       ) : (
                         <button

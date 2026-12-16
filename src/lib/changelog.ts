@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.112",
+    date: "December 16, 2026",
+    summary: "A little \"settled\" moment when you mark someone paid",
+    items: [
+      { type: "feature", adminOnly: true, text: "Tapping Mark Paid now gets a quick flourish: the row glows green, the tick draws itself in and a poker chip flips up off the button. It takes about half a second, works on a game's Payments tab and the Payouts screen, and only plays when you tick someone, not when you open a game that's already paid. It stays still if your phone is set to reduce motion." },
+    ],
+  },
+  {
     version: "2.12.111",
     date: "December 16, 2026",
     summary: "The blind timer and How It Works chips match the charts",

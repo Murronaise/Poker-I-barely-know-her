@@ -620,7 +620,7 @@ export default function GameHistoryDetails({
                           <div
                             key={`owe-${i}`}
                             ref={mine ? myRowRef : undefined}
-                            className={`rounded-xl p-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
+                            className={`relative rounded-xl p-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
                               mine
                                 ? "bg-[#39FF14]/[0.05] border border-[#39FF14]/45 shadow-[0_0_20px_rgba(57,255,20,0.18)]"
                                 : "bg-white/[0.02] border border-white/5 hover:border-white/10"
@@ -758,7 +758,7 @@ export default function GameHistoryDetails({
                         return (
                           <div
                             key={`pay-${i}`}
-                            className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 flex flex-col gap-3 hover:border-white/10 transition-all duration-200"
+                            className="relative bg-white/[0.02] border border-white/5 rounded-xl p-3.5 flex flex-col gap-3 hover:border-white/10 transition-all duration-200"
                           >
                             {/* Top row: avatar/name + amount */}
                             <div className="flex items-center justify-between gap-3">
