@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.110",
+    date: "December 16, 2026",
+    summary: "Redesigned the chip-stack charts, especially losing stacks",
+    items: [
+      { type: "improvement", text: "The poker-chip bar charts on Home, Leaderboards and Stats are redrawn: real stacked-chip art viewed side-on, with a checkered edge and a bit of shine, instead of the old bird's-eye chips. Losing stacks (the red bars hanging below the line) used to look odd from that top-down angle — they now read properly as a stack of chips." },
+    ],
+  },
+  {
     version: "2.12.109",
     date: "December 16, 2026",
     summary: "Fixed: How It Works visits weren't counted in Site Activity",

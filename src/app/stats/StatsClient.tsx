@@ -448,7 +448,7 @@ export default function StatsClient({
                             idKey="id"
                             // A long history means lots of chips; thicker ones
                             // keep the drawing light on a phone.
-                            chipThickness={chartData.length > 40 ? 14 : 10}
+                            chipThickness={chartData.length > 40 ? 7 : 5}
                             palette={(row) => (row.id === biggestGame?.id ? BIGGEST_POT_CHIPS : POT_CHIPS)}
                           />
                         }
