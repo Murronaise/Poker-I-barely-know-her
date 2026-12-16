@@ -1,0 +1,277 @@
+"use client";
+
+// UX2-4: shared parts for the little looping demos on the "How it works" page.
+// Each demo is a short storyboard: a list of step durations, one caption per
+// step, and an SVG that draws whatever that step looks like. Everything is
+// drawn in code (no video or screenshots), so nothing goes stale when a real
+// screen changes. The names and amounts are made up.
+//
+// A demo only plays while it's on screen. For people who've asked their device
+// for reduced motion it never plays: it shows the finished picture, still.
+
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { motion, useInView } from "framer-motion";
+import { ChipDisc, type ChipPalette } from "@/components/ChipStackShape";
+
+export const VIEW_W = 300;
+export const VIEW_H = 170;
+
+export const NEON = "#39FF14";
+export const YELLOW = "#facc15";
+export const RED = "#ef4444";
+export const WHITE = "#FAFAFA";
+
+export const CHIPS: Record<"green" | "red" | "gold" | "cyan", ChipPalette> = {
+  green: { base: "#22c55e", dark: "#14532d" },
+  red: { base: "#ef4444", dark: "#7f1d1d" },
+  gold: { base: "#fbbf24", dark: "#78350f" },
+  cyan: { base: "#22d3ee", dark: "#155e75" },
+};
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** Like Framer's useReducedMotion, but safe for the server-rendered first paint. */
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_QUERY).matches,
+    () => false,
+  );
+}
+
+export function DemoFrame({
+  label,
+  durations,
+  captions,
+  children,
+}: {
+  /** What the demo shows, for screen readers. */
+  label: string;
+  /**
+   * How long each step stays up, in ms. The last step is the fade-out before
+   * the loop restarts; the one before it is the finished picture.
+   */
+  durations: number[];
+  /** One caption per step, not counting the fade-out. */
+  captions: string[];
+  children: (step: number, still: boolean) => ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.35 });
+  const still = usePrefersReducedMotion();
+  const [{ step, cycle }, setPosition] = useState({ step: 0, cycle: 0 });
+  const playing = inView && !still;
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      setPosition((p) =>
+        p.step + 1 < durations.length
+          ? { step: p.step + 1, cycle: p.cycle }
+          : { step: 0, cycle: p.cycle + 1 },
+      );
+    }, durations[step]);
+    return () => clearTimeout(timer);
+  }, [playing, step, cycle, durations]);
+
+  const finished = durations.length - 2;
+  const shown = still ? finished : Math.min(step, finished);
+  const fading = !still && step > finished;
+
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label={label}
+      data-demo-step={step}
+      className="relative mb-4 overflow-hidden rounded-xl border border-white/10 bg-black/30 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_transparent_65%)] px-2 pt-7 pb-2"
+    >
+      <div aria-hidden="true">
+        <span className="absolute left-2.5 top-2 text-[10px] font-black tracking-widest uppercase text-white/30">
+          Example
+        </span>
+        {/* A new key each loop means every loop starts from a clean slate,
+            instead of everything visibly running backwards. */}
+        <motion.svg
+          key={still ? "still" : cycle}
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          className="mx-auto block w-full max-w-[440px] select-none"
+          initial={!still && cycle > 0 ? { opacity: 0 } : false}
+          animate={{ opacity: fading ? 0 : 1 }}
+          transition={{ duration: 0.4 }}
+        >
+          {children(shown, still)}
+        </motion.svg>
+        <motion.p
+          key={captions[shown]}
+          initial={still ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-1.5 min-h-5 text-center text-xs md:text-sm font-bold text-white/70"
+        >
+          {captions[shown]}
+        </motion.p>
+      </div>
+    </div>
+  );
+}
+
+/** SVG text with the house defaults: centred and heavy. */
+export function Label({
+  x,
+  y,
+  size = 10,
+  fill = WHITE,
+  anchor = "middle",
+  children,
+}: {
+  x: number;
+  y: number;
+  size?: number;
+  fill?: string;
+  anchor?: "start" | "middle" | "end";
+  children: ReactNode;
+}) {
+  return (
+    <text x={x} y={y} fontSize={size} fontWeight={800} fill={fill} textAnchor={anchor}>
+      {children}
+    </text>
+  );
+}
+
+/** A value that bumps when it changes (counters, totals). */
+export function Pop({ value, still, children }: { value: string; still: boolean; children: ReactNode }) {
+  return (
+    <motion.g
+      key={value}
+      initial={still ? false : { scale: 1.35 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", stiffness: 420, damping: 18 }}
+    >
+      {children}
+    </motion.g>
+  );
+}
+
+/** A player's circle. No colour yet means they haven't answered. */
+export function Avatar({
+  cx,
+  cy,
+  r = 15,
+  initial,
+  colour,
+}: {
+  cx: number;
+  cy: number;
+  r?: number;
+  initial: string;
+  colour?: string;
+}) {
+  return (
+    <>
+      <motion.circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill={colour ?? "#ffffff"}
+        stroke={colour ?? "#ffffff"}
+        strokeWidth={2}
+        initial={false}
+        animate={{ fillOpacity: colour ? 0.22 : 0.02, strokeOpacity: colour ? 1 : 0.3 }}
+      />
+      <Label x={cx} y={cy + r * 0.28} size={r * 0.8} fill={colour ? WHITE : "rgba(250,250,250,0.45)"}>
+        {initial}
+      </Label>
+    </>
+  );
+}
+
+/** A fingertip tap: a dot with a ring spreading out from it. Plays once. */
+export function Tap({ cx, cy, still }: { cx: number; cy: number; still: boolean }) {
+  if (still) return null;
+  return (
+    <>
+      <motion.circle
+        cx={cx}
+        cy={cy}
+        fill="none"
+        stroke={WHITE}
+        strokeWidth={2}
+        initial={{ r: 4, opacity: 0.9 }}
+        animate={{ r: 24, opacity: 0 }}
+        transition={{ duration: 0.65, ease: "easeOut" }}
+      />
+      <motion.circle
+        cx={cx}
+        cy={cy}
+        r={7}
+        fill={WHITE}
+        initial={{ opacity: 0.7 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.5 }}
+      />
+    </>
+  );
+}
+
+/**
+ * A stack of the app's own poker chips (same drawing as the charts). New chips
+ * drop in from above; a scattered stack topples sideways and fades.
+ */
+export function ChipColumn({
+  cx,
+  baseY,
+  count,
+  rx,
+  thickness,
+  palette,
+  still,
+  scattered = false,
+}: {
+  cx: number;
+  /** Where the bottom of the stack sits. */
+  baseY: number;
+  count: number;
+  rx: number;
+  thickness: number;
+  palette: ChipPalette;
+  still: boolean;
+  scattered?: boolean;
+}) {
+  return (
+    <>
+      {Array.from({ length: count }, (_, i) => (
+        <motion.g
+          key={i}
+          initial={still ? false : { y: -34, opacity: 0 }}
+          animate={
+            scattered
+              ? { x: (i % 2 === 0 ? -1 : 1) * (5 + i * 3), y: i * thickness, opacity: 0.22 }
+              : { x: 0, y: 0, opacity: 1 }
+          }
+          transition={{
+            delay: scattered ? 0 : (i % 4) * 0.08,
+            type: "spring",
+            stiffness: 300,
+            damping: 20,
+          }}
+        >
+          <ChipDisc
+            cx={cx}
+            y={baseY - thickness * (i + 1)}
+            rx={rx}
+            ry={rx * 0.35}
+            thickness={thickness}
+            base={palette.base}
+            dark={palette.dark}
+          />
+        </motion.g>
+      ))}
+    </>
+  );
+}

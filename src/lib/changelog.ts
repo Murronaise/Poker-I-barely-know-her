@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.108",
+    date: "December 16, 2026",
+    summary: "How It Works now shows each feature moving, not just in words",
+    items: [
+      { type: "feature", text: "The How It Works page has a short looping animation at the top of five of its sections: voting on a night, how a night gets locked in, the live table, settling up, and the leaderboards. The names and amounts in them are made up. They only play while you can see them, and they stay still if your phone is set to reduce motion." },
+    ],
+  },
+  {
     version: "2.12.107",
     date: "December 15, 2026",
     summary: "Fixed: a past game's page could scroll sideways on phones",
