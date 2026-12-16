@@ -1,4 +1,4 @@
--- STATUS: NOT YET APPLIED to production. Waiting for Toby's go-ahead.
+-- STATUS: APPLIED to production, 16 Dec 2026, with Toby's go-ahead.
 --
 -- CH1 ("Coming up" on the What's New page): extends the feedback table that
 -- FB1 created (20261215_feedback.sql).
