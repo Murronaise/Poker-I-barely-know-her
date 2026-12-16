@@ -174,6 +174,19 @@ bigger cost. Decide this before the build starts.
 
 ~~UX2-2~~ (PWA home-screen shortcuts) — **dropped, Toby's call.**
 
+### UX2-4 — Make the "how it works" page show, not just tell (Toby's own request, 16 Dec)
+
+Right now UX2-3's page explains each feature in prose. Toby's ask: replace
+the big text blocks with animations, short videos or screenshots per
+section so a new player can actually see the feature rather than read about
+it.
+
+| # | Item | Model / effort | Track |
+|---|------|-----------------|-------|
+| UX2-4 | **Add a visual demo to each "How it works" section** — calendar voting, auto-confirm, the live table, settle-up, stats, etc. **Scoping call:** real screen-recorded video of signed-in flows isn't practical to build or keep in sync safely (needs Toby's own login, and would need re-recording every time a screen changes); a real static screenshot is possible for signed-out pages but not most of these, which are behind login. Recommend small, purpose-built looping animations per section instead — same custom Framer Motion/SVG style already used for the raining-chips effect, achievement celebration and cards-dealt animation, not a generic fade-in — so each section gets its own short, illustrative loop (e.g. a mini calendar filling in a vote, a mini live-table rebuy ticking up) rather than a photo or recording of the real app. Toby can still drop in real screenshots afterward for any section where one's easy to get (anything signed-out, like the calendar or a sample history page). | Sonnet / medium-large | B |
+
+**My take:** worth doing properly rather than quickly — a handful of small custom animations, each tailored to what it's explaining, will read as a lot more premium than a slideshow of plain screenshots, and matches the house rule against generic/plain styling.
+
 ---
 
 ## Round 4 (15 Dec) — UI craft pass · **Approved**
@@ -388,8 +401,9 @@ actually exists.
   shipped named (Toby's call, via the app). CH1's migration (feedback
   status widened to 5 steps + admin public notes) is applied — the
   "Coming up" section is live, not just the code.
-- **Only two roadmap items left, both need Toby, not more autonomous
-  building:**
+- **Approved, ready to build:** UX2-4 (visual demos on the "How it works"
+  page, replacing its text blocks — Toby's own request, 16 Dec).
+- **Items left that need Toby, not more autonomous building:**
   - **UI-1** (chip-stack rework, especially negative stacks) — needs a
     design pass/mockup decision first, not a quick tweak.
   - **CCTV clip-capture** (replaces old R1) — scoped and confirmed
