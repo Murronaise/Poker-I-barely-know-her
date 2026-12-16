@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.124",
+    date: "December 16, 2026",
+    summary: "New looks for results, leaderboards and profiles",
+    items: [
+      { type: "improvement", text: "A night's results are now one winners and losers board. Tap a player to see what they put in, took out and spent on food." },
+      { type: "improvement", text: "Leaderboards are now a race: each player's photo sits where their number falls, so you can see the gaps." },
+      { type: "improvement", text: "Profiles open with a player card, followed by a bar for every night. Tap a bar to open that game." },
+      { type: "fix", text: "Rivals shows player photos instead of initials, and season standings no longer cut off the best night." },
+    ],
+  },
+  {
     version: "2.12.123",
     date: "December 16, 2026",
     summary: "Easier to scan on a phone",

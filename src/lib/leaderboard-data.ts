@@ -192,7 +192,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
 
   // 2. Probably Cheating (the-shark). Rate-based, so only players with
   // enough sessions qualify; if nobody does yet, the board is empty and the
-  // page renders no podium.
+  // page renders no board.
   const sharkRows = rankBy(
     rated,
     (a, b) => {

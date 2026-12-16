@@ -10,9 +10,6 @@ import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import {
-  TrendingUp,
-  Target,
-  Clock,
   Camera,
   Calendar,
   CircleDollarSign,
@@ -29,16 +26,6 @@ import {
   Flame,
   CalendarCheck,
 } from "lucide-react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
@@ -59,6 +46,8 @@ import { lookupIsAdmin } from "@/lib/auth";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
+import NightBars from "@/components/NightBars";
+import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
 import ProfileRivals from "@/components/ProfileRivals";
@@ -373,41 +362,6 @@ export default function ProfileClient({
   const formatNet = (n: number) =>
     formatMoney(n, { signed: true });
 
-  // Performance chart — running cumulative net across sessions in chronological
-  // order (playerSessions is most-recent-first, so reverse for the line).
-  const performanceData = useMemo(() => {
-    return [...playerSessions].reverse().reduce<{ date: string; profit: number }[]>(
-      (acc, s) => {
-        const last = acc.length > 0 ? acc[acc.length - 1].profit : 0;
-        acc.push({ date: s.date, profit: Number((last + s.net).toFixed(2)) });
-        return acc;
-      },
-      [],
-    );
-  }, [playerSessions]);
-
-  // Where y=0 sits inside the chart, expressed as a 0..1 offset top-down. Used
-  // to split the area + line gradients so segments above zero render green and
-  // segments below zero render red. For all-positive data the offset is 1
-  // (entire gradient is green); all-negative is 0 (entire gradient is red).
-  const { fillZeroOffset, strokeZeroOffset } = useMemo(() => {
-    const profits = performanceData.length > 0 ? performanceData.map((d) => d.profit) : [0];
-    const dataMax = Math.max(...profits);
-    const dataMin = Math.min(...profits);
-    const fillTop = Math.max(dataMax, 0);
-    const fillBottom = Math.min(dataMin, 0);
-    const fillRange = fillTop - fillBottom;
-    const fillZeroOffset = fillRange > 0 ? fillTop / fillRange : 1;
-    const strokeRange = dataMax - dataMin;
-    const strokeZeroOffset =
-      strokeRange > 0
-        ? Math.max(0, Math.min(1, dataMax / strokeRange))
-        : dataMax >= 0
-          ? 1
-          : 0;
-    return { fillZeroOffset, strokeZeroOffset, dataMax, dataMin };
-  }, [performanceData]);
-
   const { streakCount, streakWin, longestWinStreak, longestLossStreak } = useMemo(() => {
     // Current streak, newest night first. A break-even night is neither a win
     // nor a loss, so it breaks a streak (and a streak that starts with one
@@ -440,6 +394,15 @@ export default function ProfileClient({
     }
     return { streakCount, streakWin, longestWinStreak, longestLossStreak };
   }, [playerSessions]);
+
+  // Where they sit on the Money Printer board, for the player card.
+  const allTimeRank = useMemo(
+    () =>
+      computeLeaderboardCategories(games)["overall-leader"]?.rows.find(
+        (r) => r.player.toLowerCase() === playerName.toLowerCase(),
+      )?.rank ?? null,
+    [games, playerName],
+  );
 
   // Small streak lines under the name (roadmap R3). The win streak reuses the
   // current streak above and only shows from 2 wins in a row; the attendance
@@ -490,9 +453,13 @@ export default function ProfileClient({
         <BackLink fallbackHref="/players" fallbackLabel="Roster" />
 
         {/* Profile Header */}
-        <div className="flex flex-col md:flex-row gap-5 md:items-center">
+        {/* The border is a gradient behind the card; no overflow-hidden, so the
+            photo menu can drop outside it. */}
+        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))]">
+        <div className="rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] p-4 md:p-6">
+        <div className="flex gap-3.5 md:gap-6 items-center">
           <div
-            className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 mx-auto md:mx-0 ${
+            className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 ${
               canEdit ? "cursor-pointer" : ""
             }`}
             role={canEdit ? "button" : undefined}
@@ -519,7 +486,7 @@ export default function ProfileClient({
               />
             )}
             <div
-              className={`w-28 h-28 md:w-32 md:h-32 rounded-full border-4 shadow-[0_0_30px_rgba(57,255,20,0.2)] overflow-hidden transition-all duration-300 ${
+              className={`w-[88px] h-[88px] md:w-32 md:h-32 rounded-full border-4 shadow-[0_0_30px_rgba(57,255,20,0.2)] overflow-hidden transition-all duration-300 ${
                 isUploading
                   ? "border-white/50 animate-pulse"
                   : canEdit
@@ -592,262 +559,100 @@ export default function ProfileClient({
               )}
             </div>
             <PlayerTagline text={tagline} className="text-sm md:text-base" />
-            <div className="flex items-center gap-2 text-white/50 text-base mt-2 font-semibold">
-              <Calendar size={13} className="text-[#39FF14]/70" />
-              <span>{loaded ? playerSessions.length : "…"} {loaded && playerSessions.length === 1 ? "session" : "sessions"} tracked</span>
-            </div>
-            {(showWinStreak || attendance) && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-sm font-semibold">
+            {!showWelcome && (
+              loaded ? (
+                <p className={`mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#39FF14] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
+                  <span className="sr-only">Lifetime profit </span>
+                  {formatNet(totalNet)}
+                </p>
+              ) : (
+                <span className="mt-1 block h-8 w-32 rounded bg-white/10 animate-pulse" />
+              )
+            )}
+            {(allTimeRank || showWinStreak || attendance) && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs md:text-sm font-black uppercase tracking-wide">
+                {allTimeRank && <span className="text-yellow-400">#{allTimeRank} all time</span>}
                 {showWinStreak && (
-                  <span className="inline-flex items-center gap-1.5 text-[#39FF14]">
+                  <span className="inline-flex items-center gap-1 text-[#39FF14]">
                     <Flame size={13} aria-hidden="true" />
                     {streakCount}-game win streak
                   </span>
                 )}
                 {attendance && (
-                  <span className="inline-flex items-center gap-1.5 text-cyan-400">
+                  <span className="inline-flex items-center gap-1 text-cyan-400">
                     <CalendarCheck size={13} aria-hidden="true" />
                     Hasn&apos;t missed a game night in {attendance.weeks} weeks
                   </span>
                 )}
               </div>
             )}
-            {canEdit && taglinesAvailable && (
-              <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
-            )}
-            {canEdit && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
-                >
-                  <Camera size={14} aria-hidden="true" /> {avatarUrl ? "Change Picture" : "Upload Picture"}
-                </button>
-                {isMine && (
-                  <Link
-                    href="/account"
-                    className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                  >
-                    <Settings size={14} aria-hidden="true" /> Account Settings
-                  </Link>
-                )}
-                {isMine && iAmAdmin && (
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                    title="Admin only — game setup, site activity, merges and restores"
-                  >
-                    <Shield size={14} aria-hidden="true" /> Admin Tools
-                  </Link>
-                )}
-              </div>
-            )}
           </div>
+        </div>
 
+          {canEdit && taglinesAvailable && (
+            <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
+          )}
+          {canEdit && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
+                className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+              >
+                <Camera size={14} aria-hidden="true" /> {avatarUrl ? "Change Picture" : "Upload Picture"}
+              </button>
+              {isMine && (
+                <Link
+                  href="/account"
+                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                >
+                  <Settings size={14} aria-hidden="true" /> Account Settings
+                </Link>
+              )}
+              {isMine && iAmAdmin && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                  title="Admin only — game setup, site activity, merges and restores"
+                >
+                  <Shield size={14} aria-hidden="true" /> Admin Tools
+                </Link>
+              )}
+            </div>
+          )}
+
+        {!showWelcome && (
+          <dl className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-center">
+            {[
+              { label: playerSessions.length === 1 ? "Night" : "Nights", value: String(playerSessions.length), color: "text-white" },
+              { label: "Win rate", value: `${winRatePct}%`, color: "text-white" },
+              { label: "Avg buy-in", value: formatMoney(avgBuyIn), color: "text-white" },
+              { label: "Food", value: formatMoney(totalFoodSpend), color: "text-yellow-400" },
+            ].map((m) => (
+              <div key={m.label} className="min-w-0 flex flex-col-reverse">
+                <dt className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-white/40 whitespace-nowrap">
+                  {m.label}
+                </dt>
+                <dd className={`text-base md:text-2xl font-black tabular-nums whitespace-nowrap ${m.color}`}>
+                  {loaded ? m.value : "…"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        </div>
         </div>
 
         {/* First-run state: the signed-in owner of an empty profile gets a
             welcome instead of a wall of zeros and an empty chart. */}
         {showWelcome && <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />}
 
-        {/* Key Metrics Grid */}
-        {!showWelcome && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { icon: TrendingUp, label: "Profit", value: formatNet(totalNet), color: totalNet >= 0 ? "text-[#39FF14]" : "text-red-400" },
-            { icon: Target, label: "Win Rate", value: `${winRatePct}%`, color: "text-cyan-400" },
-            { icon: Clock, label: "Sessions", value: String(playerSessions.length), color: "text-yellow-400" },
-            { icon: CircleDollarSign, label: "Avg Buy-In", value: formatMoney(avgBuyIn), color: "text-emerald-400" },
-          ].map((m) => (
-            // Container query on the card itself: when the card is narrow
-            // (2-up on phones, 4-up between md and lg) the icon tucks in
-            // beside the label so the value gets the full card width;
-            // wide cards keep the original icon-box-left layout. Values
-            // never ellipsize ("+£2…" was hiding the actual number).
-            <div
-              key={m.label}
-              className="@container bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 sm:p-4 flex items-center gap-3 hover:border-white/20 transition-colors"
-            >
-              <div className="hidden @min-[11rem]:block p-2.5 rounded-xl bg-black/30 border border-white/5 shrink-0">
-                <m.icon className={m.color} size={18} aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
-                  <m.icon className={`${m.color} shrink-0 @min-[11rem]:hidden`} size={12} aria-hidden="true" />
-                  <span className="min-w-0">{m.label}</span>
-                </p>
-                {loaded ? (
-                  <p className="text-[clamp(1.125rem,6vw,1.5rem)] @min-[11rem]:text-2xl font-black text-white tabular-nums whitespace-nowrap leading-tight mt-0.5">
-                    {m.value}
-                  </p>
-                ) : (
-                  <span className="mt-1 block h-7 w-20 rounded bg-white/10 animate-pulse" />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-        )}
-
-        {/* Extended stats — biggest win/loss, streak, food */}
-        {playerSessions.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {[
-              { label: "Best Session", value: formatMoney(biggestWin, { signed: true }), color: "text-[#39FF14]", show: biggestWin > 0 },
-              { label: "Worst Session", value: formatMoney(biggestLoss, { signed: true }), color: "text-red-400", show: biggestLoss < 0 },
-              { label: streakWin ? "Win Streak" : "Loss Streak", value: `${streakCount}`, sub: streakWin ? "in a row" : "in a row", color: streakWin ? "text-[#39FF14]" : "text-red-400", show: streakCount > 0 },
-              { label: "Food Spend", value: formatMoney(totalFoodSpend), color: "text-yellow-400", show: totalFoodSpend > 0 },
-            ].filter((s) => s.show).map((s) => (
-              <div key={s.label} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex flex-col gap-0.5">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">{s.label}</p>
-                <p className={`text-xl font-black tabular-nums ${s.color}`}>{s.value}</p>
-                {s.sub && <p className="text-xs text-white/50">{s.sub}</p>}
-              </div>
-            ))}
-          </div>
-        )}
-
         {/* Running balance tile — only renders for non-admin players with an
             actual outstanding balance. Self-suppresses for the admin and
             for genuinely-clean accounts. */}
         <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} />
 
-        {/* Lifetime Performance Chart — collapsible. Stroke + fill flip red
-            when the player's cumulative net is below £0 so the colour matches
-            the financial reality (green-on-loss was misleading). */}
-        {!showWelcome && playerSessions.length === 1 && (
-          <p className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm text-white/50">
-            The profit chart appears after a second night.
-          </p>
-        )}
-        {!showWelcome && playerSessions.length !== 1 && (
-        <CollapsibleSection
-          title="Lifetime Performance"
-          collapseUnderHeight={900}
-          icon={
-            <TrendingUp
-              className={totalNet < 0 ? "text-red-400" : "text-[#39FF14]"}
-              size={18}
-            />
-          }
-        >
-          <div className="h-[260px]">
-            {isMounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={performanceData}
-                  margin={{ top: 12, right: 16, bottom: 0, left: 0 }}
-                >
-                  <defs>
-                    {/* Fill gradient: green above the zero crossing, red
-                        below. Each side fades to transparent toward the zero
-                        line so the band closest to £0 stays subtle. */}
-                    <linearGradient id="splitProfitFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset={0} stopColor="#39FF14" stopOpacity={0.4} />
-                      <stop offset={fillZeroOffset} stopColor="#39FF14" stopOpacity={0} />
-                      <stop offset={fillZeroOffset} stopColor="#ef4444" stopOpacity={0} />
-                      <stop offset={1} stopColor="#ef4444" stopOpacity={0.4} />
-                    </linearGradient>
-                    {/* Stroke gradient: hard switch from green to red exactly
-                        at the zero crossing so the line itself shows the sign. */}
-                    <linearGradient id="splitProfitStroke" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset={0} stopColor="#39FF14" />
-                      <stop offset={strokeZeroOffset} stopColor="#39FF14" />
-                      <stop offset={strokeZeroOffset} stopColor="#ef4444" />
-                      <stop offset={1} stopColor="#ef4444" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    stroke="#ffffff40"
-                    tick={{ fill: "#ffffff80", fontSize: 14 }}
-                    axisLine={false}
-                    tickLine={false}
-                    dy={10}
-                    // Keeps the last date's label inside the chart: it's
-                    // centred on the final point, so half of it sticks out.
-                    padding={{ right: 28 }}
-                    // Show only the first and last session date so the axis
-                    // stays clean regardless of how many sessions a player has
-                    // (matches Jake's 2-session look for everyone).
-                    ticks={
-                      performanceData.length > 1
-                        ? [
-                            performanceData[0].date,
-                            performanceData[performanceData.length - 1].date,
-                          ]
-                        : undefined
-                    }
-                    interval={0}
-                  />
-                  <YAxis
-                    stroke="#ffffff40"
-                    tick={{ fill: "#ffffff80", fontSize: 14 }}
-                    tickFormatter={(val) =>
-                      val < 0 ? `−£${Math.abs(val)}` : `£${val}`
-                    }
-                    axisLine={false}
-                    tickLine={false}
-                    dx={-10}
-                    // Pad the domain by ~10% of the range so the line never
-                    // hugs the chart edges; for all-negative data this also
-                    // pulls £0 down off the very top so the line breathes.
-                    domain={[
-                      (dataMin: number) =>
-                        Math.floor(Math.min(dataMin, 0) - Math.max(Math.abs(dataMin) * 0.1, 5)),
-                      (dataMax: number) =>
-                        Math.ceil(Math.max(dataMax, 0) + Math.max(Math.abs(dataMax) * 0.1, 5)),
-                    ]}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "rgba(14,17,23,0.95)",
-                      border: "1px solid rgba(255,255,255,0.15)",
-                      borderRadius: "12px",
-                      backdropFilter: "blur(8px)",
-                      color: "#FAFAFA",
-                    }}
-                    labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
-                    formatter={(value) => {
-                      const n = Number(value);
-                      const label = n < 0 ? "Cumulative Loss" : "Cumulative Profit";
-                      return [
-                        <span
-                          key="v"
-                          style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
-                        >
-                          {formatMoney(n, { signed: true })}
-                        </span>,
-                        label,
-                      ];
-                    }}
-                  />
-                  {/* Anchor zero so the eye can read profit vs loss at a glance. */}
-                  <ReferenceLine
-                    y={0}
-                    stroke="rgba(255,255,255,0.25)"
-                    strokeDasharray="2 4"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="profit"
-                    stroke="url(#splitProfitStroke)"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#splitProfitFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-white/50 font-bold">
-                LOADING...
-              </div>
-            )}
-          </div>
-        </CollapsibleSection>
-        )}
+        {loaded && playerSessions.length > 0 && <NightBars nights={[...playerSessions].reverse()} />}
 
         {/* Achievements grid — always renders so locked badges encourage
             new accounts to keep playing. */}

@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { guestSettleLine } from "@/lib/guests";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import ResultsBoard from "@/components/ResultsBoard";
 import GameLog from "@/components/GameLog";
 import SideBets from "@/components/SideBets";
 import GameReactions from "@/components/GameReactions";
@@ -59,37 +60,6 @@ const getProviderStyle = (provider: PaymentProvider): string => {
 
 
 /** Small "Guest" pill next to a one-night guest's name. */
-function GuestTag({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300 ${className}`}
-    >
-      Guest
-    </span>
-  );
-}
-
-/** A standings row: a link to the player's profile, or a plain box for a
- * one-night guest (they have no profile page). */
-function RankRow({
-  guest,
-  href,
-  className,
-  children,
-}: {
-  guest?: boolean;
-  href: string;
-  className: string;
-  children: React.ReactNode;
-}) {
-  if (guest) return <div className={className}>{children}</div>;
-  return (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
-  );
-}
-
 /** The buy-in / cash-out / food figures behind a payment. Label sits above the
  * figures on phones, and each figure stays on one line. */
 function PaymentBreakdown({
@@ -365,153 +335,7 @@ export default function GameHistoryDetails({
               </div>
             </div>
 
-            {/* Winner Podium (Top 3) */}
-            {ranked.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 items-end pt-2 sm:px-1">
-                {/* 2nd Place */}
-                {ranked[1] && (
-                  <div className="flex flex-col items-center text-center px-1 py-3 sm:p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
-                    <div className="absolute top-0 -translate-y-1/2 bg-slate-300/10 text-slate-300 border border-slate-300/20 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full">
-                      {/* The narrowest phones only have room for "2nd". */}
-                      2nd<span className="max-[359px]:hidden"> Place</span>
-                    </div>
-                    <div className="relative mt-2">
-                      <PlayerAvatar
-                        name={ranked[1].name}
-                        avatarUrl={avatarMap[ranked[1].name]}
-                        size={48}
-                        className="rounded-full border-2 border-slate-400/50"
-                      />
-                    </div>
-                    <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[1].name}</p>
-                    {ranked[1].guest && <GuestTag className="mt-1" />}
-                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
-                      {formatCurrency(ranked[1].net, true)}
-                    </span>
-                  </div>
-                )}
-
-                {/* 1st Place */}
-                {ranked[0] && (
-                  <div className="flex flex-col items-center text-center px-1 py-4 sm:p-4 bg-[#39FF14]/5 border border-[#39FF14]/20 rounded-2xl relative min-w-0 shadow-[0_0_20px_rgba(57,255,20,0.04)] scale-105 z-10">
-                    <div className="absolute top-0 -translate-y-1/2 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                      <Crown size={9} className="fill-yellow-400 text-yellow-400" />
-                      Winner
-                    </div>
-                    <div className="relative mt-2">
-                      <PlayerAvatar
-                        name={ranked[0].name}
-                        avatarUrl={avatarMap[ranked[0].name]}
-                        size={56}
-                        className="rounded-full border-2 border-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.2)]"
-                      />
-                    </div>
-                    <p className="text-sm font-black text-white truncate w-full mt-2">{ranked[0].name}</p>
-                    {ranked[0].guest && <GuestTag className="mt-1" />}
-                    <span className="text-sm font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
-                      {formatCurrency(ranked[0].net, true)}
-                    </span>
-                  </div>
-                )}
-
-                {/* 3rd Place */}
-                {ranked[2] && (
-                  <div className="flex flex-col items-center text-center px-1 py-3 sm:p-3 bg-white/[0.02] border border-white/5 rounded-2xl relative min-w-0">
-                    <div className="absolute top-0 -translate-y-1/2 bg-amber-600/10 text-amber-500 border border-amber-600/20 text-xs font-black uppercase whitespace-nowrap sm:tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full">
-                      {/* The narrowest phones only have room for "3rd". */}
-                      3rd<span className="max-[359px]:hidden"> Place</span>
-                    </div>
-                    <div className="relative mt-2">
-                      <PlayerAvatar
-                        name={ranked[2].name}
-                        avatarUrl={avatarMap[ranked[2].name]}
-                        size={48}
-                        className="rounded-full border-2 border-amber-600/50"
-                      />
-                    </div>
-                    <p className="text-xs font-bold text-white/90 truncate w-full mt-2">{ranked[2].name}</p>
-                    {ranked[2].guest && <GuestTag className="mt-1" />}
-                    <span className="text-xs font-black text-[#39FF14] mt-1 tabular-nums whitespace-nowrap">
-                      {formatCurrency(ranked[2].net, true)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Leaderboard list */}
-            <div className="flex flex-col gap-2">
-              {ranked.map((p, i) => {
-                const isProfit = p.net >= 0;
-                return (
-                  <RankRow
-                    key={p.name}
-                    guest={p.guest}
-                    href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="bg-white/[0.02] border border-white/5 hover:border-white/15 rounded-xl p-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2 hover:bg-white/[0.04] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-200 group"
-                  >
-                    {/* Left: Rank, Avatar, Name */}
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span className="w-5 text-center font-mono text-xs font-bold text-white/40 group-hover:text-white/60 shrink-0">
-                        {i + 1}
-                      </span>
-                      <PlayerAvatar
-                        name={p.name}
-                        avatarUrl={avatarMap[p.name]}
-                        size={36}
-                        className="rounded-full border border-white/10 shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm text-white group-hover:text-[#39FF14] transition-colors truncate flex items-center gap-1.5">
-                          <span className="truncate">{p.name}</span>
-                          {p.guest && <GuestTag />}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Middle: Desktop view sub-stats */}
-                    <div className="hidden md:flex items-center gap-6 text-right shrink-0">
-                      <div className="w-16">
-                        <span className="block text-xs font-bold text-white/50 uppercase tracking-wider">Buy-in</span>
-                        <span className="text-xs font-bold text-white/70 tabular-nums">{formatCurrency(p.buyIn)}</span>
-                      </div>
-                      <div className="w-16">
-                        <span className="block text-xs font-bold text-white/50 uppercase tracking-wider">Cash Out</span>
-                        <span className="text-xs font-bold text-white/70 tabular-nums">{formatCurrency(p.cashOut)}</span>
-                      </div>
-                      <div className="w-16">
-                        <span className="block text-xs font-bold text-white/50 uppercase tracking-wider">Food</span>
-                        <span className="text-xs font-bold text-yellow-400/70 tabular-nums">
-                          {p.food > 0 ? formatCurrency(p.food) : "—"}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Right: Net profit badge */}
-                    <div className="shrink-0 text-right w-20 md:w-24">
-                      <span
-                        className={`inline-flex items-center justify-end px-2.5 py-1.5 rounded-lg text-xs md:text-sm font-black w-full text-right ${
-                          isProfit
-                            ? "bg-[#39FF14]/10 border border-[#39FF14]/20 text-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.03)]"
-                            : "bg-red-500/10 border border-red-500/20 text-red-400"
-                        }`}
-                      >
-                        {formatCurrency(p.net, true)}
-                      </span>
-                    </div>
-
-                    {/* Phones: sub-stats on their own line, so Food never runs into the profit badge */}
-                    <div className="basis-full flex flex-wrap items-center gap-x-4 gap-y-0.5 pl-8 text-xs text-white/40 font-semibold tabular-nums md:hidden">
-                      <span className="whitespace-nowrap">In: {formatCurrency(p.buyIn)}</span>
-                      <span className="whitespace-nowrap">Out: {formatCurrency(p.cashOut)}</span>
-                      {p.food > 0 && (
-                        <span className="whitespace-nowrap text-yellow-400/80">Food: {formatCurrency(p.food)}</span>
-                      )}
-                    </div>
-                  </RankRow>
-                );
-              })}
-            </div>
+            <ResultsBoard rows={ranked} avatarMap={avatarMap} />
 
             {guestRows.length > 0 && (
               <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-3 text-xs text-white/70">
