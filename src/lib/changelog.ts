@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.112",
+    date: "December 16, 2026",
+    summary: "Stat numbers count up to their value instead of appearing",
+    items: [
+      { type: "improvement", text: "The big numbers count up to their value when a page opens: the headline tiles on Home, the top-three figures on each Leaderboards board, and the key figures on Stats (Total Pot, Avg Pot, Food Spend, the biggest and smallest pot, and the Hall of Records). Figures further down the page count up as you scroll to them. It plays once, and turns off if your phone is set to reduce motion." },
+    ],
+  },
+  {
     version: "2.12.111",
     date: "December 16, 2026",
     summary: "The blind timer and How It Works chips match the charts",
