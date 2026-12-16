@@ -334,15 +334,15 @@ function DayEntry({
     <CollapsibleSection
       title={day.date}
       defaultOpen={false}
-      icon={
-        isLatest ? (
-          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
-            Latest
-          </span>
-        ) : null
-      }
       subtitle={
+        // The "Latest" tag sits in the badge row, not beside the date, so the
+        // newest day's date lines up with the days below it on a phone.
         <span className="flex flex-wrap items-center gap-1.5">
+          {isLatest && (
+            <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
+              Latest
+            </span>
+          )}
           <ReleaseKindBadges day={day} />
         </span>
       }
