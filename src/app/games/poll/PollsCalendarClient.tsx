@@ -6,7 +6,7 @@ import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Users, Trophy, Send, Loader2,
   Check, HelpCircle, X, Star, ChevronDown, Info,
@@ -20,6 +20,8 @@ import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { posterVersion } from "@/lib/poster-version";
 import { todayUk } from "@/lib/format";
+import LockInFlourish from "./LockInFlourish";
+import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -36,6 +38,8 @@ const POSTER_MAX_AGE_MS = 60_000;
 const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
+
+const NO_DATES: ReadonlySet<string> = new Set();
 
 export default function PollsCalendarClient() {
   const supabase = createSupabaseBrowserClient();
@@ -77,6 +81,11 @@ export default function PollsCalendarClient() {
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
   const [confirmedDates, setConfirmedDates] = useState<Set<string>>(() => new Set());
+  // Nights that locked while this session was watching and haven't had their flourish yet (AN4).
+  const [freshLocks, setFreshLocks] = useState<ReadonlySet<string>>(pendingLockIns);
+  // Bumped when the admin locks or cancels here, so an older read can't overwrite it.
+  const locksSeqRef = useRef(0);
+  const reduceMotion = useReducedMotion();
   // The day a "Cancel this game night" tap opened the confirm sheet for.
   const [cancelSheet, setCancelSheet] = useState<PollOption | null>(null);
   // Checked by default (mirrors the approved mockup): also send "Game's off".
@@ -88,7 +97,7 @@ export default function PollsCalendarClient() {
   // E10: tapping a day opens this sheet (Yes/Maybe/No picker + who's in/maybe/out
   // + admin confirm/cancel) instead of immediately casting a "yes" vote and
   // instead of needing a hidden long-press to see who's voted.
-  const [voteSheet, setVoteSheet] = useState<{ option: PollOption; date: Date; isConfirmed: boolean } | null>(null);
+  const [voteSheet, setVoteSheet] = useState<{ option: PollOption; date: Date } | null>(null);
   // E10: only the next 2-3 months show by default; "Show more months" below
   // the grid reveals the rest of the rolling 6-month window.
   const DEFAULT_VISIBLE_MONTHS = 3;
@@ -137,10 +146,19 @@ export default function PollsCalendarClient() {
     return () => window.clearTimeout(id);
   }, [focusIso, baseDate]);
 
+  /** Take a full, successful read of the locked dates, noticing any that are new since the last one. */
+  const applyLockedDates = useCallback((rows: { ref: string }[]) => {
+    const dates = rows.map((r) => r.ref);
+    noteLockedDates(dates);
+    setFreshLocks(pendingLockIns());
+    setConfirmedDates(new Set(dates));
+  }, []);
+
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
     setLoadFailed(false);
     const seqAtStart = rsvpSeqRef.current;
+    const locksAtStart = locksSeqRef.current;
     try {
       const startYear = baseDate.getFullYear();
       const endMonth = new Date(baseDate);
@@ -167,7 +185,7 @@ export default function PollsCalendarClient() {
 
       const pollIds = pollsData.map(p => p.id);
 
-      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData }] = await Promise.all([
+      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData, error: confirmedError }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
         supabase.from("user_directory").select("user_id, player_name"),
@@ -175,7 +193,10 @@ export default function PollsCalendarClient() {
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
       ]);
-      setConfirmedDates(new Set(((confirmedData ?? []) as { ref: string }[]).map((r) => r.ref)));
+      // A failed read must not count as "nothing is locked": the next good one would look all new.
+      if (!confirmedError && locksAtStart === locksSeqRef.current) {
+        applyLockedDates((confirmedData ?? []) as { ref: string }[]);
+      }
 
       // A vote tapped while this load was in flight must survive it: keep what's on screen when a newer
       // vote started, and put back any vote that hasn't reached the database yet.
@@ -205,7 +226,34 @@ export default function PollsCalendarClient() {
       hasLoadedRef.current = true;
       setLoading(false);
     }
-  }, [supabase, baseDate]);
+  }, [supabase, baseDate, applyLockedDates]);
+
+  // Nights lock server-side (the morning check), so an app left open would never hear of it.
+  // Coming back to it re-reads the locked dates, and the votes that go with them.
+  useEffect(() => {
+    const onVisible = async () => {
+      const current = pollsRef.current;
+      if (document.visibilityState !== "visible" || !current) return;
+      const locksAtStart = locksSeqRef.current;
+      const seq = ++rsvpSeqRef.current;
+      const pollIds = [...new Set(current.options.map((o) => o.poll_id))];
+      try {
+        const [locks, votes] = await Promise.all([
+          supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
+          supabase.from("rsvps").select("*").in("poll_id", pollIds),
+        ]);
+        if (votes.data && seq === rsvpSeqRef.current) {
+          const rsvps = overlayPendingVotes(votes.data as Rsvp[], pendingVotesRef.current);
+          setPollsAggregated((p) => (p ? { ...p, rsvps } : p));
+        }
+        if (locks.data && locksAtStart === locksSeqRef.current) applyLockedDates(locks.data as { ref: string }[]);
+      } catch (err) {
+        console.warn("[polls] refresh on return failed:", err);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [supabase, applyLockedDates]);
 
   useEffect(() => {
     let cancelled = false;
@@ -424,6 +472,9 @@ export default function PollsCalendarClient() {
       if (!res.ok || !json?.ok) {
         throw new Error(json?.error ?? `Couldn't confirm (HTTP ${res.status})`);
       }
+      locksSeqRef.current++;
+      noteLocked(option.game_date);
+      setFreshLocks(pendingLockIns());
       setConfirmedDates((prev) => new Set(prev).add(option.game_date));
       if (json.alreadyConfirmed) {
         toast.info("That date was already confirmed.");
@@ -468,6 +519,9 @@ export default function PollsCalendarClient() {
       if (!res.ok || !json?.ok) {
         throw new Error(json?.error ?? `Couldn't cancel (HTTP ${res.status})`);
       }
+      locksSeqRef.current++;
+      noteUnlocked(option.game_date);
+      setFreshLocks(pendingLockIns());
       setConfirmedDates((prev) => {
         const next = new Set(prev);
         next.delete(option.game_date);
@@ -655,6 +709,11 @@ export default function PollsCalendarClient() {
     }
   };
 
+  const handleLockInShown = useCallback((iso: string) => {
+    finishLockIn(iso);
+    setFreshLocks(pendingLockIns());
+  }, []);
+
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
 
   return (
@@ -838,8 +897,10 @@ export default function PollsCalendarClient() {
                   poll={pollsAggregated}
                   tallies={tallies}
                   myUserId={me?.id}
-                  onOpenDay={(option, date) => setVoteSheet({ option, date, isConfirmed: confirmedDates.has(option.game_date) })}
+                  onOpenDay={(option, date) => setVoteSheet({ option, date })}
                   confirmedDates={confirmedDates}
+                  freshLocks={reduceMotion ? NO_DATES : freshLocks}
+                  onLockInShown={handleLockInShown}
                   focusIso={focusIso}
                 />
               );
@@ -873,7 +934,7 @@ export default function PollsCalendarClient() {
       )}
 
       <VoteSheet
-        state={voteSheet}
+        state={voteSheet ? { ...voteSheet, isConfirmed: confirmedDates.has(voteSheet.option.game_date) } : null}
         tally={voteSheet ? tallies.get(voteSheet.option.id) : undefined}
         myVote={voteSheet && me ? pollsAggregated?.rsvps.find((r) => r.poll_option_id === voteSheet.option.id && r.user_id === me.id)?.response ?? null : null}
         users={users}
@@ -1232,7 +1293,7 @@ function dayAriaLabel(date: Date, option: PollOption | undefined, myVote: RsvpRe
 }
 
 function DayCell({
-  date, iso, option, tally, myVote, isConfirmed, onOpen, isFocused,
+  date, iso, option, tally, myVote, isConfirmed, onOpen, isFocused, justLocked, onLockInShown,
 }: {
   date: Date;
   iso: string;
@@ -1242,9 +1303,12 @@ function DayCell({
   isConfirmed: boolean;
   onOpen: (option: PollOption) => void;
   isFocused?: boolean;
+  justLocked: boolean;
+  onLockInShown: (iso: string) => void;
 }) {
   const isPast = date < todayUk();
   const btnClass = dayCellColorClasses(option, myVote, isPast);
+  const lockingIn = justLocked && isConfirmed && !isPast && !!option;
 
   return (
     <button
@@ -1254,7 +1318,8 @@ function DayCell({
       className={
         "aspect-square min-h-11 rounded-lg flex flex-col items-center justify-center relative transition-all border text-sm font-semibold select-none touch-manipulation scroll-mt-24 " +
         btnClass +
-        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "")
+        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "") +
+        (lockingIn ? " z-20" : "") // the sparks and "Game on" spill over neighbouring days
       }
       onClick={() => option && onOpen(option)}
       disabled={!option}
@@ -1268,7 +1333,7 @@ function DayCell({
           className={`absolute top-1 left-1 ${myVote === "yes" && !isPast ? "text-black/50" : "text-amber-400"}`}
         />
       )}
-      {isConfirmed && option && (
+      {isConfirmed && option && !lockingIn && (
         <Lock
           size={9}
           aria-hidden="true"
@@ -1282,12 +1347,13 @@ function DayCell({
           </span>
         </div>
       )}
+      {lockingIn && <LockInFlourish onDone={() => onLockInShown(iso)} />}
     </button>
   );
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, focusIso?: string | null }) {
+function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, freshLocks, onLockInShown, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, freshLocks: ReadonlySet<string>, onLockInShown: (iso: string) => void, focusIso?: string | null }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
   
   // Build calendar days
@@ -1333,6 +1399,8 @@ function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedD
               isConfirmed={confirmedDates.has(iso)}
               onOpen={(opt) => onOpenDay(opt, date)}
               isFocused={focusIso === iso}
+              justLocked={freshLocks.has(iso)}
+              onLockInShown={onLockInShown}
             />
           );
         })}

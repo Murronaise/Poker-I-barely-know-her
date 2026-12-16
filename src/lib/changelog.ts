@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.113",
+    date: "December 16, 2026",
+    summary: "A padlock moment when a poker night locks in",
+    items: [
+      { type: "feature", text: "When a date on the Polls calendar locks in while you have the app open, its padlock now snaps shut on the day itself with a quick \"Game on\"." },
+    ],
+  },
+  {
     version: "2.12.111",
     date: "December 16, 2026",
     summary: "The blind timer and How It Works chips match the charts",
