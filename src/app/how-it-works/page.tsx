@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -14,11 +15,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import BackLink from "@/components/BackLink";
+import VotingDemo from "./_demos/VotingDemo";
+import LockInDemo from "./_demos/LockInDemo";
+import LiveTableDemo from "./_demos/LiveTableDemo";
+import SettleUpDemo from "./_demos/SettleUpDemo";
+import StatsDemo from "./_demos/StatsDemo";
 
 // A calm, static reference page: nothing to dismiss, nothing stored. It is
 // written for friends who've never opened the app, and as a reminder for
 // regulars that a feature exists. Every claim here should match what the
 // app actually does; if a feature changes, change the words here too.
+// The same goes for the little looping demos in ./_demos.
 
 type Section = {
   id: string;
@@ -27,11 +34,14 @@ type Section = {
   intro: string;
   points: { heading: string; body: string }[];
   link: { href: string; label: string };
+  /** A looping picture of the feature. The grab-bag section has none. */
+  Demo?: ComponentType;
 };
 
 const SECTIONS: Section[] = [
   {
     id: "voting",
+    Demo: VotingDemo,
     icon: CalendarDays,
     title: "Voting on a game night",
     intro:
@@ -58,6 +68,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "locking-in",
+    Demo: LockInDemo,
     icon: Lock,
     title: "How a game gets locked in",
     intro:
@@ -84,6 +95,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "live-table",
+    Demo: LiveTableDemo,
     icon: Spade,
     title: "The live table",
     intro:
@@ -114,6 +126,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "settling-up",
+    Demo: SettleUpDemo,
     icon: Banknote,
     title: "Settling up",
     intro:
@@ -144,6 +157,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "stats",
+    Demo: StatsDemo,
     icon: BarChart3,
     title: "Leaderboards and stats",
     intro:
@@ -273,6 +287,7 @@ export default function HowItWorksPage() {
                   {s.title}
                 </h2>
               </div>
+              {s.Demo && <s.Demo />}
               <p className="text-base text-white/70 mb-4">{s.intro}</p>
               <dl className="flex flex-col gap-3">
                 {s.points.map((p) => (
