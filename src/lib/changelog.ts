@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.120",
+    date: "December 16, 2026",
+    summary: "Leaderboards fit laptop screens",
+    items: [
+      { type: "improvement", text: "On a computer, The Rich List chart now sizes itself to your screen, so the player names along the bottom are no longer cut off. On the other boards, the full ranked list now shows under the top three instead of being squeezed into a small scrolling box." },
+    ],
+  },
+  {
     version: "2.12.119",
     date: "December 16, 2026",
     summary: "How It Works now covers guests, reactions and Send Feedback",

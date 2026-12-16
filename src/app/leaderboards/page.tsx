@@ -83,7 +83,7 @@ export default async function LeaderboardsPage({
       : podium;
 
   return (
-    <main className={`flex-1 flex flex-col md:min-h-0 ${activeSeason ? "md:overflow-y-auto" : "md:overflow-hidden"} bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5`}>
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-4 shrink-0" />
 
       <div className="flex items-center gap-3 mb-5 shrink-0">
@@ -189,7 +189,7 @@ export default async function LeaderboardsPage({
           podium + ranked-table layout because their metrics don't share
           a single comparable axis. */}
       {category.slug === "overall-winners" ? (
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 mb-4 shrink-0 flex flex-col">
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 mb-4 shrink-0 flex flex-col md:flex-1 md:max-h-[720px]">
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
             <div>
               <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
@@ -206,9 +206,12 @@ export default async function LeaderboardsPage({
               switches to rotated names + a slim y-axis so all players show
               at 320–375px. Only a very large roster falls back to a
               scroller, and the chart then draws its own swipe hint.
-              ~320px tall on phones, ~420px on tablet+. */}
-          <div className="relative h-[320px] md:h-[420px]">
-            <LifetimeProfitChart games={allGames} />
+              320px tall on phones; from md up it takes the height left on
+              screen, never below 280px (the page scrolls instead). */}
+          <div className="relative h-[320px] md:h-auto md:flex-1 md:min-h-[280px]">
+            <div className="absolute inset-0">
+              <LifetimeProfitChart games={allGames} />
+            </div>
           </div>
         </div>
       ) : null}
@@ -381,7 +384,7 @@ export default async function LeaderboardsPage({
 
       {/* Remaining rows */}
       {rest.length > 0 && (
-        <div className={`${activeSeason ? "" : "md:flex-1 md:min-h-0 md:overflow-hidden"} bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col`}>
+        <div className="shrink-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col">
           {/* Header is hidden under md — phones get a card-row layout below
               and column labels would just be visual noise. */}
           <div
@@ -395,7 +398,7 @@ export default async function LeaderboardsPage({
             <div className="col-span-2 text-center">Sessions</div>
           </div>
 
-          <div className={`${activeSeason ? "" : "md:flex-1 md:min-h-0 md:overflow-auto"} divide-y divide-white/5`}>
+          <div className="divide-y divide-white/5">
             {rest.map((row, idx) => {
               const trendLabel =
                 row?.trendDirection === "up"
