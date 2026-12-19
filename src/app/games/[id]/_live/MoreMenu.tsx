@@ -8,8 +8,9 @@
 // the mockup (E9) shows a short vertical list, not a bottom sheet.
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, Coins, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, BookOpen, Coins, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -107,6 +108,14 @@ export default function MoreMenu({
             <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
               <MonitorPlay size={14} className="text-white/60" /> Cast to TV
             </button>
+            <Link
+              href="/how-it-works#omaha-rules"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className={item}
+            >
+              <BookOpen size={14} className="text-white/60" /> Rules
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

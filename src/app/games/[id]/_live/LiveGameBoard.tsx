@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   Play,
   Pause,
@@ -18,6 +19,7 @@ import {
   Clock,
   ChevronDown,
   Spade,
+  BookOpen,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
@@ -1357,7 +1359,14 @@ export default function LiveGameBoard({
             >
               <UserPlus size={12} /> Add
             </button>
-            {/* Phones only — Seats/Chips/TV/Add above are `hidden md:inline-flex`,
+            <Link
+              href="/how-it-works#omaha-rules"
+              title="Settle an argument: how Omaha's rules actually work"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              <BookOpen size={12} /> Rules
+            </Link>
+            {/* Phones only — Seats/Chips/TV/Add/Rules above are `hidden md:inline-flex`,
                 so below md they'd otherwise vanish with no replacement. */}
             <MoreMenu
               expired={expired}
