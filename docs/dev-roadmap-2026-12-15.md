@@ -449,7 +449,7 @@ cleanly on phone with no dead space, and the app icon matches the header chip.
 
 ---
 
-## Round 9 (19 Dec) — hand helper and an Omaha rules guide, Toby's own request · **Approved, building**
+## Round 9 (19 Dec) — hand helper and an Omaha rules guide, Toby's own request · **Built, merged and deployed**
 
 Toby asked for two live-table additions: (1) a hand-strength helper during a
 live game — enter your hole cards and the board, see your best hand and what
@@ -470,7 +470,16 @@ Scoped with Toby before building:
 | HH1 | **Live hand-strength helper.** Private card entry (own hole cards + table cards), shows current best hand plus outs/draws. Omaha (exactly 2 of 4 hole cards) by default, switchable to Hold'em. Client-side only, no DB. | Needs a correctly-tested hand evaluator for both variants — this is the real complexity, not the UI. |
 | HH2 | **Animated "How to play Omaha" guide**, reusing the How It Works demo pattern (looping Framer Motion demos already established there). Also reachable from the live game screen itself, not just buried in How It Works, since the point is settling table arguments mid-game. | Smaller, more self-contained than HH1. |
 
-Building both in parallel (different files, no shared state).
+Built both in parallel, merged 19 Dec. The evaluator was checked live: entered
+As Ks Qs Js with a Ts 9h 2d flop and confirmed by hand that "High Card, A" is
+genuinely the correct current best (the forced 2d means no straight is live
+yet), and that the three outs categories shown summed to exactly the 45 cards
+left in the deck — a strong correctness check beyond the unit tests. The
+Omaha rules guide and its live-game "Rules" links (host screen, phone's More
+menu, and the spectator "watch" screen) were all confirmed in a local
+preview. A small icon mix-up from the same day's stat-tile work (Profile's
+Avg Buy-In showing a dollar sign, caught and fixed by Toby) rode along in the
+same deploy.
 
 ---
 
