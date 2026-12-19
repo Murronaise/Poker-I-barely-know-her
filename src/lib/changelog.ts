@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.126",
+    date: "December 19, 2026",
+    summary: "Colourful stat tiles",
+    items: [
+      { type: "improvement", text: "The number tiles on Home, Stats and Profile have a new look: each stat has its own colour (pot is cyan, sessions green, players yellow, biggest pot orange, food pink), a bigger number, a short note underneath and a large faded icon in the corner. The same stat is the same colour on every page." },
+    ],
+  },
+  {
     version: "2.12.125",
     date: "December 16, 2026",
     summary: "A new app icon",

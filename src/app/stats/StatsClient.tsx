@@ -9,7 +9,6 @@ import {
   Activity,
   Crown,
   ChevronRight,
-  Calendar,
   Pizza,
   Users,
   ArrowRight,
@@ -33,6 +32,7 @@ import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
 import CountUpNumber from "@/components/CountUpNumber";
+import StatTile from "@/components/StatTile";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
@@ -227,30 +227,33 @@ export default function StatsClient({
     {
       label: "Total Pot",
       value: formatCurrency(totalVolume),
+      caption: `across ${sessionCount} sessions`,
       icon: Coins,
-      color: "text-cyan-400",
+      hue: "cyan" as const,
     },
     {
       label: "Avg Pot",
       value: formatCurrency(avgPot),
+      caption: "per session",
       icon: Activity,
-      color: "text-[#39FF14]",
+      hue: "green" as const,
     },
     {
       // Replaces "Total Buy-ins", which always equalled Total Volume.
       label: "Avg Players",
       value: avgPlayers.toFixed(1),
-      suffix: "/ game",
+      caption: "per game",
       icon: Users,
-      color: "text-yellow-400",
+      hue: "yellow" as const,
     },
     {
       label: "Food Spend",
       value: formatCurrency(totalFood),
+      caption: "all sessions",
       icon: Pizza,
-      color: "text-orange-400",
+      hue: "pink" as const,
     },
-  ], [totalVolume, avgPot, avgPlayers, totalFood]);
+  ], [totalVolume, avgPot, avgPlayers, totalFood, sessionCount]);
 
   return (
     // CSS entrance (`rise-in`) so it plays before the JavaScript loads.
@@ -279,7 +282,7 @@ export default function StatsClient({
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="bg-white/5 border border-white/10 rounded-xl h-[60px] animate-pulse" />
+                <div key={i} className="bg-white/5 border border-white/10 rounded-2xl h-[88px] animate-pulse" />
               ))}
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl h-[320px] animate-pulse" />
@@ -294,27 +297,7 @@ export default function StatsClient({
         {/* Headline metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {headline.map((m) => (
-            <div
-              key={m.label}
-              className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-2 sm:p-3 flex items-center gap-2 sm:gap-3"
-            >
-              <div className="p-1.5 sm:p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-                <m.icon className={`${m.color} w-3.5 h-3.5 sm:w-4 sm:h-4`} size={16} aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                  {m.label}
-                </p>
-                <p className="text-base sm:text-lg md:text-xl font-black text-white truncate tabular-nums">
-                  <CountUpNumber text={m.value} />
-                  {m.suffix ? (
-                    <span className="ml-1 text-xs font-bold text-white/40 tracking-wider">
-                      {m.suffix}
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-            </div>
+            <StatTile key={m.label} label={m.label} value={m.value} caption={m.caption} icon={m.icon} hue={m.hue} />
           ))}
         </div>
 
@@ -494,58 +477,23 @@ export default function StatsClient({
         </section>
 
         {/* Highlights row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Link
+        <div className="grid grid-cols-2 gap-2 md:gap-3">
+          <StatTile
+            label="Biggest Pot"
+            value={formatCurrency(biggestGame.totalPot)}
+            caption={`${biggestGame.date} · ${withGuests(biggestGame).players.length}p`}
+            icon={Crown}
+            hue="orange"
             href={`/games/history/${biggestGame.id}`}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 rounded-2xl p-5 flex items-center gap-4 group transition-all"
-          >
-            <div className="p-3 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/20 shrink-0">
-              <Crown className="text-[#39FF14]" size={22} aria-hidden="true" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                Biggest Pot
-              </p>
-              <p className="text-2xl font-black text-[#39FF14] tabular-nums">
-                <CountUpNumber text={formatCurrency(biggestGame.totalPot)} />
-              </p>
-              <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
-                <Calendar size={12} className="text-[#39FF14]/60" aria-hidden="true" />
-                {biggestGame.date} · {withGuests(biggestGame).players.length}p
-              </p>
-            </div>
-            <ChevronRight
-              size={18}
-              className="text-white/20 group-hover:text-[#39FF14] transition-colors shrink-0"
-              aria-hidden="true"
-            />
-          </Link>
-
-          <Link
+          />
+          <StatTile
+            label="Smallest Pot"
+            value={formatCurrency(smallestGame.totalPot)}
+            caption={`${smallestGame.date} · ${withGuests(smallestGame).players.length}p`}
+            icon={TrendingDown}
+            hue="slate"
             href={`/games/history/${smallestGame.id}`}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/30 rounded-2xl p-5 flex items-center gap-4 group transition-all"
-          >
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 shrink-0">
-              <TrendingDown className="text-white/60" size={22} aria-hidden="true" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                Smallest Pot
-              </p>
-              <p className="text-2xl font-black text-white/80 tabular-nums">
-                <CountUpNumber text={formatCurrency(smallestGame.totalPot)} />
-              </p>
-              <p className="text-sm text-white/50 flex items-center gap-1 mt-0.5">
-                <Calendar size={12} className="text-white/40" aria-hidden="true" />
-                {smallestGame.date} · {withGuests(smallestGame).players.length}p
-              </p>
-            </div>
-            <ChevronRight
-              size={18}
-              className="text-white/20 group-hover:text-white/60 transition-colors shrink-0"
-              aria-hidden="true"
-            />
-          </Link>
+          />
         </div>
 
         {/* Hall of Records (F9): biggest pot, longest game, biggest single-night win */}
@@ -559,13 +507,13 @@ export default function StatsClient({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Link
               href={`/games/history/${biggestGame.id}`}
-              className="rounded-xl bg-black/20 border border-white/10 hover:border-[#39FF14]/40 p-4 flex flex-col gap-1 transition-colors group"
+              className="rounded-xl bg-black/20 border border-white/10 hover:border-orange-400/40 p-4 flex flex-col gap-1 transition-colors group"
             >
               <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
-                <Coins size={13} className="text-[#39FF14]" aria-hidden="true" />
+                <Coins size={13} className="text-orange-400" aria-hidden="true" />
                 Biggest Pot
               </span>
-              <span className="text-xl font-black text-[#39FF14] tabular-nums">
+              <span className="text-xl font-black text-orange-400 tabular-nums">
                 <CountUpNumber text={formatCurrency(biggestGame.totalPot)} />
               </span>
               <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
@@ -602,13 +550,13 @@ export default function StatsClient({
             {biggestSingleWin ? (
               <Link
                 href={`/games/history/${biggestSingleWin.game.id}`}
-                className="rounded-xl bg-black/20 border border-white/10 hover:border-orange-400/40 p-4 flex flex-col gap-1 transition-colors group"
+                className="rounded-xl bg-black/20 border border-white/10 hover:border-[#39FF14]/40 p-4 flex flex-col gap-1 transition-colors group"
               >
                 <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
-                  <Flame size={13} className="text-orange-400" aria-hidden="true" />
+                  <Flame size={13} className="text-[#39FF14]" aria-hidden="true" />
                   Biggest Single-Night Win
                 </span>
-                <span className="text-xl font-black text-orange-400 tabular-nums">
+                <span className="text-xl font-black text-[#39FF14] tabular-nums">
                   <CountUpNumber text={formatCurrency(biggestSingleWin.net, true)} />
                 </span>
                 <span className="text-xs text-white/40 group-hover:text-white/60 transition-colors">
@@ -618,7 +566,7 @@ export default function StatsClient({
             ) : (
               <div className="rounded-xl bg-black/20 border border-white/10 p-4 flex flex-col gap-1">
                 <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
-                  <Flame size={13} className="text-orange-400" aria-hidden="true" />
+                  <Flame size={13} className="text-[#39FF14]" aria-hidden="true" />
                   Biggest Single-Night Win
                 </span>
                 <span className="text-xl font-black text-white/30">—</span>
