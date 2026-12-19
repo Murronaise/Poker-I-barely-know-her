@@ -366,7 +366,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "in-the-black",
     name: "In The Black",
-    description: "Get your lifetime total above £0 after 5+ sessions. Once earned, it stays.",
+    description: "Get your lifetime total above £0 after 5+ sessions.",
     iconKey: "TrendingUp",
     theme: "green",
     evaluate: evalInTheBlack,
@@ -374,7 +374,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "comeback-kid",
     name: "Comeback Kid",
-    description: "Lose your first session, then get your lifetime total above £0 after 5+ sessions.",
+    description: "Lose your first session, then climb above £0 after 5+ sessions.",
     iconKey: "Award",
     theme: "purple",
     evaluate: evalComebackKid,

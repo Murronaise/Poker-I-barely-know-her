@@ -177,7 +177,6 @@ export default function LoginPage() {
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "login-error" : undefined}
                   className="w-full bg-black/40 border border-white/10 rounded-lg pl-4 pr-12 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="••••••••"
                 />
                 <button
                   type="button"

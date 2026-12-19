@@ -16,10 +16,12 @@ function RivalTile({
   player,
   record,
   kind,
+  avatarUrl,
 }: {
   player: string;
   record: RivalRecord | null;
   kind: "best" | "nemesis";
+  avatarUrl?: string;
 }) {
   const best = kind === "best";
   const Icon = best ? Smile : Skull;
@@ -45,7 +47,12 @@ function RivalTile({
           : "hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.2)]"
       }`}
     >
-      <PlayerAvatar name={record.opponent} size={48} className="rounded-full border border-white/10 shrink-0" />
+      <PlayerAvatar
+        name={record.opponent}
+        avatarUrl={avatarUrl}
+        size={48}
+        className="rounded-full border border-white/10 shrink-0"
+      />
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold tracking-widest uppercase text-white/40 flex items-center gap-1">
           <Icon size={11} className={accent} /> {label}
@@ -63,8 +70,23 @@ function RivalTile({
   );
 }
 
-export default function ProfileRivals({ playerName, games }: { playerName: string; games: HistoricalGame[] }) {
+export default function ProfileRivals({
+  playerName,
+  games,
+  avatarMap,
+}: {
+  playerName: string;
+  games: HistoricalGame[];
+  avatarMap: Record<string, string>;
+}) {
   const { best, nemesis } = useMemo(() => computePlayerRivals(games, playerName), [games, playerName]);
+
+  // Case-insensitive, like the server's own avatarMap lookups — the map's
+  // keys are stored names, which don't always match an opponent's casing.
+  const avatarFor = (name: string) => {
+    const key = Object.keys(avatarMap).find((n) => n.toLowerCase() === name.toLowerCase());
+    return key ? avatarMap[key] : undefined;
+  };
 
   return (
     <section
@@ -85,8 +107,8 @@ export default function ProfileRivals({ playerName, games }: { playerName: strin
         </Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
-        <RivalTile player={playerName} record={best} kind="best" />
-        <RivalTile player={playerName} record={nemesis} kind="nemesis" />
+        <RivalTile player={playerName} record={best} kind="best" avatarUrl={best ? avatarFor(best.opponent) : undefined} />
+        <RivalTile player={playerName} record={nemesis} kind="nemesis" avatarUrl={nemesis ? avatarFor(nemesis.opponent) : undefined} />
       </div>
       <p className="text-xs text-white/50 mt-2">Your net in the games you both played.</p>
     </section>

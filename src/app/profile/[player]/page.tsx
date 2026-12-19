@@ -45,6 +45,7 @@ export default async function ProfilePage({
       initialGames={games}
       aliasPairs={aliasPairs}
       initialAvatarUrl={avatarKey ? avatarMap[avatarKey] : null}
+      avatarMap={avatarMap}
       ownerUserId={owner?.userId ?? null}
       settlementPairs={settlements}
       renderedAt={new Date().toISOString()}

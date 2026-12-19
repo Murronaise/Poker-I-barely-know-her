@@ -97,17 +97,25 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
       rafRef.current = requestAnimationFrame(tick);
     };
 
-    const timer = setTimeout(() => {
+    const measureTimer = setTimeout(() => {
       // Always measure — halfWidthRef still backs the keyboard Home/End and
       // drag wrap-around math even when the auto-scroll loop itself is off.
       measure();
+    }, 120);
+
+    // Give the user a moment to actually see the first card before the row
+    // starts creeping — starting immediately drifted the scroll position
+    // just enough (a few hundred ms in) to clip the first card's title
+    // against the viewport edge on a fresh page load.
+    const startTimer = setTimeout(() => {
       if (!prefersReducedMotion) {
         rafRef.current = requestAnimationFrame(tick);
       }
-    }, 120);
+    }, 2500);
 
     return () => {
-      clearTimeout(timer);
+      clearTimeout(measureTimer);
+      clearTimeout(startTimer);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
     // `loaded` is a dep so the width re-measures once the marquee mounts with

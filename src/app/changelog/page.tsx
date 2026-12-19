@@ -361,13 +361,16 @@ function DayEntry({
         <p className="text-sm text-white/60 italic mb-4 -mt-1">{tagline}</p>
       )}
 
-      {/* Mobile-only version strip */}
-      <div className="sm:hidden flex items-center justify-between gap-3 text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
+      {/* Mobile-only version strip — stacked, not side-by-side: a long
+          version range ("v2.12.126 – v2.12.137 · 11 releases") squeezed into
+          half the row alongside the counts wrapped into cramped, uneven
+          lines. Full-width lines give each enough room to stay on one. */}
+      <div className="sm:hidden flex flex-col gap-1 text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
         <span className="font-mono">
           {versions}
           {merged && ` · ${day.versions.length} releases`}
         </span>
-        <span className="text-right">{counts}</span>
+        <span>{counts}</span>
       </div>
 
       {/* Items grouped by category, then by type within each */}

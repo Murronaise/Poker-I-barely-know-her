@@ -27,6 +27,19 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.138",
+    date: "December 19, 2026",
+    summary: "Rough-edge pass: avatars, overflow, and a stray placeholder",
+    items: [
+      { type: "fix", text: "A profile's Rivals card now shows your best opponent and nemesis's actual photo, instead of falling back to initials even when they have a picture set." },
+      { type: "fix", text: "The player superlatives carousel on Home no longer clips the first card's title for a moment right after the page loads." },
+      { type: "fix", text: "Leaderboards' season and category filter rows now actually scroll on a phone instead of getting hard-clipped at the edge, with a fade to hint there's more." },
+      { type: "fix", text: "The \"In The Black\" and \"Comeback Kid\" achievement descriptions no longer get cut off mid-sentence on a profile." },
+      { type: "fix", text: "A changelog entry's version range and new/improved/fixed counts no longer wrap into a cramped jumble on a phone." },
+      { type: "fix", text: "Login's password field no longer shows a placeholder that looks like a pre-filled password." },
+    ],
+  },
+  {
     version: "2.12.137",
     date: "December 19, 2026",
     summary: "Hand Helper now shows what could beat you",

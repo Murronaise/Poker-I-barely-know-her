@@ -79,6 +79,9 @@ type Props = {
   aliasPairs: [string, string][];
   /** This player's avatar from the database, if they have one. */
   initialAvatarUrl: string | null;
+  /** players.name -> avatar_url for every player with a picture, for
+   *  rendering OTHER players' avatars (e.g. the Rivals card). */
+  avatarMap: Record<string, string>;
   /** user_id of the account that owns this player name, if any. */
   ownerUserId: string | null;
   /** [game_id, player_key] pairs ticked off as paid. */
@@ -96,6 +99,7 @@ export default function ProfileClient({
   initialGames,
   aliasPairs,
   initialAvatarUrl,
+  avatarMap,
   ownerUserId,
   settlementPairs,
   renderedAt,
@@ -824,7 +828,9 @@ export default function ProfileClient({
           )}
         </CollapsibleSection>
         {/* Rivals — best opponent / nemesis, links to /rivals */}
-        {playerSessions.length > 0 && <ProfileRivals playerName={playerName} games={games} />}
+        {playerSessions.length > 0 && (
+          <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} />
+        )}
 
         {/* Head-to-Head */}
         {h2hEntries.length > 0 && (

@@ -115,7 +115,7 @@ export default async function LeaderboardsPage({
       {/* Season switcher — All time (default) / this year / each year and
           quarter that has games. URL-driven (?season=2026-Q4), keeps the
           selected category when switching. */}
-      <nav aria-label="Season" className="mb-3 shrink-0">
+      <nav aria-label="Season" className="mb-3 shrink-0 min-w-0">
         <EdgeFadeRow className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[{ id: null as string | null, label: "All time", kind: "all" }, ...seasons.map((s) => ({
             id: s.id as string | null,
@@ -149,7 +149,7 @@ export default async function LeaderboardsPage({
           without scrolling back to the top. Becomes static again from md up. */}
       <nav
         aria-label="Leaderboard categories"
-        className="sticky top-[60px] md:top-0 md:static -mx-4 md:mx-0 px-4 md:px-0 py-2 md:py-0 mb-4 shrink-0 z-30 bg-[#0E1117]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-0 border-b border-white/5 md:border-0"
+        className="sticky top-[60px] md:top-0 md:static -mx-4 md:mx-0 px-4 md:px-0 py-2 md:py-0 mb-4 shrink-0 min-w-0 z-30 bg-[#0E1117]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-0 border-b border-white/5 md:border-0"
       >
         <EdgeFadeRow className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {leaderboardCategoryOrder.map((slug) => {
