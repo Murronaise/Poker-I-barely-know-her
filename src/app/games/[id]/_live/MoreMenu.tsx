@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, Coins, MonitorPlay, MoreHorizontal, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, Coins, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -18,6 +18,7 @@ export default function MoreMenu({
   onChips,
   onAddPlayer,
   onTv,
+  onHandHelper,
 }: {
   /** Next Level only makes sense once the current level has run out. */
   expired: boolean;
@@ -26,6 +27,7 @@ export default function MoreMenu({
   onChips: () => void;
   onAddPlayer: () => void;
   onTv: () => void;
+  onHandHelper: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -95,6 +97,9 @@ export default function MoreMenu({
             </button>
             <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
               <Coins size={14} className="text-white/60" /> Count chips
+            </button>
+            <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
+              <Spade size={14} className="text-[#39FF14]" /> Hand helper
             </button>
             <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
               <UserPlus size={14} className="text-[#39FF14]" /> Add player

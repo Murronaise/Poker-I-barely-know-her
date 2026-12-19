@@ -17,6 +17,7 @@ import {
   Coins,
   Clock,
   ChevronDown,
+  Spade,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
@@ -60,6 +61,7 @@ import EventLog from "./EventLog";
 import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
+import HandHelperSheet from "./HandHelperSheet";
 import ChipRequestsPanel from "./ChipRequestsPanel";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
@@ -262,6 +264,7 @@ export default function LiveGameBoard({
   // replacing the old toast-based Auto-Balance action — see
   // ChipMismatchSheet.tsx.
   const [showChipMismatchSheet, setShowChipMismatchSheet] = useState(false);
+  const [showHandHelper, setShowHandHelper] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -1341,6 +1344,13 @@ export default function LiveGameBoard({
               <TvCastButton gameId={gameId} />
             </span>
             <button
+              onClick={() => setShowHandHelper(true)}
+              title="Check your hand privately — your cards never leave this device"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              <Spade size={12} /> Hand Helper
+            </button>
+            <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
@@ -1356,6 +1366,7 @@ export default function LiveGameBoard({
               onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
               onAddPlayer={openAddPlayer}
               onTv={() => setShowTv(true)}
+              onHandHelper={() => setShowHandHelper(true)}
             />
           </div>
         </div>
@@ -1552,6 +1563,10 @@ export default function LiveGameBoard({
 
       <AnimatePresence>
         {showTv && <TvCastSheet gameId={gameId} onClose={() => setShowTv(false)} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showHandHelper && <HandHelperSheet onClose={() => setShowHandHelper(false)} />}
       </AnimatePresence>
 
       <UndoBanner banner={undoBanner} onDismiss={() => setUndoBanner(null)} />
