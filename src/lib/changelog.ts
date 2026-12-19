@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.127",
+    date: "December 19, 2026",
+    summary: "An Omaha rules guide",
+    items: [
+      { type: "feature", text: "How it works now has an animated \"How to play Omaha\" guide: 4 hole cards, the 2-from-your-hand + 3-from-the-board rule, the four betting rounds, and showdown hand rankings." },
+      { type: "feature", text: "A live game now has a Rules button (in the header, or under More on a phone) that jumps straight to that guide — handy for settling an argument mid-game." },
+    ],
+  },
+  {
     version: "2.12.125",
     date: "December 16, 2026",
     summary: "A new app icon",

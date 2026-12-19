@@ -3,7 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, ChevronRight, Coins, Eye, Pause, Play, Skull, Users, Wallet, Repeat } from "lucide-react";
+import {
+  ArrowUp,
+  BookOpen,
+  ChevronRight,
+  Coins,
+  Eye,
+  Pause,
+  Play,
+  Skull,
+  Users,
+  Wallet,
+  Repeat,
+} from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import SoundControl from "@/components/SoundControl";
@@ -290,6 +302,13 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         >
           <Coins size={13} /> Count your chips
         </button>
+        <Link
+          href="/how-it-works#omaha-rules"
+          title="Settle an argument: how Omaha's rules actually work"
+          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
+        >
+          <BookOpen size={13} /> Rules
+        </Link>
         <SoundControl
           side="bottom"
           className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"

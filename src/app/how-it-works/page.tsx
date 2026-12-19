@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Lock,
   Spade,
+  Club,
   Banknote,
   BarChart3,
   Lightbulb,
@@ -18,6 +19,7 @@ import BackLink from "@/components/BackLink";
 import VotingDemo from "./_demos/VotingDemo";
 import LockInDemo from "./_demos/LockInDemo";
 import LiveTableDemo from "./_demos/LiveTableDemo";
+import OmahaRulesDemos from "./_demos/OmahaRulesDemos";
 import SettleUpDemo from "./_demos/SettleUpDemo";
 import StatsDemo from "./_demos/StatsDemo";
 
@@ -127,6 +129,33 @@ const SECTIONS: Section[] = [
       },
     ],
     link: { href: "/games", label: "Go to Games" },
+  },
+  {
+    id: "omaha-rules",
+    Demo: OmahaRulesDemos,
+    icon: Club,
+    title: "How to play Omaha",
+    intro:
+      "This group plays Omaha, not Texas Hold'em — the hole cards and the hand rule are different, and that's the thing that causes most arguments at the table. Here's the short version.",
+    points: [
+      {
+        heading: "4 hole cards, not 2",
+        body: "Everyone is dealt 4 hole cards instead of Hold'em's 2. They're yours alone — nobody else at the table can use them.",
+      },
+      {
+        heading: "The rule that causes the arguments",
+        body: "You must use exactly 2 of your 4 hole cards and exactly 3 of the 5 board cards to make your best 5-card hand. Not 1-and-4, not 3-and-2, not \"whatever's best\" — always 2 from your hand and 3 from the board.",
+      },
+      {
+        heading: "Four betting rounds",
+        body: "Pre-flop (before any board card), the flop (the first 3 board cards), the turn (a 4th) and the river (a 5th). There's a round of betting before and after each one.",
+      },
+      {
+        heading: "Showdown",
+        body: "Whoever's best 5-card hand ranks highest wins the pot, in the usual order from high card up to royal flush. An exact tie splits the pot evenly.",
+      },
+    ],
+    link: { href: "/games", label: "Go watch a live game" },
   },
   {
     id: "settling-up",

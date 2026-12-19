@@ -226,6 +226,76 @@ export function Tap({ cx, cy, still }: { cx: number; cy: number; still: boolean 
   );
 }
 
+const SUITS: Record<"s" | "h" | "d" | "c", { symbol: string; red: boolean }> = {
+  s: { symbol: "♠", red: false },
+  h: { symbol: "♥", red: true },
+  d: { symbol: "♦", red: true },
+  c: { symbol: "♣", red: false },
+};
+
+const CARD_GLOW: Record<"neon" | "red", { fill: string; stroke: string; shadow: string }> = {
+  neon: { fill: "rgba(57,255,20,0.16)", stroke: NEON, shadow: "0 0 6px rgba(57,255,20,0.5)" },
+  red: { fill: "rgba(239,68,68,0.16)", stroke: RED, shadow: "0 0 6px rgba(239,68,68,0.5)" },
+};
+
+/**
+ * A small playing card (rank + suit), for the Omaha rules demos. `glow`
+ * marks it as picked for a hand (green) or picked illegally (red); `dim`
+ * marks it as not picked. Drops in from above like a real deal.
+ */
+export function PlayingCard({
+  x,
+  y,
+  w = 22,
+  h = 30,
+  rank,
+  suit,
+  glow,
+  dim = false,
+  still,
+  delay = 0,
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  rank: string;
+  suit: "s" | "h" | "d" | "c";
+  glow?: "neon" | "red";
+  dim?: boolean;
+  still: boolean;
+  delay?: number;
+}) {
+  const { symbol, red } = SUITS[suit];
+  const ink = red ? "#ef4444" : "#0E1117";
+  const g = glow ? CARD_GLOW[glow] : null;
+  return (
+    <motion.g
+      initial={still ? false : { y: -16, opacity: 0 }}
+      animate={{ y: 0, opacity: dim ? 0.3 : 1 }}
+      transition={{ delay: still ? 0 : delay, type: "spring", stiffness: 340, damping: 22 }}
+    >
+      <motion.rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={4}
+        initial={false}
+        animate={{ fill: g ? g.fill : "#FAFAFA", stroke: g ? g.stroke : "rgba(14,17,23,0.25)" }}
+        strokeWidth={g ? 2 : 1}
+        style={g ? { filter: `drop-shadow(${g.shadow})` } : undefined}
+      />
+      <text x={x + 4} y={y + 12} fontSize={10} fontWeight={800} fill={ink}>
+        {rank}
+      </text>
+      <text x={x + w / 2} y={y + h - 7} fontSize={13} textAnchor="middle" fill={ink}>
+        {symbol}
+      </text>
+    </motion.g>
+  );
+}
+
 /**
  * A stack of the app's own poker chips (same drawing as the charts). New chips
  * drop in from above; a scattered stack topples sideways and fades.
