@@ -9,7 +9,6 @@ import {
   Users,
   Clock,
   CalendarDays,
-  Coins,
   ChevronRight,
   Crown,
   Search,
@@ -402,7 +401,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                   <div className="px-4 py-0.5 flex flex-col justify-center flex-1 sm:flex-initial">
                     <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5 font-bold">Total Pot</span>
                     <div className="flex items-center gap-1.5">
-                      <Coins size={12} className="text-[#39FF14]/60 shrink-0" />
+                      <PotBucket size={12} className="text-[#39FF14]/60 shrink-0" />
                       <span className="text-sm font-black text-[#39FF14]">{formatCurrency(game.totalPot)}</span>
                     </div>
                   </div>

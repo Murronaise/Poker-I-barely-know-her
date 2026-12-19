@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { Users, Crown } from "lucide-react";
+import { Users } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
 import PotBucket from "@/components/icons/PotBucket";
+import PotBucketFull from "@/components/icons/PotBucketFull";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -77,7 +78,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         caption: biggest ? biggest.date : "no sessions yet",
         ready: loaded,
         value: biggest ? formatCurrency(biggest.totalPot) : "£0.00",
-        icon: Crown,
+        icon: PotBucketFull,
         hue: "orange" as const,
         href: biggest ? `/games/history/${biggest.id}` : "/games",
         ariaLabel: !loaded

@@ -3,11 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Coins,
   TrendingUp,
   TrendingDown,
-  Activity,
-  Crown,
   ChevronRight,
   Pizza,
   Users,
@@ -34,6 +31,7 @@ import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } f
 import CountUpNumber from "@/components/CountUpNumber";
 import StatTile from "@/components/StatTile";
 import PotBucket from "@/components/icons/PotBucket";
+import PotBucketFull from "@/components/icons/PotBucketFull";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
@@ -236,7 +234,7 @@ export default function StatsClient({
       label: "Avg Pot",
       value: formatCurrency(avgPot),
       caption: "per session",
-      icon: Activity,
+      icon: PotBucket,
       hue: "green" as const,
     },
     {
@@ -267,7 +265,7 @@ export default function StatsClient({
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/20 shrink-0">
-            <Coins className="text-cyan-400" size={22} aria-hidden="true" />
+            <PotBucket className="text-cyan-400" size={22} aria-hidden="true" />
           </div>
           <div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
@@ -483,7 +481,7 @@ export default function StatsClient({
             label="Biggest Pot"
             value={formatCurrency(biggestGame.totalPot)}
             caption={`${biggestGame.date} · ${withGuests(biggestGame).players.length}p`}
-            icon={Crown}
+            icon={PotBucketFull}
             hue="orange"
             href={`/games/history/${biggestGame.id}`}
           />
@@ -511,7 +509,7 @@ export default function StatsClient({
               className="rounded-xl bg-black/20 border border-white/10 hover:border-orange-400/40 p-4 flex flex-col gap-1 transition-colors group"
             >
               <span className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/40">
-                <Coins size={13} className="text-orange-400" aria-hidden="true" />
+                <PotBucketFull size={13} className="text-orange-400" aria-hidden="true" />
                 Biggest Pot
               </span>
               <span className="text-xl font-black text-orange-400 tabular-nums">

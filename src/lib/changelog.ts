@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.141",
+    date: "December 19, 2026",
+    summary: "One consistent pot icon, everywhere pot appears",
+    items: [
+      { type: "improvement", text: "\"Pot\" is now drawn the same way everywhere it appears — a bucket of coins, fuller for the biggest pot on record — instead of a mix of a crown, a generic coins icon and a stray activity icon across Home, Stats and Games." },
+    ],
+  },
+  {
     version: "2.12.140",
     date: "December 19, 2026",
     summary: "How It Works' section buttons now match the rest of the app",
