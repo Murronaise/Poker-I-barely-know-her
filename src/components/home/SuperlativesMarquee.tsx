@@ -51,6 +51,10 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
   const posRef = useRef(0);
   const halfWidthRef = useRef(0);
   const isPausedRef = useRef(false);
+  // Separate from isPausedRef (hover/touch) so an off-screen pause can never
+  // be clobbered by, say, a touch-resume timer firing after the row has
+  // scrolled out of view — the tick loop just ANDs both together.
+  const isOffscreenRef = useRef(false);
   const dragRef = useRef<{
     active: boolean;
     startX: number;
@@ -77,7 +81,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     };
 
     const tick = () => {
-      if (!dragRef.current?.active && !isPausedRef.current && halfWidthRef.current > 0) {
+      if (!dragRef.current?.active && !isPausedRef.current && !isOffscreenRef.current && halfWidthRef.current > 0) {
         if (isCoarsePointer) {
           // Skip the increment if the user is mid-touch — `isPausedRef` flips
           // on touchstart below — but always reset the wrap so jumping past
@@ -152,6 +156,23 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
       if (resumeTimer) clearTimeout(resumeTimer);
     };
   }, [isCoarsePointer, loaded]);
+
+  // Stop the RAF loop entirely while the row is scrolled out of view — it
+  // was previously running forever regardless of visibility, burning a tick
+  // of main-thread work every frame for an animation nobody could see.
+  useEffect(() => {
+    const scroller = marqueeScrollerRef.current;
+    if (!scroller || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isOffscreenRef.current = !entry.isIntersecting;
+      },
+      { threshold: 0 },
+    );
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
 
   const handleMarqueePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isCoarsePointer) return;
