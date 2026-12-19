@@ -1605,7 +1605,6 @@ export default function LiveGameBoard({
             inline in the roster header, so they don't need this row too. */}
         <div className="md:hidden">
           <MobileActionBar
-            bare
             isRunning={isRunning}
             expired={expired}
             lowTime={lowTime}
@@ -1615,9 +1614,6 @@ export default function LiveGameBoard({
             blinds={`${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`}
             onToggle={toggleTimer}
             onAdd={openAddPlayer}
-            onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
-            onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
-            onTv={() => setShowTv(true)}
           />
         </div>
       </div>
