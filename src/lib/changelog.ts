@@ -27,6 +27,13 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.130",
+    date: "December 19, 2026",
+    items: [
+      { type: "fix", text: "Added a hand-designed monochrome app icon so Android's themed-icon mode (home screen, install/launch splash) shows a spade-in-circle instead of a flat grey triangle.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.129",
     date: "December 19, 2026",
     summary: "An Omaha rules guide",
