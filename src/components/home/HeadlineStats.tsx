@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { Coins, Users, Crown } from "lucide-react";
+import { Users, Crown } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
+import PotBucket from "@/components/icons/PotBucket";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -52,7 +53,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         caption: "all time",
         ready: loaded,
         value: formatCurrency(totalVolume),
-        icon: Coins,
+        icon: PotBucket,
         hue: "cyan" as const,
         href: "/stats",
         ariaLabel: loaded

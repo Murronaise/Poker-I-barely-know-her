@@ -27,6 +27,7 @@ import { useResumableLiveGameId } from "@/lib/live-games-db";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
+import PotBucket from "@/components/icons/PotBucket";
 import { useState, useEffect, useMemo } from "react";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -157,7 +158,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     {
       label: "Lifetime Pot",
       value: formatCurrency(games.reduce((sum, g) => sum + g.totalPot, 0)),
-      icon: Coins,
+      icon: PotBucket,
       hue: "cyan" as const,
     },
     { label: "Avg Duration", value: "2h 45m", icon: Clock, hue: "yellow" as const },

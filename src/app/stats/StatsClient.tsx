@@ -33,6 +33,7 @@ import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
 import CountUpNumber from "@/components/CountUpNumber";
 import StatTile from "@/components/StatTile";
+import PotBucket from "@/components/icons/PotBucket";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
@@ -228,7 +229,7 @@ export default function StatsClient({
       label: "Total Pot",
       value: formatCurrency(totalVolume),
       caption: `across ${sessionCount} sessions`,
-      icon: Coins,
+      icon: PotBucket,
       hue: "cyan" as const,
     },
     {

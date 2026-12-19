@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.135",
+    date: "December 19, 2026",
+    summary: "New pot icon",
+    items: [
+      { type: "improvement", text: "Total Pot and Lifetime Pot now show a bucket of gold coins instead of a loose handful of coins." },
+    ],
+  },
+  {
     version: "2.12.134",
     date: "December 19, 2026",
     summary: "Slowed down the Omaha guide",
