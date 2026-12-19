@@ -42,20 +42,40 @@ export default function PlayingCard({
   const interactive = !!onClick && !disabled;
   const red = card ? RED_SUITS.has(card.suit) : false;
 
+  const faded = disabled || dimmed;
+
+  const sheen = card && (
+    <span
+      aria-hidden
+      className="absolute inset-x-0 top-0 h-1/2 rounded-t-[7px] pointer-events-none"
+      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0))" }}
+    />
+  );
+
   const content = (
     <AnimatePresence mode="wait" initial={false}>
       {card ? (
         <motion.span
           key={cardKey(card)}
-          className="flex flex-col items-center justify-center leading-none"
+          className="relative flex flex-col items-center justify-center leading-none"
           initial={reduceMotion ? false : { scale: 0.4, rotate: -12, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
           transition={{ type: "spring", damping: 16, stiffness: 340 }}
           style={{ color: red ? "#c81e3e" : "#14171c" }}
         >
-          <span style={{ fontSize: w * 0.36, fontWeight: 900 }}>{rankLabel(card.rank)}</span>
-          <span style={{ fontSize: w * 0.3, marginTop: -2 }}>{suitSymbol(card.suit)}</span>
+          <span style={{ fontSize: w * 0.36, fontWeight: 900, filter: "drop-shadow(0 1px 0.5px rgba(0,0,0,0.2))" }}>
+            {rankLabel(card.rank)}
+          </span>
+          <span
+            style={{
+              fontSize: w * 0.32,
+              marginTop: -2,
+              filter: `drop-shadow(0 1px 1px ${red ? "rgba(200,30,62,0.35)" : "rgba(0,0,0,0.3)"})`,
+            }}
+          >
+            {suitSymbol(card.suit)}
+          </span>
         </motion.span>
       ) : (
         <motion.span
@@ -76,24 +96,28 @@ export default function PlayingCard({
     width: w,
     height: h,
     background: card
-      ? "linear-gradient(160deg, #fbfbf7 0%, #e7e7e0 100%)"
-      : "linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015))",
-    border: card ? "1.5px solid rgba(0,0,0,0.15)" : "1.5px dashed rgba(255,255,255,0.18)",
-    boxShadow: card
-      ? disabled || dimmed
-        ? "0 2px 6px rgba(0,0,0,0.35)"
-        : "0 3px 10px rgba(0,0,0,0.45), 0 0 10px rgba(57,255,20,0.12)"
-      : "none",
-    opacity: dimmed ? 0.35 : 1,
+      ? "linear-gradient(160deg, #fdfdf9 0%, #e4e4dc 55%, #d8d8cf 100%)"
+      : "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015))",
+    border: card ? "1.5px solid rgba(0,0,0,0.18)" : "1.5px dashed rgba(255,255,255,0.18)",
+    opacity: faded ? 0.4 : 1,
   } as const;
+
+  const shadowClass = card
+    ? faded
+      ? "shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+      : interactive
+        ? "shadow-[0_3px_10px_rgba(0,0,0,0.45),0_0_10px_rgba(57,255,20,0.14)] transition-shadow duration-150 hover:shadow-[0_3px_14px_rgba(0,0,0,0.5),0_0_20px_rgba(57,255,20,0.4)]"
+        : "shadow-[0_3px_10px_rgba(0,0,0,0.45),0_0_10px_rgba(57,255,20,0.14)]"
+    : "";
 
   if (!interactive) {
     return (
       <div
         aria-label={label ?? (card ? `${rankLabel(card.rank)} of ${card.suit}` : "Empty card slot")}
-        className={`relative shrink-0 rounded-[8px] flex items-center justify-center select-none ${className}`}
+        className={`relative shrink-0 rounded-[8px] overflow-hidden flex items-center justify-center select-none ${shadowClass} ${className}`}
         style={sharedStyle}
       >
+        {sheen}
         {content}
       </div>
     );
@@ -106,9 +130,11 @@ export default function PlayingCard({
       disabled={disabled}
       aria-label={label ?? (card ? `${rankLabel(card.rank)} of ${card.suit}, tap to change` : "Pick a card")}
       whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-      className={`relative shrink-0 rounded-[8px] flex items-center justify-center select-none cursor-pointer disabled:cursor-default ${className}`}
+      whileHover={reduceMotion || disabled ? undefined : { scale: 1.04 }}
+      className={`relative shrink-0 rounded-[8px] overflow-hidden flex items-center justify-center select-none cursor-pointer disabled:cursor-default ${shadowClass} ${className}`}
       style={sharedStyle}
     >
+      {sheen}
       {content}
     </motion.button>
   );
