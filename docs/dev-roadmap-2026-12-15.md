@@ -439,6 +439,39 @@ without signing in; two of the guest-visibility fixes were only traced through t
 code (no live guest game to test against) — worth a glance once a guest actually
 plays and wins.
 
+Separately, a visual-polish round (stat tiles on Home/Stats/Profile, the chip-bar
+checkerboard look, Leaderboards' empty space, a matching app icon) was worked
+through directly with Toby across several sessions and is live: Profile got a
+scoreboard-style redesign (hero lifetime-profit card + a per-night bar chart
+replacing the old line chart), the chart chip bars now read as distinct chips
+with a clear edge stripe instead of a woven/checker texture, Leaderboards fits
+cleanly on phone with no dead space, and the app icon matches the header chip.
+
+---
+
+## Round 9 (19 Dec) — hand helper and an Omaha rules guide, Toby's own request · **Approved, building**
+
+Toby asked for two live-table additions: (1) a hand-strength helper during a
+live game — enter your hole cards and the board, see your best hand and what
+you're drawing to (outs) — defaulting to Omaha but switchable to Hold'em; and
+(2) animated instructions on how to play Omaha, since players occasionally
+don't know the rules and it causes arguments at the table.
+
+Scoped with Toby before building:
+- **Privacy:** confirmed — each player enters their own hole cards AND the
+  board privately on their own device. Nothing is sent to the server or
+  stored; no realtime sync. This keeps hole cards unseeable by anyone else,
+  and sidesteps needing any backend/DB work at all for HH1.
+- **Depth:** confirmed — ship hand strength *and* outs/draws together in one
+  build, not strength-only first as a smaller follow-up.
+
+| # | Item | Notes |
+|---|------|-------|
+| HH1 | **Live hand-strength helper.** Private card entry (own hole cards + table cards), shows current best hand plus outs/draws. Omaha (exactly 2 of 4 hole cards) by default, switchable to Hold'em. Client-side only, no DB. | Needs a correctly-tested hand evaluator for both variants — this is the real complexity, not the UI. |
+| HH2 | **Animated "How to play Omaha" guide**, reusing the How It Works demo pattern (looping Framer Motion demos already established there). Also reachable from the live game screen itself, not just buried in How It Works, since the point is settling table arguments mid-game. | Smaller, more self-contained than HH1. |
+
+Building both in parallel (different files, no shared state).
+
 ---
 
 ## What's settled
