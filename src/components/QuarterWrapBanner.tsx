@@ -34,27 +34,18 @@ export default function QuarterWrapBanner({ games = historicalGames }: { games?:
   return (
     <Link
       href={`/recap/${season.year}/q${season.quarter}#awards`}
-      className="block rounded-2xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl p-4 mb-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
+      className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-lg bg-yellow-400/15 border border-yellow-400/40 shrink-0">
-            <Trophy size={18} className="text-yellow-400" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-widest uppercase text-yellow-400/90">
-              Season Wrap
-            </p>
-            <p className="text-base md:text-lg font-black truncate">
-              {season.label} in Poker
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-yellow-400 shrink-0">
-          Open
-          <ArrowRight size={12} />
-        </span>
-      </div>
+      <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
+      <span className="flex-1 min-w-0 text-sm font-bold truncate">
+        <span className="text-yellow-400/90">Season Wrap</span>
+        <span className="text-white/30"> · </span>
+        {season.label} in Poker
+      </span>
+      <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-400 shrink-0">
+        Open
+        <ArrowRight size={11} />
+      </span>
     </Link>
   );
 }

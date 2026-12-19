@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.142",
+    date: "December 19, 2026",
+    summary: "A lighter-weight Home, less box soup up top",
+    items: [
+      { type: "improvement", text: "The Awards Night and Season Wrap banners on Home are now a single compact row instead of a full-size card, so there's less to scroll past before your stats." },
+    ],
+  },
+  {
     version: "2.12.141",
     date: "December 19, 2026",
     summary: "One consistent pot icon, everywhere pot appears",
