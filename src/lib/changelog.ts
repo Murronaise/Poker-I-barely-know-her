@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.139",
+    date: "December 19, 2026",
+    summary: "Sessions icon fix, and a battery-friendlier Home",
+    items: [
+      { type: "fix", text: "Home's Sessions tile icon actually looks like two overlapping cards now, instead of a blob — the cards properly overlap each other instead of just crossing." },
+      { type: "improvement", text: "The player superlatives carousel on Home now pauses its animation while scrolled off-screen, instead of running constantly in the background." },
+    ],
+  },
+  {
     version: "2.12.138",
     date: "December 19, 2026",
     summary: "Rough-edge pass: avatars, overflow, and a stray placeholder",
