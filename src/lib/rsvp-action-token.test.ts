@@ -91,9 +91,10 @@ describe("verifyRsvpActionToken: claim shape guards", () => {
   });
 
   it("accepts exactly 10 option ids", () => {
+    const now = Date.parse("2026-12-11T10:00:00Z");
     const ids = Array.from({ length: 10 }, (_, i) => `opt-${i}`);
-    const token = createRsvpActionToken("u", ids, "2026-12-18");
-    expect(verifyRsvpActionToken(token).ok).toBe(true);
+    const token = createRsvpActionToken("u", ids, "2026-12-18", now);
+    expect(verifyRsvpActionToken(token, now).ok).toBe(true);
   });
 
   it("rejects a token with an option id over 100 chars", () => {
