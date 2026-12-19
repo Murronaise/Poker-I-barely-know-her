@@ -6,7 +6,7 @@
 import { motion } from "framer-motion";
 import { DemoFrame, Label, PlayingCard, NEON } from "./shared";
 
-const DURATIONS = [1500, 1700, 2000, 2400, 500];
+const DURATIONS = [3000, 3300, 3900, 4600, 900];
 const CAPTIONS = [
   "At showdown, everyone turns over their best 5-card hand",
   "Jo has two pair. Max has a flush.",
@@ -150,7 +150,7 @@ export default function OmahaShowdownDemo() {
                 transition={{ type: "spring", stiffness: 340, damping: 16 }}
               >
                 <path
-                  d="M205 2 l4 8 9-6-2 11h-22l-2-11 9 6z"
+                  d="M250 58.5 l4 8 9-6-2 11h-22l-2-11 9 6z"
                   fill={NEON}
                   style={{ filter: "drop-shadow(0 0 6px rgba(57,255,20,0.55))" }}
                 />
