@@ -31,7 +31,7 @@ export const changelog: ChangelogEntry[] = [
     date: "December 19, 2026",
     summary: "Fixed Profile's Avg Buy-In icon",
     items: [
-      { type: "fix", text: "Profile's Avg Buy-In tile showed a dollar-sign icon by mistake — it's now the same coin icon used for Pot elsewhere." },
+      { type: "fix", text: "Profile's Avg Buy-In tile showed a dollar-sign icon by mistake — it's now a pound sign, matching the rest of the app." },
     ],
   },
   {

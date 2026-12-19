@@ -12,8 +12,7 @@ import Link from "next/link";
 import {
   Camera,
   Calendar,
-  CircleDollarSign,
-  Coins,
+  PoundSterling,
   Pizza,
   ArrowRightSquare,
   ChevronRight,
@@ -647,7 +646,7 @@ export default function ProfileClient({
               label="Avg buy-in"
               value={formatMoney(avgBuyIn)}
               caption="per night"
-              icon={Coins}
+              icon={PoundSterling}
               hue="yellow"
               ready={loaded}
             />
@@ -794,7 +793,7 @@ export default function ProfileClient({
                       <span className="font-bold text-base text-white/90 truncate">{s.date}</span>
                     </div>
                     <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
-                      <CircleDollarSign size={11} className="md:hidden text-[#39FF14]/60" />
+                      <PoundSterling size={11} className="md:hidden text-[#39FF14]/60" />
                       <span className="text-base font-bold text-white/70">{formatMoney(s.buyIn)}</span>
                     </div>
                     <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
