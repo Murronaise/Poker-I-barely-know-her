@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.127",
+    date: "December 19, 2026",
+    summary: "Fixed Profile's Avg Buy-In icon",
+    items: [
+      { type: "fix", text: "Profile's Avg Buy-In tile showed a dollar-sign icon by mistake — it's now the same coin icon used for Pot elsewhere." },
+    ],
+  },
+  {
     version: "2.12.126",
     date: "December 19, 2026",
     summary: "Colourful stat tiles",

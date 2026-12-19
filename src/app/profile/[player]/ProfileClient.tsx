@@ -13,6 +13,7 @@ import {
   Camera,
   Calendar,
   CircleDollarSign,
+  Coins,
   Pizza,
   ArrowRightSquare,
   ChevronRight,
@@ -646,7 +647,7 @@ export default function ProfileClient({
               label="Avg buy-in"
               value={formatMoney(avgBuyIn)}
               caption="per night"
-              icon={CircleDollarSign}
+              icon={Coins}
               hue="yellow"
               ready={loaded}
             />
