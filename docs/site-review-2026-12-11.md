@@ -112,12 +112,14 @@
   Shipped (v2.12.15): a "Join live game" banner on Games (mirrors Home's), "Start New Game" asks first if one's already live, and a new admin "Leftover Live Games" page to discard crashed/abandoned tables.
 
 - [x] **B10. Keep the rebuy and bust log after the game** · M · Should · DB: yes · Visual: small · [MON-6]
-  Shipped (v2.12.17): every finished game keeps its rebuy/bust/undo log, shown read-only on the game history page. Needs `supabase/migrations/20261213_game_events.sql` applied to production — not yet applied. Saved best-effort, after the real money-critical save, never blocking it. The "Most rebuys" award still estimates from final buy-in totals, not this log — flagged as an easy follow-up once there's real history to use.
+  Shipped (v2.12.17): every finished game keeps its rebuy/bust/undo log, shown read-only on the game history page. The `game_events` migration is applied to production (confirmed via `list_migrations`, 14 Dec). Saved best-effort, after the real money-critical save, never blocking it. The "Most rebuys" award still estimates from final buy-in totals, not this log — flagged as an easy follow-up once there's real history to use.
 
-- [ ] **B11. Pay-winners should net off what they owe you** · S · Nice · DB: no · Visual: yes · [MON-14]
+- [x] **B11. Pay-winners should net off what they owe you** · S · Nice · DB: no · Visual: yes · [MON-14]
+  Shipped v2.12.56 ("Pay winners now nets off what they owe you").
   The Pay winners page shows what you owe each winner but ignores what that same person still owes you from another game. So you might pay out £30 and then chase them for £20. Fix: show "They owe you £20 on 5 Dec" on their card, with a "settle the difference" option.
 
-- [ ] **B12. Make the stats agree (name merges, break-even nights)** · M · Nice · DB: no · Visual: no · [MON-12, BUG-6, MON-13, BUG-19]
+- [x] **B12. Make the stats agree (name merges, break-even nights)** · M · Nice · DB: no · Visual: no · [MON-12, BUG-6, MON-13, BUG-19]
+  Shipped ("Stats now agree everywhere"): break-even nights no longer count as a win or loss, badges no longer flicker, and Player Merge now really merges everywhere.
   The Merge Names page says it combines names, but leaderboards, seasons and awards would still count "Tobby" and "Toby" as two people. No merges exist yet, so nothing is wrong today. A break-even night also counts as a "win" on leaderboards and badges but not in seasons, and the "In The Black" badge can disappear again. Fix: apply merges everywhere stats are worked out (or reword the page), and use one shared "win means more than £0" rule.
 
 ## C. Bugs
