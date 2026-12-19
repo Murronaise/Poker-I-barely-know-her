@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.140",
+    date: "December 19, 2026",
+    summary: "How It Works' section buttons now match the rest of the app",
+    items: [
+      { type: "improvement", text: "The jump-to-section buttons on How It Works now have the same glassy look and hover glow as the rest of the app's buttons, instead of a plain flat style." },
+    ],
+  },
+  {
     version: "2.12.139",
     date: "December 19, 2026",
     summary: "Sessions icon fix, and a battery-friendlier Home",

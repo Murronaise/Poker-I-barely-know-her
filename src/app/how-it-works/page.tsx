@@ -291,7 +291,7 @@ export default function HowItWorksPage() {
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-white/10 bg-black/30 text-xs font-bold tracking-widest uppercase text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl text-xs font-bold tracking-widest uppercase text-white/70 transition-all hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_16px_rgba(57,255,20,0.25)]"
             >
               <s.icon size={14} className="text-[#39FF14]" aria-hidden="true" />
               {s.title}
