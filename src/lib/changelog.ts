@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.133",
+    date: "December 19, 2026",
+    summary: "Hand Helper's card entry, overhauled",
+    items: [
+      { type: "improvement", text: "The Hand Helper's card picker now asks for a suit first, then a rank — two quick taps instead of one busy grid with four near-identical rows. Ranks everywhere now list low to high (2, 3, 4 ... J, Q, K, A)." },
+      { type: "improvement", text: "Cards throughout the Hand Helper have more depth — a glossy finish and a neon glow when you tap one — and \"Your best hand\" now reveals with a colour and badge that gets more dramatic the stronger the hand." },
+    ],
+  },
+  {
     version: "2.12.129",
     date: "December 19, 2026",
     summary: "An Omaha rules guide",

@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { RotateCcw, Spade, X } from "lucide-react";
+import { Crown, RotateCcw, Spade, Sparkles, X } from "lucide-react";
 import PlayingCard from "./PlayingCard";
 import CardPickerSheet from "./CardPickerSheet";
 import {
@@ -18,11 +18,25 @@ import {
   cardKey,
   computeOuts,
   describeHand,
+  HandCategory,
   type Card,
   type Variant,
 } from "@/lib/poker-hand";
 
 const HOLE_COUNT: Record<Variant, number> = { omaha: 4, holdem: 2 };
+
+/** Visual tier per hand category, for the result badge — colour and icon get more dramatic as the hand gets stronger. */
+const RESULT_TIER: Record<HandCategory, { color: string; Icon: typeof Spade }> = {
+  [HandCategory.HighCard]: { color: "#9CA3AF", Icon: Spade },
+  [HandCategory.Pair]: { color: "#9CA3AF", Icon: Spade },
+  [HandCategory.TwoPair]: { color: "#39FF14", Icon: Spade },
+  [HandCategory.ThreeOfAKind]: { color: "#39FF14", Icon: Sparkles },
+  [HandCategory.Straight]: { color: "#22d3ee", Icon: Sparkles },
+  [HandCategory.Flush]: { color: "#22d3ee", Icon: Sparkles },
+  [HandCategory.FullHouse]: { color: "#fbbf24", Icon: Crown },
+  [HandCategory.FourOfAKind]: { color: "#fbbf24", Icon: Crown },
+  [HandCategory.StraightFlush]: { color: "#fbbf24", Icon: Crown },
+};
 
 function CardRow({
   title,
@@ -216,15 +230,53 @@ export default function HandHelperSheet({ onClose }: { onClose: () => void }) {
               {result ? (
                 <motion.div
                   key={`${result.category}-${result.tiebreak.join(",")}`}
-                  initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ type: "spring", damping: 22, stiffness: 300 }}
+                  transition={{ type: "spring", damping: 20, stiffness: 280 }}
+                  className="relative rounded-2xl border p-3 overflow-hidden"
+                  style={{
+                    borderColor: `${RESULT_TIER[result.category].color}40`,
+                    background: `linear-gradient(135deg, ${RESULT_TIER[result.category].color}1F, rgba(255,255,255,0.02))`,
+                  }}
                 >
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                    Your best hand
+                  {!reduceMotion && (
+                    <motion.div
+                      aria-hidden
+                      className="absolute inset-0 pointer-events-none"
+                      initial={{ opacity: 0.6 }}
+                      animate={{ opacity: 0 }}
+                      transition={{ duration: 0.8 }}
+                      style={{
+                        background: `radial-gradient(circle at 18% 25%, ${RESULT_TIER[result.category].color}66, transparent 70%)`,
+                      }}
+                    />
+                  )}
+                  <div className="relative flex items-center gap-2.5">
+                    <motion.div
+                      initial={reduceMotion ? false : { scale: 0.4, rotate: -20 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", damping: 12, stiffness: 300, delay: 0.04 }}
+                      className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border"
+                      style={{
+                        background: `${RESULT_TIER[result.category].color}1A`,
+                        borderColor: `${RESULT_TIER[result.category].color}4D`,
+                      }}
+                    >
+                      {(() => {
+                        const { Icon } = RESULT_TIER[result.category];
+                        return <Icon size={18} style={{ color: RESULT_TIER[result.category].color }} />;
+                      })()}
+                    </motion.div>
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-white/40">
+                        Your best hand
+                      </div>
+                      <div className="text-xl font-black mt-0.5" style={{ color: RESULT_TIER[result.category].color }}>
+                        {describeHand(result)}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-xl font-black text-[#39FF14] mt-0.5">{describeHand(result)}</div>
                 </motion.div>
               ) : (
                 <motion.div
