@@ -11,6 +11,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import {
   ChipContactShadow,
   ChipGradientDefs,
@@ -73,7 +74,8 @@ export function DemoFrame({
   const inView = useInView(ref, { amount: 0.35 });
   const still = usePrefersReducedMotion();
   const [{ step, cycle }, setPosition] = useState({ step: 0, cycle: 0 });
-  const playing = inView && !still;
+  const [paused, setPaused] = useState(false);
+  const playing = inView && !still && !paused;
 
   useEffect(() => {
     if (!playing) return;
@@ -92,38 +94,53 @@ export function DemoFrame({
   const fading = !still && step > finished;
 
   return (
-    <div
-      ref={ref}
-      role="img"
-      aria-label={label}
-      data-demo-step={step}
-      className="relative mb-4 overflow-hidden rounded-xl border border-white/10 bg-black/30 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_transparent_65%)] px-2 pt-7 pb-2"
-    >
-      <div aria-hidden="true">
-        <span className="absolute left-2.5 top-2 text-[10px] font-black tracking-widest uppercase text-white/30">
-          Example
-        </span>
-        {/* A new key each loop means every loop starts from a clean slate,
-            instead of everything visibly running backwards. */}
-        <motion.svg
-          key={still ? "still" : cycle}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          className="mx-auto block w-full max-w-[440px] select-none"
-          initial={!still && cycle > 0 ? { opacity: 0 } : false}
-          animate={{ opacity: fading ? 0 : 1 }}
-          transition={{ duration: 0.4 }}
-        >
-          {children(shown, still)}
-        </motion.svg>
-        <motion.p
-          key={captions[shown]}
-          initial={still ? false : { opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-1.5 min-h-5 text-center text-xs md:text-sm font-bold text-white/70"
-        >
-          {captions[shown]}
-        </motion.p>
+    <div className="relative mb-4">
+      <div
+        ref={ref}
+        role="img"
+        aria-label={label}
+        data-demo-step={step}
+        className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_transparent_65%)] px-2 pt-7 pb-2"
+      >
+        <div aria-hidden="true">
+          <span className="absolute left-2.5 top-2 text-[10px] font-black tracking-widest uppercase text-white/30">
+            Example
+          </span>
+          {/* A new key each loop means every loop starts from a clean slate,
+              instead of everything visibly running backwards. */}
+          <motion.svg
+            key={still ? "still" : cycle}
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            className="mx-auto block w-full max-w-[440px] select-none"
+            initial={!still && cycle > 0 ? { opacity: 0 } : false}
+            animate={{ opacity: fading ? 0 : 1 }}
+            transition={{ duration: 0.4 }}
+          >
+            {children(shown, still)}
+          </motion.svg>
+          {/* Fixed height for the tallest (two-line) caption so the card
+              doesn't grow/shrink — and the whole page jump — as the
+              caption changes from step to step. */}
+          <motion.p
+            key={captions[shown]}
+            initial={still ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-1.5 flex min-h-8 items-center justify-center text-center text-xs font-bold text-white/70 md:min-h-11 md:text-sm"
+          >
+            {captions[shown]}
+          </motion.p>
+        </div>
       </div>
+      {!still && (
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? "Resume animation" : "Pause animation"}
+          className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white/50 backdrop-blur transition-colors hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+        >
+          {paused ? <Play size={11} fill="currentColor" /> : <Pause size={11} fill="currentColor" />}
+        </button>
+      )}
     </div>
   );
 }

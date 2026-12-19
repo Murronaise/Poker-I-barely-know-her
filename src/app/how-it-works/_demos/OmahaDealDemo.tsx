@@ -5,7 +5,7 @@
 
 import { DemoFrame, Label, PlayingCard, NEON } from "./shared";
 
-const DURATIONS = [1500, 1500, 1700, 1400, 1700, 500];
+const DURATIONS = [3000, 3000, 3300, 2800, 3300, 900];
 const CAPTIONS = [
   "Everyone gets 4 hole cards, face down — yours alone",
   "Pre-flop: the first bets go in before any board card shows",

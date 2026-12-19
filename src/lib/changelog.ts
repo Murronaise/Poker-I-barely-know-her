@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.130",
+    date: "December 19, 2026",
+    summary: "Slowed down the Omaha guide",
+    items: [
+      { type: "fix", text: "The animated \"How to play Omaha\" guide was running too quickly to read along with — each step now holds noticeably longer, and every demo has a pause button so you can stop and read at your own pace. Also fixed a layout jump where the page shifted slightly as the caption changed between a one-line and two-line step." },
+    ],
+  },
+  {
     version: "2.12.129",
     date: "December 19, 2026",
     summary: "An Omaha rules guide",

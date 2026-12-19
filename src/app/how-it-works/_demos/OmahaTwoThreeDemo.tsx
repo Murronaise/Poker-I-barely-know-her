@@ -7,7 +7,7 @@
 import { motion } from "framer-motion";
 import { DemoFrame, Label, PlayingCard, NEON, RED } from "./shared";
 
-const DURATIONS = [1700, 1700, 1900, 2200, 2200, 500];
+const DURATIONS = [3300, 3300, 3700, 4300, 4300, 900];
 const CAPTIONS = [
   "You use exactly 2 of your 4 hole cards…",
   "…plus exactly 3 of the 5 board cards",
