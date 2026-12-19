@@ -1,12 +1,9 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { Activity, Coins, Users, TrendingUp, ChevronRight } from "lucide-react";
+import { Spade, Coins, Users, Crown } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
-import { Skeleton } from "@/components/Skeleton";
-import CountUpNumber from "@/components/CountUpNumber";
+import StatTile from "@/components/StatTile";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -39,13 +36,11 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
     return [
       {
         label: "Sessions",
+        caption: "game nights",
         ready: loaded,
         value: String(games.length),
-        icon: Activity,
-        // Matches the Calendar / Season Race cards: a subtle coloured border
-        // and glow, tied to the icon colour.
-        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
-        color: "text-[#39FF14]",
+        icon: Spade,
+        hue: "green" as const,
         href: "/games",
         ariaLabel: loaded
           ? `${games.length} sessions tracked. Open games list.`
@@ -53,14 +48,11 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
       },
       {
         label: "Total Pot",
-        // Narrow cards (phones and the 4-up row below lg) show this instead
-        // so the label never ellipsizes.
-        shortLabel: "Pot",
+        caption: "all time",
         ready: loaded,
         value: formatCurrency(totalVolume),
         icon: Coins,
-        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
-        color: "text-[#39FF14]",
+        hue: "cyan" as const,
         href: "/stats",
         ariaLabel: loaded
           ? `Total pot ${formatCurrency(totalVolume)}. Open the breakdown.`
@@ -68,11 +60,11 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
       },
       {
         label: "Players",
+        caption: "on the roster",
         ready: playersLoaded,
         value: String(totalPlayerCount),
         icon: Users,
-        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
-        color: "text-[#39FF14]",
+        hue: "yellow" as const,
         href: "/players",
         ariaLabel: playersLoaded
           ? `${totalPlayerCount} players. Open roster.`
@@ -80,11 +72,11 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
       },
       {
         label: "Biggest Pot",
+        caption: biggest ? biggest.date : "no sessions yet",
         ready: loaded,
         value: biggest ? formatCurrency(biggest.totalPot) : "£0.00",
-        icon: TrendingUp,
-        tint: "border-[#39FF14]/30 bg-gradient-to-br from-[#39FF14]/10 to-transparent hover:border-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]",
-        color: "text-[#39FF14]",
+        icon: Crown,
+        hue: "orange" as const,
         href: biggest ? `/games/history/${biggest.id}` : "/games",
         ariaLabel: !loaded
           ? "Biggest pot loading. Open games list."
@@ -108,50 +100,16 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
               className="rise-in"
               style={{ "--rise-delay": `${riseDelayMs + 80 + i * 60}ms` } as CSSProperties}
             >
-            <motion.div
-              className="h-full"
-              whileHover={{ scale: 1.02, y: -2 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              <Link
-                href={s.href}
-                aria-label={s.ariaLabel}
-                className={`h-full bg-white/5 backdrop-blur-xl border rounded-2xl p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3 ${s.tint} hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 group`}
-              >
-                <div className="p-1.5 sm:p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-                  <s.icon className={`${s.color} w-3.5 h-3.5 sm:w-4 sm:h-4`} size={16} aria-hidden="true" />
-                </div>
-                {/* Sized so label + value fit without an ellipsis at 320px+:
-                    tighter padding/icon on phones, the chevron only where
-                    there's room (2-up from sm, 4-up from lg), and the short
-                    label on narrow cards. `truncate` stays only as a last-
-                    resort guard so all four cards keep one line / one height. */}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold tracking-wider lg:tracking-widest uppercase text-white/40 truncate">
-                    {s.shortLabel ? (
-                      <>
-                        <span className="lg:hidden">{s.shortLabel}</span>
-                        <span className="hidden lg:inline">{s.label}</span>
-                      </>
-                    ) : (
-                      s.label
-                    )}
-                  </p>
-                  {s.ready ? (
-                    <p className="text-base sm:text-lg lg:text-xl font-black text-white tabular-nums truncate animate-count-pop">
-                      <CountUpNumber text={s.value} />
-                    </p>
-                  ) : (
-                    <Skeleton className="mt-1 h-6 w-16" />
-                  )}
-                </div>
-                <ChevronRight
-                  size={14}
-                  aria-hidden="true"
-                  className="hidden sm:block md:hidden lg:block text-white/20 group-hover:text-[#39FF14] transition-colors shrink-0"
-                />
-              </Link>
-            </motion.div>
+            <StatTile
+              label={s.label}
+              value={s.value}
+              caption={s.caption}
+              icon={s.icon}
+              hue={s.hue}
+              href={s.href}
+              ariaLabel={s.ariaLabel}
+              ready={s.ready}
+            />
             </div>
           ))}
         </div>

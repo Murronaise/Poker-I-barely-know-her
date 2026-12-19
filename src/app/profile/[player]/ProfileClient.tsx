@@ -25,6 +25,8 @@ import {
   BadgeCheck,
   Flame,
   CalendarCheck,
+  Spade,
+  Target,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
@@ -47,6 +49,7 @@ import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
 import NightBars from "@/components/NightBars";
+import StatTile from "@/components/StatTile";
 import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
@@ -345,7 +348,7 @@ export default function ProfileClient({
       });
   }, [games, playerName]);
 
-  const { biggestWin, biggestLoss, totalFoodSpend, totalNet, winRatePct, avgBuyIn } = useMemo(() => {
+  const { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn } = useMemo(() => {
     const sessions = playerSessions;
     const biggestWin = sessions.length > 0 ? Math.max(...sessions.map((s) => s.net)) : 0;
     const biggestLoss = sessions.length > 0 ? Math.min(...sessions.map((s) => s.net)) : 0;
@@ -622,23 +625,40 @@ export default function ProfileClient({
           )}
 
         {!showWelcome && (
-          <dl className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-center">
-            {[
-              { label: playerSessions.length === 1 ? "Night" : "Nights", value: String(playerSessions.length), color: "text-white" },
-              { label: "Win rate", value: `${winRatePct}%`, color: "text-white" },
-              { label: "Avg buy-in", value: formatMoney(avgBuyIn), color: "text-white" },
-              { label: "Food", value: formatMoney(totalFoodSpend), color: "text-yellow-400" },
-            ].map((m) => (
-              <div key={m.label} className="min-w-0 flex flex-col-reverse">
-                <dt className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-white/40 whitespace-nowrap">
-                  {m.label}
-                </dt>
-                <dd className={`text-base md:text-2xl font-black tabular-nums whitespace-nowrap ${m.color}`}>
-                  {loaded ? m.value : "…"}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-4">
+            <StatTile
+              label={playerSessions.length === 1 ? "Night" : "Nights"}
+              value={String(playerSessions.length)}
+              caption="played"
+              icon={Spade}
+              hue="green"
+              ready={loaded}
+            />
+            <StatTile
+              label="Win rate"
+              value={`${winRatePct}%`}
+              caption={`${winsCount} of ${playerSessions.length} won`}
+              icon={Target}
+              hue="cyan"
+              ready={loaded}
+            />
+            <StatTile
+              label="Avg buy-in"
+              value={formatMoney(avgBuyIn)}
+              caption="per night"
+              icon={CircleDollarSign}
+              hue="yellow"
+              ready={loaded}
+            />
+            <StatTile
+              label="Food"
+              value={formatMoney(totalFoodSpend)}
+              caption="all nights"
+              icon={Pizza}
+              hue="pink"
+              ready={loaded}
+            />
+          </div>
         )}
         </div>
         </div>

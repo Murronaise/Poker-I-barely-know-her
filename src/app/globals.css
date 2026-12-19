@@ -86,6 +86,19 @@ body {
 .rise-in            { animation: rise-in 0.5s ease-out both; animation-delay: var(--rise-delay, 0ms); }
 .animate-count-pop  { animation: count-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* StatTile: a tinted glass tile. `--tile` (set inline by the component) is the
+   stat's colour; border, wash and hover glow are all derived from it. */
+.stat-tile {
+  border: 1px solid color-mix(in srgb, var(--tile) 32%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tile) 14%, transparent), color-mix(in srgb, var(--tile) 4%, transparent));
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+a.stat-tile:hover,
+a.stat-tile:focus-visible {
+  border-color: color-mix(in srgb, var(--tile) 65%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--tile) 30%, transparent);
+}
+
 /* Slow infinite gradient slide for headline text */
 .text-shimmer {
   background: linear-gradient(110deg, #39FF14 0%, #00e5ff 30%, #39FF14 60%, #00e5ff 100%);
