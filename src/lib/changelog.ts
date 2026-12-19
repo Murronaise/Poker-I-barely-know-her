@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.130",
+    date: "December 19, 2026",
+    summary: "One less confusing menu on a live table",
+    items: [
+      { type: "fix", text: "On a phone, the live table used to show two near-identical \"...\" buttons close together — one opened Seats/Chips/Hand helper/Add/Rules, the other opened only Sound. Sound now has its own speaker button, so there's just one \"...\" menu, and it's clearly where all those tools live." },
+    ],
+  },
+  {
     version: "2.12.129",
     date: "December 19, 2026",
     summary: "An Omaha rules guide",
