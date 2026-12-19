@@ -63,7 +63,7 @@ import EventLog from "./EventLog";
 import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
-import HandHelperSheet from "./HandHelperSheet";
+import HandHelperSheet, { createHandHelperDraft, type HandHelperState } from "./HandHelperSheet";
 import ChipRequestsPanel from "./ChipRequestsPanel";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
@@ -267,6 +267,9 @@ export default function LiveGameBoard({
   // ChipMismatchSheet.tsx.
   const [showChipMismatchSheet, setShowChipMismatchSheet] = useState(false);
   const [showHandHelper, setShowHandHelper] = useState(false);
+  // HH3: owned here (not inside the sheet) so closing/reopening the sheet
+  // mid-hand doesn't throw away the cards you've already entered.
+  const [handHelperDraft, setHandHelperDraft] = useState<HandHelperState>(createHandHelperDraft);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -1575,7 +1578,13 @@ export default function LiveGameBoard({
       </AnimatePresence>
 
       <AnimatePresence>
-        {showHandHelper && <HandHelperSheet onClose={() => setShowHandHelper(false)} />}
+        {showHandHelper && (
+          <HandHelperSheet
+            draft={handHelperDraft}
+            onDraftChange={setHandHelperDraft}
+            onClose={() => setShowHandHelper(false)}
+          />
+        )}
       </AnimatePresence>
 
       <UndoBanner banner={undoBanner} onDismiss={() => setUndoBanner(null)} />

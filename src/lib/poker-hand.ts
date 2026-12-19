@@ -231,13 +231,16 @@ export function bestHand(variant: Variant, holeCards: Card[], board: Card[]): Ha
   return variant === "omaha" ? bestOmahaHand(holeCards, board) : bestHoldemHand(holeCards, board);
 }
 
+/** "Fives" / "Kings" / "Sixes" (the one irregular plural) — shared by describeHand and the threat descriptions below. */
+export function pluralRank(rank: Rank): string {
+  const label = rankLabel(rank);
+  return label === "6" ? "Sixes" : `${label}s`;
+}
+
 /** "Two Pair, Queens and Fives" / "Flush, Ace High" / "Full House, Kings over Fours" etc. */
 export function describeHand(value: HandValue): string {
   const r = (i: number) => rankLabel(value.tiebreak[i]);
-  const plural = (rank: number) => {
-    const label = rankLabel(rank);
-    return label === "6" ? "Sixes" : /[A-Z]$/.test(label) ? `${label}s` : `${label}s`;
-  };
+  const plural = pluralRank;
   switch (value.category) {
     case HandCategory.StraightFlush:
       return value.tiebreak[0] === 14 ? "Royal Flush" : `Straight Flush, ${r(0)} High`;
@@ -301,4 +304,115 @@ export function computeOuts(variant: Variant, holeCards: Card[], board: Card[]):
       cards,
     }));
   return { current, draws };
+}
+
+const SUIT_NAMES: Record<Suit, string> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
+
+/** A card shown in a threat's example — `rank`/`suit` is `null` where that part doesn't matter ("any 9", "any two hearts"). */
+export interface ThreatCardSlot {
+  rank: Rank | null;
+  suit: Suit | null;
+}
+
+export interface ThreatInfo {
+  category: HandCategory;
+  label: string;
+  reason: string;
+  /** A rough, count-based tier — not a true probability — so the UI doesn't overclaim precision it doesn't have. */
+  likelihood: "possible" | "rare";
+  cards: ThreatCardSlot[];
+}
+
+export interface BoardThreats {
+  current: HandValue;
+  /** The best category anyone's two unseen cards could currently make on this board (the "nuts"). */
+  ceiling: HandCategory;
+  /** Hand categories that beat `current` and are actually reachable on this board, ascending. */
+  threats: ThreatInfo[];
+}
+
+const RARE_AT_OR_BELOW = 3;
+
+function describeThreat(category: HandCategory, qualifying: Card[][]): ThreatInfo {
+  const label = categoryName(category);
+  const likelihood: ThreatInfo["likelihood"] = qualifying.length <= RARE_AT_OR_BELOW ? "rare" : "possible";
+
+  if (qualifying.length === 1) {
+    const [a, b] = qualifying[0];
+    const reason =
+      a.rank === b.rank
+        ? `Both remaining ${pluralRank(a.rank)}`
+        : `${rankLabel(a.rank)}${suitSymbol(a.suit)} with ${rankLabel(b.rank)}${suitSymbol(b.suit)}`;
+    return { category, label, reason, likelihood, cards: [a, b] };
+  }
+
+  const commonRank = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].find((r) =>
+    qualifying.every((combo) => combo.some((card) => card.rank === r)),
+  );
+  if (commonRank !== undefined) {
+    return {
+      category,
+      label,
+      reason: `Anyone holding a ${rankLabel(commonRank)}`,
+      likelihood,
+      cards: [{ rank: commonRank, suit: null }],
+    };
+  }
+
+  const commonSuit = SUITS.find((s) => qualifying.every((combo) => combo.every((card) => card.suit === s)));
+  if (commonSuit !== undefined) {
+    return {
+      category,
+      label,
+      reason: `Any two ${SUIT_NAMES[commonSuit]}`,
+      likelihood,
+      cards: [
+        { rank: null, suit: commonSuit },
+        { rank: null, suit: commonSuit },
+      ],
+    };
+  }
+
+  // No single rank or suit covers every qualifying combo (e.g. full house can
+  // arrive via several unrelated pocket pairs) — show one real example rather
+  // than overclaim a pattern that isn't actually there.
+  const [a, b] = qualifying[0];
+  return {
+    category,
+    label,
+    reason: `e.g. a ${rankLabel(a.rank)} with a ${rankLabel(b.rank)}`,
+    likelihood,
+    cards: [a, b],
+  };
+}
+
+/**
+ * What beats `holeCards` right now, checked against this board's actual
+ * texture rather than the abstract hand-category ladder. Models "an
+ * opponent" as any 2 unseen cards — correct for Hold'em, and a reasonable
+ * stand-in for Omaha too, since Omaha only ever uses 2 of an opponent's
+ * hole cards at showdown anyway.
+ *
+ * Deliberately organised by hand CATEGORY only, matching the strength
+ * meter's 9-tier ladder — a same-category-but-better hand (e.g. a bigger
+ * two pair) is a real risk too, but isn't a "threat" this feature tracks.
+ */
+export function boardThreats(variant: Variant, holeCards: Card[], board: Card[]): BoardThreats {
+  const current = bestHand(variant, holeCards, board);
+  const unseen = unseenCards([holeCards, board]);
+  const byCategory = new Map<HandCategory, Card[][]>();
+  let ceiling = current.category;
+  for (const combo of combinations(unseen, 2)) {
+    const value = bestHand(variant, combo, board);
+    if (value.category > ceiling) ceiling = value.category;
+    if (value.category > current.category) {
+      const list = byCategory.get(value.category) ?? [];
+      list.push(combo);
+      byCategory.set(value.category, list);
+    }
+  }
+  const threats = [...byCategory.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([category, qualifying]) => describeThreat(category, qualifying));
+  return { current, ceiling, threats };
 }

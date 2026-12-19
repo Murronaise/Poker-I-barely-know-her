@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.137",
+    date: "December 19, 2026",
+    summary: "Hand Helper now shows what could beat you",
+    items: [
+      { type: "feature", text: "A new strength meter shows where your hand sits against the best this board can currently make, and a \"Could lose to\" list spells out exactly what beats you right now — the hand, the cards it needs, and how likely that is — all worked out from the board in front of you, nothing guessed." },
+      { type: "improvement", text: "\"Your best hand\" now shows the actual five cards making it up, with your own hole cards marked, instead of just a line of text." },
+      { type: "fix", text: "Closing the Hand Helper (even by tapping outside it) no longer wipes the cards you'd entered — reopen it mid-hand and everything you'd already picked is still there. Once the river's down, a \"Start next hand\" button clears it for you." },
+    ],
+  },
+  {
     version: "2.12.136",
     date: "December 19, 2026",
     summary: "Better quality game-night sounds",

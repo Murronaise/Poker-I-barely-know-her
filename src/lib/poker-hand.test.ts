@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bestHoldemHand,
   bestOmahaHand,
+  boardThreats,
   compareHandValues,
   computeOuts,
   evaluate5,
@@ -195,5 +196,71 @@ describe("computeOuts — draws at the flop and turn", () => {
     const hole = cards(["9s", "10d"]);
     const board = cards(["7h", "8d", "2c", "3s", "4h"]);
     expect(() => computeOuts("holdem", hole, board)).toThrow();
+  });
+});
+
+describe("boardThreats — what beats the current hand on this board", () => {
+  // Board has a made 9s pair, 3 hearts and a lone Queen. Hole makes two pair,
+  // Queens and Nines, with a 7 kicker — the scenario walked through with
+  // Toby while designing the hand helper's strength meter.
+  const hole = cards(["Qs", "7d", "2c", "3d"]);
+  const board = cards(["Qh", "9h", "9c", "4h"]);
+
+  it("finds the ceiling and every strictly-higher category the board allows", () => {
+    const result = boardThreats("omaha", hole, board);
+    expect(result.current.category).toBe(HandCategory.TwoPair);
+    expect(result.ceiling).toBe(HandCategory.FourOfAKind);
+    expect(result.threats.map((t) => t.category)).toEqual([
+      HandCategory.ThreeOfAKind,
+      HandCategory.Flush,
+      HandCategory.FullHouse,
+      HandCategory.FourOfAKind,
+    ]);
+  });
+
+  it("describes a single-combo threat concretely rather than generically", () => {
+    const result = boardThreats("omaha", hole, board);
+    const quads = result.threats.find((t) => t.category === HandCategory.FourOfAKind)!;
+    expect(quads.reason).toBe("Both remaining 9s");
+    expect(quads.likelihood).toBe("rare");
+    expect(quads.cards).toEqual([
+      { rank: 9, suit: "s" },
+      { rank: 9, suit: "d" },
+    ]);
+  });
+
+  it("describes a shared-rank threat as a rank-only wildcard", () => {
+    const result = boardThreats("omaha", hole, board);
+    const trips = result.threats.find((t) => t.category === HandCategory.ThreeOfAKind)!;
+    expect(trips.reason).toBe("Anyone holding a 9");
+    expect(trips.cards).toEqual([{ rank: 9, suit: null }]);
+  });
+
+  it("describes a shared-suit threat as a suit-only wildcard pair", () => {
+    const result = boardThreats("omaha", hole, board);
+    const flush = result.threats.find((t) => t.category === HandCategory.Flush)!;
+    expect(flush.reason).toBe("Any two hearts");
+    expect(flush.likelihood).toBe("possible");
+    expect(flush.cards).toEqual([
+      { rank: null, suit: "h" },
+      { rank: null, suit: "h" },
+    ]);
+  });
+
+  it("ignores a same-category-but-better hand — only strictly higher categories count", () => {
+    // A pocket pair of Kings makes a *better* two pair (Kings and Nines)
+    // than the current Queens and Nines, but it's still "Two Pair" — not a
+    // threat this feature reports, since the strength meter is organised by
+    // category, not fine-grained hand value.
+    const result = boardThreats("omaha", hole, board);
+    expect(result.threats.some((t) => t.category === HandCategory.TwoPair)).toBe(false);
+  });
+
+  it("reports no threats and a matching ceiling when already holding the nuts", () => {
+    const nutsHole = cards(["9s", "9d", "2c", "3d"]);
+    const result = boardThreats("omaha", nutsHole, board);
+    expect(result.current.category).toBe(HandCategory.FourOfAKind);
+    expect(result.ceiling).toBe(HandCategory.FourOfAKind);
+    expect(result.threats).toEqual([]);
   });
 });
