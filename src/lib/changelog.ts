@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.127",
+    date: "December 19, 2026",
+    summary: "A private hand helper for live games",
+    items: [
+      { type: "feature", text: "Live games now have a Hand Helper. Enter your own hole cards and the board privately on your own device, and it works out your best hand and, on the flop and turn, what you're drawing to (\"Flush: 9 outs\"). Defaults to Omaha, switchable to Hold'em. Nothing you enter is sent anywhere or saved — it's just for you." },
+    ],
+  },
+  {
     version: "2.12.126",
     date: "December 19, 2026",
     summary: "Colourful stat tiles",
