@@ -1,10 +1,20 @@
 // Game-night sound pack, played through the Web Audio API.
 //
-// Sounds: `/public/sounds/*.wav`, built from Kenney's "Casino Audio" pack
-// (CC0, kenney.nl: real chips, cards and dice recordings) plus the old
-// Mixkit chime / fanfare / piano / buzzer, now trimmed to their actual
-// length instead of being cut off mid-sound. Each file is already trimmed,
-// faded and levelled, so nothing here has to stop a clip early.
+// Sounds: `/public/sounds/*.wav`, mostly rebuilt (19 Dec 2026) from Kenney's
+// official "Casino Audio" pack v1.1 (CC0, kenney.nl, 44.1kHz stereo source
+// files) — the previous set had been downsampled to 32kHz mono somewhere
+// along the way, which read as "cheap and bit-crushed". Most cues are now a
+// layered "firm action + quiet settle" (e.g. a chip stack landing, then a
+// softer chip tap), built by combining two raw Kenney clips rather than
+// using a single sample, after several rounds of review. `cashout` is a
+// built-up cascade of ~16 individually pitched/timed chip clinks rather than
+// one clip. `drumroll` is a real snare roll (Mixkit, free to use), trimmed
+// to the seat-draw sequence's actual length. `dealer`, `level`, `warning`,
+// `balanced`, `mismatch` and `finalize` are melodic/tonal cues Kenney's pack
+// has no equivalent for, so they're untouched (still the old Mixkit chime /
+// fanfare / piano / buzzer, 32kHz) — a known follow-up if they also need
+// redoing. Each file is already trimmed, faded and levelled, so nothing
+// here has to stop a clip early.
 //
 // Why Web Audio rather than <audio> elements:
 //   * no start-up lag: files are decoded once, then play instantly;

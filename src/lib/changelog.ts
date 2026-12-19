@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.136",
+    date: "December 19, 2026",
+    summary: "Better quality game-night sounds",
+    items: [
+      { category: "Sound", type: "improvement", text: "Buy-in, rebuy, bust, seat draw, cash-out, joining and a few other sounds have been rebuilt from full-quality source recordings — the old versions had been quietly downsampled and were sounding cheap and bit-crushed. The seat-draw drumroll is now a real snare roll instead of a dice rattle, and cash-out plays an actual cascade of chip clinks." },
+    ],
+  },
+  {
     version: "2.12.135",
     date: "December 19, 2026",
     summary: "New pot icon",
