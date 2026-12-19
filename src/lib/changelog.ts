@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.130",
+    date: "December 19, 2026",
+    summary: "Games page stat tiles, new Sessions icon",
+    items: [
+      { type: "improvement", text: "The Sessions tile's icon is now two overlapping playing cards instead of a single spade." },
+      { type: "improvement", text: "Games' summary stats (Total Sessions, Lifetime Pot, Avg Duration, Most Active Day) now match the colourful stat-tile look used on Home, Stats and Profile." },
+    ],
+  },
+  {
     version: "2.12.129",
     date: "December 19, 2026",
     summary: "An Omaha rules guide",

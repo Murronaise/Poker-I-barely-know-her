@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { Spade, Coins, Users, Crown } from "lucide-react";
+import { Coins, Users, Crown } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
+import OverlappingCards from "@/components/icons/OverlappingCards";
 import { formatCurrency } from "@/lib/format";
 
 type Props = {
@@ -39,7 +40,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         caption: "game nights",
         ready: loaded,
         value: String(games.length),
-        icon: Spade,
+        icon: OverlappingCards,
         hue: "green" as const,
         href: "/games",
         ariaLabel: loaded

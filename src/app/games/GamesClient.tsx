@@ -2,14 +2,13 @@
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
-import { Skeleton, SkeletonList } from "@/components/Skeleton";
+import { SkeletonList } from "@/components/Skeleton";
 import {
   Plus,
   History,
-  Calendar,
   Users,
-  Activity,
   Clock,
+  CalendarDays,
   Coins,
   ChevronRight,
   Crown,
@@ -26,6 +25,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
+import StatTile from "@/components/StatTile";
+import OverlappingCards from "@/components/icons/OverlappingCards";
 import { useState, useEffect, useMemo } from "react";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -152,15 +153,15 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   }, [selectId]);
 
   const summary = useMemo(() => [
-    { label: "Total Sessions", value: String(games.length), icon: Activity, color: "text-[#39FF14]" },
+    { label: "Total Sessions", value: String(games.length), icon: OverlappingCards, hue: "green" as const },
     {
       label: "Lifetime Pot",
       value: formatCurrency(games.reduce((sum, g) => sum + g.totalPot, 0)),
       icon: Coins,
-      color: "text-cyan-400",
+      hue: "cyan" as const,
     },
-    { label: "Avg Duration", value: "2h 45m", icon: Clock, color: "text-yellow-400" },
-    { label: "Most Active Day", value: "Friday", icon: Calendar, color: "text-purple-400" },
+    { label: "Avg Duration", value: "2h 45m", icon: Clock, hue: "yellow" as const },
+    { label: "Most Active Day", value: "Friday", icon: CalendarDays, hue: "slate" as const },
   ], [games]);
 
   const filteredGames = useMemo(() => games.filter(game => {
@@ -273,24 +274,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 shrink-0">
         {summary.map((s) => (
-          <div
-            key={s.label}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 flex items-center gap-3 hover:border-white/20 transition-colors"
-          >
-            <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-              <s.icon className={s.color} size={16} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                {s.label}
-              </p>
-              {loaded ? (
-                <p className="text-lg md:text-xl font-black text-white truncate">{s.value}</p>
-              ) : (
-                <Skeleton className="mt-1 h-5 w-16" />
-              )}
-            </div>
-          </div>
+          <StatTile key={s.label} label={s.label} value={s.value} icon={s.icon} hue={s.hue} ready={loaded} />
         ))}
       </div>
 
