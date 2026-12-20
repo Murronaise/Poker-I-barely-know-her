@@ -100,10 +100,16 @@ export function DemoFrame({
         role="img"
         aria-label={label}
         data-demo-step={step}
-        className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_transparent_65%)] px-2 pt-7 pb-2"
+        className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_transparent_65%)] px-2 pt-8 pb-2 shadow-[inset_0_0_24px_rgba(0,0,0,0.45)]"
       >
         <div aria-hidden="true">
-          <span className="absolute left-2.5 top-2 text-[10px] font-black tracking-widest uppercase text-white/30">
+          {/* Faint blueprint grid, so each demo reads as a printed figure plate. */}
+          <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]" />
+          {/* Crop marks in the bottom corners (the top ones sit behind the label and button). */}
+          <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-[#39FF14]/40" />
+          <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-2.5 w-2.5 border-b border-r border-[#39FF14]/40" />
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-md border border-[#22d3ee]/25 bg-[#22d3ee]/10 px-1.5 py-0.5 text-[10px] font-black tracking-widest uppercase text-[#22d3ee]/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_#39FF14]" />
             Example
           </span>
           {/* A new key each loop means every loop starts from a clean slate,
@@ -111,7 +117,7 @@ export function DemoFrame({
           <motion.svg
             key={still ? "still" : cycle}
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-            className="mx-auto block w-full max-w-[440px] select-none"
+            className="relative mx-auto block w-full max-w-[440px] select-none"
             initial={!still && cycle > 0 ? { opacity: 0 } : false}
             animate={{ opacity: fading ? 0 : 1 }}
             transition={{ duration: 0.4 }}
@@ -125,7 +131,7 @@ export function DemoFrame({
             key={captions[shown]}
             initial={still ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-1.5 flex min-h-8 items-center justify-center text-center text-xs font-bold text-white/70 md:min-h-11 md:text-sm"
+            className="relative mx-3 mt-1.5 flex min-h-8 items-center justify-center border-t border-white/10 pt-1.5 text-center text-xs font-bold text-white/70 md:min-h-11 md:text-sm"
           >
             {captions[shown]}
           </motion.p>

@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.162",
+    date: "December 20, 2026",
+    summary: "The How It Works guide reads like a player's handbook",
+    items: [
+      { type: "improvement", text: "The How It Works guide now looks like a rulebook: a contents page up top (it stays beside you down the side on a bigger screen), and each section is a chapter with its own tab and a big stamped chapter number." },
+      { type: "improvement", text: "The points in each chapter are numbered like rules (1.1, 1.2 and so on), and the little animated examples sit in figure frames." },
+    ],
+  },
+  {
     version: "2.12.161",
     date: "December 20, 2026",
     summary: "The top of Home reads like a control console",

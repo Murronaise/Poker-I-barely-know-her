@@ -255,90 +255,211 @@ const fade = {
   }),
 };
 
+/** "01", "02"… — chapter numbers set like a printed rulebook. */
+const chapterNo = (i: number) => String(i + 1).padStart(2, "0");
+
 export default function HowItWorksPage() {
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl lg:max-w-5xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
 
-        <motion.header initial="hidden" animate="show" custom={0} variants={fade} className="mb-6">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
+        {/* Title page: a handbook cover with a spine down the left. */}
+        <motion.header
+          initial="hidden"
+          animate="show"
+          custom={0}
+          variants={fade}
+          className="relative mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl pl-6 pr-5 py-5 md:pl-8 md:pr-7 md:py-6"
+        >
+          {/* Spine */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-[#39FF14] via-[#39FF14]/60 to-[#22d3ee]/60 shadow-[0_0_18px_rgba(57,255,20,0.45)]"
+          />
+          {/* Stitching beside the spine */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-3 left-3.5 border-l border-dashed border-white/15"
+          />
+          {/* Faint oversized book mark behind the title */}
+          <BookOpen
+            aria-hidden="true"
+            size={150}
+            strokeWidth={1}
+            className="pointer-events-none absolute -right-6 -bottom-8 text-[#39FF14]/[0.06]"
+          />
+          <div className="relative flex items-center gap-3 mb-3">
+            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/30 shadow-[0_0_14px_rgba(57,255,20,0.2)] shrink-0">
               <BookOpen className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-[#39FF14] text-xs font-black tracking-widest uppercase mb-1">Guide</p>
+              <p className="flex items-center gap-2 text-[#39FF14] text-xs font-black tracking-widest uppercase mb-1">
+                Guide
+                <span aria-hidden="true" className="text-white/30">
+                  · Player&apos;s handbook
+                </span>
+              </p>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
                 How it works
               </h1>
             </div>
           </div>
-          <p className="text-white/60 text-base max-w-xl">
+          <p className="relative text-white/60 text-base max-w-xl">
             A quick tour of what this app does, in plain English. There&apos;s nothing to set up
             and nothing to remember. Come back whenever you need a reminder.
           </p>
+          <p
+            aria-hidden="true"
+            className="relative mt-4 inline-flex items-center gap-2 rounded-md border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-2 py-1 text-[10px] font-black tracking-widest uppercase text-[#22d3ee]"
+          >
+            {SECTIONS.length} chapters
+          </p>
         </motion.header>
 
-        <motion.nav
-          aria-label="Sections on this page"
-          initial="hidden"
-          animate="show"
-          custom={1}
-          variants={fade}
-          className="mb-6 flex flex-wrap gap-2"
-        >
-          {SECTIONS.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl text-xs font-bold tracking-widest uppercase text-white/70 transition-all hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_16px_rgba(57,255,20,0.25)]"
+        <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-6 lg:items-start">
+          {/* Contents page — on wide screens it becomes a running index that
+              stays beside the chapters as you scroll. */}
+          <motion.nav
+            id="contents"
+            aria-label="Sections on this page"
+            initial="hidden"
+            animate="show"
+            custom={1}
+            variants={fade}
+            className="scroll-mt-20 mb-6 lg:mb-0 lg:sticky lg:top-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4"
+          >
+            <p
+              aria-hidden="true"
+              className="mb-2 flex items-center gap-2 text-[10px] font-black tracking-[0.3em] uppercase text-white/40"
             >
-              <s.icon size={14} className="text-[#39FF14]" aria-hidden="true" />
-              {s.title}
-            </a>
-          ))}
-        </motion.nav>
+              Contents
+              <span className="h-px flex-1 bg-white/10" />
+            </p>
+            <ol className="flex flex-col">
+              {SECTIONS.map((s, i) => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    className="group flex items-center gap-2.5 min-h-11 -mx-2 px-2 rounded-lg transition-all hover:bg-[#39FF14]/[0.07] hover:shadow-[inset_2px_0_0_#39FF14]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="font-mono text-xs font-black tabular-nums text-[#39FF14]/70 group-hover:text-[#39FF14] group-hover:[text-shadow:0_0_8px_rgba(57,255,20,0.7)]"
+                    >
+                      {chapterNo(i)}
+                    </span>
+                    <s.icon size={14} className="shrink-0 text-white/35 group-hover:text-[#39FF14]" aria-hidden="true" />
+                    <span className="text-xs font-bold tracking-wider uppercase leading-snug text-white/70 group-hover:text-white">
+                      {s.title}
+                    </span>
+                    {/* Dot leaders, like a printed contents page (phones and tablets only — the side index is too narrow). */}
+                    <span
+                      aria-hidden="true"
+                      className="lg:hidden flex-1 min-w-4 self-center translate-y-1 border-b border-dotted border-white/15"
+                    />
+                    <ArrowRight
+                      size={12}
+                      aria-hidden="true"
+                      className="lg:hidden shrink-0 text-white/25 group-hover:text-[#39FF14]"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </motion.nav>
 
-        <div className="flex flex-col gap-5 pb-8">
-          {SECTIONS.map((s, i) => (
-            <motion.section
-              key={s.id}
-              id={s.id}
-              aria-labelledby={`${s.id}-heading`}
-              initial="hidden"
-              animate="show"
-              custom={i + 2}
-              variants={fade}
-              className="scroll-mt-20 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 md:p-6"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-[#39FF14]/10 rounded-lg border border-[#39FF14]/20 shrink-0">
-                  <s.icon className="text-[#39FF14]" size={18} aria-hidden="true" />
-                </div>
-                <h2 id={`${s.id}-heading`} className="text-lg md:text-xl font-black tracking-widest uppercase">
-                  <span className="text-white/40 mr-2 tabular-nums">{i + 1}.</span>
-                  {s.title}
-                </h2>
-              </div>
-              {s.Demo && <s.Demo />}
-              <p className="text-base text-white/70 mb-4">{s.intro}</p>
-              <dl className="flex flex-col gap-3">
-                {s.points.map((p) => (
-                  <div key={p.heading} className="rounded-xl bg-black/20 border border-white/5 px-4 py-3">
-                    <dt className="text-sm font-black tracking-wide text-[#39FF14]/90 mb-1">{p.heading}</dt>
-                    <dd className="text-sm md:text-base text-white/70 leading-relaxed">{p.body}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link
-                href={s.link.href}
-                className="mt-4 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-xs font-black tracking-widest uppercase text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+          <div className="flex flex-col gap-7 pt-3 pb-8">
+            {SECTIONS.map((s, i) => (
+              <motion.section
+                key={s.id}
+                id={s.id}
+                aria-labelledby={`${s.id}-heading`}
+                initial="hidden"
+                animate="show"
+                custom={i + 2}
+                variants={fade}
+                className="relative scroll-mt-20"
               >
-                {s.link.label}
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </motion.section>
-          ))}
+                {/* Chapter tab sticking up off the page, like a divider in a binder. */}
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 ml-4 -mb-px inline-flex items-center gap-1.5 rounded-t-lg border border-b-0 border-[#39FF14]/30 bg-[#16201a] px-3 py-1 text-[10px] font-black tracking-[0.25em] uppercase text-[#39FF14] shadow-[0_-4px_14px_rgba(57,255,20,0.12)]"
+                >
+                  <s.icon size={11} />
+                  Chapter {chapterNo(i)}
+                </div>
+
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl pl-5 pr-4 py-5 md:pl-7 md:pr-6 md:py-6">
+                  {/* Neon page edge along the binding */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#39FF14] to-[#39FF14]/10 shadow-[0_0_12px_rgba(57,255,20,0.4)]"
+                  />
+
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <h2
+                      id={`${s.id}-heading`}
+                      className="pt-1 text-lg md:text-xl font-black tracking-widest uppercase leading-tight"
+                    >
+                      <span className="sr-only">{i + 1}. </span>
+                      {s.title}
+                    </h2>
+                    {/* Big stamped chapter number */}
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 -rotate-6 rounded-lg border-2 border-[#39FF14]/40 px-2 py-0.5 font-mono text-3xl md:text-4xl font-black leading-none tabular-nums text-transparent [-webkit-text-stroke:1.5px_rgba(57,255,20,0.75)] shadow-[0_0_14px_rgba(57,255,20,0.18),inset_0_0_10px_rgba(57,255,20,0.12)]"
+                    >
+                      {chapterNo(i)}
+                    </span>
+                  </div>
+
+                  {s.Demo && <s.Demo />}
+                  <p className="text-base text-white/70 mb-4 border-l-2 border-[#22d3ee]/40 pl-3">{s.intro}</p>
+
+                  {/* Numbered clauses, rulebook style: 1.1, 1.2… */}
+                  <dl className="flex flex-col divide-y divide-white/5 rounded-xl border border-white/5 bg-black/20">
+                    {s.points.map((p, j) => (
+                      <div key={p.heading} className="flex gap-3 px-3.5 py-3 md:px-4">
+                        <span
+                          aria-hidden="true"
+                          className="w-7 shrink-0 pt-0.5 font-mono text-[11px] font-black tabular-nums text-[#22d3ee]/80"
+                        >
+                          {i + 1}.{j + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <dt className="text-sm font-black tracking-wide text-[#39FF14]/90 mb-1">{p.heading}</dt>
+                          <dd className="text-sm md:text-base text-white/70 leading-relaxed">{p.body}</dd>
+                        </div>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-dashed border-white/10 pt-4">
+                    <span aria-hidden="true" className="text-[10px] font-black tracking-[0.3em] uppercase text-white/30">
+                      See also
+                    </span>
+                    <Link
+                      href={s.link.href}
+                      className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-xs font-black tracking-widest uppercase text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+                    >
+                      {s.link.label}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </motion.section>
+            ))}
+
+            {/* Colophon */}
+            <div className="flex items-center gap-3 pt-1 text-[10px] font-black tracking-[0.3em] uppercase text-white/30">
+              <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+              <a href="#contents" className="inline-flex items-center min-h-11 px-2 hover:text-[#39FF14] transition-colors">
+                Back to contents
+              </a>
+              <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+            </div>
+          </div>
         </div>
       </div>
     </main>

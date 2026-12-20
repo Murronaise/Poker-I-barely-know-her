@@ -19,7 +19,7 @@ export default function OmahaRulesDemos() {
     <div className="flex flex-col gap-1">
       {STEPS.map(({ label, Demo }) => (
         <div key={label}>
-          <p className="ml-1 mb-1 text-[10px] font-black tracking-widest uppercase text-white/35">{label}</p>
+          <p className="ml-1 mb-1 text-[10px] font-black tracking-widest uppercase text-[#22d3ee]/60">{label}</p>
           <Demo />
         </div>
       ))}
