@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.145",
+    date: "December 20, 2026",
+    summary: "The award cards on Home look like proper awards now",
+    items: [
+      { type: "improvement", text: "The scrolling award cards on Home (Money Printer, Probably Cheating and the rest) have been redesigned to feel like real trophies: each one has its own coloured rosette seal and award number, a shiny gold-foil edge, and a big faint outline of its icon in the background, so every award looks different at a glance." },
+      { type: "improvement", text: "The winner now sits on their own little podium with a medal ring and a \"1\" badge round their picture, their number is bigger, and the runner-up gets a silver \"2nd\" tag underneath." },
+    ],
+  },
+  {
     version: "2.12.144",
     date: "December 20, 2026",
     summary: "A fresh look for Recent games on Home",
