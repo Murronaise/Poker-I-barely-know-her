@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.165",
+    date: "December 20, 2026",
+    summary: "Set up the night like a tournament director",
+    items: [
+      { type: "improvement", text: "Starting a new game now works like a tournament director's setup sheet: six numbered steps (players, venue, blinds, timer, buy-in, schedule), each with its own colour edge and a tick that lights up once it's sorted." },
+      { type: "improvement", text: "A progress bar across the top shows how many steps are ready, and each player you pick gets a seat number in the order you tapped them." },
+      { type: "improvement", text: "A ticket at the bottom sums up tonight's table (players, venue, blinds, timer, buy-in and schedule) right above the Start button, and the blind schedule preview now reads as a ladder from one level to the next." },
+    ],
+  },
+  {
     version: "2.12.164",
     date: "December 20, 2026",
     summary: "Your year in poker, wrapped",
