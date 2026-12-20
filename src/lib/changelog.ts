@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.156",
+    date: "December 20, 2026",
+    summary: "The Leaderboards get a makeover",
+    items: [
+      { type: "improvement", text: "The Leaderboards now feel like a trophy cabinet: the title sits on a plaque with a gold trophy medal, and each board in the category list is a numbered name plate so you can see at a glance which one you're on." },
+      { type: "improvement", text: "Every named board now opens with a podium — the top three stand on gold, silver and bronze steps, with a crown for first. Underneath, everyone races along their own lane towards a chequered finish, and the top three get gold, silver and bronze rings and rank coins." },
+      { type: "improvement", text: "Season standings now show the season on a ticket stub (with Live or Final), a gold title plate for whoever's champion or leading, and medal coins down the ranks. A champion's badge is gold; a leader's stays green." },
+      { type: "improvement", text: "The Rich List chart has a smarter card, the Awards link looks like a little ticket, and a board nobody qualifies for yet shows an empty podium instead of a plain line of text." },
+    ],
+  },
+  {
     version: "2.12.155",
     date: "December 20, 2026",
     items: [
