@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.148",
+    date: "December 20, 2026",
+    summary: "The Players page gets proper player cards",
+    items: [
+      { type: "improvement", text: "Every player on the Players page now has a proper roster card. Each one glows green if they're up overall and red if they're down, and a blue ring around their photo fills up with how often they finish a night up, with the percentage shown underneath." },
+      { type: "improvement", text: "The three biggest earners of all time get a gold, silver or bronze crown on their photo, whatever order you sort the list in." },
+      { type: "improvement", text: "On phones, each row now also shows the date of the player's last game." },
+    ],
+  },
+  {
     version: "2.12.147",
     date: "December 20, 2026",
     summary: "Your stats card and the Season race get a fresh look",
