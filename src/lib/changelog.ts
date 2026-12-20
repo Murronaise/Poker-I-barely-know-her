@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.166",
+    date: "December 20, 2026",
+    summary: "Print a new player's rookie card",
+    items: [
+      { type: "improvement", text: "Adding a player now feels like printing their first card: a foil-edged rookie card (the same style as the profile page) shows their photo in a glowing foil ring, and their name appears on it as you type." },
+      { type: "improvement", text: "A camera badge on the photo makes it clear you can tap to upload, even on a phone, and the framing area shows printer's crop marks and a Choose a photo button until you pick one." },
+    ],
+  },
+  {
     version: "2.12.165",
     date: "December 20, 2026",
     summary: "Set up the night like a tournament director",
