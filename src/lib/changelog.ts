@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.150",
+    date: "December 20, 2026",
+    summary: "Fixed a flicker on the award cards",
+    items: [
+      { type: "fix", text: "Fixed a flicker along the top of the Home award cards (Money Printer, Probably Cheating, etc.) caused by the row's constant auto-scroll." },
+    ],
+  },
+  {
     version: "2.12.149",
     date: "December 20, 2026",
     summary: "Past games get the ticket look",

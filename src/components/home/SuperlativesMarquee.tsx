@@ -378,7 +378,11 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                   className="w-[320px] sm:w-[340px] md:w-[400px] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
                 >
                   <div
-                    className="backdrop-blur-2xl border border-[rgba(var(--award-rgb),0.26)] hover:border-[rgba(var(--award-rgb),0.6)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_26px_rgba(var(--award-rgb),0.35),inset_0_1px_0_rgba(255,255,255,0.08)] hover:-translate-y-0.5 transition-all duration-300 rounded-2xl p-4 flex flex-col h-full group select-none relative overflow-hidden"
+                    // will-change-transform: this card sits inside a row the RAF
+                    // auto-scroll keeps translating every frame; without its own
+                    // compositing layer Chrome re-samples the backdrop-blur against
+                    // that moving ancestor and the foil line at the top strobes.
+                    className="backdrop-blur-2xl border border-[rgba(var(--award-rgb),0.26)] hover:border-[rgba(var(--award-rgb),0.6)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_26px_rgba(var(--award-rgb),0.35),inset_0_1px_0_rgba(255,255,255,0.08)] hover:-translate-y-0.5 transition-all duration-300 rounded-2xl p-4 flex flex-col h-full group select-none relative overflow-hidden will-change-transform"
                     style={{
                       "--award-rgb": metric.themeRgb,
                       background: `radial-gradient(130% 95% at 0% 0%, rgba(${metric.themeRgb},0.17) 0%, rgba(${metric.themeRgb},0.05) 40%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))`,
