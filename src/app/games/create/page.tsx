@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
@@ -9,12 +9,15 @@ import {
   Play,
   CheckCheck,
   X,
-  Settings,
+  ClipboardList,
   MapPin,
   Coins,
   FlaskConical,
   History,
   CalendarCheck,
+  ChevronRight,
+  BookmarkPlus,
+  ListOrdered,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -33,6 +36,7 @@ import { TEST_GAME_PARAM } from "@/lib/test-games";
 import { getLastGameSetup, saveLastGameSetup, parseBlinds, type LastGameSetup } from "@/lib/last-game-setup";
 import { formatMoney } from "@/lib/money";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
+import SetupStep, { STEP_ACCENTS, stepNo, type StepAccent } from "./_components/SetupStep";
 import {
   buildScheduleLevels,
   defaultCustomLevels,
@@ -467,23 +471,54 @@ export default function CreateGamePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4 shrink-0" />
 
-      <div className="flex items-center gap-3 mb-5 shrink-0">
-        <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
-          <Settings className="text-[#39FF14]" size={22} />
-        </div>
-        <div>
-          <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-            Configure Game
-          </h1>
-          <p className="text-white/50 text-base mt-2">
-            Pick the table, set the blinds and timer.
+      {/* Sheet header: the tournament director's clipboard for tonight. */}
+      <motion.header
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl overflow-hidden"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(0deg,transparent,transparent_23px,#FAFAFA_23px,#FAFAFA_24px)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#39FF14]/10 blur-3xl"
+        />
+        <div className="relative p-4 md:p-5">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/30 shrink-0 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
+              <ClipboardList className="text-[#39FF14]" size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#39FF14]/70">
+                TD Setup Sheet
+              </p>
+              <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
+                Configure Game
+              </h1>
+            </div>
+          </div>
+          <p className="text-white/50 text-sm md:text-base mt-3">
+            Work down the sheet: seat the table, set the blinds and the clock, then deal.
           </p>
+          <SetupRail
+            steps={[
+              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
+              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
+              { label: "Blinds", accent: "cyan", ready: smallBlind > 0 && bigBlind > smallBlind },
+              { label: "Timer", accent: "yellow", ready: blindTimer > 0 },
+              { label: "Buy-in", accent: "green", ready: defaultBuyIn >= 0 },
+              { label: "Schedule", accent: "cyan", ready: scheduleMode === "off" || !!scheduleLevels },
+            ]}
+          />
         </div>
-      </div>
+      </motion.header>
 
       {lastSetup && (
         <motion.button
@@ -492,14 +527,19 @@ export default function CreateGamePage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="w-full text-left mb-3 shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#39FF14]/10 hover:bg-[#39FF14]/15 backdrop-blur-xl border border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
+          className="group w-full text-left mb-3 shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#39FF14]/[0.07] hover:bg-[#39FF14]/[0.12] backdrop-blur-xl border border-dashed border-[#39FF14]/50 hover:border-solid hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
         >
-          <div className="p-2 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
+          <div className="p-2 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0 group-hover:rotate-[-20deg] transition-transform">
             <History className="text-[#39FF14]" size={20} />
           </div>
-          <span className="flex flex-col min-w-0">
-            <span className="text-sm md:text-base font-black tracking-widest uppercase text-[#39FF14]">
-              Same as last time
+          <span className="flex flex-col min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="text-sm md:text-base font-black tracking-widest uppercase text-[#39FF14]">
+                Same as last time
+              </span>
+              <span className="hidden sm:inline font-mono text-[10px] font-bold tracking-widest uppercase text-[#39FF14]/50">
+                Reload last sheet
+              </span>
             </span>
             <span className="text-xs md:text-sm text-white/60 truncate">
               {lastSetup.players.length} players · £{lastSetup.sb}/£{lastSetup.bb} · {lastSetup.timer} min
@@ -512,44 +552,50 @@ export default function CreateGamePage() {
               · {lastSetup.venue}
             </span>
           </span>
+          <ChevronRight className="text-[#39FF14]/60 shrink-0 group-hover:translate-x-0.5 transition-transform" size={18} />
         </motion.button>
       )}
 
-      {/* Players selection — single horizontal strip; drag-/swipe-scroll if
+      {/* Step 1 — players. Single horizontal strip; drag-/swipe-scroll if
           there are more cards than fit. Never grows vertically so the rest
           of the form stays on screen. */}
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-3 shrink-0">
-        <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-3 flex-wrap shrink-0">
-          <div className="flex items-center gap-3">
-            <Users className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Select Players</h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/40 px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-              {selectedPlayers.length} / {availablePlayers.length}
-            </span>
-            {rsvpNote && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#39FF14]/80">
-                <CalendarCheck size={12} /> {rsvpNote}
-              </span>
-            )}
-          </div>
-          <div className="flex gap-2">
+      <SetupStep
+        step={1}
+        title="Seat Players"
+        icon={Users}
+        accent="green"
+        ready={selectedPlayers.length >= 2}
+        className="mb-3 shrink-0 flex flex-col"
+        bodyClassName=""
+        meta={
+          <span className="font-mono text-xs font-bold tabular-nums text-white/50 px-2 py-0.5 rounded-full bg-black/30 border border-white/10 shrink-0">
+            {selectedPlayers.length}/{availablePlayers.length}
+          </span>
+        }
+        actions={
+          <>
             <button
               type="button"
               onClick={selectAll}
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
             >
               <CheckCheck size={12} /> Select All
             </button>
             <button
               type="button"
               onClick={clearAll}
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-400/40 text-white/70 hover:text-red-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-400/40 text-white/70 hover:text-red-400 transition-colors"
             >
               <X size={12} /> Clear
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
+        {rsvpNote && (
+          <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-bold text-[#39FF14]/80">
+            <CalendarCheck size={12} className="shrink-0" /> {rsvpNote}
+          </p>
+        )}
         {/* Right-edge fade hints that the row scrolls when more players are
             hidden off-screen. Pointer-events-none so it doesn't intercept
             taps on the rightmost card. */}
@@ -558,6 +604,7 @@ export default function CreateGamePage() {
             <div className="flex gap-2.5 min-w-min">
             {availablePlayers.map((player) => {
               const isSelected = selectedPlayers.includes(player);
+              const seat = selectedPlayers.indexOf(player) + 1;
               return (
                 <button
                   key={player}
@@ -565,12 +612,20 @@ export default function CreateGamePage() {
                   onClick={() => togglePlayer(player)}
                   aria-pressed={isSelected}
                   aria-label={`${player}${playerStats[player] ? `, ${playerStats[player].winRate}% win rate` : ""}`}
-                  className={`shrink-0 w-[112px] p-2.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 ${
+                  className={`relative shrink-0 w-[108px] pt-4 pb-2.5 px-2 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 active:scale-[0.97] ${
                     isSelected
-                      ? "bg-[#39FF14]/10 border-[#39FF14] shadow-[0_0_15px_rgba(57,255,20,0.2)]"
-                      : "bg-black/20 border-white/10 hover:border-white/30 hover:bg-white/5"
+                      ? "bg-[#39FF14]/10 border-[#39FF14] shadow-[0_0_15px_rgba(57,255,20,0.25)]"
+                      : "bg-black/25 border-white/10 border-dashed hover:border-white/30 hover:bg-white/5"
                   }`}
                 >
+                  <span
+                    aria-hidden
+                    className={`absolute top-1.5 left-1.5 font-mono text-[10px] font-black tabular-nums tracking-wider px-1 rounded ${
+                      isSelected ? "bg-[#39FF14] text-black" : "text-white/25"
+                    }`}
+                  >
+                    {isSelected ? `S${seat}` : "—"}
+                  </span>
                   <PlayerAvatar
                     name={player}
                     avatarUrl={avatarMap[player]}
@@ -579,7 +634,7 @@ export default function CreateGamePage() {
                     className="rounded-full border border-white/10"
                   />
                   <span
-                    className={`font-bold text-xs ${isSelected ? "text-[#39FF14]" : "text-white/70"}`}
+                    className={`font-bold text-xs max-w-full truncate ${isSelected ? "text-[#39FF14]" : "text-white/70"}`}
                   >
                     {player}
                   </span>
@@ -606,55 +661,53 @@ export default function CreateGamePage() {
             className="pointer-events-none absolute top-0 right-0 h-full w-10 bg-gradient-to-l from-[#0E1117] to-transparent"
           />
         </div>
-      </div>
+      </SetupStep>
 
-      {/* Venue + Blinds + Timer + Buy-in — 2x2 grid on tablets and up */}
+      {/* Steps 2–5 — Venue, Blinds, Timer, Buy-in: 2x2 grid on tablets and up */}
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
-        {/* Venue */}
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-3">
-            <MapPin className="text-pink-400" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Venue</h2>
-          </div>
+        <SetupStep step={2} title="Venue" icon={MapPin} accent="pink" ready={venue.trim().length > 0}>
           <input
             type="text"
             aria-label="Venue"
             value={venue}
             onChange={(e) => setVenueState(e.target.value)}
             placeholder={DEFAULT_VENUE}
-            className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-pink-400 focus:ring-1 focus:ring-pink-400 transition-all"
+            className={`${FIELD} focus:border-pink-400 focus:ring-pink-400`}
           />
-          <p className="text-xs text-white/40 mt-2 font-bold tracking-widest uppercase">
+          <p className={HINT}>
             Where the game is being played — saved as your default for next time.
           </p>
-        </div>
+        </SetupStep>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-3">
-            <CircleDollarSign className="text-cyan-400" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Initial Blinds</h2>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex-1">
-              <label htmlFor="create-game-sb" className="block text-xs font-bold text-white/50 uppercase mb-1">SB (£)</label>
+        <SetupStep
+          step={3}
+          title="Initial Blinds"
+          icon={CircleDollarSign}
+          accent="cyan"
+          ready={smallBlind > 0 && bigBlind > smallBlind}
+        >
+          <div className="flex items-end gap-2">
+            <div className="flex-1 min-w-0">
+              <label htmlFor="create-game-sb" className={LABEL}>SB (£)</label>
               <input
                 id="create-game-sb"
                 type="number"
                 step="0.01"
                 value={smallBlind}
                 onChange={(e) => setSmallBlind(parseFloat(e.target.value) || 0)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
               />
             </div>
-            <div className="flex-1">
-              <label htmlFor="create-game-bb" className="block text-xs font-bold text-white/50 uppercase mb-1">BB (£)</label>
+            <span aria-hidden className="pb-2 font-mono text-lg font-black text-cyan-400/40">/</span>
+            <div className="flex-1 min-w-0">
+              <label htmlFor="create-game-bb" className={LABEL}>BB (£)</label>
               <input
                 id="create-game-bb"
                 type="number"
                 step="0.01"
                 value={bigBlind}
                 onChange={(e) => setBigBlind(parseFloat(e.target.value) || 0)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
               />
             </div>
           </div>
@@ -666,9 +719,9 @@ export default function CreateGamePage() {
                   key={p.label}
                   type="button"
                   onClick={() => applyBlindPreset(p.sb, p.bb)}
-                  className={`text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center ${
+                  className={`${CHIP} ${
                     active
-                      ? "bg-cyan-400/15 border-cyan-400/60 text-cyan-300"
+                      ? "bg-cyan-400/15 border-cyan-400/60 text-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.2)]"
                       : "bg-black/30 border-white/10 text-white/60 hover:border-cyan-400/40 hover:text-cyan-300"
                   }`}
                 >
@@ -679,7 +732,7 @@ export default function CreateGamePage() {
           </div>
 
           {/* Save Template Button */}
-          <div className="mt-4 pt-3 border-t border-white/10">
+          <div className="mt-4 pt-3 border-t border-dashed border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -688,16 +741,16 @@ export default function CreateGamePage() {
                 setTemplates(getBlindTemplates());
                 toast.success(`Saved blind template: ${templateName}`);
               }}
-              className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase min-h-9 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
             >
-              Save as Template
+              <BookmarkPlus size={12} /> Save as Template
             </button>
           </div>
 
           {/* Saved Templates */}
           {templates.length > 0 && (
-            <div className="mt-4 pt-3 border-t border-white/10">
-              <p className="text-xs font-bold text-white/40 uppercase mb-2 tracking-widest">Saved Templates</p>
+            <div className="mt-4 pt-3 border-t border-dashed border-white/10">
+              <p className={`${LABEL} mb-2`}>Saved Templates</p>
               <div className="flex flex-wrap gap-1.5">
                 {templates.map((t) => {
                   const active = smallBlind === t.sb && bigBlind === t.bb && blindTimer === t.timerMinutes;
@@ -738,14 +791,10 @@ export default function CreateGamePage() {
               </div>
             </div>
           )}
-        </div>
+        </SetupStep>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-3">
-            <Timer className="text-yellow-400" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Blind Timer</h2>
-          </div>
-          <label htmlFor="create-game-blind-timer" className="block text-xs font-bold text-white/50 uppercase mb-1">
+        <SetupStep step={4} title="Blind Timer" icon={Timer} accent="yellow" ready={blindTimer > 0}>
+          <label htmlFor="create-game-blind-timer" className={LABEL}>
             Increase every (mins)
           </label>
           <div className="relative">
@@ -754,9 +803,9 @@ export default function CreateGamePage() {
               type="number"
               value={blindTimer}
               onChange={(e) => setBlindTimer(Number(e.target.value))}
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all"
+              className={`${FIELD} pr-14 focus:border-yellow-400 focus:ring-yellow-400`}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 font-bold text-sm">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-yellow-400/50 font-bold text-xs tracking-widest">
               MINS
             </span>
           </div>
@@ -768,9 +817,9 @@ export default function CreateGamePage() {
                   key={t}
                   type="button"
                   onClick={() => setBlindTimer(t)}
-                  className={`text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center ${
+                  className={`${CHIP} ${
                     active
-                      ? "bg-yellow-400/15 border-yellow-400/60 text-yellow-300"
+                      ? "bg-yellow-400/15 border-yellow-400/60 text-yellow-300 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
                       : "bg-black/30 border-white/10 text-white/60 hover:border-yellow-400/40 hover:text-yellow-300"
                   }`}
                 >
@@ -779,19 +828,15 @@ export default function CreateGamePage() {
               );
             })}
           </div>
-        </div>
+        </SetupStep>
 
         {/* Buy-In — applied to every selected player on start */}
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
-          <div className="flex items-center gap-3 mb-3">
-            <Coins className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Buy-In</h2>
-          </div>
-          <label htmlFor="create-game-default-buyin" className="block text-xs font-bold text-white/50 uppercase mb-1">
+        <SetupStep step={5} title="Buy-In" icon={Coins} accent="green" ready={defaultBuyIn >= 0}>
+          <label htmlFor="create-game-default-buyin" className={LABEL}>
             Pre-fill every player with (£)
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 font-bold text-sm">£</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39FF14]/50 font-bold text-sm">£</span>
             <input
               id="create-game-default-buyin"
               type="number"
@@ -800,7 +845,7 @@ export default function CreateGamePage() {
               value={defaultBuyIn === 0 ? "" : defaultBuyIn}
               onChange={(e) => setDefaultBuyIn(parseFloat(e.target.value) || 0)}
               placeholder="0"
-              className="w-full bg-black/40 border border-white/10 rounded-xl pl-7 pr-3 py-2 text-white font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
+              className={`${FIELD} pl-7 focus:border-[#39FF14] focus:ring-[#39FF14]`}
             />
           </div>
           <MoneySlider
@@ -816,9 +861,9 @@ export default function CreateGamePage() {
                   key={b}
                   type="button"
                   onClick={() => setDefaultBuyIn(b)}
-                  className={`text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center ${
+                  className={`${CHIP} ${
                     active
-                      ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14]"
+                      ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.2)]"
                       : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
                   }`}
                 >
@@ -827,13 +872,14 @@ export default function CreateGamePage() {
               );
             })}
           </div>
-          <p className="text-xs text-white/40 mt-2 font-bold tracking-widest uppercase">
+          <p className={HINT}>
             Leave at £0 to start blank — buy-ins can still be edited live.
           </p>
-        </div>
+        </SetupStep>
       </div>
 
       <BlindScheduleEditor
+        step={6}
         mode={scheduleMode}
         onMode={changeScheduleMode}
         capBb={capBb}
@@ -843,52 +889,146 @@ export default function CreateGamePage() {
         preview={scheduleMode === "off" ? null : scheduleLevels}
       />
 
-      <div className="flex flex-col gap-2 shrink-0">
-        {isAdminUser && (
-          <label
-            className={`flex items-center gap-3 px-4 py-3 rounded-2xl border cursor-pointer transition-colors ${
-              testMode
-                ? "bg-amber-400/10 border-amber-400/60"
-                : "bg-white/5 border-white/10 hover:border-amber-400/40"
+      {/* Sign-off: a torn-off ticket summarising tonight's table, then deal. */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.4, ease: "easeOut" }}
+        className="relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
+      >
+        <div className="px-4 pt-3 pb-3">
+          <p className="font-mono text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-white/40 mb-2">
+            Tonight&apos;s table
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <SummaryChip>
+              <Users size={11} className="text-[#39FF14]/70" /> {selectedPlayers.length} seated
+            </SummaryChip>
+            <SummaryChip>
+              <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || DEFAULT_VENUE}
+            </SummaryChip>
+            <SummaryChip>
+              <CircleDollarSign size={11} className="text-cyan-400/70" /> {formatMoney(smallBlind)}/{formatMoney(bigBlind)}
+            </SummaryChip>
+            <SummaryChip>
+              <Timer size={11} className="text-yellow-400/70" /> {blindTimer}m
+            </SummaryChip>
+            <SummaryChip>
+              <Coins size={11} className="text-[#39FF14]/70" />{" "}
+              {defaultBuyIn > 0 ? `${formatMoney(defaultBuyIn)} buy-in` : "Blank buy-in"}
+            </SummaryChip>
+            <SummaryChip>
+              <ListOrdered size={11} className="text-cyan-400/70" />{" "}
+              {scheduleMode === "double" ? "Auto-double" : scheduleMode === "custom" ? "Custom schedule" : "Manual levels"}
+            </SummaryChip>
+          </div>
+        </div>
+        {/* Perforation */}
+        <div aria-hidden className="relative h-0 border-t-2 border-dashed border-white/10">
+          <span className="absolute -left-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#0E1117] border-r border-white/10" />
+          <span className="absolute -right-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#0E1117] border-l border-white/10" />
+        </div>
+        <div className="flex flex-col gap-2 p-3">
+          {isAdminUser && (
+            <label
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
+                testMode
+                  ? "bg-amber-400/10 border-amber-400/60"
+                  : "bg-black/20 border-white/10 border-dashed hover:border-amber-400/40"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={testMode}
+                onChange={(e) => setTestMode(e.target.checked)}
+                className="w-5 h-5 accent-amber-400 shrink-0"
+              />
+              <FlaskConical className={testMode ? "text-amber-400" : "text-white/40"} size={18} />
+              <span className="flex flex-col min-w-0">
+                <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
+                  Test game
+                </span>
+                <span className="text-xs text-white/50">
+                  Try features out. Never counts towards stats, history or settlements, and sends no notifications.
+                </span>
+              </span>
+            </label>
+          )}
+          <button
+            onClick={startGame}
+            disabled={selectedPlayers.length < 2}
+            className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${
+              selectedPlayers.length < 2
+                ? "bg-white/10 text-white/30 cursor-not-allowed"
+                : testMode && isAdminUser
+                  ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
+                  : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
             }`}
           >
-            <input
-              type="checkbox"
-              checked={testMode}
-              onChange={(e) => setTestMode(e.target.checked)}
-              className="w-5 h-5 accent-amber-400 shrink-0"
-            />
-            <FlaskConical className={testMode ? "text-amber-400" : "text-white/40"} size={18} />
-            <span className="flex flex-col min-w-0">
-              <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
-                Test game
-              </span>
-              <span className="text-xs text-white/50">
-                Try features out. Never counts towards stats, history or settlements, and sends no notifications.
-              </span>
-            </span>
-          </label>
-        )}
-        <button
-          onClick={startGame}
-          disabled={selectedPlayers.length < 2}
-          className={`w-full py-3.5 rounded-2xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all ${
-            selectedPlayers.length < 2
-              ? "bg-white/10 text-white/30 cursor-not-allowed"
-              : testMode && isAdminUser
-                ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
-                : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
-          }`}
-        >
-          {testMode && isAdminUser ? <FlaskConical size={18} /> : <Play fill="currentColor" size={18} />}
-          {testMode && isAdminUser ? "Start Test Session" : "Start Session"}
-        </button>
-        {selectedPlayers.length < 2 && (
-          <p className="text-center text-xs font-bold tracking-widest uppercase text-red-400/80 animate-pulse mt-1">
-            Select at least 2 players to start
-          </p>
-        )}
-      </div>
+            {testMode && isAdminUser ? <FlaskConical size={18} /> : <Play fill="currentColor" size={18} />}
+            {testMode && isAdminUser ? "Start Test Session" : "Start Session"}
+          </button>
+          {selectedPlayers.length < 2 && (
+            <p className="text-center text-xs font-bold tracking-widest uppercase text-red-400/80 animate-pulse mt-1">
+              Select at least 2 players to start
+            </p>
+          )}
+        </div>
+      </motion.div>
     </motion.main>
+  );
+}
+
+// ── Setup-sheet render helpers (display only) ────────────────────────────
+
+const LABEL = "block font-mono text-[10px] md:text-xs font-bold text-white/50 uppercase tracking-widest mb-1";
+const FIELD =
+  "w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
+const HINT = "text-xs text-white/40 mt-2 font-bold tracking-widest uppercase";
+const CHIP =
+  "text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center";
+
+/** Checklist progress across the top of the sheet: one bar per step. */
+function SetupRail({ steps }: { steps: { label: string; accent: StepAccent; ready: boolean }[] }) {
+  const done = steps.filter((s) => s.ready).length;
+  const all = done === steps.length;
+  return (
+    <div className="mt-4 flex items-end gap-3" aria-label={`${done} of ${steps.length} setup steps ready`} role="group">
+      <ol className="flex-1 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((s, i) => (
+          <li key={s.label} className="flex flex-col gap-1 min-w-0">
+            <span
+              className={`font-mono text-[10px] font-bold tracking-widest uppercase truncate ${
+                s.ready ? STEP_ACCENTS[s.accent].text : "text-white/30"
+              }`}
+            >
+              {stepNo(i + 1)}
+              <span className="hidden sm:inline"> {s.label}</span>
+            </span>
+            <span className="relative h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <motion.span
+                className={`absolute inset-y-0 left-0 rounded-full ${STEP_ACCENTS[s.accent].bar}`}
+                initial={false}
+                animate={{ width: s.ready ? "100%" : "0%" }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+              />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <span
+        className={`font-mono text-xs md:text-sm font-black tabular-nums shrink-0 ${all ? "text-[#39FF14]" : "text-white/50"}`}
+      >
+        {done}/{steps.length}
+      </span>
+    </div>
+  );
+}
+
+function SummaryChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 max-w-full text-xs font-bold tabular-nums px-2 py-1 rounded-lg bg-black/30 border border-white/10 text-white/75 [&>svg]:shrink-0 truncate">
+      {children}
+    </span>
   );
 }
