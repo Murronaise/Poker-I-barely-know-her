@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.143",
+    date: "December 20, 2026",
+    summary: "Faster card picking in the Hand Helper",
+    items: [
+      { type: "improvement", category: "Hand Helper", text: "Picking a card is now one quick move: press and hold a suit, slide your finger up the column of ranks that pops out, and let go on the one you want. The card under your finger is shown big beside the column so you can see it. Slide back down to cancel." },
+      { type: "improvement", category: "Hand Helper", text: "Prefer tapping? Tap a suit and its 13 cards open right in the picker, no second screen. Cards already in play stay greyed out either way." },
+    ],
+  },
+  {
     version: "2.12.142",
     date: "December 19, 2026",
     summary: "A lighter-weight Home, less box soup up top",

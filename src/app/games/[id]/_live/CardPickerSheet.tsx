@@ -1,15 +1,29 @@
 "use client";
 
 // HH1: the picker that opens when a player taps a hole-card or board-card
-// slot in the hand helper. Two short steps — pick a suit, then a rank for
-// that suit — instead of one 52-card grid with 4 near-identical rows; this
-// also means only 13 buttons are ever on screen at once, so they can be much
-// bigger and easier to hit mid-hand.
+// slot in the hand helper.
+//
+// Two ways to pick, both starting from one row of four suit buttons:
+//  1. Hold-and-slide (the fast path): press a suit and, still holding, slide
+//     up. A fanned column of that suit's 13 ranks rises out of the button;
+//     the rank under your finger is highlighted (and magnified beside the
+//     column, since your finger is covering it). Let go on a rank to pick
+//     it; slide back down onto the suit row (or well off to the side) and
+//     let go to cancel.
+//  2. Tap (the fallback, and the keyboard path): a plain tap — or Enter /
+//     Space on a focused suit button — expands that suit's 13 cards inline
+//     in the sheet as ordinary buttons. Fully keyboard-operable.
+//
+// The flyout is portalled to <body> with fixed positioning so it can use the
+// whole height of the screen above the sheet and is never clipped by the
+// sheet. Its row height is worked out once at the start of each gesture from
+// the room above the pressed button, so all 13 ranks always fit on screen.
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, Club, Diamond, Heart, Spade, X } from "lucide-react";
-import { cardKey, rankLabel, type Card, type Suit } from "@/lib/poker-hand";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Club, Diamond, Hand, Heart, Spade, X } from "lucide-react";
+import { cardKey, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
 import PlayingCard from "./PlayingCard";
 
 // Ascending — 2 through Ace — matching how ranks read everywhere else in
@@ -26,6 +40,48 @@ const SUIT_INFO: Record<Suit, { name: string; Icon: typeof Spade; color: string;
 };
 const SUIT_ORDER: Suit[] = ["s", "h", "d", "c"];
 
+// Gesture tuning.
+/** Movement (px) under which a press+release still counts as a tap. */
+const TAP_SLOP = 8;
+/** Hold this long (ms) without moving and the flyout appears anyway. */
+const HOLD_MS = 170;
+/** Row height bounds (px). Actual height = room above the button / 13, clamped. */
+const MAX_ITEM_H = 42;
+const MIN_ITEM_H = 22;
+/** Gap between the top of the suit button and the bottom of the flyout. */
+const FLYOUT_GAP = 8;
+/** Space kept clear above the flyout at the top of the screen. */
+const TOP_MARGIN = 12;
+/** How far (px) the finger can drift sideways off the column and still pick. */
+const SIDE_SLACK = 28;
+
+type Drag = {
+  suit: Suit;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  /** Flyout geometry, in viewport px, fixed for the whole gesture. */
+  left: number;
+  width: number;
+  bottom: number;
+  itemH: number;
+  /** False until the finger moves or holds — a quick tap never shows the flyout. */
+  active: boolean;
+  moved: boolean;
+  /** Index into RANKS, always clamped to the list. */
+  hover: number;
+  /** Finger is back on the suit row / off to the side: letting go cancels. */
+  cancel: boolean;
+};
+
+function hitTest(d: Drag, x: number, y: number): { hover: number; cancel: boolean } {
+  const raw = Math.floor((d.bottom - y) / d.itemH);
+  const hover = Math.max(0, Math.min(RANKS.length - 1, raw));
+  const belowList = y > d.bottom;
+  const offSide = x < d.left - SIDE_SLACK || x > d.left + d.width + SIDE_SLACK;
+  return { hover, cancel: belowList || offSide };
+}
+
 export default function CardPickerSheet({
   title,
   usedKeys,
@@ -38,7 +94,113 @@ export default function CardPickerSheet({
   onPick: (card: Card) => void;
   onClose: () => void;
 }) {
-  const [suit, setSuit] = useState<Suit | null>(null);
+  const reduceMotion = !!useReducedMotion();
+  // Suit expanded inline by a tap / keyboard activation.
+  const [openSuit, setOpenSuit] = useState<Suit | null>(null);
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set when a hold-drag gesture ends, so the click the browser fires
+  // afterwards on the suit button doesn't also toggle the inline grid.
+  const suppressClick = useRef(false);
+  const focusGridOnOpen = useRef(false);
+  const setDrag = useCallback((d: Drag | null) => {
+    dragRef.current = d;
+    setDragState(d);
+  }, []);
+
+  const clearHold = () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  };
+  useEffect(() => clearHold, []);
+
+  // Keyboard users opening a suit land on its first free card. A callback
+  // ref, not an effect: the grid only mounts once the hint has animated out.
+  const gridRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el || !focusGridOnOpen.current) return;
+    focusGridOnOpen.current = false;
+    el.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
+  }, []);
+
+  const isUsed = (rank: number, suit: Suit) => usedKeys.has(cardKey({ rank, suit }));
+
+  const buzz = () => {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(4);
+  };
+
+  const onPointerDown = (suit: Suit) => (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    suppressClick.current = false;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const room = rect.top - FLYOUT_GAP - TOP_MARGIN;
+    const itemH = Math.max(MIN_ITEM_H, Math.min(MAX_ITEM_H, Math.floor(room / RANKS.length)));
+    const width = Math.max(rect.width, 64);
+    // Capture so the move/up events keep coming to this button wherever the
+    // finger goes (try/catch: synthetic events have no capturable pointer).
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+    const d: Drag = {
+      suit,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      left: rect.left + rect.width / 2 - width / 2,
+      width,
+      bottom: rect.top - FLYOUT_GAP,
+      itemH,
+      active: false,
+      moved: false,
+      hover: 0,
+      cancel: true,
+    };
+    setDrag(d);
+    clearHold();
+    holdTimer.current = setTimeout(() => {
+      const cur = dragRef.current;
+      if (cur && cur.pointerId === d.pointerId && !cur.active) setDrag({ ...cur, active: true });
+    }, HOLD_MS);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const moved = d.moved || Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > TAP_SLOP;
+    if (!moved) return;
+    const { hover, cancel } = hitTest(d, e.clientX, e.clientY);
+    if (d.active && d.moved && hover === d.hover && cancel === d.cancel) return;
+    if (!cancel && (hover !== d.hover || d.cancel)) buzz();
+    clearHold();
+    setDrag({ ...d, active: true, moved: true, hover, cancel });
+  };
+
+  const endGesture = (e: React.PointerEvent<HTMLButtonElement>, commit: boolean) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    clearHold();
+    setDrag(null);
+    // A press with no real movement is a tap: let the click handler open the
+    // inline grid, even if the flyout had started to show from holding.
+    if (!d.moved) return;
+    suppressClick.current = true;
+    if (!commit) return;
+    const { hover, cancel } = hitTest(d, e.clientX, e.clientY);
+    const rank = RANKS[hover];
+    if (!cancel && !isUsed(rank, d.suit)) onPick({ rank, suit: d.suit });
+  };
+
+  const onSuitClick = (suit: Suit) => (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    // detail === 0 means keyboard (Enter/Space) activation.
+    focusGridOnOpen.current = e.detail === 0;
+    setOpenSuit((cur) => (cur === suit ? null : suit));
+  };
+
+  const flyout = drag?.active ? <Flyout drag={drag} usedKeys={usedKeys} reduceMotion={reduceMotion} /> : null;
 
   return (
     <motion.div
@@ -57,7 +219,11 @@ export default function CardPickerSheet({
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-md bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative overflow-hidden"
+        // No overflow-hidden here: nothing inside touches the rounded corners
+        // (it's all inset by the padding), and the rank flyout is portalled
+        // out anyway. The max-height + scroll is only a safety net for very
+        // short (landscape) screens with the inline grid open.
+        className="w-full md:max-w-md max-h-[100dvh] overflow-y-auto overscroll-contain bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative"
       >
         <button
           type="button"
@@ -68,87 +234,208 @@ export default function CardPickerSheet({
           <X size={18} />
         </button>
 
-        <div className="flex items-center gap-1 pr-10 min-h-[22px]">
-          <AnimatePresence initial={false}>
-            {suit && (
-              <motion.button
-                key="back"
-                type="button"
-                onClick={() => setSuit(null)}
-                aria-label="Back to suits"
-                initial={{ opacity: 0, x: -6, width: 0 }}
-                animate={{ opacity: 1, x: 0, width: "auto" }}
-                exit={{ opacity: 0, x: -6, width: 0 }}
-                className="text-white/50 hover:text-white inline-flex items-center justify-center w-7 h-7 -ml-1 rounded-md hover:bg-white/5 transition-colors shrink-0 overflow-hidden"
-              >
-                <ChevronLeft size={16} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-          <h2 id="card-picker-title" className="text-sm font-black uppercase tracking-widest text-white/70">
-            {suit ? `${title} — ${SUIT_INFO[suit].name}` : title}
-          </h2>
-        </div>
+        <h2
+          id="card-picker-title"
+          className="pr-10 min-h-[22px] text-sm font-black uppercase tracking-widest text-white/70"
+        >
+          {title}
+        </h2>
 
+        {/* Inline rank grid (tap / keyboard path), or a hint for the gesture. */}
         <AnimatePresence mode="wait" initial={false}>
-          {!suit ? (
+          {openSuit ? (
             <motion.div
-              key="suits"
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.16 }}
-              className="mt-3 grid grid-cols-2 gap-2.5"
-            >
-              {SUIT_ORDER.map((s) => {
-                const info = SUIT_INFO[s];
-                const Icon = info.Icon;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSuit(s)}
-                    className="group aspect-[4/3] rounded-2xl border border-white/10 bg-white/[0.04] flex flex-col items-center justify-center gap-1.5 transition-all hover:bg-white/[0.08] hover:border-white/20 active:scale-[0.97]"
-                    style={{ ["--glow" as string]: info.glow }}
-                    onFocus={(e) => (e.currentTarget.style.boxShadow = `0 0 24px var(--glow)`)}
-                    onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `0 0 24px var(--glow)`)}
-                    onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "none")}
-                    aria-label={info.name}
-                  >
-                    <Icon size={34} style={{ color: info.color }} fill={info.color} strokeWidth={1} />
-                    <span className="text-xs font-black uppercase tracking-widest text-white/70 group-hover:text-white/90">
-                      {info.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="ranks"
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.16 }}
-              className="mt-3 grid grid-cols-5 gap-2 place-items-center"
+              key={openSuit}
+              id="card-picker-ranks"
+              ref={gridRef}
+              role="group"
+              aria-label={`${SUIT_INFO[openSuit].name} ranks`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.15 }}
+              className="mt-3 grid grid-cols-7 gap-x-1.5 gap-y-2 place-items-center"
             >
               {RANKS.map((rank) => {
-                const card: Card = { rank, suit };
-                const used = usedKeys.has(cardKey(card));
+                const card: Card = { rank, suit: openSuit };
+                const used = isUsed(rank, openSuit);
+                const name = `${rankLabel(rank)} of ${SUIT_INFO[openSuit].name}`;
                 return (
                   <PlayingCard
                     key={rank}
                     card={card}
-                    size="sm"
+                    size="md"
                     disabled={used}
                     onClick={used ? undefined : () => onPick(card)}
-                    label={used ? `${rankLabel(rank)} of ${suit} already used` : `${rankLabel(rank)} of ${suit}`}
+                    label={used ? `${name}, already used` : name}
                   />
                 );
               })}
             </motion.div>
+          ) : (
+            <motion.p
+              key="hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="mt-2 flex items-center gap-2 text-xs text-white/45"
+            >
+              <Hand size={14} className="shrink-0 text-[#39FF14]/70" aria-hidden />
+              <span>
+                Hold a suit and slide up, let go on the rank. <span className="text-white/30">Or just tap a suit.</span>
+              </span>
+            </motion.p>
           )}
         </AnimatePresence>
+
+        <div className="mt-4 grid grid-cols-4 gap-2">
+          {SUIT_ORDER.map((s) => {
+            const info = SUIT_INFO[s];
+            const Icon = info.Icon;
+            const held = drag?.suit === s && drag.active;
+            const open = openSuit === s;
+            const lit = held || open;
+            return (
+              <button
+                key={s}
+                type="button"
+                onPointerDown={onPointerDown(s)}
+                onPointerMove={onPointerMove}
+                onPointerUp={(e) => endGesture(e, true)}
+                onPointerCancel={(e) => endGesture(e, false)}
+                onClick={onSuitClick(s)}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-expanded={open}
+                aria-controls={open ? "card-picker-ranks" : undefined}
+                aria-label={info.name}
+                // touch-action: none is scoped to these buttons only, so the
+                // drag never scrolls the page — but the rest of the page still can.
+                className="group relative h-[72px] rounded-2xl border flex flex-col items-center justify-center gap-1 select-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+                style={{
+                  background: lit ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.04)",
+                  borderColor: lit ? info.color : "rgba(255,255,255,0.1)",
+                  boxShadow: lit ? `0 0 22px ${info.glow}` : "none",
+                }}
+              >
+                <Icon size={28} style={{ color: info.color }} fill={info.color} strokeWidth={1} aria-hidden />
+                <span className="text-[10px] font-black uppercase tracking-wider text-white/60 group-hover:text-white/85">
+                  {info.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* Only ever rendered client-side (it opens from a tap), so document exists. */}
+      {typeof document !== "undefined" && createPortal(<AnimatePresence>{flyout}</AnimatePresence>, document.body)}
+    </motion.div>
+  );
+}
+
+/**
+ * The fanned column of ranks that rises out of a held suit button, plus a
+ * magnified preview of the highlighted card beside it (the finger covers the
+ * row itself). Pointer-only and aria-hidden: the inline grid is the
+ * accessible path to the same choice.
+ */
+function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<string>; reduceMotion: boolean }) {
+  const { suit, left, width, bottom, itemH, hover, cancel } = drag;
+  const red = RED_SUITS.has(suit);
+  const ink = red ? "#c81e3e" : "#14171c";
+  const height = itemH * RANKS.length;
+  const hoverUsed = usedKeys.has(cardKey({ rank: RANKS[hover], suit }));
+
+  // Preview card goes on whichever side of the column has more room.
+  const vw = typeof window !== "undefined" ? window.innerWidth : 375;
+  const previewOnRight = left + width / 2 < vw / 2;
+  const previewW = 56; // PlayingCard "lg"
+  const previewH = 78;
+  const rowCenter = bottom - (hover + 0.5) * itemH;
+  const previewTop = Math.max(8, rowCenter - previewH / 2);
+  const previewLeft = previewOnRight ? left + width + 14 : left - previewW - 14;
+  const fontSize = Math.round(Math.min(17, itemH * 0.5));
+
+  return (
+    <motion.div
+      key="flyout"
+      aria-hidden
+      className="fixed inset-0 z-[120] pointer-events-none"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+    >
+      <motion.div
+        className="absolute rounded-xl p-[3px] bg-[#0E1117]/90 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
+        style={{ left: left - 3, top: bottom - height - 3, width: width + 6, height: height + 6, transformOrigin: "bottom center" }}
+        initial={reduceMotion ? false : { scaleY: 0.2, opacity: 0 }}
+        animate={{ scaleY: 1, opacity: 1 }}
+        transition={{ type: "spring", damping: 24, stiffness: 420 }}
+      >
+        {/* Rows are laid out bottom-up (2 nearest the button, Ace at the top). */}
+        <div className="relative w-full h-full flex flex-col-reverse">
+          {RANKS.map((rank, i) => {
+            const used = usedKeys.has(cardKey({ rank, suit }));
+            const active = i === hover;
+            return (
+              <div key={rank} className="relative shrink-0 px-[2px] py-[1.5px]" style={{ height: itemH }}>
+                <motion.div
+                  className="h-full rounded-[6px] flex items-center justify-between px-2.5 font-black leading-none"
+                  animate={{
+                    scale: active && !cancel ? 1.1 : 1,
+                    x: active && !cancel ? (previewOnRight ? 4 : -4) : 0,
+                  }}
+                  transition={{ type: "spring", damping: 22, stiffness: 600 }}
+                  style={{
+                    fontSize,
+                    color: ink,
+                    background: "linear-gradient(160deg, #fdfdf9 0%, #e4e4dc 55%, #d8d8cf 100%)",
+                    border: "1px solid rgba(0,0,0,0.2)",
+                    opacity: used ? 0.28 : active && cancel ? 0.7 : 1,
+                    textDecoration: used ? "line-through" : undefined,
+                    boxShadow: active
+                      ? cancel
+                        ? "0 0 0 2px rgba(255,255,255,0.35)"
+                        : used
+                          ? "0 0 0 2px rgba(226,77,106,0.8)"
+                          : "0 0 0 2px #39FF14, 0 0 18px rgba(57,255,20,0.55)"
+                      : "0 1px 2px rgba(0,0,0,0.35)",
+                    zIndex: active ? 1 : 0,
+                    position: "relative",
+                  }}
+                >
+                  <span>{rankLabel(rank)}</span>
+                  <span style={{ fontSize: fontSize * 0.9 }}>{suitSymbol(suit)}</span>
+                </motion.div>
+              </div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* Magnified preview of the highlighted rank — or a cancel hint. */}
+      <motion.div
+        className="absolute flex flex-col items-center gap-1"
+        style={{ left: previewLeft, width: previewW }}
+        initial={false}
+        animate={{ top: previewTop }}
+        transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 700 }}
+      >
+        {cancel ? (
+          <span className="mt-6 whitespace-nowrap text-[10px] font-black uppercase tracking-widest text-white/50">
+            {drag.moved ? "Cancel" : "Slide up"}
+          </span>
+        ) : (
+          <>
+            <PlayingCard card={{ rank: RANKS[hover], suit }} size="lg" disabled={hoverUsed} />
+            <span
+              className={`whitespace-nowrap text-[9px] font-black uppercase tracking-widest ${hoverUsed ? "text-[#e24d6a]" : "text-[#39FF14]"}`}
+            >
+              {hoverUsed ? "In use" : "Let go"}
+            </span>
+          </>
+        )}
       </motion.div>
     </motion.div>
   );
