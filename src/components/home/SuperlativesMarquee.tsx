@@ -236,10 +236,23 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     marqueeRef.current.style.transform = `translateX(${posRef.current}px)`;
   };
 
-  const handleMarqueePointerUp = () => {
+  const handleMarqueePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d?.active) return;
     d.active = false;
+
+    // setPointerCapture above retargets the browser's own click event to this
+    // row, so a card's onClick below never fires for a mouse/trackpad user —
+    // only touch (which never captures) reaches it. Hit-test under the
+    // release point and navigate here instead, but only on a real release
+    // (not a cancelled gesture) with no drag.
+    if (e.type === "pointerup" && !d.moved) {
+      const card = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-marquee-card]");
+      if (card?.dataset.category) {
+        router.push(`/leaderboards?category=${card.dataset.category}`);
+      }
+    }
+
     let v = d.velocity * 0.5;
     const coast = () => {
       v *= 0.93;
@@ -345,6 +358,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                 <div
                   key={`${metric.id}-${idx}`}
                   data-marquee-card
+                  data-category={metric.categorySlug}
                   role="button"
                   tabIndex={isLoopDuplicate ? -1 : 0}
                   aria-hidden={isLoopDuplicate ? true : undefined}

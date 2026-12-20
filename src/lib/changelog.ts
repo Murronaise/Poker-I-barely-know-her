@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.146",
+    date: "December 20, 2026",
+    summary: "Fixed: the Home award cards weren't clickable on desktop",
+    items: [
+      { type: "fix", text: "On a computer (not a phone), clicking one of the scrolling award cards on Home didn't do anything — only dragging the row worked. A single click now opens that award's leaderboard, same as it always has on mobile." },
+    ],
+  },
+  {
     version: "2.12.145",
     date: "December 20, 2026",
     summary: "The award cards on Home look like proper awards now",
