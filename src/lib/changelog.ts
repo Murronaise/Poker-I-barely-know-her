@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.169",
+    date: "December 20, 2026",
+    summary: "Watching the game now feels like watching it on TV",
+    items: [
+      { type: "improvement", text: "TV mode and the Watch Live page now look like a sports broadcast: a red ON AIR badge in the corner, and a stadium-style scoreboard clock with faint unlit digits behind the time." },
+      { type: "improvement", text: "The blinds sit in a two-sided scoreboard panel (Small | Big), and the players-in, pot, rebuys and busts figures form one scoreboard strip." },
+      { type: "improvement", text: "A news-style ticker scrolls along the bottom of the TV with the level, blinds, players left, pot and the latest events. Watch Live gets the same ticker under its header, and the newest event in the log is highlighted." },
+      { type: "improvement", text: "When the TV or Watch Live page has nothing live to show (loading, game over, a bad link), you now get an Off Air 'please stand by' card with TV colour bars." },
+    ],
+  },
+  {
     version: "2.12.168",
     date: "December 20, 2026",
     summary: "Logging in now feels like walking through the club door",
