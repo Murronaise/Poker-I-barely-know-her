@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.164",
+    date: "December 20, 2026",
+    summary: "Your year in poker, wrapped",
+    items: [
+      { type: "improvement", text: "The yearly recap now opens like a wrapped story: the year in giant letters, then the season's big numbers (pot moved, sessions, players, food) as bold callouts." },
+      { type: "improvement", text: "Each award is a story slide with a progress strip along the top, the winning number front and centre and who it goes to underneath. The quarterly Season Wrap gets the same slides, plus a big title card for the quarter." },
+      { type: "improvement", text: "The year champion gets a gold-edged card, each quarter's champion has its own tile, and the year-end standings mark the top three with gold, silver and bronze." },
+    ],
+  },
+  {
     version: "2.12.163",
     date: "December 20, 2026",
     summary: "What's New reads like a release log",
