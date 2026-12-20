@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.153",
+    date: "December 20, 2026",
+    summary: "The Me page gets a makeover",
+    items: [
+      { type: "improvement", text: "Your profile link at the top of the Me page is now a glowing member card: your picture in a neon ring, a Verified badge, and a tear-off stub showing how many sessions you've played (or \"New\" if you haven't played yet). If your account isn't linked to a player yet, you get a clear \"Unclaimed\" card explaining what to ask Toby." },
+      { type: "improvement", text: "The settings are tidier and easier to read: Profile and Change Password each sit on their own card, your locked name and email are marked with a small Locked tag so it's obvious they can't be edited here, and Monzo and PayPal handles each get their own little payment card." },
+      { type: "improvement", text: "Saved and error messages now come with an icon, the save buttons glow, and the Session card is now a ticket with Logout on the tear-off stub." },
+    ],
+  },
+  {
     version: "2.12.152",
     date: "December 20, 2026",
     summary: "The Polls page gets a makeover",
