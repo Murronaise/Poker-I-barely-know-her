@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.144",
+    date: "December 20, 2026",
+    summary: "A fresh look for Recent games on Home",
+    items: [
+      { type: "improvement", text: "Each recent game on Home now looks like a game ticket: a big date stub on the left, the winner in the middle, and the pot drawn as a little stack of chips that's taller for bigger nights, so you can tell the games apart at a glance." },
+      { type: "improvement", text: "Every recent game now shows how much of the pot the winner walked away with, and flags the close finishes and the runaway wins. The newest game is highlighted in green." },
+    ],
+  },
+  {
     version: "2.12.143",
     date: "December 20, 2026",
     summary: "Faster card picking in the Hand Helper",
