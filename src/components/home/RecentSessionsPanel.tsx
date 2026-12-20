@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Crown, ChevronRight, History, Clock, Users } from "lucide-react";
@@ -17,6 +17,7 @@ import {
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { rankTable } from "@/lib/guests";
+import { useIsMounted } from "@/lib/use-hydration";
 
 type Props = {
   games: HistoricalGame[];
@@ -56,14 +57,12 @@ function dateStub(date: string): { day: string; month: string; weekday: string }
 
 type Story = { label: string; className: string } | null;
 
-const noopSubscribe = () => () => {};
-
 function PotStack({ id, chips }: { id: string; chips: number }) {
   // SideChip places its edge marks with trig, and the server and browser can
   // disagree on the last digit of those floats — a hydration mismatch. The
   // stack is decoration, so draw it on the client only (same-size box on the
   // server so nothing shifts).
-  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const mounted = useIsMounted();
   if (!mounted) return <div aria-hidden="true" style={{ width: CHIP_W + 6, height: STACK_SVG_H }} />;
   const ids = chipGradientIds(`recent-${id}`);
   const x = 3;
