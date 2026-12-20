@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.156",
+    date: "December 20, 2026",
+    summary: "The Stats page gets a makeover",
+    items: [
+      { type: "improvement", text: "The Stats page (Pot Breakdown) now looks like the group's money vault, with a vault-dial badge up top and each section laid out as a numbered page of the ledger." },
+      { type: "improvement", text: "The pot-size chart has a little key showing which colour is a normal night and which is the biggest pot ever." },
+      { type: "improvement", text: "The Hall of Records is now a row of safe-deposit boxes, one per record. If a record doesn't exist yet, its box shows as locked." },
+      { type: "improvement", text: "Volume by Player is now a proper ledger: numbered rows, ruled bars, a \"High roller\" tag for whoever's bought in the most, and a double-underlined total at the bottom." },
+    ],
+  },
+  {
     version: "2.12.155",
     date: "December 20, 2026",
     items: [
