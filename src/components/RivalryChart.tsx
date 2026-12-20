@@ -1,7 +1,7 @@
 "use client";
 
 // Cumulative poker net for two players across the games they both played.
-// Two series on one £ axis: A in the site's neon green, B in fuchsia (picked
+// Two series on one £ axis: A in the site's neon green, B in cyan (picked
 // for CVD separation from the green; names are also in the legend and the
 // tooltip so identity never rests on colour alone).
 

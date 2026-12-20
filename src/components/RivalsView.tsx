@@ -4,7 +4,7 @@
 // cumulative chart and the shared-game list. All numbers arrive precomputed
 // from src/lib/rivalries.ts on the server.
 //
-// Visual identity: a fight card. Each player owns a "corner" (green / pink,
+// Visual identity: a fight card. Each player owns a "corner" (green / cyan,
 // from rival-colors.ts), the face-off is a split match poster with a VS
 // medallion carrying the score, the stat tiles are the "tale of the tape" and
 // the shared games read as a bout record. Every effect here is static or a
@@ -353,7 +353,7 @@ export default function RivalsView({
                   </span>
                 )}
               </div>
-              <Fighter name={b} avatarUrl={avatarMap[b]} net={h2h.bNet} color={RIVAL_B_COLOR} corner="Pink corner" leads={bLeads} />
+              <Fighter name={b} avatarUrl={avatarMap[b]} net={h2h.bNet} color={RIVAL_B_COLOR} corner="Cyan corner" leads={bLeads} />
             </div>
             {/* Ahead-more-often bar: A's share of decided games, as a tug-of-war rope. */}
             <div className="relative mt-6" aria-hidden>

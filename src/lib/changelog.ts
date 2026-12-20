@@ -27,6 +27,13 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.155",
+    date: "December 20, 2026",
+    items: [
+      { type: "improvement", text: "Swapped the pink on the Rivals page for cyan — rings, stripes, the chart and the \"corner\" labels all follow." },
+    ],
+  },
+  {
     version: "2.12.154",
     date: "December 20, 2026",
     summary: "The Rivals page gets a makeover",
