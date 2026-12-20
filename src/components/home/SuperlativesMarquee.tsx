@@ -8,6 +8,40 @@ import { Skeleton } from "@/components/Skeleton";
 import Sparkline from "@/components/Sparkline";
 import type { MetricCard } from "./lifetime-stats";
 
+// Scalloped rosette outline for the award seal: 16 bumps around a 48×48 box.
+const SEAL_PATH = (() => {
+  const points = 32;
+  const cx = 24;
+  const cy = 24;
+  const pts: string[] = [];
+  for (let i = 0; i < points; i++) {
+    const r = i % 2 === 0 ? 23 : 20.4;
+    const a = (Math.PI * 2 * i) / points - Math.PI / 2;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join("L")}Z`;
+})();
+
+/** Rosette "seal" badge carrying the award's icon in its theme colour. */
+function AwardSeal({ Icon, rgb, iconClass }: { Icon: MetricCard["icon"]; rgb: string; iconClass: string }) {
+  return (
+    <div className="relative shrink-0 w-12 h-12" aria-hidden>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full overflow-visible transition-transform duration-700 group-hover:rotate-[22.5deg]">
+        <path
+          d={SEAL_PATH}
+          fill={`rgba(${rgb},0.14)`}
+          stroke={`rgba(${rgb},0.75)`}
+          strokeWidth={1}
+          strokeLinejoin="round"
+          style={{ filter: `drop-shadow(0 0 6px rgba(${rgb},0.45))` }}
+        />
+        <circle cx={24} cy={24} r={15.5} fill="#0E1117" fillOpacity={0.55} stroke={`rgba(${rgb},0.4)`} strokeWidth={0.75} strokeDasharray="1.5 2" />
+      </svg>
+      <Icon size={18} strokeWidth={2.25} className={`absolute inset-0 m-auto ${iconClass}`} />
+    </div>
+  );
+}
+
 type Props = {
   metrics: MetricCard[];
   loaded: boolean;
@@ -330,35 +364,57 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                   className="w-[320px] sm:w-[340px] md:w-[400px] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
                 >
                   <div
-                    className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-2xl border border-white/15 hover:border-white/30 hover:-translate-y-0.5 transition-all duration-300 rounded-2xl p-4 flex flex-col h-full group select-none relative overflow-hidden"
+                    className="backdrop-blur-2xl border border-[rgba(var(--award-rgb),0.26)] hover:border-[rgba(var(--award-rgb),0.6)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_26px_rgba(var(--award-rgb),0.35),inset_0_1px_0_rgba(255,255,255,0.08)] hover:-translate-y-0.5 transition-all duration-300 rounded-2xl p-4 flex flex-col h-full group select-none relative overflow-hidden"
                     style={{
-                      boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-                    }}
+                      "--award-rgb": metric.themeRgb,
+                      background: `radial-gradient(130% 95% at 0% 0%, rgba(${metric.themeRgb},0.17) 0%, rgba(${metric.themeRgb},0.05) 40%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))`,
+                    } as React.CSSProperties}
                   >
-                    {/* Per-metric corner glow */}
+                    {/* Foil edge along the top, like the rim of a plaque */}
                     <div
-                      className="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity duration-500"
-                      style={{ background: `rgba(${metric.themeRgb},0.15)` }}
-                    ></div>
-  
-                    {/* Title row */}
-                    <div className="relative z-10 flex items-center justify-between mb-1">
-                      <span className="text-white/90 font-black tracking-widest text-sm md:text-base uppercase">
-                        {metric.title}
-                      </span>
-                      <div
-                        className="p-1.5 rounded-lg transition-colors"
-                        style={{ backgroundColor: `rgba(${metric.themeRgb},0.1)` }}
-                      >
-                        <metric.icon className={metric.themeColor} size={16} />
+                      aria-hidden
+                      className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
+                      style={{ background: `linear-gradient(90deg, transparent, rgba(${metric.themeRgb},0.9) 30%, rgba(255,255,255,0.85) 50%, rgba(${metric.themeRgb},0.9) 70%, transparent)` }}
+                    />
+                    {/* Oversized engraved icon watermark — gives each award its own silhouette */}
+                    <metric.icon
+                      aria-hidden
+                      size={140}
+                      strokeWidth={1}
+                      className="absolute -right-9 -top-8 rotate-12 pointer-events-none transition-transform duration-700 group-hover:rotate-6 group-hover:scale-105"
+                      style={{ color: `rgba(${metric.themeRgb},0.07)` }}
+                    />
+                    {/* Foil shine that sweeps across on hover */}
+                    <div
+                      aria-hidden
+                      className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 pointer-events-none opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-[520%] transition-[transform,opacity] duration-1000 ease-out motion-reduce:hidden"
+                      style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent)" }}
+                    />
+
+                    {/* Header: rosette seal + award number + title */}
+                    <div className="relative z-10 flex items-center gap-3">
+                      <AwardSeal Icon={metric.icon} rgb={metric.themeRgb} iconClass={metric.themeColor} />
+                      <div className="min-w-0">
+                        <p
+                          className="text-[10px] font-bold uppercase tracking-[0.28em] leading-none"
+                          style={{ color: `rgba(${metric.themeRgb},0.8)` }}
+                        >
+                          Award №{String((idx % metrics.length) + 1).padStart(2, "0")}
+                        </p>
+                        <h3
+                          className="mt-1 text-[15px] md:text-lg font-black uppercase tracking-wide leading-[1.1] text-white"
+                          style={{ textShadow: `0 0 18px rgba(${metric.themeRgb},0.45)` }}
+                        >
+                          {metric.title}
+                        </h3>
                       </div>
                     </div>
-                    <p className="text-xs md:text-sm text-white/50 font-medium relative z-10">
-                      {metric.subtext}
+                    <p className="relative z-10 mt-2 text-xs md:text-sm italic text-white/50 leading-snug line-clamp-2">
+                      “{metric.subtext}”
                     </p>
-  
-                    {/* Hero: avatar + name + value */}
-                    <div className="flex items-center gap-3 mt-3 relative z-10">
+
+                    {/* Winner's plinth: avatar + name + value */}
+                    <div className="relative z-10 mt-3 flex items-center gap-3 rounded-xl bg-black/25 border border-white/[0.06] px-2.5 py-2">
                       <Link
                         href={`/profile/${encodeURIComponent(metric.player.toLowerCase().replace(/ /g, "-"))}`}
                         // Stop pointer events from reaching the marquee row (which
@@ -370,39 +426,64 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                         aria-label={`Open ${metric.player}'s profile`}
                         className="relative z-20 shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
                       >
-                        <PlayerAvatar
-                          name={metric.player}
-                          avatarUrl={avatarMap[metric.player]}
-                          size={60}
-                          className="rounded-full border-2 transition-colors pointer-events-none"
-                        />
+                        {/* Theme-coloured ring with a "1st" pip, medal-style */}
+                        <span
+                          className="relative block rounded-full p-[2px]"
+                          style={{ background: `conic-gradient(from 210deg, rgba(${metric.themeRgb},1), rgba(255,255,255,0.75), rgba(${metric.themeRgb},0.5), rgba(${metric.themeRgb},1))` }}
+                        >
+                          <span className="block rounded-full bg-[#0E1117] p-[2px]">
+                            <PlayerAvatar
+                              name={metric.player}
+                              avatarUrl={avatarMap[metric.player]}
+                              size={50}
+                              className="rounded-full pointer-events-none"
+                            />
+                          </span>
+                          <span
+                            aria-hidden
+                            className="absolute -bottom-1 -right-1 grid place-items-center h-[18px] min-w-[18px] px-1 rounded-full text-[9px] font-black text-[#0E1117] ring-2 ring-[#0E1117]"
+                            style={{ background: `rgb(${metric.themeRgb})` }}
+                          >
+                            1
+                          </span>
+                        </span>
                       </Link>
                       <div className="min-w-0 flex-1">
                         {/* line-clamp-2 so "Alexander Smith"-length names get a
                             second line instead of vanishing mid-word. */}
-                        <p className="text-base font-bold tracking-tight text-white/80 group-hover:text-white transition-colors line-clamp-2 leading-tight break-words">
+                        <p className="text-sm md:text-base font-bold tracking-tight text-white/80 group-hover:text-white transition-colors line-clamp-2 leading-tight break-words">
                           {metric.player}
                         </p>
-                        <p className={`text-xl md:text-2xl font-black drop-shadow-md ${metric.valColor} tabular-nums mt-0.5`}>
+                        <p
+                          className={`text-2xl md:text-[1.7rem] leading-none font-black ${metric.valColor} tabular-nums mt-1`}
+                          style={{ textShadow: "0 0 16px color-mix(in srgb, currentColor 45%, transparent)" }}
+                        >
                           {metric.value}
                         </p>
                       </div>
                     </div>
-  
-                    {/* Lead + sparkline */}
-                    <div className="mt-3 pt-2.5 border-t border-white/10 relative z-10 flex items-center justify-between gap-2">
+
+                    {/* Margin of victory, runner-up, and the trend line */}
+                    <div className="mt-auto pt-3 relative z-10 flex items-end justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">
+                        <p
+                          className="text-[11px] font-bold tracking-widest uppercase truncate"
+                          style={{ color: `rgba(${metric.themeRgb},0.9)` }}
+                        >
                           {metric.lead}
                         </p>
-                        <p className="text-xs text-white/60 truncate">
-                          <span className="text-white/40">vs </span>
-                          <span className="font-bold">{metric.runnerUp.name}</span>
-                          <span className="text-white/40"> · </span>
-                          <span className="font-mono">{metric.runnerUp.value}</span>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-white/55 min-w-0">
+                          <span className="shrink-0 rounded px-1 py-px text-[9px] font-black tracking-wider text-[#0E1117] bg-gradient-to-b from-slate-200 to-slate-400">
+                            2ND
+                          </span>
+                          <span className="truncate">
+                            <span className="font-bold text-white/70">{metric.runnerUp.name}</span>
+                            <span className="text-white/30"> · </span>
+                            <span className="font-mono">{metric.runnerUp.value}</span>
+                          </span>
                         </p>
                       </div>
-                      <Sparkline data={metric.trend} positive={metric.trendPositive} width={60} height={22} />
+                      <Sparkline data={metric.trend} positive={metric.trendPositive} width={64} height={24} className="shrink-0" />
                     </div>
                   </div>
                 </div>
