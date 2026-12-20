@@ -723,16 +723,22 @@ export default function PollsCalendarClient() {
       className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
-            <CalendarIcon className="text-[#39FF14]" size={22} />
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+        <div className="flex items-center gap-3.5">
+          {/* A tiny desk-calendar block: neon binding rings on a glass page. */}
+          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
+            <span aria-hidden="true" className="absolute -top-1 left-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
+            <span aria-hidden="true" className="absolute -top-1 right-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
+            <CalendarIcon className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} />
           </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black tracking-[0.3em] uppercase text-cyan-300/80 mb-1">
+              Game night planner
+            </p>
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
               Rolling Poll
             </h1>
-            <p className="text-white/50 text-base mt-2">
+            <p className="text-white/50 text-sm md:text-base mt-1.5">
               Plan and vote on upcoming games
             </p>
           </div>
@@ -762,11 +768,16 @@ export default function PollsCalendarClient() {
       {pushConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => setPushConfirm(null)}>
           <div
-            className="w-full max-w-sm bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            className="relative w-full max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border border-[#39FF14]/20 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Confirm push reminder"
           >
+            <FoilEdge />
+            <p className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.25em] uppercase text-[#39FF14] mb-2">
+              <Send size={11} aria-hidden="true" />
+              Push reminder
+            </p>
             <p className="font-bold mb-1">
               Send a reminder to {pushConfirm.toSend} {pushConfirm.toSend === 1 ? "person" : "people"} who haven&apos;t voted?
             </p>
@@ -796,11 +807,16 @@ export default function PollsCalendarClient() {
       {cancelSheet && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => !cancelBusy && setCancelSheet(null)}>
           <div
-            className="w-full max-w-sm bg-[#0E1117] border border-white/10 rounded-2xl p-4 shadow-2xl"
+            className="relative w-full max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border border-red-500/25 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(239,68,68,0.08)]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Cancel this game night"
           >
+            <FoilEdge tone="red" />
+            <p className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.25em] uppercase text-red-400 mb-2">
+              <X size={11} aria-hidden="true" />
+              Call it off
+            </p>
             <p className="font-bold mb-1">Cancel {formatDateLong(cancelSheet.game_date)}?</p>
             <p className="text-white/50 text-sm mb-3">
               This takes it off the calendar feed and stops tonight&apos;s reminder. RSVPs stay as they are.
@@ -838,7 +854,8 @@ export default function PollsCalendarClient() {
       )}
 
       {missingYears.length > 0 && iAmAdmin && (
-        <div className="mb-8 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
+        <div className="relative mb-8 bg-gradient-to-r from-yellow-500/15 via-yellow-500/5 to-transparent border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
+          <FoilEdge tone="amber" />
           <div>
             <h3 className="text-yellow-400 font-bold tracking-widest uppercase mb-1 flex items-center gap-2">
               <ShieldAlert size={18} />
@@ -872,8 +889,11 @@ export default function PollsCalendarClient() {
           ))}
         </div>
       ) : !pollsAggregated ? (
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
-          <CalendarIcon className="text-white/20 mx-auto mb-4" size={48} />
+        <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
+          <FoilEdge />
+          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#39FF14]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
+            <CalendarIcon className="text-white/30" size={40} />
+          </div>
           <h2 className="text-2xl font-black uppercase mb-2">No Calendar Data</h2>
           <p className="text-white/50 text-base mb-6">
             There are no initialized polls for this 6-month window.
@@ -885,13 +905,20 @@ export default function PollsCalendarClient() {
 
           <VoteLegend />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
             {Array.from({ length: visibleMonths }).map((_, idx) => {
               const mDate = new Date(baseDate);
               mDate.setMonth(mDate.getMonth() + idx);
               return (
-                <MonthGrid
+                // Opacity-only stagger: no transform, so the ?date= scroll
+                // lands on the day's final position.
+                <motion.div
                   key={mDate.toISOString()}
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.35, delay: Math.min(idx, 5) * 0.06 }}
+                >
+                <MonthGrid
                   year={mDate.getFullYear()}
                   month={mDate.getMonth()}
                   poll={pollsAggregated}
@@ -902,7 +929,9 @@ export default function PollsCalendarClient() {
                   freshLocks={reduceMotion ? NO_DATES : freshLocks}
                   onLockInShown={handleLockInShown}
                   focusIso={focusIso}
+                  isCurrentMonth={idx === 0}
                 />
+                </motion.div>
               );
             })}
           </div>
@@ -961,38 +990,63 @@ export default function PollsCalendarClient() {
   );
 }
 
+// --- Foil edge: the thin lit strip along a card's top, same family as the
+// ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
+const FOIL_TONES = {
+  green: "via-[#39FF14]/70",
+  cyan: "via-cyan-300/60",
+  amber: "via-amber-300/70",
+  red: "via-red-400/70",
+} as const;
+
+function FoilEdge({ tone = "green" }: { tone?: keyof typeof FOIL_TONES }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent ${FOIL_TONES[tone]} to-transparent`}
+    />
+  );
+}
+
 // --- Legend: explains the day-cell colours (E10 — previously undocumented) ---
 function VoteLegend() {
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-white/50">
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-full bg-[#39FF14] shrink-0" aria-hidden="true" />
-        You&apos;re in
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/80 shrink-0" aria-hidden="true" />
-        Maybe
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-full bg-red-500/70 shrink-0" aria-hidden="true" />
-        You said no
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-full border border-white/30 bg-white/10 shrink-0" aria-hidden="true" />
-        No response yet
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <Lock size={11} className="text-[#39FF14]" aria-hidden="true" />
-        Confirmed
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <Star size={11} className="text-amber-400" aria-hidden="true" />
-        Bank holiday weekend
-      </span>
-      <span className="inline-flex items-center gap-1.5 text-white/50">
-        <Info size={12} aria-hidden="true" />
-        Tap a day to vote and see who&apos;s in
-      </span>
+    // Each swatch is a miniature of the real day tile, so the key reads at a glance.
+    <div className="mb-6 rounded-2xl bg-white/[0.03] border border-white/10 p-3 md:p-4">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-bold text-white/60">
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md bg-[#39FF14] border border-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.5)] shrink-0" aria-hidden="true" />
+          You&apos;re in
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md bg-yellow-400/15 border border-yellow-400/60 shrink-0" aria-hidden="true" />
+          Maybe
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md bg-red-500/10 border border-red-500/50 bg-[linear-gradient(135deg,transparent_45%,rgba(239,68,68,0.45)_45%,rgba(239,68,68,0.45)_55%,transparent_55%)] shrink-0" aria-hidden="true" />
+          You said no
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md bg-white/[0.06] border border-white/15 shrink-0" aria-hidden="true" />
+          No response yet
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md border border-[#39FF14]/60 bg-[#39FF14]/10 flex items-center justify-center shrink-0" aria-hidden="true">
+            <Lock size={10} className="text-[#39FF14]" />
+          </span>
+          Confirmed
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 h-5 rounded-md border border-amber-400/40 bg-amber-400/10 flex items-center justify-center shrink-0" aria-hidden="true">
+            <Star size={10} className="text-amber-400 fill-amber-400" />
+          </span>
+          Bank holiday
+        </span>
+      </div>
+      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-xs font-semibold text-white/45">
+        <Info size={12} className="text-cyan-300/70 shrink-0" aria-hidden="true" />
+        Tap a day to vote and see who&apos;s in. The green number is how many are in.
+      </p>
     </div>
   );
 }
@@ -1034,11 +1088,18 @@ function VoteSheet({
     { key: "no", label: "Can't make it", icon: X, color: "text-red-400" },
   ];
 
-  const voteButtons: { value: RsvpResponse; label: string; icon: typeof Check; on: string }[] = [
-    { value: "yes", label: "Yes", icon: Check, on: "bg-[#39FF14]/25 border-[#39FF14]/60 text-[#39FF14]" },
-    { value: "maybe", label: "Maybe", icon: HelpCircle, on: "bg-yellow-400/20 border-yellow-400/50 text-yellow-400" },
-    { value: "no", label: "No", icon: X, on: "bg-red-500/20 border-red-500/50 text-red-400" },
+  const voteButtons: { value: RsvpResponse; label: string; icon: typeof Check; on: string; idle: string }[] = [
+    { value: "yes", label: "Yes", icon: Check, on: "bg-[#39FF14] border-[#39FF14] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]", idle: "hover:border-[#39FF14]/50 hover:text-[#39FF14]" },
+    { value: "maybe", label: "Maybe", icon: HelpCircle, on: "bg-yellow-400/20 border-yellow-400/70 text-yellow-300 shadow-[0_0_14px_rgba(234,179,8,0.25)]", idle: "hover:border-yellow-400/50 hover:text-yellow-300" },
+    { value: "no", label: "No", icon: X, on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(239,68,68,0.25)]", idle: "hover:border-red-500/50 hover:text-red-400" },
   ];
+
+  const yesN = tally?.yes ?? 0;
+  const maybeN = tally?.maybe ?? 0;
+  const noN = tally?.no ?? 0;
+  const answered = yesN + maybeN + noN;
+  const stubMonth = date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
+  const stubWeekday = date.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase();
 
   return (
     <div
@@ -1046,43 +1107,68 @@ function VoteSheet({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-sm bg-[#0E1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto"
+        className={`relative w-full sm:max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border rounded-t-3xl sm:rounded-3xl p-5 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-5 max-h-[85vh] overflow-y-auto ${
+          isConfirmed
+            ? "border-[#39FF14]/35 shadow-[0_-10px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(57,255,20,0.12)]"
+            : "border-white/10 shadow-[0_-10px_60px_rgba(0,0,0,0.6)]"
+        }`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={`${dateLabel}, ${option.label}`}
       >
-        <div className="flex items-start justify-between gap-3 mb-1">
-          <div>
+        <FoilEdge tone={option.is_bank_holiday ? "amber" : "green"} />
+        {/* Grab handle, phone only (the sheet rises from the bottom there). */}
+        <span aria-hidden="true" className="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/20" />
+
+        <div className="flex items-stretch gap-3.5">
+          {/* Date stub, torn off the ticket. */}
+          <div
+            className={`relative shrink-0 w-16 rounded-xl flex flex-col items-center justify-center py-2 border ${
+              isConfirmed
+                ? "bg-[#39FF14]/10 border-[#39FF14]/40"
+                : option.is_bank_holiday
+                  ? "bg-amber-400/10 border-amber-400/30"
+                  : "bg-white/[0.04] border-white/10"
+            }`}
+            aria-hidden="true"
+          >
+            <span className={`text-[9px] font-black tracking-[0.18em] ${isConfirmed ? "text-[#39FF14]" : "text-cyan-300/80"}`}>{stubMonth}</span>
+            <span className="text-[26px] leading-none font-black tabular-nums text-white my-0.5">{date.getDate()}</span>
+            <span className="text-[9px] font-bold tracking-[0.14em] text-white/40">{stubWeekday}</span>
+          </div>
+          <div className="min-w-0 flex-1 flex flex-col justify-center">
             <p className="text-lg font-black tracking-tight leading-tight">{dateLabel}</p>
-            <p className="text-sm text-white/40 font-semibold">
-              {option.start_time.slice(0, 5)}
+            <p className="text-sm text-white/45 font-semibold mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="tabular-nums">{option.start_time.slice(0, 5)}</span>
               {option.is_bank_holiday && (
-                <span className="inline-flex items-center gap-1 ml-2 text-amber-400">
-                  <Star size={11} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-amber-400">
+                  <Star size={11} className="fill-amber-400" aria-hidden="true" />
                   Bank holiday weekend
                 </span>
               )}
             </p>
+            {isConfirmed && (
+              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+                <Lock size={10} aria-hidden="true" />
+                Confirmed
+              </span>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-white/40 hover:text-white transition-colors shrink-0"
+            className="self-start inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        {isConfirmed && (
-          <span className="inline-flex items-center gap-1 mt-2 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
-            <Lock size={10} aria-hidden="true" />
-            Confirmed
-          </span>
-        )}
+        {/* Perforation between the stub header and the body. */}
+        <div aria-hidden="true" className="my-4 h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
 
-        <div className="mt-4">
-          <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-2">Your RSVP</p>
+        <div>
+          <p className="text-[10px] font-black tracking-[0.25em] uppercase text-white/40 mb-2">Your RSVP</p>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your RSVP">
             {voteButtons.map((b) => {
               const active = myVote === b.value;
@@ -1092,11 +1178,11 @@ function VoteSheet({
                   type="button"
                   onClick={() => onVote(b.value)}
                   aria-pressed={active}
-                  className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs md:text-sm font-black uppercase tracking-widest transition-colors ${
-                    active ? b.on : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/30"
+                  className={`min-h-16 flex flex-col items-center justify-center gap-1 rounded-xl border text-xs md:text-sm font-black uppercase tracking-widest transition-all active:scale-95 ${
+                    active ? b.on : `bg-white/[0.04] border-white/10 text-white/70 hover:bg-white/[0.08] ${b.idle}`
                   }`}
                 >
-                  <b.icon size={15} aria-hidden="true" />
+                  <b.icon size={18} strokeWidth={3} aria-hidden="true" />
                   {b.label}
                 </button>
               );
@@ -1107,7 +1193,23 @@ function VoteSheet({
           )}
         </div>
 
-        <div className="mt-5 flex flex-col gap-4 max-h-56 overflow-y-auto pr-1">
+        {answered > 0 && (
+          // Split bar: everyone who's answered, by answer.
+          <div className="mt-5" aria-hidden="true">
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/5 gap-px">
+              {yesN > 0 && <span className="h-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.6)]" style={{ width: `${(yesN / answered) * 100}%` }} />}
+              {maybeN > 0 && <span className="h-full bg-yellow-400/80" style={{ width: `${(maybeN / answered) * 100}%` }} />}
+              {noN > 0 && <span className="h-full bg-red-500/70" style={{ width: `${(noN / answered) * 100}%` }} />}
+            </div>
+            <div className="mt-1.5 flex justify-between text-[10px] font-black tracking-widest uppercase tabular-nums">
+              <span className="text-[#39FF14]">{yesN} in</span>
+              <span className="text-yellow-400/80">{maybeN} maybe</span>
+              <span className="text-red-400/80">{noN} out</span>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-col gap-4 max-h-56 overflow-y-auto pr-1">
           {groups.map((g) => {
             const voters = (tally?.voters[g.key] ?? []).map(
               (uid) => users[uid] || { player_name: "Unknown", avatar_url: null },
@@ -1115,18 +1217,27 @@ function VoteSheet({
             if (voters.length === 0) return null;
             return (
               <div key={g.key}>
-                <p className={`text-xs font-black tracking-widest uppercase mb-2 flex items-center gap-1.5 ${g.color}`}>
-                  <g.icon size={13} aria-hidden="true" />
+                <p className={`text-[10px] font-black tracking-[0.2em] uppercase mb-2 flex items-center gap-1.5 ${g.color}`}>
+                  <g.icon size={12} strokeWidth={3} aria-hidden="true" />
                   {g.label} ({voters.length})
                 </p>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {voters.map((u, i) => (
-                    <div key={i} className="flex items-center gap-3">
+                    <div
+                      key={i}
+                      className={`flex items-center gap-2 rounded-full border pl-0.5 pr-3 py-0.5 ${
+                        g.key === "yes"
+                          ? "bg-[#39FF14]/[0.07] border-[#39FF14]/25"
+                          : g.key === "maybe"
+                            ? "bg-yellow-400/[0.06] border-yellow-400/20"
+                            : "bg-red-500/[0.06] border-red-500/20"
+                      }`}
+                    >
                       {u.avatar_url ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
-                        <img {...optimizedAvatarSrc(u.avatar_url, 36)} alt="" className="w-8 h-8 rounded-full object-cover border border-white/10 bg-white/5" />
+                        <img {...optimizedAvatarSrc(u.avatar_url, 36)} alt="" className="w-7 h-7 rounded-full object-cover border border-white/10 bg-white/5" />
                       ) : (
-                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                        <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
                           <span className="text-xs font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
                         </div>
                       )}
@@ -1137,11 +1248,12 @@ function VoteSheet({
               </div>
             );
           })}
-          {(tally?.yes ?? 0) + (tally?.maybe ?? 0) + (tally?.no ?? 0) === 0 && (
-            <p className="text-white/40 text-sm italic flex items-center gap-1.5">
-              <Users size={14} aria-hidden="true" />
-              No one&apos;s answered yet
-            </p>
+          {answered === 0 && (
+            <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-5 text-center">
+              <Users size={20} className="mx-auto mb-1.5 text-white/25" aria-hidden="true" />
+              <p className="text-white/45 text-sm font-semibold">No one&apos;s answered yet</p>
+              <p className="text-white/30 text-xs mt-0.5">Be the first to call it.</p>
+            </div>
           )}
         </div>
 
@@ -1149,7 +1261,7 @@ function VoteSheet({
           <button
             type="button"
             onClick={onConfirmDate}
-            className="mt-5 w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
+            className="mt-5 w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-shadow"
           >
             <Lock size={14} aria-hidden="true" />
             Confirm this date
@@ -1225,32 +1337,69 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
 
   if (!leaderInfo) return null;
 
+  const leadDate = new Date(leaderInfo.leader.game_date + "T00:00:00");
+  const leadVoters = leaderInfo.tally.voters.yes.map((uid) => users[uid] || { player_name: "Unknown", avatar_url: null });
+  const shownVoters = leadVoters.slice(0, 5);
+
+  // A "front-runner" ticket: date stub, perforation, then who's in.
   return (
-    <div className="mb-8 bg-gradient-to-r from-[#39FF14]/10 to-transparent border border-[#39FF14]/30 rounded-2xl p-5 md:p-6 shadow-[0_0_30px_rgba(57,255,20,0.05)]">
-      <div className="flex items-start justify-between flex-wrap gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Trophy className="text-[#39FF14]" size={18} />
-            <span className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
+    <div className="relative mb-6 md:mb-8 flex rounded-2xl bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_30px_rgba(57,255,20,0.08)]">
+      <FoilEdge />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-r from-[#39FF14]/10 via-transparent to-cyan-400/[0.06]" />
+
+      <div className="relative shrink-0 w-[74px] md:w-24 flex flex-col items-center justify-center py-4 rounded-l-2xl bg-[#39FF14]/[0.08]" aria-hidden="true">
+        <span className="text-[10px] font-black tracking-[0.2em] text-[#39FF14]">
+          {leadDate.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()}
+        </span>
+        <span className="text-4xl md:text-5xl leading-none font-black tabular-nums text-white my-1 drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
+          {leadDate.getDate()}
+        </span>
+        <span className="text-[10px] font-bold tracking-[0.16em] text-white/45">
+          {leadDate.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}
+        </span>
+      </div>
+      {/* Perforation with punched notches top and bottom. */}
+      <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(57,255,20,0.35)_0_3px,transparent_3px_7px)]">
+        <span className="absolute -top-px left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
+        <span className="absolute -bottom-px left-1/2 -translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
+      </div>
+
+      <div className="relative min-w-0 flex-1 p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Trophy className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={14} aria-hidden="true" />
+            <span className="text-[10px] font-black tracking-[0.22em] uppercase text-[#39FF14]">
               Upcoming Weekend Leader
             </span>
           </div>
-          <p className="text-2xl font-black uppercase tracking-tight text-white mb-1">
+          <p className="text-lg md:text-2xl font-black uppercase tracking-tight text-white leading-tight">
             {formatDateLong(leaderInfo.leader.game_date)}
           </p>
-          <p className="text-sm font-semibold text-white/60">
-            {leaderInfo.leader.label} · {leaderInfo.tally.yes} ({leaderInfo.tally.voters.yes.map(uid => users[uid]?.player_name || "Unknown").join(", ")})
-          </p>
+          <div className="mt-2 flex items-center gap-2 min-w-0">
+            <div className="flex -space-x-2 shrink-0" aria-hidden="true">
+              {shownVoters.map((u, i) =>
+                u.avatar_url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img key={i} {...optimizedAvatarSrc(u.avatar_url, 28)} alt="" className="w-6 h-6 rounded-full object-cover border-2 border-[#0E1117] bg-white/10" />
+                ) : (
+                  <span key={i} className="w-6 h-6 rounded-full border-2 border-[#0E1117] bg-white/15 flex items-center justify-center text-[9px] font-black text-white/70">
+                    {u.player_name.charAt(0).toUpperCase()}
+                  </span>
+                ),
+              )}
+            </div>
+            <p className="text-xs md:text-sm font-semibold text-white/60 truncate">
+              {leaderInfo.leader.label} · <span className="text-[#39FF14] font-black">{leaderInfo.tally.yes} in</span> ({leadVoters.map((u) => u.player_name).join(", ")})
+            </p>
+          </div>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/games/poll?date=${leaderInfo.leader.game_date}`}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-shadow"
-          >
-            RSVP
-          </Link>
-        </div>
+
+        <Link
+          href={`/games/poll?date=${leaderInfo.leader.game_date}`}
+          className="self-start md:self-auto shrink-0 inline-flex items-center justify-center min-h-10 px-5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-shadow"
+        >
+          RSVP
+        </Link>
       </div>
     </div>
   );
@@ -1264,17 +1413,21 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
  * legend's 4 colours keep one meaning each, matching <VoteLegend />).
  */
 function dayCellColorClasses(option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isPast: boolean): string {
-  if (!option) return "border-transparent text-white/30 cursor-default";
+  // Perf: up to ~190 of these render at once, so the ordinary branches are flat
+  // colours and borders only — no blur, no shadow. Glow is kept to "you're in"
+  // (one per vote you've cast) and hover, which only touches one cell at a time.
+  if (!option) return "border-transparent text-white/25 font-medium cursor-default";
   if (isPast) {
-    if (myVote === "yes") return "border-white/25 bg-white/15 text-white/80 cursor-pointer";
-    if (myVote === "maybe") return "border-yellow-500/20 bg-yellow-500/5 text-yellow-500/50 cursor-pointer";
-    if (myVote === "no") return "border-red-500/15 bg-red-500/5 text-red-500/50 cursor-pointer";
-    return "border-white/5 bg-black/20 text-white/30 cursor-pointer";
+    if (myVote === "yes") return "border-white/20 bg-white/10 text-white/70 cursor-pointer";
+    if (myVote === "maybe") return "border-yellow-500/20 bg-yellow-500/[0.04] text-yellow-500/45 cursor-pointer";
+    if (myVote === "no") return "border-red-500/15 bg-red-500/[0.04] text-red-500/45 cursor-pointer";
+    return "border-white/[0.06] bg-black/25 text-white/25 cursor-pointer";
   }
-  if (myVote === "yes") return "border-[#39FF14] bg-[#39FF14] text-black hover:bg-[#32e612] shadow-[0_0_15px_rgba(57,255,20,0.4)] cursor-pointer";
-  if (myVote === "maybe") return "border-yellow-400/60 bg-yellow-400/10 text-yellow-300 hover:border-yellow-400 hover:shadow-[0_0_10px_rgba(234,179,8,0.25)] cursor-pointer";
-  if (myVote === "no") return "border-red-500/50 bg-red-500/10 text-red-400 hover:border-red-500/70 cursor-pointer";
-  return "border-white/15 bg-white/5 text-white/60 hover:border-white/35 hover:bg-white/10 cursor-pointer";
+  if (myVote === "yes") return "border-[#39FF14] bg-[#39FF14] text-black font-black shadow-[0_0_12px_rgba(57,255,20,0.45)] hover:bg-[#5bff3f] cursor-pointer";
+  if (myVote === "maybe") return "border-yellow-400/70 bg-yellow-400/15 text-yellow-200 font-bold hover:border-yellow-300 hover:bg-yellow-400/25 cursor-pointer";
+  // Diagonal stroke so "no" doesn't rely on red alone.
+  if (myVote === "no") return "border-red-500/50 bg-red-500/10 bg-[linear-gradient(135deg,transparent_47%,rgba(239,68,68,0.3)_47%,rgba(239,68,68,0.3)_53%,transparent_53%)] text-red-300/80 hover:border-red-500/80 cursor-pointer";
+  return "border-white/15 bg-white/[0.06] text-white/80 font-bold hover:border-[#39FF14]/50 hover:bg-[#39FF14]/[0.08] hover:text-white cursor-pointer";
 }
 
 /** "Friday, 18 December 2026, you're in" — full date plus vote state, for screen readers. */
@@ -1306,9 +1459,15 @@ function DayCell({
   justLocked: boolean;
   onLockInShown: (iso: string) => void;
 }) {
-  const isPast = date < todayUk();
+  const today = todayUk();
+  const isPast = date < today;
+  const isToday = iso === toIsoDate(today);
   const btnClass = dayCellColorClasses(option, myVote, isPast);
   const lockingIn = justLocked && isConfirmed && !isPast && !!option;
+  const iAmIn = myVote === "yes" && !isPast;
+  // Extra chrome is only for the rare cells (a locked night, today); every
+  // other day stays at the flat look from dayCellColorClasses.
+  const lockedLook = isConfirmed && !!option && !isFocused;
 
   return (
     <button
@@ -1316,8 +1475,14 @@ function DayCell({
       aria-current={isFocused ? "date" : undefined}
       aria-label={dayAriaLabel(date, option, myVote, isConfirmed)}
       className={
-        "aspect-square min-h-11 rounded-lg flex flex-col items-center justify-center relative transition-all border text-sm font-semibold select-none touch-manipulation scroll-mt-24 " +
+        "aspect-square min-h-11 rounded-lg flex flex-col items-center justify-center relative transition-colors border text-sm tabular-nums select-none touch-manipulation scroll-mt-24 " +
         btnClass +
+        (lockedLook
+          ? isPast
+            ? " ring-1 ring-[#39FF14]/30"
+            : " ring-2 ring-[#39FF14]/80 ring-offset-1 ring-offset-[#0E1117] shadow-[0_0_14px_rgba(57,255,20,0.45)]"
+          : "") +
+        (isToday && !isFocused && !lockedLook ? " ring-1 ring-cyan-300/60" : "") +
         (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "") +
         (lockingIn ? " z-20" : "") // the sparks and "Game on" spill over neighbouring days
       }
@@ -1325,27 +1490,43 @@ function DayCell({
       disabled={!option}
       style={{ WebkitTouchCallout: "none" }}
     >
-      <span aria-hidden="true">{date.getDate()}</span>
+      <span aria-hidden="true" className={tally && tally.yes > 0 ? "-mt-2" : undefined}>{date.getDate()}</span>
+      {isToday && (
+        <span
+          aria-hidden="true"
+          className={`absolute top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${iAmIn ? "bg-black/60" : "bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)]"}`}
+        />
+      )}
       {option?.is_bank_holiday && (
         <Star
           size={9}
           aria-hidden="true"
-          className={`absolute top-1 left-1 ${myVote === "yes" && !isPast ? "text-black/50" : "text-amber-400"}`}
+          className={`absolute top-1 left-1 ${iAmIn ? "text-black/55 fill-black/55" : isPast ? "text-amber-400/50 fill-amber-400/50" : "text-amber-400 fill-amber-400"}`}
         />
       )}
       {isConfirmed && option && !lockingIn && (
-        <Lock
-          size={9}
+        <span
           aria-hidden="true"
-          className={`absolute top-1 right-1 ${myVote === "yes" && !isPast ? "text-black/60" : "text-[#39FF14]"}`}
-        />
+          className={`absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full ${
+            iAmIn ? "bg-black/75" : isPast ? "bg-[#39FF14]/20" : "bg-[#39FF14]"
+          }`}
+        >
+          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#39FF14]" : isPast ? "text-[#39FF14]/70" : "text-black"} />
+        </span>
       )}
       {tally && tally.yes > 0 && (
-        <div className="absolute bottom-1 w-full flex justify-center gap-0.5" aria-hidden="true">
-          <span className={`text-xs leading-none font-bold ${myVote === "yes" ? "text-black/60" : "text-[#39FF14]"}`}>
-            {tally.yes}
-          </span>
-        </div>
+        <span
+          aria-hidden="true"
+          className={`absolute bottom-1 left-1/2 -translate-x-1/2 min-w-4 px-1 rounded-full text-[10px] leading-[14px] font-black text-center ${
+            iAmIn
+              ? "bg-black/20 text-black/75"
+              : isPast
+                ? "text-[#39FF14]/40"
+                : "bg-[#39FF14]/15 text-[#39FF14]"
+          }`}
+        >
+          {tally.yes}
+        </span>
       )}
       {lockingIn && <LockInFlourish onDone={() => onLockInShown(iso)} />}
     </button>
@@ -1353,8 +1534,32 @@ function DayCell({
 }
 
 // --- Month Grid ---
-function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, freshLocks, onLockInShown, focusIso }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, freshLocks: ReadonlySet<string>, onLockInShown: (iso: string) => void, focusIso?: string | null }) {
+const MONTH_SUITS = [
+  { glyph: "♠", className: "text-[#39FF14]" },
+  { glyph: "♥", className: "text-rose-400" },
+  { glyph: "♣", className: "text-cyan-300" },
+  { glyph: "♦", className: "text-amber-300" },
+];
+
+function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, freshLocks, onLockInShown, focusIso, isCurrentMonth = false }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, freshLocks: ReadonlySet<string>, onLockInShown: (iso: string) => void, focusIso?: string | null, isCurrentMonth?: boolean }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
+  const suit = MONTH_SUITS[month % MONTH_SUITS.length];
+
+  // Header numbers: game nights on offer this month, and how many you're in for.
+  const { nights, myIns, locked } = useMemo(() => {
+    const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+    const ids = new Set<string>();
+    let lockedCount = 0;
+    for (const o of poll.options) {
+      if (!o.game_date.startsWith(prefix)) continue;
+      ids.add(o.id);
+      if (confirmedDates.has(o.game_date)) lockedCount++;
+    }
+    const mine = myUserId
+      ? poll.rsvps.filter((r) => r.user_id === myUserId && r.response === "yes" && ids.has(r.poll_option_id)).length
+      : 0;
+    return { nights: ids.size, myIns: mine, locked: lockedCount };
+  }, [year, month, poll, myUserId, confirmedDates]);
   
   // Build calendar days
   const days = useMemo(() => {
@@ -1373,11 +1578,61 @@ function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedD
   }, [year, month]);
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-      <h3 className="text-lg font-black uppercase tracking-widest text-[#39FF14] mb-4 text-center">{monthName}</h3>
-      <div className="grid grid-cols-7 gap-1 text-center mb-2">
+    // One per month (3-6 on screen), so this card can carry the blur and glow
+    // the ~190 day cells inside it deliberately don't. No overflow-hidden: the
+    // lock-in flourish has to spill past the grid's edge.
+    <div
+      className={`relative h-full rounded-3xl bg-white/[0.04] backdrop-blur-xl border p-4 md:p-5 ${
+        isCurrentMonth
+          ? "border-[#39FF14]/25 shadow-[0_0_30px_rgba(57,255,20,0.07)]"
+          : "border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
+      }`}
+    >
+      <FoilEdge tone={isCurrentMonth ? "green" : "cyan"} />
+
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden="true"
+            className={`shrink-0 w-9 h-11 rounded-md bg-[#0E1117] border border-white/15 flex flex-col items-center justify-center leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${suit.className}`}
+          >
+            <span className="text-[9px] font-black text-white/70">{String(month + 1).padStart(2, "0")}</span>
+            <span className="text-lg">{suit.glyph}</span>
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-xl font-black uppercase tracking-[0.12em] leading-none bg-gradient-to-r from-[#39FF14] to-cyan-300 bg-clip-text text-transparent">
+              {monthName}
+            </h3>
+            <p className="mt-1 text-[10px] font-black tracking-[0.25em] text-white/35 tabular-nums">
+              {year}
+              {isCurrentMonth && <span className="ml-2 text-cyan-300/80">· THIS MONTH</span>}
+            </p>
+          </div>
+        </div>
+        <div className="shrink-0 flex flex-col items-end gap-1 text-[10px] font-black uppercase tracking-widest tabular-nums">
+          <span className="text-white/45">{nights} {nights === 1 ? "night" : "nights"}</span>
+          {myIns > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
+              You&apos;re in {myIns}
+            </span>
+          )}
+          {locked > 0 && (
+            <span className="inline-flex items-center gap-1 text-[#39FF14]/80">
+              <Lock size={9} strokeWidth={3} aria-hidden="true" />
+              {locked} locked
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 text-center mb-2 pb-2 border-b border-dashed border-white/10">
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <div key={i} className="text-xs font-bold text-white/50 uppercase">{d}</div>
+          <div
+            key={i}
+            className={`text-[10px] font-black uppercase tracking-widest ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
+          >
+            {d}
+          </div>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1">

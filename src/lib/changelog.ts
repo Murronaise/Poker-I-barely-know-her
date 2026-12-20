@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.152",
+    date: "December 20, 2026",
+    summary: "The Polls page gets a makeover",
+    items: [
+      { type: "improvement", text: "Every month on the Polls page is now its own glowing card, with a little playing-card badge, how many game nights are on offer, how many you're in for and how many are locked in. Friday to Sunday are picked out in the day headings so the weekends stand out." },
+      { type: "improvement", text: "Days are easier to read at a glance: nights you're in glow green, the number of people in sits in a small green pill, confirmed nights get a glowing ring and a padlock badge, today has a blue outline, and days you said no to are crossed through." },
+      { type: "improvement", text: "The Upcoming Weekend Leader is now a ticket with a big date stub and the faces of everyone who's in, and the colour key shows a mini version of each kind of day." },
+      { type: "improvement", text: "Tapping a day opens a redesigned sheet: a date stub at the top, bigger Yes / Maybe / No buttons, a bar showing how the votes split, and everyone who's answered shown as name tags. On phones the bottom of the sheet no longer hides behind the menu bar." },
+    ],
+  },
+  {
     version: "2.12.151",
     date: "December 20, 2026",
     summary: "Fixed the flicker properly this time",
