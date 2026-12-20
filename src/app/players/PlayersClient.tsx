@@ -12,12 +12,14 @@ import {
   ArrowUpDown,
   X,
   BadgeCheck,
+  Crown,
+  CalendarDays,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
 import { padSparklineTrend } from "@/lib/sparkline";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
@@ -321,15 +323,50 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
-              {visiblePlayers.map((player) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 md:gap-4">
+              {visiblePlayers.map((player, i) => {
                 const isPositive = player.profit >= 0;
+                // Card tint: green when up, red when down, neutral before a first game.
+                const rgb = player.sessions === 0 ? NEUTRAL_RGB : isPositive ? GREEN_RGB : RED_RGB;
+                // Medal for the three biggest lifetime earners. Based on profit
+                // across the whole roster, not grid position, so it stays put
+                // whatever the sort or search.
+                const earnerRank =
+                  player.profit > 0 ? allPlayers.filter((p) => p.profit > player.profit).length : -1;
+                const medal = earnerRank >= 0 && earnerRank < 3 ? MEDALS[earnerRank] : null;
+                const verified = isRegistered(registered, player.name);
+                const avatarUrl = avatarMap[player.name] ?? player.avatarUrl ?? undefined;
+                const lastPlayedText = player.sessions === 0 ? "Yet to play" : player.lastPlayed;
                 return (
-                  <Link
+                  <motion.div
                     key={player.name}
-                    href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: Math.min(i * 0.035, 0.35), ease: "easeOut" }}
                   >
-                    <div className={`relative group bg-black/20 hover:bg-[#39FF14]/[0.07] border border-white/5 hover:border-[#39FF14]/30 rounded-xl p-3 sm:p-4 transition-all cursor-pointer h-full flex gap-3 sm:gap-4 items-center sm:items-start ${player.isLocal ? "max-sm:pr-11" : ""}`}>
+                  <Link
+                    href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
+                    className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+                  >
+                    <div
+                      className={`relative group overflow-hidden h-full rounded-2xl backdrop-blur-xl border border-[rgba(var(--card-rgb),0.2)] hover:border-[rgba(var(--card-rgb),0.55)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_22px_rgba(var(--card-rgb),0.28),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 cursor-pointer p-3 sm:p-4 ${player.isLocal ? "max-sm:pr-11" : ""}`}
+                      style={{
+                        "--card-rgb": rgb,
+                        background: `radial-gradient(120% 90% at 0% 0%, rgba(${rgb},0.12) 0%, rgba(${rgb},0.03) 45%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015))`,
+                      } as CSSProperties}
+                    >
+                      {/* Foil edge along the top — gold/silver/bronze for the top
+                          three earners, otherwise tinted up/down. */}
+                      <div
+                        aria-hidden
+                        className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
+                        style={{
+                          background: medal
+                            ? `linear-gradient(90deg, transparent, rgba(${medal.rgb},0.95) 25%, rgba(255,255,255,0.85) 50%, rgba(${medal.rgb},0.95) 75%, transparent)`
+                            : `linear-gradient(90deg, transparent, rgba(${rgb},0.7) 30%, rgba(255,255,255,0.5) 50%, rgba(${rgb},0.7) 70%, transparent)`,
+                        }}
+                      />
+
                       {/* Remove button — only for local-only players (Test
                           accounts etc). Stops propagation so it doesn't
                           navigate into the profile page. */}
@@ -341,82 +378,98 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             e.stopPropagation();
                             handleRemoveLocalPlayer(player.name);
                           }}
-                          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/40 hover:bg-red-500/30 border border-white/10 hover:border-red-400/60 text-white/40 hover:text-red-400 flex items-center justify-center transition-colors"
+                          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md hover:bg-red-500/25 border border-dashed border-white/20 hover:border-red-400/70 text-white/50 hover:text-red-400 hover:shadow-[0_0_12px_rgba(248,113,113,0.45)] flex items-center justify-center transition-all"
                           title={`Remove ${player.name} from local roster`}
                           aria-label={`Remove ${player.name}`}
                         >
                           <X size={13} />
                         </button>
                       )}
-                      {/* Phones: one slim row */}
-                      <PlayerAvatar
-                        name={player.name}
-                        avatarUrl={avatarMap[player.name] ?? player.avatarUrl ?? undefined}
-                        size={52}
-                        className="sm:hidden rounded-full border-2 border-white/10 shrink-0"
-                      />
-                      <div className="sm:hidden flex-1 min-w-0">
-                        <p className="flex items-center gap-1.5 text-base font-bold text-white/90">
-                          <span className="truncate">{player.name}</span>
-                          {isRegistered(registered, player.name) && (
-                            <BadgeCheck size={13} className="text-[#39FF14] shrink-0" aria-label="Verified" />
-                          )}
-                        </p>
-                        <p className="text-xs text-white/40">
-                          {player.sessions} {player.sessions === 1 ? "game" : "games"} · {player.winRate}%<span className="max-[359px]:hidden"> won</span>
-                        </p>
-                      </div>
-                      <div className="sm:hidden flex flex-col items-end gap-0.5 shrink-0">
-                        <span className={`font-black text-base tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
-                          {formatProfit(player.profit)}
-                        </span>
-                        <Sparkline data={player.trend} positive={isPositive} width={64} height={18} />
-                      </div>
-                      <PlayerAvatar
-                        name={player.name}
-                        avatarUrl={avatarMap[player.name] ?? player.avatarUrl ?? undefined}
-                        size={100}
-                        className="hidden sm:block rounded-full border-2 border-white/10 group-hover:border-[#39FF14]/50 transition-colors shrink-0"
-                      />
 
-                      <div className="hidden sm:flex flex-1 min-w-0 flex-col gap-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <h3 className="text-lg font-bold text-white/90 group-hover:text-white transition-colors line-clamp-2 break-words">
+                      {/* Phones: one slim row */}
+                      <div className="sm:hidden relative flex items-center gap-3">
+                        <WinRateRing winRate={player.winRate} sessions={player.sessions} size={54} medal={medal}>
+                          <PlayerAvatar name={player.name} avatarUrl={avatarUrl} size={44} className="rounded-full" />
+                        </WinRateRing>
+                        <div className="flex-1 min-w-0">
+                          <p className="flex items-center gap-1.5 text-base font-black text-white/95 leading-tight">
+                            <span className="truncate">{player.name}</span>
+                            {verified && (
+                              <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
+                            )}
+                          </p>
+                          <p className="mt-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45 tabular-nums">
+                            <span className="whitespace-nowrap">
+                              {player.sessions} {player.sessions === 1 ? "game" : "games"}
+                            </span>
+                            <span aria-hidden className="text-white/20">·</span>
+                            <span className="truncate normal-case tracking-normal font-semibold text-white/35">{lastPlayedText}</span>
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className={`font-black text-lg leading-none tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
+                            {formatProfit(player.profit)}
+                          </span>
+                          <Sparkline data={player.trend} positive={isPositive} width={64} height={18} />
+                        </div>
+                      </div>
+
+                      {/* Tablet and up: full roster card */}
+                      <div className="hidden sm:flex relative flex-col h-full">
+                        <div className="flex items-center gap-3.5">
+                          <WinRateRing winRate={player.winRate} sessions={player.sessions} size={72} medal={medal}>
+                            <PlayerAvatar
+                              name={player.name}
+                              avatarUrl={avatarUrl}
+                              size={60}
+                              className="rounded-full transition-transform duration-300 group-hover:scale-[1.04]"
+                            />
+                          </WinRateRing>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="text-lg font-black text-white/95 group-hover:text-white transition-colors leading-tight line-clamp-2 break-words">
                                 {player.name}
                               </h3>
-                              {isRegistered(registered, player.name) && (
+                              {verified && (
                                 <BadgeCheck
-                                  size={14}
+                                  size={15}
                                   className="text-[#39FF14] shrink-0"
                                   aria-label="Verified — claimed by a registered account"
                                 />
                               )}
                             </div>
-                            <p className="text-sm text-white/40 truncate">
-                              {player.lastPlayed}
+                            <p
+                              className="mt-1 flex items-center gap-1 text-xs text-white/40 min-w-0"
+                              title={player.sessions === 0 ? undefined : `Last played ${player.lastPlayed}`}
+                            >
+                              <CalendarDays size={12} className="shrink-0 text-white/30" aria-hidden />
+                              <span className="truncate">{lastPlayedText}</span>
                             </p>
                           </div>
                           <ChevronRight
                             size={18}
-                            className="text-white/20 group-hover:text-[#39FF14] transition-colors shrink-0 mt-0.5"
+                            className={`text-white/25 group-hover:text-[rgb(var(--card-rgb))] group-hover:translate-x-0.5 transition-all shrink-0 self-start mt-1 ${player.isLocal ? "invisible" : ""}`}
                           />
                         </div>
 
-                        <div className="flex items-end justify-between gap-2">
-                          <div>
-                            <p className="text-xs text-white/40 uppercase font-bold tracking-widest mb-0.5">
-                              Profit
+                        <div className="mt-4 flex items-end justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40 whitespace-nowrap">
+                              Lifetime
+                              {medal && (
+                                <span className="font-black" style={{ color: `rgb(${medal.rgb})` }}>
+                                  {" "}· {medal.label}
+                                </span>
+                              )}
                             </p>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 mt-1">
                               {isPositive ? (
-                                <TrendingUp size={12} className="text-[#39FF14]" />
+                                <TrendingUp size={14} className="text-[#39FF14] shrink-0" />
                               ) : (
-                                <TrendingDown size={12} className="text-red-400" />
+                                <TrendingDown size={14} className="text-red-400 shrink-0" />
                               )}
                               <span
-                                className={`font-black text-lg ${
+                                className={`font-black text-2xl leading-none tabular-nums truncate ${
                                   isPositive ? "text-[#39FF14]" : "text-red-400"
                                 }`}
                               >
@@ -424,31 +477,33 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               </span>
                             </div>
                           </div>
-                          <Sparkline
-                            data={player.trend}
-                            positive={isPositive}
-                            width={70}
-                            height={24}
-                          />
+                          <Sparkline data={player.trend} positive={isPositive} width={84} height={30} className="shrink-0" />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
-                          <div>
-                            <p className="text-xs text-white/40 uppercase font-bold tracking-widest">
-                              Win %
-                            </p>
-                            <p className="text-base font-bold text-white/80">{player.winRate}%</p>
+                        <div aria-hidden className="mt-auto pt-3" />
+                        <div aria-hidden className="border-t border-dashed border-white/10" />
+                        <div className="pt-3 flex items-end justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Win %</p>
+                              <p className="text-sm font-black tabular-nums text-cyan-300">{player.winRate}%</p>
+                            </div>
+                            <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.6)]"
+                                style={{ width: `${player.winRate}%` }}
+                              />
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <p className="text-xs text-white/40 uppercase font-bold tracking-widest">
-                              Sessions
-                            </p>
-                            <p className="text-base font-bold text-white/80">{player.sessions}</p>
+                          <div className="text-right shrink-0 pl-3 border-l border-white/10">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Sessions</p>
+                            <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
                           </div>
                         </div>
                       </div>
                     </div>
                   </Link>
+                  </motion.div>
                 );
               })}
             </div>
@@ -456,5 +511,85 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         </div>
       </div>
     </motion.main>
+  );
+}
+
+const GREEN_RGB = "57,255,20";
+const RED_RGB = "248,113,113";
+const NEUTRAL_RGB = "255,255,255";
+
+type Medal = { rgb: string; label: string };
+const MEDALS: Medal[] = [
+  { rgb: "250,204,21", label: "Top earner" },
+  { rgb: "203,213,225", label: "2nd earner" },
+  { rgb: "217,140,82", label: "3rd earner" },
+];
+
+/** Avatar wrapped in a cyan ring that fills with the player's win rate, a
+ *  small chip at the bottom reading the percentage, and a crown for the top
+ *  three earners. */
+function WinRateRing({
+  winRate,
+  sessions,
+  size,
+  medal,
+  children,
+}: {
+  winRate: number;
+  sessions: number;
+  size: number;
+  medal: Medal | null;
+  children: ReactNode;
+}) {
+  const stroke = size >= 70 ? 3.5 : 3;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const filled = sessions === 0 ? 0 : (Math.max(0, Math.min(100, winRate)) / 100) * c;
+  return (
+    <div
+      className="relative shrink-0 flex items-center justify-center"
+      style={{ width: size, height: size }}
+      aria-label={sessions === 0 ? "No games yet" : `${winRate}% of games won`}
+      role="img"
+    >
+      <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
+        {filled > 0 && (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="#22d3ee"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${c}`}
+            style={{ filter: "drop-shadow(0 0 3px rgba(34,211,238,0.7))" }}
+          />
+        )}
+      </svg>
+      {children}
+      <span
+        aria-hidden
+        className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#0E1117]/95 font-black tabular-nums text-cyan-300 leading-none ${
+          size >= 70 ? "text-[10px] px-1.5 py-[3px]" : "text-[9px] px-1 py-[2px]"
+        }`}
+      >
+        {sessions === 0 ? "–" : `${winRate}%`}
+      </span>
+      {medal && (
+        <span
+          aria-hidden
+          className={`absolute -top-1 -right-1 rounded-full flex items-center justify-center border ${size >= 70 ? "w-6 h-6" : "w-5 h-5"}`}
+          style={{
+            background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(${medal.rgb},0.95) 45%, rgba(${medal.rgb},0.6))`,
+            borderColor: `rgba(${medal.rgb},0.9)`,
+            boxShadow: `0 0 10px rgba(${medal.rgb},0.55)`,
+          }}
+        >
+          <Crown size={size >= 70 ? 12 : 10} className="text-[#0E1117]" strokeWidth={2.5} />
+        </span>
+      )}
+    </div>
   );
 }
