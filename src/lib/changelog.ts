@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.167",
+    date: "December 20, 2026",
+    summary: "Your invite now arrives as an admission ticket",
+    items: [
+      { type: "improvement", text: "Tapping the RSVP link from a notification or WhatsApp now opens an admission ticket for the night: Admit One across the top, the date in big letters, and the start time and how many seats are already taken." },
+      { type: "improvement", text: "The I'm in / I'm out buttons sit on a tear-off stub below a perforated line, and answering stamps the stub with Admitted (or Seat released). You can still switch your answer from there." },
+      { type: "improvement", text: "An expired link now shows a ticket stamped Void, with a button that takes you straight to the calendar." },
+    ],
+  },
+  {
     version: "2.12.166",
     date: "December 20, 2026",
     summary: "Print a new player's rookie card",
