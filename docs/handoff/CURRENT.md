@@ -1,135 +1,147 @@
-# Handoff — 19 December 2026, ~22:55 UTC (Claude Desktop, Sonnet 5)
+# Handoff — 20 December 2026, ~evening (Claude Desktop, Sonnet 5)
 
 ## Live state
 
-- Live site version: **v2.12.138** (top of `src/lib/changelog.ts`) — confirmed
-  live on https://poker-i-barely-know-her.vercel.app.
-- Latest `main` commit: **`e3c9beb`** "Fix Sessions tile icon reading as a
-  blob instead of two cards" — pushed and confirmed deployed (checked the
-  live DOM directly: the new masked-icon markup is present on `/`).
-- `main` is clean, nothing mid-merge, no uncommitted changes. The only
-  untracked file is `.claude/launch.json`, which is deliberately untracked
-  (see `docs/HANDOFF.md` / commit `df1925e`) — don't commit it, and if you
-  ever need to rewrite it, read it first (see Watch out).
-- Checked all ~65 old worktrees (`.claude/worktrees/*` and top-level `wt-*`
-  in the parent folder) — none are dirty. Nothing lost, nothing to save.
+- Live site version: **v2.12.157** (top of `src/lib/changelog.ts`) — confirmed
+  live on https://poker-i-barely-know-her.vercel.app (checked both pages below
+  directly in a browser, mobile width, after deploy).
+- Latest `main` commit: **`2ba0dc9`** "Merge: Redesign the Stats page as a
+  money-vault ledger" — pushed, and GitHub's commit-status check for it
+  reports `success`.
+- `main` is clean. The only untracked file is `.claude/launch.json`
+  (deliberately untracked, see `docs/HANDOFF.md`) — don't commit it.
+- All worktrees checked for uncommitted changes (`git worktree list` +
+  `git status --short` on each); only `.claude/launch.json` showed up
+  anywhere, same as above. Nothing lost, nothing to save.
 
 ## What happened this session
 
-Continued from the Hand Helper "what could beat you" feature (already shipped
-as v2.12.137 before this session's visible work began). In order:
+This was a **page-by-page visual redesign pass**, applying the site's
+established high-fidelity look (foil edges, ticket/award motifs, glowing
+rings) to pages that were still visually flat. Toby said usage is nearly
+out until the weekly reset and asked for a handover once Stats shipped.
 
-1. **Fresh UI/UX audit** (Toby: "Fresh audit") → a subagent found 9 rough
-   edges across the live site. Verified each by hand on the live site before
-   touching code — 3 turned out to be false positives (see Watch out), 6 were
-   real and fixed. Shipped as **v2.12.138** in commit `4c65b4f`:
-   - Rivals card showed opponent initials instead of their photo (no
-     `avatarMap` was threaded down to `ProfileRivals` — fixed by passing it
-     through from the server page).
-   - Home's superlatives carousel clipped the first card's title right after
-     load (auto-scroll started drifting too soon — delayed the start).
-   - Leaderboards' two filter-pill rows were hard-clipped with no scroll
-     hint, even though the fade component (`EdgeFadeRow`) was already wired
-     up — the `<nav>` wrappers just needed `min-w-0` to respect their
-     container width instead of growing past the viewport.
-   - Two achievement descriptions ("In The Black", "Comeback Kid") were
-     getting clipped by the 3-line description clamp — shortened both.
-   - The changelog's mobile metadata strip (version range + counts) was
-     squeezed side-by-side into a cramped wrap — stacked it into two
-     full-width lines.
-   - Login's password field had a `••••••••` placeholder that looked
-     pre-filled — removed it.
-2. **Performance pass** (Toby: "it's a bit slow... feels like it's
-   lagging"). Ran PageSpeed Insights on the live homepage: 99/100
-   performance, 1.1s FCP/LCP — genuinely fast. Investigated the Lighthouse
-   "non-composited animations" flag and confirmed it's a false lead (see
-   Watch out). Toby asked to pause the one real, confirmed-safe win first:
-   the Home superlatives carousel ran its `requestAnimationFrame` loop
-   forever regardless of visibility. Added an `IntersectionObserver` that
-   pauses it off-screen, independent of the existing hover/touch pause.
-   Shipped in commit `9fe1fff`. **Not yet confirmed whether this actually
-   fixed the felt lag** — Toby hadn't said either way when this session
-   ended (see Waiting on Toby).
-3. **Sessions tile icon bug** (Toby sent a screenshot: "it's meant to be
-   cards but it doesn't [look like cards]"). The two overlapping card
-   outlines in `OverlappingCards.tsx` crossed each other with no depth cue,
-   reading as one blob at the tile's 20%-opacity treatment. Mocked up
-   options via the visualize tool, Toby picked "more spread" but flagged the
-   overlap still looked wrong ("the z axis looks wrong") — fixed properly by
-   masking the back card where the front card covers it (SVG `<mask>`, not
-   just draw-order), so the overlap now reads as actual depth. Shipped in
-   commit `e3c9beb`.
+Shipped this session, each via a dispatched Opus background agent (full
+read of the target file(s) first to find the protected-logic boundary, a
+tightly scoped brief, then personal review + merge + `npm run check` +
+push):
+
+1. **Me / Account page** — member-card profile link, tidier settings cards.
+   `v2.12.153`.
+2. **Rivals page** — fight-poster theme (green/pink corners, VS badge,
+   tug-of-war score bar, fight tickets for past meetups). `v2.12.154`.
+3. **Rivals pink → cyan** — Toby didn't like the pink accent; asked via
+   `AskUserQuestion`, he picked cyan (`#22d3ee`, matches the site's existing
+   secondary accent). `v2.12.155`.
+4. **Leaderboards** — trophy-cabinet theme: podium + lane race with medal
+   coins, gold season-champion plate, numbered name-plate category pills.
+   New shared `RankMedal.tsx`. `v2.12.156`.
+5. **Stats page** ("Pot Breakdown") — money-vault ledger theme: vault-dial
+   header, Hall of Records as safe-deposit boxes (locked when a record
+   doesn't exist yet), Volume by Player as a ruled ledger with a
+   double-underlined total. `v2.12.157`.
+
+All five are reviewed, merged to `main`, `npm run check`-clean, pushed, and
+visually confirmed live. Nothing from this list is left half-done.
+
+In the middle of this, Toby also asked for a planning survey: "what pages
+are left to redesign?" — I built an accurate done/not-done list by checking
+`git log -- <file>` for an actual **"Redesign the X page"** commit per file
+(far more reliable than guessing from memory or from `bg-white/5
+backdrop-blur-xl` classes, which persist under the new treatment too). That
+survey is reproduced in full under **Next steps** below, since it lives in
+this account's own memory, which the other account can't read.
 
 ## Waiting on Toby
 
-- **Does the carousel pause fix (`9fe1fff`) actually help the felt lag?**
-  Not yet confirmed either way. If it's still laggy, the next real lever is
-  the app's pervasive `backdrop-blur-xl` + decorative `blur-3xl`/`blur-md`
-  glow effects — genuinely expensive on real mobile GPUs during scroll, but
-  it's core to the whole design system (see `CLAUDE.md`), so don't touch it
-  without walking Toby through the visual tradeoff first.
-- No other open questions or pending approvals.
+Nothing. The last push ("Push it and prep the handover") has already
+happened — no pending approvals or unanswered questions.
 
 ## Next steps
 
-1. Ask Toby (if he hasn't already said) whether the home screen still feels
-   laggy after the carousel fix, before considering the blur-effects angle.
-2. **Missed a changelog entry**: commits `9fe1fff` (carousel pause — purely
-   internal/invisible, arguably fine to skip) and `e3c9beb` (Sessions icon
-   fix — visually player-facing, should really get one) shipped without a
-   changelog bump. Add a `2.12.139` entry covering at least the icon fix
-   next time you touch the changelog, rather than leaving the gap.
-3. Lower-priority backlog, unchanged from the previous handoff and still
-   accurate:
-   - **A8 (site-review doc):** profile photo URLs can point to any website;
-     should be restricted to the app's own storage. Needs a migration. Not
-     started.
-   - **H5 (site-review doc):** the live-table/money file refactor is
-     deliberately half-finished (2,026 → 1,474 lines on 14 Dec). The doc's
-     own suggestion is to finish it together with E9 and B1, not alone.
-   - **CCTV clip-capture** (dev-roadmap doc): scoped and feasible, but
-     blocked on Toby's own Home Assistant automation + camera. Not something
-     to pick up autonomously.
-   - ~65 old worktrees on disk, all confirmed clean/merged this session —
-     safe to prune with `git worktree remove` in a lull, not urgent.
+Work this list top-down unless Toby names a different page. Same workflow
+every time: read the full target file(s) first, identify the exact
+line-number boundary between protected logic (state/hooks/computed values)
+and safe-to-restyle JSX, grep for every shared/imported component to black-box
+it in the brief, dispatch an Opus agent (`isolation: "worktree"`), then
+personally review the diff (`git diff <merge-base> <branch> | grep "^@@"` to
+confirm no hunk touches the protected-logic line range) before merging.
+
+1. **Player profile page** (`src/app/profile/[player]/ProfileClient.tsx`).
+2. **Individual game detail page** (`src/app/games/history/[id]/page.tsx`).
+3. **Remaining Home dashboard pieces** that never got the pass:
+   `HeadlineStats.tsx` (top stat-tile row), `HomeHero.tsx` (next-game/calendar
+   banner), `LifetimeProfitPanel.tsx`, `GameAlertsCard.tsx`, `BalanceChip.tsx`.
+   (Other Home pieces — `SuperlativesMarquee`, `SeasonRace`, `MyStatsStrip`,
+   `RecentSessionsPanel` — are already done, from before this session.)
+4. **How It Works guide** (`src/app/how-it-works/page.tsx`).
+5. **Changelog / "What's New" page** (`src/app/changelog/page.tsx`).
+6. **Season recap pages** (`src/app/recap/[year]/page.tsx` and
+   `.../[quarter]/page.tsx` — the Awards Night / quarterly wrap).
+7. **New Game creation flow** (`src/app/games/create/page.tsx`).
+8. **Add Player form** (`src/app/players/new/page.tsx`).
+9. **RSVP landing page** (`src/app/rsvp/[token]/page.tsx`).
+10. **Auth pages**: login, signup, forgot-password, reset-password.
+11. **Live game table + TV/watch spectator views** (`src/app/games/[id]/...`)
+    — deliberately last. CLAUDE.md flags a fragile chip-drop animation
+    pattern here (`ChipStackShape`); this page needs a tighter-scoped brief
+    and more hands-on review than the others got.
+12. **Admin tools** under `src/app/admin/*` (attendance, auto-confirm,
+    feedback, live-games, merge, payouts, restore, roles, test-games, visits,
+    the admin hub) — Toby's own internal pages. He confirmed on 2026-12-20
+    these are in scope too; do them last.
+
+Already done, for reference, so you don't re-survey from scratch: Home
+(partial, see item 3 above), Players roster, Games page, Polls calendar, Me /
+Account, Rivals, Leaderboards, Stats (all five from this session, listed
+above, plus the pre-existing Home/Players/Games/Polls work from earlier
+sessions).
 
 ## Watch out
 
-- **Local dev-server preview is unreliable in this environment.** Earlier
-  this session, brand-new routes and edits to existing pages didn't show up
-  in the local dev server even after full restarts and `.next` cache
-  clears — confirmed the running process pointed at the right
-  `node_modules`, so it looks like an environment/sandboxing quirk, not a
-  code issue. Workaround: rely on `tsc --noEmit`, `eslint`, `vitest run`, and
-  `next build --webpack` for verification, and use the LIVE site
-  (`poker-i-barely-know-her.vercel.app`) via the browser tools for visual
-  checks — reading already-deployed state works fine, it's only *local*
-  edits that don't reflect.
-- **Three audit findings that look real but aren't — don't "fix" these:**
-  - Nav drawer backdrop bleed-through: only reproduces mid-animation in a
-    screenshot taken too early; settles cleanly within a second.
-  - Service worker registration error in the browser pane's console: `/sw.js`
-    serves correctly in production (verified via `curl`), and push
-    notifications are a mature, working feature for the real user group —
-    this is almost certainly the sandboxed browser pane restricting the
-    Service Worker API, not a production bug.
-  - `Uncaught Error: Minified React error #418` (hydration mismatch) on the
-    live site: didn't reproduce locally in dev mode, which would show a full
-    readable warning if it were a real code-level mismatch. Likely a
-    browser-pane/extension-interference artifact.
-- **Lighthouse's "Avoid non-composited animations" flag is a red herring.**
-  It blamed 19 elements (the `rise-in`/`fade-up`/`count-pop`/`chip-drop-in`
-  entrance animations) on `background-position-x`, but direct DOM inspection
-  confirmed none of them have any `background-position` rule — the only real
-  `background-position` animation in the codebase (`.text-shimmer`) isn't
-  even used on the home page. Looks like a Lighthouse/Tailwind-v4 tooling
-  quirk. Don't spend time chasing it.
-- `.claude/launch.json` was accidentally overwritten earlier this session via
-  `Write` without reading first, and had to be reconstructed by probing ports
-  with `preview_start`. **Always `Read` it before `Write`-ing to it.** It's
-  intentionally untracked by git (commit `df1925e`), so losing it doesn't
-  show up in `git status` as a warning sign.
-- Changelog version numbers still collide when multiple branches each assume
-  they're bumping from the current top version — resolve by hand, descending
-  order, re-grep for stray conflict markers after merges (carried over from
-  the previous handoff note, still true).
+- **Changelog version collisions are routine, not a bug.** Every agent's
+  worktree branches from whatever `main` was at dispatch time. If two agents
+  run back-to-back before the first merges, both pick the same next version
+  number independently — this happened again this session (Leaderboards and
+  Stats both grabbed `2.12.156`). Resolve at merge time: keep both entries,
+  renumber the later one to stack on top, re-grep for stray `<<<<<<<` /
+  `=======` / `>>>>>>>` conflict markers after resolving.
+- **`ChipStackShape`** (`src/components/ChipStackShape.tsx`) is shared by the
+  Home/Leaderboards lifetime-profit chart *and* the Stats pot-size chart —
+  CLAUDE.md flags it as fragile. Any brief touching a page with this chart
+  must explicitly forbid touching `style={{ overflow: "visible" }}` on
+  `<BarChart>`, `isAnimationActive={false}` on `<Bar>`, or the
+  `<ChipStackShape>` props/palette — only the chart's surrounding card chrome
+  is fair game.
+- **`StatTile`** (`src/components/StatTile.tsx`) is shared across Games,
+  Profile, Home, Stats, and a couple of social-share (`opengraph-image.tsx`)
+  renders. Treat it as an untouched black box in every brief; only its grid
+  wrapper is restylable.
+- **Local dev-server preview (`preview_start name:"stat-tile"`, port 3231) is
+  unreliable** — it has repeatedly served stale, pre-redesign content even
+  right after a verified-fresh build (most recently confirmed again this
+  session). Don't chase it: rely on code review + `npm run check` + checking
+  the *live production* site after pushing instead. Dispatched background
+  agents run their own separate `npm run dev` inside their own worktree via
+  Bash — that mechanism has been reliable, this is only about *this*
+  session's own local preview.
+- **The reliable way to tell if a page is already redesigned**: check
+  `git log --oneline -3 -- <file>` for an actual **"Redesign the X page"**
+  commit message. Don't trust memory, and don't trust the presence of
+  `bg-white/5 backdrop-blur-xl` classes — they persist as a base layer under
+  the new foil/ticket motifs even after a page is redesigned.
+- A large pile of old worktrees sits on disk (`.claude/worktrees/*` and
+  top-level `wt-*` in the parent folder, ~70+ of them) — checked this session,
+  all clean/merged, nothing to lose. Two from today specifically
+  (`worktree-agent-ab61b42ccd4369a4c` for Leaderboards,
+  `worktree-agent-aa8d801143aa88c26` for Stats) are fully merged and safe to
+  remove along with the rest whenever there's a lull (`git worktree remove`).
+  Not urgent.
+- **Lower-priority backlog, carried over, still accurate and still not
+  started:** A8 (profile photo URLs can point to any site; needs a
+  migration), H5 (live-table/money file refactor deliberately half-finished —
+  the site-review doc's own advice is to finish it together with E9 and B1,
+  not alone), CCTV clip-capture (blocked on Toby's own Home Assistant +
+  camera hardware, not something to pick up autonomously), the three
+  end-game-screen redesign mockups (A/B/C, sent to Toby a while ago, no
+  response yet).
