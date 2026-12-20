@@ -5,12 +5,14 @@ import {
   CircleDollarSign,
   Users,
   AlertTriangle,
+  MapPin,
 } from "lucide-react";
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
 import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
 import GameHistoryDetails from "./GameHistoryDetails";
+import { TicketDateStub } from "@/components/SessionTicket";
 import { fetchGameNote } from "@/lib/game-notes-db";
 import { compareGamesNewestFirst } from "@/lib/game-store";
 import { withGuests } from "@/lib/guests";
@@ -269,9 +271,6 @@ export default async function HistoricalGamePage({
             initialSettledKeys={Array.from(settledPlayers)}
             isDeleted={isDeleted}
           />
-          <span className="hidden sm:inline font-mono text-xs tracking-widest uppercase text-white/50">
-            session #{game.id}
-          </span>
         </div>
       </div>
 
@@ -287,39 +286,48 @@ export default async function HistoricalGamePage({
         </div>
       )}
 
-      <div className="flex items-center gap-3 mb-5 shrink-0">
-        <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
-          <Calendar className="text-[#39FF14]" size={22} />
-        </div>
-        <div>
-          <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-            {game.date}
-          </h1>
-          <p className="text-white/50 text-sm mt-2">
-            {game.location} · {game.duration}
-            <span className="md:hidden"> · {game.players.length} players</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Facts */}
-      <div className="hidden md:grid md:grid-cols-4 gap-3 mb-4 shrink-0">
-        {facts.map((f) => (
-          <div
-            key={f.label}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-2.5 flex items-center gap-2.5 hover:border-white/20 transition-colors"
-          >
-            <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-              <f.icon className={f.color} size={16} />
+      {/* Report header: this night's "case file". A ticket stub carries the
+          date (same stub as the Past Sessions list), the body the headline,
+          and a stat strip runs along the bottom like a box-score footer. */}
+      <div className="rise-in relative mb-4 shrink-0 rounded-2xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.08)_65%,rgba(34,211,238,0.45))] shadow-[0_0_36px_rgba(57,255,20,0.08)]">
+        <div className="relative overflow-hidden rounded-[14.5px] bg-[linear-gradient(160deg,#15211b,#10141b_60%)]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
+          <div className="relative flex items-stretch">
+            <TicketDateStub date={game.date} foot="year" className="w-[64px] md:w-[76px]" />
+            <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
+              <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#0E1117] border-b border-white/10" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold tracking-widest uppercase text-white/40">
-                {f.label}
+            <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
+              <p className="font-mono text-[10px] md:text-xs tracking-[0.22em] uppercase text-[#39FF14]/80 truncate">
+                Post-game report · #{game.id}
               </p>
-              <p className="text-sm md:text-base lg:text-lg font-black text-white truncate">{f.value}</p>
+              <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none truncate">
+                {game.date}
+              </h1>
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/55 min-w-0">
+                <MapPin size={13} className="shrink-0 text-cyan-300/70" aria-hidden="true" />
+                <span className="truncate">{game.location}</span>
+              </p>
             </div>
           </div>
-        ))}
+
+          {/* Stat strip (the date already sits on the stub) */}
+          <dl className="relative grid grid-cols-3 border-t border-dashed border-white/15 divide-x divide-white/10 bg-black/25">
+            {facts
+              .filter((f) => f.label !== "Date")
+              .map((f) => (
+                <div key={f.label} className="min-w-0 px-2.5 py-2.5 md:px-4 md:py-3">
+                  <dt className="flex items-center gap-1 text-[10px] md:text-xs font-black tracking-widest uppercase text-white/40">
+                    <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
+                    {f.label}
+                  </dt>
+                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.35)]" : "text-white"}`}>
+                    {f.value}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </div>
       </div>
 
       {/* Admin-only notes — private context for this session. RLS gates the

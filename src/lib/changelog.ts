@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.160",
+    date: "December 20, 2026",
+    summary: "Game pages read like a post-game report",
+    items: [
+      { type: "improvement", text: "Each game now opens with a report header: a ticket stub with the date, and a strip showing how long it ran, who played and the pot." },
+      { type: "improvement", text: "Standings look like a box score, with numbered ranks, gold, silver and bronze for the top three winners, and a glowing ring around the night's winner." },
+      { type: "improvement", text: "Payments look like till receipts with torn edges, and anyone who has paid gets a PAID stamp across their line." },
+    ],
+  },
+  {
     version: "2.12.159",
     date: "December 20, 2026",
     items: [

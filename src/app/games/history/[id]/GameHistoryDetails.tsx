@@ -293,9 +293,12 @@ export default function GameHistoryDetails({
         onViewPayouts={() => setActiveTab("payments")}
       />
     )}
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-8 shadow-xl">
-      {/* Full-Width Segmented Tab Switcher (Evenly Split) */}
-      <div className="flex bg-black/35 border-b border-white/10 p-1 shrink-0 w-full">
+    <div
+      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-6 shadow-xl"
+      style={{ ["--rise-delay" as string]: "80ms" }}
+    >
+      {/* Full-Width Segmented Tab Switcher (Evenly Split): box score vs. till receipt */}
+      <div className="flex gap-1 bg-black/40 border-b border-white/10 p-1 shrink-0 w-full">
         <button
           onClick={() => setActiveTab("standings")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs md:text-sm font-black tracking-widest uppercase rounded-xl transition-all duration-200 ${
@@ -311,7 +314,7 @@ export default function GameHistoryDetails({
           onClick={() => setActiveTab("payments")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs md:text-sm font-black tracking-widest uppercase rounded-xl transition-all duration-200 ${
             activeTab === "payments"
-              ? "bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.15)]"
+              ? "bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.18)]"
               : "border border-transparent text-white/40 hover:text-white"
           }`}
         >
@@ -324,21 +327,22 @@ export default function GameHistoryDetails({
       <div className="p-5 md:p-6 flex flex-col">
         {activeTab === "standings" ? (
           <div className="flex flex-col gap-5">
-            {/* Ranks Header */}
-            <div className="hidden md:flex items-center justify-between border-b border-white/10 pb-4 mb-2">
+            {/* Box-score header */}
+            <div className="hidden md:flex items-end justify-between gap-4 border-b border-white/10 pb-4 mb-1">
               <div>
-                <h2 className="text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
+                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#39FF14]/70">Final · Box score</p>
+                <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <Crown className="text-yellow-400" size={20} />
                   Game Standings
                 </h2>
-                <p className="text-xs text-white/50 mt-0.5">Final leaderboard and performance breakdown</p>
               </div>
+              <p className="text-xs text-white/45">Final leaderboard and performance breakdown</p>
             </div>
 
             <ResultsBoard rows={ranked} avatarMap={avatarMap} />
 
             {guestRows.length > 0 && (
-              <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-3 text-xs text-white/70">
+              <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-3 text-xs text-white/70">
                 <p className="font-black uppercase tracking-widest text-cyan-300 mb-1">
                   One-night {guestRows.length === 1 ? "guest" : "guests"}
                 </p>
@@ -356,21 +360,21 @@ export default function GameHistoryDetails({
               </div>
             )}
 
-            {/* Totals highlighted cards */}
-            <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/10">
-              <div className="bg-black/30 border border-white/5 rounded-xl p-3 text-center">
-                <p className="text-xs font-black text-white/40 uppercase tracking-widest mb-1">Buy-ins</p>
-                <p className="text-xs md:text-sm font-black text-white/80 tabular-nums">{formatCurrency(totalBuyIn)}</p>
+            {/* Totals: a scoreboard strip under the box score */}
+            <div className="grid grid-cols-3 rounded-xl border border-white/10 bg-black/35 divide-x divide-white/10 overflow-hidden">
+              <div className="px-2 py-2.5 text-center min-w-0">
+                <p className="text-[10px] md:text-xs font-black text-white/40 uppercase tracking-widest mb-0.5">Buy-ins</p>
+                <p className="font-mono text-sm md:text-base font-black text-white/85 tabular-nums truncate">{formatCurrency(totalBuyIn)}</p>
               </div>
-              <div className="bg-black/30 border border-white/5 rounded-xl p-3 text-center">
-                <p className="text-xs font-black text-white/40 uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
-                  <Pizza size={10} className="text-yellow-400" /> Food Spend
+              <div className="px-2 py-2.5 text-center min-w-0">
+                <p className="text-[10px] md:text-xs font-black text-white/40 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1">
+                  <Pizza size={10} className="text-yellow-400 shrink-0" /> Food
                 </p>
-                <p className="text-xs md:text-sm font-black text-yellow-400/80 tabular-nums">{formatCurrency(totalFood)}</p>
+                <p className="font-mono text-sm md:text-base font-black text-yellow-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
               </div>
-              <div className="bg-[#39FF14]/5 border border-[#39FF14]/10 rounded-xl p-3 text-center shadow-[0_0_15px_rgba(57,255,20,0.02)]">
-                <p className="text-xs font-black text-[#39FF14]/60 uppercase tracking-widest mb-1">Total Pot</p>
-                <p className="text-xs md:text-sm font-black text-[#39FF14] tabular-nums">{formatCurrency(game.totalPot)}</p>
+              <div className="px-2 py-2.5 text-center min-w-0 bg-[#39FF14]/[0.06]">
+                <p className="text-[10px] md:text-xs font-black text-[#39FF14]/70 uppercase tracking-widest mb-0.5">Total Pot</p>
+                <p className="font-mono text-sm md:text-base font-black text-[#39FF14] tabular-nums truncate drop-shadow-[0_0_8px_rgba(57,255,20,0.4)]">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
 
@@ -404,9 +408,10 @@ export default function GameHistoryDetails({
         ) : (
           <div className="flex flex-col gap-5">
             {/* Payments Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-2 flex-wrap gap-2">
+            <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-4 mb-1 flex-wrap gap-2">
               <div>
-                <h2 className="text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
+                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-cyan-300/70">Settlement · Till slip</p>
+                <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <ArrowRightSquare className="text-cyan-400" size={20} />
                   Ledger
                 </h2>
@@ -452,23 +457,25 @@ export default function GameHistoryDetails({
             )}
 
             {settlements.length === 0 && payouts.length === 0 ? (
-              <p className="text-sm text-white/40 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
+              <p className="font-mono text-sm text-white/40 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
                 No payments required for this session
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Incoming (Owed to Admin) */}
-                <div className="flex flex-col gap-3">
-                  <h3 className="text-xs font-black tracking-wider uppercase text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-lg flex items-center gap-2">
-                    <TrendingDown size={12} className="shrink-0" />
-                    Incoming (Owed to Admin)
-                  </h3>
+                <div className="receipt-slip flex flex-col">
+                  <ReceiptHead
+                    tone="red"
+                    icon={<TrendingDown size={12} className="shrink-0" />}
+                    title="Incoming (Owed to Admin)"
+                    count={settlements.length}
+                  />
                   {settlements.length === 0 ? (
-                    <p className="text-xs text-white/50 py-6 text-center bg-black/10 border border-dashed border-white/5 rounded-xl">
+                    <p className="font-mono text-xs text-white/50 py-6 text-center">
                       No incoming payments pending
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-col divide-y divide-dashed divide-white/15">
                       {settlements.map((s, i) => {
                         const receiverHandles = getHandlesFor(paymentHandles, s.to);
                         const providers = activeProviders(receiverHandles);
@@ -487,12 +494,13 @@ export default function GameHistoryDetails({
                           <div
                             key={`owe-${i}`}
                             ref={mine ? myRowRef : undefined}
-                            className={`relative rounded-xl p-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
+                            className={`relative px-3.5 py-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
                               mine
-                                ? "bg-[#39FF14]/[0.05] border border-[#39FF14]/45 shadow-[0_0_20px_rgba(57,255,20,0.18)]"
-                                : "bg-white/[0.02] border border-white/5 hover:border-white/10"
+                                ? "bg-[#39FF14]/[0.06] shadow-[inset_3px_0_0_#39FF14,0_0_20px_rgba(57,255,20,0.15)]"
+                                : ""
                             }`}
                           >
+                            {meta && !staleness.stale && <PaidStamp />}
                             {/* Top row: avatar/name + amount */}
                             <div className="flex items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -503,13 +511,13 @@ export default function GameHistoryDetails({
                                   className="rounded-full border border-white/10 shrink-0"
                                 />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-black text-white truncate">{s.from}</p>
-                                  <p className="text-xs text-white/40 uppercase tracking-widest font-bold">
+                                  <p className="text-sm font-black text-white truncate">{s.from}</p>
+                                  <p className="font-mono text-[11px] text-white/40 uppercase tracking-widest">
                                     owes {s.to}
                                   </p>
                                 </div>
                               </div>
-                              <p className="text-base font-black text-red-400 tabular-nums shrink-0">
+                              <p className="font-mono text-lg font-black text-red-400 tabular-nums shrink-0">
                                 {formatCurrency(s.pence / 100)}
                               </p>
                             </div>
@@ -517,12 +525,12 @@ export default function GameHistoryDetails({
                             <PaymentBreakdown {...s} />
 
                             {/* Footer actions: settle state/links + button */}
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 flex-wrap">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               {/* Left part: Payment links or Settled text */}
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {providers.length > 0 && !meta ? (
                                   <>
-                                    <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">
+                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/50 mr-1">
                                       Pay:
                                     </span>
                                     {providers.map((provider) => {
@@ -543,13 +551,13 @@ export default function GameHistoryDetails({
                                   </>
                                 ) : null}
                                 {meta && !staleness.stale && (
-                                  <p className="text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
+                                  <p className="font-mono text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
                                   </p>
                                 )}
                                 {staleness.stale && (
-                                  <p className="text-xs text-amber-300/90 tracking-wider">
+                                  <p className="font-mono text-xs text-amber-300/90 tracking-wider">
                                     Paid {formatCurrency(staleness.paidPence / 100)}, now owes{" "}
                                     {formatCurrency(staleness.morePence / 100)} more
                                   </p>
@@ -577,29 +585,34 @@ export default function GameHistoryDetails({
                       })}
                     </div>
                   )}
+                  <ReceiptFoot />
                 </div>
 
                 {/* Outgoing (Admin Payouts) */}
-                <div className="flex flex-col gap-3">
-                  <h3 className="text-xs font-black tracking-wider uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/20 px-3 py-1.5 rounded-lg flex items-center gap-2">
-                    <TrendingUp size={12} className="shrink-0" />
-                    Outgoing (Admin Payouts)
-                  </h3>
+                <div className="receipt-slip flex flex-col">
+                  <ReceiptHead
+                    tone="green"
+                    icon={<TrendingUp size={12} className="shrink-0" />}
+                    title="Outgoing (Admin Payouts)"
+                    count={payouts.length}
+                  />
                   {userIsAdmin && payouts.length > 0 && (
-                    <Link
-                      href={`/admin/payouts?game=${encodeURIComponent(game.id)}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border bg-blue-600/15 border-blue-500/40 text-blue-300 hover:bg-blue-600/25 hover:border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.12)] transition-colors"
-                    >
-                      <Banknote size={14} aria-hidden="true" />
-                      Pay winners with PayPal
-                    </Link>
+                    <div className="px-3.5 pt-3">
+                      <Link
+                        href={`/admin/payouts?game=${encodeURIComponent(game.id)}`}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-xs font-black tracking-widest uppercase border bg-blue-600/15 border-blue-500/40 text-blue-300 hover:bg-blue-600/25 hover:border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.12)] transition-colors"
+                      >
+                        <Banknote size={14} aria-hidden="true" />
+                        Pay winners with PayPal
+                      </Link>
+                    </div>
                   )}
                   {payouts.length === 0 ? (
-                    <p className="text-xs text-white/50 py-6 text-center bg-black/10 border border-dashed border-white/5 rounded-xl">
+                    <p className="font-mono text-xs text-white/50 py-6 text-center">
                       No outgoing payouts pending
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-col divide-y divide-dashed divide-white/15">
                       {payouts.map((p, i) => {
                         const receiverHandles = getHandlesFor(paymentHandles, p.to);
                         const providers = activeProviders(receiverHandles);
@@ -615,8 +628,9 @@ export default function GameHistoryDetails({
                         return (
                           <div
                             key={`pay-${i}`}
-                            className="relative bg-white/[0.02] border border-white/5 rounded-xl p-3.5 flex flex-col gap-3 hover:border-white/10 transition-all duration-200"
+                            className="relative px-3.5 py-3.5 flex flex-col gap-3 transition-all duration-200"
                           >
+                            {meta && !staleness.stale && <PaidStamp />}
                             {/* Top row: avatar/name + amount */}
                             <div className="flex items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -627,13 +641,13 @@ export default function GameHistoryDetails({
                                   className="rounded-full border border-white/10 shrink-0"
                                 />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-black text-white truncate">{p.to}</p>
-                                  <p className="text-xs text-[#39FF14]/70 uppercase tracking-widest font-bold">
+                                  <p className="text-sm font-black text-white truncate">{p.to}</p>
+                                  <p className="font-mono text-[11px] text-[#39FF14]/70 uppercase tracking-widest truncate">
                                     receives from {p.from}
                                   </p>
                                 </div>
                               </div>
-                              <p className="text-base font-black text-[#39FF14] tabular-nums shrink-0">
+                              <p className="font-mono text-lg font-black text-[#39FF14] tabular-nums shrink-0">
                                 {formatCurrency(p.pence / 100)}
                               </p>
                             </div>
@@ -641,12 +655,12 @@ export default function GameHistoryDetails({
                             <PaymentBreakdown {...p} />
 
                             {/* Footer actions: settle state/links + button */}
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 flex-wrap">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               {/* Left part: Payment links or Settled text */}
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {providers.length > 0 && !meta ? (
                                   <>
-                                    <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">
+                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/50 mr-1">
                                       Pay:
                                     </span>
                                     {providers.map((provider) => {
@@ -667,13 +681,13 @@ export default function GameHistoryDetails({
                                   </>
                                 ) : null}
                                 {meta && !staleness.stale && (
-                                  <p className="text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
+                                  <p className="font-mono text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
                                   </p>
                                 )}
                                 {staleness.stale && (
-                                  <p className="text-xs text-amber-300/90 tracking-wider">
+                                  <p className="font-mono text-xs text-amber-300/90 tracking-wider">
                                     Paid {formatCurrency(staleness.paidPence / 100)}, now owed{" "}
                                     {formatCurrency(staleness.morePence / 100)} more
                                   </p>
@@ -701,6 +715,7 @@ export default function GameHistoryDetails({
                       })}
                     </div>
                   )}
+                  <ReceiptFoot />
                 </div>
               </div>
             )}
@@ -720,5 +735,61 @@ export default function GameHistoryDetails({
     />
     <GameLog rows={eventLog} />
     </>
+  );
+}
+
+/** Header of one till-slip column on the Payments tab. */
+function ReceiptHead({
+  tone,
+  icon,
+  title,
+  count,
+}: {
+  tone: "red" | "green";
+  icon: React.ReactNode;
+  title: string;
+  count: number;
+}) {
+  const color = tone === "red" ? "text-red-400" : "text-[#39FF14]";
+  return (
+    <div className="px-3.5 pt-3 pb-2.5 border-b-2 border-double border-white/15">
+      <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/30 text-center">
+        ** Poker night receipt **
+      </p>
+      <h3 className={`mt-1.5 flex items-center justify-between gap-2 font-mono text-xs font-black tracking-wider uppercase ${color}`}>
+        <span className="flex items-center gap-2 min-w-0">
+          {icon}
+          <span className="truncate">{title}</span>
+        </span>
+        <span className="shrink-0 text-white/40 tabular-nums">
+          {count} {count === 1 ? "line" : "lines"}
+        </span>
+      </h3>
+    </div>
+  );
+}
+
+/** Tear-off footer of a till slip: a fake barcode, purely decorative. */
+function ReceiptFoot() {
+  return (
+    <div aria-hidden="true" className="mt-auto px-3.5 pt-2 pb-3 border-t border-dashed border-white/15">
+      <div className="mx-auto h-5 w-32 opacity-25 bg-[repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_3px,#fff_3px_5px,transparent_5px_6px,#fff_6px_7px,transparent_7px_10px)]" />
+    </div>
+  );
+}
+
+/** Rubber "PAID" stamp on a settled receipt line. Phones: the empty right
+ * side of the breakdown box (a paid row has no Pay links, so the footer is
+ * one line tall). Wider: the gap between the name and the amount. */
+function PaidStamp() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute right-5 bottom-[76px] sm:right-[26%] sm:bottom-auto sm:top-3 select-none"
+    >
+      <span className="paid-stamp block px-1.5 py-px font-mono text-sm font-black tracking-[0.25em] text-[#39FF14]/40">
+        PAID
+      </span>
+    </span>
   );
 }
