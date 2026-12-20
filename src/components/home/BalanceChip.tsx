@@ -23,6 +23,7 @@ import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/
 import { useMyBalance } from "@/lib/use-my-balance";
 import { formatMoneyPence } from "@/lib/money";
 import { useSignedInUserCtx } from "./SignedInUserContext";
+import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "./console-kit";
 
 export default function BalanceChip() {
   const { user } = useSignedInUserCtx();
@@ -49,13 +50,18 @@ export default function BalanceChip() {
     <Link
       href="/account#balance"
       aria-label={`${label}. View balance.`}
-      className={`flex flex-1 min-w-0 items-center justify-between gap-2 rounded-xl px-4 py-3 border backdrop-blur-xl transition-colors ${
+      className={`group ${CONSOLE_PANEL} flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 transition-all ${
         owes
-          ? "bg-red-400/[0.06] border-red-400/30 hover:border-red-400/50"
-          : "bg-[#39FF14]/[0.06] border-[#39FF14]/30 hover:border-[#39FF14]/50"
+          ? "bg-red-400/[0.06] border-red-400/30 hover:border-red-400/50 hover:shadow-[0_0_18px_rgba(239,68,68,0.2)]"
+          : "bg-[#39FF14]/[0.06] border-[#39FF14]/30 hover:border-[#39FF14]/50 hover:shadow-[0_0_18px_rgba(57,255,20,0.2)]"
       }`}
     >
-      <span className={`text-sm font-bold truncate ${owes ? "text-red-300" : "text-[#39FF14]"}`}>
+      <ConsoleRail tone={owes ? "red" : "green"} />
+      <ConsoleTag tone={owes ? "red" : "green"} className="shrink-0">
+        Ledger
+      </ConsoleTag>
+      <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/15" />
+      <span className={`flex-1 min-w-0 text-sm font-bold truncate ${owes ? "text-red-300" : "text-[#39FF14]"}`}>
         {owes ? (
           <>You owe {hostName} <span className="tabular-nums">{amount}</span></>
         ) : (
@@ -64,7 +70,7 @@ export default function BalanceChip() {
       </span>
       <ChevronRight
         size={16}
-        className={`shrink-0 ${owes ? "text-red-400" : "text-[#39FF14]"}`}
+        className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${owes ? "text-red-400" : "text-[#39FF14]"}`}
         aria-hidden="true"
       />
     </Link>
@@ -80,10 +86,10 @@ export default function BalanceChip() {
         onClick={snooze}
         aria-label="Remind me tomorrow"
         title="Remind me tomorrow"
-        className="shrink-0 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 border border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/30 transition-colors"
+        className="shrink-0 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 border border-white/10 bg-white/5 backdrop-blur-xl text-white/60 hover:text-white hover:border-white/30 transition-colors"
       >
         <BellOff size={15} aria-hidden="true" />
-        <span className="text-xs font-bold hidden sm:inline">Tomorrow</span>
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] hidden sm:inline">Tomorrow</span>
       </button>
     </div>
   );
