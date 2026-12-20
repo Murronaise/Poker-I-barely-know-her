@@ -59,31 +59,45 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
       <p className="sr-only">{chartSummary}</p>
       <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-        <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+        <defs>
+          {/* Soft neon bloom under each rival's line (static, no animation). */}
+          {/* userSpaceOnUse: a flat line has a zero-height bounding box, which would blank an objectBoundingBox filter. */}
+          <filter id="rival-glow" filterUnits="userSpaceOnUse">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="2 6" vertical={false} />
         <XAxis
           dataKey="n"
-          tick={{ fill: "#ffffff80", fontSize: 11 }}
+          tick={{ fill: "#ffffff70", fontSize: 11, fontWeight: 700 }}
           tickFormatter={(n: number) => (n === 0 ? "" : formatGameDate(data[n]?.date, { year: false }))}
           axisLine={false}
           tickLine={false}
           minTickGap={24}
         />
         <YAxis
-          tick={{ fill: "#ffffff80", fontSize: 11 }}
+          tick={{ fill: "#ffffff70", fontSize: 11, fontWeight: 700 }}
           tickFormatter={poundTick}
           axisLine={false}
           tickLine={false}
           width={52}
         />
-        <ReferenceLine y={0} stroke="rgba(255,255,255,0.25)" strokeDasharray="4 4" />
+        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" label={{ value: "EVEN", position: "insideTopLeft", fill: "#ffffff55", fontSize: 9, fontWeight: 900, letterSpacing: 2 }} />
         <Tooltip
-          cursor={{ stroke: "rgba(255,255,255,0.25)", strokeWidth: 1 }}
+          cursor={{ stroke: "rgba(255,255,255,0.3)", strokeWidth: 1, strokeDasharray: "3 3" }}
           content={({ active, payload }) => {
             const p = payload?.[0]?.payload as Point | undefined;
             if (!active || !p) return null;
             const row = (name: string, color: string, total: number, net: number) => (
-              <div className="flex items-center gap-2 tabular-nums">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
+              <div
+                className="flex items-center gap-2 tabular-nums rounded-lg bg-black/30 pl-2 pr-2 py-1"
+                style={{ boxShadow: `inset 3px 0 0 ${color}` }}
+              >
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
                 <span className="font-bold text-white/90 truncate max-w-[7rem]">{name}</span>
                 <span className="ml-auto pl-3 font-black text-white">{formatCurrency(total, true)}</span>
                 {p.n > 0 && (
@@ -92,8 +106,13 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
               </div>
             );
             return (
-              <div className="rounded-xl border border-white/15 bg-[#0E1117]/95 backdrop-blur-md px-3 py-2 text-sm shadow-xl min-w-[13rem]">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/50 mb-1.5">
+              <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#0E1117]/95 backdrop-blur-md px-3 py-2.5 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.5)] min-w-[13rem]">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 inset-x-3 h-px"
+                  style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
+                />
+                <p className="text-xs font-black tracking-widest uppercase text-white/50 mb-2">
                   {p.n === 0 ? "Start" : `Game ${p.n} · ${p.date}`}
                 </p>
                 <div className="flex flex-col gap-1">
@@ -109,9 +128,10 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           dataKey="a"
           name={a}
           stroke={RIVAL_A_COLOR}
-          strokeWidth={2}
+          strokeWidth={2.5}
+          filter="url(#rival-glow)"
           dot={showDots ? { r: 4, fill: RIVAL_A_COLOR, stroke: "#0E1117", strokeWidth: 2 } : false}
-          activeDot={{ r: 5, stroke: "#0E1117", strokeWidth: 2 }}
+          activeDot={{ r: 6, stroke: "#0E1117", strokeWidth: 2 }}
           animationDuration={900}
         />
         <Line
@@ -119,9 +139,10 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           dataKey="b"
           name={b}
           stroke={RIVAL_B_COLOR}
-          strokeWidth={2}
+          strokeWidth={2.5}
+          filter="url(#rival-glow)"
           dot={showDots ? { r: 4, fill: RIVAL_B_COLOR, stroke: "#0E1117", strokeWidth: 2 } : false}
-          activeDot={{ r: 5, stroke: "#0E1117", strokeWidth: 2 }}
+          activeDot={{ r: 6, stroke: "#0E1117", strokeWidth: 2 }}
           animationDuration={900}
         />
       </LineChart>
