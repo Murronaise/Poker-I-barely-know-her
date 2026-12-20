@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.147",
+    date: "December 20, 2026",
+    summary: "Your stats card and the Season race get a fresh look",
+    items: [
+      { type: "improvement", text: "Your own stats card on Home has been rebuilt: your lifetime total is front and centre with a little line showing how it's gone over time, plus how many nights you've played and how often you finish up. Your last result sits underneath, and your last five games are shown as tiny poker chips marked W or L, newest on the right." },
+      { type: "improvement", text: "The card glows green when you're up overall and red when you're down." },
+      { type: "improvement", text: "The Season race card now has a gold trim to match the award cards, a bar showing how far through the season we are, and the leader's row is highlighted." },
+    ],
+  },
+  {
     version: "2.12.146",
     date: "December 20, 2026",
     summary: "Fixed: the Home award cards weren't clickable on desktop",
