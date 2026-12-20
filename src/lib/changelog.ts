@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.158",
+    date: "December 20, 2026",
+    summary: "Player profiles become collectible player cards",
+    items: [
+      { type: "improvement", text: "The top of every profile is now a foil-edged player card, with corner flourishes, a glowing ring round the photo and a medal on it showing where they rank all time." },
+      { type: "improvement", text: "Verified and You badges sit along the top of the card, and the rank, win streak and attendance streak show as little pills under the lifetime total." },
+      { type: "improvement", text: "Personal Bests are now engraved plaques, with the biggest win in gold." },
+      { type: "improvement", text: "Recent Sessions are laid out as ticket stubs, with the date on the tear-off end and the money on the ticket." },
+      { type: "improvement", text: "Head-to-Head and Rivals now look like fight cards, with a coloured edge showing who's ahead." },
+    ],
+  },
+  {
     version: "2.12.157",
     date: "December 20, 2026",
     summary: "The Stats page gets a makeover",

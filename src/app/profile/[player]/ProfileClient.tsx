@@ -7,14 +7,15 @@
 
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode, type CSSProperties } from "react";
 import Link from "next/link";
+import RankMedal from "@/components/RankMedal";
 import {
   Camera,
   Calendar,
   PoundSterling,
   Pizza,
-  ArrowRightSquare,
+  Trophy,
   ChevronRight,
   X,
   Crop,
@@ -452,6 +453,7 @@ export default function ProfileClient({
       .slice(0, 5);
   }, [playerSessions, games, playerName]);
 
+
   return (
     <main
       className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
@@ -459,12 +461,51 @@ export default function ProfileClient({
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
         <BackLink fallbackHref="/players" fallbackLabel="Roster" />
 
-        {/* Profile Header */}
-        {/* The border is a gradient behind the card; no overflow-hidden, so the
-            photo menu can drop outside it. */}
-        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))]">
-        <div className="rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] p-4 md:p-6">
-        <div className="flex gap-3.5 md:gap-6 items-center">
+        {/* Card front. The foil border is a gradient behind the card; no
+            overflow-hidden on the card itself, so the photo menu can drop
+            outside it (the sheen has its own clipped layer). Raised above
+            the later sections so that menu paints over them. */}
+        <Reveal i={0} className="relative z-10">
+        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
+        <div className="relative rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] p-4 md:p-6">
+          {/* Holographic sheen + fine card texture */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22.5px] overflow-hidden">
+            <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(34,211,238,0.07),rgba(57,255,20,0.06),rgba(250,204,21,0.05),transparent)] blur-xl" />
+            <div className="absolute inset-0 opacity-[0.35] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
+          </div>
+          {/* Corner flourishes */}
+          <CardCorner className="top-2 left-2" />
+          <CardCorner className="top-2 right-2 rotate-90" />
+          <CardCorner className="bottom-2 right-2 rotate-180" />
+          <CardCorner className="bottom-2 left-2 -rotate-90" />
+
+          {/* Card strip: series label on the left, credentials on the right */}
+          <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
+            <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black tracking-[0.22em] uppercase text-white/40">
+              <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
+              Player card
+            </span>
+            {(isVerified || isMine) && (
+              <div className="flex items-center gap-1.5">
+                {isVerified && (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] md:text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
+                    title="Linked to a registered account"
+                  >
+                    <BadgeCheck size={11} />
+                    Verified
+                  </span>
+                )}
+                {isMine && (
+                  <span className="inline-flex items-center text-[10px] md:text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
+                    You
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+        <div className="relative flex gap-3.5 md:gap-6 items-center">
           <div
             className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 ${
               canEdit ? "cursor-pointer" : ""
@@ -492,25 +533,33 @@ export default function ProfileClient({
                 onChange={handleFileChange}
               />
             )}
+            {/* Glowing foil ring around the portrait */}
             <div
-              className={`w-[88px] h-[88px] md:w-32 md:h-32 rounded-full border-4 shadow-[0_0_30px_rgba(57,255,20,0.2)] overflow-hidden transition-all duration-300 ${
-                isUploading
-                  ? "border-white/50 animate-pulse"
-                  : canEdit
-                    ? "border-white/10 group-hover:border-[#39FF14]"
-                    : "border-white/10"
+              className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,rgba(255,255,255,0.15),#facc15,#39FF14)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
+                isUploading ? "animate-pulse" : canEdit ? "group-hover:shadow-[0_0_34px_rgba(57,255,20,0.5)]" : ""
               }`}
             >
-              <PlayerAvatar
-                key={posBump}
-                name={playerName}
-                avatarUrl={avatarUrl}
-                size={128}
-                className="w-full h-full"
-              />
+              <div
+                className={`w-[84px] h-[84px] md:w-32 md:h-32 rounded-full border-[3px] border-[#10141b] overflow-hidden transition-all duration-300 ${
+                  isUploading ? "opacity-70" : ""
+                }`}
+              >
+                <PlayerAvatar
+                  key={posBump}
+                  name={playerName}
+                  avatarUrl={avatarUrl}
+                  size={128}
+                  className="w-full h-full"
+                />
+              </div>
             </div>
+            {allTimeRank && (
+              <span className="absolute -bottom-1 -right-1 rounded-full ring-[3px] ring-[#121a17]">
+                <RankMedal rank={allTimeRank} size={30} />
+              </span>
+            )}
             {canEdit && (
-              <div className="absolute inset-0 bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute inset-[3px] bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="text-white mb-1" size={20} />
                 <span className="text-xs font-bold tracking-widest uppercase text-white">
                   {avatarUrl ? "Edit" : "Upload"}
@@ -546,29 +595,13 @@ export default function ProfileClient({
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
-                {playerName}
-              </h1>
-              {isVerified && (
-                <span
-                  className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5"
-                  title="Linked to a registered account"
-                >
-                  <BadgeCheck size={10} />
-                  Verified
-                </span>
-              )}
-              {isMine && (
-                <span className="inline-flex items-center text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
-                  You
-                </span>
-              )}
-            </div>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none break-words">
+              {playerName}
+            </h1>
             <PlayerTagline text={tagline} className="text-sm md:text-base" />
             {!showWelcome && (
               loaded ? (
-                <p className={`mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#39FF14] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
+                <p className={`mt-1.5 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#39FF14] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
                   <span className="sr-only">Lifetime profit </span>
                   {formatNet(totalNet)}
                 </p>
@@ -576,31 +609,44 @@ export default function ProfileClient({
                 <span className="mt-1 block h-8 w-32 rounded bg-white/10 animate-pulse" />
               )
             )}
+            {!showWelcome && loaded && (
+              <p aria-hidden="true" className="mt-0.5 text-[10px] font-black tracking-[0.22em] uppercase text-white/35">
+                Lifetime
+              </p>
+            )}
+          </div>
+        </div>
+
             {(allTimeRank || showWinStreak || attendance) && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs md:text-sm font-black uppercase tracking-wide">
-                {allTimeRank && <span className="text-yellow-400">#{allTimeRank} all time</span>}
+              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-[11px] md:text-xs font-black uppercase tracking-wide">
+                {allTimeRank && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-1 text-yellow-400">
+                    <Crown size={12} aria-hidden="true" />
+                    #{allTimeRank} all time
+                  </span>
+                )}
                 {showWinStreak && (
-                  <span className="inline-flex items-center gap-1 text-[#39FF14]">
-                    <Flame size={13} aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#39FF14]/10 px-2.5 py-1 text-[#39FF14]">
+                    <Flame size={12} aria-hidden="true" />
                     {streakCount}-game win streak
                   </span>
                 )}
                 {attendance && (
-                  <span className="inline-flex items-center gap-1 text-cyan-400">
-                    <CalendarCheck size={13} aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-cyan-400">
+                    <CalendarCheck size={12} aria-hidden="true" className="shrink-0" />
                     Hasn&apos;t missed a game night in {attendance.weeks} weeks
                   </span>
                 )}
               </div>
             )}
-          </div>
-        </div>
 
           {canEdit && taglinesAvailable && (
-            <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
+            <div className="relative">
+              <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
+            </div>
           )}
           {canEdit && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="relative mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
@@ -629,43 +675,52 @@ export default function ProfileClient({
           )}
 
         {!showWelcome && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-4">
-            <StatTile
-              label={playerSessions.length === 1 ? "Night" : "Nights"}
-              value={String(playerSessions.length)}
-              caption="played"
-              icon={Spade}
-              hue="green"
-              ready={loaded}
-            />
-            <StatTile
-              label="Win rate"
-              value={`${winRatePct}%`}
-              caption={`${winsCount} of ${playerSessions.length} won`}
-              icon={Target}
-              hue="cyan"
-              ready={loaded}
-            />
-            <StatTile
-              label="Avg buy-in"
-              value={formatMoney(avgBuyIn)}
-              caption="per night"
-              icon={PoundSterling}
-              hue="yellow"
-              ready={loaded}
-            />
-            <StatTile
-              label="Food"
-              value={formatMoney(totalFoodSpend)}
-              caption="all nights"
-              icon={Pizza}
-              hue="pink"
-              ready={loaded}
-            />
+          <div className="relative mt-4">
+            {/* Stat-sheet divider */}
+            <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
+              <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
+              <span className="text-[10px] font-black tracking-[0.22em] uppercase text-white/35">Career stats</span>
+              <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+              <StatTile
+                label={playerSessions.length === 1 ? "Night" : "Nights"}
+                value={String(playerSessions.length)}
+                caption="played"
+                icon={Spade}
+                hue="green"
+                ready={loaded}
+              />
+              <StatTile
+                label="Win rate"
+                value={`${winRatePct}%`}
+                caption={`${winsCount} of ${playerSessions.length} won`}
+                icon={Target}
+                hue="cyan"
+                ready={loaded}
+              />
+              <StatTile
+                label="Avg buy-in"
+                value={formatMoney(avgBuyIn)}
+                caption="per night"
+                icon={PoundSterling}
+                hue="yellow"
+                ready={loaded}
+              />
+              <StatTile
+                label="Food"
+                value={formatMoney(totalFoodSpend)}
+                caption="all nights"
+                icon={Pizza}
+                hue="pink"
+                ready={loaded}
+              />
+            </div>
           </div>
         )}
         </div>
         </div>
+        </Reveal>
 
         {/* First-run state: the signed-in owner of an empty profile gets a
             welcome instead of a wall of zeros and an empty chart. */}
@@ -676,41 +731,46 @@ export default function ProfileClient({
             for genuinely-clean accounts. */}
         <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} />
 
-        {loaded && playerSessions.length > 0 && <NightBars nights={[...playerSessions].reverse()} />}
+        {loaded && playerSessions.length > 0 && (
+          <Reveal i={1}>
+            <NightBars nights={[...playerSessions].reverse()} />
+          </Reveal>
+        )}
 
         {/* Achievements grid — always renders so locked badges encourage
             new accounts to keep playing. */}
-        {playerSessions.length > 0 && <AchievementsGrid playerName={playerName} games={games} />}
+        {playerSessions.length > 0 && (
+          <Reveal i={2}>
+            <AchievementsGrid playerName={playerName} games={games} />
+          </Reveal>
+        )}
 
         <TrophyCabinet trophies={trophies} />
 
         {/* Personal Bests — derived from playerSessions. Self-suppresses
             for accounts with no history so a brand-new signup doesn't see
-            a wall of "—". */}
+            a wall of "—". Laid out as engraved plaques; the biggest win is
+            the gold one. */}
         {playerSessions.length > 0 && (
+          <Reveal i={3}>
           <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
-                <Crown size={14} className="text-yellow-400" />
-              </div>
-              <h2 className="text-sm md:text-base font-black tracking-widest uppercase">
-                Personal Bests
-              </h2>
-            </div>
+            <SectionHead
+              icon={<Crown size={14} className="text-yellow-400" />}
+              tone="yellow"
+              title="Personal Bests"
+            />
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Biggest win</p>
-                <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
+              <Plaque label="Biggest win" gold>
+                <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
                   {biggestWin > 0 ? formatNet(biggestWin) : "—"}
                 </p>
                 {biggestWinSession && biggestWin > 0 && (
-                  <p className="text-xs text-white/50 truncate" title={biggestWinSession.date}>
+                  <p className="text-xs text-yellow-200/60 truncate" title={biggestWinSession.date}>
                     {biggestWinSession.date}
                   </p>
                 )}
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Biggest loss</p>
+              </Plaque>
+              <Plaque label="Biggest loss">
                 <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
                   {biggestLoss < 0 ? formatNet(biggestLoss) : "—"}
                 </p>
@@ -719,42 +779,41 @@ export default function ProfileClient({
                     {biggestLossSession.date}
                   </p>
                 )}
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Longest win streak</p>
+              </Plaque>
+              <Plaque label="Longest win streak">
                 <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
                   {longestWinStreak}{" "}
                   <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
                     session{longestWinStreak === 1 ? "" : "s"}
                   </span>
                 </p>
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Longest losing streak</p>
+              </Plaque>
+              <Plaque label="Longest losing streak">
                 <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
                   {longestLossStreak}{" "}
                   <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
                     session{longestLossStreak === 1 ? "" : "s"}
                   </span>
                 </p>
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Debut</p>
+              </Plaque>
+              <Plaque label="Debut">
                 <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {firstSession?.date ?? "—"}
                 </p>
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-lg p-3">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40">Most recent</p>
+              </Plaque>
+              <Plaque label="Most recent">
                 <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
                   {mostRecentSession?.date ?? "—"}
                 </p>
-              </div>
+              </Plaque>
             </div>
           </section>
+          </Reveal>
         )}
 
-        {/* Recent Sessions — collapsible, links to history */}
+        {/* Recent Sessions — collapsible, links to history. Each night is a
+            ticket stub: the date on a torn-off stub, the money on the body. */}
+        <Reveal i={4}>
         <CollapsibleSection
           title="Recent Sessions"
           icon={<Calendar className="text-[#39FF14]" size={18} />}
@@ -774,69 +833,91 @@ export default function ProfileClient({
               No tracked sessions yet
             </div>
           ) : (
-            <div className="divide-y divide-white/5">
-              <div className="hidden md:grid grid-cols-12 gap-3 px-2 py-2 text-xs font-bold uppercase tracking-widest text-white/50">
-                <div className="col-span-3">Date</div>
-                <div className="col-span-2 text-right">Buy-in</div>
-                <div className="col-span-2 text-right">Cash Out</div>
-                <div className="col-span-2 text-right">Food</div>
-                <div className="col-span-3 text-right">Profit</div>
-              </div>
+            <ul className="flex flex-col gap-2">
               {playerSessions.map((s) => {
                 const positive = s.net >= 0;
+                const [day, month, year] = s.date.split(" ");
                 return (
-                  <Link
-                    key={s.id}
-                    href={`/games/history/${s.id}`}
-                    className="grid grid-cols-2 md:grid-cols-12 gap-3 px-2 py-3 items-center hover:bg-white/5 transition-colors group rounded-lg"
-                  >
-                    <div className="md:col-span-3 flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-white/40 shrink-0">
-                        <Calendar size={12} />
+                  <li key={s.id}>
+                    <Link
+                      href={`/games/history/${s.id}`}
+                      className={`group relative flex items-stretch rounded-xl border border-white/10 bg-[linear-gradient(100deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 ${
+                        positive
+                          ? "hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
+                          : "hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.18)]"
+                      }`}
+                    >
+                      {/* Stub: the date */}
+                      <div className="flex w-14 md:w-16 shrink-0 flex-col items-center justify-center rounded-l-xl bg-black/25 py-2">
+                        {day && month ? (
+                          <>
+                            <span className="text-[9px] font-black tracking-[0.18em] uppercase text-white/45">{month}</span>
+                            <span className="text-xl leading-none font-black tabular-nums text-white my-0.5">{day}</span>
+                            <span className="text-[9px] font-bold tracking-[0.14em] text-white/35 tabular-nums">{year}</span>
+                          </>
+                        ) : (
+                          <span className="px-1 text-center text-[10px] font-bold leading-tight text-white/70">{s.date}</span>
+                        )}
                       </div>
-                      <span className="font-bold text-base text-white/90 truncate">{s.date}</span>
-                    </div>
-                    <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
-                      <PoundSterling size={11} className="md:hidden text-[#39FF14]/60" />
-                      <span className="text-base font-bold text-white/70">{formatMoney(s.buyIn)}</span>
-                    </div>
-                    <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
-                      <ArrowRightSquare size={11} className="md:hidden text-red-400/60" />
-                      <span className="text-base font-bold text-white/70">{formatMoney(s.cashOut)}</span>
-                    </div>
-                    <div className="md:col-span-2 flex md:block items-center gap-2 md:text-right">
-                      <Pizza size={11} className="md:hidden text-yellow-400/60" />
-                      <span className="text-base font-bold text-white/70">{formatMoney(s.food)}</span>
-                    </div>
-                    <div className="col-span-2 md:col-span-3 text-right flex items-center justify-end gap-1">
-                      <span
-                        className={`text-lg font-black ${
-                          positive ? "text-[#39FF14]" : "text-red-400"
-                        }`}
-                      >
-                        {formatMoney(s.net, { signed: true })}
-                      </span>
-                      <ChevronRight
-                        size={14}
-                        className="text-white/20 group-hover:text-[#39FF14] transition-colors"
-                      />
-                    </div>
-                  </Link>
+                      {/* Perforation with punched notches */}
+                      <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
+                        <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#11151c] border-b border-white/10" />
+                        <span className="absolute -bottom-[6px] -left-[5px] h-[10px] w-[11px] rounded-t-full bg-[#11151c] border-t border-white/10" />
+                      </div>
+                      {/* Body: the money */}
+                      <div className="flex flex-1 min-w-0 items-center gap-2 px-3 py-2.5">
+                        <div className="flex-1 min-w-0">
+                          <p className="sr-only">{s.date}</p>
+                          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs md:text-sm tabular-nums">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                              <span className="text-[10px] font-black tracking-widest uppercase text-white/35">In</span>
+                              <span className="font-bold text-white/75">{formatMoney(s.buyIn)}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                              <span className="text-[10px] font-black tracking-widest uppercase text-white/35">Out</span>
+                              <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                              <Pizza size={11} className="text-yellow-400/60" aria-hidden="true" /><span className="sr-only">Food</span>
+                              <span className="font-bold text-white/75">{formatMoney(s.food)}</span>
+                            </span>
+                          </div>
+                        </div>
+                        <div className="shrink-0 flex items-center gap-1">
+                          <span
+                            className={`text-base md:text-lg font-black tabular-nums ${
+                              positive ? "text-[#39FF14]" : "text-red-400"
+                            }`}
+                          >
+                            {formatMoney(s.net, { signed: true })}
+                          </span>
+                          <ChevronRight
+                            size={14}
+                            className="text-white/20 group-hover:text-[#39FF14] transition-colors"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </CollapsibleSection>
+        </Reveal>
         {/* Rivals — best opponent / nemesis, links to /rivals */}
         {playerSessions.length > 0 && (
-          <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} />
+          <Reveal i={5}>
+            <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} />
+          </Reveal>
         )}
 
-        {/* Head-to-Head */}
+        {/* Head-to-Head — a fight card per opponent */}
         {h2hEntries.length > 0 && (
+          <Reveal i={6}>
           <CollapsibleSection
             title="Head-to-Head"
-            icon={<Swords className="text-[#39FF14]" size={18} />}
+            icon={<Swords className="text-cyan-400" size={18} />}
             collapseUnderHeight={900}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -844,34 +925,50 @@ export default function ProfileClient({
                 const total = record.wins + record.losses + record.draws;
                 const winPct = total > 0 ? Math.round((record.wins / total) * 100) : 0;
                 const isAhead = record.wins > record.losses;
+                const isLevel = record.wins === record.losses;
                 return (
                   <Link
                     key={opponent}
                     href={`/profile/${encodeURIComponent(opponent.toLowerCase().replace(/ /g, "-"))}`}
-                    className="flex items-center gap-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-[#39FF14]/20 rounded-xl p-3 transition-all group"
+                    className="relative flex items-center gap-3 overflow-hidden bg-[linear-gradient(100deg,rgba(34,211,238,0.06),rgba(0,0,0,0.25)_55%)] hover:bg-white/5 border border-white/10 hover:border-cyan-400/40 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)] rounded-xl p-3 pl-4 transition-all group"
                   >
-                    <PlayerAvatar name={opponent} size={52} className="rounded-full border border-white/10 group-hover:border-[#39FF14]/40 transition-colors shrink-0" />
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-y-0 left-0 w-1 ${
+                        isLevel ? "bg-white/20" : isAhead ? "bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.6)]" : "bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]"
+                      }`}
+                    />
+                    <div className="relative shrink-0">
+                      <PlayerAvatar name={opponent} size={52} className="rounded-full border-2 border-white/10 group-hover:border-cyan-400/50 transition-colors" />
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-[9px] font-black italic tracking-widest text-cyan-400 leading-tight"
+                      >
+                        VS
+                      </span>
+                    </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-base font-bold text-white/90 truncate">{opponent}</p>
-                      <p className="text-sm text-white/40">
-                        <span className="text-[#39FF14] font-bold">{record.wins}W</span>
-                        {" · "}
-                        <span className="text-red-400 font-bold">{record.losses}L</span>
+                      <p className="text-sm text-white/40 tabular-nums">
+                        <span className="text-[#39FF14] font-black">{record.wins}W</span>
+                        <span className="mx-1 text-white/25">–</span>
+                        <span className="text-red-400 font-black">{record.losses}L</span>
                         {record.draws > 0 && <span className="text-white/50 font-bold"> · {record.draws}D</span>}
                       </p>
                       <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
                         you&apos;re {formatMoney(record.netVs, { signed: true })}
                       </p>
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className={`text-lg font-black tabular-nums ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-                      <p className="text-xs text-white/50 uppercase tracking-widest font-bold">win rate</p>
+                    <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
+                      <p className={`text-lg font-black tabular-nums leading-none ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
+                      <p className="mt-1 text-[10px] text-white/50 uppercase tracking-widest font-bold">win rate</p>
                     </div>
                   </Link>
                 );
               })}
             </div>
           </CollapsibleSection>
+          </Reveal>
         )}
       </div>
 
@@ -887,8 +984,9 @@ export default function ProfileClient({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117]/95 border border-white/10 rounded-3xl p-4 sm:p-6 w-full max-w-[min(92vw,22rem)] max-h-[92dvh] overflow-y-auto relative shadow-[0_0_40px_rgba(57,255,20,0.12)]"
+            className="rounded-3xl p-[1.5px] w-full max-w-[min(92vw,22rem)] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_45%,rgba(255,255,255,0.08)_70%,rgba(250,204,21,0.45))] shadow-[0_0_40px_rgba(57,255,20,0.15)]"
           >
+          <div className="bg-[linear-gradient(160deg,#141d19,#0E1117_60%)] rounded-[22.5px] p-4 sm:p-6 max-h-[92dvh] overflow-y-auto relative">
             <button
               onClick={closeCropper}
               disabled={isUploading}
@@ -897,6 +995,9 @@ export default function ProfileClient({
             >
               <X size={20} />
             </button>
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.22em] uppercase text-white/40 mb-1">
+              <Spade size={10} className="text-[#39FF14]/70" aria-hidden="true" /> Card portrait
+            </p>
             <h3 className="text-xl font-black tracking-tight uppercase mb-1 pr-10">
               Crop Picture
             </h3>
@@ -932,8 +1033,83 @@ export default function ProfileClient({
               </button>
             </div>
           </div>
+          </div>
         </div>
       )}
     </main>
+  );
+}
+
+/** Staggered entrance for each section of the card's stat sheet. Pure CSS
+ *  (the site's `rise-in`), so the server-rendered numbers are visible before
+ *  the page hydrates; reduced-motion users get no animation (globals.css). */
+function Reveal({ i, className = "", children }: { i: number; className?: string; children: ReactNode }) {
+  return (
+    <div className={`rise-in ${className}`} style={{ "--rise-delay": `${i * 70}ms` } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+/** An L-shaped foil bracket for a corner of the player card. */
+function CardCorner({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#39FF14]/45 ${className}`}
+    />
+  );
+}
+
+const SECTION_TONES = {
+  yellow: "bg-yellow-400/10 border-yellow-400/30",
+  green: "bg-[#39FF14]/10 border-[#39FF14]/30",
+  cyan: "bg-cyan-400/10 border-cyan-400/30",
+} as const;
+
+function SectionHead({ icon, tone, title }: { icon: ReactNode; tone: keyof typeof SECTION_TONES; title: string }) {
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <div className={`p-1.5 rounded-lg border shrink-0 ${SECTION_TONES[tone]}`}>{icon}</div>
+      <h2 className="text-sm md:text-base font-black tracking-widest uppercase">{title}</h2>
+      <span aria-hidden="true" className="ml-1 h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+    </div>
+  );
+}
+
+/** An engraved plaque for a personal best: rivets in the corners, the
+ *  label stamped across the top. `gold` marks the headline record. */
+function Plaque({ label, gold = false, children }: { label: string; gold?: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={`relative rounded-xl p-[1px] ${
+        gold
+          ? "bg-[linear-gradient(135deg,#FDE68A,#FACC15_35%,rgba(250,204,21,0.25)_70%,#FDE68A)] shadow-[0_0_18px_rgba(250,204,21,0.2)]"
+          : "bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04)_50%,rgba(255,255,255,0.12))]"
+      }`}
+    >
+      <div
+        className={`relative h-full rounded-[11px] px-3 pt-2.5 pb-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-8px_16px_rgba(0,0,0,0.25)] ${
+          gold ? "bg-[linear-gradient(160deg,#2a2410,#13120c_70%)]" : "bg-[linear-gradient(160deg,#1a1f27,#0f1218_70%)]"
+        }`}
+      >
+        {["top-1.5 left-1.5", "top-1.5 right-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5"].map((pos) => (
+          <span
+            key={pos}
+            aria-hidden="true"
+            className={`absolute ${pos} h-1 w-1 rounded-full ${gold ? "bg-yellow-200/60" : "bg-white/20"}`}
+          />
+        ))}
+        <p
+          className={`flex items-center gap-1 text-xs font-bold tracking-widest uppercase pb-1 mb-1.5 border-b ${
+            gold ? "text-yellow-300 border-yellow-400/25" : "text-white/40 border-white/10"
+          }`}
+        >
+          {gold && <Trophy size={11} aria-hidden="true" className="shrink-0" />}
+          {label}
+        </p>
+        {children}
+      </div>
+    </div>
   );
 }

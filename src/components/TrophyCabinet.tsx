@@ -20,8 +20,8 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
       className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4"
     >
       <div className="flex items-center gap-2 mb-3">
-        <div className="p-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
-          <Trophy size={14} className="text-[#39FF14]" />
+        <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
+          <Trophy size={14} className="text-yellow-400" />
         </div>
         <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Trophy cabinet</h2>
         <span className="ml-auto text-xs font-bold tracking-widest uppercase text-white/40">
@@ -30,7 +30,7 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
           {quarters > 0 && `${quarters} quarter${quarters === 1 ? "" : "s"}`}
         </span>
       </div>
-      <div className="flex gap-2 overflow-x-auto md:flex-wrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-2 overflow-x-auto md:flex-wrap pb-2 border-b-2 border-yellow-400/20 shadow-[0_6px_12px_-8px_rgba(250,204,21,0.35)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {trophies.map((t, i) => {
           const isYear = t.season.kind === "year";
           return (
