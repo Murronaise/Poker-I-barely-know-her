@@ -13,7 +13,8 @@ import {
   Crown,
   Search,
   Vote,
- FlaskConical,
+  FlaskConical,
+  MapPin,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -30,16 +31,17 @@ import PotBucket from "@/components/icons/PotBucket";
 import { useState, useEffect, useMemo } from "react";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
-import { formatCurrency, parseGameDate } from "@/lib/format";
+import { formatCurrency } from "@/lib/format";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
-
-const parseDateParts = (dateStr: string) => {
-  const d = parseGameDate(dateStr);
-  return d
-    ? { month: d.monthShort, day: String(d.day), year: String(d.year) }
-    : { month: "Game", day: "•", year: "" };
-};
+import {
+  PotGauge,
+  TicketDateStub,
+  TicketPerforation,
+  potChipCount,
+  sessionStory,
+  winnerShare,
+} from "@/components/SessionTicket";
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
@@ -172,6 +174,11 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     if (withGuests(game).players.some(p => p.name.toLowerCase().includes(q))) return true;
     return false;
   }), [games, searchQuery]);
+
+  // Pot chip stacks are sized against the biggest pot of ALL games, not just
+  // the ones a search leaves visible: a night's stack then means the same
+  // thing whatever you've typed, and doesn't jump as the filter changes.
+  const potScale = useMemo(() => Math.max(0, ...games.map((g) => g.totalPot)), [games]);
 
   return (
     <motion.main
@@ -308,140 +315,139 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             filteredGames.map((game) => {
             const table = rankTable(game);
             const winner = table[0] ?? null;
+            const share = winnerShare(winner?.cashOut, game.totalPot);
+            const sharePct = Math.round(share * 100);
+            const story = sessionStory(table[0], table[1], share);
+            const chips = potChipCount(game.totalPot, potScale);
+            const unsettled = unsettledGameIds.has(game.id);
+            const latest = game.id === games[0]?.id;
             const isSelected = game.id === selectId;
+            // Deep-link target (?select=) gets a cyan ring + glow so it's
+            // obvious which night the link pointed at.
             const cardHighlight = isSelected
-              ? "border-[#22d3ee]/80 shadow-[0_0_30px_rgba(34,211,238,0.25)] ring-2 ring-[#22d3ee]/40 bg-[#22d3ee]/[0.03]"
-              : "border-white/5 hover:border-[#39FF14]/30 bg-black/20";
-            const { month, day } = parseDateParts(game.date);
+              ? "border-[#22d3ee]/80 shadow-[0_0_30px_rgba(34,211,238,0.25)] ring-2 ring-[#22d3ee]/40 bg-[#22d3ee]/[0.04]"
+              : latest
+                ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
+                : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
+            const unsettledPill = unsettled && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wider text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
+                Unsettled
+              </span>
+            );
+            const storyPill = story && (
+              <span className={`shrink-0 rounded-full border px-1.5 py-px text-[8px] font-black uppercase tracking-wider ${story.className}`}>
+                {story.label}
+              </span>
+            );
             return (
               <Link
                 key={game.id}
                 id={`game-${game.id}`}
                 href={`/games/history/${game.id}`}
-                className={`group min-w-0 rounded-2xl p-3 md:p-4 border transition-all duration-300 flex flex-col md:grid md:grid-cols-[auto_1fr_auto_auto_auto] md:items-center gap-4 ${cardHighlight}`}
+                aria-label={
+                  winner
+                    ? `${game.date}: ${winner.name} won, cashing out ${formatCurrency(winner.cashOut)} from a ${formatCurrency(game.totalPot)} pot${unsettled ? " (unsettled)" : ""}`
+                    : `${game.date}: no players recorded`
+                }
+                className={`group relative flex min-w-0 items-stretch overflow-hidden rounded-xl border transition-all duration-200 ${cardHighlight}`}
               >
-                {/* Phones: one slim row */}
-                <div className="md:hidden flex items-center gap-2 min-[360px]:gap-3 min-w-0">
-                  <div className="w-11 h-12 bg-black/45 border border-white/10 rounded-lg flex flex-col items-center justify-center shrink-0">
-                    <span className="text-[10px] font-black tracking-widest uppercase text-white/50 leading-none">{month.slice(0, 3)}</span>
-                    <span className="text-lg font-black text-white leading-tight">{day}</span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-black text-[#39FF14] tabular-nums">{formatCurrency(game.totalPot)} <span className="text-white/40 font-bold">pot</span></p>
-                    <p className="text-xs text-white/50 truncate">
-                      {table.length} players · {game.date.split(" ").pop()}
-                      {unsettledGameIds.has(game.id) && <span className="text-red-400 font-bold"> · Unsettled</span>}
-                    </p>
-                  </div>
-                  {winner && (
-                    <>
-                      <div className="text-right min-w-0">
-                        <p className="text-sm font-bold text-white truncate max-w-[90px]">{winner.name}</p>
-                        <p className="text-xs text-[#39FF14] font-black tabular-nums">+{formatCurrency(winner.net)}</p>
-                      </div>
-                      <PlayerAvatar name={winner.name} avatarUrl={avatarMap[winner.name]} size={36} className="max-[359px]:hidden rounded-full border border-yellow-500/40 shrink-0" />
-                    </>
-                  )}
-                </div>
+                <TicketDateStub date={game.date} latest={latest} foot="year" className="w-[52px] max-[359px]:w-[44px] md:w-[60px]" />
+                <TicketPerforation />
 
-                {/* Left: Calendar & Details */}
-                <div className="hidden md:flex items-center gap-4 min-w-0">
-                  {/* Calendar Sheet Widget */}
-                  <div className="w-12 h-14 bg-black/45 border border-white/10 rounded-xl overflow-hidden flex flex-col items-center shrink-0 shadow-lg group-hover:border-[#39FF14]/30 transition-colors">
-                    <span className="w-full text-center text-xs font-black tracking-widest uppercase bg-white/5 py-1 text-white/50 border-b border-white/10 group-hover:bg-[#39FF14]/15 group-hover:text-[#39FF14] transition-colors">
-                      {month.slice(0, 3)}
-                    </span>
-                    <span className="text-lg font-black text-white tracking-tighter flex-1 flex items-center justify-center">
-                      {day}
-                    </span>
-                  </div>
-                  
-                  {/* Session Details */}
-                  <div className="min-w-0 flex-1 flex flex-col gap-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base md:text-lg font-bold text-white group-hover:text-[#39FF14] transition-colors truncate">
-                        {game.date}
-                      </h3>
-                      {unsettledGameIds.has(game.id) && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-black bg-red-500/10 border border-red-500/30 text-red-400 tracking-wider uppercase shadow-[0_0_12px_rgba(239,68,68,0.1)] shrink-0">
-                          Unsettled
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-white/50 flex-wrap">
-                      <span className="flex items-center gap-1">
-                        <Clock size={12} className="text-white/30 shrink-0" />
-                        {game.duration}
-                      </span>
-                      <span>·</span>
-                      <span className="px-1.5 py-0.5 rounded bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 font-semibold text-xs">
-                        {game.blinds}
-                      </span>
-                      {game.location && (
-                        <>
-                          <span>·</span>
-                          <span className="truncate max-w-[120px] sm:max-w-[200px]" title={game.location}>{game.location}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Middle-Left: Stats (Players & Pot) */}
-                <div className="hidden md:flex items-center gap-3 bg-black/20 border border-white/5 rounded-xl p-2 self-start md:self-auto shrink-0 w-full sm:w-auto justify-around sm:justify-start">
-                  {/* Players */}
-                  <div className="px-4 py-0.5 flex flex-col justify-center border-r border-white/5 flex-1 sm:flex-initial">
-                    <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5">Players</span>
-                    <div className="flex items-center gap-1.5">
-                      <Users size={12} className="text-white/40 shrink-0" />
-                      <span className="text-sm font-bold text-white/80">{table.length}</span>
-                    </div>
-                  </div>
-                  {/* Pot */}
-                  <div className="px-4 py-0.5 flex flex-col justify-center flex-1 sm:flex-initial">
-                    <span className="text-xs text-white/50 uppercase font-black tracking-widest block mb-0.5 font-bold">Total Pot</span>
-                    <div className="flex items-center gap-1.5">
-                      <PotBucket size={12} className="text-[#39FF14]/60 shrink-0" />
-                      <span className="text-sm font-black text-[#39FF14]">{formatCurrency(game.totalPot)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Middle-Right: Winner Spotlight */}
-                <div className="hidden md:flex items-center gap-3 bg-yellow-500/5 border border-yellow-500/10 rounded-xl p-2 w-full sm:w-auto shrink-0">
+                <div className="min-w-0 flex-1 py-2.5 pl-3 pr-2 md:flex md:items-center md:gap-5 md:py-2 md:pl-4">
+                  {/* Winner */}
                   {winner ? (
-                    <>
-                      <div className="relative shrink-0">
+                    <div className="flex min-w-0 items-start gap-2.5 md:w-[230px] md:shrink-0 md:items-center lg:w-[260px]">
+                      <div className="relative mt-0.5 shrink-0 md:mt-0">
                         <PlayerAvatar
                           name={winner.name}
                           avatarUrl={avatarMap[winner.name]}
                           size={36}
-                          className="rounded-full border border-yellow-500/30"
+                          className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
                         />
-                        <div className="absolute -top-1.5 -right-1.5 bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 rounded-full p-0.5">
-                          <Crown size={10} className="fill-yellow-400 text-yellow-400" />
+                        <Crown
+                          size={13}
+                          fill="currentColor"
+                          className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <p className="truncate text-[13px] font-bold text-white/90 transition-colors group-hover:text-white">{winner.name}</p>
+                          {/* Phones: one tag, and Unsettled (money owed) wins over the flavour tag. */}
+                          <span className="ml-auto flex shrink-0 md:hidden">
+                            {unsettledPill || <span className="max-[359px]:hidden">{storyPill}</span>}
+                          </span>
                         </div>
-                      </div>
-                      <div className="min-w-0 flex-1 sm:flex-initial">
-                        <span className="text-xs text-yellow-500/70 uppercase font-black tracking-widest block mb-0.5">Winner</span>
-                        <p className="text-xs font-bold text-white truncate max-w-[140px]">
-                          {winner.name} <span className="text-white/60 font-medium">({formatCurrency(winner.cashOut)})</span>
-                        </p>
-                        <p className="text-xs text-[#39FF14] font-black tracking-wide">
-                          +{formatCurrency(winner.net)} profit
+                        <p className="flex items-baseline gap-2 leading-tight">
+                          <span className="text-lg font-black tabular-nums text-white">{formatCurrency(winner.cashOut)}</span>
+                          <span className={`whitespace-nowrap text-[11px] font-bold tabular-nums ${winner.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+                            {formatCurrency(winner.net, true)}
+                            <span className="max-[359px]:hidden"> profit</span>
+                          </span>
                         </p>
                       </div>
-                    </>
+                    </div>
                   ) : (
-                    <div className="text-xs font-bold uppercase tracking-widest text-white/50 w-full text-center py-2 px-4">
-                      No players
+                    <div className="flex items-center gap-2 py-1 md:w-[230px] md:shrink-0 lg:w-[260px]">
+                      <span className="text-xs font-bold uppercase tracking-widest text-white/45">No players</span>
+                      <span className="ml-auto md:hidden">{unsettledPill}</span>
                     </div>
                   )}
+
+                  {/* Share of pot + session details */}
+                  <div className="min-w-0 md:flex-1">
+                    {winner && (
+                      <div className="mt-2 flex items-center gap-2 md:mt-0">
+                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#39FF14]/70 to-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.6)]"
+                            style={{ width: `${sharePct}%` }}
+                          />
+                        </div>
+                        <span className="shrink-0 text-[10px] font-bold tabular-nums text-white/45">{sharePct}% of pot</span>
+                        <span className="hidden shrink-0 items-center gap-1.5 md:flex">
+                          {storyPill}
+                          {unsettledPill}
+                        </span>
+                      </div>
+                    )}
+                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-white/45 md:flex-nowrap md:text-xs">
+                      <span className="inline-flex shrink-0 items-center gap-1">
+                        <Clock size={10} className="text-white/30" />
+                        <span className="font-mono">{game.duration}</span>
+                      </span>
+                      <span className="shrink-0 rounded border border-cyan-400/20 bg-cyan-400/10 px-1 font-mono font-semibold text-cyan-300">
+                        {game.blinds}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5" title={`${table.length} players`}>
+                        <Users size={10} className="text-white/30" />
+                        {table.length}
+                      </span>
+                      {game.location && (
+                        <span className="inline-flex min-w-0 max-w-full items-center gap-0.5" title={game.location}>
+                          <MapPin size={10} className="shrink-0 text-white/30" />
+                          <span className="truncate">{game.location}</span>
+                        </span>
+                      )}
+                      {!winner && <span className="ml-auto hidden md:inline-flex">{unsettledPill}</span>}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Right: Action arrow (hidden on mobile, visible on desktop) */}
-                <div className="hidden md:flex h-10 w-10 rounded-xl bg-white/5 group-hover:bg-[#39FF14]/15 border border-white/10 group-hover:border-[#39FF14]/30 text-white/50 group-hover:text-[#39FF14] items-center justify-center shrink-0 transition-all duration-300">
-                  <ChevronRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
+                {/* Pot gauge: chip stack against the all-time biggest pot (see
+                    potScale). Desktop rows are short, so the figure sits beside
+                    the stack there instead of under it. */}
+                <PotGauge
+                  id={`games-${game.id}`}
+                  chips={chips}
+                  potLabel={formatCurrency(game.totalPot).replace(/\.00$/, "")}
+                  className="w-[54px] max-[359px]:w-[48px] pb-2.5 pr-2 pt-2 md:w-[104px] md:flex-row md:items-end md:justify-center md:gap-2.5 md:py-2.5"
+                />
+
+                <div className="hidden w-10 shrink-0 items-center justify-center border-l border-white/[0.05] text-white/35 transition-colors group-hover:text-[#39FF14] md:flex">
+                  <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
               </Link>
             );

@@ -7,17 +7,16 @@ import { Crown, ChevronRight, History, Clock, Users } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 import {
-  ChipContactShadow,
-  ChipGradientDefs,
-  ChipShade,
-  SideChip,
-  chipGradientIds,
-  type ChipPalette,
-} from "@/components/ChipStackShape";
+  PotGauge,
+  TicketDateStub,
+  TicketPerforation,
+  potChipCount,
+  sessionStory,
+  winnerShare,
+} from "@/components/SessionTicket";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { rankTable } from "@/lib/guests";
-import { useIsMounted } from "@/lib/use-hydration";
 
 type Props = {
   games: HistoricalGame[];
@@ -28,71 +27,10 @@ type Props = {
   riseDelayMs?: number;
 };
 
-// Each session reads like a torn-off game ticket: a date stub on the left, the
-// winner in the middle, and the pot drawn as a little stack of cyan chips on
-// the right whose height is that night's pot against the biggest of the ones
-// shown. The stacks (and the winner's share bar) are what make one night look
-// different from the next at a glance.
-
-const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
-const MIN_CHIPS = 2;
-const MAX_CHIPS = 7;
-const CHIP_W = 30;
-const CHIP_H = 5;
-const STACK_SVG_H = MAX_CHIPS * CHIP_H + 6;
-
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-
-/** Split game-store's "1 May 2026" display date into stub parts. Computed in
- * UTC from the display string so server and client agree on the weekday. */
-function dateStub(date: string): { day: string; month: string; weekday: string } | null {
-  const m = /^(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})$/.exec(date.trim());
-  if (!m) return null;
-  const monthIdx = MONTHS.indexOf(m[2].toUpperCase());
-  if (monthIdx < 0) return null;
-  const weekday = new Date(Date.UTC(Number(m[3]), monthIdx, Number(m[1]))).getUTCDay();
-  return { day: m[1], month: MONTHS[monthIdx], weekday: WEEKDAYS[weekday] };
-}
-
-type Story = { label: string; className: string } | null;
-
-function PotStack({ id, chips }: { id: string; chips: number }) {
-  // SideChip places its edge marks with trig, and the server and browser can
-  // disagree on the last digit of those floats — a hydration mismatch. The
-  // stack is decoration, so draw it on the client only (same-size box on the
-  // server so nothing shifts).
-  const mounted = useIsMounted();
-  if (!mounted) return <div aria-hidden="true" style={{ width: CHIP_W + 6, height: STACK_SVG_H }} />;
-  const ids = chipGradientIds(`recent-${id}`);
-  const x = 3;
-  const base = STACK_SVG_H - 3;
-  return (
-    <svg
-      width={CHIP_W + 6}
-      height={STACK_SVG_H}
-      viewBox={`0 0 ${CHIP_W + 6} ${STACK_SVG_H}`}
-      aria-hidden="true"
-      className="overflow-visible drop-shadow-[0_0_6px_rgba(34,211,238,0.25)]"
-    >
-      <ChipGradientDefs ids={ids} palette={POT_CHIPS} />
-      {Array.from({ length: chips }, (_, i) => (
-        <SideChip
-          key={i}
-          x={x}
-          y={base - CHIP_H * (i + 1)}
-          width={CHIP_W}
-          height={CHIP_H}
-          index={i}
-          topExposed={i === chips - 1}
-          ids={ids}
-        />
-      ))}
-      <ChipShade x={x} y={base - CHIP_H * chips} width={CHIP_W} height={CHIP_H * chips} ids={ids} />
-      <ChipContactShadow cx={x + CHIP_W / 2} y={base} width={CHIP_W} ids={ids} />
-    </svg>
-  );
-}
+// Each session reads like a torn-off game ticket (shared pieces in
+// SessionTicket.tsx, also used by /games' Past Sessions). Here the chip stack
+// is scaled to the biggest pot of the four shown, so the stacks (and the
+// winner's share bar) make one recent night look different from the next.
 
 export default function RecentSessionsPanel({ games, loaded, avatarsLoading, avatarMap, riseDelayMs = 0 }: Props) {
   const recentSessions = useMemo(() => {
@@ -102,28 +40,13 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
       const ranked = rankTable(g);
       const winner = ranked[0];
       const runnerUp = ranked[1];
-      const share = winner && g.totalPot > 0 ? Math.min(1, Math.max(0, winner.cashOut / g.totalPot)) : 0;
-      const chips =
-        maxPot > 0
-          ? Math.max(MIN_CHIPS, Math.round(MIN_CHIPS + (MAX_CHIPS - MIN_CHIPS) * (g.totalPot / maxPot)))
-          : MIN_CHIPS;
-
-      // One short "how it went" tag per night, so the list isn't four
-      // identical shapes. Close finishes beat runaways when both apply.
-      let story: Story = null;
-      if (winner && runnerUp && winner.net > 0) {
-        const margin = winner.net - runnerUp.net;
-        if (margin <= Math.max(2, winner.net * 0.1)) {
-          story = { label: "Photo finish", className: "text-amber-300 border-amber-300/30 bg-amber-300/10" };
-        } else if (share >= 0.5 || (runnerUp.net > 0 && winner.net >= runnerUp.net * 3)) {
-          story = { label: "Runaway", className: "text-fuchsia-300 border-fuchsia-300/30 bg-fuchsia-300/10" };
-        }
-      }
+      const share = winnerShare(winner?.cashOut, g.totalPot);
+      const chips = potChipCount(g.totalPot, maxPot);
+      const story = sessionStory(winner, runnerUp, share);
 
       return {
         id: g.id,
         date: g.date,
-        stub: dateStub(g.date),
         duration: g.duration,
         blinds: g.blinds,
         pot: g.totalPot,
@@ -183,41 +106,8 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                       : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]"
                   } ${i === 3 ? "max-md:hidden" : ""}`}
                 >
-                  {/* Date stub */}
-                  <div
-                    className={`relative flex w-[52px] max-[359px]:w-[44px] shrink-0 flex-col items-center justify-center py-2 ${
-                      latest ? "bg-[#39FF14]/[0.07]" : "bg-white/[0.025]"
-                    }`}
-                  >
-                    {s.stub ? (
-                      <>
-                        <span
-                          className={`text-[9px] font-black tracking-[0.18em] ${
-                            latest ? "text-[#39FF14]" : "text-white/45"
-                          }`}
-                        >
-                          {s.stub.month}
-                        </span>
-                        <span className="text-[22px] leading-none font-black tabular-nums text-white my-0.5">
-                          {s.stub.day}
-                        </span>
-                        {latest ? (
-                          <span className="mt-0.5 rounded-full bg-[#39FF14] px-1 py-px text-[7px] font-black tracking-widest text-black shadow-[0_0_8px_rgba(57,255,20,0.6)]">
-                            LATEST
-                          </span>
-                        ) : (
-                          <span className="text-[9px] font-bold tracking-[0.14em] text-white/35">{s.stub.weekday}</span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="px-1 text-center text-[10px] font-bold leading-tight text-white/70">{s.date}</span>
-                    )}
-                  </div>
-                  {/* Perforation between stub and ticket */}
-                  <div
-                    aria-hidden="true"
-                    className="w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.18)_0_3px,transparent_3px_7px)]"
-                  />
+                  <TicketDateStub date={s.date} latest={latest} className="w-[52px] max-[359px]:w-[44px]" />
+                  <TicketPerforation />
 
                   <div className="min-w-0 flex-1 py-2.5 pl-3 pr-2">
                     <div className="flex items-start gap-2.5">
@@ -291,13 +181,12 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                   </div>
 
                   {/* Pot gauge: chip stack scaled to the biggest pot shown */}
-                  <div className="flex w-[54px] max-[359px]:w-[48px] shrink-0 flex-col items-center justify-end gap-1 pb-2.5 pr-2 pt-2">
-                    <PotStack id={s.id} chips={s.chips} />
-                    <span className="text-[11px] font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
-                      {formatMoney(s.pot).replace(/\.00$/, "")}
-                    </span>
-                    <span className="-mt-1 text-[8px] font-bold tracking-[0.2em] text-white/30">POT</span>
-                  </div>
+                  <PotGauge
+                    id={`recent-${s.id}`}
+                    chips={s.chips}
+                    potLabel={formatMoney(s.pot).replace(/\.00$/, "")}
+                    className="w-[54px] max-[359px]:w-[48px] pb-2.5 pr-2 pt-2"
+                  />
                 </Link>
               );
             })}
