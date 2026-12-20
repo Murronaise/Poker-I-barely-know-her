@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.149",
+    date: "December 20, 2026",
+    summary: "Past games get the ticket look",
+    items: [
+      { type: "improvement", text: "Every game in Past Sessions on the Games page is now a ticket like the ones in Home's Recent panel: a torn-off date stub with the year, the winner with their cash-out and profit, a bar showing their share of the pot, and a little stack of chips that gets taller the bigger the pot was." },
+      { type: "improvement", text: "Games that still have money owed carry a glowing red Unsettled tag, and close or one-sided nights get a Photo finish or Runaway tag. The newest game is marked Latest." },
+      { type: "improvement", text: "Each game's location now shows on phones too, not just on bigger screens." },
+    ],
+  },
+  {
     version: "2.12.148",
     date: "December 20, 2026",
     summary: "The Players page gets proper player cards",
