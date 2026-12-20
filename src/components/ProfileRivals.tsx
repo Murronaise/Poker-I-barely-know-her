@@ -29,8 +29,11 @@ function RivalTile({
   const label = best ? "Best opponent" : "Nemesis";
   if (!record) {
     return (
-      <div className="bg-black/30 border border-white/5 rounded-xl p-3 flex items-center gap-3 min-h-[76px]">
-        <Icon size={18} className="text-white/20 shrink-0" />
+      <div className="relative overflow-hidden rounded-xl border border-dashed border-white/10 bg-black/20 p-3 pl-4 flex items-center gap-3 min-h-[76px]">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-white/10" />
+        <div className="w-12 h-12 rounded-full border border-dashed border-white/15 flex items-center justify-center shrink-0">
+          <Icon size={18} className="text-white/20" />
+        </div>
         <div className="min-w-0">
           <p className="text-xs font-bold tracking-widest uppercase text-white/40">{label}</p>
           <p className="text-sm text-white/50">{best ? "No profitable rivalry yet" : "Nobody has your number"}</p>
@@ -41,22 +44,36 @@ function RivalTile({
   return (
     <Link
       href={rivalsHref(player, record.opponent)}
-      className={`group bg-black/30 border border-white/5 rounded-xl p-3 flex items-center gap-3 transition-all ${
+      className={`group relative overflow-hidden rounded-xl border border-white/10 p-3 pl-4 flex items-center gap-3 transition-all ${
         best
-          ? "hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
-          : "hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.2)]"
+          ? "bg-[linear-gradient(100deg,rgba(57,255,20,0.08),rgba(0,0,0,0.3)_55%)] hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
+          : "bg-[linear-gradient(100deg,rgba(248,113,113,0.08),rgba(0,0,0,0.3)_55%)] hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.2)]"
       }`}
     >
-      <PlayerAvatar
-        name={record.opponent}
-        avatarUrl={avatarUrl}
-        size={48}
-        className="rounded-full border border-white/10 shrink-0"
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-0 left-0 w-1 ${
+          best ? "bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.6)]" : "bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]"
+        }`}
       />
+      <div className="relative shrink-0">
+        <PlayerAvatar
+          name={record.opponent}
+          avatarUrl={avatarUrl}
+          size={48}
+          className={`rounded-full border-2 ${best ? "border-[#39FF14]/30" : "border-red-400/30"}`}
+        />
+        <span
+          aria-hidden="true"
+          className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border flex items-center justify-center ${
+            best ? "border-[#39FF14]/50" : "border-red-400/50"
+          }`}
+        >
+          <Icon size={11} className={accent} />
+        </span>
+      </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/40 flex items-center gap-1">
-          <Icon size={11} className={accent} /> {label}
-        </p>
+        <p className={`text-xs font-black tracking-widest uppercase ${accent}`}>{label}</p>
         <p className="text-base font-bold text-white/90 truncate">{record.opponent}</p>
         <p className="text-xs text-white/40 tabular-nums">
           {record.sharedGames} shared · ahead {record.ahead}–{record.behind}
@@ -64,7 +81,7 @@ function RivalTile({
       </div>
       <div className="text-right shrink-0">
         <p className={`text-lg font-black tabular-nums ${accent}`}>{formatCurrency(record.net, true)}</p>
-        <ChevronRight size={14} className="ml-auto text-white/20 group-hover:text-[#39FF14] transition-colors" />
+        <ChevronRight size={14} className="ml-auto text-white/20 group-hover:text-cyan-400 transition-colors" />
       </div>
     </Link>
   );
@@ -94,14 +111,15 @@ export default function ProfileRivals({
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
-            <Swords size={14} className="text-[#39FF14]" />
+          <div className="p-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
+            <Swords size={14} className="text-cyan-400" />
           </div>
           <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Rivals</h2>
         </div>
+        <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
         <Link
           href={rivalsHref(playerName)}
-          className="text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+          className="shrink-0 text-xs font-bold tracking-widest uppercase text-white/50 hover:text-cyan-400 transition-colors"
         >
           Compare →
         </Link>
