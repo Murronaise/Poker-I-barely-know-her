@@ -4,7 +4,15 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ChevronLeft, CheckCircle } from "lucide-react";
+import { CheckCircle, KeyRound } from "lucide-react";
+import {
+  ClubDoor,
+  doorInputClass,
+  doorLabelClass,
+  doorPrimaryClass,
+  type DoorEmblem,
+  type DoorTone,
+} from "@/app/(auth)/_components/ClubDoor";
 import { validatePassword } from "@/lib/validation";
 
 export default function ResetPasswordPage() {
@@ -117,101 +125,97 @@ export default function ResetPasswordPage() {
     }
   };
 
+  // Medallion + slot copy follow the exact same gate order as the body below
+  // (reject first, then done, then still-checking, then the form).
+  const door: { emblem: DoorEmblem; tone: DoorTone; plaque: string; slot: string } =
+    tokenValid === false
+      ? { emblem: "void", tone: "red", plaque: "Key not recognised", slot: "Door stays shut" }
+      : done
+        ? { emblem: "open", tone: "green", plaque: "New key cut", slot: "Door's open" }
+        : tokenValid === null
+          ? { emblem: "checking", tone: "amber", plaque: "Checking your key", slot: "One moment" }
+          : { emblem: "key", tone: "green", plaque: "Key cutting", slot: "Cut a new key" };
+
   return (
-    <main className="flex-1 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 py-5">
-      <Link
-        href="/login"
-        className="absolute top-6 left-4 inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Login</span>
-      </Link>
-
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none mb-2">
-            New Password
-          </h1>
-          <p className="text-white/50 text-base">Choose a strong new password</p>
+    <ClubDoor
+      backHref="/login"
+      backLabel="Back to Login"
+      plaque={door.plaque}
+      title="New Password"
+      subtitle="Choose a strong new password"
+      emblem={door.emblem}
+      tone={door.tone}
+      slot={door.slot}
+    >
+      {tokenValid === false ? (
+        <div className="space-y-4 text-center">
+          <p className="text-white/70 text-sm leading-relaxed">
+            You can only set a new password from the link in a password-reset
+            email, and this page wasn&apos;t opened from one (or the link has
+            expired or was already used). Request a new link to continue.
+          </p>
+          <Link href="/forgot-password" className={`${doorPrimaryClass} !mt-5`}>
+            Request New Link
+          </Link>
         </div>
+      ) : done ? (
+        <div className="space-y-2 text-center py-2">
+          <div className="inline-flex items-center gap-2 text-[#39FF14]">
+            <CheckCircle size={18} aria-hidden="true" />
+            <span className="text-sm font-black uppercase tracking-wider">All set</span>
+          </div>
+          <p className="text-white/70 text-sm">
+            Password updated. Redirecting to login…
+          </p>
+        </div>
+      ) : tokenValid === null ? (
+        <div className="text-center text-white/50 text-sm py-6">Validating link…</div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div>
+            <label htmlFor="reset-password-new" className={doorLabelClass}>
+              New Password
+            </label>
+            <input
+              id="reset-password-new"
+              type="password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+              required
+              autoComplete="new-password"
+              className={doorInputClass}
+              placeholder="At least 8 chars, with a number"
+            />
+          </div>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8">
-          {tokenValid === false ? (
-            <div className="space-y-4 text-center">
-              <p className="text-white/70 text-sm">
-                You can only set a new password from the link in a password-reset
-                email, and this page wasn&apos;t opened from one (or the link has
-                expired or was already used). Request a new link to continue.
-              </p>
-              <Link
-                href="/forgot-password"
-                className="block w-full text-center bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors mt-4"
-              >
-                Request New Link
-              </Link>
+          <div>
+            <label htmlFor="reset-password-confirm" className={doorLabelClass}>
+              Confirm Password
+            </label>
+            <input
+              id="reset-password-confirm"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }}
+              required
+              autoComplete="new-password"
+              className={doorInputClass}
+              placeholder="Type it again"
+            />
+          </div>
+
+          {error && (
+            <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
+              <p className="text-sm font-semibold text-red-400">{error}</p>
             </div>
-          ) : done ? (
-            <div className="space-y-4 text-center">
-              <div className="mx-auto w-14 h-14 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 flex items-center justify-center">
-                <CheckCircle className="text-[#39FF14]" size={28} />
-              </div>
-              <p className="text-white/70 text-sm">
-                Password updated. Redirecting to login…
-              </p>
-            </div>
-          ) : tokenValid === null ? (
-            <div className="text-center text-white/50 text-sm py-6">Validating link…</div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div>
-                <label htmlFor="reset-password-new" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                  New Password
-                </label>
-                <input
-                  id="reset-password-new"
-                  type="password"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                  required
-                  autoComplete="new-password"
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="At least 8 chars, with a number"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="reset-password-confirm" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                  Confirm Password
-                </label>
-                <input
-                  id="reset-password-confirm"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }}
-                  required
-                  autoComplete="new-password"
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="Type it again"
-                />
-              </div>
-
-              {error && (
-                <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
-                  <p className="text-sm font-semibold text-red-400">{error}</p>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-6"
-              >
-                {loading ? "Updating..." : "Update Password"}
-              </button>
-            </form>
           )}
-        </div>
-      </div>
-    </main>
+
+          <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
+            <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
+            {loading ? "Updating..." : "Update Password"}
+          </button>
+        </form>
+      )}
+    </ClubDoor>
   );
 }

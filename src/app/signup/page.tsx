@@ -4,7 +4,17 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ChevronLeft, CheckCircle, BadgeCheck, Info, Eye, EyeOff, X } from "lucide-react";
+import { BadgeCheck, Info, Eye, EyeOff, X, KeyRound } from "lucide-react";
+import {
+  ClubDoor,
+  DoorLoading,
+  DoorFooterLink,
+  doorInputClass,
+  doorLabelClass,
+  doorPrimaryClass,
+  doorRevealButtonClass,
+} from "@/app/(auth)/_components/ClubDoor";
+import KeyTag from "./KeyTag";
 import {
   validateEmail,
   validatePassword,
@@ -237,169 +247,137 @@ export default function SignupPage() {
   };
 
   if (!authChecked) {
-    return (
-      <main className="flex-1 flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
-        <div className="text-white/40 text-sm tracking-widest uppercase">Loading…</div>
-      </main>
-    );
+    return <DoorLoading />;
   }
 
   return (
-    <main className="flex-1 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 py-5">
-      <Link
-        href="/"
-        className="absolute top-6 left-4 inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Dashboard</span>
-      </Link>
-
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none mb-2">
-            {confirmationSent ? "Check your email" : "Create Account"}
-          </h1>
-          <p className="text-white/50 text-base">
-            {confirmationSent
-              ? "We sent you a confirmation link"
-              : "Join the game and track your sessions"}
+    <ClubDoor
+      backHref="/"
+      backLabel="Back to Dashboard"
+      plaque={confirmationSent ? "Your key's in the post" : "New member"}
+      title={confirmationSent ? "Check your email" : "Create Account"}
+      subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and track your sessions"}
+      emblem={confirmationSent ? "mail" : "key"}
+      slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
+      footer={
+        !confirmationSent ? (
+          <DoorFooterLink prompt="Already have an account?" href="/login" cta="Log in" />
+        ) : undefined
+      }
+    >
+      {confirmationSent ? (
+        <div className="space-y-4 text-center">
+          <p className="text-white/70 text-sm leading-relaxed">
+            We&apos;ve sent a confirmation link to <span className="font-bold text-white break-all">{email}</span>. Click the link to activate your account, then log in.
           </p>
+          <Link href="/login" className={`${doorPrimaryClass} !mt-5`}>
+            Go to Login
+          </Link>
         </div>
+      ) : (
+        <form onSubmit={handleSignup} className="space-y-4" noValidate>
+          <KeyTag name={trimmedName} />
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8">
-          {confirmationSent ? (
-            <div className="space-y-4 text-center">
-              <div className="mx-auto w-14 h-14 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 flex items-center justify-center">
-                <CheckCircle className="text-[#39FF14]" size={28} />
+          <div>
+            <label htmlFor="signup-player-name" className={doorLabelClass}>
+              Player Name
+            </label>
+            <input
+              id="signup-player-name"
+              type="text"
+              value={playerName}
+              onChange={(e) => { setPlayerName(e.target.value); setError(""); }}
+              required
+              maxLength={PLAYER_NAME_MAX}
+              autoComplete="off"
+              className={doorInputClass}
+              placeholder="Your player name"
+            />
+            {trimmedName.length >= 2 && (
+              nameHasHistory ? (
+                <p className="mt-2 text-xs text-[#39FF14] flex items-start gap-1.5">
+                  <BadgeCheck size={12} className="mt-0.5 shrink-0" />
+                  <span>Found {historicalSessions} session{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
+                </p>
+              ) : (
+                <p className="mt-2 text-xs text-white/40 flex items-start gap-1.5">
+                  <Info size={12} className="mt-0.5 shrink-0" />
+                  <span>No history found for this name yet. Your stats will appear after your first session.</span>
+                </p>
+              )
+            )}
+            {showNearMissNudge && nearMissName && (
+              <div className="mt-2 flex items-start justify-between gap-2 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2">
+                <p className="text-xs text-amber-400">
+                  Did you mean &ldquo;{nearMissName}&rdquo;? If this is a new name, you can ignore this.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDismissedNearMiss(nearMissName)}
+                  aria-label="Dismiss suggestion"
+                  className="shrink-0 h-5 w-5 flex items-center justify-center text-amber-400/60 hover:text-amber-400 transition-colors"
+                >
+                  <X size={14} />
+                </button>
               </div>
-              <p className="text-white/70 text-sm">
-                We&apos;ve sent a confirmation link to <span className="font-bold text-white">{email}</span>. Click the link to activate your account, then log in.
-              </p>
-              <Link
-                href="/login"
-                className="block w-full text-center bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors mt-4"
-              >
-                Go to Login
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSignup} className="space-y-4" noValidate>
-              <div>
-                <label htmlFor="signup-player-name" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                  Player Name
-                </label>
-                <input
-                  id="signup-player-name"
-                  type="text"
-                  value={playerName}
-                  onChange={(e) => { setPlayerName(e.target.value); setError(""); }}
-                  required
-                  maxLength={PLAYER_NAME_MAX}
-                  autoComplete="off"
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="Your player name"
-                />
-                {trimmedName.length >= 2 && (
-                  nameHasHistory ? (
-                    <p className="mt-2 text-xs text-[#39FF14] flex items-center gap-1.5">
-                      <BadgeCheck size={12} />
-                      Found {historicalSessions} session{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.
-                    </p>
-                  ) : (
-                    <p className="mt-2 text-xs text-white/40 flex items-center gap-1.5">
-                      <Info size={12} />
-                      No history found for this name yet. Your stats will appear after your first session.
-                    </p>
-                  )
-                )}
-                {showNearMissNudge && nearMissName && (
-                  <div className="mt-2 flex items-start justify-between gap-2 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
-                    <p className="text-xs text-amber-400">
-                      Did you mean &ldquo;{nearMissName}&rdquo;? If this is a new name, you can ignore this.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setDismissedNearMiss(nearMissName)}
-                      aria-label="Dismiss suggestion"
-                      className="shrink-0 h-5 w-5 flex items-center justify-center text-amber-400/60 hover:text-amber-400 transition-colors"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                )}
-              </div>
+            )}
+          </div>
 
-              <div>
-                <label htmlFor="signup-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                  Email
-                </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                  required
-                  autoComplete="email"
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                  placeholder="you@example.com"
-                />
-              </div>
+          <div>
+            <label htmlFor="signup-email" className={doorLabelClass}>
+              Email
+            </label>
+            <input
+              id="signup-email"
+              type="email"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setError(""); }}
+              required
+              autoComplete="email"
+              className={doorInputClass}
+              placeholder="you@example.com"
+            />
+          </div>
 
-              <div>
-                <label htmlFor="signup-password" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="signup-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                    required
-                    autoComplete="new-password"
-                    className="w-full bg-black/40 border border-white/10 rounded-lg pl-4 pr-12 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                    placeholder="At least 8 chars, with a number"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                <p className="text-xs text-white/50 mt-2">Min 8 characters with at least one letter and number</p>
-              </div>
-
-              {error && (
-                <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
-                  <p className="text-sm font-semibold text-red-400">{error}</p>
-                </div>
-              )}
-
+          <div>
+            <label htmlFor="signup-password" className={doorLabelClass}>
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="signup-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                required
+                autoComplete="new-password"
+                className={`${doorInputClass} pr-12`}
+                placeholder="At least 8 chars, with a number"
+              />
               <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className={doorRevealButtonClass}
               >
-                {loading ? "Creating Account..." : "Create Account"}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </form>
-          )}
+            </div>
+            <p className="text-xs text-white/50 mt-2">Min 8 characters with at least one letter and number</p>
+          </div>
 
-          {!confirmationSent && (
-            <div className="mt-6 pt-6 border-t border-white/10">
-              <p className="text-center text-white/60 text-sm">
-                Already have an account?{" "}
-                <Link href="/login" className="text-[#39FF14] hover:text-[#39FF14]/80 font-semibold">
-                  Log in
-                </Link>
-              </p>
+          {error && (
+            <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
+              <p className="text-sm font-semibold text-red-400">{error}</p>
             </div>
           )}
-        </div>
-      </div>
-    </main>
+
+          <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
+            <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
+            {loading ? "Creating Account..." : "Create Account"}
+          </button>
+        </form>
+      )}
+    </ClubDoor>
   );
 }

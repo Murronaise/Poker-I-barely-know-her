@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.168",
+    date: "December 20, 2026",
+    summary: "Logging in now feels like walking through the club door",
+    items: [
+      { type: "improvement", text: "The login, sign-up and password pages now look like the clubhouse's members' entrance: a poker chip with a keyhole in the middle sits above a door with a peephole slot and a glowing handle." },
+      { type: "improvement", text: "When you sign up, your player name appears on a member's key fob as you type it." },
+      { type: "improvement", text: "The chip changes with what's happening: an envelope when a link is on its way to your inbox, a spinner while a reset link is checked, an open lock once your new password is saved, and a red warning if the link has expired." },
+    ],
+  },
+  {
     version: "2.12.167",
     date: "December 20, 2026",
     summary: "Your invite now arrives as an admission ticket",
