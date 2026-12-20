@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Zap, Bug, Lightbulb, AlertTriangle, History, Lock, Eye, EyeOff, ChevronDown, Hammer, CalendarClock } from "lucide-react";
+import { Zap, Bug, Lightbulb, AlertTriangle, Lock, Eye, EyeOff, ChevronDown, Hammer, CalendarClock, GitBranch, Tag } from "lucide-react";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import {
   changelog,
@@ -24,14 +24,19 @@ import { lookupIsAdmin } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
 import { parseComingUp, type ComingUpItem } from "@/lib/feedback";
 
+/**
+ * Each item type reads like a line in a diff: a monospace marker in the
+ * gutter ("+" added, "~" changed, "✓" fixed, "!" breaking) and a coloured
+ * rule down its left edge. The four colours are the ones players already know.
+ */
 const typeConfig: Record<
   ChangelogItemType,
-  { icon: typeof Zap; color: string; bg: string; border: string }
+  { icon: typeof Zap; glyph: string; color: string; bg: string; border: string; rule: string; gutter: string; glow: string }
 > = {
-  feature:     { icon: Zap,             color: "text-[#39FF14]",   bg: "bg-[#39FF14]/10",  border: "border-[#39FF14]/20" },
-  improvement: { icon: Lightbulb,       color: "text-cyan-400",    bg: "bg-cyan-400/10",   border: "border-cyan-400/20" },
-  fix:         { icon: Bug,             color: "text-yellow-400",  bg: "bg-yellow-400/10", border: "border-yellow-400/20" },
-  breaking:    { icon: AlertTriangle,   color: "text-red-400",     bg: "bg-red-400/10",    border: "border-red-400/20" },
+  feature:     { icon: Zap,           glyph: "+", color: "text-[#39FF14]",  bg: "bg-[#39FF14]/[0.06]",  border: "border-[#39FF14]/25", rule: "bg-[#39FF14]",  gutter: "bg-[#39FF14]/10",  glow: "shadow-[0_0_8px_rgba(57,255,20,0.6)]" },
+  improvement: { icon: Lightbulb,     glyph: "~", color: "text-cyan-400",   bg: "bg-cyan-400/[0.06]",   border: "border-cyan-400/25",  rule: "bg-cyan-400",   gutter: "bg-cyan-400/10",   glow: "shadow-[0_0_8px_rgba(34,211,238,0.6)]" },
+  fix:         { icon: Bug,           glyph: "✓", color: "text-yellow-400", bg: "bg-yellow-400/[0.06]", border: "border-yellow-400/25", rule: "bg-yellow-400", gutter: "bg-yellow-400/10", glow: "shadow-[0_0_8px_rgba(250,204,21,0.6)]" },
+  breaking:    { icon: AlertTriangle, glyph: "!", color: "text-red-400",    bg: "bg-red-400/[0.06]",    border: "border-red-400/25",   rule: "bg-red-400",    gutter: "bg-red-400/10",    glow: "shadow-[0_0_8px_rgba(248,113,113,0.6)]" },
 };
 
 export default function ChangelogPage() {
@@ -125,21 +130,33 @@ export default function ChangelogPage() {
       <div className="max-w-3xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
 
-        {/* Title */}
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
-            <History className="text-[#39FF14]" size={22} />
+        {/* Title: a build-manifest header — a terminal prompt line, the big
+            title, and a readout of the current build. */}
+        <header className="relative mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl rise-in">
+          {/* Terminal chrome strip */}
+          <div className="flex items-center gap-2 px-4 py-2 border-b border-white/10 bg-black/30">
+            <span className="flex gap-1.5" aria-hidden="true">
+              <span className="w-2 h-2 rounded-full bg-red-400/70" />
+              <span className="w-2 h-2 rounded-full bg-yellow-400/70" />
+              <span className="w-2 h-2 rounded-full bg-[#39FF14]/70" />
+            </span>
+            <span className="font-mono text-xs text-white/40 truncate">release.log</span>
           </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              What&apos;s New
-            </h1>
-            <p className="text-white/50 text-base mt-2">Version history and release notes</p>
-          </div>
-          {authResolved && iAmAdmin && (
+          <div className="px-4 md:px-6 pt-4 pb-5">
+            <p className="font-mono text-xs text-white/40 truncate" aria-hidden="true">
+              <span className="text-[#39FF14]">$</span> git log --releases --newest-first
+            </p>
+            <div className="flex items-start gap-3 mt-2">
+              <div className="flex-1 min-w-0">
+                <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
+                  What&apos;s New
+                </h1>
+                <p className="text-white/50 text-base mt-2">Version history and release notes</p>
+              </div>
+              {authResolved && iAmAdmin && (
             <button
               onClick={() => setPreviewAsPlayer((v) => !v)}
-              className={`inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase rounded px-2 py-1 border transition-colors shrink-0 ${
+              className={`mt-1 inline-flex items-center gap-1.5 min-h-8 text-xs font-black tracking-widest uppercase rounded px-2 py-1 border transition-colors shrink-0 ${
                 showAdminItems
                   ? "text-cyan-400 bg-cyan-400/10 border-cyan-400/30 hover:bg-cyan-400/20"
                   : "text-yellow-400 bg-yellow-400/10 border-yellow-400/30 hover:bg-yellow-400/20"
@@ -154,8 +171,44 @@ export default function ChangelogPage() {
                 {showAdminItems ? "Admin" : "Preview"}
               </span>
             </button>
-          )}
-        </div>
+              )}
+            </div>
+
+            {/* Build readout: current version + how many releases are listed */}
+            {visibleEntries.length > 0 && (
+              <dl className="mt-4 grid grid-cols-2 gap-2 font-mono">
+                <div className="rounded-lg border border-[#39FF14]/25 bg-[#39FF14]/[0.06] px-3 py-2 min-w-0">
+                  <dt className="text-[11px] uppercase tracking-widest text-white/40">Current build</dt>
+                  <dd className="mt-0.5 flex items-center gap-1.5 text-sm md:text-base font-bold text-[#39FF14] truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)] animate-pulse shrink-0" aria-hidden="true" />
+                    v{visibleEntries[0].version}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 min-w-0">
+                  <dt className="text-[11px] uppercase tracking-widest text-white/40">Releases logged</dt>
+                  <dd className="mt-0.5 text-sm md:text-base font-bold text-white/85 truncate">
+                    {visibleEntries.length}
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            {/* Legend: the diff markers used down the log */}
+            <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5" aria-label="Key">
+              {TYPE_ORDER.map((type) => {
+                const config = typeConfig[type];
+                return (
+                  <li key={type} className="inline-flex items-center gap-1.5 text-xs text-white/50">
+                    <span className={`inline-flex items-center justify-center w-4 h-4 rounded font-mono text-[11px] font-black ${config.color} ${config.gutter}`} aria-hidden="true">
+                      {config.glyph}
+                    </span>
+                    {typeLabel(type)}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </header>
 
         {/* Player-preview banner — visible only to admins who toggled it on,
             so it's always obvious you're seeing the filtered view. */}
@@ -175,10 +228,13 @@ export default function ChangelogPage() {
         )}
 
         {/* Entries */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {comingUp.length > 0 && <ComingUp items={comingUp} />}
           {authResolved && visibleEntries.length === 0 && (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center">
+            <div className="bg-white/5 border border-dashed border-white/15 rounded-2xl p-6 text-center">
+              <p className="font-mono text-xs text-white/40 mb-2">
+                <span className="text-[#39FF14]">$</span> git log → 0 releases
+              </p>
               <p className="text-sm font-bold tracking-widest uppercase text-white/50">
                 No public updates yet
               </p>
@@ -207,9 +263,10 @@ export default function ChangelogPage() {
           ))}
         </div>
 
-        {/* Footer */}
-        <div className="mt-12 pt-8 border-t border-white/5">
-          <p className="text-sm text-white/40 text-center">
+        {/* Footer: end-of-log marker */}
+        <div className="mt-10 pt-6 border-t border-dashed border-white/10 text-center">
+          <p className="font-mono text-xs text-white/30 tracking-widest uppercase">— end of log —</p>
+          <p className="text-sm text-white/40 mt-2">
             Built with precision for your poker sessions. Updates released regularly.
           </p>
         </div>
@@ -221,17 +278,24 @@ export default function ChangelogPage() {
 /** What's in progress and what's planned, in the host's own words. Hidden when there's nothing. */
 function ComingUp({ items }: { items: ComingUpItem[] }) {
   const groups = [
-    { status: "in_progress" as const, label: "In progress", icon: Hammer, tone: "text-orange-300", chip: "bg-orange-400/10 border-orange-400/25" },
-    { status: "planned" as const, label: "Planned", icon: CalendarClock, tone: "text-yellow-300", chip: "bg-yellow-400/10 border-yellow-400/25" },
+    { status: "in_progress" as const, label: "In progress", marker: "wip", icon: Hammer, tone: "text-orange-300", chip: "bg-orange-400/[0.07] border-orange-400/30", gutter: "bg-orange-400/10" },
+    { status: "planned" as const, label: "Planned", marker: "todo", icon: CalendarClock, tone: "text-yellow-300", chip: "bg-yellow-400/[0.05] border-yellow-400/25", gutter: "bg-yellow-400/10" },
   ];
   return (
-    <section aria-labelledby="coming-up-heading" className="rounded-2xl border border-white/10 bg-white/5 p-4">
-      <h2 id="coming-up-heading" className="text-sm md:text-base font-black tracking-widest uppercase text-white">
+    // Dashed edges: these are staged, not shipped — nothing here has a version yet.
+    <section
+      aria-labelledby="coming-up-heading"
+      className="relative rounded-2xl border border-dashed border-white/20 bg-white/[0.03] backdrop-blur-xl p-4 md:p-5 rise-in"
+    >
+      <p className="font-mono text-xs text-white/40" aria-hidden="true">
+        <span className="text-orange-300">$</span> git status
+      </p>
+      <h2 id="coming-up-heading" className="mt-1 text-base md:text-lg font-black tracking-widest uppercase text-white">
         Coming up
       </h2>
-      <p className="text-xs text-white/50 mt-1">What the host is working on, from your feedback.</p>
+      <p className="text-xs text-white/50 mt-1">What the host is working on, from your feedback. Not released yet.</p>
       <div className="mt-4 space-y-4">
-        {groups.map(({ status, label, icon: Icon, tone, chip }) => {
+        {groups.map(({ status, label, marker, icon: Icon, tone, chip, gutter }) => {
           const list = items.filter((i) => i.status === status);
           if (list.length === 0) return null;
           return (
@@ -239,12 +303,23 @@ function ComingUp({ items }: { items: ComingUpItem[] }) {
               <div className={`flex items-center gap-2 mb-2 ${tone}`}>
                 <Icon size={14} aria-hidden="true" />
                 <h3 className="text-xs font-black tracking-widest uppercase">{label} ({list.length})</h3>
-                <div className="flex-1 h-px bg-white/5" />
+                <div className="flex-1 h-px border-t border-dashed border-white/10" />
               </div>
               <ul className="space-y-2">
                 {list.map((item, idx) => (
-                  <li key={`${status}-${idx}`} className={`px-3 py-2 rounded-md border text-sm text-white/85 leading-relaxed ${chip}`}>
-                    {item.note}
+                  <li
+                    key={`${status}-${idx}`}
+                    className={`flex items-stretch rounded-md border border-dashed overflow-hidden ${chip}`}
+                  >
+                    <span
+                      className={`shrink-0 w-11 flex justify-center pt-2.5 font-mono text-[10px] font-bold uppercase tracking-wider ${tone} ${gutter}`}
+                      aria-hidden="true"
+                    >
+                      {marker}
+                    </span>
+                    <span className="flex-1 min-w-0 px-3 py-2 text-sm text-white/85 leading-relaxed">
+                      {item.note}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -266,6 +341,7 @@ function versionLabel(versions: string[]): string {
 /**
  * One month of releases behind a sticky header. The header stays pinned while
  * you scroll through that month, and tapping it folds the whole month away.
+ * The month's release days hang off a timeline rail down the left side.
  */
 function MonthGroup({
   month, defaultOpen, stickyTop, children,
@@ -286,25 +362,36 @@ function MonthGroup({
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="w-full min-h-11 flex items-center justify-between gap-3 px-4 py-2 rounded-xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl hover:bg-[#161b24] transition-colors select-none"
+          className="group w-full min-h-11 flex items-center justify-between gap-3 pl-2 pr-4 py-2 rounded-xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl hover:bg-[#161b24] hover:border-[#39FF14]/25 transition-colors select-none"
         >
-          <span className="text-sm md:text-base font-black tracking-widest uppercase text-white truncate">
-            {month.label}
+          <span className="flex items-center gap-2.5 min-w-0">
+            {/* Branch marker: sits directly above the timeline rail */}
+            <span className="shrink-0 w-[26px] h-[26px] rounded-lg border border-[#39FF14]/25 bg-[#39FF14]/[0.07] flex items-center justify-center" aria-hidden="true">
+              <GitBranch size={15} className="text-[#39FF14]" />
+            </span>
+            <span className="text-sm md:text-base font-black tracking-widest uppercase text-white truncate">
+              {month.label}
+            </span>
           </span>
           <span className="flex items-center gap-3 shrink-0">
-            <span className="text-xs text-white/50 tracking-widest uppercase">
+            <span className="font-mono text-xs text-white/50 tracking-wider">
               {month.releaseCount} {month.releaseCount === 1 ? "release" : "releases"}
             </span>
             <ChevronDown
               size={18}
               aria-hidden="true"
-              className={`text-white/40 transition-transform ${open ? "rotate-180" : ""}`}
+              className={`text-white/40 group-hover:text-white/70 transition-transform ${open ? "rotate-180" : ""}`}
             />
           </span>
         </button>
       </h2>
       {open && (
-        <div id={bodyId} className="flex flex-col gap-4 mt-4">
+        <div id={bodyId} className="relative flex flex-col gap-4 mt-4 pl-8 md:pl-10">
+          {/* The timeline rail: bright at the newest end, fading out at the oldest */}
+          <div
+            className="absolute left-[21px] top-[-16px] bottom-0 w-px bg-gradient-to-b from-[#39FF14]/50 via-white/15 to-white/0"
+            aria-hidden="true"
+          />
           {children}
         </div>
       )}
@@ -325,67 +412,97 @@ function DayEntry({
   const merged = day.versions.length > 1;
   const counts = summariseCounts(day.items);
   const versions = versionLabel(day.versions);
+  const major = day.majorCount > 0;
   // A merged day can have a lot of taglines; list them only while it stays short.
   const tagline = merged
     ? day.summaries.length > 0 && day.summaries.length <= 4 ? day.summaries.join(" · ") : null
     : day.summaries[0] ?? null;
 
   return (
-    <CollapsibleSection
-      title={day.date}
-      defaultOpen={false}
-      subtitle={
-        // The "Latest" tag sits in the badge row, not beside the date, so the
-        // newest day's date lines up with the days below it on a phone.
-        <span className="flex flex-wrap items-center gap-1.5">
-          {isLatest && (
-            <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
-              Latest
-            </span>
-          )}
-          <ReleaseKindBadges day={day} />
-        </span>
-      }
-      rightSlot={
-        <div className="hidden sm:flex flex-col items-end gap-0.5 text-right">
-          <span className="text-xs font-mono text-white/40 uppercase tracking-widest">
-            {versions}
-            {merged && ` · ${day.versions.length} releases`}
+    <div className="relative">
+      {/* Commit node on the timeline rail, plus a short tick across to the card.
+          The newest day glows green; days with a major release get a cyan ring. */}
+      <span
+        className="absolute -left-[5px] md:-left-[13px] top-[25px] h-px w-[5px] md:w-[13px] bg-white/15"
+        aria-hidden="true"
+      />
+      <span
+        className={`absolute -left-[10.5px] md:-left-[18.5px] top-[20px] w-[11px] h-[11px] -translate-x-1/2 rounded-full border-2 ${
+          isLatest
+            ? "bg-[#39FF14] border-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.8)]"
+            : major
+              ? "bg-[#0E1117] border-cyan-400/80 shadow-[0_0_6px_rgba(34,211,238,0.4)]"
+              : "bg-[#0E1117] border-white/35"
+        }`}
+        aria-hidden="true"
+      >
+        {isLatest && <span className="absolute inset-0 rounded-full bg-[#39FF14] animate-ping opacity-60 motion-reduce:hidden" />}
+      </span>
+
+      <CollapsibleSection
+        title={day.date}
+        defaultOpen={false}
+        className={isLatest ? "shadow-[0_0_24px_rgba(57,255,20,0.08)]" : ""}
+        subtitle={
+          // The "Latest" tag sits in the badge row, not beside the date, so the
+          // newest day's date lines up with the days below it on a phone.
+          <span className="flex flex-wrap items-center gap-1.5">
+            {isLatest && (
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-bold tracking-wider uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" aria-hidden="true" />
+                Latest
+              </span>
+            )}
+            <ReleaseKindBadges day={day} />
           </span>
-          <span className="text-xs text-white/50 tracking-widest uppercase">{counts}</span>
+        }
+        rightSlot={
+          <div className="hidden sm:flex flex-col items-end gap-1 text-right">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/70 bg-black/30 border border-white/10 rounded px-1.5 py-0.5">
+              <Tag size={11} className="text-white/40" aria-hidden="true" />
+              {versions}
+              {merged && <span className="text-white/40">· {day.versions.length} releases</span>}
+            </span>
+            <span className="font-mono text-xs text-white/45">{counts}</span>
+          </div>
+        }
+      >
+        {/* Mobile-only release metadata, laid out like `git show` — stacked,
+            not side-by-side: a long version range ("v2.12.126 – v2.12.137 ·
+            11 releases") squeezed into half the row alongside the counts
+            wrapped into cramped, uneven lines. Full-width lines give each
+            enough room to stay on one. */}
+        <dl className="sm:hidden grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs mb-3 pb-3 border-b border-dashed border-white/10">
+          <dt className="text-white/35">tag</dt>
+          <dd className="text-white/75 min-w-0">
+            {versions}
+            {merged && <span className="text-white/40"> · {day.versions.length} releases</span>}
+          </dd>
+          <dt className="text-white/35">diff</dt>
+          <dd className="text-white/55 min-w-0">{counts}</dd>
+        </dl>
+
+        {/* Summary tagline(s), set like a commit message */}
+        {tagline && (
+          <p className="text-sm text-white/70 leading-relaxed mb-4 pl-3 border-l-2 border-white/15">
+            {tagline}
+          </p>
+        )}
+
+        {/* Items grouped by category, then by type within each */}
+        <div className="space-y-6">
+          {categoryGroups.map((group) => (
+            <CategorySection
+              key={group.name ?? "_uncategorised"}
+              name={group.name}
+              items={group.items}
+              showCategoryHeader={hasCategories && group.name !== null}
+              showAdminBadge={showAdminBadge}
+            />
+          ))}
         </div>
-      }
-    >
-      {/* Summary tagline(s) */}
-      {tagline && (
-        <p className="text-sm text-white/60 italic mb-4 -mt-1">{tagline}</p>
-      )}
-
-      {/* Mobile-only version strip — stacked, not side-by-side: a long
-          version range ("v2.12.126 – v2.12.137 · 11 releases") squeezed into
-          half the row alongside the counts wrapped into cramped, uneven
-          lines. Full-width lines give each enough room to stay on one. */}
-      <div className="sm:hidden flex flex-col gap-1 text-xs tracking-widest uppercase text-white/50 mb-3 pb-3 border-b border-white/5">
-        <span className="font-mono">
-          {versions}
-          {merged && ` · ${day.versions.length} releases`}
-        </span>
-        <span>{counts}</span>
-      </div>
-
-      {/* Items grouped by category, then by type within each */}
-      <div className="space-y-6">
-        {categoryGroups.map((group) => (
-          <CategorySection
-            key={group.name ?? "_uncategorised"}
-            name={group.name}
-            items={group.items}
-            showCategoryHeader={hasCategories && group.name !== null}
-            showAdminBadge={showAdminBadge}
-          />
-        ))}
-      </div>
-    </CollapsibleSection>
+      </CollapsibleSection>
+    </div>
   );
 }
 
@@ -407,14 +524,14 @@ function ReleaseKindBadges({ day }: { day: ChangelogDay }) {
 /**
  * "Major" (something new was added) in the cyan accent (neon green is taken by
  * "Latest"), "Minor" (only fixes and improvements) in a quiet neutral so it
- * doesn't compete with it.
+ * doesn't compete with it. Set in monospace, like a build tag.
  */
 function ReleaseKindBadge({ kind, count }: { kind: ReleaseKind; count?: number }) {
   const major = kind === "major";
   return (
     <span
       title={major ? "Added something new or changed how the app works" : "Only fixes and small improvements"}
-      className={`text-xs font-black tracking-widest uppercase rounded px-1.5 py-0.5 border shrink-0 ${
+      className={`font-mono text-xs font-bold tracking-wider uppercase rounded px-1.5 py-0.5 border shrink-0 ${
         major
           ? "text-cyan-300 bg-cyan-400/10 border-cyan-400/30 shadow-[0_0_8px_rgba(34,211,238,0.25)]"
           : "text-white/60 bg-white/5 border-white/15"
@@ -439,8 +556,9 @@ function CategorySection({
   return (
     <section>
       {showCategoryHeader && name && (
-        <h3 className="text-sm md:text-base font-black tracking-tight uppercase text-white mb-3 pb-2 border-b border-white/10">
-          {name}
+        <h3 className="flex items-baseline gap-2 text-sm md:text-base font-black tracking-tight uppercase text-white mb-3 pb-2 border-b border-white/10">
+          <span className="font-mono text-xs font-normal normal-case text-white/35" aria-hidden="true">scope:</span>
+          <span className="min-w-0">{name}</span>
         </h3>
       )}
 
@@ -454,27 +572,34 @@ function CategorySection({
           return (
             <div key={type}>
               <div className={`flex items-center gap-2 mb-2 ${config.color}`}>
-                <Icon size={14} />
+                <Icon size={14} aria-hidden="true" />
                 <h4 className="text-xs font-black tracking-widest uppercase">
-                  {typeLabel(type)} ({typeItems.length})
+                  {typeLabel(type)} <span className="font-mono font-bold opacity-70">({typeItems.length})</span>
                 </h4>
                 <div className="flex-1 h-px bg-white/5" />
               </div>
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {typeItems.map((item, itemIdx) => (
                   <motion.li
                     key={itemIdx}
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: Math.min(itemIdx, 10) * 0.03 }}
-                    className={`flex items-start gap-3 px-3 py-2 rounded-md ${config.bg} border ${config.border}`}
+                    // A diff line: coloured rule, marker gutter, then the text.
+                    className={`relative flex items-stretch rounded-md overflow-hidden border ${config.border} ${config.bg}`}
                   >
-                    <span className={`mt-1.5 w-1 h-1 rounded-full ${config.color.replace("text-", "bg-")} shrink-0`} />
-                    <div className="flex-1 min-w-0">
+                    <span className={`shrink-0 w-[3px] ${config.rule} ${config.glow}`} aria-hidden="true" />
+                    <span
+                      className={`shrink-0 w-7 flex justify-center pt-2 font-mono text-sm font-black select-none ${config.color} ${config.gutter}`}
+                      aria-hidden="true"
+                    >
+                      {config.glyph}
+                    </span>
+                    <div className="flex-1 min-w-0 px-3 py-2">
                       <p className="text-sm text-white/85 leading-relaxed">{item.text}</p>
                       {item.adminOnly && showAdminBadge && (
-                        <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-bold tracking-widest uppercase text-cyan-400/80">
-                          <Lock size={9} />
+                        <span className="inline-flex items-center gap-1 mt-1.5 font-mono text-xs font-bold tracking-wider uppercase text-cyan-300 bg-cyan-400/10 border border-cyan-400/25 rounded px-1.5 py-0.5">
+                          <Lock size={9} aria-hidden="true" />
                           Admin only — hidden from players
                         </span>
                       )}
