@@ -60,11 +60,21 @@ export default function RsvpButtons({
   if (status.kind === "done") {
     const isIn = status.response === "yes";
     return (
-      <div className="border-t border-[#39FF14]/20 -mx-6 sm:-mx-8 px-6 sm:px-8 pt-6 mt-2">
-        <div className="mx-auto mb-4 h-14 w-14 rounded-2xl bg-[#39FF14]/15 flex items-center justify-center">
-          <Check size={26} className="text-[#39FF14]" strokeWidth={2.5} aria-hidden="true" />
+      <div className="animate-fade-up">
+        {/* Rubber stamp across the stub */}
+        <div className="animate-count-pop mb-4 flex justify-center">
+          <div
+            className={`-rotate-6 inline-flex items-center gap-2 rounded-xl border-[3px] border-double px-4 py-1.5 font-mono text-sm font-black uppercase tracking-[0.3em] ${
+              isIn
+                ? "border-[#39FF14] text-[#39FF14] shadow-[0_0_24px_rgba(57,255,20,0.3)] bg-[#39FF14]/[0.06]"
+                : "border-white/50 text-white/70 bg-white/[0.04]"
+            }`}
+          >
+            <Check size={18} strokeWidth={3} aria-hidden="true" />
+            {isIn ? "Admitted" : "Seat released"}
+          </div>
         </div>
-        <p className="text-xl font-black text-[#39FF14] mb-1">
+        <p className={`text-xl font-black mb-1 ${isIn ? "text-[#39FF14]" : "text-white"}`}>
           {isIn ? "You're in!" : "Noted, see you next time"}
         </p>
         <p className="text-sm text-white/50 mb-6">
@@ -74,7 +84,7 @@ export default function RsvpButtons({
         <button
           type="button"
           onClick={() => submit(isIn ? "no" : "yes")}
-          className="w-full min-h-12 rounded-2xl bg-white/5 border border-white/15 text-white/60 font-bold text-sm hover:text-white hover:bg-white/10 transition-colors"
+          className="w-full min-h-12 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] px-4 text-sm font-bold text-white/60 transition-colors hover:border-white/35 hover:bg-white/10 hover:text-white"
         >
           Changed your mind? Switch to {isIn ? "I'm out" : "I'm in"}
         </button>
@@ -86,29 +96,36 @@ export default function RsvpButtons({
 
   return (
     <div>
-      <p className="text-sm font-bold text-white/70 mb-4">Are you in?</p>
+      <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.35em] text-white/55">
+        Are you in?
+      </p>
 
       <div className="flex flex-col gap-3">
         <button
           type="button"
           disabled={status.kind === "submitting"}
           onClick={() => submit("yes")}
-          className="w-full min-h-14 rounded-2xl bg-[#39FF14] text-black font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-shadow"
+          className="group relative w-full min-h-14 overflow-hidden rounded-2xl bg-[#39FF14] text-black font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,0.25)] transition-[box-shadow,transform] hover:shadow-[0_0_36px_rgba(57,255,20,0.45)] active:scale-[0.98] disabled:opacity-60"
         >
+          {/* Sheen sweep */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[300%]"
+          />
           {submitting === "yes" ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : "I'm in"}
         </button>
         <button
           type="button"
           disabled={status.kind === "submitting"}
           onClick={() => submit("no")}
-          className="w-full min-h-14 rounded-2xl bg-white/5 border border-white/15 text-white/70 font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 disabled:opacity-60 hover:bg-white/10 transition-colors"
+          className="w-full min-h-14 rounded-2xl bg-white/5 border border-white/15 text-white/70 font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 transition-[background-color,transform] hover:bg-white/10 active:scale-[0.98] disabled:opacity-60"
         >
           {submitting === "no" ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : "I'm out"}
         </button>
       </div>
 
       {status.kind === "error" && (
-        <p role="alert" className="text-sm text-red-400 mt-4">
+        <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
           {status.message}
         </p>
       )}
