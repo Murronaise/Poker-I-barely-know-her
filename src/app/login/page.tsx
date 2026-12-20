@@ -5,7 +5,16 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ChevronLeft, CheckCircle, Eye, EyeOff } from "lucide-react";
+import { CheckCircle, Eye, EyeOff, KeyRound } from "lucide-react";
+import {
+  ClubDoor,
+  DoorLoading,
+  DoorFooterLink,
+  doorInputClass,
+  doorLabelClass,
+  doorPrimaryClass,
+  doorRevealButtonClass,
+} from "@/app/(auth)/_components/ClubDoor";
 import { loginMessageFor } from "@/lib/login-messages";
 import { markFreshLogin } from "@/components/PollLoginPrompt";
 
@@ -102,116 +111,92 @@ export default function LoginPage() {
   };
 
   if (!authChecked) {
-    return (
-      <main className="flex-1 flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
-        <div className="text-white/40 text-sm tracking-widest uppercase">Loading…</div>
-      </main>
-    );
+    return <DoorLoading />;
   }
 
   return (
-    <main className="flex-1 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 py-5">
-      <Link
-        href="/"
-        className="absolute top-6 left-4 inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors"
-      >
-        <ChevronLeft size={18} />
-        <span>Back to Dashboard</span>
-      </Link>
+    <ClubDoor
+      backHref="/"
+      backLabel="Back to Dashboard"
+      plaque="Members' entrance"
+      title="Let yourself in"
+      subtitle="Sign in to RSVP and track your sessions"
+      emblem="keyhole"
+      slot="Members only"
+      footer={<DoorFooterLink prompt="Don't have an account?" href="/signup" cta="Sign up" />}
+    >
+      {success && (
+        <div className="bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
+          <CheckCircle size={18} className="text-[#39FF14] mt-0.5 shrink-0" />
+          <p className="text-sm font-semibold text-[#39FF14]">{success}</p>
+        </div>
+      )}
 
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none mb-2">
-            Login
-          </h1>
-          <p className="text-white/50 text-base">Sign in to RSVP and track your sessions</p>
+      <form onSubmit={handleLogin} className="space-y-4" noValidate>
+        <div>
+          <label htmlFor="login-email" className={doorLabelClass}>
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setError(""); }}
+            required
+            autoComplete="email"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "login-error" : undefined}
+            className={doorInputClass}
+            placeholder="you@example.com"
+          />
         </div>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8">
-          {success && (
-            <div className="bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-lg px-4 py-3 mb-4 flex items-start gap-3">
-              <CheckCircle size={18} className="text-[#39FF14] mt-0.5 shrink-0" />
-              <p className="text-sm font-semibold text-[#39FF14]">{success}</p>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="login-email" className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest">
-                Email
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                required
-                autoComplete="email"
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? "login-error" : undefined}
-                className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                placeholder="you@example.com"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label htmlFor="login-password" className="block text-xs font-bold text-white/50 uppercase tracking-widest">
-                  Password
-                </label>
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-semibold text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative">
-                <input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                  required
-                  autoComplete="current-password"
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "login-error" : undefined}
-                  className="w-full bg-black/40 border border-white/10 rounded-lg pl-4 pr-12 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]/50 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div id="login-error" role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
-                <p className="text-sm font-semibold text-red-400">{error}</p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label htmlFor="login-password" className={`${doorLabelClass} !mb-0`}>
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-semibold text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
             >
-              {loading ? "Logging in..." : "Login"}
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+              required
+              autoComplete="current-password"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
+              className={`${doorInputClass} pr-12`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className={doorRevealButtonClass}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
-          </form>
+          </div>
         </div>
 
-        <p className="text-center text-white/60 text-sm mt-6">
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="text-[#39FF14] hover:text-[#39FF14]/80 font-semibold">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </main>
+        {error && (
+          <div id="login-error" role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
+            <p className="text-sm font-semibold text-red-400">{error}</p>
+          </div>
+        )}
+
+        <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
+          <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
+    </ClubDoor>
   );
 }
