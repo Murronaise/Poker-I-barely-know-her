@@ -122,84 +122,116 @@ export default async function YearlyRecapPage({
 
   // ---- Render -------------------------------------------------------------
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
- 
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30">
-            <Trophy className="text-yellow-400" size={22} />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              {year} in Poker
+
+        {/* Title slide: the year, presented back */}
+        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-8 md:py-9 mb-4">
+          <div aria-hidden className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#39FF14]/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-cyan-400/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute top-8 right-10 w-24 h-24 rounded-full bg-yellow-400/10 blur-2xl" />
+
+          <div className="relative">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
+              <Trophy className="text-yellow-400" size={14} />
+              <span className="text-[10px] font-black tracking-[0.3em] uppercase text-white/70">
+                Wrapped · your year at the table
+              </span>
+            </div>
+
+            <h1 className="mt-4 font-black uppercase tracking-tighter">
+              <span className="block text-[5.5rem] md:text-[9rem] leading-[0.82] bg-gradient-to-br from-white via-[#39FF14] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
+                {year}
+              </span>
+              <span className="block text-3xl md:text-5xl leading-none mt-1 text-white">in Poker</span>
             </h1>
-            <p className="text-white/50 text-base mt-2">
-              {totalGames} session{totalGames === 1 ? "" : "s"} · {uniquePlayers} players · {formatCurrency(totalPot)} of chips moved
+
+            <p className="mt-4 text-sm md:text-base text-white/60 max-w-md">
+              <span className="text-white font-bold">{totalGames}</span> session{totalGames === 1 ? "" : "s"},{" "}
+              <span className="text-white font-bold">{uniquePlayers}</span> players and{" "}
+              <span className="text-[#39FF14] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
+              Here&rsquo;s how it went.
             </p>
           </div>
-        </div>
- 
-        {/* Big number cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-6">
-          {[
-            { label: "Sessions", value: String(totalGames), icon: Activity, color: "text-[#39FF14]" },
-            { label: "Pot moved", value: formatCurrency(totalPot), icon: Coins, color: "text-cyan-400" },
-            { label: "Food eaten", value: formatCurrency(totalFood), icon: Pizza, color: "text-orange-400" },
-            { label: "Players", value: String(uniquePlayers), icon: Users, color: "text-yellow-400" },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex items-center gap-3"
-            >
-              <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-                <s.icon className={s.color} size={16} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">
-                  {s.label}
-                </p>
-                <p className="text-lg md:text-xl font-black text-white truncate">{s.value}</p>
-              </div>
-            </div>
-          ))}
+        </header>
+
+        {/* By the numbers */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-10">
+          <NumberSlide
+            className="col-span-2"
+            label="Pot moved"
+            value={formatCurrency(totalPot)}
+            icon={<Coins className="text-cyan-400" size={16} />}
+            tone="text-cyan-400"
+            bloom="bg-cyan-400/25"
+            big
+          />
+          <NumberSlide
+            label="Sessions"
+            value={String(totalGames)}
+            icon={<Activity className="text-[#39FF14]" size={16} />}
+            tone="text-[#39FF14]"
+            bloom="bg-[#39FF14]/20"
+          />
+          <NumberSlide
+            label="Players"
+            value={String(uniquePlayers)}
+            icon={<Users className="text-yellow-400" size={16} />}
+            tone="text-yellow-400"
+            bloom="bg-yellow-400/20"
+          />
+          <NumberSlide
+            className="col-span-2 md:col-span-4"
+            label="Food eaten"
+            value={formatCurrency(totalFood)}
+            icon={<Pizza className="text-orange-400" size={16} />}
+            tone="text-orange-400"
+            bloom="bg-orange-500/20"
+            inline
+          />
         </div>
 
         <AwardsNight year={year} awards={awardsNight.awards} avatarMap={avatarMap} />
 
         {/* Player-of-the-year style cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <ChapterHeading kicker="The superlatives" title="Players of the year" icon={<Crown className="text-[#39FF14]" size={18} />} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
           <RecapCard
             title="Money Printer"
-            subtitle={`Net ${formatPence(moneyPrinter.netLifetime)}`}
+            value={formatPence(moneyPrinter.netLifetime)}
+            caption="net for the year"
             playerName={moneyPrinter.name}
             avatarUrl={avatarMap[moneyPrinter.name]}
-            accent="from-[#39FF14]/30 to-cyan-400/20 border-[#39FF14]/40"
-            icon={<Crown className="text-[#39FF14]" size={18} />}
+            tone="green"
+            icon={<Crown size={16} />}
           />
           <RecapCard
             title="The Pit"
-            subtitle={`Net ${formatPence(biggestLoser.netLifetime)}`}
+            value={formatPence(biggestLoser.netLifetime)}
+            caption="net for the year"
             playerName={biggestLoser.name}
             avatarUrl={avatarMap[biggestLoser.name]}
-            accent="from-red-500/30 to-orange-400/20 border-red-400/40"
-            icon={<TrendingUp className="text-red-400 rotate-180" size={18} />}
+            tone="red"
+            icon={<TrendingUp className="rotate-180" size={16} />}
           />
           <RecapCard
             title="Part of the Furniture"
-            subtitle={`${ironStomach.sessions} sessions`}
+            value={String(ironStomach.sessions)}
+            caption={`session${ironStomach.sessions === 1 ? "" : "s"} played`}
             playerName={ironStomach.name}
             avatarUrl={avatarMap[ironStomach.name]}
-            accent="from-blue-500/30 to-cyan-400/20 border-blue-400/40"
-            icon={<Calendar className="text-blue-400" size={18} />}
+            tone="blue"
+            icon={<Calendar size={16} />}
           />
           <RecapCard
             title="Food Gremlin"
-            subtitle={`${formatCurrency(foodie.food)} eaten`}
+            value={formatCurrency(foodie.food)}
+            caption="eaten"
             playerName={foodie.name}
             avatarUrl={avatarMap[foodie.name]}
-            accent="from-orange-500/30 to-yellow-400/20 border-orange-400/40"
-            icon={<Pizza className="text-orange-400" size={18} />}
+            tone="orange"
+            icon={<Pizza size={16} />}
           />
         </div>
 
@@ -210,64 +242,93 @@ export default async function YearlyRecapPage({
         />
 
         {/* Single-night peaks */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <ChapterHeading kicker="One night only" title="Single-night peaks" icon={<Zap className="text-cyan-400" size={18} />} />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
           {biggestSingleWin && (
             <PeakCard
               label="Biggest Single Win"
-              detail={`${biggestSingleWin.player} · ${biggestSingleWin.date}`}
+              who={biggestSingleWin.player}
+              date={biggestSingleWin.date}
               value={formatPence(biggestSingleWin.net)}
               accent="text-[#39FF14]"
+              edge="border-[#39FF14]/30"
               icon={<Zap className="text-[#39FF14]" size={14} />}
             />
           )}
           {biggestSingleLoss && (
             <PeakCard
               label="Biggest Single Loss"
-              detail={`${biggestSingleLoss.player} · ${biggestSingleLoss.date}`}
+              who={biggestSingleLoss.player}
+              date={biggestSingleLoss.date}
               value={formatPence(biggestSingleLoss.net)}
               accent="text-red-400"
+              edge="border-red-400/30"
               icon={<Zap className="text-red-400" size={14} />}
             />
           )}
           <PeakCard
             label="Biggest Pot"
-            detail={biggestPotGame.date}
+            date={biggestPotGame.date}
             value={formatCurrency(biggestPotGame.totalPot)}
             accent="text-cyan-400"
+            edge="border-cyan-400/30"
             icon={<Coins className="text-cyan-400" size={14} />}
           />
         </div>
 
-        {/* Full table — all players, sortable by net for the year */}
-        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
-          <header className="px-4 py-3 border-b border-white/10">
-            <h2 className="text-xs font-black tracking-widest uppercase text-white/70">
-              Year-end leaderboard
-            </h2>
-          </header>
+        {/* Full table — all players, sorted by net for the year. Kept as a
+            plain list for scannability; only the podium gets a tint. */}
+        <ChapterHeading kicker="The final word" title="Year-end standings" icon={<Trophy className="text-yellow-400" size={18} />} />
+        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-[10px] font-black tracking-widest uppercase text-white/35">
+            <div className="col-span-1 text-center">#</div>
+            <div className="col-span-6 sm:col-span-5">Player</div>
+            <div className="col-span-2 text-right">Nights</div>
+            <div className="hidden sm:block col-span-1 text-right">Food</div>
+            <div className="col-span-3 text-right">Net</div>
+          </div>
           <div className="divide-y divide-white/5">
             {[...aggs]
               .sort((a, b) => b.netLifetime - a.netLifetime)
-              .map((a, i) => (
+              .map((a, i) => {
+              const podium = i < 3;
+              const rankTone =
+                i === 0
+                  ? "bg-yellow-400/15 border-yellow-400/50 text-yellow-400"
+                  : i === 1
+                    ? "bg-white/10 border-white/30 text-white/80"
+                    : i === 2
+                      ? "bg-orange-400/10 border-orange-400/40 text-orange-300"
+                      : "border-transparent text-white/40";
+              return (
                 <Link
                   key={a.name}
                   href={`/profile/${encodeURIComponent(a.name.toLowerCase().replace(/ /g, "-"))}`}
-                  className="grid grid-cols-12 gap-3 px-4 py-3 items-center hover:bg-white/5 transition-colors"
+                  className={`relative grid grid-cols-12 gap-3 px-4 py-3 items-center hover:bg-white/5 transition-colors focus:outline-none focus-visible:bg-white/10 ${
+                    i === 0 ? "bg-gradient-to-r from-yellow-400/10 to-transparent" : ""
+                  }`}
                 >
-                  <div className="col-span-1 text-center font-black text-white/40 tabular-nums">
-                    {i === 0 ? <Crown size={14} className="text-yellow-400 inline" /> : `#${i + 1}`}
+                  {i === 0 && (
+                    <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[3px] bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.6)]" />
+                  )}
+                  <div className="col-span-1 flex justify-center">
+                    <span
+                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black tabular-nums ${podium ? "border" : ""} ${rankTone}`}
+                    >
+                      {i === 0 ? <Crown size={13} className="text-yellow-400" aria-label="1st" /> : i + 1}
+                    </span>
                   </div>
                   <div className="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
                     <PlayerAvatar
                       name={a.name}
                       avatarUrl={avatarMap[a.name]}
                       size={36}
-                      className="rounded-full border border-white/10 shrink-0"
+                      className={`rounded-full border shrink-0 ${i === 0 ? "border-yellow-400/60" : "border-white/10"}`}
                     />
                     <span className="font-bold text-sm md:text-base truncate">{a.name}</span>
                   </div>
                   <div className="col-span-2 text-right text-xs text-white/40 tabular-nums">
-                    {a.sessions}p
+                    {a.sessions}
                   </div>
                   <div className="hidden sm:block col-span-1 text-right text-xs text-orange-400/70 tabular-nums">
                     {formatCurrency(a.food)}
@@ -280,70 +341,141 @@ export default async function YearlyRecapPage({
                     {formatPence(a.netLifetime)}
                   </div>
                 </Link>
-              ))}
+              );
+            })}
           </div>
         </section>
+
+        <p className="text-center text-[10px] font-black tracking-[0.35em] uppercase text-white/30 pb-4">
+          That&rsquo;s a wrap on {year}
+        </p>
       </div>
     </main>
   );
 }
 
-function RecapCard({
-  title, subtitle, playerName, avatarUrl, accent, icon,
+function ChapterHeading({
+  kicker, title, icon,
 }: {
+  kicker: string;
   title: string;
-  subtitle: string;
-  playerName: string;
-  avatarUrl?: string;
-  accent: string;
   icon: React.ReactNode;
 }) {
   return (
+    <div className="flex items-center gap-3 mb-4">
+      <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0">{icon}</div>
+      <div className="min-w-0">
+        <p className="text-[10px] font-black tracking-[0.3em] uppercase text-white/45">{kicker}</p>
+        <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">{title}</h2>
+      </div>
+    </div>
+  );
+}
+
+function NumberSlide({
+  label, value, icon, tone, bloom, big, inline, className = "",
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  tone: string;
+  bloom: string;
+  big?: boolean;
+  inline?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4 md:p-5 ${
+        inline ? "flex items-center justify-between gap-3" : "flex flex-col justify-between min-h-[8.5rem]"
+      } ${className}`}
+    >
+      <div aria-hidden className={`pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full blur-3xl ${bloom}`} />
+      <div className="relative flex items-center gap-2 min-w-0">
+        <span className="p-1.5 rounded-lg bg-black/30 border border-white/5 shrink-0">{icon}</span>
+        <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">{label}</p>
+      </div>
+      <p
+        className={`relative font-black tabular-nums leading-none tracking-tight break-words ${tone} ${
+          big ? "text-5xl md:text-6xl mt-4" : inline ? "text-3xl md:text-4xl" : "text-5xl mt-4"
+        }`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+const RECAP_TONES = {
+  green: { text: "text-[#39FF14]", border: "border-[#39FF14]/40", grad: "from-[#39FF14]/20 to-cyan-400/5", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]" },
+  red: { text: "text-red-400", border: "border-red-400/40", grad: "from-red-500/20 to-orange-400/5", glow: "hover:shadow-[0_0_20px_rgba(248,113,113,0.35)]" },
+  blue: { text: "text-blue-400", border: "border-blue-400/40", grad: "from-blue-500/20 to-cyan-400/5", glow: "hover:shadow-[0_0_20px_rgba(96,165,250,0.35)]" },
+  orange: { text: "text-orange-400", border: "border-orange-400/40", grad: "from-orange-500/20 to-yellow-400/5", glow: "hover:shadow-[0_0_20px_rgba(251,146,60,0.35)]" },
+} as const;
+
+function RecapCard({
+  title, value, caption, playerName, avatarUrl, tone, icon,
+}: {
+  title: string;
+  value: string;
+  caption: string;
+  playerName: string;
+  avatarUrl?: string;
+  tone: keyof typeof RECAP_TONES;
+  icon: React.ReactNode;
+}) {
+  const t = RECAP_TONES[tone];
+  return (
     <Link
       href={`/profile/${encodeURIComponent(playerName.toLowerCase().replace(/ /g, "-"))}`}
-      className={`group rounded-2xl border bg-gradient-to-br ${accent} backdrop-blur-xl p-4 flex items-center gap-4 transition-transform hover:-translate-y-0.5`}
+      className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${t.grad} ${t.border} bg-white/5 backdrop-blur-xl p-4 md:p-5 flex flex-col transition-all hover:-translate-y-0.5 ${t.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40`}
     >
-      <PlayerAvatar
-        name={playerName}
-        avatarUrl={avatarUrl}
-        size={64}
-        className="rounded-full border-2 border-white/10 shrink-0"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 mb-1">
-          {icon}
-          <p className="text-xs font-black tracking-widest uppercase text-white/70 truncate">
-            {title}
-          </p>
-        </div>
-        <p className="text-lg md:text-xl font-black text-white truncate group-hover:text-white">
-          {playerName}
-        </p>
-        <p className="text-xs text-white/60 tabular-nums">{subtitle}</p>
+      <div className={`flex items-center gap-1.5 ${t.text}`}>
+        {icon}
+        <p className="text-xs font-black tracking-widest uppercase truncate">{title}</p>
+      </div>
+      <p className={`mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
+        {value}
+      </p>
+      <p className="text-xs text-white/55 mt-1.5">{caption}</p>
+      <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-3 min-w-0">
+        <PlayerAvatar
+          name={playerName}
+          avatarUrl={avatarUrl}
+          size={44}
+          className={`rounded-full border-2 shrink-0 ${t.border}`}
+        />
+        <p className="text-lg md:text-xl font-black text-white truncate">{playerName}</p>
       </div>
     </Link>
   );
 }
 
 function PeakCard({
-  label, detail, value, accent, icon,
+  label, who, date, value, accent, edge, icon,
 }: {
   label: string;
-  detail: string;
+  who?: string;
+  date: string;
   value: string;
   accent: string;
+  edge: string;
   icon: React.ReactNode;
 }) {
   return (
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3">
-      <div className="flex items-center gap-1.5 mb-1.5">
+    <div className={`relative overflow-hidden bg-white/5 backdrop-blur-xl border ${edge} rounded-2xl p-4`}>
+      <div className="flex items-center gap-1.5 mb-3">
         {icon}
-        <p className="text-xs font-black tracking-widest uppercase text-white/40 truncate">
+        <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">
           {label}
         </p>
       </div>
-      <p className={`text-xl font-black tabular-nums ${accent}`}>{value}</p>
-      <p className="text-xs text-white/50 truncate mt-0.5">{detail}</p>
+      <p className={`text-4xl font-black tabular-nums leading-none tracking-tight break-words ${accent}`}>{value}</p>
+      <p className="text-xs text-white/55 truncate mt-2">
+        {who && <span className="font-bold text-white/80">{who}</span>}
+        {who && " · "}
+        {date}
+      </p>
     </div>
   );
 }
