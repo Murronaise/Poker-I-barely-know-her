@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.163",
+    date: "December 20, 2026",
+    summary: "What's New reads like a release log",
+    items: [
+      { type: "improvement", text: "The What's New page now looks like a release log: a header showing the current version, and every release day hangs off a timeline running down the page, with the newest one glowing green." },
+      { type: "improvement", text: "Each change has a marker beside it, like a code diff: + for new features, ~ for improvements, ✓ for fixes and ! for breaking changes, in the same colours as before. There's a key at the top." },
+      { type: "improvement", text: "Coming up has dashed edges to show it isn't released yet, and each version number shows as a little tag." },
+    ],
+  },
+  {
     version: "2.12.162",
     date: "December 20, 2026",
     summary: "The How It Works guide reads like a player's handbook",
