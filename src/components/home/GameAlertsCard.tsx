@@ -19,6 +19,7 @@ import { Bell, ChevronDown, Smartphone, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToPush } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
+import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, ConsoleTile } from "./console-kit";
 
 const DISMISS_KEY = "pt:gameAlertsCardDismissed";
 
@@ -89,8 +90,9 @@ export default function GameAlertsCard() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="relative rounded-3xl p-5 bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_20px_rgba(57,255,20,0.2)]"
+      className={`${CONSOLE_PANEL} pl-5 pr-4 py-4 md:p-5 md:pl-6 bg-white/5 border-[#39FF14]/25 shadow-[0_0_20px_rgba(57,255,20,0.12)]`}
     >
+      <ConsoleRail tone="green" />
       <button
         type="button"
         onClick={dismiss}
@@ -101,11 +103,14 @@ export default function GameAlertsCard() {
       </button>
 
       <div className="flex items-start gap-3 pr-6">
-        <span className="p-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 shrink-0">
-          <Bell size={20} className="text-[#39FF14]" aria-hidden="true" />
-        </span>
+        <ConsoleTile tone="green">
+          <Bell size={20} className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" aria-hidden="true" />
+        </ConsoleTile>
         <div className="flex-1 min-w-0">
-          <h2 className="font-black uppercase tracking-wide text-base">Turn on game alerts</h2>
+          <ConsoleTag tone="grey">
+            Alerts <span className="text-white/60">· off</span>
+          </ConsoleTag>
+          <h2 className="mt-1 font-black uppercase tracking-wide text-base">Turn on game alerts</h2>
           <p className="text-sm text-white/60 mt-1 leading-relaxed">
             Get told the moment a night&apos;s confirmed, plus reminders and RSVP prompts — no more chasing
             people on WhatsApp.
@@ -118,7 +123,7 @@ export default function GameAlertsCard() {
           type="button"
           onClick={() => void turnOn()}
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 w-full min-h-11 px-4 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/20 hover:bg-[#39FF14]/30 text-[#39FF14] font-black tracking-widest uppercase text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 w-full min-h-11 px-4 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)] text-[#39FF14] font-mono font-bold tracking-[0.18em] uppercase text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Bell size={16} aria-hidden="true" />
           {busy ? "Turning on..." : "Turn on alerts"}
@@ -139,8 +144,8 @@ export default function GameAlertsCard() {
       </div>
 
       {showSteps && (
-        <div className="mt-3 pt-3 border-t border-white/10 text-xs text-white/50 space-y-1.5">
-          <p className="flex items-center gap-1.5 font-black tracking-widest uppercase text-white/40 mb-1">
+        <div className="mt-3 pt-3 border-t border-dashed border-white/10 text-xs text-white/50 space-y-1.5">
+          <p className="flex items-center gap-1.5 font-mono font-bold tracking-[0.18em] uppercase text-white/40 mb-1">
             <Smartphone size={12} className="text-[#39FF14]" aria-hidden="true" />
             iPhone needs the app installed first
           </p>

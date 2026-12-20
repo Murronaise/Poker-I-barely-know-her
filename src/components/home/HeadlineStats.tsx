@@ -8,6 +8,7 @@ import OverlappingCards from "@/components/icons/OverlappingCards";
 import PotBucket from "@/components/icons/PotBucket";
 import PotBucketFull from "@/components/icons/PotBucketFull";
 import { formatCurrency } from "@/lib/format";
+import { ConsoleHeader } from "./console-kit";
 
 type Props = {
   games: HistoricalGame[];
@@ -92,6 +93,17 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
 
   return (
       <div className="px-4 md:px-6 xl:px-12 shrink-0">
+        <div className="rise-in" style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}>
+          <ConsoleHeader
+            tone="cyan"
+            label="Totals"
+            right={
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-white/30">
+                All time
+              </span>
+            }
+          />
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {headlineStats.map((s, i) => (
             // Entrance is CSS (`rise-in`, on this wrapper) so it plays before

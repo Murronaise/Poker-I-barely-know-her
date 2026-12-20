@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.161",
+    date: "December 20, 2026",
+    summary: "The top of Home reads like a control console",
+    items: [
+      { type: "improvement", text: "The game banner, alerts card, balance chip, headline numbers and profit chart at the top of Home now share one look: a glowing coloured edge down the side and a small status label, so they read as one console." },
+      { type: "improvement", text: "The next-game banner shows the date as a little glowing readout, and a live game gets a red LIVE light." },
+    ],
+  },
+  {
     version: "2.12.160",
     date: "December 20, 2026",
     summary: "Game pages read like a post-game report",

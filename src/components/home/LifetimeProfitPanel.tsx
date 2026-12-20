@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
+import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "./console-kit";
 
 type Props = {
   players: { name: string; profit: number; magnitude: number }[];
@@ -17,11 +18,13 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
   return (
         <div
           style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}
-          className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 flex flex-col min-h-[320px] md:min-h-0"
+          className={`rise-in ${CONSOLE_PANEL} bg-white/5 border-white/10 pl-4 pr-3 py-3 md:p-5 md:pl-6 flex flex-col min-h-[320px] md:min-h-0`}
         >
+          <ConsoleRail tone="green" />
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
-            <div>
-              <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
+            <div className="min-w-0">
+              <ConsoleTag tone="green">P/L</ConsoleTag>
+              <h2 className="mt-1.5 text-base md:text-lg font-black tracking-widest uppercase">
                 Lifetime Profit
               </h2>
               <div className="text-sm text-white/40 mt-1 flex items-center gap-1">
@@ -38,9 +41,9 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
             </div>
             <Link
               href="/leaderboards"
-              className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 min-h-11 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-white/50 hover:text-[#39FF14] transition-colors"
             >
-              Full Leaderboard
+              <span className="hidden sm:inline">Full&nbsp;</span>Leaderboard
               <ChevronRight size={12} />
             </Link>
           </div>
