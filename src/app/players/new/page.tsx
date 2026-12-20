@@ -200,7 +200,6 @@ export default function NewPlayerPage() {
                       name={name || "?"}
                       avatarUrl={croppedPreview ?? avatarUrl}
                       size={128}
-                      className="w-full h-full"
                       position={{ x: 50, y: 50, scale: 1 }}
                     />
                   </div>
