@@ -320,7 +320,12 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
             onKeyDown={handleMarqueeKeyDown}
             onMouseEnter={() => { isPausedRef.current = true; }}
             onMouseLeave={() => { isPausedRef.current = false; }}
-            className={`dashboard-marquee-mask py-4 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/50 rounded-xl ${
+            // [contain:paint]: the row inside keeps re-transforming every RAF
+            // frame. Without its own paint containment boundary, that churn
+            // was forcing Chrome to re-sample backdrop-blur on OTHER cards
+            // elsewhere on the page (Season Race, the stat tiles) every
+            // frame too, flickering their top edge though they never move.
+            className={`dashboard-marquee-mask py-4 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/50 rounded-xl [contain:paint] ${
               isCoarsePointer
                 ? "overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 : "overflow-hidden cursor-grab active:cursor-grabbing"

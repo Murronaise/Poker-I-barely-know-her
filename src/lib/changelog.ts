@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.151",
+    date: "December 20, 2026",
+    summary: "Fixed the flicker properly this time",
+    items: [
+      { type: "fix", text: "The flicker wasn't the award cards themselves — it was their constant auto-scroll forcing Chrome to redraw other glass cards on the page (like Season Race), even though those cards never move. Fixed at the source." },
+    ],
+  },
+  {
     version: "2.12.150",
     date: "December 20, 2026",
     summary: "Fixed a flicker on the award cards",
