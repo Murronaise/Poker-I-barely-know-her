@@ -544,13 +544,12 @@ export default function ProfileClient({
                   isUploading ? "opacity-70" : ""
                 }`}
               >
-                <PlayerAvatar
-                  key={posBump}
-                  name={playerName}
-                  avatarUrl={avatarUrl}
-                  size={128}
-                  className="w-full h-full"
-                />
+                {/* Two exact sizes, not one responsive box: PlayerAvatar renders
+                    at a literal pixel size via inline style (className can't
+                    override that), so a single instance here would mismatch
+                    this wrapper's responsive width and clip off-center. */}
+                <PlayerAvatar key={posBump} name={playerName} avatarUrl={avatarUrl} size={84} className="md:hidden" />
+                <PlayerAvatar key={`${posBump}-md`} name={playerName} avatarUrl={avatarUrl} size={128} className="hidden md:block" />
               </div>
             </div>
             {allTimeRank && (

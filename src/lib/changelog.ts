@@ -27,6 +27,13 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.159",
+    date: "December 20, 2026",
+    items: [
+      { type: "fix", text: "Fixed profile pictures on the player card being cropped off-centre on phones." },
+    ],
+  },
+  {
     version: "2.12.158",
     date: "December 20, 2026",
     summary: "Player profiles become collectible player cards",
