@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.154",
+    date: "December 20, 2026",
+    summary: "The Rivals page gets a makeover",
+    items: [
+      { type: "improvement", text: "The Rivals page now looks like a fight poster: each player has their own corner (green and pink), their pictures sit in glowing rings, and the \"games finished ahead\" score sits in a VS badge between them. Whoever's up on money gets a little crown." },
+      { type: "improvement", text: "The bar showing who finishes ahead more often is now a tug-of-war with a halfway mark, and the stats underneath are grouped as the \"Tale of the tape\"." },
+      { type: "improvement", text: "The Running Net chart has glowing lines, a marked break-even line and a neater pop-up when you tap a game. Shared games are now numbered rounds, with a stripe and highlight showing who won each one." },
+      { type: "improvement", text: "The Most-played rivalries list is now a row of little fight tickets with the number of games together on the stub, and picking two players who've never played together shows an empty fight card instead of a plain message." },
+    ],
+  },
+  {
     version: "2.12.153",
     date: "December 20, 2026",
     summary: "The Me page gets a makeover",
