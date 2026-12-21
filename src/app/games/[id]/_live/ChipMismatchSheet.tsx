@@ -114,7 +114,8 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
   const parseEditPence = (raw: string | undefined, fallback: number | null): number => {
     if (raw === undefined) return Math.round((fallback ?? 0) * 100);
     const n = parseFloat(raw.trim().replace(",", "."));
-    return Number.isFinite(n) ? Math.round(n * 100) : 0;
+    // Never negative: the save refuses it, so "Done" must not accept it either.
+    return Number.isFinite(n) ? Math.max(0, Math.round(n * 100)) : 0;
   };
 
   const buyInPence = players.map((p) => Math.round(p.buyIn * 100));

@@ -2,22 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { saveLiveGameState, loadLiveGameState, type LiveGameSnapshot } from "@/lib/live-game-store";
+import {
+  clearLiveGameId,
+  clearLiveGameState,
+  getLiveGameIdIfFresh,
+  loadLiveGameState,
+  loadLiveGameSyncBase,
+  saveLiveGameState,
+  type LiveGameSnapshot,
+} from "@/lib/live-game-store";
 import {
   LiveGameSyncController,
   getLiveGameDeviceId,
   loadLiveGameFromCloud,
+  reconcileOnOpen,
   type LiveSyncConflict,
 } from "@/lib/live-games-db";
+import { isGameSaved } from "@/lib/games-db";
 import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
 import LoadingSession from "./LoadingSession";
+import { FinishedGameScreen } from "./ResultsScreen";
 
 const CONFLICT_TOAST_ID = "live-game-conflict";
 
 type Boot =
   | { phase: "loading" }
+  /** Already in history: show that, never a table that could overwrite it. */
+  | { phase: "finished" }
   | { phase: "ready"; snapshot: LiveGameSnapshot | null; key: number };
 
 /**
@@ -77,19 +90,39 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     let cancelled = false;
     const client = createSupabaseBrowserClient();
     void (async () => {
-      const res = await loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000);
+      const base = initialLocal ? loadLiveGameSyncBase(gameId) : null;
+      const [res, saved] = await Promise.all([
+        loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000),
+        isGameSaved(client, gameId),
+      ]);
       if (cancelled) return;
-      if (res.status === "found") {
-        const localStamp = initialLocal?.updatedAt ?? 0;
-        if (!initialLocal || res.row.updatedAtMs > localStamp) {
-          adoptRef.current(res.row);
-          toast.success("Restored your game from the cloud");
+      // The host may have kept editing while we waited.
+      const local = sync.getLocalSnapshot() ?? initialLocal;
+      const localUpdatedAt = initialLocal ? (local?.updatedAt ?? 0) : null;
+
+      if (saved) {
+        const reopened =
+          local?.meta?.reopened === true ||
+          (res.status === "found" && res.row.state.meta?.reopened === true);
+        // Edits that never reached the cloud stay on screen (End Game will
+        // refuse to overwrite the saved result); anything else is a leftover.
+        const unsavedHere = localUpdatedAt !== null && localUpdatedAt > (base?.updatedAtMs ?? 0);
+        if (!reopened && !unsavedHere) {
+          sync.stop();
+          clearLiveGameState(gameId);
+          if (getLiveGameIdIfFresh() === gameId) clearLiveGameId();
+          setBoot({ phase: "finished" });
           return;
         }
-        sync.setBaseline({ known: true, remoteMs: res.row.updatedAtMs, remoteVersion: res.row.version });
-      } else {
-        sync.setBaseline({ known: res.status === "none", remoteMs: null, remoteVersion: null });
       }
+
+      const plan = reconcileOnOpen({ localUpdatedAt, base, cloud: res, deviceId: getLiveGameDeviceId() });
+      if (plan.action === "adopt" && res.status === "found") {
+        adoptRef.current(res.row);
+        toast.success("Restored your game from the cloud");
+        return;
+      }
+      if (plan.action === "keep") sync.setBaseline(plan.baseline);
       setBoot((b) => (b.phase === "loading" ? { phase: "ready", snapshot: null, key: 0 } : b));
     })();
     return () => {
@@ -150,6 +183,7 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
   }, [gameId, sync]);
 
   if (boot.phase === "loading") return <LoadingSession />;
+  if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} />;
   return (
     <LiveGameBoard
       key={boot.key}

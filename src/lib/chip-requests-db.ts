@@ -127,6 +127,22 @@ export async function cancelChipCountRequest(client: SupabaseClient, id: string)
 }
 
 /**
+ * The "still pending" filter matches nothing when the player cancelled it or
+ * another host got there first. That isn't a database error, so it has to be
+ * spotted by the missing row: treating it as success would apply the chips twice.
+ */
+function updateOutcome(
+  data: unknown[] | null,
+  error: { message: string } | null,
+): { ok: true } | { ok: false; error: string } {
+  if (error) return { ok: false, error: error.message };
+  if (!data || data.length === 0) {
+    return { ok: false, error: "That request was already dealt with or cancelled." };
+  }
+  return { ok: true };
+}
+
+/**
  * Host-only: confirm a pending request, recording what the host actually
  * counted. `resolvedBy` is the host's own auth uid (fetched by the caller) —
  * RLS already restricts this update to an admin session either way.
@@ -135,7 +151,7 @@ export async function confirmChipCountRequest(
   client: SupabaseClient,
   args: { id: string; resolved: ChipRequestClaim; resolvedTotalPence: number; resolvedBy: string },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { error } = await client
+  const { data, error } = await client
     .from(TABLE)
     .update({
       status: "confirmed",
@@ -145,9 +161,9 @@ export async function confirmChipCountRequest(
       resolved_by: args.resolvedBy,
     })
     .eq("id", args.id)
-    .eq("status", "pending");
-  if (error) return { ok: false, error: error.message };
-  return { ok: true };
+    .eq("status", "pending")
+    .select("id");
+  return updateOutcome(data, error);
 }
 
 /** Host-only: decline a pending request. The player just sees "recount and resend". */
@@ -155,7 +171,7 @@ export async function rejectChipCountRequest(
   client: SupabaseClient,
   args: { id: string; resolved: ChipRequestClaim; resolvedTotalPence: number; resolvedBy: string },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { error } = await client
+  const { data, error } = await client
     .from(TABLE)
     .update({
       status: "rejected",
@@ -165,9 +181,9 @@ export async function rejectChipCountRequest(
       resolved_by: args.resolvedBy,
     })
     .eq("id", args.id)
-    .eq("status", "pending");
-  if (error) return { ok: false, error: error.message };
-  return { ok: true };
+    .eq("status", "pending")
+    .select("id");
+  return updateOutcome(data, error);
 }
 
 /**

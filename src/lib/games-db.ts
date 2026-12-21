@@ -375,6 +375,32 @@ export function resolveEditedPlayedAt(
 }
 
 /**
+ * Is this game already in history? `null` means it couldn't be checked, which
+ * callers must not read as "no".
+ */
+export async function isGameSaved(
+  client: SupabaseClient,
+  id: string,
+  timeoutMs = 6000,
+): Promise<boolean | null> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), timeoutMs);
+  try {
+    const { data, error } = await client
+      .from("games")
+      .select("id")
+      .eq("id", id)
+      .abortSignal(abort.signal)
+      .maybeSingle();
+    return error ? null : !!data;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Persist a finalized live game. Writes the parent row + all player rows in
  * one all-or-nothing step (falling back to separate writes until the
  * `save_game` migration is applied).

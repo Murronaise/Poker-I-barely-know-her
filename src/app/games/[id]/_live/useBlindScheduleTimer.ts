@@ -333,6 +333,10 @@ export function useBlindScheduleTimer(params: {
       toast.error("Big blind must be greater than the small blind.");
       return;
     }
+    if (tm < 1) {
+      toast.error("The level needs to last at least 1 minute.");
+      return;
+    }
 
     setSmallBlind(sb);
     setBigBlind(bb);

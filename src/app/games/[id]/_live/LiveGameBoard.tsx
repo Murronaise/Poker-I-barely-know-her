@@ -35,7 +35,7 @@ import { playSound, preloadGameSounds } from "@/lib/sound-pack";
 import SoundControl from "@/components/SoundControl";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
+import { isGameSaved, playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
 import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { DEFAULT_VENUE } from "@/lib/local-store";
@@ -70,7 +70,7 @@ import MoreMenu from "./MoreMenu";
 import UndoBanner, { type UndoBannerState } from "./UndoBanner";
 import { undoCashOutLabel } from "./rowStatus";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
-import ResultsScreen, { NoPlayersScreen } from "./ResultsScreen";
+import ResultsScreen, { NoPlayersScreen, type ResultsSaveState } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney } from "@/lib/money";
 import { nextLevelText } from "@/lib/blind-schedule";
@@ -78,6 +78,15 @@ import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 import { ChipStackTimer } from "@/components/ChipStackTimer";
 import DealAnimation from "./DealAnimation";
 import { markDealt, shouldDeal } from "@/lib/deal-animation";
+
+/** Give up waiting on a dead connection, so the host gets a retry button instead of a spinner. */
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timed out")), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
 
 export default function LiveGameBoard({
   gameId,
@@ -253,8 +262,14 @@ export default function LiveGameBoard({
   };
 
   const [showResults, setShowResults] = useState(false);
-  // Set once saveFinalizedGame succeeds; gates the end-screen Share button.
-  const [gameSaved, setGameSaved] = useState(false);
+  // Where End Game's save has got to. The results screen says so plainly, so
+  // a failed save can't pass for a finished one.
+  const [saveState, setSaveState] = useState<ResultsSaveState>("saving");
+  // The host went Back to Table after a successful save (see meta.reopened).
+  const [reopened, setReopened] = useState(restored?.meta?.reopened === true);
+  // True once this table is known to own the copy in history, i.e. ending it
+  // again may replace it. Otherwise an existing copy is never overwritten.
+  const ownsSavedGameRef = useRef(restored?.meta?.reopened === true);
   // True while End Game's save is in flight. The ref blocks a double tap in
   // the same tick (before React re-renders); the state greys the button.
   const [finalizing, setFinalizing] = useState(false);
@@ -418,6 +433,7 @@ export default function LiveGameBoard({
       seating ?? null,
       chips ?? null,
       schedule ?? null,
+      reopened,
     ]);
     const prev = lastContentRef.current;
     const changed = !prev || prev.key !== key;
@@ -434,6 +450,7 @@ export default function LiveGameBoard({
         venue,
         ...(defaultBuyIn > 0 ? { defaultBuyIn } : {}),
         ...(isTest ? { test: true } : {}),
+        ...(reopened ? { reopened: true } : {}),
       },
       players,
       events: serializedEvents,
@@ -458,7 +475,7 @@ export default function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule, reopened]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer
@@ -606,12 +623,12 @@ export default function LiveGameBoard({
         // split across players who didn't type a bad number.
         if (field === "cashOut") {
           if (val === "") return { ...p, cashOut: null };
-          const num = parseFloat(val);
+          const num = parseFloat(val.replace(",", "."));
           if (!Number.isFinite(num) || num < 0) return { ...p, cashOut: 0 };
           return { ...p, cashOut: num };
         }
         if (val === "") return { ...p, [field]: 0 };
-        const num = parseFloat(val);
+        const num = parseFloat(val.replace(",", "."));
         if (!Number.isFinite(num) || num < 0) return { ...p, [field]: 0 };
         return { ...p, [field]: num };
       })
@@ -1004,15 +1021,36 @@ export default function LiveGameBoard({
     }
     finalizingRef.current = true;
     setFinalizing(true);
+    setSaveState("saving");
     const browserClient = createSupabaseBrowserClient();
     const durationMinutes = calculateSessionDuration(events);
     void (async () => {
-      // Push the final cash-outs to the cloud copy and stop autosaving, so a
-      // failed finalize can still be recovered on any device and nothing
-      // re-creates the live row after it's deleted below.
-      await sync.pauseAndFlush().catch(() => {});
       try {
-        await saveFinalizedGame(browserClient, {
+        // Push the final cash-outs to the cloud copy, check no other device
+        // has changed or ended the game, and stop autosaving, so a failed
+        // finalize can still be recovered on any device and nothing
+        // re-creates the live row after it's deleted below.
+        const ready = await withTimeout(sync.prepareFinalize(), 20_000);
+        if (ready === "conflict") {
+          // Back to the table, where the "which copy?" prompt is showing.
+          setShowResults(false);
+          toast.error("Not saved yet: another device changed this game. Choose which version to keep, then tap End Game again.", {
+            duration: 10000,
+          });
+          return;
+        }
+        if (ready === "unreachable") throw new Error("couldn't reach the cloud copy");
+        if (!ownsSavedGameRef.current) {
+          const saved = await isGameSaved(browserClient, gameId);
+          if (saved === null) throw new Error("couldn't check whether the game is already saved");
+          if (saved) {
+            setSaveState("already-saved");
+            return;
+          }
+          // From here a retry may replace the copy: it can only be ours.
+          ownsSavedGameRef.current = true;
+        }
+        await withTimeout(saveFinalizedGame(browserClient, {
           id: gameId,
           // Dated by when the game STARTED, so a game that runs past
           // midnight stays on the night it was played.
@@ -1033,11 +1071,11 @@ export default function LiveGameBoard({
           // best-effort, after the save above already succeeded; see
           // saveFinalizedGame.
           events,
-        });
+        }), 30_000);
         clearGameStoreCache();
         clearLiveGameId();
         clearOfflineResumeGameId();
-        setGameSaved(true);
+        setSaveState("saved");
         toast.success("Game saved to history.");
         // Quietly push a "new personal best" to any player who just set one.
         notifyPersonalBests(gameId);
@@ -1046,11 +1084,8 @@ export default function LiveGameBoard({
         void sync.discardRemote();
       } catch (err) {
         sync.resume();
+        setSaveState("failed");
         console.error("[finalize] failed to save game:", err);
-        toast.error(
-          "Couldn't save the game — the live session is still recoverable from the dashboard. Try End Game again.",
-          { duration: 10000 },
-        );
       } finally {
         finalizingRef.current = false;
         setFinalizing(false);
@@ -1116,9 +1151,11 @@ export default function LiveGameBoard({
         players={players}
         venue={venue}
         isTest={isTest}
-        saved={gameSaved}
+        saveState={saveState}
+        onRetry={finalizeGame}
         chipDiscrepancyPence={chipDiscrepancyPence}
         onBackToTable={() => {
+          if (saveState === "saved") setReopened(true);
           setShowResults(false);
           sync.resume();
         }}

@@ -57,6 +57,10 @@ const toPence = (n: number | undefined): number | null =>
  * runs once per finished game, after the money-critical save has already
  * succeeded, never blocking anything the player is waiting on.
  *
+ * Ending a game, going Back to Table and ending it again calls this twice with
+ * the same events: ones already stored are matched up and skipped, so history
+ * never lists a rebuy twice.
+ *
  * Never throws. Logs and stops on the first failure (most likely because
  * the migration hasn't been applied yet, so the table doesn't exist) —
  * whatever rows already made it in are left as a partial log rather than
@@ -70,7 +74,26 @@ export async function saveGameEventLog(
   if (events.length === 0) return;
   try {
     const idMap = new Map<number, number>(); // live GameEvent.id -> db row id
+    const { data: stored, error: storedErr } = await client
+      .from(TABLE)
+      .select("id, event_type, player_name, label, occurred_at")
+      .eq("game_id", gameId);
+    if (storedErr) {
+      console.error(`[game-events] reading log for game ${gameId} failed (migration applied?):`, storedErr.message);
+      return;
+    }
+    const keyOf = (type: string, player: string | null, label: string, ms: number) =>
+      JSON.stringify([type, player, label, ms]);
+    const already = new Map<string, number>();
+    for (const r of (stored ?? []) as Pick<GameEventRow, "id" | "event_type" | "player_name" | "label" | "occurred_at">[]) {
+      already.set(keyOf(r.event_type, r.player_name, r.label, Date.parse(r.occurred_at)), r.id);
+    }
     for (const ev of events) {
+      const existingId = already.get(keyOf(ev.type, ev.player ?? null, ev.label, ev.ts.getTime()));
+      if (existingId !== undefined) {
+        idMap.set(ev.id, existingId);
+        continue;
+      }
       const payload = {
         game_id: gameId,
         event_type: ev.type,

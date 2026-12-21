@@ -24,8 +24,10 @@ import { isAdminDb } from "./auth";
 import {
   isLiveGameSnapshot,
   migrateLiveGameSnapshot,
+  saveLiveGameSyncBase,
   useLiveGameId,
   type LiveGameSnapshot,
+  type LiveGameSyncBase,
 } from "./live-game-store";
 
 const TABLE = "live_games";
@@ -216,10 +218,13 @@ export async function deleteLiveGame(
 }
 
 /**
- * Upsert with `fetch(..., { keepalive: true })` so the request survives the
- * tab closing. supabase-js has no keepalive option, so this talks to
- * PostgREST directly with the caller's cached access token. Returns null when
- * a keepalive request isn't possible (no env, body over the 64 KiB keepalive
+ * `save_live_game_cas` sent with `fetch(..., { keepalive: true })` so the
+ * request survives the tab closing. supabase-js has no keepalive option, so
+ * this talks to PostgREST directly with the caller's cached access token.
+ * Version-checked like every other save: a phone being locked must never
+ * replace what another device has written since. Resolves the written row, or
+ * null when nothing was written. Returns null (not a promise) when a
+ * keepalive request isn't possible (no env, body over the 64 KiB keepalive
  * budget, browser refused), so the caller can fall back to a normal save.
  */
 export function sendLiveGameKeepalive(
@@ -227,26 +232,37 @@ export function sendLiveGameKeepalive(
   snapshot: LiveGameSnapshot,
   deviceId: string,
   accessToken: string,
-): Promise<boolean> | null {
+  expectedVersion: number | null,
+): Promise<LiveGameRemoteMeta | null> | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey || typeof fetch === "undefined") return null;
-  const body = JSON.stringify(toRow(gameId, snapshot, deviceId));
+  const row = toRow(gameId, snapshot, deviceId);
+  const body = JSON.stringify({
+    p_id: row.id,
+    p_state: row.state,
+    p_device_id: row.device_id,
+    p_updated_at: row.updated_at,
+    p_expected_version: expectedVersion,
+  });
   if (new TextEncoder().encode(body).length > 60_000) return null;
   try {
-    return fetch(`${url}/rest/v1/${TABLE}?on_conflict=id`, {
+    return fetch(`${url}/rest/v1/rpc/save_live_game_cas`, {
       method: "POST",
       keepalive: true,
       headers: {
         apikey: anonKey,
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal",
       },
       body,
     })
-      .then((r) => r.ok)
-      .catch(() => false);
+      .then(async (r) => {
+        if (!r.ok) return null;
+        const res = (await r.json()) as { ok?: boolean; row?: MetaRow | null } | null;
+        return res?.ok && res.row ? metaFromRow(res.row) : null;
+      })
+      .catch(() => null);
   } catch {
     return null;
   }
@@ -299,6 +315,74 @@ export async function loadLiveGameFromCloud(
 // server components such as the admin home can call it too.
 import { fetchActiveLiveGame } from "./live-games-active";
 export { fetchActiveLiveGame };
+
+/** What LiveGameSyncController.setBaseline() needs to know about the cloud. */
+export type LiveGameBaseline = {
+  known: boolean;
+  remoteMs: number | null;
+  remoteVersion: number | null;
+  /** The cloud has moved on since this tab last matched it: ask before writing. */
+  diverged?: boolean;
+};
+
+/**
+ * Decide what a reopened game starts from, given the copy kept in this tab,
+ * the cloud version that copy was last in step with (`base`), and what the
+ * cloud holds now. Pure, so the "never lose an edit silently" rules are
+ * testable:
+ *
+ *  - nothing unsaved here → take the cloud copy if it has moved on;
+ *  - unsaved edits here and nobody else has written → keep ours and save it;
+ *  - unsaved edits here AND someone else has written → keep ours on screen
+ *    but mark it diverged, so the next save asks instead of overwriting;
+ *  - the row this tab had synced is gone → same, as "ended elsewhere".
+ */
+export function reconcileOnOpen(input: {
+  localUpdatedAt: number | null;
+  base: LiveGameSyncBase | null;
+  cloud: CloudLoadResult;
+  deviceId: string;
+}): { action: "adopt" } | { action: "keep"; baseline: LiveGameBaseline } {
+  const { localUpdatedAt, base, cloud, deviceId } = input;
+  const fromBase: LiveGameBaseline = {
+    known: true,
+    remoteMs: base?.updatedAtMs ?? null,
+    remoteVersion: base?.version ?? null,
+    diverged: true,
+  };
+
+  if (cloud.status === "unavailable") {
+    if (localUpdatedAt !== null && base) return { action: "keep", baseline: fromBase };
+    return { action: "keep", baseline: { known: false, remoteMs: null, remoteVersion: null } };
+  }
+  if (cloud.status === "none") {
+    if (localUpdatedAt !== null && base) return { action: "keep", baseline: fromBase };
+    return { action: "keep", baseline: { known: true, remoteMs: null, remoteVersion: null } };
+  }
+
+  const { row } = cloud;
+  if (localUpdatedAt === null) return { action: "adopt" };
+  const inStep: LiveGameBaseline = {
+    known: true,
+    remoteMs: row.updatedAtMs,
+    remoteVersion: row.version,
+  };
+  // This tab wrote the row itself (possibly without hearing back).
+  if (row.deviceId === deviceId) {
+    return row.updatedAtMs > localUpdatedAt ? { action: "adopt" } : { action: "keep", baseline: inStep };
+  }
+  if (base) {
+    if (row.version === base.version && row.updatedAtMs === base.updatedAtMs) {
+      return { action: "keep", baseline: inStep };
+    }
+    const unsavedHere = localUpdatedAt > base.updatedAtMs;
+    return unsavedHere ? { action: "keep", baseline: fromBase } : { action: "adopt" };
+  }
+  // Never synced from here (or a copy from before `base` was kept).
+  if (row.updatedAtMs > localUpdatedAt) return { action: "adopt" };
+  if (row.updatedAtMs === localUpdatedAt) return { action: "keep", baseline: inStep };
+  return { action: "keep", baseline: fromBase };
+}
 
 /** Tell same-tab listeners (navbar badge) that a live row came or went. */
 export function notifyLiveGamesChanged(): void {
@@ -455,8 +539,12 @@ export class LiveGameSyncController {
   private remoteVersion: number | null = null;
   /** Whether the cloud was reached when the game opened (or since). */
   private baselineKnown = false;
+  /** Cloud known to differ from what this tab last matched: always probe. */
+  private diverged = false;
   private ready = false;
   private paused = false;
+  /** Bumped by resume(), so an abandoned prepareFinalize() can't pause later. */
+  private finalizeRun = 0;
   private force = false;
   private blocked: Blocked | null = null;
   private conflict: LiveSyncConflict | null = null;
@@ -587,9 +675,11 @@ export class LiveGameSyncController {
     known: boolean;
     remoteMs: number | null;
     remoteVersion: number | null;
+    diverged?: boolean;
     adopted?: boolean;
   }): void {
     this.baselineKnown = opts.known;
+    this.diverged = opts.diverged === true;
     this.remoteMs = opts.remoteMs;
     this.remoteVersion = opts.remoteVersion;
     this.lastWrittenAt = opts.remoteMs ?? -Infinity;
@@ -601,8 +691,19 @@ export class LiveGameSyncController {
       this.clearTimers();
     }
     this.ready = true;
+    if (!this.diverged) this.rememberBase();
     if (this.isDirty()) this.schedule(this.debounceMs);
+    else if (this.diverged) void this.checkRemote();
     this.emit();
+  }
+
+  /** Keep the "last in step with" marker beside the local copy (see reconcileOnOpen). */
+  private rememberBase(): void {
+    if (!this.baselineKnown) return;
+    saveLiveGameSyncBase(
+      this.gameId,
+      this.remoteMs === null ? null : { version: this.remoteVersion, updatedAtMs: this.remoteMs },
+    );
   }
 
   /** Latest state from the page. Saves `debounceMs` after the last change. */
@@ -614,16 +715,23 @@ export class LiveGameSyncController {
 
   /**
    * Page is being hidden or unloaded: write now, with a keepalive request so
-   * it survives the tab closing. Skips the conflict probe (no time for a
-   * round trip), so it only runs once the baseline is known.
+   * it survives the tab closing. There's no time for the conflict probe, so
+   * the database's own version check guards it: if another device has written
+   * since, nothing is saved and the normal path asks what to do on return.
    */
   flushOnExit(snapshot: LiveGameSnapshot): void {
     this.latest = snapshot;
     if (!this.canWrite() || !this.isDirty() || isOffline()) return;
     const token = this.token;
     const req =
-      this.baselineKnown && token
-        ? sendLiveGameKeepalive(this.gameId, snapshot, this.deviceId, token)
+      this.baselineKnown &&
+      !this.diverged &&
+      !this.force &&
+      token &&
+      // A null version means "overwrite whatever is there", so only use it
+      // when there is known to be nothing there.
+      (this.remoteVersion !== null || this.remoteMs === null)
+        ? sendLiveGameKeepalive(this.gameId, snapshot, this.deviceId, token, this.remoteVersion)
         : null;
     if (!req) {
       void this.run();
@@ -631,11 +739,16 @@ export class LiveGameSyncController {
     }
     this.clearDebounce();
     const stamp = stampOf(snapshot);
-    void req.then((ok) => {
-      if (ok) {
+    void req.then((written) => {
+      if (written) {
         const created = this.remoteMs === null;
         this.lastWrittenAt = Math.max(this.lastWrittenAt, stamp);
-        this.remoteMs = stamp;
+        // A later save may have landed while this one was in flight.
+        if (this.remoteVersion === null || written.version > this.remoteVersion) {
+          this.remoteMs = written.updatedAtMs;
+          this.remoteVersion = written.version;
+          this.rememberBase();
+        }
         this.lastSavedAt = Date.now();
         this.pendingDelete = false;
         if (created) notifyLiveGamesChanged();
@@ -669,8 +782,54 @@ export class LiveGameSyncController {
     this.emit();
   }
 
+  /**
+   * End Game: get the final numbers into the cloud copy and make sure no
+   * other device has changed or ended the game, then stop autosaving.
+   *
+   *  - "ok": safe to save the finished game.
+   *  - "conflict": another device got there first; the prompt is showing.
+   *  - "unreachable": couldn't check. Nothing should be finalized blind.
+   */
+  async prepareFinalize(): Promise<"ok" | "conflict" | "unreachable"> {
+    if (this.blocked === "conflict") {
+      this.reprompt();
+      return "conflict";
+    }
+    const run = ++this.finalizeRun;
+    // A write already in flight may predate the last cash-out, so keep going
+    // until nothing is left to send (bounded: a dead connection gives up).
+    for (let i = 0; i < 3 && this.canWrite() && !isOffline(); i++) {
+      if (!this.isDirty() && !this.inFlight) break;
+      this.clearDebounce();
+      await (this.isDirty() ? this.run() : this.inFlight);
+    }
+    // save() may have changed this while we waited (TS can't see that).
+    const blocked = this.blocked as Blocked | null;
+    if (blocked === "conflict") return "conflict";
+    if (!blocked) {
+      if (isOffline() || this.isDirty()) return "unreachable";
+      let remote: LiveGameRemoteMeta | null;
+      try {
+        remote = await fetchLiveGameMeta(this.client, this.gameId);
+      } catch {
+        return "unreachable";
+      }
+      const reason = this.latest ? this.detectConflict(remote, this.latest) : null;
+      if (reason) {
+        await this.raiseConflict(reason);
+        return "conflict";
+      }
+    }
+    if (run !== this.finalizeRun) return "unreachable";
+    this.paused = true;
+    this.clearTimers();
+    this.emit();
+    return "ok";
+  }
+
   /** Back to the table (or the finalize failed): autosave again. */
   resume(): void {
+    this.finalizeRun++;
     this.paused = false;
     this.pendingDelete = false;
     if (this.isDirty()) this.schedule(this.debounceMs);
@@ -692,6 +851,7 @@ export class LiveGameSyncController {
       await deleteLiveGame(this.client, this.gameId);
       this.remoteMs = null;
       this.remoteVersion = null;
+      this.rememberBase();
       this.pendingDelete = false;
       notifyLiveGamesChanged();
     } catch {
@@ -796,21 +956,14 @@ export class LiveGameSyncController {
       if (!this.force) {
         const reason = this.detectConflict(remote, snap);
         if (reason) {
-          this.blocked = "conflict";
-          // Meta has no `state`; fetch the full row so the prompt can list
-          // per-player differences. Best effort — a failed fetch still
-          // surfaces the conflict, just without a diff.
-          let remoteState: LiveGameSnapshot | null = null;
-          try {
-            remoteState = (await fetchLiveGame(this.client, this.gameId))?.state ?? null;
-          } catch {
-            // Ignored — see comment above.
-          }
-          this.conflict = { reason, remoteState };
-          this.saving = false;
-          this.emit();
-          this.conflictHandler?.(this.conflict);
+          await this.raiseConflict(reason);
           return;
+        }
+        if (remote?.deviceId === this.deviceId) {
+          // Our own write, possibly one whose reply never arrived (screen
+          // locked mid-request): it's not a conflict, just catch up with it.
+          this.remoteMs = remote.updatedAtMs;
+          this.remoteVersion = remote.version;
         }
       }
       // The game may have been paused (End Game) or adopted while we waited.
@@ -841,6 +994,8 @@ export class LiveGameSyncController {
         this.remoteMs = cas.row?.updatedAtMs ?? stamp;
         this.remoteVersion = cas.row?.version ?? null;
         this.baselineKnown = true;
+        this.diverged = false;
+        this.rememberBase();
         this.force = false;
         this.retryCount = 0;
         this.pendingDelete = false;
@@ -857,10 +1012,16 @@ export class LiveGameSyncController {
           this.remoteMs = cas.row.updatedAtMs;
           this.remoteVersion = cas.row.version;
         }
+        // Lost the race to this tab's own exit save: still dirty, so the
+        // `finally` below simply tries again with the new version.
+        if (cas.row?.deviceId === this.deviceId) return;
         this.blocked = "conflict";
         // The CAS RPC already returns the full current row — no extra
         // fetch needed here, unlike the probe path above.
-        this.conflict = { reason: "changed-elsewhere", remoteState: cas.row?.state ?? null };
+        this.conflict = {
+          reason: cas.row ? "changed-elsewhere" : "ended-elsewhere",
+          remoteState: cas.row?.state ?? null,
+        };
         this.saving = false;
         this.emit();
         this.conflictHandler?.(this.conflict);
@@ -935,15 +1096,27 @@ export class LiveGameSyncController {
     }
     if (!this.canWrite() || this.isDirty() || !this.latest) return;
     const reason = this.detectConflict(remote, this.latest);
-    if (!reason) return;
+    if (!reason) {
+      this.diverged = false;
+      return;
+    }
+    await this.raiseConflict(reason);
+  }
+
+  /** Stop saving and ask the host which copy to keep. */
+  private async raiseConflict(reason: LiveSyncConflictReason): Promise<void> {
     this.blocked = "conflict";
+    // Meta has no `state`; fetch the full row so the prompt can list
+    // per-player differences. Best effort — a failed fetch still surfaces the
+    // conflict, just without a diff.
     let remoteState: LiveGameSnapshot | null = null;
     try {
       remoteState = (await fetchLiveGame(this.client, this.gameId))?.state ?? null;
     } catch {
-      // Best effort — see the matching comment in save().
+      // Ignored — see comment above.
     }
     this.conflict = { reason, remoteState };
+    this.saving = false;
     this.emit();
     this.conflictHandler?.(this.conflict);
   }

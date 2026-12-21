@@ -163,6 +163,12 @@ export type LiveGameSnapshot = {
     test?: boolean;
     /** Epoch ms the test game was ended (results screen reached). */
     testEndedAt?: number;
+    /**
+     * Set when the host went Back to Table AFTER the game was saved. Without
+     * it, a live copy of a game that's already in `games` is treated as a
+     * leftover and never opened as a table again.
+     */
+    reopened?: boolean;
   };
   players: {
     name: string;
@@ -310,8 +316,41 @@ export function loadLiveGameState(id: string): LiveGameSnapshot | null {
   }
 }
 
+/**
+ * The cloud copy this tab last matched: the row's `version` and `updated_at`.
+ * Kept beside the snapshot so a reload can still tell "I have edits the cloud
+ * hasn't seen" and "another device has saved since" apart.
+ */
+export type LiveGameSyncBase = { version: number | null; updatedAtMs: number };
+
+const SYNC_KEY_PREFIX = "liveGameSync:";
+
+export function saveLiveGameSyncBase(id: string, base: LiveGameSyncBase | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (base) sessionStorage.setItem(`${SYNC_KEY_PREFIX}${id}`, JSON.stringify(base));
+    else sessionStorage.removeItem(`${SYNC_KEY_PREFIX}${id}`);
+  } catch {
+    // Same as saveLiveGameState: never break the game over storage.
+  }
+}
+
+export function loadLiveGameSyncBase(id: string): LiveGameSyncBase | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(`${SYNC_KEY_PREFIX}${id}`);
+    if (!raw) return null;
+    const b = JSON.parse(raw) as Partial<LiveGameSyncBase> | null;
+    if (!b || typeof b.updatedAtMs !== "number") return null;
+    return { version: typeof b.version === "number" ? b.version : null, updatedAtMs: b.updatedAtMs };
+  } catch {
+    return null;
+  }
+}
+
 export function clearLiveGameState(id: string): void {
   if (typeof window === "undefined") return;
+  saveLiveGameSyncBase(id, null);
   try {
     sessionStorage.removeItem(stateKey(id));
   } catch {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, ChevronLeft, Coins, Repeat, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { CountInput } from "@/components/host-tools/ChipCounter";
@@ -168,6 +169,8 @@ export default function ChipRequestsPanel({
       if (result.ok) {
         onApplyFinalCount(selected.playerName, hostCounts);
         navigator.vibrate?.(10);
+      } else {
+        toast.error(`Nothing was changed. ${result.error}`);
       }
     } else {
       const resolved: ChipRequestClaim = { giving: hostGiving, receiving: hostReceiving };
@@ -176,6 +179,8 @@ export default function ChipRequestsPanel({
       if (result.ok) {
         onApplyExchange(selected.playerName, hostGiving, hostReceiving);
         navigator.vibrate?.(10);
+      } else {
+        toast.error(`Nothing was changed. ${result.error}`);
       }
     }
     setBusy(false);
@@ -195,7 +200,8 @@ export default function ChipRequestsPanel({
       selected.kind === "final_count" ? { counts: hostCounts } : { giving: hostGiving, receiving: hostReceiving };
     const resolvedTotalPence =
       selected.kind === "final_count" ? stackPence(chipSet, hostCounts) : stackPence(chipSet, hostGiving);
-    await rejectChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
+    const result = await rejectChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
+    if (!result.ok) toast.error(`Couldn't decline it. ${result.error}`);
     setBusy(false);
     setSelectedId(null);
   };
