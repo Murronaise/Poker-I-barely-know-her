@@ -305,4 +305,36 @@ describe("boardThreats — what beats the current hand on this board", () => {
       expect(qualifyingCount).toBe(3 + 6 + 6 + 3 + 2); // KK, 10+K, 10+8, 88, 10+5h
     });
   });
+
+  describe("on a board with two separate pairs, full house via only ONE shared card", () => {
+    // Eights full of Fives, board pairs the 8s AND the 6s. The only unseen
+    // 8 (8s) beats this, but ONLY when paired with a 6 (to make eights full
+    // of sixes) — paired with a dead card it only makes trips. A rank-only
+    // description ("Anyone holding an 8") would wrongly include those dead
+    // pairings too; this is the bug Toby found live.
+    const hole = cards(["5s", "5h", "9d", "8c"]);
+    const board = cards(["6h", "5d", "8d", "8h", "6c"]);
+
+    it("does not overclaim 'anyone holding an 8' — only an 8 WITH a 6 wins", () => {
+      const result = boardThreats("omaha", hole, board);
+      expect(result.current.category).toBe(HandCategory.FullHouse);
+      expect(result.current.tiebreak).toEqual([8, 5]);
+      const fullHouse = result.threats.find((t) => t.category === HandCategory.FullHouse)!;
+      expect(fullHouse.reason).not.toMatch(/anyone holding/i);
+      expect(fullHouse.reason).toBe("e.g. a 6 with an 8");
+    });
+
+    it("still finds quads as a single-combo threat", () => {
+      const result = boardThreats("omaha", hole, board);
+      const quads = result.threats.find((t) => t.category === HandCategory.FourOfAKind)!;
+      expect(quads.reason).toBe("Both remaining Sixes");
+    });
+
+    it("a pocket pair of tens does NOT beat this — only two pair, nowhere near a full house", () => {
+      const tens = cards(["10s", "10h"]);
+      const value = bestOmahaHand(tens, board);
+      expect(value.category).toBe(HandCategory.TwoPair);
+      expect(compareHandValues(value, bestOmahaHand(hole, board))).toBeLessThan(0);
+    });
+  });
 });

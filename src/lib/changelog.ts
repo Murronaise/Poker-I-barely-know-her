@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.179",
+    date: "December 21, 2026",
+    summary: "Fixed a misleading \"Could lose to\" example on paired boards",
+    items: [
+      { type: "fix", text: "On a board that pairs twice (like two 8s and two 6s), the Hand Helper could suggest \"anyone holding an 8\" beats you, when really only an 8 paired with a specific other card does. It now only makes that general claim when it's actually true for any partner card, and shows a specific example otherwise." },
+    ],
+  },
+  {
     version: "2.12.178",
     date: "December 21, 2026",
     summary: "Hand Helper's \"Could lose to\" now catches bigger hands of your own category",

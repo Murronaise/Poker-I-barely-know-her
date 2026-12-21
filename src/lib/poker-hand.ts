@@ -333,7 +333,20 @@ export interface BoardThreats {
 
 const RARE_AT_OR_BELOW = 3;
 
-function describeThreat(category: HandCategory, qualifying: Card[][]): ThreatInfo {
+// "8" and "Ace" are the only rank labels that need "an" instead of "a".
+const NEEDS_AN = new Set(["8", "A"]);
+function withArticle(label: string): string {
+  return `${NEEDS_AN.has(label) ? "an" : "a"} ${label}`;
+}
+
+interface ThreatContext {
+  variant: Variant;
+  board: Card[];
+  current: HandValue;
+  unseen: Card[];
+}
+
+function describeThreat(category: HandCategory, qualifying: Card[][], ctx: ThreatContext): ThreatInfo {
   const label = categoryName(category);
   const likelihood: ThreatInfo["likelihood"] = qualifying.length <= RARE_AT_OR_BELOW ? "rare" : "possible";
 
@@ -346,20 +359,44 @@ function describeThreat(category: HandCategory, qualifying: Card[][]): ThreatInf
     return { category, label, reason, likelihood, cards: [a, b] };
   }
 
-  const commonRank = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].find((r) =>
-    qualifying.every((combo) => combo.some((card) => card.rank === r)),
-  );
+  // "Anyone holding a <rank>" (or "any two <suit>") is only true if EVERY
+  // unseen card of that rank/suit reaches AT LEAST this category — and still
+  // beats the current hand — no matter what the OTHER hole card turns out to
+  // be. Checking "beats current" alone isn't enough: a rank can guarantee
+  // SOME improvement (e.g. a 9 always makes at least trips here) without
+  // guaranteeing THIS category (a flush needs two hearts, not a 9), which
+  // would misattribute the claim to the wrong threat row. And a lone 8
+  // alongside a board pair of 8s is the opposite trap: it only completes a
+  // BIGGER full house when the second card also happens to pair something,
+  // so "anyone holding an 8" would wrongly include an 8 paired with a dead
+  // card that only makes trips.
+  const reachesThisThreat = (combo: Card[]) => {
+    const value = bestHand(ctx.variant, combo, ctx.board);
+    return value.category >= category && compareHandValues(value, ctx.current) > 0;
+  };
+
+  const commonRank = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].find((r) => {
+    const rCards = ctx.unseen.filter((card) => card.rank === r);
+    if (rCards.length === 0) return false;
+    return rCards.every((rCard) =>
+      ctx.unseen.every((other) => cardKey(other) === cardKey(rCard) || reachesThisThreat([rCard, other])),
+    );
+  });
   if (commonRank !== undefined) {
     return {
       category,
       label,
-      reason: `Anyone holding a ${rankLabel(commonRank)}`,
+      reason: `Anyone holding ${withArticle(rankLabel(commonRank))}`,
       likelihood,
       cards: [{ rank: commonRank, suit: null }],
     };
   }
 
-  const commonSuit = SUITS.find((s) => qualifying.every((combo) => combo.every((card) => card.suit === s)));
+  const commonSuit = SUITS.find((s) => {
+    const sCards = ctx.unseen.filter((card) => card.suit === s);
+    if (sCards.length < 2) return false;
+    return sCards.every((card) => sCards.every((other) => other === card || reachesThisThreat([card, other])));
+  });
   if (commonSuit !== undefined) {
     return {
       category,
@@ -380,7 +417,7 @@ function describeThreat(category: HandCategory, qualifying: Card[][]): ThreatInf
   return {
     category,
     label,
-    reason: `e.g. a ${rankLabel(a.rank)} with a ${rankLabel(b.rank)}`,
+    reason: `e.g. ${withArticle(rankLabel(a.rank))} with ${withArticle(rankLabel(b.rank))}`,
     likelihood,
     cards: [a, b],
   };
@@ -412,8 +449,9 @@ export function boardThreats(variant: Variant, holeCards: Card[], board: Card[])
       byCategory.set(value.category, list);
     }
   }
+  const threatCtx: ThreatContext = { variant, board, current, unseen };
   const threats = [...byCategory.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([category, qualifying]) => describeThreat(category, qualifying));
+    .map(([category, qualifying]) => describeThreat(category, qualifying, threatCtx));
   return { current, ceiling, threats };
 }
