@@ -10,6 +10,7 @@ import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { formatMoney } from "@/lib/money";
+import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
 // the latest events, readable from across the room. Landscape first; stacks
@@ -295,6 +296,9 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
   const events = [...snapshot.events].reverse().slice(0, 6);
   const venue = snapshot.meta?.venue;
+  // Blind schedule, when the host set one (without it the next level doubles).
+  const onBreak = isOnBreak(snapshot.schedule);
+  const nextText = nextLevelText(snapshot.schedule, smallBlind, bigBlind, money);
   const stale = now - feed.row.updatedAtMs > 5 * 60_000;
 
   const clockColor = expired || lastMinute ? "text-red-500" : paused ? "text-white/45" : "text-white";
@@ -315,8 +319,8 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   // The crawl repeats the essentials so a glance at the bottom of the screen
   // is enough: level, blinds, players, pot, then the last few events.
   const crawl = [
-    { key: "lvl", text: `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
-    { key: "next", text: `Next ${money(smallBlind * 2)} / ${money(bigBlind * 2)}`, tone: "text-white/60" },
+    { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
+    { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
     { key: "pot", text: `Pot ${money(summary.pot)}`, tone: "text-[#39FF14]" },
     ...events.slice(0, 4).map((ev) => ({ key: `ev-${ev.id}`, text: ev.label, tone: eventColor(ev.type) })),
@@ -370,7 +374,13 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           <div aria-hidden className={SCANLINES} />
           <div className="relative z-10 h-full flex flex-col items-center justify-center text-center gap-[1.4vh] px-[2vw]">
             <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black tracking-[0.3em] uppercase text-white/55">
-              Level <span className="text-white tabular-nums">{blindLevel}</span>
+              {onBreak ? (
+                <span className="text-amber-300">Break</span>
+              ) : (
+                <>
+                  Level <span className="text-white tabular-nums">{blindLevel}</span>
+                </>
+              )}
             </p>
             <div role="timer" aria-label={paused ? "Clock paused" : "Time left in this level"}>
               <ScoreDigits
@@ -410,7 +420,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
               ))}
             </div>
             <p className="font-bold tracking-widest uppercase text-white/45 tabular-nums text-[min(2.6vw,4.4vh)]">
-              Next <span className="text-white/70">{money(smallBlind * 2)} / {money(bigBlind * 2)}</span>
+              Next <span className="text-white/70">{nextText}</span>
             </p>
           </div>
         </motion.section>

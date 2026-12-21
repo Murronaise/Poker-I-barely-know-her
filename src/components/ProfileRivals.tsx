@@ -17,8 +17,10 @@ function RivalTile({
   record,
   kind,
   avatarUrl,
+  isMine,
 }: {
   player: string;
+  isMine: boolean;
   record: RivalRecord | null;
   kind: "best" | "nemesis";
   avatarUrl?: string;
@@ -36,7 +38,7 @@ function RivalTile({
         </div>
         <div className="min-w-0">
           <p className="text-xs font-bold tracking-widest uppercase text-white/40">{label}</p>
-          <p className="text-sm text-white/50">{best ? "No profitable rivalry yet" : "Nobody has your number"}</p>
+          <p className="text-sm text-white/50">{best ? "No profitable rivalry yet" : `Nobody has ${isMine ? "your" : `${player}'s`} number`}</p>
         </div>
       </div>
     );
@@ -91,8 +93,11 @@ export default function ProfileRivals({
   playerName,
   games,
   avatarMap,
+  isMine,
 }: {
   playerName: string;
+  /** The viewer owns this profile, so say "your". */
+  isMine: boolean;
   games: HistoricalGame[];
   avatarMap: Record<string, string>;
 }) {
@@ -125,10 +130,10 @@ export default function ProfileRivals({
         </Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
-        <RivalTile player={playerName} record={best} kind="best" avatarUrl={best ? avatarFor(best.opponent) : undefined} />
-        <RivalTile player={playerName} record={nemesis} kind="nemesis" avatarUrl={nemesis ? avatarFor(nemesis.opponent) : undefined} />
+        <RivalTile player={playerName} isMine={isMine} record={best} kind="best" avatarUrl={best ? avatarFor(best.opponent) : undefined} />
+        <RivalTile player={playerName} isMine={isMine} record={nemesis} kind="nemesis" avatarUrl={nemesis ? avatarFor(nemesis.opponent) : undefined} />
       </div>
-      <p className="text-xs text-white/50 mt-2">Your net in the games you both played.</p>
+      <p className="text-xs text-white/50 mt-2">{isMine ? "Your net in the games you both played." : `${playerName}'s net in the games both players were in.`}</p>
     </section>
   );
 }

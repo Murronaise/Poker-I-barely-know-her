@@ -1,11 +1,10 @@
 // GET /api/admin/export   (admin only)
 //
 // Backlog A4: "Export everything" — downloads a single ZIP with one CSV per
-// backed-up table (games, game_players, players, users, game_settlements,
-// polls, poll_options, rsvps). See src/lib/export-everything.ts for what's
-// in it and why. This is the same export the weekly backup cron runs
-// (src/app/api/cron/weekly-backup) — this route just streams it to the
-// browser instead of uploading it to Storage.
+// backed-up table (BACKUP_TABLES in src/lib/export-everything.ts, which says
+// what's in it and why). The weekly backup cron
+// (src/app/api/cron/weekly-backup) builds the same export, adds the profile
+// photos, and uploads it to Storage instead of streaming it to a browser.
 //
 // Admin-only, checked on the server (not just hidden in the UI) — same
 // pattern as the other admin routes (see src/app/api/tv/link/route.ts).

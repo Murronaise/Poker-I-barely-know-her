@@ -8,7 +8,16 @@ import { formatMoney } from "@/lib/money";
 
 type H2hRecord = { wins: number; losses: number; draws: number; netVs: number };
 
-export default function HeadToHeadList({ entries }: { entries: [string, H2hRecord][] }) {
+export default function HeadToHeadList({
+  entries,
+  playerName,
+  isMine,
+}: {
+  entries: [string, H2hRecord][];
+  playerName: string;
+  /** The viewer owns this profile, so say "you". */
+  isMine: boolean;
+}) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {entries.map(([opponent, record]) => {
@@ -46,7 +55,7 @@ export default function HeadToHeadList({ entries }: { entries: [string, H2hRecor
                 {record.draws > 0 && <span className="text-white/50 font-bold"> · {record.draws}D</span>}
               </p>
               <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
-                you&apos;re {formatMoney(record.netVs, { signed: true })}
+                {isMine ? "you're" : `${playerName} is`} {formatMoney(record.netVs, { signed: true })}
               </p>
             </div>
             <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">

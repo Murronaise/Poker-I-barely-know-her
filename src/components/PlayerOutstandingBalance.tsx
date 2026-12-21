@@ -11,8 +11,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { aliasLedgerEntry } from "@/lib/alias-ledger-entry";
+import { aliasMapFromPairs } from "@/lib/player-aliases";
 import {
-  ledgerEntryFor,
   loadAllSettlements,
   computeLedger,
   formatLedgerPence,
@@ -29,12 +30,15 @@ export default function PlayerOutstandingBalance({
   playerName,
   games,
   settlements,
+  aliasPairs,
 }: {
   playerName: string;
   games?: HistoricalGame[];
   /** When given together with `games` (e.g. from the server), nothing is
    *  fetched and the tile renders straight away. */
   settlements?: SettlementsByGame;
+  /** Admin name merges, so debts under a merged name are counted too. */
+  aliasPairs?: [string, string][];
 }) {
   const [fetched, setFetched] = useState<LedgerEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +59,7 @@ export default function PlayerOutstandingBalance({
         ]);
         if (cancelled) return;
         const ledger = computeLedger(fetchedGames, loadedSettlements);
-        const e = ledgerEntryFor(ledger, playerName);
+        const e = aliasLedgerEntry(ledger, playerName, aliasMapFromPairs(aliasPairs ?? []));
         setFetched(e);
         setFailed(false);
         setLoading(false);
@@ -67,14 +71,14 @@ export default function PlayerOutstandingBalance({
       }
     })();
     return () => { cancelled = true; };
-  }, [playerName, games, settlements, haveProps, attempt]);
+  }, [playerName, games, settlements, aliasPairs, haveProps, attempt]);
 
   const propEntry = useMemo(
     () =>
       games && settlements
-        ? ledgerEntryFor(computeLedger(games, settlements), playerName)
+        ? aliasLedgerEntry(computeLedger(games, settlements), playerName, aliasMapFromPairs(aliasPairs ?? []))
         : null,
-    [games, settlements, playerName],
+    [games, settlements, playerName, aliasPairs],
   );
   const entry = haveProps ? propEntry : fetched;
 

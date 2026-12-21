@@ -101,7 +101,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
   );
 
   const lifetimeStats = useMemo(() => computeLifetimeStats(games), [games]);
-  const metrics = useMemo(() => computeMetrics(lifetimeStats), [lifetimeStats]);
+  const metrics = useMemo(() => computeMetrics(lifetimeStats, games), [lifetimeStats, games]);
 
   const chartData = useMemo(() => {
     return lifetimeStats

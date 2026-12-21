@@ -48,6 +48,7 @@ import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
 import ProfileRivals from "@/components/ProfileRivals";
+import { compareNets } from "@/lib/rivalries";
 import { formatMoney } from "@/lib/money";
 import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
@@ -270,8 +271,9 @@ export default function ProfileClient({
         .forEach((opp) => {
           const oppNet = opp.cashOut - opp.buyIn;
           if (!h2h[opp.name]) h2h[opp.name] = { wins: 0, losses: 0, draws: 0, netVs: 0 };
-          if (session.net > oppNet) h2h[opp.name].wins++;
-          else if (session.net < oppNet) h2h[opp.name].losses++;
+          const outcome = compareNets(session.net, oppNet);
+          if (outcome > 0) h2h[opp.name].wins++;
+          else if (outcome < 0) h2h[opp.name].losses++;
           else h2h[opp.name].draws++;
           h2h[opp.name].netVs += session.net - oppNet;
         });
@@ -345,7 +347,8 @@ export default function ProfileClient({
             aria-label={canEdit ? (avatarUrl ? "Change or reframe profile picture" : "Upload profile picture") : `${playerName}'s profile picture`}
             onClick={canEdit ? handleAvatarClick : undefined}
             onKeyDown={(e) => {
-              if (!canEdit) return;
+              // Keys on the menu buttons bubble up here; leave them alone.
+              if (!canEdit || e.target !== e.currentTarget) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 handleAvatarClick();
@@ -359,6 +362,8 @@ export default function ProfileClient({
                 className="hidden"
                 accept="image/*"
                 onChange={handleFileChange}
+                // Its programmatic click must not reach the wrapper and reopen the menu.
+                onClick={(e) => e.stopPropagation()}
               />
             )}
             {/* Glowing foil ring around the portrait */}
@@ -556,7 +561,7 @@ export default function ProfileClient({
         {/* Running balance tile — only renders for non-admin players with an
             actual outstanding balance. Self-suppresses for the admin and
             for genuinely-clean accounts. */}
-        <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} />
+        <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} aliasPairs={aliasPairs} />
 
         {loaded && playerSessions.length > 0 && (
           <Reveal i={1}>
@@ -691,7 +696,7 @@ export default function ProfileClient({
         {/* Rivals — best opponent / nemesis, links to /rivals */}
         {playerSessions.length > 0 && (
           <Reveal i={5}>
-            <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} />
+            <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} isMine={isMine} />
           </Reveal>
         )}
 
@@ -703,7 +708,7 @@ export default function ProfileClient({
             icon={<Swords className="text-cyan-400" size={18} />}
             collapseUnderHeight={900}
           >
-            <HeadToHeadList entries={h2hEntries} />
+            <HeadToHeadList entries={h2hEntries} playerName={playerName} isMine={isMine} />
           </CollapsibleSection>
           </Reveal>
         )}
