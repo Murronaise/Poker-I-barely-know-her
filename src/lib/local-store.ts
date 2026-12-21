@@ -52,7 +52,10 @@ const writeJSON = (key: string, value: unknown) => {
 };
 
 export function getStoredPlayers(): StoredPlayer[] {
-  return readJSON<StoredPlayer[]>(PLAYERS_KEY, []);
+  // Older builds could save a temporary blob: preview link; it is dead now.
+  return readJSON<StoredPlayer[]>(PLAYERS_KEY, []).map((p) =>
+    p.avatarUrl?.startsWith("blob:") ? { ...p, avatarUrl: null } : p,
+  );
 }
 
 export function addStoredPlayer(p: StoredPlayer) {

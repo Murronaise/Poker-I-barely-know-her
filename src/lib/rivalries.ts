@@ -19,6 +19,12 @@ export const MIN_SHARED_GAMES_FOR_RIVAL = 3;
 
 const key = (name: string) => name.trim().toLowerCase();
 
+/** 1 if net `a` beat net `b`, -1 if it lost to it, 0 if level (within EPS). */
+export function compareNets(a: number, b: number): 1 | -1 | 0 {
+  const diff = a - b;
+  return diff > EPS ? 1 : diff < -EPS ? -1 : 0;
+}
+
 /** Per-game nets keyed by lower-cased name (a name listed twice is summed). */
 function netsByPlayer(game: HistoricalGame): Map<string, number> {
   const nets = new Map<string, number>();
@@ -121,8 +127,9 @@ export function computeHeadToHead(games: HistoricalGame[], a: string, b: string)
     result.aNet += aNet;
     result.bNet += bNet;
     const diff = aNet - bNet;
-    if (diff > EPS) result.aAhead++;
-    else if (diff < -EPS) result.bAhead++;
+    const outcome = compareNets(aNet, bNet);
+    if (outcome > 0) result.aAhead++;
+    else if (outcome < 0) result.bAhead++;
     else result.level++;
     const shared: SharedGame = {
       id: g.id,
@@ -172,8 +179,9 @@ export function computeRivalRecords(games: HistoricalGame[], player: string): Ri
       r.sharedGames++;
       r.net += mine;
       r.opponentNet += theirs;
-      if (mine - theirs > EPS) r.ahead++;
-      else if (theirs - mine > EPS) r.behind++;
+      const outcome = compareNets(mine, theirs);
+      if (outcome > 0) r.ahead++;
+      else if (outcome < 0) r.behind++;
     }
   }
   return [...byOpp.values()];

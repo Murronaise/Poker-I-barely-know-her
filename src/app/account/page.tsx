@@ -10,13 +10,14 @@ import { fallbackPlayerName, RENAME_HINT } from "@/lib/player-name-claims";
 import { emitProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import { type HistoricalGame } from "@/lib/historical-games";
-import { getEffectiveHistoricalGames, fetchEffectiveGames, hasGameStoreCache } from "@/lib/game-store";
+import { getEffectiveHistoricalGames, fetchEffectiveGamesOrThrow, hasGameStoreCache } from "@/lib/game-store";
 import NotificationSettings from "@/components/NotificationSettings";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
+import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
@@ -49,18 +50,28 @@ export default function AccountPage() {
   // games arrive, so the session-count line needs its own gate.
   const [gamesLoaded, setGamesLoaded] = useState<boolean>(() => hasGameStoreCache());
 
+  // A failed read shows "couldn't load" with a retry, never guessed data.
+  const [profileFailed, setProfileFailed] = useState(false);
+  const [gamesFailed, setGamesFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
-    fetchEffectiveGames(sb)
+    // Strict: the fail-soft read would count sessions from the seed games.
+    fetchEffectiveGamesOrThrow(sb)
       .then((res) => {
-        if (!cancelled) setGames(res);
+        if (cancelled) return;
+        setGames(res);
+        setGamesLoaded(true);
+        setGamesFailed(false);
       })
-      .finally(() => {
-        if (!cancelled) setGamesLoaded(true);
+      .catch((err) => {
+        console.error("[account] games load failed", err);
+        if (!cancelled) setGamesFailed(true);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   // Password change state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -124,7 +135,14 @@ export default function AccountPage() {
           .eq("email", data.user.email)
           .single();
 
-        if (error && error.code === "PGRST116") {
+        if (error && error.code !== "PGRST116") {
+          console.error("[account] profile load failed", error);
+          setProfileFailed(true);
+          return;
+        }
+        setProfileFailed(false);
+
+        if (error) {
           // No profile row — usually means the auth.users → users trigger
           // hasn't been installed, or this account predates it. Self-heal by
           // creating one with a neutral name (the email's first part often
@@ -140,7 +158,7 @@ export default function AccountPage() {
           void refreshSharedDataSafely();
           setPlayerName(fallbackName);
           setOriginalName(fallbackName);
-        } else if (!error && userProfile?.player_name) {
+        } else if (userProfile?.player_name) {
           setPlayerName(userProfile.player_name);
           setOriginalName(userProfile.player_name);
           // Pre-fill payment handles if they're set. We tolerate the columns
@@ -154,7 +172,7 @@ export default function AccountPage() {
         // is shared with the historical-game roster).
         const nameForAvatar = (userProfile?.player_name as string | undefined) ?? null;
         if (nameForAvatar) {
-          const [{ data: playerRow }, acct] = await Promise.all([
+          const [{ data: playerRow, error: playerError }, acct] = await Promise.all([
             supabase
               .from("players")
               .select("avatar_url")
@@ -163,19 +181,23 @@ export default function AccountPage() {
             accountPlayerKeys(supabase, data.user.id),
           ]);
           setAvatarUrl(playerRow?.avatar_url ?? null);
-          setRosterRow(Boolean(playerRow));
+          // A failed roster read is "unknown", not "not on the roster".
+          setRosterRow(playerError ? null : Boolean(playerRow));
           setKeys(acct.keys);
         } else {
           setRosterRow(false);
           setKeys([]);
         }
+      } catch (err) {
+        console.error("[account] load failed", err);
+        setProfileFailed(true);
       } finally {
         setLoading(false);
       }
     };
 
     load();
-  }, [supabase, router]);
+  }, [supabase, router, attempt]);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,7 +268,8 @@ export default function AccountPage() {
   // monzo.me link.
   const handleSavePaymentHandles = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    // Saving a form that never loaded would blank the stored handles.
+    if (!user || profileFailed) return;
     setPmError("");
     setPmSuccess("");
 
@@ -352,6 +375,18 @@ export default function AccountPage() {
           </div>
         </header>
 
+        {profileFailed || gamesFailed ? (
+          <LoadErrorNotice
+            what={profileFailed ? "your account" : "your games"}
+            className="mb-6"
+            onRetry={() => {
+              if (profileFailed) setLoading(true);
+              setProfileFailed(false);
+              setGamesFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        ) : (
         <MemberDashboard
           unlinked={unlinked}
           displayName={displayName}
@@ -365,6 +400,7 @@ export default function AccountPage() {
           games={games}
           keys={keys}
         />
+        )}
 
         {/* Settings divider: label + fading foil rule. */}
         <div className="flex items-center gap-3 mb-4">
@@ -595,7 +631,7 @@ export default function AccountPage() {
 
           <button
             type="submit"
-            disabled={pmSaving}
+            disabled={pmSaving || profileFailed}
             className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black uppercase tracking-widest text-sm py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
           >
             <Save size={16} aria-hidden="true" />

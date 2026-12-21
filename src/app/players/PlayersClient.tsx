@@ -21,6 +21,7 @@ import Sparkline from "@/components/Sparkline";
 import { padSparklineTrend } from "@/lib/sparkline";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
+import { mergeAvatarMaps } from "@/lib/merge-avatars";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { isWin } from "@/lib/win-rule";
@@ -144,7 +145,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   );
   const extraPlayers = useMemo(() => local.rows.filter((p) => !removedLocal.has(p.name)), [local, removedLocal]);
   const avatarMap = useMemo(() => {
-    const merged = { ...serverAvatarMap, ...local.avatarMap };
+    const merged = mergeAvatarMaps(serverAvatarMap, local.avatarMap);
     for (const n of removedLocal) delete merged[n];
     return merged;
   }, [serverAvatarMap, local, removedLocal]);

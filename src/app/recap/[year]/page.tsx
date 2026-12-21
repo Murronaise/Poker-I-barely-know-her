@@ -207,7 +207,7 @@ export default async function YearlyRecapPage({
             icon={<Crown size={16} />}
           />
           <RecapCard
-            title="The Pit"
+            title="Biggest Donor"
             value={formatPence(biggestLoser.netLifetime)}
             caption="net for the year"
             playerName={biggestLoser.name}

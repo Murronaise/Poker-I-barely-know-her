@@ -2,7 +2,7 @@
 //
 // What it does: builds the same "export everything" zip as the admin
 // button (src/lib/export-everything.ts — one CSV per table, every row,
-// every column) and uploads it to the private `backups` Supabase Storage
+// every column, plus profile photos up to a size cap) and uploads it to the private `backups` Supabase Storage
 // bucket, named `poker-tracker-backup-<ISO-date>.zip`. Keeps only the last
 // 8 weekly backups: when the 9th upload lands, the oldest is deleted so
 // storage doesn't grow forever.
@@ -39,12 +39,18 @@ async function runBackup() {
   const sb = createSupabaseServiceClient();
   const fileName = backupFileName();
 
-  const zip = await buildBackupZip(sb);
+  const upload = async (avatars: boolean) =>
+    sb.storage.from(BUCKET).upload(fileName, await buildBackupZip(sb, { avatars }), {
+      contentType: "application/zip",
+      upsert: true, // a second run on the same UTC day replaces, doesn't duplicate
+    });
 
-  const { error: uploadErr } = await sb.storage.from(BUCKET).upload(fileName, zip, {
-    contentType: "application/zip",
-    upsert: true, // a second run on the same UTC day replaces, doesn't duplicate
-  });
+  let { error: uploadErr } = await upload(true);
+  // The photos must never cost us the data: retry without them.
+  if (uploadErr) {
+    console.error("[weekly-backup] upload with photos failed, retrying without", uploadErr);
+    ({ error: uploadErr } = await upload(false));
+  }
   if (uploadErr) {
     throw new Error(`upload ${fileName}: ${uploadErr.message}`);
   }

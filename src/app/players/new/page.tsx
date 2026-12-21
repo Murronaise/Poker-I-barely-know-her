@@ -104,8 +104,9 @@ export default function NewPlayerPage() {
         }
       }
 
-      // 2. Try Supabase DB insert
-      try {
+      // 2. Try Supabase DB insert. Only "not an admin" (or no Supabase at
+      //    all) falls back to this browser; anything else stays on the form.
+      if (isSupabaseConfigured) {
         const { error: dbError } = await sb
           .from("players")
           .insert([{ name: trimmed, avatar_url: uploadedUrl }]);
@@ -116,15 +117,22 @@ export default function NewPlayerPage() {
         }
         // 42501 = RLS rejection: the viewer isn't an admin.
         else if (dbError.code === "42501") dbDenied = true;
-      } catch {
-        /* ignore */
+        else {
+          console.error("Error creating player:", dbError);
+          toast.error(
+            dbError.code === "23505"
+              ? `The name "${trimmed}" is already taken.`
+              : "Couldn't save the player. Try again?",
+          );
+          return;
+        }
       }
 
-      // 3. Always persist to localStorage so the player shows up in the roster,
-      //    whether or not Supabase is available.
+      // 3. Persist to localStorage so the player shows up in the roster.
+      //    A blob: preview link dies with this tab, so it is never stored.
       addStoredPlayer({
         name: trimmed,
-        avatarUrl: finalAvatarUrl,
+        avatarUrl: finalAvatarUrl?.startsWith("blob:") ? null : finalAvatarUrl,
         createdAt: Date.now(),
       });
 

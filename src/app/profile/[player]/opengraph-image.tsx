@@ -26,10 +26,11 @@ export const dynamic = "force-dynamic";
 export default async function Image({ params }: { params: Promise<{ player: string }> }) {
   const { player } = await params;
   const [games, rows, aliases] = await Promise.all([
-    fetchAllGamesForOg().catch(() => []),
+    fetchAllGamesForOg().catch(() => null),
     fetchPlayerRows(),
     fetchAliasMap(supabase),
   ]);
+  if (!games) return new ImageResponse(<DefaultCard />, await ogOptions());
   // A merged name's card shows the canonical player.
   const wanted = canonicalisePlayerName(playerNameFromSlug(player), aliases).toLowerCase();
   const row = rows.find((r) => r.name.toLowerCase() === wanted);

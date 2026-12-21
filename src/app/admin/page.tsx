@@ -147,7 +147,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       {
         href: "/api/admin/export",
         title: "Export Everything",
-        blurb: "Download every game, player, payment and poll as a zip.",
+        blurb: "Download games, players, payments, polls, notes, bets, feedback and logs as a zip.",
         icon: Download,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
         download: true,

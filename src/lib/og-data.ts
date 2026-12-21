@@ -5,7 +5,7 @@
 import { supabase } from "@/lib/supabase";
 import { fetchSavedGame } from "@/lib/games-db";
 import { withGuests } from "@/lib/guests";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames } from "@/lib/player-aliases";
 import { isWin } from "@/lib/win-rule";
@@ -40,10 +40,11 @@ export async function fetchGameForOg(id: string): Promise<HistoricalGame | null>
  * Every game, for the share images and recap/profile cards. These are all
  * stats, so admin name merges are applied ("Tobby" and "Toby" are one player).
  * A failed merges read just means no merges: the images are best-effort.
+ * A failed games read throws, so no image is built from the seed games.
  */
 export async function fetchAllGamesForOg(): Promise<HistoricalGame[]> {
   const [games, aliases] = await Promise.all([
-    fetchEffectiveGames(supabase),
+    fetchEffectiveGamesOrThrow(supabase),
     fetchAliasMap(supabase),
   ]);
   return applyAliasesToGames(games, aliases);

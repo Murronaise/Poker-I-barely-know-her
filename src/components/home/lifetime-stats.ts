@@ -11,7 +11,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { formatCurrency } from "@/lib/format";
 import { padSparklineTrend } from "@/lib/sparkline";
 import { isWin } from "@/lib/win-rule";
-import { MIN_SESSIONS_FOR_RATE_AWARDS } from "@/lib/leaderboard-data";
+import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 
 export type MetricCard = {
   id: number;
@@ -42,7 +42,8 @@ export type PlayerLifetimeStats = {
   totalBuyIn: number;
   totalFood: number;
   sessions: number;
-  winRate: number;          // 0..100
+  wins: number;
+  winRate: number;          // 0..100, rounded
   bestSingleNet: number;
   worstSingleNet: number;
   worstSingleDate: string;
@@ -60,21 +61,26 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
   type SessionEntry = { date: string; net: number; buyIn: number; food: number };
   const byName = new Map<string, SessionEntry[]>();
   // Walk chronologically (games list is most-recent-first, reverse so trend
-  // arrays read left → right oldest → newest)
+  // arrays read left → right oldest → newest). Names are grouped
+  // case-insensitively and shown in their latest casing, like the boards.
+  const casing = new Map<string, string>();
   [...games].reverse().forEach((g) => {
     g.players.forEach((p) => {
       const net = p.cashOut - p.buyIn;
-      if (!byName.has(p.name)) byName.set(p.name, []);
-      byName.get(p.name)!.push({ date: g.date, net, buyIn: p.buyIn, food: p.food });
+      const key = p.name.toLowerCase();
+      casing.set(key, p.name);
+      if (!byName.has(key)) byName.set(key, []);
+      byName.get(key)!.push({ date: g.date, net, buyIn: p.buyIn, food: p.food });
     });
   });
 
-  return [...byName.entries()].map(([name, sessions]): PlayerLifetimeStats => {
+  return [...byName.entries()].map(([key, sessions]): PlayerLifetimeStats => {
+    const name = casing.get(key)!;
     const netLifetime = sessions.reduce((s, x) => s + x.net, 0);
     const totalBuyIn = sessions.reduce((s, x) => s + x.buyIn, 0);
     const totalFood = sessions.reduce((s, x) => s + x.food, 0);
     const wins = sessions.filter((x) => isWin(x.net)).length;
-    const winRate = sessions.length > 0 ? Math.round((100 * wins) / sessions.length) : 0;
+    const winRate = sessions.length > 0 ? Math.round((wins / sessions.length) * 100) : 0;
     const bestSingleNet = sessions.reduce((b, x) => Math.max(b, x.net), -Infinity);
     const worstEntry = sessions.reduce(
       (worst, x) => (x.net < worst.net ? x : worst),
@@ -117,6 +123,7 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
       totalBuyIn: Number(totalBuyIn.toFixed(2)),
       totalFood: Number(totalFood.toFixed(2)),
       sessions: sessions.length,
+      wins,
       winRate,
       bestSingleNet: Number(bestSingleNet.toFixed(2)),
       worstSingleNet: Number(worstEntry.net.toFixed(2)),
@@ -133,51 +140,49 @@ export function computeLifetimeStats(games: HistoricalGame[]): PlayerLifetimeSta
   });
 }
 
-function topBy(
-  rows: PlayerLifetimeStats[],
-  pick: (p: PlayerLifetimeStats) => number,
-  tieBreak?: (p: PlayerLifetimeStats) => number,
-): { leader: PlayerLifetimeStats; runnerUp: PlayerLifetimeStats | null; tied: boolean } {
-  if (rows.length === 0) {
-    throw new Error("topBy: no players to rank — historicalGames is empty");
-  }
-  const sorted = [...rows].sort((a, b) => {
-    const diff = pick(b) - pick(a);
-    if (diff !== 0 || !tieBreak) return diff;
-    return tieBreak(b) - tieBreak(a);
-  });
-  const leader = sorted[0];
-  const runnerUp = sorted[1] ?? null;
-  const tied = runnerUp ? pick(runnerUp) === pick(leader) : false;
-  return { leader, runnerUp, tied };
-}
-
 const formatSigned = (n: number) => formatCurrency(n, true);
 
-export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard[] {
+/**
+ * Leader and runner-up of each card, in the order of the leaderboard the card
+ * links to (src/lib/leaderboard-data.ts), so the two can't disagree.
+ * `games` must be the same list `lifetimeStats` was built from.
+ */
+export function computeMetrics(
+  lifetimeStats: PlayerLifetimeStats[],
+  games: HistoricalGame[],
+): MetricCard[] {
   if (lifetimeStats.length === 0) return [];
 
+  const boards = computeLeaderboardCategories(games);
+  const byName = new Map(lifetimeStats.map((p) => [p.name.toLowerCase(), p]));
+  const top = (slug: string) => {
+    const [leader, runnerUp = null] = boards[slug].rows
+      .slice(0, 2)
+      .map((r) => byName.get(r.player.toLowerCase())!);
+    return { leader, runnerUp };
+  };
+
   // Money Printer — biggest lifetime net.
-  const overall = topBy(lifetimeStats, (p) => p.netLifetime);
-  // The Shark — highest win rate, break ties by lifetime net. Only players
-  // with MIN_SESSIONS_FOR_RATE_AWARDS+ sessions qualify (same rule as the
-  // leaderboard), so one lucky night can't top it at 100%. If nobody
-  // qualifies yet the card is dropped.
-  const sharkPool = lifetimeStats.filter((p) => p.sessions >= MIN_SESSIONS_FOR_RATE_AWARDS);
-  const shark = sharkPool.length > 0
-    ? topBy(sharkPool, (p) => p.winRate, (p) => p.netLifetime)
-    : null;
+  const overall = top("overall-leader");
+  // The Shark — highest win rate. The board is empty until someone has played
+  // enough sessions, and then the card is dropped.
+  const shark = boards["the-shark"].rows.length > 0 ? top("the-shark") : null;
+  // Level on the exact win rate, not the rounded one shown.
+  const sharkTied = Boolean(
+    shark?.runnerUp &&
+      shark.leader.wins * shark.runnerUp.sessions === shark.runnerUp.wins * shark.leader.sessions,
+  );
   // The Whale — most chips pushed across the table (sum of buy-ins).
-  const whale = topBy(lifetimeStats, (p) => p.totalBuyIn);
-  // The Tank — worst single-night beating. Pick by lowest single-session net;
-  // sort ASCENDING here, so flip the picker sign.
-  const tank = topBy(lifetimeStats, (p) => -p.worstSingleNet);
+  const whale = top("the-whale");
+  // The Tank — worst single-night beating.
+  const tank = top("the-tank");
   // The Vacuum — most food eaten.
-  const vacuum = topBy(lifetimeStats, (p) => p.totalFood);
+  const vacuum = top("the-vacuum");
   // The Grinder — most sessions played.
-  const grinder = topBy(lifetimeStats, (p) => p.sessions);
+  const grinder = top("the-grinder");
+  const grinderTied = grinder.runnerUp?.sessions === grinder.leader.sessions;
   // The Maniac — biggest swing between best and worst nights.
-  const maniac = topBy(lifetimeStats, (p) => p.swing);
+  const maniac = top("the-maniac");
 
   const overUnderText = (delta: number, suffix: string) =>
     `${formatSigned(delta)} ${suffix}`;
@@ -210,10 +215,10 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
           runnerUp: shark.runnerUp
             ? { name: shark.runnerUp.name, value: `${shark.runnerUp.winRate}%` }
             : { name: "—", value: "—" },
-          lead: shark.tied
+          lead: sharkTied
             ? `tied — ${shark.leader.name} biggest profit`
             : shark.runnerUp
-              ? `+${shark.leader.winRate - shark.runnerUp.winRate}% over runner-up`
+              ? `+${shark.leader.winRate - shark.runnerUp.winRate || "<1"}% over runner-up`
               : "no challengers",
           trend: shark.leader.winRateTrend,
           trendPositive: true,
@@ -275,7 +280,7 @@ export function computeMetrics(lifetimeStats: PlayerLifetimeStats[]): MetricCard
       runnerUp: grinder.runnerUp
         ? { name: grinder.runnerUp.name, value: String(grinder.runnerUp.sessions) }
         : { name: "—", value: "—" },
-      lead: grinder.tied
+      lead: grinderTied
         ? `tied with ${lifetimeStats
             .filter((p) => p.sessions === grinder.leader.sessions && p.name !== grinder.leader.name)
             .map((p) => p.name)
