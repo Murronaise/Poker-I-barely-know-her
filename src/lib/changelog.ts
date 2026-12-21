@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.180",
+    date: "December 21, 2026",
+    summary: "Another \"Could lose to\" wording fix on well-connected boards",
+    items: [
+      { type: "fix", text: "The Hand Helper could still misname a \"could lose to\" threat on boards where one card always helps a little, even though it never lands in that exact spot — for example, naming a King as a universal threat to your High Card hand just because a King always makes at least a pair. It now only gives that general wording when the card genuinely belongs in that specific threat, and shows a real example instead when it doesn't." },
+    ],
+  },
+  {
     version: "2.12.179",
     date: "December 21, 2026",
     summary: "Fixed a misleading \"Could lose to\" example on paired boards",

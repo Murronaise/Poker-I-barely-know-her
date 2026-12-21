@@ -337,4 +337,48 @@ describe("boardThreats — what beats the current hand on this board", () => {
       expect(compareHandValues(value, bestOmahaHand(hole, board))).toBeLessThan(0);
     });
   });
+
+  describe("on a board where holding a King always helps, but never stays in the same bucket", () => {
+    // Board is five CONSECUTIVE ranks (9-10-J-K-Q) with four of them suited —
+    // so connected that holding any unseen King always reaches at least a
+    // pair, yet the board's own run means a King paired with most partners
+    // actually completes a straight (or better), not a plain pair. A rank
+    // can "always reach category X or better" (exhaustive) without every
+    // real X-category hand actually containing that rank (grounded) — both
+    // must hold before a bucket gets described as "Anyone holding a <rank>".
+    // This is the live bug Toby found: both the High Card and Pair rows
+    // wrongly said "Anyone holding a K" here.
+    const hole = cards(["Ah", "2s", "3c", "4d"]);
+    const board = cards(["Kh", "Qh", "Jh", "10h", "9s"]);
+
+    it("never describes the High Card or Pair threat as a King wildcard", () => {
+      const result = boardThreats("omaha", hole, board);
+      for (const threat of result.threats) {
+        if (threat.category === HandCategory.HighCard || threat.category === HandCategory.Pair) {
+          expect(threat.reason).not.toBe("Anyone holding a K");
+          expect(threat.cards).not.toEqual([{ rank: 13, suit: null }]);
+        }
+      }
+    });
+
+    it("still finds the narrow High Card threat: an Ace kicker of 5 or better", () => {
+      // We hold the only Ah; an opponent's As/Ac/Ad paired with a 5+ kicker
+      // (using the board's K, Q, J) out-kicks our A-K-Q-J-4.
+      const result = boardThreats("omaha", hole, board);
+      expect(result.current.category).toBe(HandCategory.HighCard);
+      expect(result.current.tiebreak).toEqual([14, 13, 12, 11, 4]);
+      const highCard = result.threats.find((t) => t.category === HandCategory.HighCard);
+      expect(highCard).toBeDefined();
+      expect(highCard!.reason).toMatch(/^e\.g\. a 5 with an A$/);
+    });
+
+    it("has no Two Pair threat — every two-pair-making combo on this board escalates to a straight or better", () => {
+      // The board (9-10-J-Q-K) is itself five consecutive ranks, so any two
+      // hole cards that could pair two different board ranks also complete a
+      // straight using the board's other three ranks — a real consequence of
+      // this board's texture, not a gap in the threat list.
+      const result = boardThreats("omaha", hole, board);
+      expect(result.threats.map((t) => t.category)).not.toContain(HandCategory.TwoPair);
+    });
+  });
 });
