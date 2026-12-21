@@ -223,20 +223,25 @@ export default function CardPickerSheet({
         // (it's all inset by the padding), and the rank flyout is portalled
         // out anyway. The max-height + scroll is only a safety net for very
         // short (landscape) screens with the inline grid open.
-        className="w-full md:max-w-md max-h-[100dvh] overflow-y-auto overscroll-contain bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative"
+        //
+        // Look: the same dark padded rail round a felt face as the hand
+        // helper underneath, a little "deck" you pull your own cards from.
+        className="w-full md:max-w-md max-h-[100dvh] overflow-y-auto overscroll-contain isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] p-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)] relative"
       >
+        <div aria-hidden className="md:hidden mx-auto -mt-1.5 mb-2.5 h-1 w-10 rounded-full bg-white/15" />
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 z-10 text-white/50 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-2.5 right-2.5 z-10 text-white/50 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/30 transition-colors"
         >
           <X size={18} />
         </button>
 
+        <p className="pr-10 text-[10px] font-bold uppercase tracking-widest text-white/40">The deck</p>
         <h2
           id="card-picker-title"
-          className="pr-10 min-h-[22px] text-sm font-black uppercase tracking-widest text-white/70"
+          className="pr-10 min-h-[22px] text-sm font-black uppercase tracking-widest text-white/85"
         >
           {title}
         </h2>
@@ -254,7 +259,8 @@ export default function CardPickerSheet({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.15 }}
-              className="mt-3 grid grid-cols-7 gap-x-1.5 gap-y-2 place-items-center"
+              // gap-x-1 keeps all 7 "md" cards (44px) inside the rail at 375px.
+              className="mt-3 pt-3 border-t border-dashed border-white/10 grid grid-cols-7 gap-x-1 gap-y-2 place-items-center"
             >
               {RANKS.map((rank) => {
                 const card: Card = { rank, suit: openSuit };
@@ -279,7 +285,7 @@ export default function CardPickerSheet({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="mt-2 flex items-center gap-2 text-xs text-white/45"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-2 text-xs text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
             >
               <Hand size={14} className="shrink-0 text-[#39FF14]/70" aria-hidden />
               <span>
@@ -312,10 +318,18 @@ export default function CardPickerSheet({
                 // touch-action: none is scoped to these buttons only, so the
                 // drag never scrolls the page — but the rest of the page still can.
                 className="group relative h-[72px] rounded-2xl border flex flex-col items-center justify-center gap-1 select-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+                // Look only: resting = a raised chip-tray key with a bottom
+                // ledge; lit = sunk into the felt, rimmed and glowing in its
+                // suit colour. No transform here, so the geometry the gesture
+                // measures is unaffected.
                 style={{
-                  background: lit ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.04)",
+                  background: lit
+                    ? `radial-gradient(ellipse at 50% 35%, ${info.glow}, rgba(0,0,0,0.55) 80%)`
+                    : "linear-gradient(180deg, rgba(255,255,255,0.07), rgba(0,0,0,0.35))",
                   borderColor: lit ? info.color : "rgba(255,255,255,0.1)",
-                  boxShadow: lit ? `0 0 22px ${info.glow}` : "none",
+                  boxShadow: lit
+                    ? `inset 0 2px 6px rgba(0,0,0,0.6), 0 0 22px ${info.glow}`
+                    : "inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(0,0,0,0.5)",
                 }}
               >
                 <Icon size={28} style={{ color: info.color }} fill={info.color} strokeWidth={1} aria-hidden />

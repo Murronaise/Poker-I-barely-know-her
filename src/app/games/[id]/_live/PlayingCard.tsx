@@ -4,7 +4,12 @@
 // hand helper's hole-card and board rows and by its card picker. Visually a
 // companion to DealAnimation's card BACK: same rounded corners and neon
 // green frame, but face up with a real rank + suit so it reads instantly at
-// a glance during a live hand.
+// a glance during a live hand. Felt-and-rail redesign: face-up cards sit on
+// the felt with a dealt-card drop shadow; empty slots are sunk, stitched card
+// spots, the next fillable one seamed in green.
+//
+// DIMS below must stay in sync with CardPickerSheet's Flyout, which
+// hardcodes the "lg" size (56 x 78) to position its magnified preview.
 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cardKey, rankLabel, suitSymbol, type Card } from "@/lib/poker-hand";
@@ -44,12 +49,21 @@ export default function PlayingCard({
 
   const faded = disabled || dimmed;
 
+  // Face-up look: an ivory card dealt onto the felt — a soft top sheen plus a
+  // faint printed inner frame, like the border on a real card face.
   const sheen = card && (
-    <span
-      aria-hidden
-      className="absolute inset-x-0 top-0 h-1/2 rounded-t-[7px] pointer-events-none"
-      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0))" }}
-    />
+    <>
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1/2 rounded-t-[7px] pointer-events-none"
+        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0))" }}
+      />
+      <span
+        aria-hidden
+        className="absolute inset-[2.5px] rounded-[5px] pointer-events-none"
+        style={{ boxShadow: "inset 0 0 0 1px rgba(20,23,28,0.08)" }}
+      />
+    </>
   );
 
   const content = (
@@ -80,7 +94,7 @@ export default function PlayingCard({
       ) : (
         <motion.span
           key="empty"
-          className="text-white/20"
+          className={`font-light ${interactive ? "text-[#39FF14]/70 drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" : "text-white/15"}`}
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -96,9 +110,17 @@ export default function PlayingCard({
     width: w,
     height: h,
     background: card
-      ? "linear-gradient(160deg, #fdfdf9 0%, #e4e4dc 55%, #d8d8cf 100%)"
-      : "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015))",
-    border: card ? "1.5px solid rgba(0,0,0,0.18)" : "1.5px dashed rgba(255,255,255,0.18)",
+      ? "linear-gradient(160deg, #fdfdf9 0%, #efefe7 45%, #dcdcd2 100%)"
+      : interactive
+        ? "radial-gradient(ellipse at 50% 30%, rgba(57,255,20,0.08), rgba(0,0,0,0.45) 75%)"
+        : "rgba(0,0,0,0.35)",
+    // Empty slots are sunk "card spots" stitched into the felt; the one you
+    // can fill next gets a green seam.
+    border: card
+      ? "1.5px solid rgba(0,0,0,0.2)"
+      : interactive
+        ? "1.5px dashed rgba(57,255,20,0.45)"
+        : "1.5px dashed rgba(255,255,255,0.14)",
     opacity: faded ? 0.4 : 1,
   } as const;
 
@@ -106,9 +128,11 @@ export default function PlayingCard({
     ? faded
       ? "shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
       : interactive
-        ? "shadow-[0_3px_10px_rgba(0,0,0,0.45),0_0_10px_rgba(57,255,20,0.14)] transition-shadow duration-150 hover:shadow-[0_3px_14px_rgba(0,0,0,0.5),0_0_20px_rgba(57,255,20,0.4)]"
-        : "shadow-[0_3px_10px_rgba(0,0,0,0.45),0_0_10px_rgba(57,255,20,0.14)]"
-    : "";
+        ? "shadow-[0_2px_0_rgba(0,0,0,0.45),0_6px_12px_-2px_rgba(0,0,0,0.6)] transition-shadow duration-150 hover:shadow-[0_2px_0_rgba(0,0,0,0.45),0_6px_14px_-2px_rgba(0,0,0,0.6),0_0_18px_rgba(57,255,20,0.4)]"
+        : "shadow-[0_2px_0_rgba(0,0,0,0.45),0_6px_12px_-2px_rgba(0,0,0,0.6)]"
+    : interactive
+      ? "shadow-[inset_0_2px_6px_rgba(0,0,0,0.65),0_0_12px_rgba(57,255,20,0.12)] transition-shadow duration-150 hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65),0_0_18px_rgba(57,255,20,0.3)]"
+      : "shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]";
 
   if (!interactive) {
     return (
