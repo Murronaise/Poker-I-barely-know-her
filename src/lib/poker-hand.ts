@@ -359,25 +359,31 @@ function describeThreat(category: HandCategory, qualifying: Card[][], ctx: Threa
     return { category, label, reason, likelihood, cards: [a, b] };
   }
 
-  // "Anyone holding a <rank>" (or "any two <suit>") is only true if EVERY
-  // unseen card of that rank/suit reaches AT LEAST this category — and still
-  // beats the current hand — no matter what the OTHER hole card turns out to
-  // be. Checking "beats current" alone isn't enough: a rank can guarantee
-  // SOME improvement (e.g. a 9 always makes at least trips here) without
-  // guaranteeing THIS category (a flush needs two hearts, not a 9), which
-  // would misattribute the claim to the wrong threat row. And a lone 8
-  // alongside a board pair of 8s is the opposite trap: it only completes a
-  // BIGGER full house when the second card also happens to pair something,
-  // so "anyone holding an 8" would wrongly include an 8 paired with a dead
-  // card that only makes trips.
+  // "Anyone holding a <rank>" (or "any two <suit>") needs TWO things to both
+  // hold, not just one:
+  //  - Grounding: the rank/suit must actually be what every REAL qualifying
+  //    combo in this bucket has in common — otherwise a rank that merely
+  //    guarantees SOME improvement (e.g. a King always makes at least a pair
+  //    here) gets credited to a bucket it never actually lands in (a King
+  //    always escalates past "High Card" into "Pair", so it has no business
+  //    describing the High Card threat even though "holding a King" is a
+  //    true, if irrelevant, statement).
+  //  - Exhaustiveness: EVERY unseen card of that rank/suit must still reach
+  //    this category and beat the current hand no matter what the OTHER hole
+  //    card turns out to be — not just the combos we already know qualify.
+  //    A lone 8 alongside a board pair of 8s is this trap: it only completes
+  //    a BIGGER full house when the second card also happens to pair
+  //    something, so "anyone holding an 8" would wrongly include an 8 paired
+  //    with a dead card that only makes trips.
   const reachesThisThreat = (combo: Card[]) => {
     const value = bestHand(ctx.variant, combo, ctx.board);
     return value.category >= category && compareHandValues(value, ctx.current) > 0;
   };
 
   const commonRank = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].find((r) => {
+    const isGrounded = qualifying.every((combo) => combo.some((card) => card.rank === r));
+    if (!isGrounded) return false;
     const rCards = ctx.unseen.filter((card) => card.rank === r);
-    if (rCards.length === 0) return false;
     return rCards.every((rCard) =>
       ctx.unseen.every((other) => cardKey(other) === cardKey(rCard) || reachesThisThreat([rCard, other])),
     );
@@ -393,8 +399,9 @@ function describeThreat(category: HandCategory, qualifying: Card[][], ctx: Threa
   }
 
   const commonSuit = SUITS.find((s) => {
+    const isGrounded = qualifying.every((combo) => combo.every((card) => card.suit === s));
+    if (!isGrounded) return false;
     const sCards = ctx.unseen.filter((card) => card.suit === s);
-    if (sCards.length < 2) return false;
     return sCards.every((card) => sCards.every((other) => other === card || reachesThisThreat([card, other])));
   });
   if (commonSuit !== undefined) {
