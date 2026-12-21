@@ -50,16 +50,26 @@ function RequestRow({
     <button
       type="button"
       onClick={onSelect}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-colors"
+      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgba(22,101,52,0.22),rgba(0,0,0,0.4)_65%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(34,211,238,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(34,211,238,0.7)]"
     >
-      <PlayerAvatar name={row.playerName} avatarUrl={avatarUrl} size={36} className="rounded-full border border-white/10 shrink-0" />
+      <PlayerAvatar
+        name={row.playerName}
+        avatarUrl={avatarUrl}
+        size={36}
+        className="rounded-full border border-white/10 shrink-0 ring-2 ring-cyan-400/25 ring-offset-2 ring-offset-[#0a140e]"
+      />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold truncate">{row.playerName}</p>
-        <p className="text-xs text-white/40">
-          {row.kind === "final_count" ? "Final count" : "Exchange"} · {summary}
+        <p className="text-xs text-white/45 truncate">
+          <span className="font-bold uppercase tracking-widest text-[10px] text-cyan-300/80">
+            {row.kind === "final_count" ? "Final count" : "Exchange"}
+          </span>{" "}
+          · <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
-      <span className="text-xs font-mono text-white/50 shrink-0">{ago(row.createdAt)}</span>
+      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-[11px] font-mono text-white/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        {ago(row.createdAt)}
+      </span>
     </button>
   );
 }
@@ -197,11 +207,18 @@ export default function ChipRequestsPanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border px-3 py-2 text-sm font-bold flex items-center justify-between gap-2 transition-colors shrink-0 border-cyan-400/40 bg-cyan-400/10 text-cyan-300 hover:bg-cyan-400/20 animate-pulse"
+        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(34,211,238,0.18),rgba(34,211,238,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
-        <span className="flex items-center gap-1.5 uppercase tracking-widest text-xs">
+        <span className="flex items-center gap-2 uppercase tracking-widest text-xs">
+          <span aria-hidden className="relative flex w-2 h-2 shrink-0">
+            <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping opacity-70" />
+            <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+          </span>
           <Coins size={14} />
           {requests.length} chip request{requests.length === 1 ? "" : "s"} waiting
+        </span>
+        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+          Review
         </span>
       </button>
 
@@ -220,25 +237,36 @@ export default function ChipRequestsPanel({
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", damping: 28, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full md:max-w-lg bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
+            className="w-full md:max-w-lg isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
           >
+            {/* Look: the same dark padded rail round a felt face as the
+                timer card and roster, so this sheet reads as part of the
+                table. Grab handle on phones, where it's a bottom sheet. */}
+            <div aria-hidden className="md:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-white/15" />
             <button
               type="button"
               onClick={close}
               aria-label="Close"
-              className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
+              className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
             >
               <X size={20} />
             </button>
 
             {!selected ? (
               <>
-                <h2 id="chip-requests-title" className="text-base font-black uppercase tracking-widest pr-10">
+                <h2 id="chip-requests-title" className="flex items-center gap-2 text-base font-black uppercase tracking-widest pr-10">
+                  <span
+                    aria-hidden
+                    className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-cyan-400/70 bg-cyan-400/20"
+                  />
                   Chip requests
                 </h2>
+                <p className="mt-1 text-xs text-white/45">Tap one to recount their chips yourself.</p>
                 <div className="mt-4 flex flex-col gap-2">
                   {requests.length === 0 ? (
-                    <p className="text-sm text-white/40">Nothing waiting right now.</p>
+                    <p className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-4 text-center text-sm text-white/40">
+                      Nothing waiting right now.
+                    </p>
                   ) : (
                     requests.map((r) => (
                       <RequestRow key={r.id} row={r} avatarUrl={avatarFor(r.playerName)} onSelect={() => selectRequest(r.id)} />
@@ -251,7 +279,7 @@ export default function ChipRequestsPanel({
                 <button
                   type="button"
                   onClick={() => setSelectedId(null)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-white/50 hover:text-white uppercase tracking-widest mb-2"
+                  className="inline-flex items-center gap-1 min-h-8 px-2.5 -ml-1 mb-3 rounded-lg border border-white/10 bg-black/40 text-xs font-bold text-white/60 hover:text-white hover:border-white/25 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
                 >
                   <ChevronLeft size={14} /> Back
                 </button>
@@ -259,14 +287,14 @@ export default function ChipRequestsPanel({
                   <PlayerAvatar
                     name={selected.playerName}
                     avatarUrl={avatarFor(selected.playerName)}
-                    size={40}
-                    className="rounded-full border border-white/10 shrink-0"
+                    size={44}
+                    className="rounded-full border border-white/10 shrink-0 ring-2 ring-cyan-400/25 ring-offset-2 ring-offset-[#0a140e]"
                   />
                   <div className="min-w-0">
                     <h2 id="chip-requests-title" className="text-base font-black truncate">
                       {selected.playerName}
                     </h2>
-                    <p className="text-xs text-white/40 uppercase tracking-widest font-bold flex items-center gap-1">
+                    <p className="text-xs text-cyan-300/80 uppercase tracking-widest font-bold flex items-center gap-1">
                       {selected.kind === "exchange" && <Repeat size={11} />}
                       {selected.kind === "final_count" ? "Final count" : "Chip exchange"}
                     </p>
@@ -279,7 +307,8 @@ export default function ChipRequestsPanel({
                   </p>
                 )}
 
-                <div className="mt-3 rounded-xl bg-white/5 border border-white/10 p-3 text-sm text-white/70">
+                <div className="mt-3 rounded-xl bg-black/50 border border-white/[0.08] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] p-3 text-sm text-white/70">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Their claim</p>
                   {selected.kind === "final_count" && claimedCounts ? (
                     <>
                       Claims{" "}
@@ -294,7 +323,10 @@ export default function ChipRequestsPanel({
                   ) : null}
                 </div>
 
-                <p className="mt-3 text-xs text-white/45">Count the same chips they handed over, independently.</p>
+                <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/50">
+                  <span className="font-bold uppercase tracking-widest text-white/70">Your count</span> — count the same
+                  chips they handed over, independently.
+                </p>
 
                 {selected.kind === "final_count" ? (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -316,7 +348,15 @@ export default function ChipRequestsPanel({
                       ] as const
                     ).map((side) => (
                       <div key={side.label} className="flex flex-col gap-2">
-                        <p className="text-xs font-bold tracking-widest uppercase text-white/50">{side.label}</p>
+                        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/55">
+                          <span
+                            aria-hidden
+                            className={`inline-block w-2 h-2 rounded-full ${
+                              side.label === "Giving" ? "bg-amber-300/80" : "bg-cyan-400/80"
+                            }`}
+                          />
+                          {side.label}
+                        </p>
                         <div className="flex flex-wrap gap-2">
                           {chipSet.map((d) => (
                             <CountInput
@@ -334,10 +374,11 @@ export default function ChipRequestsPanel({
 
                 {hostHasCounted && (
                   <div
-                    className={`mt-3 rounded-xl border p-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest ${
+                    role="status"
+                    className={`mt-3 rounded-xl border-2 p-2.5 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] ${
                       matches
-                        ? "border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14]"
-                        : "border-red-500/50 bg-red-500/10 text-red-400"
+                        ? "border-[#39FF14]/45 bg-[#39FF14]/10 text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.25)]"
+                        : "border-red-500/55 bg-red-500/10 text-red-400"
                     }`}
                   >
                     {matches ? (
@@ -357,10 +398,10 @@ export default function ChipRequestsPanel({
                     type="button"
                     disabled={!matches || busy}
                     onClick={() => void confirm()}
-                    className={`w-full min-h-11 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
+                    className={`w-full min-h-12 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
                       matches && !busy
-                        ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]"
-                        : "border-white/10 bg-white/5 text-white/30 pointer-events-none"
+                        ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+                        : "border-white/10 bg-black/40 text-white/30 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
                     }`}
                   >
                     Confirm
@@ -369,7 +410,7 @@ export default function ChipRequestsPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => void decline()}
-                    className="w-full min-h-11 rounded-xl bg-red-500/10 border border-red-500/40 text-xs font-bold text-red-400 uppercase tracking-widest hover:bg-red-500/20 transition-colors disabled:opacity-40"
+                    className="w-full min-h-11 rounded-xl bg-red-500/10 border border-red-500/40 text-xs font-bold text-red-400 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.5)] hover:bg-red-500/20 hover:border-red-500/60 active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none"
                   >
                     Decline — ask them to recount
                   </button>

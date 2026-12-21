@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.174",
+    date: "December 21, 2026",
+    summary: "More of the live game screen joins the card-table look",
+    items: [
+      { type: "improvement", text: "The Table Audit box on the live game screen is now built like the rest of the table: a dark padded rail round green felt. Buy-ins and cash-outs sit in two sunk boxes, the chips still on the table stand out in cyan, and a thin bar shows how many players are still in." },
+      { type: "improvement", text: "On phones, the bar at the bottom of the live game screen has chunkier buttons that press down when you tap them, and the clock sits in its own sunk box with the blinds shown in cyan. The \"...\" menu at the top of the player list opens as a small piece of felt, with each tool's icon in its own round slot." },
+      { type: "improvement", text: "The Undo message that pops up after a bust, rebuy or timer reset now looks like part of the table, with a green strip down its side, and a thin bar along its bottom that shrinks so you can see how long you've got to undo." },
+      { type: "improvement", text: "Chip requests from players now show as a cyan button with a blinking dot instead of a flashing box. The review screen is built like the table too: their claim sits in its own box, your recount comes below it, and the Confirm button only lights up when your count matches theirs, just like before." },
+    ],
+  },
+  {
     version: "2.12.173",
     date: "December 21, 2026",
     summary: "The live game screen now looks like a real card table",

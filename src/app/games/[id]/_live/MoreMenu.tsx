@@ -56,8 +56,14 @@ export default function MoreMenu({
     fn();
   };
 
+  // Look: a small corner of the table — the same dark padded rail around a
+  // felt face as the timer card and roster, with each tool's icon sat in a
+  // sunk chip-tray well.
   const item =
-    "w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-white/80 hover:bg-white/5 active:bg-white/10 flex items-center gap-2 transition-colors";
+    "w-full text-left px-2 py-2 rounded-xl text-xs font-bold uppercase tracking-widest text-white/80 hover:bg-[#39FF14]/[0.06] hover:text-white active:bg-[#39FF14]/10 flex items-center gap-2.5 transition-colors";
+  const wellBase =
+    "inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-full border shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]";
+  const well = `${wellBase} border-white/[0.08] bg-black/50`;
 
   return (
     <div ref={rootRef} className="relative md:hidden">
@@ -72,7 +78,11 @@ export default function MoreMenu({
         aria-label="More table tools"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/60 transition-colors"
+        className={`w-8 h-8 rounded-lg border flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors ${
+          open
+            ? "bg-white/10 border-white/25 text-white"
+            : "bg-black/40 hover:bg-white/10 border-white/10 hover:border-white/25 text-white/70 hover:text-white"
+        }`}
       >
         <MoreHorizontal size={15} />
       </button>
@@ -86,35 +96,44 @@ export default function MoreMenu({
             exit={{ opacity: 0, scale: 0.96, y: -4 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 top-full mt-2 z-50 w-48 rounded-2xl border border-white/10 bg-[#0E1117] p-2 flex flex-col gap-1 shadow-[0_10px_40px_rgba(0,0,0,0.5)]"
+            className="absolute right-0 top-full mt-2 z-50 w-56 origin-top-right isolate rounded-[1.25rem] border-[4px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.38),rgba(8,30,17,0.5)_55%,rgba(0,0,0,0.7))] p-1.5 flex flex-col gap-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.65)]"
           >
+            {/* Stitched seam just inside the rail */}
+            <div
+              aria-hidden
+              className="absolute inset-1 rounded-[0.9rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
+            />
             {expired && (
               <button type="button" role="menuitem" onClick={pick(onNextLevel)} className={item}>
-                <ArrowUp size={14} className="text-cyan-300" /> Next level
+                <span className={`${wellBase} border-cyan-400/40 bg-cyan-400/10`}>
+                  <ArrowUp size={14} className="text-cyan-300" />
+                </span>
+                <span className="text-cyan-300">Next level</span>
               </button>
             )}
             <button type="button" role="menuitem" onClick={pick(onSeats)} className={item}>
-              <Armchair size={14} className="text-white/60" /> Draw seats
+              <span className={well}><Armchair size={14} className="text-white/60" /></span> Draw seats
             </button>
             <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
-              <Coins size={14} className="text-white/60" /> Count chips
+              <span className={well}><Coins size={14} className="text-white/60" /></span> Count chips
             </button>
             <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
-              <Spade size={14} className="text-[#39FF14]" /> Hand helper
+              <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
             </button>
             <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
-              <UserPlus size={14} className="text-[#39FF14]" /> Add player
+              <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player
             </button>
             <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
-              <MonitorPlay size={14} className="text-white/60" /> Cast to TV
+              <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Cast to TV
             </button>
+            <div aria-hidden className="mx-2 my-0.5 border-t border-dashed border-white/10" />
             <Link
               href="/how-it-works#omaha-rules"
               role="menuitem"
               onClick={() => setOpen(false)}
               className={item}
             >
-              <BookOpen size={14} className="text-white/60" /> Rules
+              <span className={well}><BookOpen size={14} className="text-white/60" /></span> Rules
             </Link>
           </motion.div>
         )}

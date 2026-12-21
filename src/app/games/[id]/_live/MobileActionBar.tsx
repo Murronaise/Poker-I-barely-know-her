@@ -13,7 +13,16 @@ import SoundControl from "@/components/SoundControl";
  * (`MoreMenu.tsx`) on phones — this bar only needs the timer toggle, Add
  * player and Sound, so Sound gets its own button instead of sitting behind
  * a second "..." menu that would look like, and sit right next to, that one.
+ *
+ * Look: part of the table's front rail (the sticky footer it sits in). The
+ * clock reads out of a sunk well like the In/Out chip trays above it, and
+ * the buttons are tactile — a hard bottom shadow they press down into.
  */
+
+/** Tactile button base: inner top highlight + a hard bottom edge it presses into. */
+const TACTILE =
+  "shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.55)]";
+
 export default function MobileActionBar({
   isRunning,
   expired,
@@ -38,40 +47,58 @@ export default function MobileActionBar({
   onAdd: () => void;
 }) {
   const toggleStyle = isRunning
-    ? "bg-red-500/20 text-red-400 border-red-500/50"
+    ? "bg-[linear-gradient(180deg,rgba(239,68,68,0.24),rgba(239,68,68,0.1))] text-red-400 border-red-500/50"
     : expired
-      ? "bg-cyan-400/20 text-cyan-300 border-cyan-400/50"
-      : "bg-[#39FF14]/20 text-[#39FF14] border-[#39FF14]/50";
-  const clockColor = expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-white";
+      ? "bg-[linear-gradient(180deg,rgba(34,211,238,0.24),rgba(34,211,238,0.1))] text-cyan-300 border-cyan-400/50"
+      : "bg-[linear-gradient(180deg,rgba(57,255,20,0.22),rgba(57,255,20,0.08))] text-[#39FF14] border-[#39FF14]/50";
+  const clockColor = expired
+    ? "text-red-400"
+    : lowTime
+      ? "text-yellow-300"
+      : "text-white";
+  const wellEdge = expired
+    ? "border-red-500/30"
+    : lowTime
+      ? "border-yellow-400/25"
+      : "border-white/[0.07]";
 
   return (
-    <div className="border-t border-white/10">
+    <div className="border-t border-dashed border-white/[0.08]">
       <div className="flex items-center gap-2 px-3 py-2">
         <button
           type="button"
           onClick={onToggle}
-          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm uppercase tracking-widest transition-colors ${toggleStyle}`}
+          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm uppercase tracking-widest transition-[background-color,transform,box-shadow] ${TACTILE} ${toggleStyle}`}
         >
           {isRunning ? <Pause size={16} /> : expired ? <ArrowUp size={16} /> : <Play size={16} fill="currentColor" />}
           {isRunning ? "Pause" : expired ? "Next" : "Start"}
         </button>
-        <div className="flex-1 min-w-0 text-center leading-tight" aria-live="off">
+        <div
+          className={`flex-1 min-w-0 text-center leading-tight rounded-xl border bg-black/45 px-2 py-1 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] transition-colors ${wellEdge}`}
+          aria-live="off"
+        >
           <p className={`text-xl font-black tabular-nums ${clockColor} ${expired ? "animate-pulse" : ""}`}>
             {clock}
           </p>
-          <p className="text-xs font-bold uppercase tracking-widest text-white/55 truncate">
-            {onBreak ? "Break" : `L${blindLevel}`} · {blinds}
+          <p className="text-xs font-bold uppercase tracking-widest truncate">
+            <span className={onBreak ? "text-amber-300/80" : "text-white/55"}>
+              {onBreak ? "Break" : `L${blindLevel}`}
+            </span>
+            <span className="text-white/30"> · </span>
+            <span className="text-cyan-300/80">{blinds}</span>
           </p>
         </div>
         <button
           type="button"
           onClick={onAdd}
           aria-label="Add a player"
-          className="shrink-0 w-12 min-h-12 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] inline-flex items-center justify-center hover:bg-[#39FF14]/20 transition-colors"
+          className={`shrink-0 w-12 min-h-12 rounded-xl bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.05))] border border-[#39FF14]/35 text-[#39FF14] inline-flex items-center justify-center hover:border-[#39FF14]/60 transition-[border-color,transform,box-shadow] ${TACTILE}`}
         >
           <UserPlus size={20} />
         </button>
-        <SoundControl className="shrink-0 w-12 min-h-12 rounded-xl bg-white/5 border border-white/10 inline-flex items-center justify-center hover:bg-white/10 transition-colors" />
+        <SoundControl
+          className={`shrink-0 w-12 min-h-12 rounded-xl bg-black/40 border border-white/10 inline-flex items-center justify-center hover:bg-white/10 hover:border-white/25 transition-[background-color,border-color,transform,box-shadow] ${TACTILE}`}
+        />
       </div>
     </div>
   );
