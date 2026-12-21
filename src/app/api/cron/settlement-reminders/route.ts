@@ -53,6 +53,7 @@ import {
 } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
+import { settlementOutcome } from "@/lib/cron-outcome";
 
 export const dynamic = "force-dynamic";
 
@@ -348,8 +349,10 @@ async function handle(req: NextRequest) {
   try {
     const summary = await runReminder({ dryRun, now: new Date() });
     if (!dryRun) {
+      const outcome = settlementOutcome(summary);
       const sb = tryCreateServiceClient();
-      if (sb) await recordCronRun(sb, JOB_NAME, { ok: true });
+      if (sb) await recordCronRun(sb, JOB_NAME, outcome);
+      if (!outcome.ok) await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${outcome.error}`);
     }
     return NextResponse.json(summary);
   } catch (err) {

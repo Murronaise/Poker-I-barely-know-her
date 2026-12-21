@@ -21,6 +21,7 @@ export type PushSendKind =
   | "achievement-unlocked"
   | "personal-best"
   | "game-confirmed"
+  | "game-cancelled"
   | "settlement-reminder"
   | "game-day"
   | "vote-reminder"

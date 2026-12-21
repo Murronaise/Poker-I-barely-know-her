@@ -216,3 +216,27 @@ describe("selectAutoConfirmDates: one night per weekend", () => {
     ]);
   });
 });
+
+describe("selectAutoConfirmDates: cancelled dates", () => {
+  const options = [
+    { id: "fri", game_date: "2027-01-01" },
+    { id: "sat", game_date: "2027-01-02" },
+  ];
+  const rsvps = ["a", "b", "c", "d"].flatMap((user_id) => [
+    { poll_option_id: "sat", user_id, response: "yes" },
+    ...(user_id === "d" ? [] : [{ poll_option_id: "fri", user_id, response: "yes" }]),
+  ]);
+  const input = { options, rsvps, confirmedDates: new Set<string>(), today: "2026-12-28", threshold: 3 };
+
+  it("skips only the cancelled night, so another in that weekend can be picked", () => {
+    expect(selectAutoConfirmDates({ ...input, cancelledDates: new Set(["2027-01-02"]) })).toEqual([
+      { optionId: "fri", date: "2027-01-01", yes: 3 },
+    ]);
+  });
+
+  it("picks nothing when every night with quorum is cancelled", () => {
+    expect(
+      selectAutoConfirmDates({ ...input, cancelledDates: new Set(["2027-01-01", "2027-01-02"]) }),
+    ).toEqual([]);
+  });
+});

@@ -1,9 +1,8 @@
 "use client";
 
-// Client half of the one-tap RSVP landing page (backlog F4). Reuses the
-// existing /api/rsvp/quick endpoint as-is (the same one the service worker's
-// notification action buttons call) — no verification/write logic is
-// duplicated here.
+// Client half of the one-tap RSVP landing page (backlog F4). Posts to
+// /api/rsvp/quick (the same endpoint the service worker's notification action
+// buttons call) — no verification/write logic is duplicated here.
 
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
@@ -16,15 +15,8 @@ type Status =
   | { kind: "done"; response: Response; inCount: number | null }
   | { kind: "error"; message: string };
 
-export default function RsvpButtons({
-  token,
-  dateLabel,
-  initialInCount,
-}: {
-  token: string;
-  dateLabel: string;
-  initialInCount: number | null;
-}) {
+/** One answer (and its saving state). `date` limits it to that night. */
+function useQuickRsvp(token: string, date?: string) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const submit = async (response: Response) => {
@@ -33,7 +25,7 @@ export default function RsvpButtons({
       const res = await fetch("/api/rsvp/quick", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, response }),
+        body: JSON.stringify({ token, response, date }),
       });
       const body = (await res.json().catch(() => null)) as
         | QuickRsvpReply
@@ -56,6 +48,85 @@ export default function RsvpButtons({
       setStatus({ kind: "error", message: "Couldn't reach the server — check your connection and try again." });
     }
   };
+
+  return { status, submit };
+}
+
+/** One night's row on a link covering several. */
+export function NightRsvp({
+  token,
+  date,
+  dateLabel,
+  startTime,
+  initialInCount,
+}: {
+  token: string;
+  date: string;
+  dateLabel: string;
+  startTime: string;
+  initialInCount: number | null;
+}) {
+  const { status, submit } = useQuickRsvp(token, date);
+  // The last saved answer stays highlighted while a change is being sent.
+  const [saved, setSaved] = useState<{ response: Response; inCount: number | null } | null>(null);
+  if (status.kind === "done" && (saved?.response !== status.response || saved.inCount !== status.inCount)) {
+    setSaved({ response: status.response, inCount: status.inCount });
+  }
+  const inCount = saved?.inCount ?? initialInCount;
+  const submitting = status.kind === "submitting" ? status.response : null;
+
+  const choice = (response: Response, label: string, on: string) => (
+    <button
+      type="button"
+      disabled={submitting !== null}
+      aria-pressed={saved?.response === response}
+      aria-label={`${label}, ${dateLabel}`}
+      onClick={() => submit(response)}
+      className={`min-h-12 rounded-2xl border text-sm font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,box-shadow,transform] active:scale-[0.98] disabled:opacity-60 ${
+        saved?.response === response ? on : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
+      }`}
+    >
+      {submitting === response ? (
+        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+      ) : (
+        <>
+          {saved?.response === response && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+          {label}
+        </>
+      )}
+    </button>
+  );
+
+  return (
+    <div>
+      <p className="text-base font-black leading-tight text-white">{dateLabel}</p>
+      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+        Doors {startTime || "TBC"} · Seats taken{" "}
+        <span className="text-[#39FF14] tabular-nums">{inCount ?? "–"}</span>
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {choice("yes", "In", "border-[#39FF14] bg-[#39FF14] text-black shadow-[0_0_24px_rgba(57,255,20,0.3)]")}
+        {choice("no", "Can't", "border-white/50 bg-white/15 text-white")}
+      </div>
+      {status.kind === "error" && (
+        <p role="alert" className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          {status.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function RsvpButtons({
+  token,
+  dateLabel,
+  initialInCount,
+}: {
+  token: string;
+  dateLabel: string;
+  initialInCount: number | null;
+}) {
+  const { status, submit } = useQuickRsvp(token);
 
   if (status.kind === "done") {
     const isIn = status.response === "yes";

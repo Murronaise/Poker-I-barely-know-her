@@ -1,10 +1,14 @@
-// POST /api/rsvp/quick   body: { token: string, response: "yes" | "no" }
+// POST /api/rsvp/quick   body: { token, response: "yes" | "no", date? }
 //
 // One-tap RSVP from a notification's "I'm in" / "I'm out" buttons. Called by
 // the service worker (public/sw.js), which has no session cookie, so the auth
 // is the signed token the push carried (src/lib/rsvp-action-token.ts): it
 // names the user and the calendar options (poll_options ids) it may answer,
 // and expires after the game date (8 days at most).
+//
+// `date` (YYYY-MM-DD) narrows the answer to the token's options on that night
+// (the /rsvp page, when a link covers several). Without it every date in the
+// token is answered, which is what the notification's buttons want.
 //
 // Writes the same rsvps rows the calendar page does (one per option, upsert
 // on (poll_option_id, user_id)). Options whose date has passed are skipped.
@@ -23,11 +27,15 @@ function fail(status: number, error: string) {
 
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as
-    | { token?: unknown; response?: unknown }
+    | { token?: unknown; response?: unknown; date?: unknown }
     | null;
   const response = body?.response;
   if (response !== "yes" && response !== "no") return fail(400, "response must be yes or no");
   if (typeof body?.token !== "string") return fail(400, "token is required");
+  const date = body.date;
+  if (date !== undefined && (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))) {
+    return fail(400, "date must be YYYY-MM-DD");
+  }
 
   let verified: ReturnType<typeof verifyRsvpActionToken>;
   try {
@@ -53,9 +61,12 @@ export async function POST(req: NextRequest) {
     .in("id", optionIds);
   if (optionsErr) return fail(500, `options fetch: ${optionsErr.message}`);
   const today = todayIsoLondon();
-  const options = ((optionRows ?? []) as { id: string; poll_id: string; game_date: string }[]).filter(
-    (o) => o.game_date >= today,
-  );
+  let tokenOptions = (optionRows ?? []) as { id: string; poll_id: string; game_date: string }[];
+  if (date !== undefined) {
+    tokenOptions = tokenOptions.filter((o) => o.game_date === date);
+    if (tokenOptions.length === 0) return fail(400, "that date isn't part of this link");
+  }
+  const options = tokenOptions.filter((o) => o.game_date >= today);
   if (options.length === 0) return fail(410, "those dates have passed");
 
   const { error: upsertErr } = await sb.from("rsvps").upsert(
@@ -69,7 +80,7 @@ export async function POST(req: NextRequest) {
   );
   if (upsertErr) return fail(500, `rsvp save: ${upsertErr.message}`);
 
-  // Head count for the confirmation: distinct users in on any of these dates.
+  // Head count for the confirmation: distinct users in on any of the dates answered.
   const dates = Array.from(new Set(options.map((o) => o.game_date))).sort();
   let inCount: number | null = null;
   const { data: yesRows, error: yesErr } = await sb

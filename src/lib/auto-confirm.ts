@@ -9,6 +9,9 @@
 // a weekend that already has a confirmed night is skipped, and otherwise the
 // night with the most yes votes wins (ties: the later night — answered I7).
 //
+// A date an admin cancelled is never picked again; other nights of that
+// weekend still can be.
+//
 // Yes voters are counted per date (unique users across every calendar option
 // on that date), the same way the confirmation push counts "N playing".
 // Maybe and no votes don't count.
@@ -66,6 +69,8 @@ export function selectAutoConfirmDates(input: {
   options: readonly AutoConfirmOption[];
   rsvps: readonly AutoConfirmRsvp[];
   confirmedDates: ReadonlySet<string>;
+  /** Dates an admin cancelled: not candidates (their weekend still is). */
+  cancelledDates?: ReadonlySet<string>;
   today: string;
   threshold: number;
   windowDays?: number;
@@ -84,6 +89,7 @@ export function selectAutoConfirmDates(input: {
   for (const o of options) {
     if (o.game_date < today) continue;
     if (confirmedDates.has(o.game_date)) continue;
+    if (input.cancelledDates?.has(o.game_date)) continue;
     if (confirmedWeekends.has(weekendKeyOf(o.game_date))) continue;
     dateByOption.set(o.id, o.game_date);
     if (!firstOptionByDate.has(o.game_date)) firstOptionByDate.set(o.game_date, o.id);

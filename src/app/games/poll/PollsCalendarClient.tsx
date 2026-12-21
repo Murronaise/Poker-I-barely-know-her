@@ -61,6 +61,8 @@ export default function PollsCalendarClient() {
   // "the load failed" — a bad connection must not look like an empty
   // calendar (E6).
   const [loadFailed, setLoadFailed] = useState(false);
+  // The years the calendar on screen was last successfully loaded for.
+  const loadedYearsRef = useRef<number[]>([]);
   const [missingYears, setMissingYears] = useState<number[]>([]);
   const [users, setUsers] = useState<UserMap>({});
   const [me, setMe] = useState<{ id: string } | null>(null);
@@ -169,16 +171,20 @@ export default function PollsCalendarClient() {
       const requiredYears = Array.from(new Set([startYear, endYear]));
       const requiredIsos = requiredYears.map(y => `${y}-01-01`);
 
-      const { data: pollsData } = await supabase
+      // supabase-js returns errors rather than throwing: a failed read must not
+      // look like an uninitialised year or an empty calendar.
+      const { data: pollsData, error: pollsError } = await supabase
         .from("polls")
         .select("*")
         .in("weekend_start_date", requiredIsos);
+      if (pollsError) throw pollsError;
 
       const foundYears = (pollsData || []).map(p => new Date(p.weekend_start_date).getFullYear());
       const missing = requiredYears.filter(y => !foundYears.includes(y));
       setMissingYears(missing);
 
       if (!pollsData || pollsData.length === 0) {
+        loadedYearsRef.current = requiredYears;
         setPollsAggregated(null);
         setLoading(false);
         return;
@@ -186,7 +192,7 @@ export default function PollsCalendarClient() {
 
       const pollIds = pollsData.map(p => p.id);
 
-      const [{ data: optionsData }, { data: rsvpsData }, { data: usersData }, { data: playersData }, { data: confirmedData, error: confirmedError }] = await Promise.all([
+      const [{ data: optionsData, error: optionsError }, { data: rsvpsData, error: rsvpsError }, { data: usersData }, { data: playersData }, { data: confirmedData, error: confirmedError }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
         supabase.from("user_directory").select("user_id, player_name"),
@@ -194,6 +200,8 @@ export default function PollsCalendarClient() {
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
       ]);
+      if (optionsError) throw optionsError;
+      if (rsvpsError) throw rsvpsError;
       // A failed read must not count as "nothing is locked": the next good one would look all new.
       if (!confirmedError && locksAtStart === locksSeqRef.current) {
         applyLockedDates((confirmedData ?? []) as { ref: string }[]);
@@ -220,9 +228,15 @@ export default function PollsCalendarClient() {
         map[u.user_id] = { player_name: u.player_name, avatar_url: playerAvatars[u.player_name] || null };
       });
       setUsers(map);
+      loadedYearsRef.current = requiredYears;
     } catch (err) {
       console.error("[polls] load failed:", err);
-      setLoadFailed(true);
+      // Keep what's on screen if it already covers this window.
+      const startYear = baseDate.getFullYear();
+      const endYear = new Date(startYear, baseDate.getMonth() + 5, 1).getFullYear();
+      const covered = [startYear, endYear].every((y) => loadedYearsRef.current.includes(y));
+      if (pollsRef.current && covered) toast.error("Couldn't refresh the calendar");
+      else setLoadFailed(true);
     } finally {
       hasLoadedRef.current = true;
       setLoading(false);

@@ -249,3 +249,41 @@ describe("cancelDate", () => {
     expect(message).toMatchObject({ title: expect.stringContaining("Game's off") });
   });
 });
+
+describe("cancellation marker", () => {
+  const DATE = "2099-06-15";
+  const option = () => [ok({ id: "o1", game_date: DATE, start_time: null }), ok([{ id: "o1" }])];
+  const methods = (calls: { table: string; method: string; args: unknown[] }[]) =>
+    calls.filter((c) => c.table === "push_sends" && ["insert", "delete"].includes(c.method));
+
+  it("cancel records it before releasing the confirmation, tolerating a duplicate", async () => {
+    const fake = makeSb({
+      poll_options: option(),
+      push_sends: [ok([{ ref: DATE }]), { data: null, error: { message: "dup", code: "23505" } }, ok(null)],
+      polls: ok([]),
+    });
+    const result = await cancelDate(fake as unknown as SupabaseClient, "o1");
+    expect(result).toMatchObject({ ok: true, cancelled: true });
+    expect(methods(fake.calls).map((c) => c.method)).toEqual(["insert", "delete"]);
+    expect(methods(fake.calls)[0].args[0]).toEqual({ kind: "game-cancelled", ref: DATE });
+  });
+
+  it("cancel fails and changes nothing when the marker can't be written", async () => {
+    const fake = makeSb({
+      poll_options: option(),
+      push_sends: [ok([{ ref: DATE }]), { data: null, error: { message: "boom" } }],
+      polls: ok([]),
+    });
+    const result = await cancelDate(fake as unknown as SupabaseClient, "o1");
+    expect(result).toMatchObject({ ok: false, status: 503 });
+    expect(methods(fake.calls).map((c) => c.method)).toEqual(["insert"]);
+  });
+
+  it("an admin confirming clears it; the cron doesn't", async () => {
+    for (const [actorUserId, expected] of [["u-admin", ["insert", "delete"]], [null, ["insert"]]] as const) {
+      const fake = makeSb({ poll_options: option(), rsvps: noRows, push_sends: ok(null) });
+      await confirmDate(fake as unknown as SupabaseClient, "o1", { actorUserId });
+      expect(methods(fake.calls).map((c) => c.method)).toEqual(expected);
+    }
+  });
+});
