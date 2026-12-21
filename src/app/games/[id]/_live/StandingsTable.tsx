@@ -75,8 +75,16 @@ function RowCells({
           ) : (
             crown
           )}
-          <span>{p.name}</span>
-          {p.guest && <GuestBadge />}
+          {/* The badge flows with the name, so a long name can't push it
+              into the amount on a small phone. */}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {p.name}
+            {p.guest && (
+              <span className="ml-2 inline-block align-middle">
+                <GuestBadge />
+              </span>
+            )}
+          </span>
         </div>
         <div className="sm:hidden pl-[22px] text-xs text-white/60">
           {formatMoney(p.buyIn)} in · {formatMoney(p.cashOut || 0)} out
@@ -201,8 +209,8 @@ export default function StandingsTable({
               {ranked.map((p, i) => {
                 if (!revealing) {
                   return (
-                    <div key={p.name} className={rowClass(p, i === 0)}>
-                      <RowCells player={p} first={i === 0} />
+                    <div key={p.name} className={rowClass(p, i < winners)}>
+                      <RowCells player={p} first={i < winners} />
                     </div>
                   );
                 }
@@ -223,12 +231,12 @@ export default function StandingsTable({
                     {/* Rows drop in from just above (never below or wider, so
                         the scroll container doesn't flash a scrollbar). */}
                     <motion.div
-                      className={rowClass(p, i === 0)}
+                      className={rowClass(p, winner)}
                       initial={{ opacity: 0, y: -10, scale: winner ? 0.85 : 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ delay: at, type: "spring", stiffness: 420, damping: 30 }}
                     >
-                      <RowCells player={p} first={i === 0} revealAt={at} winner={winner} />
+                      <RowCells player={p} first={winner} revealAt={at} winner={winner} />
                     </motion.div>
                     <HiddenRow revealAt={at} drumroll={winner && i === 0} />
                   </div>

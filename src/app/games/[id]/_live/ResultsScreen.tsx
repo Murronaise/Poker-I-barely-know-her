@@ -3,16 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
-import { Check, History, LoaderCircle, Plus, RefreshCw, Scale, TriangleAlert, UserRound, Users } from "lucide-react";
+import { Banknote, Check, Crown, History, LoaderCircle, Plus, RefreshCw, Scale, TriangleAlert, UserRound, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
 import GameReactions from "@/components/GameReactions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import TestGameBanner from "@/components/TestGameBanner";
 import type { PlayerState } from "./types";
-import { GuestBadge } from "./PlayerRosterRows";
-import StandingsTable from "./StandingsTable";
-import { formatMoneyPence } from "@/lib/money";
+import StandingsTable, { type RankedPlayer } from "./StandingsTable";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { gamePaymentsPath } from "@/lib/game-share";
+import { formatMoney, formatMoneyPence } from "@/lib/money";
+import { isWin } from "@/lib/win-rule";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
 
 // Felt-and-rail pieces shared with the live table (see TableAudit): a dark
@@ -27,6 +29,10 @@ const NOTE =
 /** Tactile button that presses down into the rail. */
 const BTN =
   "min-h-11 px-5 py-3 rounded-xl font-bold tracking-widest uppercase text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
+
+/** The look of every button that isn't the main one. */
+const QUIET =
+  "border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white/85 hover:border-white/25";
 
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
@@ -93,6 +99,44 @@ const HEADLINES: Record<ResultsSaveState, { eyebrow: string; title: string; sub:
   },
 };
 
+/** The night's winner in lights (or winners, if level to the penny). */
+function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
+  const shared = winners.length > 1;
+  return (
+    <div className="rise-in flex min-w-0 items-center gap-4" role="status">
+      <span className="relative shrink-0">
+        <span className="flex -space-x-5">
+          {winners.slice(0, 3).map((p) => (
+            <span
+              key={p.name}
+              className="rounded-full p-[3px] bg-[conic-gradient(from_210deg,#FDE68A,#FACC15,#FDE68A,#FACC15,#FDE68A)] shadow-[0_0_26px_rgba(250,204,21,0.45)]"
+            >
+              <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={shared ? 52 : 68} className="rounded-full border-2 border-[#0E1117]" />
+            </span>
+          ))}
+        </span>
+        <Crown
+          size={24}
+          aria-hidden="true"
+          className="absolute -top-3.5 -right-1 rotate-12 fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]"
+        />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[11px] font-black uppercase tracking-[0.22em] text-yellow-300">
+          {shared ? "Joint winners" : "Tonight's winner"}
+        </span>
+        <h1 className="mt-1 text-2xl md:text-3xl font-black tracking-tight leading-tight [overflow-wrap:anywhere]">
+          {winners.map((p) => p.name).join(" & ")}
+        </h1>
+        <span className="block text-xl font-black tabular-nums text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.4)]">
+          {formatMoney(winners[0].net, { signed: true })}
+          {shared && <span className="text-sm text-white/60"> each</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** Final settlement report after "End Game". */
 export default function ResultsScreen({
   gameId,
@@ -145,35 +189,49 @@ export default function ResultsScreen({
     markRevealed(gameId);
   }, [gameId]);
 
+  // Everyone level at the top, to the penny (the same rule as the reveal).
+  const winners = ranked.filter((p) => Math.round(p.net * 100) === Math.round(ranked[0].net * 100));
+  // The name in lights waits for the reveal, and never hides a save problem.
+  const celebrate = !revealing && shown === "saved" && winners.length > 0 && isWin(winners[0].net);
+  const canSettle = saved && !isTest;
+
   return (
-    <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
+    <main className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 xl:px-12 py-6 text-[#FAFAFA]">
       {isTest && <TestGameBanner ended />}
       <div className="max-w-4xl mx-auto">
         {/* Look: closing out the table — a dealer-button style badge, then
-            the last hand laid out on the felt below. */}
-        <div className="flex items-center gap-4 mb-5">
-          <div className="shrink-0 w-12 h-12 rounded-full border-[3px] border-[#14100c] bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.25),rgba(8,30,17,0.9))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(57,255,20,0.3),0_0_18px_rgba(57,255,20,0.25)] flex items-center justify-center">
-            <div className="w-9 h-9 rounded-full border border-dashed border-[#39FF14]/50 flex items-center justify-center">
-              {shown === "saving" ? (
-                <LoaderCircle className="text-[#39FF14] motion-safe:animate-spin" size={18} strokeWidth={3} />
-              ) : alarm ? (
-                <TriangleAlert className="text-yellow-400" size={18} strokeWidth={3} />
-              ) : (
-                <Check className="text-[#39FF14]" size={18} strokeWidth={3} />
-              )}
-            </div>
-          </div>
-          <div className="min-w-0" role="status">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">{headline.eyebrow}</p>
-            <h1
-              className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
-                alarm ? "text-yellow-400" : ""
-              }`}
-            >
-              {headline.title}
-            </h1>
-            <p className="text-white/60 mt-1 text-base">{headline.sub}</p>
-          </div>
+            the last hand laid out on the felt below. Once the reveal is
+            over it makes way for the winner, in the same space, so the table
+            doesn't move. */}
+        <div className="flex min-h-[92px] items-center gap-4 mb-4">
+          {celebrate ? (
+            <WinnerHero winners={winners} />
+          ) : (
+            <>
+              <div className="shrink-0 w-12 h-12 rounded-full border-[3px] border-[#14100c] bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.25),rgba(8,30,17,0.9))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(57,255,20,0.3),0_0_18px_rgba(57,255,20,0.25)] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full border border-dashed border-[#39FF14]/50 flex items-center justify-center">
+                  {shown === "saving" ? (
+                    <LoaderCircle className="text-[#39FF14] motion-safe:animate-spin" size={18} strokeWidth={3} />
+                  ) : alarm ? (
+                    <TriangleAlert className="text-yellow-400" size={18} strokeWidth={3} />
+                  ) : (
+                    <Check className="text-[#39FF14]" size={18} strokeWidth={3} />
+                  )}
+                </div>
+              </div>
+              <div className="min-w-0" role="status">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">{headline.eyebrow}</p>
+                <h1
+                  className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
+                    alarm ? "text-yellow-400" : ""
+                  }`}
+                >
+                  {headline.title}
+                </h1>
+                <p className="text-white/60 mt-1 text-base">{headline.sub}</p>
+              </div>
+            </>
+          )}
         </div>
 
         {shown === "failed" && (
@@ -208,6 +266,19 @@ export default function ResultsScreen({
             </Link>
           </div>
         )}
+
+        <dl className="mb-4 grid grid-cols-3 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] divide-x divide-white/[0.07]">
+          {[
+            { label: "Pot", value: formatMoney(ranked.reduce((sum, p) => sum + p.buyIn, 0)), tone: "text-cyan-300" },
+            { label: "Players", value: String(ranked.length), tone: "text-violet-300" },
+            { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#39FF14]" },
+          ].map((s) => (
+            <div key={s.label} className="min-w-0 px-2 py-2.5 text-center">
+              <dt className="text-[11px] font-bold uppercase tracking-widest text-white/60">{s.label}</dt>
+              <dd className={`mt-0.5 text-lg font-black tabular-nums truncate ${s.tone}`}>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
 
         <StandingsTable
           ranked={ranked}
@@ -254,35 +325,47 @@ export default function ResultsScreen({
           </div>
         )}
 
+        {/* One clear next step (settling up, once there's a saved game to
+            settle), then the rest at a quieter weight. */}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {canSettle && (
+            <Link
+              href={gamePaymentsPath(gameId)}
+              className={`${BTN} w-full sm:w-auto min-h-13 inline-flex items-center justify-center gap-2 border-[#39FF14] bg-[#39FF14] font-black text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_22px_rgba(57,255,20,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_32px_rgba(57,255,20,0.5)]`}
+            >
+              <Banknote size={18} aria-hidden="true" />
+              Settle up
+            </Link>
+          )}
+          <div className="grid grid-cols-2 gap-3 sm:flex">
+            {canSettle && (
+              <ShareResultsButton
+                gameId={gameId}
+                className={`${BTN} ${QUIET} col-span-2 disabled:opacity-60 inline-flex items-center justify-center gap-2`}
+              />
+            )}
+            <button
+              type="button"
+              onClick={onBackToTable}
+              // Going back mid-save would restart autosave under the save itself.
+              disabled={shown === "saving"}
+              className={`${BTN} ${QUIET} px-2 sm:px-5 max-sm:text-xs max-sm:tracking-wider whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none`}
+            >
+              Back to table
+            </button>
+            {/* The snapshot is cleared on a successful save in
+                calculateResults — if the save failed, we DON'T want to
+                clear here, otherwise the user loses the in-memory data
+                they could otherwise recover via "Resume Live Session". */}
+            <Link href="/" className={`${BTN} ${QUIET} px-2 sm:px-5 max-sm:text-xs max-sm:tracking-wider whitespace-nowrap inline-flex items-center justify-center`}>
+              Dashboard
+            </Link>
+          </div>
+        </div>
+
         {/* Emoji reactions: only once the game is saved (that's when the
             history page exists) and never on a practice game. */}
         {saved && !isTest && <GameReactions gameId={gameId} />}
-
-        <div className="mt-5 flex flex-wrap justify-start gap-3">
-          {saved && !isTest && (
-            <ShareResultsButton
-              gameId={gameId}
-              className={`${BTN} border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white/85 hover:border-white/20 disabled:opacity-60 inline-flex items-center gap-2`}
-            />
-          )}
-          <button
-            onClick={onBackToTable}
-            // Going back mid-save would restart autosave under the save itself.
-            disabled={shown === "saving"}
-            className={`${BTN} disabled:opacity-50 disabled:pointer-events-none border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white/85 hover:border-white/20`}
-          >
-            Back to Table
-          </button>
-          {/* The snapshot is cleared on a successful save in
-              calculateResults — if the save failed, we DON'T want to
-              clear here, otherwise the user loses the in-memory data
-              they could otherwise recover via "Resume Live Session". */}
-          <Link href="/">
-            <button className={`${BTN} px-6 font-black border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] hover:border-[#39FF14]/70 hover:shadow-[0_0_16px_rgba(57,255,20,0.3)]`}>
-              Return to Dashboard
-            </button>
-          </Link>
-        </div>
 
         {/* Held back until the reveal is over, so they can't give away the
             winner or set off their own confetti first. */}

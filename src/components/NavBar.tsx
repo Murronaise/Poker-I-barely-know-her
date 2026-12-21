@@ -277,7 +277,8 @@ export default function NavBar() {
         <Link href="/" className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
           <PokerChip />
           <motion.span
-            className="text-xl md:text-2xl font-black tracking-widest text-transparent bg-clip-text bg-[length:200%_100%]"
+            // Tablets: just the chip, or the wordmark pushes Log in off the edge.
+            className="md:max-lg:hidden text-xl md:text-2xl font-black tracking-widest text-transparent bg-clip-text bg-[length:200%_100%]"
             style={{
               backgroundImage:
                 "linear-gradient(110deg, #39FF14 0%, #00e5ff 25%, #39FF14 50%, #00e5ff 75%, #39FF14 100%)",

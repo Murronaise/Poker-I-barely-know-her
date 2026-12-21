@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowUp, Minus, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Minus, Sparkles, TrendingUp } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
@@ -15,6 +15,7 @@ import { isNegativeFormatted } from "@/lib/money";
 import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
+  headlineMoves,
   type CategoryPositionChanges,
   type PositionChange,
 } from "@/lib/leaderboard-data";
@@ -90,6 +91,11 @@ export default function LeaderboardShifts({
     return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged);
   }, [games, aliases, gameId, players, location]);
 
+  const headlines = useMemo(() => (boards ? headlineMoves(boards) : []), [boards]);
+  // Fifteen boards is a lot of scrolling for the end of a night, so they stay
+  // folded behind the moves that matter.
+  const [showAll, setShowAll] = useState(false);
+
   return (
     <section className="mt-8" aria-labelledby="leaderboard-shifts-title">
       <div className="flex items-center gap-3 mb-4">
@@ -104,23 +110,56 @@ export default function LeaderboardShifts({
             Leaderboard Shake-up
           </h2>
           <p className="text-white/60 mt-1 text-sm md:text-base">
-            How tonight moved everyone on every board.
+            Tonight&apos;s biggest climbs.
           </p>
         </div>
       </div>
 
       {!boards ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3" aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-40 rounded-2xl bg-white/5 border border-white/10 animate-pulse" />
-          ))}
-        </div>
+        <div className="h-48 rounded-2xl bg-white/5 border border-white/10 animate-pulse" aria-busy="true" />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {boards.map((board, i) => (
-            <BoardCard key={board.slug} board={board} index={i} />
-          ))}
-        </div>
+        <>
+          {headlines.length > 0 ? (
+            <ul className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 divide-y divide-white/5">
+              {headlines.map(({ slug, board, change }) => (
+                <li key={change.player}>
+                  <Link
+                    href={`/leaderboards?category=${slug}`}
+                    className="flex min-h-13 items-center gap-3 px-4 py-2 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60"
+                  >
+                    <MoveBadge change={change} />
+                    <span className="min-w-0 flex-1 text-sm leading-snug text-white/70">
+                      <span className="sr-only">Up {change.delta}: </span>
+                      <span className="font-bold text-white">{change.player}</span>{" "}
+                      {change.after === 1 ? "takes the top spot on" : `climbs to #${change.after} on`}{" "}
+                      <span className="font-bold text-white/85">{board}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/60">
+              Nobody climbed a leaderboard tonight.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            aria-expanded={showAll}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-bold text-white/80 transition-colors hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+          >
+            {showAll ? "Hide the boards" : `See all ${boards.length} boards`}
+            <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${showAll ? "rotate-180" : ""}`} />
+          </button>
+          {showAll && (
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+              {boards.map((board, i) => (
+                <BoardCard key={board.slug} board={board} index={i} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

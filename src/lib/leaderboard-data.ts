@@ -335,3 +335,21 @@ export function computeLeaderboardPositionChanges(
       };
     });
 }
+
+export type HeadlineMove = { slug: string; board: string; change: PositionChange };
+
+/**
+ * The climbs worth shouting about after a game: taking a top spot first, then
+ * the biggest jumps. One per player, so a big night for one person doesn't
+ * fill the list. Ties go to the earlier board.
+ */
+export function headlineMoves(boards: readonly CategoryPositionChanges[], limit = 4): HeadlineMove[] {
+  const climbs = boards.flatMap((b) =>
+    b.changes.filter((c) => c.played && c.delta > 0).map((change) => ({ slug: b.slug, board: b.title, change })),
+  );
+  climbs.sort(
+    (a, b) => Number(b.change.after === 1) - Number(a.change.after === 1) || b.change.delta - a.change.delta,
+  );
+  const seen = new Set<string>();
+  return climbs.filter(({ change }) => !seen.has(change.player) && seen.add(change.player)).slice(0, limit);
+}
