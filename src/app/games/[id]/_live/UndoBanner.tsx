@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Undo2 } from "lucide-react";
 
 // E3: thumb-zone Undo for the live table's bust, rebuy and timer-reset
 // actions. This is deliberately NOT the global sonner Toaster (see
@@ -60,18 +61,30 @@ export default function UndoBanner({
           // timer card has its own Reset button instead).
           className="fixed inset-x-3 md:inset-x-6 z-50 bottom-[calc(8rem+env(safe-area-inset-bottom))] md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] xl:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
         >
-          <div className="mx-auto max-w-sm rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] px-4 py-3 flex items-center justify-between gap-3">
-            <span className="text-sm text-white/90 min-w-0 truncate">{banner.message}</span>
+          {/* Look: a sliver of the table's rail — dark padded border round a
+              felt face, a green seat stripe down the left edge, and a
+              tactile Undo button that presses down into the rail. A thin
+              bar along the bottom drains over the auto-dismiss window so
+              the host can see how long they've got. */}
+          <div className="relative isolate overflow-hidden mx-auto max-w-sm rounded-2xl border-[3px] border-[#14100c] bg-[#0a0d0b] bg-[linear-gradient(160deg,rgba(22,101,52,0.32),rgba(0,0,0,0.55)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-12px_40px_rgba(0,0,0,0.55)] pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#39FF14] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]">
+            <span className="text-sm font-bold text-white/90 min-w-0 truncate">{banner.message}</span>
             <button
               type="button"
               onClick={() => {
                 banner.onUndo();
                 onDismiss();
               }}
-              className="shrink-0 h-9 px-4 rounded-lg bg-white/10 border border-white/20 text-[#39FF14] text-xs font-black uppercase tracking-widest hover:bg-white/15 transition-colors"
+              className="shrink-0 inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] text-xs font-black uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.55)] hover:border-[#39FF14]/70 hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
             >
-              Undo
+              <Undo2 size={13} /> Undo
             </button>
+            <motion.div
+              aria-hidden
+              initial={{ scaleX: 1 }}
+              animate={{ scaleX: 0 }}
+              transition={{ duration: AUTO_DISMISS_MS / 1000, ease: "linear" }}
+              className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[linear-gradient(90deg,rgba(57,255,20,0.15),rgba(57,255,20,0.7))] pointer-events-none"
+            />
           </div>
         </motion.div>
       )}
