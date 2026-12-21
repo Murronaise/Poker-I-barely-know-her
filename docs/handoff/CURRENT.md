@@ -3,9 +3,11 @@
 ## Live state
 
 - Live site version: **v2.12.178** (confirmed live after a push earlier today).
-- Local `main` is **2 commits ahead of `origin/main`, NOT pushed**:
+- Local `main` is **3 commits ahead of `origin/main`, NOT pushed**:
   - `c0390e4` "Fix Hand Helper threat descriptions to verify, not just pattern-match" — adds changelog entry v2.12.179, full `npm run check` passed, live-verified in browser.
-  - `3e08fb6` "WIP: require grounding, not just exhaustiveness, for threat wildcards" — **no changelog entry yet**, and `npm run check` (eslint/build/tsc) has **not been re-run** since this edit — only `npx vitest run src/lib/poker-hand.test.ts` (33/33 pass) and manual browser checks on 5 constructed hands.
+  - `3e08fb6` "WIP: require grounding, not just exhaustiveness, for threat wildcards" — the grounding fix itself.
+  - `af8b6ad` "Add regression test and changelog entry for the threat-grounding fix" — **picked up this handoff and finished it**: added a regression test (`poker-hand.test.ts`, the King/High-Card case), added changelog entry **v2.12.180**, and `npm run check` now passes clean (all 4 steps, fresh `.next`). Toby separately had someone run an independent 5-hand test pass against this exact fix (pasted into chat) — 4.5/5, and the one "bug" they flagged (Two Pair missing from hand 1's threat list) was checked computationally and confirmed correct, not a gap: every two-pair-making combo on that board escalates to a straight, because the board itself (9-10-J-Q-K) is five consecutive ranks.
+  - This WIP chain is now **fully verified and ready to ship** — nothing left to do before pushing except get the go-ahead.
 - Do not push to `origin/main` without the user's explicit "Push it" — standing rule, no exception.
 
 ## In progress: Hand Helper "Could lose to" threat-description bugs
@@ -32,17 +34,13 @@ Toby has been live-testing the Hand Helper's "Could lose to" feature (in `src/li
 
 ## Waiting on Toby
 
-- Whether to push `c0390e4` + `3e08fb6` (2 commits, local `main` only) to `origin/main`.
-- Before pushing `3e08fb6` specifically, it needs: a regression test for the King/High-Card scenario (hand #1 above is a ready-made test case), and a full `npm run check` run (eslint/build/tsc — only vitest has been run against it so far).
-- `3e08fb6`'s commit message is deliberately titled "WIP" and has no changelog entry yet — add one (type `"fix"`) once it's verified, following the same style as the v2.12.179 entry already in `src/lib/changelog.ts`.
+- Whether to push `c0390e4` + `3e08fb6` + `af8b6ad` (3 commits, local `main` only) to `origin/main`. Everything that was blocking this is now done (see Live state above) — this is purely waiting on the go-ahead, not on more work.
 
 ## Next steps (in order)
 
-1. Add a regression test to `src/lib/poker-hand.test.ts` using hand #1 above (A♥2♠3♣4♦ vs K♥Q♥J♥10♥9♠): assert the "High Card" bucket's reason is NOT "Anyone holding a K" (and isn't a vacuous/wrong wildcard in general).
-2. Run full `npm run check` (`rm -rf .next && npm run check`) and fix anything that surfaces.
-3. Add a changelog entry (type `"fix"`) for the grounding bug, in the same spirit as the existing v2.12.179 entry two above it.
-4. Re-verify live in browser if anything changed.
-5. Ask Toby "Push it?" before pushing — do not push unannounced.
+1. Ask Toby "Push it?" and push once he says so.
+2. Poll the GitHub commit-status API for the pushed SHA until it reports success, then spot-check the live Hand Helper (or just trust `npm run check` + the two independent verification passes already done, if usage is tight).
+3. Continue wherever Toby points next — nothing else is queued from this bug chain.
 
 ## Watch out
 
