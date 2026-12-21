@@ -42,7 +42,9 @@ export default function NightBars({ nights }: { nights: Night[] }) {
         </p>
       </div>
       <div ref={scroller} className="overflow-x-auto">
-        <ol className="relative flex min-w-full">
+        {/* px-1: the figures reach 4px past the end bars, which used to make
+            the row scroll (and show a scrollbar) even when every bar fits. */}
+        <ol className="relative flex min-w-full px-1">
           {nights.map((night, i) => {
             const up = night.net >= 0;
             const height = Math.max(3, (Math.abs(night.net) / span) * PLOT);

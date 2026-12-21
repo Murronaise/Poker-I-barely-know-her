@@ -99,16 +99,35 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
   } | null>(null);
 
 
-  // Continuous auto-scroll driven by RAF. On desktop/fine-pointer we shift the
-  // inner row with a CSS transform (so click-and-drag can swap in mid-stream).
-  // On coarse-pointer (touch) we drive the *native* scroller's scrollLeft —
-  // that way a finger swipe pans the same scroller and the row keeps creeping
-  // even after the user lets go. The duplicated content list lets us subtract
-  // halfWidth at the wrap point so the loop is seamless in both modes.
+  // Touch: show one whole card at a time. The row rests on a card, then moves
+  // to the next, so no award is ever left half cut off (a slow continuous
+  // creep meant one nearly always was). The list is doubled, so once the row
+  // is in the second copy we jump back one full copy, which looks identical.
   useEffect(() => {
     const scroller = marqueeScrollerRef.current;
+    if (!isCoarsePointer || !loaded || prefersReducedMotion || !scroller) return;
+    const timer = setInterval(() => {
+      if (isPausedRef.current || isOffscreenRef.current || document.hidden) return;
+      const cards = scroller.querySelectorAll<HTMLElement>("[data-marquee-card]");
+      const half = cards.length / 2;
+      if (half < 2) return;
+      const step = cards[1].offsetLeft - cards[0].offsetLeft;
+      const loop = cards[half].offsetLeft - cards[0].offsetLeft;
+      if (scroller.scrollLeft >= loop) {
+        scroller.scrollTo({ left: scroller.scrollLeft - loop, behavior: "instant" });
+      }
+      scroller.scrollBy({ left: step, behavior: "smooth" });
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isCoarsePointer, loaded, prefersReducedMotion]);
+
+  // Desktop / fine-pointer: continuous auto-scroll driven by RAF, shifting the
+  // inner row with a CSS transform (so click-and-drag can swap in mid-stream).
+  // The duplicated content list lets us subtract halfWidth at the wrap point
+  // so the loop is seamless.
+  useEffect(() => {
     const inner = marqueeRef.current;
-    if (!scroller || !inner) return;
+    if (!inner || isCoarsePointer) return;
 
     const measure = () => {
       halfWidthRef.current = inner.scrollWidth / 2;
@@ -116,21 +135,11 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
 
     const tick = () => {
       if (!dragRef.current?.active && !isPausedRef.current && !isOffscreenRef.current && halfWidthRef.current > 0) {
-        if (isCoarsePointer) {
-          // Skip the increment if the user is mid-touch — `isPausedRef` flips
-          // on touchstart below — but always reset the wrap so jumping past
-          // halfWidth via inertia still loops cleanly.
-          scroller.scrollLeft += 0.55;
-          if (scroller.scrollLeft >= halfWidthRef.current) {
-            scroller.scrollLeft -= halfWidthRef.current;
-          }
-        } else {
-          posRef.current -= 0.55;
-          if (Math.abs(posRef.current) >= halfWidthRef.current) {
-            posRef.current += halfWidthRef.current;
-          }
-          inner.style.transform = `translateX(${posRef.current}px)`;
+        posRef.current -= 0.55;
+        if (Math.abs(posRef.current) >= halfWidthRef.current) {
+          posRef.current += halfWidthRef.current;
         }
+        inner.style.transform = `translateX(${posRef.current}px)`;
       }
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -327,7 +336,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
             // frame too, flickering their top edge though they never move.
             className={`dashboard-marquee-mask py-4 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/50 rounded-xl [contain:paint] ${
               isCoarsePointer
-                ? "overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                ? "overflow-x-auto overflow-y-hidden snap-x snap-mandatory [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 : "overflow-hidden cursor-grab active:cursor-grabbing"
             }`}
           >
@@ -343,8 +352,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
               {/* Always render the doubled list so the auto-scroll wrap point
                   (subtract halfWidth) lands on a duplicate and the loop is
                   visually seamless on both desktop transform and mobile
-                  scrollLeft. Snap-mandatory was dropped above so it doesn't
-                  yank the row back to a card edge while auto-scroll is creeping. */}
+                  scrollLeft. */}
               {!loaded
                 ? [0, 1, 2, 3].map((i) => (
                     <Skeleton
@@ -380,7 +388,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       router.push(`/leaderboards?category=${metric.categorySlug}`);
                     }
                   }}
-                  className="w-[320px] sm:w-[340px] md:w-[400px] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
+                  className="w-[320px] max-w-[calc(100vw-48px)] sm:w-[340px] md:w-[400px] shrink-0 snap-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
                 >
                   <div
                     // will-change-transform: this card sits inside a row the RAF

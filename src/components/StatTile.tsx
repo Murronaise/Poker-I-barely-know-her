@@ -10,7 +10,8 @@ import CountUpNumber from "@/components/CountUpNumber";
 /**
  * The one stat tile used on Home, Stats and Profile: a tinted glass tile with
  * a label in its colour, a big number, a small caption and a large faded icon
- * bleeding off the bottom-right corner. Each stat keeps the same colour on
+ * bleeding off the bottom-right corner (masked so it never sits behind the
+ * number). Each stat keeps the same colour on
  * every page (pot = cyan, sessions = green, players = yellow, and so on), so
  * a colour starts to mean something.
  */
@@ -65,7 +66,7 @@ export default function StatTile({
       <Icon
         aria-hidden="true"
         strokeWidth={1.5}
-        className="pointer-events-none absolute -right-3 -bottom-4 h-20 w-20 text-[var(--tile)] opacity-20 transition-transform duration-300 group-hover:scale-110 group-hover:opacity-30"
+        className="pointer-events-none absolute -right-3 -bottom-4 h-20 w-20 text-[var(--tile)] opacity-30 [mask-image:linear-gradient(to_top,black_38%,transparent_62%)] transition-transform duration-300 group-hover:scale-110 group-hover:opacity-40"
       />
       <div className="relative">
         <p className="text-xs font-bold tracking-wider uppercase text-[var(--tile)] truncate">{label}</p>

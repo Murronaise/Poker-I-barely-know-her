@@ -25,12 +25,14 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { useResumableLiveGameId } from "@/lib/live-games-db";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
+import PageTitle from "@/components/PageTitle";
 import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
 import PotBucket from "@/components/icons/PotBucket";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
 import { formatCurrency } from "@/lib/format";
+import { averageDuration, busiestWeekday } from "@/lib/session-habits";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
 import {
@@ -130,7 +132,9 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     }
   }, [selectId]);
 
-  const summary = useMemo(() => [
+  const summary = useMemo(() => {
+    const busiest = busiestWeekday(games);
+    return [
     { label: "Total Sessions", value: String(games.length), icon: OverlappingCards, hue: "green" as const },
     {
       label: "Lifetime Pot",
@@ -138,9 +142,10 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       icon: PotBucket,
       hue: "cyan" as const,
     },
-    { label: "Avg Duration", value: "2h 45m", icon: Clock, hue: "yellow" as const },
-    { label: "Most Active Day", value: "Friday", icon: CalendarDays, hue: "slate" as const },
-  ], [games]);
+    { label: "Avg Duration", value: averageDuration(games) ?? "–", icon: Clock, hue: "yellow" as const },
+    { label: "Most Active Day", value: busiest?.day ?? "–", icon: CalendarDays, hue: "slate" as const },
+    ];
+  }, [games]);
 
   const filteredGames = useMemo(() => games.filter(game => {
     if (!searchQuery) return true;
@@ -189,17 +194,12 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       )}
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
-            <History className="text-[#39FF14]" size={22} />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Game Sessions
-            </h1>
-            <p className="text-white/50 text-base mt-2">Manage active games or view past session histories.</p>
-          </div>
-        </div>
+        <PageTitle
+          icon={<OverlappingCards size={24} />}
+          eyebrow="The card room"
+          title="Game Sessions"
+          subtitle="Every night we've played, newest first."
+        />
 
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}

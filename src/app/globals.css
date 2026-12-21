@@ -256,6 +256,14 @@ a:focus-visible {
   );
 }
 
+/* Phones show one centred card at a time, so only the peeking neighbours fade. */
+@media (max-width: 767px) {
+  .dashboard-marquee-mask {
+    --marquee-margin: 0px;
+    --marquee-fade: 24px;
+  }
+}
+
 @media (min-width: 1280px) {
   .dashboard-marquee-mask {
     --marquee-margin: 48px;

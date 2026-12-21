@@ -15,6 +15,7 @@ import {
   Crown,
   CalendarDays,
 } from "lucide-react";
+import PageTitle from "@/components/PageTitle";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
@@ -244,17 +245,12 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20 shrink-0">
-            <Users className="text-[#39FF14]" size={22} />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Player Roster
-            </h1>
-            <p className="text-white/50 text-base mt-2">All tracked players and their lifetime stats.</p>
-          </div>
-        </div>
+        <PageTitle
+          icon={<Users size={24} />}
+          eyebrow="The regulars"
+          title="Player Roster"
+          subtitle="Everyone's lifetime stats."
+        />
 
         <div className="flex flex-col md:flex-row w-full md:w-auto gap-3">
           <div className="w-full md:w-72 relative">
