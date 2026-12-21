@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.176",
+    date: "December 21, 2026",
+    summary: "The fix-up and pop-up screens on the live game join the card-table look",
+    items: [
+      { type: "improvement", text: "When the chips don't add up at End Game, the \"Who's wrong?\" screen now reads like a proper chip count audit: buy-ins and cash-outs in two sunk boxes, a red \"short by\" or \"over by\" box that turns green once it balances, and a cyan stripe next to any cash-out you've changed. Splitting the gap evenly still shows everyone's before and after first, and nothing is saved until you confirm." },
+      { type: "improvement", text: "Tapping an event in the Events list opens a fix-up sheet built like the rest of the table, with the event in its own box and a stripe showing whether it's been edited or undone. The Un-bust, Change amount and Remove buttons now press down when you tap them." },
+      { type: "improvement", text: "The Add Player, Advance Level, End Game and keyboard shortcut pop-ups are now small pieces of felt inside a padded rail, with sunk boxes for the current blinds and the pot, and buttons that press down when you tap them." },
+    ],
+  },
+  {
     version: "2.12.175",
     date: "December 21, 2026",
     summary: "The event log and the final results join the card-table look",
