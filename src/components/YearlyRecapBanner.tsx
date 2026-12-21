@@ -1,6 +1,6 @@
 "use client";
 
-// Auto-surfacing banner that links to the yearly recap page when there's
+// Auto-surfacing banner that links to the yearly recap story when there's
 // data worth recapping. We show it any time the previous calendar year has
 // historical sessions (so end-of-year revisits feel natural) and during
 // December for the current year (so it's hot off the press as you play
@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, Play } from "lucide-react";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 
 export default function YearlyRecapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
@@ -41,7 +41,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
 
   return (
     <Link
-      href={`/recap/${target.year}#awards`}
+      href={`/recap/${target.year}/story`}
       className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
     >
       <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
@@ -51,8 +51,8 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
         {target.year} in Poker
       </span>
       <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-400 shrink-0">
-        Open
-        <ArrowRight size={11} />
+        Play
+        <Play size={11} fill="currentColor" aria-hidden="true" />
       </span>
     </Link>
   );

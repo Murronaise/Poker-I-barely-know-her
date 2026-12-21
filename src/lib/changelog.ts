@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.187",
+    date: "December 21, 2026",
+    summary: "Your year in poker, as a story",
+    items: [
+      { type: "feature", category: "Recap", text: "The yearly recap now plays as a full-screen story: tap through the year's money, each award reveal and the final podium. Open it from the Awards Night banner on Home." },
+      { type: "feature", category: "Recap", text: "Sign in and the story includes a screen about your own year: where you finished, your best night and your worst." },
+      { type: "feature", category: "Recap", text: "Share the year's podium as a picture from the last screen of the story." },
+    ],
+  },
+  {
     version: "2.12.186",
     date: "December 21, 2026",
     summary: "Safer game saving, clearer voting links and more accurate balances",

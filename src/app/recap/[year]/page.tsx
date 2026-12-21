@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Trophy, Calendar, Coins, Crown,
-  TrendingUp, Pizza, Users, Activity, Zap,
+  TrendingUp, Pizza, Users, Activity, Zap, Play,
 } from "lucide-react";
 import { getSharedData } from "@/lib/shared-data";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -153,6 +153,14 @@ export default async function YearlyRecapPage({
               <span className="text-[#39FF14] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
               Here&rsquo;s how it went.
             </p>
+
+            <Link
+              href={`/recap/${year}/story`}
+              className="mt-5 inline-flex items-center gap-2.5 min-h-12 pl-5 pr-6 rounded-full bg-[#39FF14] text-[#0E1117] font-black text-base shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <Play size={18} fill="currentColor" aria-hidden="true" />
+              Play the story
+            </Link>
           </div>
         </header>
 

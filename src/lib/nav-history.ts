@@ -116,7 +116,8 @@ export function labelForPath(path: string): string {
     case "changelog":
       return "Changelog";
     case "recap":
-      return seg[1] ? `${seg[1]} Recap` : "Recap";
+      if (!seg[1]) return "Recap";
+      return seg[2] === "story" ? `${seg[1]} Story` : `${seg[1]} Recap`;
     case "install":
       return "Install Guide";
     case "how-it-works":
