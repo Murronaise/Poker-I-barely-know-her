@@ -55,7 +55,13 @@ export default function ThreatCard({
       <span
         aria-hidden
         className="absolute inset-0 rounded-md pointer-events-none"
-        style={{ boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.2)" }}
+        style={{ boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.22)" }}
+      />
+      {/* Faint printed inner frame, matching PlayingCard's face. */}
+      <span
+        aria-hidden
+        className="absolute inset-[2px] rounded-[4px] pointer-events-none"
+        style={{ boxShadow: "inset 0 0 0 1px rgba(20,23,28,0.07)" }}
       />
       <div className="absolute top-[3px] left-1 leading-none" style={{ color }}>
         <span className="font-black" style={{ fontSize: 22, letterSpacing: "-0.3px" }}>
@@ -77,8 +83,8 @@ export default function ThreatCard({
       {marked && (
         <span
           aria-hidden
-          className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[#39FF14]"
-          style={{ boxShadow: "0 0 4px rgba(57,255,20,0.8)" }}
+          className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#39FF14]"
+          style={{ boxShadow: "0 0 0 1.5px #0a2a14, 0 0 5px rgba(57,255,20,0.85)" }}
         />
       )}
     </div>

@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.177",
+    date: "December 21, 2026",
+    summary: "The Hand Helper joins the card-table look, finishing the live game screen",
+    items: [
+      { type: "improvement", text: "The Hand Helper is now your own private corner of the table: your hole cards and the board sit in sunk card spots on the felt, with the next empty spot seamed in green so you can see where the next card goes. It's still private to your device and nothing you enter is saved anywhere." },
+      { type: "improvement", text: "Your best hand, the \"Where you stand\" bar and the \"Could lose to\" list are easier to read at a glance, with a coloured stripe down each threat in its hand's colour." },
+      { type: "improvement", text: "The card picker now looks like the rest of the table. The suit buttons sink in and glow in their own colour while you hold or open them. Holding a suit and sliding up to pick a rank works exactly as before." },
+    ],
+  },
+  {
     version: "2.12.176",
     date: "December 21, 2026",
     summary: "The fix-up and pop-up screens on the live game join the card-table look",
