@@ -50,45 +50,29 @@ export type TickStaleness =
       stale: true;
       /** What the tick actually covered, as a positive amount. */
       paidPence: number;
-      /** What's currently owed in the same direction, as a positive amount. */
-      nowOwedPence: number;
-      /** `nowOwedPence - paidPence`, always positive when `stale` is true. */
-      morePence: number;
+      /**
+       * What the later edit left open, signed like ledger.ts: negative = the
+       * player still owes the host, positive = the host owes the player.
+       */
+      openPence: number;
     };
 
 /**
- * Compare the amount stored at tick time against the amount a fresh,
- * live recompute says is owed right now, and decide whether to show a
- * staleness warning.
+ * Has the game been edited since this tick, so that it no longer settles the
+ * player? Same rule as `openPence` in ledger.ts, so this page and every
+ * balance in the app agree. Either direction counts: someone who now owes
+ * less has overpaid, and a loser edited into a winner is owed the lot back.
  *
- * `storedSignedPence` / `liveSignedPence` both use the ledger.ts sign
- * convention (negative = player owes admin, positive = admin owes player).
- * Deliberately conservative — only flags a warning when:
- *   - the tick is actually set (`settled`),
- *   - both amounts are known (neither is null — an old pre-migration tick,
- *     a game that no longer involves this player, or a column that doesn't
- *     exist yet on this environment all fall back to "not stale"),
- *   - the direction hasn't flipped (a debtor who became a creditor, or vice
- *     versa, isn't a "they now owe more" case — it's a different question
- *     entirely, and the specific wording wouldn't fit), and
- *   - the live amount is strictly greater than what was paid (an edit that
- *     reduces or zeroes out what's owed is not something to nag about —
- *     the player already paid at least as much as they currently owe).
+ * Never stale when the amount wasn't recorded (ticks from before
+ * `settled_amount_pence` existed).
  */
 export function computeTickStaleness(
   settled: boolean,
   storedSignedPence: number | null | undefined,
   liveSignedPence: number | null | undefined,
 ): TickStaleness {
-  if (!settled) return { stale: false };
-  if (storedSignedPence == null || liveSignedPence == null) return { stale: false };
-  if (storedSignedPence === 0 || liveSignedPence === 0) return { stale: false };
-  const sameDirection = Math.sign(storedSignedPence) === Math.sign(liveSignedPence);
-  if (!sameDirection) return { stale: false };
-
-  const paidPence = Math.abs(storedSignedPence);
-  const nowOwedPence = Math.abs(liveSignedPence);
-  if (nowOwedPence <= paidPence) return { stale: false };
-
-  return { stale: true, paidPence, nowOwedPence, morePence: nowOwedPence - paidPence };
+  if (!settled || storedSignedPence == null || liveSignedPence == null) return { stale: false };
+  const open = liveSignedPence - storedSignedPence;
+  if (open === 0) return { stale: false };
+  return { stale: true, paidPence: Math.abs(storedSignedPence), openPence: open };
 }

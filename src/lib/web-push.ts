@@ -124,7 +124,10 @@ export async function sendWebPushToUsers(
     const err = outcome.reason as Partial<WebPushError> & { message?: string };
     const status = err.statusCode;
     if (status === 404 || status === 410) {
+      // Someone reinstalled or turned notifications off: tidied up below, and
+      // not a failure (a cron run must not alert admins about it).
       dead.push(subs[i].endpoint);
+      return;
     }
     result.errors.push(
       `web push: ${endpointHost(subs[i].endpoint)}: ${status ?? "error"}${err.message ? ` (${err.message.slice(0, 120)})` : ""}`,

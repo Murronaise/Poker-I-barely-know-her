@@ -8,10 +8,10 @@
 
 const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
-export function reportClientError(error: Error, path: string): void {
+export function reportClientError(error: Error & { digest?: string }, path: string): void {
   try {
     const message = error.message || String(error);
-    const key = `pt_err_reported:${message.slice(0, 100)}`;
+    const key = `pt_err_reported:${error.digest ?? message.slice(0, 100)}`;
     const last = Number(sessionStorage.getItem(key) ?? 0);
     const now = Date.now();
     if (now - last < DEDUPE_WINDOW_MS) return;
@@ -20,7 +20,7 @@ export function reportClientError(error: Error, path: string): void {
     void fetch("/api/client-error", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, path }),
+      body: JSON.stringify({ message, path, digest: error.digest }),
       keepalive: true,
     }).catch(() => {});
   } catch {

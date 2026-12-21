@@ -43,14 +43,39 @@ function isMissingSettledAmountColumn(
   return error?.code === "42703" && !!error.message?.includes("settled_amount_pence");
 }
 
-/** Lower-cased player names that have been ticked off as paid for this game. */
+/** This game's paid ticks and the amount each covered, ready for computeLedger. */
 export async function fetchSettledPlayers(
   client: SupabaseClient,
   gameId: string,
   options?: { throwOnError?: boolean },
-): Promise<Set<string>> {
+): Promise<Map<string, number | null>> {
   const records = await fetchSettlementRecords(client, gameId, options);
-  return new Set(records.keys());
+  return new Map([...records].map(([key, r]) => [key, r.settledAmountPence]));
+}
+
+/**
+ * Bring an existing tick up to date after the game was edited and the
+ * difference paid. Only touches the tick if it still covers `fromPence`, so a
+ * double tap can't apply twice: false means someone else got there first.
+ * Needs the service client (no UPDATE policy); check admin before calling.
+ */
+export async function restateSettlement(
+  service: SupabaseClient,
+  row: { gameId: string; playerKey: string; fromPence: number; toPence: number; userId: string },
+): Promise<boolean> {
+  const { data, error } = await service
+    .from(TABLE)
+    .update({
+      settled_amount_pence: row.toPence,
+      settled_at: new Date().toISOString(),
+      settled_by: row.userId,
+    })
+    .eq("game_id", row.gameId)
+    .eq("player_key", row.playerKey)
+    .eq("settled_amount_pence", row.fromPence)
+    .select("player_key");
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
 }
 
 /**

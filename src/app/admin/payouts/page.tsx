@@ -9,7 +9,7 @@ import { Banknote } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
-import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { computeLedger, loadAllSettlements, openPence } from "@/lib/ledger";
 import { formatGameDateShort } from "@/lib/push-sends";
 import type { NettingDebt } from "@/lib/payout-netting";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
@@ -41,14 +41,16 @@ export default async function PayoutsPage({
   const foodPayerLower = FOOD_PAYER.toLowerCase();
   const items: PayoutItem[] = [];
   games.forEach((g) => {
-    const settled = settlements.get(g.id) ?? new Set<string>();
+    const settled = settlements.get(g.id);
     g.players.forEach((p) => {
       const key = p.name.toLowerCase();
       if (key === adminLower) return;
       const net = p.cashOut - p.buyIn - (key === foodPayerLower ? 0 : p.food);
-      const pence = Math.round(net * 100);
-      if (pence <= 0) return;
-      const paid = settled.has(key);
+      const live = Math.round(net * 100);
+      // Paid before the game was edited: only the difference is still due.
+      const open = openPence(live, settled, key);
+      const paid = open <= 0 && live > 0 && settled?.has(key) === true;
+      if (open <= 0 && !paid) return;
       // Across all games, only what's still owed; for one game, show the
       // already-paid winners too so the progress count is complete.
       if (paid && !singleGame) return;
@@ -56,7 +58,7 @@ export default async function PayoutsPage({
         gameId: g.id,
         gameLabel: `${g.date} · ${g.location}`,
         playerName: p.name,
-        pence,
+        pence: paid ? live : open,
         paid,
       });
     });

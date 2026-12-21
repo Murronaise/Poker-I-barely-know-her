@@ -19,7 +19,7 @@ import {
   type LedgerEntry,
 } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 
 type Totals = {
   owedToYouPence: number;   // total amount players owe admin
@@ -74,8 +74,8 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
         return;
       }
       const [settlements, finalGames] = await Promise.all([
-        loadAllSettlements(sb),
-        games ? Promise.resolve(games) : fetchEffectiveGames(sb),
+        loadAllSettlements(sb, { throwOnError: true }),
+        games ? Promise.resolve(games) : fetchEffectiveGamesOrThrow(sb),
       ]);
       if (cancelled) return;
       const ledger = computeLedger(finalGames, settlements);
@@ -92,7 +92,11 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       setTargetGameId(targetGame?.id ?? null);
     };
 
-    void refresh(user?.email);
+    // Couldn't check: show nothing rather than "everyone still owes you".
+    refresh(user?.email).catch((err) => {
+      console.error("[admin-ledger] load failed", err);
+      if (!cancelled) setTotals(null);
+    });
 
     return () => {
       cancelled = true;

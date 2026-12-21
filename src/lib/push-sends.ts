@@ -22,6 +22,7 @@ export type PushSendKind =
   | "personal-best"
   | "game-confirmed"
   | "game-cancelled"
+  | "client-error"
   | "settlement-reminder"
   | "game-day"
   | "vote-reminder"

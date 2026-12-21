@@ -27,9 +27,9 @@ import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
 import { newlyEarned } from "@/lib/achievements";
-import { fetchSavedGame } from "@/lib/games-db";
+import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
-import { getHistoricalGame } from "@/lib/historical-games";
+import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { fetchSettledPlayers } from "@/lib/settlements-db";
 import { sendPushToUsers } from "@/lib/push";
@@ -68,7 +68,15 @@ export async function POST(req: NextRequest) {
   }
 
   // ---- Load the game (DB copy first, like the history page) ---------------------
-  const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
+  let game: HistoricalGame | null | undefined;
+  let settledKeys: Map<string, number | null>;
+  try {
+    game = (await fetchSavedGameOrThrow(sb, gameId)) ?? getHistoricalGame(gameId);
+    settledKeys = await fetchSettledPlayers(sb, gameId, { throwOnError: true });
+  } catch (err) {
+    console.error("[push/game-settled] read failed", err);
+    return fail(503, "couldn't check that game, try again");
+  }
   if (!game) return fail(404, "game not found");
   const blocked = await gameActionBlock(sb, game.id);
   if (blocked) return fail(blocked.status, blocked.error);
@@ -78,7 +86,6 @@ export async function POST(req: NextRequest) {
   // with a non-zero balance has been ticked off. computeLedger already
   // applies exactly that filter, so: something to settle before ticks,
   // nothing left after.
-  const settledKeys = await fetchSettledPlayers(sb, game.id);
   const toSettle = computeLedger([game], new Map());
   if (toSettle.size === 0) return fail(409, "nothing to settle in this game");
   const outstanding = computeLedger([game], new Map([[game.id, settledKeys]]));

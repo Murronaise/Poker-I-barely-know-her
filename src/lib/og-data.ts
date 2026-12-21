@@ -3,7 +3,7 @@
 // fetched by chat-app crawlers with no cookies anyway.
 
 import { supabase } from "@/lib/supabase";
-import { fetchSavedGame } from "@/lib/games-db";
+import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { withGuests } from "@/lib/guests";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
@@ -31,7 +31,7 @@ export async function fetchPlayerRows(): Promise<PlayerRow[]> {
  */
 export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
   if (await isGameDeletedOrThrow(supabase, id)) return null;
-  const game = (await fetchSavedGame(supabase, id)) ?? getHistoricalGame(id) ?? null;
+  const game = (await fetchSavedGameOrThrow(supabase, id)) ?? getHistoricalGame(id) ?? null;
   // This is one game's own picture, so its one-night guests belong on it.
   return game ? withGuests(game) : null;
 }

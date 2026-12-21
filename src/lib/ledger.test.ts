@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeLedger, ledgerEntryFor, formatLedgerPence, type SettlementsByGame } from "./ledger";
+import { computeLedger, ledgerEntryFor, formatLedgerPence, settlementsByGame, type SettlementsByGame } from "./ledger";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
 
@@ -74,7 +74,7 @@ describe("computeLedger", () => {
   it("skips settled players per game and zero-sum nights", () => {
     const g1 = game("g1", "1 Apr 2026", [P("Ann", 25, 35), P("Bob", 25, 25)]);
     const g2 = game("g2", "1 May 2026", [P("Ann", 25, 30)]);
-    const settled: SettlementsByGame = new Map([["g1", new Set(["ann"])]]);
+    const settled: SettlementsByGame = settlementsByGame([["g1", "ann", 1000]]);
     const l = computeLedger([g2, g1], settled);
     expect(l.get("ann")?.outstandingPence).toBe(500);
     expect(l.get("ann")?.unsettled).toHaveLength(1);
@@ -107,5 +107,28 @@ describe("formatLedgerPence", () => {
   it("is signed", () => {
     expect(formatLedgerPence(1500)).toBe("+£15.00");
     expect(formatLedgerPence(-1500)).toBe("\u2212£15.00");
+  });
+});
+
+describe("computeLedger after a paid game is edited", () => {
+  // Ann is £15 up, Bob £15 down, Cat level.
+  const g = game("g1", "1 May 2026", [P("Ann", 25, 40), P("Bob", 25, 10), P("Cat", 25, 25)]);
+  const open = (rows: [string, string, number | null][]) =>
+    Object.fromEntries([...computeLedger([g], settlementsByGame(rows))].map(([k, e]) => [k, e.outstandingPence]));
+
+  it("counts a tick that still matches, or never recorded an amount, as fully paid", () => {
+    expect(open([["g1", "ann", 1500], ["g1", "bob", -1500]])).toEqual({});
+    expect(open([["g1", "ann", null], ["g1", "bob", null]])).toEqual({});
+  });
+
+  it("leaves only the difference open, in whichever direction it falls", () => {
+    // Ann was paid £10 of £15; Bob paid £20 of £15.
+    expect(open([["g1", "ann", 1000], ["g1", "bob", -2000]])).toEqual({ ann: 500, bob: 500 });
+    // Ann was ticked as having lost £5; Cat paid £3 but came out level.
+    expect(open([["g1", "ann", -500], ["g1", "bob", -1500], ["g1", "cat", -300]])).toEqual({ ann: 2000, cat: 300 });
+  });
+
+  it("ignores ticks belonging to another game", () => {
+    expect(open([["g2", "ann", 1500], ["g2", "bob", -1500]])).toEqual({ ann: 1500, bob: -1500 });
   });
 });

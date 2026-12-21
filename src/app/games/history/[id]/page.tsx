@@ -22,7 +22,7 @@ import {
   applyAliasesToGames,
   canonicalisePlayerName,
 } from "@/lib/player-aliases";
-import { fetchSavedGame } from "@/lib/games-db";
+import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { fetchSideBets } from "@/lib/side-bets-db";
 import { fetchGameReactions } from "@/lib/game-reactions-db";
@@ -35,6 +35,7 @@ import { isAdminDb } from "@/lib/auth";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { getSharedData } from "@/lib/shared-data";
 import { fetchSettlementRecords } from "@/lib/settlements-db";
+import { computeGameSettlementAmountPence, computeTickStaleness } from "@/lib/settlement-amount";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   loadPaymentHandlesForPlayers,
@@ -62,7 +63,9 @@ export default async function HistoricalGamePage({
   // The game itself, who is signed in (claims check, no network call) and the
   // shared cached data (all games + avatars) are independent: fetch together.
   const [savedGame, user, shared, eventLog, sideBets, reactions] = await Promise.all([
-    fetchSavedGame(sb, id),
+    // A failed read shows "couldn't load, try again", never "not found" or the
+    // built-in seed figures.
+    fetchSavedGameOrThrow(sb, id),
     getSignedInUser(sb),
     getSharedData(),
     // B10: the rebuy/bust log, if this game has one — fails soft to `[]`
@@ -116,9 +119,18 @@ export default async function HistoricalGamePage({
     // anyway; skipping the call saves a round trip).
     adminP.then((isAdmin) => (isAdmin ? fetchGameNote(sb, game.id) : null)),
   ]);
-  // Used by the existing settled-state checks; the Map form is used to
-  // render "paid {time} by {who}" alongside each tick.
-  const settledPlayers = new Set(settlementRecords.keys());
+  // Settled = ticked, and the game hasn't been edited since in a way that
+  // leaves something open. The records themselves (below) carry "paid {time}
+  // by {who}" and the amount, for both cases.
+  const staleTick = (name: string) =>
+    computeTickStaleness(
+      true,
+      settlementRecords.get(name.toLowerCase())?.settledAmountPence,
+      computeGameSettlementAmountPence(rawGame, name) ?? 0,
+    );
+  const settledPlayers = new Set(
+    [...settlementRecords.keys()].filter((key) => !staleTick(key).stale),
+  );
 
   // Avatar URLs for this roster, from the shared cache (no database call).
   const avatarMap: Record<string, string> = {};
@@ -198,20 +210,27 @@ export default async function HistoricalGamePage({
   // that single name in every row. When they differ, we annotate the lead
   // settlement with admin but keep food breakdown on the line so the
   // payer/receiver picture stays legible.
+  // Someone edited to dead level after being ticked still has money to go back
+  // the other way, so they keep a row.
+  const openWhenLevel = (p: { name: string; net: number }) => {
+    if (Math.abs(p.net) > 0.005) return 0;
+    const tick = staleTick(p.name);
+    return tick.stale ? tick.openPence : 0;
+  };
   const settlements = playerNets
-    .filter((p) => p.net < -0.005)
+    .filter((p) => p.net < -0.005 || openWhenLevel(p) < 0)
     .sort((a, b) => a.net - b.net)
     .map((p) => ({
       from: p.name,
       to: ADMIN_PLAYER,
-      pence: Math.round(-p.net * 100),
+      pence: Math.abs(Math.round(p.net * 100)),
       buyInPence: Math.round(p.buyIn * 100),
       cashOutPence: Math.round(p.cashOut * 100),
       foodPence: Math.round(p.food * 100),
     }));
 
   const payouts = playerNets
-    .filter((p) => p.net > 0.005)
+    .filter((p) => p.net > 0.005 || openWhenLevel(p) > 0)
     .sort((a, b) => b.net - a.net)
     .map((p) => ({
       to: p.name,

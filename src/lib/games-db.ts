@@ -513,20 +513,33 @@ export async function fetchSavedGamesOrThrow(
   );
 }
 
-/** Single-game lookup used by the history detail page. */
+/**
+ * One saved game, or null if there is no such row. THROWS when it can't be
+ * read, so callers that fall back to the built-in seed games (or say "not
+ * found") never do so because of a network blip. Use for money and the
+ * game's own page.
+ */
+export async function fetchSavedGameOrThrow(
+  client: SupabaseClient,
+  id: string,
+): Promise<HistoricalGame | null> {
+  const { data: game, error } = await selectGamesWithPlayers(client, id);
+  if (error) throw new Error(`game read: ${error.message ?? "failed"}`);
+  if (!game) return null;
+  const row = game as GameRowWithPlayers;
+  return rowsToHistoricalGame(
+    { ...row, chip_discrepancy_pence: row.chip_discrepancy_pence ?? null },
+    row.game_players ?? [],
+  );
+}
+
+/** As above, but a failed read is also null. */
 export async function fetchSavedGame(
   client: SupabaseClient,
   id: string,
 ): Promise<HistoricalGame | null> {
   try {
-    const { data: game, error: gameErr } = await selectGamesWithPlayers(client, id);
-    if (gameErr || !game) return null;
-
-    const row = game as GameRowWithPlayers;
-    return rowsToHistoricalGame(
-      { ...row, chip_discrepancy_pence: row.chip_discrepancy_pence ?? null },
-      row.game_players ?? [],
-    );
+    return await fetchSavedGameOrThrow(client, id);
   } catch {
     return null;
   }

@@ -24,6 +24,7 @@ import {
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
   clearLiveGameId,
+  clearLiveGameState,
   saveLiveGameState,
   type LiveGameSnapshot,
 } from "@/lib/live-game-store";
@@ -1075,6 +1076,9 @@ export default function LiveGameBoard({
         clearGameStoreCache();
         clearLiveGameId();
         clearOfflineResumeGameId();
+        // A refresh now shows "Game Finished", not a leftover table. Going
+        // Back to Table writes it again (the snapshot gains `reopened`).
+        clearLiveGameState(gameId);
         setSaveState("saved");
         toast.success("Game saved to history.");
         // Quietly push a "new personal best" to any player who just set one.

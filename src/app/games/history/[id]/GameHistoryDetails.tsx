@@ -157,6 +157,27 @@ type GameHistoryDetailsProps = {
   reactions: GameReaction[] | null;
 };
 
+/** The game was edited after this payment: say what's left, and which way. */
+function StaleTickNote({
+  player,
+  host,
+  paidPence,
+  openPence,
+}: {
+  player: string;
+  host: string;
+  paidPence: number;
+  openPence: number;
+}) {
+  const [from, to] = openPence < 0 ? [player, host] : [host, player];
+  return (
+    <p className="font-mono text-xs text-amber-300/90 tracking-wider">
+      Settled at {formatCurrency(paidPence / 100)}, then edited. {from} still owes {to}{" "}
+      {formatCurrency(Math.abs(openPence) / 100)}
+    </p>
+  );
+}
+
 export default function GameHistoryDetails({
   afterResults,
   game,
@@ -196,7 +217,15 @@ export default function GameHistoryDetails({
     (s) => viewerKeys.includes(s.from.toLowerCase()) && !settledPlayers.has(s.from.toLowerCase()),
   )?.from;
   // Losers who haven't paid: who the WhatsApp reminder would chase.
-  const unpaidRows = settlements.filter((s) => !settledPlayers.has(s.from.toLowerCase()));
+  // Someone who paid before the game was edited is only chased for the rest.
+  const unpaidRows = settlements
+    .filter((s) => !settledPlayers.has(s.from.toLowerCase()))
+    .map((s) => {
+      const tick = settlementRecordsRaw[s.from.toLowerCase()];
+      const staleness = computeTickStaleness(Boolean(tick), tick?.settledAmountPence, -s.pence);
+      return staleness.stale ? { ...s, pence: Math.max(0, -staleness.openPence) } : s;
+    })
+    .filter((s) => s.pence > 0);
   const unpaidCount = unpaidRows.length;
   // Winners who haven't been paid out yet — vacuously "all settled" when
   // there are no payouts at all.
@@ -486,7 +515,7 @@ export default function GameHistoryDetails({
                         // flip s.pence's positive magnitude to compare
                         // against the signed amount stored at tick time.
                         const staleness = computeTickStaleness(
-                          settledPlayers.has(s.from.toLowerCase()),
+                          meta !== null,
                           meta?.settledAmountPence,
                           -s.pence,
                         );
@@ -557,10 +586,7 @@ export default function GameHistoryDetails({
                                   </p>
                                 )}
                                 {staleness.stale && (
-                                  <p className="font-mono text-xs text-amber-300/90 tracking-wider">
-                                    Paid {formatCurrency(staleness.paidPence / 100)}, now owes{" "}
-                                    {formatCurrency(staleness.morePence / 100)} more
-                                  </p>
+                                  <StaleTickNote player={s.from} host={s.to} {...staleness} />
                                 )}
                               </div>
 
@@ -572,6 +598,8 @@ export default function GameHistoryDetails({
                                   </span>
                                 ) : (
                                   <SettlementSettleButton
+                                    // A changed amount (edited game) resets the button to match.
+                                    key={s.pence}
                                     gameId={game.id}
                                     playerName={s.from}
                                     isAdmin={userIsAdmin}
@@ -621,7 +649,7 @@ export default function GameHistoryDetails({
                         // a credit (positive, ledger.ts convention) — p.pence
                         // is already that positive magnitude.
                         const staleness = computeTickStaleness(
-                          settledPlayers.has(p.to.toLowerCase()),
+                          meta !== null,
                           meta?.settledAmountPence,
                           p.pence,
                         );
@@ -687,10 +715,7 @@ export default function GameHistoryDetails({
                                   </p>
                                 )}
                                 {staleness.stale && (
-                                  <p className="font-mono text-xs text-amber-300/90 tracking-wider">
-                                    Paid {formatCurrency(staleness.paidPence / 100)}, now owed{" "}
-                                    {formatCurrency(staleness.morePence / 100)} more
-                                  </p>
+                                  <StaleTickNote player={p.to} host={p.from} {...staleness} />
                                 )}
                               </div>
 
@@ -702,6 +727,8 @@ export default function GameHistoryDetails({
                                   </span>
                                 ) : (
                                   <SettlementSettleButton
+                                    // A changed amount (edited game) resets the button to match.
+                                    key={p.pence}
                                     gameId={game.id}
                                     playerName={p.to}
                                     isAdmin={userIsAdmin}

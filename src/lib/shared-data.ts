@@ -55,8 +55,9 @@ export type SharedData = {
   taglinesAvailable: boolean;
   /** Registered accounts (user_directory), newest first, capped at 500. */
   directory: DirectoryEntry[];
-  /** [game_id, player_key] pairs ticked off as paid. */
-  settlements: [string, string][];
+  /** [game_id, player_key, signed pence covered] per paid tick (see
+   *  settlementsByGame in ledger.ts). */
+  settlements: [string, string, number | null][];
   /** Every known player name (players table + registered accounts + anyone who
    *  has appeared in a game), for resolving a profile-page slug back to the
    *  real stored name. */
@@ -83,7 +84,7 @@ async function loadSharedData(): Promise<SharedData> {
       .select("user_id, player_name")
       .order("created_at", { ascending: false })
       .limit(500),
-    sb.from("game_settlements").select("game_id, player_key"),
+    sb.from("game_settlements").select("game_id, player_key, settled_amount_pence"),
     sb.from("player_aliases").select("alias_lower, canonical_name"),
     // Taglines are read on their own so a missing column (migration not yet
     // applied) can never fail the rest of the shared data. Errors are ignored.
@@ -138,15 +139,16 @@ async function loadSharedData(): Promise<SharedData> {
     taglinesAvailable,
     directory: directoryEntries,
     settlements: (settlements.data ?? []).map(
-      (r: { game_id: string; player_key: string }) => [r.game_id, r.player_key] as [string, string],
+      (r: { game_id: string; player_key: string; settled_amount_pence: number | null }) =>
+        [r.game_id, r.player_key, r.settled_amount_pence] as [string, string, number | null],
     ),
     allPlayerNames: Array.from(allPlayerNamesSet),
   };
 }
 
-// Key bumped (v2 -> v3) when SharedData gained taglineMap, so an entry cached
-// in the old shape is never served.
-const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v3"], {
+// Bump the key whenever SharedData changes shape, so an entry cached in the old
+// one is never served (v4: settlements gained the amount covered).
+const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v4"], {
   tags: [SHARED_DATA_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });

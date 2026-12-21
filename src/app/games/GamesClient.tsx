@@ -29,8 +29,7 @@ import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
 import PotBucket from "@/components/icons/PotBucket";
 import { useState, useEffect, useMemo } from "react";
-import type { SettlementsByGame } from "@/lib/ledger";
-import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
+import { computeLedger, settlementsByGame } from "@/lib/ledger";
 import { formatCurrency } from "@/lib/format";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
@@ -48,7 +47,7 @@ type Props = {
   initialGames: HistoricalGame[];
   avatarMap: Record<string, string>;
   /** [game_id, player_key] pairs ticked off as paid. */
-  settlementPairs: [string, string][];
+  settlementPairs: [string, string, number | null][];
 };
 
 export default function GamesClient({ initialGames, avatarMap, settlementPairs }: Props) {
@@ -63,15 +62,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
   }, [mounted, initialGames]);
   const loaded = true;
-  const settlements = useMemo(() => {
-    const m: SettlementsByGame = new Map();
-    for (const [gameId, key] of settlementPairs) {
-      const set = m.get(gameId) ?? new Set<string>();
-      set.add(key);
-      m.set(gameId, set);
-    }
-    return m;
-  }, [settlementPairs]);
+  const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [selectId, setSelectId] = useState<string | null>(null);
@@ -121,23 +112,8 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
 
   const unsettledGameIds = useMemo(() => {
     const unsettled = new Set<string>();
-    const adminLower = ADMIN_PLAYER.toLowerCase();
-    const foodPayerLower = FOOD_PAYER.toLowerCase();
-
-    games.forEach((g) => {
-      const settledKeys = settlements.get(g.id) ?? new Set<string>();
-      const hasUnsettled = g.players.some((p) => {
-        const key = p.name.toLowerCase();
-        if (key === adminLower) return false;
-        if (settledKeys.has(key)) return false;
-        const pokerNet = p.cashOut - p.buyIn;
-        const foodOwed = key === foodPayerLower ? 0 : p.food;
-        const combined = pokerNet - foodOwed;
-        return Math.abs(combined) >= 0.005;
-      });
-      if (hasUnsettled) {
-        unsettled.add(g.id);
-      }
+    computeLedger(games, settlements).forEach((entry) => {
+      entry.unsettled.forEach((u) => unsettled.add(u.gameId));
     });
     return unsettled;
   }, [games, settlements]);

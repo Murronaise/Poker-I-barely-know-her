@@ -36,7 +36,7 @@ import { setGameStoreCache } from "@/lib/game-store";
 import { isWin, isLoss } from "@/lib/win-rule";
 import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
-import type { SettlementsByGame } from "@/lib/ledger";
+import { settlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { toast } from "sonner";
@@ -72,7 +72,7 @@ type Props = {
   /** user_id of the account that owns this player name, if any. */
   ownerUserId: string | null;
   /** [game_id, player_key] pairs ticked off as paid. */
-  settlementPairs: [string, string][];
+  settlementPairs: [string, string, number | null][];
   /** When the server rendered this (ISO), so the first client render matches. */
   renderedAt: string;
   /** This player's tagline, if they have one. */
@@ -118,14 +118,7 @@ export default function ProfileClient({
     [rawGames, aliasPairs],
   );
 
-  const settlements = useMemo<SettlementsByGame>(() => {
-    const m: SettlementsByGame = new Map();
-    for (const [gameId, key] of settlementPairs) {
-      if (!m.has(gameId)) m.set(gameId, new Set());
-      m.get(gameId)!.add(key);
-    }
-    return m;
-  }, [settlementPairs]);
+  const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
 
   // Verified = a registered user owns this player_name. "(You)" = it's the
   // logged-in viewer's own profile. `canEdit` gates the avatar upload + frame

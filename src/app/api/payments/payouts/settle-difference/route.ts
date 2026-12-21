@@ -26,6 +26,7 @@ import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { gameActionBlock } from "@/lib/game-guards";
 import { recordAuditServer } from "@/lib/audit-log-server";
 import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
 import { sendPushToUsers } from "@/lib/push";
@@ -104,19 +105,37 @@ export async function POST(req: NextRequest) {
 
   // ---- One insert, all-or-nothing. Signed amounts use the ledger.ts convention
   // (winning game positive, cancelled debt game negative).
+  // `signed` is what's being settled now; `covers` is the game's whole result,
+  // which is what the tick records (they differ when a game was paid once and
+  // then edited, leaving only the difference to settle).
+  const gameById = new Map(games.map((g) => [g.id, g]));
+  const covers = (id: string) => {
+    const g = gameById.get(id);
+    return (g && computeGameSettlementAmountPence(g, rosterName)) ?? 0;
+  };
   const rows = [
-    ...wins.map((w) => ({ game_id: w.gameId, signed: w.pence })),
-    ...plan.offsets.map((o) => ({ game_id: o.gameId, signed: -o.owedPence })),
+    ...wins.map((w) => ({ game_id: w.gameId, signed: w.pence, covers: covers(w.gameId) })),
+    ...plan.offsets.map((o) => ({ game_id: o.gameId, signed: -o.owedPence, covers: covers(o.gameId) })),
   ];
+  const reticking = rows.some((r) => settlements.get(r.game_id)?.has(key));
   const base = rows.map((r) => ({
     game_id: r.game_id,
     player_key: key,
     player_name: rosterName,
     settled_by: user.id,
   }));
-  let { error } = await sb
-    .from("game_settlements")
-    .insert(rows.map((r, i) => ({ ...base[i], settled_amount_pence: r.signed })));
+  const withAmounts = rows.map((r, i) => ({ ...base[i], settled_amount_pence: r.covers }));
+  // One statement either way, so it's all or nothing. A plain insert also
+  // refuses if any game was ticked meanwhile; only a game that already has a
+  // tick (edited since) needs the overwrite, which RLS keeps to the server.
+  let { error } = reticking
+    ? await createSupabaseServiceClient()
+        .from("game_settlements")
+        .upsert(
+          withAmounts.map((r) => ({ ...r, settled_at: new Date().toISOString() })),
+          { onConflict: "game_id,player_key" },
+        )
+    : await sb.from("game_settlements").insert(withAmounts);
   if (error && isMissingSettledAmountColumn(error)) {
     ({ error } = await sb.from("game_settlements").insert(base));
   }
@@ -143,8 +162,7 @@ export async function POST(req: NextRequest) {
   // ---- Which games just became fully settled (so the caller can send the
   // usual "Results are in" push for each, once).
   const after = new Map(settlements);
-  rows.forEach((r) => after.set(r.game_id, new Set([...(after.get(r.game_id) ?? []), key])));
-  const gameById = new Map(games.map((g) => [g.id, g]));
+  rows.forEach((r) => after.set(r.game_id, new Map([...(after.get(r.game_id) ?? []), [key, r.covers] as const])));
   const fullySettledGameIds = Array.from(new Set(rows.map((r) => r.game_id))).filter((id) => {
     const g = gameById.get(id);
     return g ? computeLedger([g], after).size === 0 : false;

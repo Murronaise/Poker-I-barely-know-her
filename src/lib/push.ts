@@ -306,10 +306,14 @@ async function sendExpoPush(
         return;
       }
       const code = ticket.details?.error;
+      // App uninstalled: pruned below, and not a failure.
+      if (code === "DeviceNotRegistered") {
+        deadTokens.push(token);
+        return;
+      }
       result.errors.push(
         `push: ${maskToken(token)}: ${code ?? "error"}${ticket.message ? ` (${ticket.message})` : ""}`,
       );
-      if (code === "DeviceNotRegistered") deadTokens.push(token);
     });
   }
 

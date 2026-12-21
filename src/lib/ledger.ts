@@ -37,8 +37,27 @@ export type LedgerEntry = {
   unsettled: LedgerSessionEntry[];
 };
 
-/** Map of game_id → set of lower-cased player keys marked paid for that game. */
-export type SettlementsByGame = Map<string, Set<string>>;
+/**
+ * Lower-cased player key → the signed pence their paid tick covered (same sign
+ * as LedgerSessionEntry), or null when the amount wasn't recorded.
+ */
+export type SettledAmounts = ReadonlyMap<string, number | null>;
+
+/** Map of game_id → the players marked paid for that game. */
+export type SettlementsByGame = Map<string, SettledAmounts>;
+
+/** Build that map from [game_id, player_key, settled pence] rows. */
+export function settlementsByGame(
+  rows: Iterable<readonly [string, string, number | null]>,
+): SettlementsByGame {
+  const out = new Map<string, Map<string, number | null>>();
+  for (const [gameId, key, pence] of rows) {
+    let game = out.get(gameId);
+    if (!game) out.set(gameId, (game = new Map()));
+    game.set(key, pence);
+  }
+  return out;
+}
 
 /**
  * Bulk-fetch every settled (game_id, player_key) record. Used by the
@@ -50,26 +69,42 @@ export async function loadAllSettlements(
   options?: { throwOnError?: boolean },
 ): Promise<SettlementsByGame> {
   const strict = options?.throwOnError === true;
-  const out: SettlementsByGame = new Map();
   try {
     const { data, error } = await client
       .from("game_settlements")
-      .select("game_id, player_key");
+      .select("game_id, player_key, settled_amount_pence");
     if (error) {
       if (strict) throw new Error(`settlements read: ${error.message}`);
-      return out;
+      return new Map();
     }
-    if (!data) return out;
-    data.forEach((row: { game_id: string; player_key: string }) => {
-      if (!out.has(row.game_id)) out.set(row.game_id, new Set());
-      out.get(row.game_id)!.add(row.player_key);
-    });
+    return settlementsByGame(
+      ((data ?? []) as { game_id: string; player_key: string; settled_amount_pence: number | null }[]).map(
+        (r) => [r.game_id, r.player_key, r.settled_amount_pence] as const,
+      ),
+    );
   } catch (err) {
     if (strict) throw err;
     // Migration may not be applied — empty map is the safe failure mode for
     // display-only callers; server jobs pass `throwOnError`.
   }
-  return out;
+  return new Map();
+}
+
+/**
+ * What's still open between the host and one player for one game. A tick
+ * settles exactly the amount it recorded, so if the game was edited afterwards
+ * only the difference is open (and it can point the other way: a loser who
+ * paid too much is owed the extra). A tick with no recorded amount settles the
+ * game outright, as it always has.
+ */
+export function openPence(
+  livePence: number,
+  settled: SettledAmounts | undefined,
+  key: string,
+): number {
+  if (!settled?.has(key)) return livePence;
+  const covered = settled.get(key);
+  return covered == null ? 0 : livePence - covered;
 }
 
 /**
@@ -88,24 +123,19 @@ export function computeLedger(
   // the "unsettled" list reads oldest-first and stays stable as new games
   // land at the top).
   [...games].reverse().forEach((g) => {
-    const settledKeys = settlements.get(g.id) ?? new Set<string>();
+    const settled = settlements.get(g.id);
     g.players.forEach((p) => {
       const key = p.name.toLowerCase();
       // Admin is the hub — they don't contribute to or take from the
       // outstanding pool. Their personal poker performance lands on
       // everyone else's row by definition.
       if (key === adminLower) return;
-      // Already ticked off → nothing left to settle for this player on this
-      // game.
-      if (settledKeys.has(key)) return;
-
       const pokerNet = p.cashOut - p.buyIn;
       const foodOwed = key === foodPayerLower ? 0 : p.food;
       const combined = pokerNet - foodOwed; // signed
-      // Skip zero-sum games — they don't move the needle.
-      if (Math.abs(combined) < 0.005) return;
-
-      const pence = Math.round(combined * 100);
+      // Skip games with nothing (left) to settle: level on the night, or paid.
+      const pence = openPence(Math.round(combined * 100), settled, key);
+      if (pence === 0) return;
       let entry = byPlayer.get(key);
       if (!entry) {
         entry = { displayName: p.name, outstandingPence: 0, unsettled: [] };

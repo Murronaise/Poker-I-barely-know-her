@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planPayoutNetting, type NettingDebt } from "./payout-netting";
-import { computeLedger } from "./ledger";
+import { computeLedger, settlementsByGame } from "./ledger";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import { ADMIN_PLAYER } from "./local-store";
 
@@ -81,9 +81,10 @@ describe("netting against the real ledger", () => {
     expect(plan.netPence).toBe(ann.outstandingPence); // 3000 - 2000 = 1000
     expect(plan.netPence).toBe(1000);
 
-    const settled = new Map<string, Set<string>>();
-    [...wins.map((w) => w.gameId), ...plan.offsets.map((o) => o.gameId)].forEach((id) =>
-      settled.set(id, new Set(["ann"])),
+    const settled = settlementsByGame(
+      [...wins.map((w) => [w.gameId, w.pence] as const), ...plan.offsets.map((o) => [o.gameId, -o.owedPence] as const)].map(
+        ([id, pence]) => [id, "ann", pence] as const,
+      ),
     );
     expect(computeLedger(games, settled).get("ann")).toBeUndefined();
   });

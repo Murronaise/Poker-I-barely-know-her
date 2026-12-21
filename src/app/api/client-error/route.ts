@@ -5,14 +5,14 @@
 // sends (src/lib/admin-alert.ts) instead of only a console.error nobody
 // reads.
 //
-// No auth — any visitor can hit an error boundary, signed in or not. Kept
-// deliberately simple for a private, low-traffic app: payload is capped and
-// truncated, and the two error-boundary callers de-dupe repeats themselves
-// (sessionStorage) before ever sending a request, so a reload loop doesn't
-// spam an admin's phone. Never throws back to the caller.
+// No auth: any visitor can hit an error boundary, signed in or not. So the
+// payload is capped, and src/lib/client-error-limit.ts limits how many reports
+// reach a phone. Every report is logged. Never throws back to the caller.
 
 import { NextRequest, NextResponse } from "next/server";
 import { alertAdmins } from "@/lib/admin-alert";
+import { mayAlertCrash } from "@/lib/client-error-limit";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +26,24 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  const { message, path } =
-    body && typeof body === "object" ? (body as { message?: unknown; path?: unknown }) : {};
+  const { message, path, digest } =
+    body && typeof body === "object"
+      ? (body as { message?: unknown; path?: unknown; digest?: unknown })
+      : {};
 
   const safeMessage = typeof message === "string" && message ? truncate(message) : "(no message)";
   const safePath = typeof path === "string" && path.startsWith("/") ? truncate(path) : "(unknown page)";
+  // Next.js hides a server error's real message in production; the digest is
+  // what finds it in the server logs.
+  const safeDigest = typeof digest === "string" && /^[\w@;:.-]{1,64}$/.test(digest) ? digest : null;
+  const report = `${safePath}: ${safeMessage}${safeDigest ? ` (ref ${safeDigest})` : ""}`;
+  console.error("[client-error]", JSON.stringify(report));
 
   try {
-    await alertAdmins("A page crashed", `${safePath}: ${safeMessage}`);
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    if (await mayAlertCrash(createSupabaseServiceClient(), day, safeDigest ?? safeMessage)) {
+      await alertAdmins("A page crashed", report);
+    }
   } catch (err) {
     console.error("[client-error] admin alert failed", err);
   }

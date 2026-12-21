@@ -75,11 +75,8 @@ describe("computeTickStaleness", () => {
     expect(computeTickStaleness(false, -3000, -5000)).toEqual({ stale: false });
   });
 
-  it("is not stale when the stored amount is null (pre-feature tick)", () => {
+  it("is not stale when either amount is unknown (a tick from before amounts were stored)", () => {
     expect(computeTickStaleness(true, null, -5000)).toEqual({ stale: false });
-  });
-
-  it("is not stale when the live amount is null (column missing, or nothing owed now)", () => {
     expect(computeTickStaleness(true, -3000, null)).toEqual({ stale: false });
   });
 
@@ -87,34 +84,21 @@ describe("computeTickStaleness", () => {
     expect(computeTickStaleness(true, -3000, -3000)).toEqual({ stale: false });
   });
 
-  it("flags a debtor who now owes more after an edit", () => {
-    expect(computeTickStaleness(true, -3000, -5000)).toEqual({
-      stale: true,
-      paidPence: 3000,
-      nowOwedPence: 5000,
-      morePence: 2000,
-    });
-  });
-
-  it("flags a creditor who is now owed more after an edit", () => {
-    expect(computeTickStaleness(true, 3000, 5000)).toEqual({
-      stale: true,
-      paidPence: 3000,
-      nowOwedPence: 5000,
-      morePence: 2000,
-    });
-  });
-
-  it("is not stale when the live amount dropped below what was paid (overpaid, not underpaid)", () => {
-    expect(computeTickStaleness(true, -5000, -3000)).toEqual({ stale: false });
-  });
-
-  it("is not stale when the direction flips (debtor became a creditor)", () => {
-    expect(computeTickStaleness(true, -3000, 5000)).toEqual({ stale: false });
-  });
-
-  it("is not stale when either side is exactly zero", () => {
-    expect(computeTickStaleness(true, 0, -3000)).toEqual({ stale: false });
-    expect(computeTickStaleness(true, -3000, 0)).toEqual({ stale: false });
+  it("says who owes whom, and how much, after an edit", () => {
+    const cases: [stored: number, live: number, open: number][] = [
+      [-3000, -5000, -2000], // loser now owes more
+      [3000, 5000, 2000], // winner is owed more
+      [-5000, -3000, 2000], // loser overpaid
+      [5000, 3000, -2000], // winner was overpaid
+      [3000, -1000, -4000], // paid out, but actually lost
+      [-3000, 0, 3000], // paid, but actually came out level
+    ];
+    for (const [stored, live, open] of cases) {
+      expect(computeTickStaleness(true, stored, live)).toEqual({
+        stale: true,
+        paidPence: Math.abs(stored),
+        openPence: open,
+      });
+    }
   });
 });

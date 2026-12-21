@@ -18,8 +18,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
-import { fetchSavedGame } from "@/lib/games-db";
-import { getHistoricalGame } from "@/lib/historical-games";
+import { fetchSavedGameOrThrow } from "@/lib/games-db";
+import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import { restateSettlement } from "@/lib/settlements-db";
 import { gameActionBlock } from "@/lib/game-guards";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
 
@@ -68,7 +69,13 @@ export async function POST(req: NextRequest) {
   if (blocked) return fail(blocked.status, blocked.error);
 
   // ---- Load the authoritative game, same resolution the history page uses ----
-  const game = (await fetchSavedGame(sb, gameId)) ?? getHistoricalGame(gameId);
+  let game: HistoricalGame | null | undefined;
+  try {
+    game = (await fetchSavedGameOrThrow(sb, gameId)) ?? getHistoricalGame(gameId);
+  } catch (err) {
+    console.error("[settlements/mark-paid] game read failed", err);
+    return fail(503, "Couldn't check that game. Please try again.");
+  }
   if (!game) return fail(404, "game not found");
 
   // ---- The server-trusted amount — never read from the request body ----------
@@ -103,11 +110,34 @@ export async function POST(req: NextRequest) {
     }));
   }
 
-  if (error) {
-    if (error.code === "23505") {
-      // Already marked paid (e.g. a double-tap) — idempotent success.
-      return NextResponse.json({ ok: true, settledAmountPence: null, alreadySettled: true });
+  if (error?.code === "23505") {
+    // Already ticked. Usually a double tap, which changes nothing; but if the
+    // game was edited since, this is the host saying the difference is paid.
+    const { data: existing, error: readErr } = await sb
+      .from("game_settlements")
+      .select("settled_amount_pence")
+      .eq("game_id", gameId)
+      .eq("player_key", playerKey)
+      .maybeSingle();
+    if (readErr) return fail(503, "Couldn't check that payment. Please try again.");
+    const before = (existing as { settled_amount_pence: number | null } | null)?.settled_amount_pence;
+    const now = settledAmountPence ?? 0;
+    let updated = false;
+    if (before != null && before !== now) {
+      try {
+        updated = await restateSettlement(sb, {
+          gameId, playerKey, fromPence: before, toPence: now, userId: user.id,
+        });
+      } catch (err) {
+        console.error("[settlements/mark-paid] update failed", err);
+        return fail(500, "Couldn't save that — please try again.");
+      }
     }
+    if (!updated) return NextResponse.json({ ok: true, settledAmountPence: null, alreadySettled: true });
+    error = null;
+  }
+
+  if (error) {
     console.error("[settlements/mark-paid] insert failed", error);
     return fail(500, "Couldn't save that — please try again.");
   }
