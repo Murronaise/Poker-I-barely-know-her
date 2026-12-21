@@ -187,12 +187,18 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
 
   if (total === 0) {
     return (
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center animate-fade-up">
-        <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
-        <p className="text-lg font-black uppercase">No winners to pay</p>
-        <p className="text-sm text-white/50 mt-1">
-          {singleGame ? "Nobody finished up on this game." : "Every winner has been paid."}
-        </p>
+      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Payout ledger</span>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#39FF14]/80">Clear</span>
+        </div>
+        <div className="p-8 text-center">
+          <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
+          <p className="text-lg font-black uppercase">No winners to pay</p>
+          <p className="text-sm text-white/50 mt-1">
+            {singleGame ? "Nobody finished up on this game." : "Every winner has been paid."}
+          </p>
+        </div>
       </div>
     );
   }
@@ -200,7 +206,12 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
   return (
     <div className="flex flex-col gap-4">
       {/* Progress */}
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 animate-fade-up">
+      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Payout ledger</span>
+          <span className="font-mono text-[11px] font-bold tabular-nums text-[#39FF14]/80">{pct}% marked paid</span>
+        </div>
+        <div className="p-4 md:p-5">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <p className="text-xl md:text-2xl font-black" aria-live="polite">
             <span className="text-[#39FF14] tabular-nums">{paidCount}</span>
@@ -225,15 +236,20 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
             style={{ width: `${pct}%` }}
           />
         </div>
-        <p className="text-xs text-white/40 mt-3 flex items-start gap-1.5">
-          <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
-          The app doesn&apos;t send money. &ldquo;Pay with PayPal&rdquo; opens PayPal with the amount filled in; pay there, then come back and tap &ldquo;Mark paid&rdquo;.
+        {/* Trust disclosure: kept boxed and readable, not faded into the
+            background, because it's the guarantee that nothing here moves money. */}
+        <p className="text-xs text-white/60 mt-4 flex items-start gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
+          <Info size={12} className="shrink-0 mt-0.5 text-[#39FF14]/80" aria-hidden="true" />
+          <span>
+            The app doesn&apos;t send money. &ldquo;Pay with PayPal&rdquo; opens PayPal with the amount filled in; pay there, then come back and tap &ldquo;Mark paid&rdquo;.
+          </span>
         </p>
         {allGamesHref && (
           <Link href={allGamesHref} className="inline-block text-xs font-bold text-cyan-400 hover:text-cyan-300 mt-2">
             See winners across all unsettled games →
           </Link>
         )}
+        </div>
       </div>
 
       {groups.map((g, gi) => {
@@ -255,12 +271,19 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
           <section
             key={k}
             style={{ animationDelay: `${Math.min(gi, 8) * 50}ms` }}
-            className={`animate-fade-up bg-white/5 backdrop-blur-xl border rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow] ${
+            className={`relative overflow-hidden animate-fade-up bg-white/5 backdrop-blur-xl border rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow] ${
               allPaid
                 ? "border-[#39FF14]/30"
                 : "border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.12)]"
             }`}
           >
+            {/* Status rail: lit green once everything to this winner is marked paid. */}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-4 left-0 w-0.5 rounded-full transition-colors ${
+                allPaid ? "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)]" : "bg-white/15"
+              }`}
+            />
             <div className="flex items-center gap-3">
               <PlayerAvatar name={g.name} size={40} className="rounded-full border border-white/10 shrink-0" />
               <div className="flex-1 min-w-0">
@@ -384,7 +407,11 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
               </div>
             )}
 
-            <ul className="mt-3 flex flex-col gap-1.5">
+            <p className="mt-4 mb-1.5 flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">
+              <span>Per game</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-[#39FF14]/25 to-transparent" aria-hidden="true" />
+            </p>
+            <ul className="flex flex-col gap-1.5">
               {g.items.map((i) => {
                 const ik = itemKey(i);
                 const isPaid = paid.has(ik);
@@ -419,7 +446,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
                           }}
                           disabled={isBusy}
                           aria-label={`Mark ${formatCurrency(i.pence / 100)} to ${i.playerName} as paid`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-xs font-black tracking-widest uppercase border text-white/80 bg-white/5 border-white/20 hover:text-[#39FF14] hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-60 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-xs font-black tracking-widest uppercase border text-[#39FF14]/90 bg-[#39FF14]/5 border-[#39FF14]/30 hover:text-[#39FF14] hover:border-[#39FF14]/60 hover:bg-[#39FF14]/15 hover:shadow-[0_0_12px_rgba(57,255,20,0.25)] disabled:opacity-60 transition-[color,background-color,border-color,box-shadow]"
                         >
                           {isBusy ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
                           Mark paid

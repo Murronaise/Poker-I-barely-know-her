@@ -105,31 +105,41 @@ export default async function PayoutsPage({
   });
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <div className="max-w-3xl mx-auto">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      {/* Faint console grid behind the header, fading out downwards. Green,
+          not cyan: this is the one admin tool that deals in real money. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(57,255,20,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,20,0.04)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div className="relative max-w-3xl mx-auto">
         <BackLink
           fallbackHref={singleGame ? `/games/history/${encodeURIComponent(singleGame.id)}` : "/admin"}
           fallbackLabel={singleGame ? "Game" : "Admin"}
           className="mb-6"
         />
 
-        <div className="flex items-center gap-3 mb-6 animate-fade-up">
-          <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25">
-            <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
+        <header className="mb-6 animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#39FF14]">
+            <span className="size-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" aria-hidden="true" />
+            Admin · Money out
+          </span>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0">
+              <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
+            </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
               Pay winners
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-2">
-              {singleGame
-                ? `${singleGame.date} · ${singleGame.location}`
-                : gameParam
-                  ? "That game wasn't found."
-                  : "Everyone you still owe, across every unsettled game."}
-            </p>
           </div>
-        </div>
+          <p className="text-white/50 text-sm md:text-base mt-3">
+            {singleGame
+              ? `${singleGame.date} · ${singleGame.location}`
+              : gameParam
+                ? "That game wasn't found."
+                : "Everyone you still owe, across every unsettled game."}
+          </p>
+        </header>
 
         <PayoutsBoard
           items={items}

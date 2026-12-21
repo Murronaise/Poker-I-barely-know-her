@@ -48,27 +48,43 @@ export default async function AdminRestorePage() {
   });
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <div className="max-w-4xl mx-auto">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      {/* Faint console grid behind the header, fading out downwards. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div className="relative max-w-4xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30">
-            <Undo2 className="text-cyan-400" size={22} />
-          </div>
-          <div>
+        <header className="mb-8 animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
+            Admin · Deleted games
+          </span>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shrink-0">
+              <Undo2 className="text-cyan-400" size={22} aria-hidden="true" />
+            </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
               Restore Games
             </h1>
-            <p className="text-white/50 text-base mt-2">
-              Games soft-deleted across all devices. Restoring puts them back on the games index.
-            </p>
           </div>
-        </div>
+          <p className="text-white/50 text-base mt-3">
+            Games soft-deleted across all devices. Restoring puts them back on the games index.
+          </p>
+        </header>
 
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Bin</span>
+            <span className="font-mono text-[11px] font-bold tabular-nums text-cyan-300/70">
+              {decorated.length} deleted
+            </span>
+          </div>
         {decorated.length === 0 ? (
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
-            <p className="text-sm font-bold tracking-widest uppercase text-white/40">
+          <div className="p-8 text-center">
+            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/40">
               Nothing in the bin
             </p>
             <p className="text-xs text-white/50 mt-2">
@@ -76,14 +92,23 @@ export default async function AdminRestorePage() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <ul className="divide-y divide-white/5">
             {decorated.map((r) => {
               const actor = r.deletedBy ? actorNames.get(r.deletedBy) : null;
               return (
-                <div
+                <li
                   key={r.gameId}
-                  className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="group relative px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-white/[0.04] transition-colors"
                 >
+                  {/* Left edge rail: amber for a record whose game data can't be found, cyan on hover otherwise. */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-3 left-0 w-0.5 rounded-full transition-colors ${
+                      r.game
+                        ? "bg-cyan-400/0 group-hover:bg-cyan-400 group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                        : "bg-yellow-400/70"
+                    }`}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <Calendar size={14} className="text-white/40 shrink-0" />
@@ -99,18 +124,19 @@ export default async function AdminRestorePage() {
                     <p className="text-xs text-white/40 tabular-nums">
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
-                    <p className="text-xs text-white/50 mt-1 tracking-widest uppercase">
+                    <p className="font-mono text-[10px] font-bold text-white/40 mt-1.5 tracking-[0.2em] uppercase tabular-nums">
                       Deleted {new Date(r.deletedAt).toLocaleString()}
                       {actor ? ` · by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}
                     </p>
                   </div>
                   <RestoreButton gameId={r.gameId} />
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
+        </div>
       </div>
     </main>
   );
