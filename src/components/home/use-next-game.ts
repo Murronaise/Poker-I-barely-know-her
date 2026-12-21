@@ -5,6 +5,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
 import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { todayUk } from "@/lib/format";
+import { pickNextGame } from "@/lib/next-game";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
@@ -34,10 +35,11 @@ function toIsoDate(d: Date): string {
 }
 
 /**
- * The next game to show in the home hero, from the same yearly calendar poll
- * PollBanner reads (weekend_start_date = Jan 1). Confirmed = the poll's
- * confirmed option, or any option whose yes votes reach min_players. Otherwise,
- * if there are upcoming options, we report an open poll to vote on.
+ * The next game to show in the home hero, from the same yearly calendar polls
+ * MeDashboard reads (this year and next). Confirmed = the date is locked in
+ * (a push_sends "game-confirmed" row) or is a poll's confirmed option; votes
+ * alone never confirm a night. Otherwise, if there are upcoming options, we
+ * report an open poll to vote on. A failed read shows nothing at all.
  */
 export function useNextGame(): NextGameState {
   const { user: me, loading: userLoading } = useSignedInUserCtx();
@@ -54,42 +56,46 @@ export function useNextGame(): NextGameState {
 
     const load = async () => {
       try {
-        const year = new Date().getFullYear();
-        const { data: pollData } = await sb
+        const year = todayUk().getFullYear();
+        const { data: pollData, error: pollsError } = await sb
           .from("polls")
           .select("*")
-          .eq("weekend_start_date", `${year}-01-01`)
-          .limit(1)
-          .maybeSingle();
+          .in("weekend_start_date", [`${year}-01-01`, `${year + 1}-01-01`])
+          .order("weekend_start_date");
+        if (pollsError) throw pollsError;
         if (cancelled) return;
-        if (!pollData) {
+        const polls = (pollData as Poll[] | null) ?? [];
+        if (polls.length === 0) {
           setState({ loading: false, next: null });
           return;
         }
-        const [{ data: optsData }, { data: rsvpsData }] = await Promise.all([
-          sb.from("poll_options").select("*").eq("poll_id", pollData.id),
-          sb.from("rsvps").select("*").eq("poll_id", pollData.id),
+        const pollIds = polls.map((p) => p.id);
+        const [opts, votes, locks] = await Promise.all([
+          sb.from("poll_options").select("*").in("poll_id", pollIds),
+          sb.from("rsvps").select("*").in("poll_id", pollIds),
+          sb.from("push_sends").select("ref").eq("kind", "game-confirmed"),
         ]);
+        const readError = opts.error ?? votes.error ?? locks.error;
+        if (readError) throw readError;
         if (cancelled) return;
         const poll = {
-          ...(pollData as Poll),
-          options: (optsData as PollOption[]) ?? [],
-          rsvps: (rsvpsData as Rsvp[]) ?? [],
+          ...polls[0],
+          options: (opts.data as PollOption[]) ?? [],
+          rsvps: (votes.data as Rsvp[]) ?? [],
         };
         const tallies = tallyPoll(poll);
-        const minPlayers = poll.min_players ?? 4;
         // UK-anchored "today" (E6) — this is a client component, so `new
         // Date()` alone would read the visitor's own device timezone, which
         // can disagree with the UK calendar day near midnight during BST.
         const todayIso = toIsoDate(todayUk());
-        const upcoming = poll.options
-          .filter((o) => o.game_date >= todayIso)
-          .sort((a, b) => a.game_date.localeCompare(b.game_date));
+        const { upcoming, confirmed } = pickNextGame(
+          poll.options,
+          new Set(((locks.data ?? []) as { ref: string }[]).map((r) => r.ref)),
+          new Set(polls.map((p) => p.confirmed_option_id)),
+          todayIso,
+        );
         const signedIn = !!me?.id;
 
-        const confirmed = upcoming.find(
-          (o) => o.id === poll.confirmed_option_id || (tallies.get(o.id)?.yes ?? 0) >= minPlayers,
-        );
         if (confirmed) {
           const myVote = me
             ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === confirmed.id)?.response ?? null)

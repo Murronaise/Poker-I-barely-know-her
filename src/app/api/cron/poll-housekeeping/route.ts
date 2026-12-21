@@ -4,7 +4,7 @@
 // within the next N days (UK date, today included) and has at least
 // the quorum of yes voters (both set by the admin on Admin > Auto-confirm,
 // defaulting to 7 days and 4 votes; see src/lib/auto-confirm-settings.ts),
-// and isn't already confirmed, is locked in
+// and isn't already confirmed (or cancelled by an admin), is locked in
 // via confirmDate (src/lib/game-confirm.ts), exactly as if the admin had
 // pressed "Confirm this date" (push_sends "game-confirmed" row + "Game on"
 // pushes), with no one excluded. Reported as `summary.autoConfirm`. Since
@@ -49,6 +49,7 @@ import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
+import { housekeepingOutcome } from "@/lib/cron-outcome";
 
 export const dynamic = "force-dynamic";
 
@@ -118,11 +119,15 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     for (let d = rangeStart; d <= rangeEnd; d = addDaysIso(d, 1)) rangeDates.push(d);
     const confirmed = await fetchPushSendRefs(sb, "game-confirmed", rangeDates);
     if (confirmed.error) throw new Error(`confirmed dates: ${confirmed.error}`);
+    // Fails closed: better to confirm nothing than to undo an admin's cancel.
+    const cancelled = await fetchPushSendRefs(sb, "game-cancelled", rangeDates);
+    if (cancelled.error) throw new Error(`cancelled dates: ${cancelled.error}`);
 
     out.candidates = selectAutoConfirmDates({
       options,
       rsvps: (rsvpRows ?? []) as { poll_option_id: string; user_id: string; response: string }[],
       confirmedDates: confirmed.refs,
+      cancelledDates: cancelled.refs,
       today,
       threshold,
       windowDays,
@@ -191,9 +196,11 @@ async function handle(req: NextRequest) {
       return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
     }
     const summary = await runAll();
+    const outcome = housekeepingOutcome(summary);
     const sb = tryCreateServiceClient();
-    if (sb) await recordCronRun(sb, JOB_NAME, { ok: true });
-    return NextResponse.json({ ok: true, summary });
+    if (sb) await recordCronRun(sb, JOB_NAME, outcome);
+    if (!outcome.ok) await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${outcome.error}`);
+    return NextResponse.json({ ok: outcome.ok, summary });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[${JOB_NAME}] failed`, err);

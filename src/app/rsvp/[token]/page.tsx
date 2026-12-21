@@ -4,7 +4,7 @@ import { CalendarClock, History, Spade } from "lucide-react";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { todayIsoLondon, formatStartTime } from "@/lib/push-sends";
-import RsvpButtons from "./RsvpButtons";
+import RsvpButtons, { NightRsvp } from "./RsvpButtons";
 
 // Standalone, no-login landing page for the one-tap RSVP link carried by a
 // push notification (iPhone ignores the native notification action buttons,
@@ -82,30 +82,44 @@ export default async function RsvpTokenPage({
     return <ExpiredCard />;
   }
 
-  const primaryDate = futureOptions[0].game_date;
-  const sameDateOptions = futureOptions.filter((o) => o.game_date === primaryDate);
-  const startTime = formatStartTime(sameDateOptions[0]?.start_time);
+  // One entry per night the link covers, soonest first.
+  const dates = Array.from(new Set(futureOptions.map((o) => o.game_date)));
 
-  // "X already in" for the question state — read-only, best-effort.
-  let inCount: number | null = null;
+  // "X already in" for the question state — read-only, best-effort, per night.
+  let inByDate: Map<string, number> | null = null;
   try {
     const sb = createSupabaseServiceClient();
     const { data: yesRows, error } = await sb
       .from("rsvps")
-      .select("user_id")
+      .select("user_id, poll_option_id")
       .in("poll_option_id", futureOptions.map((o) => o.id))
       .eq("response", "yes");
     if (error) throw error;
-    inCount = new Set(((yesRows ?? []) as { user_id: string }[]).map((r) => r.user_id)).size;
+    const rows = (yesRows ?? []) as { user_id: string; poll_option_id: string }[];
+    inByDate = new Map(
+      dates.map((date) => {
+        const ids = new Set(futureOptions.filter((o) => o.game_date === date).map((o) => o.id));
+        return [date, new Set(rows.filter((r) => ids.has(r.poll_option_id)).map((r) => r.user_id)).size];
+      }),
+    );
   } catch (err) {
     console.warn(`[rsvp] in-count lookup failed: ${err instanceof Error ? err.message : String(err)}`);
   }
+
+  const nights = dates.map((date) => ({
+    date,
+    label: formatLongDate(date),
+    startTime: formatStartTime(futureOptions.find((o) => o.game_date === date)?.start_time),
+    inCount: inByDate?.get(date) ?? null,
+  }));
+  const [first] = nights;
+  const several = nights.length > 1;
 
   return (
     <TicketShell>
       <AdmissionTicket
         tone="live"
-        serial={primaryDate}
+        serial={first.date}
         top={
           <>
             <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-white/45">You&apos;re invited to</p>
@@ -113,28 +127,48 @@ export default async function RsvpTokenPage({
               Poker Night
             </h1>
 
-            <TicketDate label={formatLongDate(primaryDate)} />
+            {several ? (
+              <p className="mt-4 text-sm font-bold text-white/60">
+                {nights.length} nights to choose from. Answer each one.
+              </p>
+            ) : (
+              <>
+                <TicketDate label={first.label} />
 
-            <dl className="mt-5 grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/25">
-              <div className="px-3 py-3">
-                <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Doors</dt>
-                <dd className="mt-1 text-lg font-black tabular-nums text-white">{startTime ?? "TBC"}</dd>
-              </div>
-              <div className="px-3 py-3">
-                <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Seats taken</dt>
-                <dd className="mt-1 text-lg font-black tabular-nums text-[#39FF14]">
-                  {inCount !== null ? inCount : "–"}
-                </dd>
-              </div>
-            </dl>
+                <dl className="mt-5 grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/25">
+                  <div className="px-3 py-3">
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Doors</dt>
+                    <dd className="mt-1 text-lg font-black tabular-nums text-white">{first.startTime ?? "TBC"}</dd>
+                  </div>
+                  <div className="px-3 py-3">
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Seats taken</dt>
+                    <dd className="mt-1 text-lg font-black tabular-nums text-[#39FF14]">
+                      {first.inCount !== null ? first.inCount : "–"}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            )}
           </>
         }
         stub={
-          <RsvpButtons
-            token={token}
-            dateLabel={formatLongDate(primaryDate)}
-            initialInCount={inCount}
-          />
+          several ? (
+            <ul className="divide-y divide-dashed divide-white/10">
+              {nights.map((night) => (
+                <li key={night.date} className="py-4 first:pt-0 last:pb-0">
+                  <NightRsvp
+                    token={token}
+                    date={night.date}
+                    dateLabel={night.label}
+                    startTime={night.startTime}
+                    initialInCount={night.inCount}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <RsvpButtons token={token} dateLabel={first.label} initialInCount={first.inCount} />
+          )
         }
       />
       <p className="rise-in mt-5 text-center text-xs text-white/45" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
@@ -172,13 +206,13 @@ function notchMask(edge: "bottom" | "top"): React.CSSProperties {
 
 function TicketShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto px-5 sm:px-6 py-10 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_rgba(14,17,23,1)_55%)]">
+    <main className="relative flex-1 min-h-0 flex justify-center overflow-auto px-5 sm:px-6 py-10 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_rgba(14,17,23,1)_55%)]">
       {/* Soft spotlight behind the ticket */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,_rgba(57,255,20,0.06)_0%,_transparent_65%)]"
       />
-      <div className="relative w-full max-w-sm">{children}</div>
+      <div className="relative my-auto h-fit w-full max-w-sm">{children}</div>
     </main>
   );
 }

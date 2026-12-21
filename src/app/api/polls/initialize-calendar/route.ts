@@ -45,7 +45,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, created: false, pollId: existing[0].id });
   }
 
-  // Fetch UK Bank holidays
+  // Fetch UK Bank holidays. Without them the holiday-eve nights would be
+  // silently missing from the year, so fail before writing anything.
   const bankHolidays = new Map<string, string>();
   try {
     const res = await fetch("https://www.gov.uk/bank-holidays.json", {
@@ -62,6 +63,12 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error("[initialize-calendar] failed to load gov.uk feed", err);
+  }
+  if (bankHolidays.size === 0) {
+    return NextResponse.json(
+      { ok: false, error: "couldn't load UK bank holidays, try again shortly" },
+      { status: 502 },
+    );
   }
 
   // Create the poll. If a concurrent request beat us to it (unique violation
@@ -136,7 +143,19 @@ export async function POST(req: NextRequest) {
     const { error: optsErr } = await sb.from("poll_options").insert(chunk);
     if (optsErr) {
       console.error("[initialize-calendar] error inserting options chunk:", optsErr);
-      // We don't rollback the poll itself here, it's safer to retry or let it be partially initialized
+      // A half-filled year would count as "already initialised" on a retry, so
+      // remove the poll (its options and any votes cascade with it).
+      const { error: delErr } = await sb.from("polls").delete().eq("id", insertedPoll.id);
+      if (delErr) console.error("[initialize-calendar] couldn't remove the partial calendar:", delErr);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `couldn't add the calendar dates: ${optsErr.message}${
+            delErr ? ` (and the partial calendar couldn't be removed: ${delErr.message})` : ""
+          }`,
+        },
+        { status: 500 },
+      );
     }
   }
 

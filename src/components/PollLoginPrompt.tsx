@@ -32,33 +32,6 @@ export default function PollLoginPrompt() {
   const [voted, setVoted] = useState<Record<string, RsvpResponse>>({});
 
   const findRelevantPoll = useCallback(async (userId: string) => {
-    const year = new Date().getFullYear();
-    const weekendStartIso = `${year}-01-01`;
-
-    const { data: pollData } = await supabase
-      .from("polls")
-      .select("*")
-      .eq("weekend_start_date", weekendStartIso)
-      .limit(1)
-      .maybeSingle();
-
-    if (!pollData) return null;
-
-    if (typeof window !== "undefined" && sessionStorage.getItem(SNOOZE_KEY) === pollData.id) {
-      return null;
-    }
-
-    const [{ data: opts }, { data: rsvps }] = await Promise.all([
-      supabase.from("poll_options").select("*").eq("poll_id", pollData.id).order("game_date"),
-      supabase.from("rsvps").select("*").eq("poll_id", pollData.id),
-    ]);
-
-    const pollWithDetails = {
-      ...(pollData as Poll),
-      options: (opts as PollOption[]) ?? [],
-      rsvps: (rsvps as Rsvp[]) ?? [],
-    };
-
     // Find upcoming options (next 7 days) where the user hasn't voted.
     // UK-anchored "today" (E6) — this is a client component, so raw
     // `new Date()` would read the visitor's own device timezone, which can
@@ -66,9 +39,41 @@ export default function PollLoginPrompt() {
     const today = todayUk();
     const inAWeek = new Date(today);
     inAWeek.setDate(inAWeek.getDate() + 7);
-    
+
     const todayIso = toIsoDate(today);
     const inAWeekIso = toIsoDate(inAWeek);
+
+    // The window can cross New Year, so it may need two yearly calendars.
+    const yearIsos = Array.from(
+      new Set([today, inAWeek].map((d) => `${d.getFullYear()}-01-01`)),
+    );
+    const { data: pollRows } = await supabase
+      .from("polls")
+      .select("*")
+      .in("weekend_start_date", yearIsos)
+      .order("weekend_start_date");
+    const polls = (pollRows as Poll[] | null) ?? [];
+    if (polls.length === 0) return null;
+
+    const pollIds = polls.map((p) => p.id);
+    // Only used for the snooze key: votes are written against each option's own poll.
+    const promptId = pollIds.join(",");
+
+    if (typeof window !== "undefined" && sessionStorage.getItem(SNOOZE_KEY) === promptId) {
+      return null;
+    }
+
+    const [{ data: opts }, { data: rsvps }] = await Promise.all([
+      supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
+      supabase.from("rsvps").select("*").in("poll_id", pollIds),
+    ]);
+
+    const pollWithDetails = {
+      ...polls[0],
+      id: promptId,
+      options: (opts as PollOption[]) ?? [],
+      rsvps: (rsvps as Rsvp[]) ?? [],
+    };
 
     const upcomingOptions = pollWithDetails.options.filter(
       (o) => o.game_date >= todayIso && o.game_date <= inAWeekIso
@@ -117,6 +122,8 @@ export default function PollLoginPrompt() {
 
   const setVote = async (optionId: string, response: RsvpResponse) => {
     if (!poll || busy) return;
+    const pollId = poll.options.find((o) => o.id === optionId)?.poll_id;
+    if (!pollId) return;
     setBusy(true);
     const previous = voted[optionId];
     try {
@@ -131,7 +138,7 @@ export default function PollLoginPrompt() {
         const { error } = await supabase
           .from("rsvps")
           .delete()
-          .eq("poll_id", poll.id)
+          .eq("poll_id", pollId)
           .eq("poll_option_id", optionId)
           .eq("user_id", data.user.id);
         if (error) throw error;
@@ -144,12 +151,12 @@ export default function PollLoginPrompt() {
         const { error: deleteError } = await supabase
           .from("rsvps")
           .delete()
-          .eq("poll_id", poll.id)
+          .eq("poll_id", pollId)
           .eq("poll_option_id", optionId)
           .eq("user_id", data.user.id);
         if (deleteError) throw deleteError;
         const { error: insertError } = await supabase.from("rsvps").insert({
-          poll_id: poll.id,
+          poll_id: pollId,
           poll_option_id: optionId,
           user_id: data.user.id,
           response,

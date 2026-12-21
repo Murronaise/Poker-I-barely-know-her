@@ -18,6 +18,9 @@
 // know a date is locked in. It stays even if every send fails: the date is
 // still confirmed.
 //
+// Cancelling records a "game-cancelled" row (ref = date) so the auto-confirm
+// cron leaves that night alone; an admin confirming it again clears it.
+//
 // `dryRun` reads everything but writes nothing and sends nothing.
 //
 // Pass a service-role client (createSupabaseServiceClient).
@@ -127,22 +130,31 @@ export async function confirmDate(
   );
 
   // ---- Record the confirmation (idempotency key) ------------------------------
+  const errors: string[] = [];
+  // An admin confirming by hand overrides an earlier cancellation of this date.
+  // Best effort: a leftover marker only matters to auto-confirm, which skips
+  // confirmed dates anyway.
+  const clearCancelled = async () => {
+    if (actor === null) return;
+    const clearErr = await releasePushSend(sb, "game-cancelled", date);
+    if (clearErr) errors.push(`clear cancellation: ${clearErr}`);
+  };
+
   if (dryRun) {
     const existing = await fetchPushSendRefs(sb, "game-confirmed", [date]);
     if (existing.error) return fail(503, `confirmed dates: ${existing.error}`);
     if (existing.refs.has(date)) return { ok: true, date, alreadyConfirmed: true };
   } else {
     const claim = await claimPushSend(sb, "game-confirmed", date);
-    if (claim.status === "duplicate") return { ok: true, date, alreadyConfirmed: true };
     if (claim.status === "error") {
       console.error("[game-confirm] claim failed", claim.error);
       return fail(503, `couldn't record the confirmation: ${claim.error}`);
     }
+    await clearCancelled();
+    if (claim.status === "duplicate") return { ok: true, date, alreadyConfirmed: true };
   }
 
   // ---- Build messages ------------------------------------------------------------
-  const errors: string[] = [];
-
   let yesNames: string[] = [];
   if (yes.size > 0) {
     const { data: userRows, error: usersErr } = await sb
@@ -319,6 +331,15 @@ export async function cancelDate(
 
   if (!hadPushSend && pollIds.length === 0) {
     return fail(400, "that date isn't confirmed");
+  }
+
+  // ---- Remember the cancellation ----------------------------------------------
+  // Written before anything is undone: without it, the next auto-confirm run
+  // would lock the night straight back in from the same votes.
+  const marker = await claimPushSend(sb, "game-cancelled", date);
+  if (marker.status === "error") {
+    console.error("[game-confirm] cancel marker failed", marker.error);
+    return fail(503, `couldn't record the cancellation, nothing was changed: ${marker.error}`);
   }
 
   // ---- Undo both --------------------------------------------------------------

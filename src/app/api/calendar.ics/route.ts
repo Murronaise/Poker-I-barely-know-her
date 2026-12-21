@@ -82,15 +82,25 @@ function dateOnlyToIcs(humanDate: string): string | null {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 }
 
+/** A feed missing nights would delete them from phones, so say "try later". */
+function unavailable(reason: string): NextResponse {
+  console.warn(`[calendar.ics] ${reason}`);
+  return new NextResponse("Calendar temporarily unavailable", {
+    status: 503,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
 export async function GET(): Promise<NextResponse> {
   const sb = await createSupabaseServerClient();
 
   // Confirmed upcoming + recent polls. We pull the joined option for the
   // start time + label.
-  const { data: polls } = await sb
+  const { data: polls, error: pollsErr } = await sb
     .from("polls")
     .select("id, status, confirmed_option_id, notes, weekend_start_date")
     .eq("status", "confirmed");
+  if (pollsErr) return unavailable(`polls read failed: ${pollsErr.message}`);
 
   const optionIds = (polls ?? [])
     .map((p: { confirmed_option_id: string | null }) => p.confirmed_option_id)
@@ -101,10 +111,11 @@ export async function GET(): Promise<NextResponse> {
     { id: string; poll_id: string; game_date: string; start_time: string; label: string }
   >();
   if (optionIds.length > 0) {
-    const { data: opts } = await sb
+    const { data: opts, error: optsErr } = await sb
       .from("poll_options")
       .select("id, poll_id, game_date, start_time, label")
       .in("id", optionIds);
+    if (optsErr) return unavailable(`poll options read failed: ${optsErr.message}`);
     (opts ?? []).forEach((o: {
       id: string;
       poll_id: string;
@@ -195,11 +206,11 @@ export async function GET(): Promise<NextResponse> {
   }
 
   // Dates locked in on the year-round calendar. push_sends is service-role
-  // only, so read it with the service client; skip quietly if that isn't
-  // configured or the table is missing.
+  // only, so read it with the service client.
   try {
     const service = createSupabaseServiceClient();
     const confirmed = await fetchPushSendRefs(service, "game-confirmed");
+    if (confirmed.error) return unavailable(`confirmed dates read failed: ${confirmed.error}`);
     const dates = Array.from(confirmed.refs)
       .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
       .filter((d) => !emittedDates.has(d) && !playedDates.has(d))
@@ -223,7 +234,7 @@ export async function GET(): Promise<NextResponse> {
       }
     }
   } catch (err) {
-    console.warn("[calendar.ics] couldn't read confirmed dates", err);
+    return unavailable(`couldn't read confirmed dates: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   // Historical (already-played) sessions — emitted as all-day events so the
