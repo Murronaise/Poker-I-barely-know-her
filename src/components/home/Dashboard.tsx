@@ -140,7 +140,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
   const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
 
   return (
-    <div className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+    <div className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
@@ -205,8 +205,10 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
       </div>
 
       {/* 4. Lifetime profit chart + recent sessions. The recent panel
-          surfaces from `lg`; stacks below the chart on mobile. */}
-      <div className="md:flex-1 md:min-h-0 px-4 md:px-6 xl:px-12 pb-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28rem)] gap-3">
+          surfaces from `lg`; stacks below the chart on mobile. On a big
+          screen they fill what's left; on a laptop they keep a readable
+          height and the page scrolls (they used to be squashed flat). */}
+      <div className="md:shrink-0 md:grow md:min-h-[560px] px-4 md:px-6 xl:px-12 pb-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28rem)] gap-3">
         <LifetimeProfitPanel players={chartData} loaded riseDelayMs={360} />
         <RecentSessionsPanel
           games={games}
