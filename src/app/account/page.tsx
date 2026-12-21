@@ -1,11 +1,9 @@
 "use client";
 
-import { Skeleton } from "@/components/Skeleton";
-
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UserCircle, Save, LogOut, Lock, ChevronRight, BadgeCheck, Wallet, UserX, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
 import { fallbackPlayerName, RENAME_HINT } from "@/lib/player-name-claims";
@@ -13,22 +11,22 @@ import { emitProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames, hasGameStoreCache } from "@/lib/game-store";
-import PlayerAvatar from "@/components/PlayerAvatar";
 import NotificationSettings from "@/components/NotificationSettings";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
-import AccountBalance from "@/components/AccountBalance";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
 import DownloadMyDataSection from "@/components/DownloadMyDataSection";
-import WelcomeCard from "@/components/WelcomeCard";
-import { NextGameCard, FormCard } from "@/components/MeDashboard";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import { escapeIlike } from "@/lib/sql-escape";
+import { AccountSkeleton } from "./_components/AccountSkeleton";
+import MemberDashboard from "./_components/MemberDashboard";
+import SessionCard from "./_components/SessionCard";
+import { FoilEdge, IconTile, PanelHeading, LockedTag, LABEL, HINT, LOCKED_INPUT, CYAN_INPUT, HANDLE_FIELD, ERROR_BOX, SUCCESS_BOX } from "./_components/cardChrome";
 
 type AccountUser = {
   id: string;
@@ -354,134 +352,19 @@ export default function AccountPage() {
           </div>
         </header>
 
-        {/* Your Profile — links the auth account to the historical player
-            profile by name match. Encourages users to claim their stats. */}
-        {unlinked && (
-          <section
-            aria-labelledby="unlinked-heading"
-            className="relative overflow-hidden bg-gradient-to-br from-amber-500/[0.12] via-white/[0.04] to-transparent backdrop-blur-xl border border-amber-400/30 rounded-2xl p-5 md:p-6 mb-6 shadow-[0_0_24px_rgba(234,179,8,0.08)] animate-fade-up"
-          >
-            <FoilEdge tone="amber" />
-            <div className="flex items-start gap-4">
-              {/* Empty card slot: dashed outline where the member card would be. */}
-              <div aria-hidden="true" className="shrink-0 w-14 h-14 rounded-full border-2 border-dashed border-amber-400/50 bg-amber-400/5 flex items-center justify-center">
-                <UserX size={22} className="text-amber-300" />
-              </div>
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-amber-300 bg-amber-400/10 border border-amber-400/30">
-                  Unclaimed
-                </span>
-                <h2 id="unlinked-heading" className="text-lg md:text-xl font-black uppercase tracking-tight leading-tight">Not linked to a player yet</h2>
-                <p className="text-sm text-white/60 mt-1.5 max-w-xl">
-                  You&apos;re signed in, but there&apos;s no player called{" "}
-                  <span className="font-bold text-white">{displayName || "your name"}</span>{" "}
-                  on the roster, so there are no games to show. Ask Toby to add you as a player,
-                  or to rename your account if you already play under a different name.
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Member card: the signed-in player's "club card" — avatar in a foil
-            ring, verified chip, session count stamped on, and a stub that
-            leads to the full profile. */}
-        {!unlinked && profileHref && (
-          <Link
-            href={profileHref}
-            className="group relative block overflow-hidden mb-6 rounded-2xl border border-[#39FF14]/30 hover:border-[#39FF14]/60 bg-[linear-gradient(135deg,rgba(57,255,20,0.10)_0%,rgba(255,255,255,0.04)_45%,rgba(34,211,238,0.08)_100%)] backdrop-blur-xl shadow-[0_0_30px_rgba(57,255,20,0.08)] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow] animate-fade-up"
-          >
-            <FoilEdge />
-            {/* Faint suit watermark — decoration only. */}
-            <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-6 text-[120px] leading-none text-white/[0.035] font-black select-none">
-              ♠
-            </span>
-            <div className="flex items-stretch">
-              <div className="flex-1 min-w-0 flex items-center gap-4 p-4 md:p-5">
-                <div className="relative shrink-0 rounded-full p-[2px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,#39FF14_60%,rgba(57,255,20,0.2),#39FF14)] shadow-[0_0_18px_rgba(57,255,20,0.35)]">
-                  <PlayerAvatar
-                    name={displayName}
-                    avatarUrl={avatarUrl}
-                    size={60}
-                    className="rounded-full border-2 border-[#0E1117] shrink-0"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
-                      <BadgeCheck size={11} aria-hidden="true" />
-                      Verified
-                    </span>
-                    <span aria-hidden="true" className="text-xs tracking-[0.3em] text-white/25">♠♥♦♣</span>
-                  </div>
-                  <p className="text-xl md:text-2xl font-black tracking-tight leading-tight group-hover:text-[#39FF14] transition-colors truncate">
-                    {displayName}
-                  </p>
-                  {gamesLoaded ? (
-                    <p className="text-sm text-white/55 mt-0.5">
-                      {sessionCount > 0
-                        ? `${sessionCount} session${sessionCount === 1 ? "" : "s"} on record`
-                        : "No history yet — your stats will appear after your first session"}
-                    </p>
-                  ) : (
-                    <span className="mt-1.5 block h-4 w-44 rounded bg-white/10 animate-pulse [contain:paint]" />
-                  )}
-                </div>
-              </div>
-              {/* Stub: perforated edge + session count, like a ticket tear-off. */}
-              <div className="relative shrink-0 w-20 sm:w-24 flex flex-col items-center justify-center gap-1 border-l border-dashed border-white/15 bg-black/20 px-2">
-                <span aria-hidden="true" className="absolute -top-2 -left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
-                <span aria-hidden="true" className="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
-                {gamesLoaded && sessionCount > 0 ? (
-                  <>
-                    <span className="text-2xl md:text-3xl font-black leading-none text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)] tabular-nums">
-                      {sessionCount}
-                    </span>
-                    <span className="text-[9px] font-black tracking-widest uppercase text-white/45">
-                      {sessionCount === 1 ? "Session" : "Sessions"}
-                    </span>
-                  </>
-                ) : gamesLoaded ? (
-                  <span className="text-sm font-black tracking-widest uppercase text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
-                ) : (
-                  <span className="text-[10px] font-black tracking-widest uppercase text-white/45 text-center">Profile</span>
-                )}
-                <span className="inline-flex items-center text-[9px] font-black tracking-widest uppercase text-white/35 group-hover:text-[#39FF14] transition-colors mt-1">
-                  View
-                  <ChevronRight size={12} aria-hidden="true" />
-                </span>
-              </div>
-            </div>
-          </Link>
-        )}
-
-        {/* Dashboard: next game + RSVP, running balance, recent form. A
-            player with no games yet gets the welcome card instead of the
-            (empty) money and form cards. */}
-        {!unlinked && (
-          <div className="flex flex-col gap-4 mb-8">
-            {firstRun && (
-              <WelcomeCard playerName={displayName} rsvpHref="#next-game" />
-            )}
-            {/* When the player owes money, the Balance card jumps above
-                Next Game (E4) — a brand-new player can't owe anything, so
-                this never fires alongside firstRun. */}
-            <div className={!firstRun && owesMoney ? "order-2" : undefined}>
-              <NextGameCard userId={user.id} />
-            </div>
-            {!firstRun && (
-              <div
-                className={`grid grid-cols-1 md:grid-cols-2 gap-4 items-start ${
-                  owesMoney ? "order-1" : ""
-                }`}
-              >
-                {/* Running balance across every unsettled game. */}
-                <AccountBalance userId={user.id} games={games} gamesLoaded={gamesLoaded} />
-                <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
-              </div>
-            )}
-          </div>
-        )}
+        <MemberDashboard
+          unlinked={unlinked}
+          displayName={displayName}
+          profileHref={profileHref}
+          avatarUrl={avatarUrl}
+          gamesLoaded={gamesLoaded}
+          sessionCount={sessionCount}
+          firstRun={firstRun}
+          owesMoney={owesMoney}
+          userId={user.id}
+          games={games}
+          keys={keys}
+        />
 
         {/* Settings divider: label + fading foil rule. */}
         <div className="flex items-center gap-3 mb-4">
@@ -753,165 +636,9 @@ export default function AccountPage() {
 
         {/* Session info + logout: a ticket with the member-since date and a
             tear-off stub holding the logout button. */}
-        <div className="relative mt-6 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10">
-          <FoilEdge />
-          <div className="flex flex-col sm:flex-row sm:items-stretch">
-            <div className="flex-1 p-5">
-              <h2 className="text-base md:text-lg font-black uppercase tracking-tight mb-4">Session</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-[#39FF14]/[0.06] border border-[#39FF14]/20 px-3 py-2.5">
-                  <p className="text-[10px] font-black text-white/45 uppercase tracking-widest mb-1">Status</p>
-                  <p className="inline-flex items-center gap-1.5 text-sm text-[#39FF14] font-bold">
-                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" />
-                    Active
-                  </p>
-                </div>
-                <div className="rounded-xl bg-black/30 border border-white/5 px-3 py-2.5">
-                  <p className="text-[10px] font-black text-white/45 uppercase tracking-widest mb-1">Member Since</p>
-                  <p className="text-sm text-white/80 font-semibold">{memberSince}</p>
-                </div>
-              </div>
-            </div>
-            {/* Stub. Perforation runs across on phones, down on wider screens. */}
-            <div className="relative flex items-center justify-center p-5 pt-4 sm:pt-5 border-t sm:border-t-0 sm:border-l border-dashed border-white/15 sm:w-44">
-              <span aria-hidden="true" className="absolute -top-2 -left-2 sm:-left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-white/10" />
-              <span aria-hidden="true" className="absolute -top-2 -right-2 sm:right-auto sm:top-auto sm:-bottom-2 sm:-left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-white/10" />
-              <button
-                onClick={handleLogout}
-                className="w-full min-h-11 bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-400 font-black uppercase tracking-widest text-sm py-3 rounded-xl hover:shadow-[0_0_18px_rgba(239,68,68,0.3)] transition-[background-color,box-shadow] flex items-center justify-center gap-2"
-              >
-                <LogOut size={16} aria-hidden="true" />
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
+        <SessionCard memberSince={memberSince} onLogout={handleLogout} />
 
         <DeleteAccountSection />
-      </div>
-    </main>
-  );
-}
-
-// --- Shared field styles ---------------------------------------------------
-const LABEL = "block text-[11px] font-black text-white/55 uppercase mb-2 tracking-widest";
-const HINT = "text-xs text-white/55 mt-2";
-const LOCKED_INPUT =
-  "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/55 cursor-not-allowed truncate";
-const CYAN_INPUT =
-  "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] hover:border-white/20 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 focus:shadow-[0_0_16px_rgba(34,211,238,0.18)] transition-[border-color,box-shadow]";
-const HANDLE_FIELD =
-  "flex items-center gap-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] focus-within:border-[#39FF14] focus-within:ring-2 focus-within:ring-[#39FF14]/25 focus-within:shadow-[0_0_16px_rgba(57,255,20,0.18)] transition-[border-color,box-shadow]";
-const ERROR_BOX = "flex items-start gap-2 bg-red-500/10 border border-red-400/30 rounded-xl px-3.5 py-3 shadow-[0_0_14px_rgba(239,68,68,0.1)]";
-const SUCCESS_BOX = "flex items-start gap-2 bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-xl px-3.5 py-3 shadow-[0_0_14px_rgba(57,255,20,0.12)]";
-
-// --- Foil edge: the thin lit strip along a card's top (same family as the
-// Polls and Games cards). Static — no animation.
-const FOIL_TONES = {
-  green: "via-[#39FF14]/70",
-  cyan: "via-cyan-300/60",
-  amber: "via-amber-300/70",
-} as const;
-
-function FoilEdge({ tone = "green" }: { tone?: keyof typeof FOIL_TONES }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent ${FOIL_TONES[tone]} to-transparent`}
-    />
-  );
-}
-
-function IconTile({ children }: { children: React.ReactNode }) {
-  return (
-    <span aria-hidden="true" className="inline-flex w-8 h-8 rounded-lg bg-gradient-to-br from-[#39FF14]/15 to-cyan-400/10 border border-[#39FF14]/25 items-center justify-center shrink-0">
-      {children}
-    </span>
-  );
-}
-
-function PanelHeading({
-  icon,
-  tone,
-  children,
-}: {
-  icon: React.ReactNode;
-  tone: "green" | "cyan";
-  children: React.ReactNode;
-}) {
-  const tile =
-    tone === "green"
-      ? "bg-[#39FF14]/10 border-[#39FF14]/25"
-      : "bg-cyan-400/10 border-cyan-400/25";
-  return (
-    <div className="flex items-center gap-2.5 mb-5">
-      <span className={`inline-flex w-7 h-7 rounded-lg border items-center justify-center shrink-0 ${tile}`}>
-        {icon}
-      </span>
-      <h3 className="text-base font-black uppercase tracking-tight">{children}</h3>
-    </div>
-  );
-}
-
-/** "Locked" chip inside a read-only field so it can't be mistaken for editable. */
-function LockedTag() {
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase text-white/45 bg-white/5 border border-white/10">
-      <Lock size={9} />
-      Locked
-    </span>
-  );
-}
-
-function AccountSkeleton() {
-  // Shimmer blocks are contained so their running animation can't make
-  // other backdrop-blur cards repaint.
-  return (
-    <main className="flex-1 flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <Skeleton className="h-5 w-40 rounded mb-6" />
-      <div className="max-w-3xl [contain:paint]">
-        <div className="flex items-center gap-4 mb-7">
-          <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl border border-[#39FF14]/20 bg-[#39FF14]/5" />
-          <div className="flex-1">
-            <Skeleton className="h-8 w-24 rounded mb-2" />
-            <Skeleton className="h-4 w-64 max-w-full rounded" />
-          </div>
-        </div>
-        {/* Member card */}
-        <div className="relative mb-6 rounded-2xl border border-[#39FF14]/20 bg-white/5 flex items-stretch overflow-hidden">
-          <FoilEdge />
-          <div className="flex-1 flex items-center gap-4 p-4 md:p-5">
-            <Skeleton className="w-16 h-16 rounded-full shrink-0" />
-            <div className="flex-1 min-w-0">
-              <Skeleton className="h-4 w-20 rounded-full mb-2" />
-              <Skeleton className="h-6 w-40 max-w-full rounded mb-2" />
-              <Skeleton className="h-4 w-32 max-w-full rounded" />
-            </div>
-          </div>
-          <div className="w-20 sm:w-24 border-l border-dashed border-white/15 bg-black/20 flex items-center justify-center">
-            <Skeleton className="h-8 w-10 rounded" />
-          </div>
-        </div>
-        <div className="flex flex-col gap-4 mb-8">
-          <Skeleton className="h-36 rounded-2xl" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Skeleton className="h-40 rounded-2xl" />
-            <Skeleton className="h-40 rounded-2xl" />
-          </div>
-        </div>
-        <div className="flex items-center gap-3 mb-4">
-          <Skeleton className="h-3 w-20 rounded" />
-          <span className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/30 via-white/10 to-transparent" />
-        </div>
-        {[0, 1].map((i) => (
-          <div key={i} className="mb-4 rounded-2xl bg-white/5 border border-white/10 p-4 flex items-center gap-3">
-            <Skeleton className="w-8 h-8 rounded-lg shrink-0" />
-            <div className="flex-1">
-              <Skeleton className="h-4 w-40 max-w-full rounded mb-1.5" />
-              <Skeleton className="h-3 w-52 max-w-full rounded" />
-            </div>
-          </div>
-        ))}
       </div>
     </main>
   );
