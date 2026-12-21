@@ -10,7 +10,8 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Trophy, ArrowRight, Crown, Medal } from "lucide-react";
+import { Trophy, ArrowRight } from "lucide-react";
+import RankMedal from "@/components/RankMedal";
 import { SkeletonCard } from "@/components/Skeleton";
 import { formatMoney } from "@/lib/money";
 import { currentSeasonIds, computeSeason, parseSeasonId, MIN_NIGHTS_FOR_CHAMPION } from "@/lib/seasons";
@@ -99,15 +100,7 @@ export default function SeasonRace({
               className={`rise-in flex items-center gap-2 text-sm rounded-lg px-1.5 py-1 -mx-1.5 ${i === 0 ? "bg-gradient-to-r from-yellow-400/[0.12] to-transparent" : ""}`}
             >
               <span className="w-5 flex items-center justify-center shrink-0" role="img" aria-label={`Rank ${row.rank}`}>
-                {row.rank === 1 ? (
-                  <Crown size={16} className="text-yellow-400 drop-shadow-[0_0_12px_rgba(250,204,21,0.7)]" aria-hidden="true" />
-                ) : row.rank === 2 ? (
-                  <Medal size={16} className="text-cyan-400" aria-hidden="true" />
-                ) : row.rank === 3 ? (
-                  <Medal size={16} className="text-orange-400" aria-hidden="true" />
-                ) : (
-                  <span className="text-white/55 font-black tabular-nums">#{row.rank}</span>
-                )}
+                <RankMedal rank={row.rank} size={20} />
               </span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
               {i === 0 && row.eligible && row.net > 0 && (

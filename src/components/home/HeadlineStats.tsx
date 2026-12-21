@@ -44,7 +44,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: loaded,
         value: String(games.length),
         icon: OverlappingCards,
-        hue: "green" as const,
+        hue: "blue" as const,
         href: "/games",
         ariaLabel: loaded
           ? `${games.length} sessions tracked. Open games list.`
@@ -68,7 +68,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
         ready: playersLoaded,
         value: String(totalPlayerCount),
         icon: Users,
-        hue: "yellow" as const,
+        hue: "violet" as const,
         href: "/players",
         ariaLabel: playersLoaded
           ? `${totalPlayerCount} players. Open roster.`

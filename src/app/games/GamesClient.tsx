@@ -135,15 +135,15 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const summary = useMemo(() => {
     const busiest = busiestWeekday(games);
     return [
-    { label: "Total Sessions", value: String(games.length), icon: OverlappingCards, hue: "green" as const },
+    { label: "Total Sessions", value: String(games.length), icon: OverlappingCards, hue: "blue" as const },
     {
       label: "Lifetime Pot",
       value: formatCurrency(games.reduce((sum, g) => sum + g.totalPot, 0)),
       icon: PotBucket,
       hue: "cyan" as const,
     },
-    { label: "Avg Duration", value: averageDuration(games) ?? "–", icon: Clock, hue: "yellow" as const },
-    { label: "Most Active Day", value: busiest?.day ?? "–", icon: CalendarDays, hue: "slate" as const },
+    { label: "Avg Duration", value: averageDuration(games) ?? "–", icon: Clock, hue: "blue" as const },
+    { label: "Most Active Day", value: busiest?.day ?? "–", icon: CalendarDays, hue: "blue" as const },
     ];
   }, [games]);
 

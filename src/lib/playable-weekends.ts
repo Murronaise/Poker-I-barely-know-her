@@ -4,7 +4,6 @@
 // "Next nights" list on Polls and the hero on Home.
 
 import {
-  fridayOf,
   upcomingFirstAndLastWeekends,
   type OptionTally,
   type PollOption,
@@ -44,9 +43,10 @@ export function playableWeekends(
   count = 3,
 ): PlayableWeekend[] {
   const todayIso = iso(today);
-  // From this weekend's Friday, so Saturday doesn't skip the weekend we're in.
-  // One spare slot, in case that weekend's nights have all been and gone.
-  return upcomingFirstAndLastWeekends(fridayOf(today), count + 1)
+  // Look back as far as a weekend reaches (its Friday is three days before a
+  // Monday night), so the weekend we're in still counts. One spare slot, in
+  // case that weekend's nights have all been and gone.
+  return upcomingFirstAndLastWeekends(shifted(today, -3), count + 1)
     .map((slot) => {
       const from = iso(shifted(slot.friday, -1));
       const to = iso(shifted(slot.friday, 3));
@@ -63,23 +63,35 @@ export function playableWeekends(
     .slice(0, count);
 }
 
-/** The night with the most "in" votes (then maybes, then the earliest), or null if nobody is in for any. */
-export function frontRunner(
+/**
+ * The night with the most people in, or several if they're level, in date
+ * order. Empty when nobody's in for any of them. Maybes don't break a tie:
+ * saying one night "leads" when both have the same number in would be wrong.
+ */
+export function frontRunners(
   nights: readonly PollOption[],
   tallies: ReadonlyMap<string, OptionTally>,
-): PollOption | null {
-  let best: PollOption | null = null;
-  const score = (o: PollOption) => [tallies.get(o.id)?.yes ?? 0, tallies.get(o.id)?.maybe ?? 0];
-  for (const night of nights) {
-    const [yes, maybe] = score(night);
-    if (yes === 0) continue;
-    if (best) {
-      const [bestYes, bestMaybe] = score(best);
-      const behind = yes < bestYes || (yes === bestYes && maybe < bestMaybe);
-      const level = yes === bestYes && maybe === bestMaybe;
-      if (behind || (level && night.game_date >= best.game_date)) continue;
-    }
-    best = night;
-  }
-  return best;
+): PollOption[] {
+  const yes = (o: PollOption) => tallies.get(o.id)?.yes ?? 0;
+  const top = Math.max(0, ...nights.map(yes));
+  if (top === 0) return [];
+  return nights.filter((n) => yes(n) === top).sort((a, b) => a.game_date.localeCompare(b.game_date));
+}
+
+/** The weekend holding the best-supported night (the earlier one if they're level), or null with no votes at all. */
+export function leadingWeekend(
+  weekends: readonly PlayableWeekend[],
+  tallies: ReadonlyMap<string, OptionTally>,
+): PlayableWeekend | null {
+  const lead = frontRunners(weekends.flatMap((w) => w.nights), tallies)[0];
+  return lead ? (weekends.find((w) => w.nights.includes(lead)) ?? null) : null;
+}
+
+/** "Friday" / "Friday and Saturday" / "Friday, Saturday and Sunday" (or "Fri or Sat" with short names and "or"). */
+export function nameNights(
+  nights: readonly PollOption[],
+  { weekday = "long", joiner = "and" }: { weekday?: "long" | "short"; joiner?: "and" | "or" } = {},
+): string {
+  const names = nights.map((n) => new Date(n.game_date + "T00:00:00").toLocaleDateString("en-GB", { weekday }));
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} ${joiner} ${names[names.length - 1]}`;
 }

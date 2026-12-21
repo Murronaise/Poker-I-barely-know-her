@@ -260,16 +260,16 @@ export default async function HistoricalGamePage({
   );
 
   const facts = [
-    { label: "Date", value: game.date, icon: Calendar, color: "text-[#39FF14]" },
-    { label: "Duration", value: game.duration, icon: Clock, color: "text-yellow-400" },
+    { label: "Date", value: game.date, icon: Calendar, color: "text-blue-400" },
+    { label: "Duration", value: game.duration, icon: Clock, color: "text-blue-400" },
     {
       label: "Players",
       value:
         game.players.length > registeredPlayers.length
           ? `${game.players.length} (${game.players.length - registeredPlayers.length} guest${game.players.length - registeredPlayers.length === 1 ? "" : "s"})`
           : String(game.players.length),
-      icon: Users, color: "text-purple-400" },
-    { label: "Pot", value: formatMoney(game.totalPot), icon: CircleDollarSign, color: "text-[#39FF14]" },
+      icon: Users, color: "text-violet-400" },
+    { label: "Pot", value: formatMoney(game.totalPot), icon: CircleDollarSign, color: "text-cyan-400" },
   ];
 
   return (

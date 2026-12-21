@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frontRunner, playableWeekends } from "./playable-weekends";
+import { frontRunners, leadingWeekend, nameNights, playableWeekends } from "./playable-weekends";
 import type { OptionTally, PollOption } from "./polls";
 
 const night = (game_date: string, is_bank_holiday = false): PollOption => ({
@@ -34,22 +34,41 @@ describe("playableWeekends", () => {
     expect(sunday).toHaveLength(3);
   });
 
+  it("keeps a weekend that spills into the next month, through to a Monday night", () => {
+    // Fri 30 Oct 2026 is October's last Friday; Sun 1 and Mon 2 Nov belong to its weekend.
+    const spill = ["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-06"].map((d) => night(d));
+    const first = (day: number) => playableWeekends(spill, new Date(2026, 10, day))[0];
+    expect(first(1).nights.map((n) => n.game_date)).toEqual(["2026-11-01", "2026-11-02"]);
+    expect(first(2).nights.map((n) => n.game_date)).toEqual(["2026-11-02"]);
+    expect(first(3).fridayIso).toBe("2026-11-06");
+  });
+
   it("is empty when the calendar has no dates", () => {
     expect(playableWeekends([], new Date(2026, 11, 21))).toEqual([]);
   });
 });
 
-describe("frontRunner", () => {
-  const a = night("2027-01-01");
-  const b = night("2027-01-02");
-  const tally = (yes: number, maybe: number) => ({ yes, maybe }) as OptionTally;
+describe("who's in front", () => {
+  const [fri, sat, later] = [night("2027-01-01"), night("2027-01-02"), night("2027-01-29")];
+  const votes = (...rows: [PollOption, number][]) =>
+    new Map(rows.map(([o, yes]) => [o.id, { yes, maybe: 0 } as OptionTally]));
 
   it("needs at least one yes", () => {
-    expect(frontRunner([a, b], new Map([[a.id, tally(0, 3)]]))).toBeNull();
+    expect(frontRunners([fri, sat], votes([fri, 0]))).toEqual([]);
+    expect(leadingWeekend(playableWeekends(options, new Date(2026, 11, 28)), new Map())).toBeNull();
   });
-  it("goes by yeses, then maybes, then the earlier date", () => {
-    expect(frontRunner([a, b], new Map([[a.id, tally(1, 4)], [b.id, tally(2, 0)]]))).toBe(b);
-    expect(frontRunner([a, b], new Map([[a.id, tally(2, 0)], [b.id, tally(2, 1)]]))).toBe(b);
-    expect(frontRunner([b, a], new Map([[a.id, tally(2, 1)], [b.id, tally(2, 1)]]))).toBe(a);
+  it("returns the single leader, or everyone level with it in date order", () => {
+    expect(frontRunners([fri, sat], votes([fri, 1], [sat, 2]))).toEqual([sat]);
+    expect(frontRunners([sat, fri], votes([fri, 2], [sat, 2]))).toEqual([fri, sat]);
+  });
+  it("picks the weekend with the best night, the earlier one when level", () => {
+    const weekends = playableWeekends([fri, sat, later], new Date(2026, 11, 28));
+    expect(leadingWeekend(weekends, votes([fri, 1], [later, 3]))?.fridayIso).toBe("2027-01-29");
+    expect(leadingWeekend(weekends, votes([sat, 3], [later, 3]))?.fridayIso).toBe("2027-01-01");
+  });
+  it("names one, two or three nights", () => {
+    expect(nameNights([fri])).toBe("Friday");
+    expect(nameNights([fri, sat])).toBe("Friday and Saturday");
+    expect(nameNights([night("2026-12-31"), fri, sat], { weekday: "short", joiner: "or" })).toBe("Thu, Fri or Sat");
   });
 });

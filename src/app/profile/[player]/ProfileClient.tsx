@@ -513,7 +513,7 @@ export default function ProfileClient({
                 value={String(playerSessions.length)}
                 caption="played"
                 icon={Spade}
-                hue="green"
+                hue="blue"
                 ready={loaded}
               />
               <StatTile
@@ -521,7 +521,7 @@ export default function ProfileClient({
                 value={`${winRatePct}%`}
                 caption={`${winsCount} of ${playerSessions.length} won`}
                 icon={Target}
-                hue="cyan"
+                hue="green"
                 ready={loaded}
               />
               <StatTile
@@ -529,7 +529,7 @@ export default function ProfileClient({
                 value={formatMoney(avgBuyIn)}
                 caption="per night"
                 icon={PoundSterling}
-                hue="yellow"
+                hue="cyan"
                 ready={loaded}
               />
               <StatTile

@@ -11,16 +11,22 @@ import CountUpNumber from "@/components/CountUpNumber";
  * The one stat tile used on Home, Stats and Profile: a tinted glass tile with
  * a label in its colour, a big number, a small caption and a faded icon
  * bleeding off the bottom-right corner (small, and fading towards the number,
- * so the two never clash). Each stat keeps the same colour on
- * every page (pot = cyan, sessions = green, players = yellow, and so on), so
- * a colour starts to mean something.
+ * so the two never clash).
+ *
+ * Each colour has one job on every page, so it starts to mean something:
+ *   green   up, winning          cyan    pots and money on the table
+ *   blue    nights and time      violet  people
+ *   orange  records              pink    food
+ *   slate   everything else
+ * There's no gold on purpose: gold is only for winners (crowns, medals, awards).
  */
-export type StatHue = "green" | "cyan" | "yellow" | "orange" | "pink" | "slate";
+export type StatHue = "green" | "cyan" | "blue" | "violet" | "orange" | "pink" | "slate";
 
 const HUES: Record<StatHue, string> = {
   green: "#39FF14",
   cyan: "#22d3ee",
-  yellow: "#facc15",
+  blue: "#60a5fa",
+  violet: "#a78bfa",
   orange: "#fb923c",
   pink: "#f472b6",
   slate: "#94a3b8",

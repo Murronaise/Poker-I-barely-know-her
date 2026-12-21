@@ -236,7 +236,7 @@ export default function StatsClient({
       value: formatCurrency(avgPot),
       caption: "per session",
       icon: PotBucket,
-      hue: "green" as const,
+      hue: "cyan" as const,
     },
     {
       // Replaces "Total Buy-ins", which always equalled Total Volume.
@@ -244,7 +244,7 @@ export default function StatsClient({
       value: avgPlayers.toFixed(1),
       caption: "per game",
       icon: Users,
-      hue: "yellow" as const,
+      hue: "violet" as const,
     },
     {
       label: "Food Spend",

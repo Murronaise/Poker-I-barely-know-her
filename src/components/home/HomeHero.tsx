@@ -10,6 +10,7 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { VoterAvatar } from "@/lib/player-avatars";
+import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame } from "./use-next-game";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 
@@ -129,13 +130,26 @@ function HeroCard({
           </span>
         </span>
       </Link>
-      {footer && <div className="mx-4 border-t border-white/10 md:mx-6">{footer}</div>}
+      {footer && <div className="ml-5 mr-4 border-t border-white/10 md:mx-6">{footer}</div>}
     </section>
   );
 }
 
-function DateStub({ iso, tone }: { iso: string; tone: "green" | "cyan" }) {
+/** A day, or the first and last of a few that are level ("25–27"). */
+function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?: string; tone: "green" | "cyan" }) {
   const text = tone === "green" ? "text-[#39FF14]" : "text-cyan-300";
+  if (untilIso !== iso) {
+    return (
+      <>
+        <span className="text-[21px] font-black tabular-nums leading-none text-white">
+          {nightPart(iso, { day: "numeric" })}–{nightPart(untilIso, { day: "numeric" })}
+        </span>
+        <span className={`mt-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
+          {nightPart(untilIso, { month: "short" })}
+        </span>
+      </>
+    );
+  }
   return (
     <>
       <span className={`font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
@@ -201,14 +215,22 @@ function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }
 
 function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
   const { leader } = next;
+  const nights = leader?.nights ?? [];
+  const tied = nights.length > 1;
   return (
     <HeroCard
       tone="cyan"
       tag="Next game"
       when="Not set yet"
-      stub={leader ? <DateStub iso={leader.dateIso} tone="cyan" /> : <Calendar size={28} className="text-cyan-300" />}
-      title={leader ? `${nightPart(leader.dateIso, { weekday: "long" })}'s in front` : "When can you play?"}
-      detail={leader ? `${leader.yes} in so far` : "No votes yet. Be the first."}
+      stub={leader ? <DateStub iso={nights[0].game_date} untilIso={nights[nights.length - 1].game_date} tone="cyan" /> : <Calendar size={28} className="text-cyan-300" />}
+      title={
+        !leader
+          ? "When can you play?"
+          : tied
+            ? `${nameNights(nights, { weekday: "short", joiner: "or" })}?`
+            : `${nameNights(nights)}'s in front`
+      }
+      detail={!leader ? "No votes yet. Be the first." : tied ? `Level on ${leader.yes} each` : `${leader.yes} in so far`}
       voters={leader?.voters}
       href={next.signedIn ? "/games/poll" : loginTo("/games/poll")}
       cta={!next.signedIn ? "Log in to vote" : next.voted ? "See the votes" : "Pick your nights"}
@@ -265,7 +287,7 @@ export default function HomeHero() {
     );
   } else if (loading) {
     // Same height as the card that replaces it, so the page doesn't jump.
-    body = <Skeleton className="h-[245px] md:h-[193px] w-full rounded-2xl" />;
+    body = <Skeleton className="h-[247px] md:h-[193px] w-full rounded-2xl" />;
   } else if (next?.kind === "confirmed") {
     body = <ConfirmedHero next={next} />;
   } else if (next?.kind === "open") {

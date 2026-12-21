@@ -6,7 +6,7 @@ import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
 import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { todayUk } from "@/lib/format";
 import { nightCountdown, pickNextGame } from "@/lib/next-game";
-import { frontRunner, playableWeekends } from "@/lib/playable-weekends";
+import { frontRunners, leadingWeekend, playableWeekends } from "@/lib/playable-weekends";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
@@ -27,8 +27,8 @@ export type NextGame =
       signedIn: boolean;
       /** I've answered for at least one of the nights coming up. */
       voted: boolean;
-      /** The night with the most people in, out of the weekends we'd really play. */
-      leader: { dateIso: string; yes: number; voters: VoterAvatar[] } | null;
+      /** The night with the most people in, out of the weekends we'd really play; several nights if they're level. */
+      leader: { nights: PollOption[]; yes: number; voters: VoterAvatar[] } | null;
     }
   | null;
 
@@ -106,9 +106,10 @@ export function useNextGame(): NextGameState {
         );
         const signedIn = !!me?.id;
         // The faces are a nice extra: without them the count still shows.
-        const votersFor = async (optionId: string): Promise<VoterAvatar[]> => {
+        const votersFor = async (options: PollOption[]): Promise<VoterAvatar[]> => {
           try {
-            const found = await fetchVotersWithAvatars(sb, tallies.get(optionId)?.voters.yes ?? []);
+            const ids = new Set(options.flatMap((o) => tallies.get(o.id)?.voters.yes ?? []));
+            const found = await fetchVotersWithAvatars(sb, [...ids]);
             return found.sort((a, b) => a.name.localeCompare(b.name));
           } catch {
             return [];
@@ -119,7 +120,7 @@ export function useNextGame(): NextGameState {
           const myVote = me
             ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === confirmed.id)?.response ?? null)
             : null;
-          const voters = await votersFor(confirmed.id);
+          const voters = await votersFor([confirmed]);
           if (cancelled) return;
           setState({
             loading: false,
@@ -137,18 +138,18 @@ export function useNextGame(): NextGameState {
           return;
         }
         if (upcoming.length > 0) {
-          const nights = playableWeekends(poll.options, todayUk()).flatMap((w) => w.nights);
-          const lead = frontRunner(nights, tallies);
-          const voters = lead ? await votersFor(lead.id) : [];
+          const weekends = playableWeekends(poll.options, todayUk());
+          const leaders = frontRunners(leadingWeekend(weekends, tallies)?.nights ?? [], tallies);
+          const voters = await votersFor(leaders);
           if (cancelled) return;
-          const nightIds = new Set(nights.map((n) => n.id));
+          const nightIds = new Set(weekends.flatMap((w) => w.nights).map((n) => n.id));
           setState({
             loading: false,
             next: {
               kind: "open",
               signedIn,
               voted: !!me && poll.rsvps.some((r) => r.user_id === me.id && nightIds.has(r.poll_option_id)),
-              leader: lead && { dateIso: lead.game_date, yes: tallies.get(lead.id)?.yes ?? 0, voters },
+              leader: leaders.length > 0 ? { nights: leaders, yes: tallies.get(leaders[0].id)?.yes ?? 0, voters } : null,
             },
           });
           return;

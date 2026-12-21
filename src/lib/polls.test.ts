@@ -1,40 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { currentOrNextBoundaryPair, nextMonthlyBoundaryPair, overlayPendingVotes, type Rsvp } from "./polls";
-
-// December 2026: Fridays are 4, 11, 18, 25. First Friday of Jan 2027 is the 1st.
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-describe("currentOrNextBoundaryPair", () => {
-  it("nextMonthlyBoundaryPair alone skips the current weekend on the last Friday", () => {
-    const p = nextMonthlyBoundaryPair(new Date(2026, 11, 25));
-    expect(iso(p.lastFriday)).toBe("2027-01-29");
-  });
-
-  it.each([
-    ["Fri", new Date(2026, 11, 25)],
-    ["Sat", new Date(2026, 11, 26)],
-    ["Sun", new Date(2026, 11, 27)],
-    ["Mon before", new Date(2026, 11, 21)],
-    ["Thu before", new Date(2026, 11, 24)],
-  ])("keeps the current last weekend on %s", (_label, today) => {
-    const p = currentOrNextBoundaryPair(today);
-    expect(iso(p.lastFriday)).toBe("2026-12-25");
-    expect(iso(p.firstFridayNext)).toBe("2027-01-01");
-  });
-
-  it("moves on once the last weekend is over", () => {
-    const p = currentOrNextBoundaryPair(new Date(2026, 11, 28));
-    expect(iso(p.lastFriday)).toBe("2027-01-29");
-  });
-
-  it("handles a last weekend that spills into the next month (Sun the 1st)", () => {
-    // Fri 30 Oct 2026 is the last Friday of October; Sun 1 Nov is still that weekend.
-    const p = currentOrNextBoundaryPair(new Date(2026, 10, 1));
-    expect(iso(p.lastFriday)).toBe("2026-10-30");
-    expect(iso(p.firstFridayNext)).toBe("2026-11-06");
-  });
-});
+import { overlayPendingVotes, type Rsvp } from "./polls";
 
 describe("overlayPendingVotes", () => {
   const r = (id: string, opt: string, user: string, response: Rsvp["response"] = "yes"): Rsvp => ({

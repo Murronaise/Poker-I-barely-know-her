@@ -7,7 +7,7 @@ import { useMemo, type CSSProperties } from "react";
 import { CalendarClock, Lock, Star } from "lucide-react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { todayUk } from "@/lib/format";
-import { frontRunner, playableWeekends, type PlayableWeekend } from "@/lib/playable-weekends";
+import { frontRunners, playableWeekends, type PlayableWeekend } from "@/lib/playable-weekends";
 import type { OptionTally, PollOption, PollWithDetails, RsvpResponse } from "@/lib/polls";
 import { dayCellColorClasses } from "./PollCalendarGrid";
 import { weekendLine } from "./next-nights-wording";
@@ -124,7 +124,7 @@ export function NextNights({
 
   const confirmedIn = (w: PlayableWeekend) => w.nights.find((n) => confirmedDates.has(n.game_date)) ?? null;
   // Only one card gets the glow: the nearest weekend with anything going on.
-  const highlighted = weekends.find((w) => confirmedIn(w) || frontRunner(w.nights, tallies))?.fridayIso;
+  const highlighted = weekends.find((w) => confirmedIn(w) || frontRunners(w.nights, tallies).length > 0)?.fridayIso;
 
   return (
     <section aria-labelledby="next-nights-heading" className="mb-6 md:mb-8">
@@ -139,9 +139,10 @@ export function NextNights({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
         {weekends.map((w, i) => {
           const confirmed = confirmedIn(w);
-          const leader = frontRunner(w.nights, tallies);
-          const subject = confirmed ?? leader;
-          const voters = subject ? tallies.get(subject.id)?.voters.yes ?? [] : [];
+          const leaders = frontRunners(w.nights, tallies);
+          // Everyone who's in for the night(s) the line below talks about.
+          const subject = confirmed ? [confirmed] : leaders;
+          const voters = [...new Set(subject.flatMap((n) => tallies.get(n.id)?.voters.yes ?? []))];
           const lit = w.fridayIso === highlighted;
           const month = w.monthLabel.split(" ")[0];
 
@@ -160,13 +161,11 @@ export function NextNights({
                 <h3 className="text-sm font-black uppercase tracking-wide text-white">
                   {w.position === "first" ? "First" : "Last"} weekend of {month}
                 </h3>
-                {confirmed ? (
+                {confirmed && (
                   <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[#39FF14]">
                     <Lock size={9} strokeWidth={3} aria-hidden="true" />
                     Confirmed
                   </span>
-                ) : (
-                  <span className="ml-auto text-[10px] font-black uppercase tracking-widest text-white/40">Open</span>
                 )}
               </div>
 
@@ -187,8 +186,8 @@ export function NextNights({
               {/* mt-auto keeps the lines level across cards of different heights in the desktop row. */}
               <div className="mt-auto pt-2.5 flex items-center gap-2 min-w-0">
                 {voters.length > 0 && <Faces voters={voters} users={users} />}
-                <p className={`min-w-0 text-xs font-semibold leading-snug ${subject ? "text-white/75" : "text-white/50"}`}>
-                  {weekendLine(confirmed, leader, tallies, quorum)}
+                <p className={`min-w-0 text-xs font-semibold leading-snug ${subject.length > 0 ? "text-white/75" : "text-white/50"}`}>
+                  {weekendLine(confirmed, leaders, tallies.get(leaders[0]?.id)?.yes ?? 0, quorum)}
                 </p>
               </div>
             </div>
