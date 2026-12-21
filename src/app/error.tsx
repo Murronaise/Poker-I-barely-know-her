@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, RefreshCw, ChevronLeft } from "lucide-react";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function GlobalError({
   error,
@@ -14,9 +16,11 @@ export default function GlobalError({
   /** Re-fetches the server data and re-renders (plain reset() would not). */
   unstable_retry?: () => void;
 }) {
+  const pathname = usePathname();
   useEffect(() => {
     console.error(error);
-  }, [error]);
+    reportClientError(error, pathname);
+  }, [error, pathname]);
 
   return (
     <div className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 bg-[radial-gradient(circle_at_top,_rgba(239,68,68,0.08)_0%,_rgba(14,17,23,1)_60%)] overflow-auto">

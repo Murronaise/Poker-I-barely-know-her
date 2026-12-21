@@ -6,6 +6,7 @@
 // free of anything that could itself fail (data fetches, heavy providers).
 
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function GlobalError({
   error,
@@ -16,6 +17,9 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    // No router context here (this replaces the root layout entirely), so
+    // read the path straight off the browser instead of usePathname.
+    reportClientError(error, window.location.pathname);
   }, [error]);
 
   return (

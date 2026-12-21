@@ -27,6 +27,13 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.181",
+    date: "December 21, 2026",
+    items: [
+      { type: "feature", text: "When a page crashes for a player, an admin now gets a push alert about it (same as a failed scheduled job already does), instead of only finding out by accident.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.180",
     date: "December 21, 2026",
     summary: "Another \"Could lose to\" wording fix on well-connected boards",
