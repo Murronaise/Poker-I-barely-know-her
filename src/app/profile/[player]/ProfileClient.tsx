@@ -225,7 +225,7 @@ export default function ProfileClient({
     return { streakCount, streakWin, longestWinStreak, longestLossStreak };
   }, [playerSessions]);
 
-  // Where they sit on the Money Printer board, for the player card.
+  // Where they sit on the Rich List, for the player card.
   const allTimeRank = useMemo(
     () =>
       computeLeaderboardCategories(games)["overall-leader"]?.rows.find(

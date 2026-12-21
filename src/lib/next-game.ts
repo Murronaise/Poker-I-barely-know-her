@@ -19,3 +19,13 @@ export function pickNextGame<T extends { id: string; game_date: string }>(
   );
   return { upcoming, confirmed };
 }
+
+/** How far off a night is, in the words people use: "Tonight", "Tomorrow", "In 5 days", "In 3 weeks". */
+export function nightCountdown(nightIso: string, todayIso: string): string {
+  const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  const days = Math.round(day(nightIso) - day(todayIso));
+  if (days <= 0) return "Tonight";
+  if (days === 1) return "Tomorrow";
+  if (days < 14) return `In ${days} days`;
+  return `In ${Math.round(days / 7)} weeks`;
+}

@@ -37,7 +37,6 @@ export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 export const FORM_WINDOW = 5;
 
 export const leaderboardCategoryOrder: string[] = [
-  "overall-winners",
   "overall-leader",
   "the-shark",
   "the-jackpot",
@@ -180,7 +179,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   const desc = (f: (p: PlayerStat) => number) => (a: PlayerStat, b: PlayerStat) => f(b) - f(a);
   const asc = (f: (p: PlayerStat) => number) => (a: PlayerStat, b: PlayerStat) => f(a) - f(b);
 
-  // 1. Money Printer (overall-leader)
+  // 1. The Rich List (overall-leader). Whoever tops it holds the Money Printer award.
   const overallLeaderRows = rankBy(
     playerStats,
     desc((p) => p.netLifetime),
@@ -252,8 +251,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
 
   const minNote = `Minimum ${MIN_SESSIONS_FOR_RATE_AWARDS} sessions.`;
   const cats: LeaderboardCategory[] = [
-    { slug: "overall-winners", title: "The Rich List", subtitle: "Lifetime profit, top to bottom. Who's minted and who's skint.", metricLabel: "Profit", signed: true, rows: [] },
-    { slug: "overall-leader", title: "Money Printer", subtitle: "Biggest lifetime profit. The Bank of England would like a word.", metricLabel: "Profit", signed: true, rows: overallLeaderRows },
+    { slug: "overall-leader", title: "The Rich List", subtitle: "Total profit, top to bottom. Whoever's number one is the Money Printer.", metricLabel: "Profit", signed: true, rows: overallLeaderRows },
     { slug: "the-shark", title: "Probably Cheating", subtitle: `Highest share of nights finished up. Statistically suspicious. ${minNote}`, metricLabel: "Win Rate", rows: sharkRows },
     { slug: "the-jackpot", title: "Jackpot Night", subtitle: "Biggest profit in a single night. Still hasn't bought a round.", metricLabel: "Best Night", signed: true, rows: jackpotRows },
     { slug: "the-hedge-fund", title: "Hedge Fund", subtitle: `Best return on every pound bought in. Should be running our pensions. ${minNote}`, metricLabel: "ROI", signed: true, rows: hedgeRows },

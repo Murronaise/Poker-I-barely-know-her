@@ -18,6 +18,8 @@ import {
   parseSeasonId,
 } from "@/lib/seasons";
 
+const RICH_LIST = "overall-leader";
+
 export default async function LeaderboardsPage({
   searchParams,
 }: {
@@ -49,21 +51,17 @@ export default async function LeaderboardsPage({
 
   const leaderboardCategories = computeLeaderboardCategories(allGames);
 
-  // Landing defaults to the chart-only "The Rich List" view; Money
-  // Printer and the rest are reachable via the category switcher.
+  // The Rich List is the landing board. Old links to "overall-winners" (its
+  // chart, before the two profit boards were combined) land here too.
   const rawCategory = resolvedParams?.category;
-  const requested = typeof rawCategory === "string" ? rawCategory : (Array.isArray(rawCategory) ? rawCategory[0] : "overall-winners");
-  
-  const fallbackCategory = {
-    slug: "overall-winners",
-    title: "The Rich List",
-    subtitle: "Lifetime profit, top to bottom. Who's minted and who's skint.",
-    metricLabel: "Profit",
-    rows: [],
-  };
-  const category = (leaderboardCategories && Object.hasOwn(leaderboardCategories, requested) && leaderboardCategories[requested]) || leaderboardCategories?.["overall-winners"] || fallbackCategory;
+  const requested = (Array.isArray(rawCategory) ? rawCategory[0] : rawCategory) ?? RICH_LIST;
+  const category = Object.hasOwn(leaderboardCategories, requested) ? leaderboardCategories[requested] : leaderboardCategories[RICH_LIST];
+  const isRichList = category.slug === RICH_LIST;
 
-  const categoryRows = category?.rows || [];
+  const categoryRows = category.rows;
+  // A season's standings table already ranks everyone by profit, so the race
+  // would only say it twice; that view goes straight to the chart.
+  const showRace = categoryRows.length > 0 && !(isRichList && activeSeason);
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -221,13 +219,39 @@ export default async function LeaderboardsPage({
         </EdgeFadeRow>
       </nav>
 
-      {/* "The Rich List" landing: lead with the dashboard's chip-stack
-          chart so every player is visible at once.
-          The named categories (Money Printer, The Pit, etc.) keep their
-          race layout because their metrics don't share
-          a single comparable axis. */}
-      {category.slug === "overall-winners" ? (
-        <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 mb-4 shrink-0 flex flex-col md:flex-1 md:max-h-[720px] shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
+      {activeSeason && !isRichList && categoryRows.length === 0 && (
+        <div className="relative mb-4 shrink-0 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] backdrop-blur-xl px-4 py-8 flex flex-col items-center text-center">
+          {/* An empty podium */}
+          <div aria-hidden="true" className="flex items-end gap-1 mb-3 opacity-60">
+            <span className="w-8 h-5 rounded-t border border-b-0 border-dashed border-white/20" />
+            <span className="w-8 h-8 rounded-t border border-b-0 border-dashed border-yellow-300/30 flex items-start justify-center pt-1">
+              <Trophy size={12} className="text-yellow-300/40" />
+            </span>
+            <span className="w-8 h-3.5 rounded-t border border-b-0 border-dashed border-white/20" />
+          </div>
+          <p className="text-sm font-bold text-white/60">The podium&apos;s empty</p>
+          <p className="text-sm text-white/55 mt-1">
+            Nobody qualifies for this board in {activeSeason.label} yet.
+          </p>
+        </div>
+      )}
+
+      {showRace && (
+        <LeaderboardRace
+          // A new board or season starts the race again.
+          key={`${category.slug}-${activeSeason?.id ?? "all"}`}
+          rows={categoryRows}
+          avatarMap={avatarMap}
+          taglineMap={taglineMap}
+          metricLabel={category.metricLabel}
+        />
+      )}
+
+      {/* The same profits as chips: the race shows the order, this shows how
+          far apart the stacks are. Only profit gets one, because the other
+          boards don't share a single comparable axis. */}
+      {isRichList && allGames.length > 0 && (
+        <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 mb-4 shrink-0 flex flex-col shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-0 inset-x-6 h-px bg-[linear-gradient(to_right,transparent,rgba(250,204,21,0.7)_30%,rgba(255,255,255,0.4)_50%,rgba(57,255,20,0.7)_70%,transparent)]"
@@ -260,42 +284,13 @@ export default async function LeaderboardsPage({
               switches to rotated names + a slim y-axis so all players show
               at 320–375px. Only a very large roster falls back to a
               scroller, and the chart then draws its own swipe hint.
-              320px tall on phones; from md up it takes the height left on
-              screen, never below 280px (the page scrolls instead). */}
-          <div className="relative h-[320px] md:h-auto md:flex-1 md:min-h-[280px]">
+              Fixed height: it sits under the race, so the page scrolls to it. */}
+          <div className="relative h-[320px] md:h-[380px]">
             <div className="absolute inset-0">
               <LifetimeProfitChart games={allGames} />
             </div>
           </div>
         </div>
-      ) : null}
-
-      {activeSeason && category.slug !== "overall-winners" && categoryRows.length === 0 && (
-        <div className="relative mb-4 shrink-0 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] backdrop-blur-xl px-4 py-8 flex flex-col items-center text-center">
-          {/* An empty podium */}
-          <div aria-hidden="true" className="flex items-end gap-1 mb-3 opacity-60">
-            <span className="w-8 h-5 rounded-t border border-b-0 border-dashed border-white/20" />
-            <span className="w-8 h-8 rounded-t border border-b-0 border-dashed border-yellow-300/30 flex items-start justify-center pt-1">
-              <Trophy size={12} className="text-yellow-300/40" />
-            </span>
-            <span className="w-8 h-3.5 rounded-t border border-b-0 border-dashed border-white/20" />
-          </div>
-          <p className="text-sm font-bold text-white/60">The podium&apos;s empty</p>
-          <p className="text-sm text-white/55 mt-1">
-            Nobody qualifies for this board in {activeSeason.label} yet.
-          </p>
-        </div>
-      )}
-
-      {category.slug !== "overall-winners" && categoryRows.length > 0 && (
-        <LeaderboardRace
-          // A new board or season starts the race again.
-          key={`${category.slug}-${activeSeason?.id ?? "all"}`}
-          rows={categoryRows}
-          avatarMap={avatarMap}
-          taglineMap={taglineMap}
-          metricLabel={category.metricLabel}
-        />
       )}
     </main>
   );

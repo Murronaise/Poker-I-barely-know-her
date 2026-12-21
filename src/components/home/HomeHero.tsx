@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
@@ -8,27 +9,29 @@ import { useWatchableLiveGameId } from "@/lib/live-spectator";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { useNextGame } from "./use-next-game";
-import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, ConsoleTile } from "./console-kit";
+import type { VoterAvatar } from "@/lib/player-avatars";
+import { useNextGame, type NextGame } from "./use-next-game";
+import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 
-/** Overlapping face stack for yes-voters, matching AdminHomeCards' GameCard. */
-function VoterStack({ voters }: { voters: { userId: string; name: string; avatarUrl: string | null }[] }) {
+const MAX_FACES = 5;
+
+/** Overlapping faces of the people who are in. The count beside it carries the number. */
+function VoterStack({ voters }: { voters: VoterAvatar[] }) {
   if (voters.length === 0) return null;
-  const shown = voters.slice(0, 4);
-  const overflow = voters.length - shown.length;
+  const overflow = voters.length - MAX_FACES;
   return (
-    <span className="flex -space-x-1.5 shrink-0">
-      {shown.map((v) => (
+    <span className="flex -space-x-2 shrink-0" aria-hidden="true">
+      {voters.slice(0, MAX_FACES).map((v) => (
         <PlayerAvatar
           key={v.userId}
           name={v.name}
           avatarUrl={v.avatarUrl}
-          size={18}
-          className="rounded-full border border-[#0E1117]"
+          size={26}
+          className="rounded-full border-2 border-[#0E1117]"
         />
       ))}
       {overflow > 0 && (
-        <span className="size-[18px] rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/60 shrink-0">
+        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/70">
           +{overflow}
         </span>
       )}
@@ -36,52 +39,189 @@ function VoterStack({ voters }: { voters: { userId: string; name: string; avatar
   );
 }
 
-const CARD = `group ${CONSOLE_PANEL} flex items-center gap-3 md:gap-4 pl-4 pr-3 md:px-5 py-3.5 md:py-4 transition-all`;
+const nightPart = (iso: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-GB", options);
 
-/** Small date readout for the tile: "SAT" over "21". */
-function dateParts(iso: string): { dow: string; day: string; weekday: string } {
-  const d = new Date(iso + "T00:00:00");
-  return {
-    dow: d.toLocaleDateString("en-GB", { weekday: "short" }),
-    day: String(d.getDate()),
-    weekday: d.toLocaleDateString("en-GB", { weekday: "long" }),
-  };
-}
+// Literal class strings so Tailwind picks them up. The wash fades out across
+// the card: this is the one card on Home that's lit all the way across.
+const SHELL: Record<ConsoleTone, string> = {
+  red: "border-red-500/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(239,68,68,0.24),rgba(239,68,68,0.06)_60%)] shadow-[0_0_34px_rgba(239,68,68,0.2)]",
+  green: "border-[#39FF14]/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.04)_60%)] shadow-[0_0_34px_rgba(57,255,20,0.16)]",
+  cyan: "border-cyan-400/45 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(34,211,238,0.18),rgba(34,211,238,0.04)_60%)] shadow-[0_0_34px_rgba(34,211,238,0.13)]",
+  grey: "border-white/12 bg-white/5",
+};
+const STUB: Record<ConsoleTone, string> = {
+  red: "border-red-500/40 bg-red-500/10",
+  green: "border-[#39FF14]/40 bg-[#39FF14]/10",
+  cyan: "border-cyan-400/40 bg-cyan-400/10",
+  grey: "border-white/10 bg-white/5",
+};
 
-function monthShort(iso: string): string {
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { month: "short" });
-}
+/** One solid button per card. Green means "do this"; red is only ever a live game. */
+const CTA = {
+  go: "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
+  live: "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
+  quiet: "border border-white/20 bg-white/5 text-white/85 group-hover:border-white/40",
+};
 
-/** Right-hand call to action, shared by every state. */
-function Cta({ children, tone = "text-white/80" }: { children: React.ReactNode; tone?: string }) {
+/**
+ * The hero's shell: what's happening, when, who's in, and one thing to do.
+ * The card is the link, so the button inside is a span. The calendar link sits
+ * outside it (a link can't hold another link).
+ */
+function HeroCard({
+  tone,
+  tag,
+  when,
+  stub,
+  title,
+  detail,
+  voters = [],
+  href,
+  cta,
+  ctaStyle,
+  footer,
+}: {
+  tone: ConsoleTone;
+  tag: string;
+  when?: string;
+  stub: ReactNode;
+  title: ReactNode;
+  detail: ReactNode;
+  voters?: VoterAvatar[];
+  href: string;
+  cta: ReactNode;
+  ctaStyle: keyof typeof CTA;
+  footer?: ReactNode;
+}) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 font-mono text-[11px] md:text-xs font-bold tracking-[0.16em] uppercase shrink-0 ${tone}`}
-    >
-      {children}
-      <ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
-    </span>
+    <section aria-label={tag} className={`${CONSOLE_PANEL} ${SHELL[tone]}`}>
+      <ConsoleRail tone={tone} />
+      <Link
+        href={href}
+        className="group block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+      >
+        <span className="flex items-center justify-between gap-3">
+          <ConsoleTag tone={tone}>{tag}</ConsoleTag>
+          {when && <span className="font-mono text-xs font-bold tracking-wide text-white/75">{when}</span>}
+        </span>
+        <span className="mt-3 flex flex-col gap-4 md:flex-row md:items-center">
+          <span className="flex min-w-0 flex-1 items-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className={`flex h-[76px] w-16 shrink-0 flex-col items-center justify-center rounded-xl border ${STUB[tone]}`}
+            >
+              {stub}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[22px] md:text-2xl font-black leading-tight text-white">{title}</span>
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/65">
+                <VoterStack voters={voters} />
+                <span>{detail}</span>
+              </span>
+            </span>
+          </span>
+          <span
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black uppercase tracking-wider transition-shadow ${CTA[ctaStyle]}`}
+          >
+            {cta}
+            <ChevronRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </span>
+      </Link>
+      {footer && <div className="mx-4 border-t border-white/10 md:mx-6">{footer}</div>}
+    </section>
   );
 }
 
-function formatDay(iso: string): string {
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  });
+function DateStub({ iso, tone }: { iso: string; tone: "green" | "cyan" }) {
+  const text = tone === "green" ? "text-[#39FF14]" : "text-cyan-300";
+  return (
+    <>
+      <span className={`font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
+        {nightPart(iso, { weekday: "short" })}
+      </span>
+      <span className="my-1 text-[30px] font-black tabular-nums leading-none text-white">{nightPart(iso, { day: "numeric" })}</span>
+      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] leading-none text-white/65">
+        {nightPart(iso, { month: "short" })}
+      </span>
+    </>
+  );
 }
 
-function formatTime(t: string): string {
-  const [h, m] = t.split(":");
-  return h && m ? `${h}:${m}` : "";
+/** Subscribe to the calendar feed (F6). Plain <a>: it's a feed, not a page. */
+const calendarLink = (
+  <a
+    href="/api/calendar.ics"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-bold text-white/70 transition-colors hover:text-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+  >
+    <CalendarPlus size={14} aria-hidden="true" />
+    Add game nights to my calendar
+  </a>
+);
+
+const loginTo = (path: string) => `/login?next=${encodeURIComponent(path)}`;
+
+function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }> }) {
+  const path = `/games/poll?date=${next.dateIso}`;
+  const time = next.startTime.slice(0, 5);
+  const cta = !next.signedIn
+    ? "Log in to reply"
+    : next.myVote === "yes"
+      ? "You're in"
+      : next.myVote === "maybe"
+        ? "Still a maybe?"
+        : next.myVote === "no"
+          ? "Changed your mind?"
+          : "Are you in?";
+  return (
+    <HeroCard
+      tone="green"
+      tag="Next game"
+      when={next.countdown}
+      stub={<DateStub iso={next.dateIso} tone="green" />}
+      title={
+        <>
+          <span className="sr-only">{nightPart(next.dateIso, { weekday: "long", day: "numeric", month: "long" })}</span>
+          <span aria-hidden="true">{nightPart(next.dateIso, { weekday: "long" })}</span>
+          {time && <span className="tabular-nums text-[#39FF14]"> {time}</span>}
+        </>
+      }
+      detail={next.yes > 0 ? `${next.yes} in` : "Nobody's said yes yet"}
+      voters={next.voters}
+      href={next.signedIn ? path : loginTo(path)}
+      cta={cta}
+      ctaStyle={next.myVote === "yes" || next.myVote === "no" ? "quiet" : "go"}
+      footer={calendarLink}
+    />
+  );
+}
+
+function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
+  const { leader } = next;
+  return (
+    <HeroCard
+      tone="cyan"
+      tag="Next game"
+      when="Not set yet"
+      stub={leader ? <DateStub iso={leader.dateIso} tone="cyan" /> : <Calendar size={28} className="text-cyan-300" />}
+      title={leader ? `${nightPart(leader.dateIso, { weekday: "long" })}'s in front` : "When can you play?"}
+      detail={leader ? `${leader.yes} in so far` : "No votes yet. Be the first."}
+      voters={leader?.voters}
+      href={next.signedIn ? "/games/poll" : loginTo("/games/poll")}
+      cta={!next.signedIn ? "Log in to vote" : next.voted ? "See the votes" : "Pick your nights"}
+      ctaStyle={next.voted ? "quiet" : "go"}
+      footer={calendarLink}
+    />
+  );
 }
 
 /**
- * "Happening now / next" hero. Exactly one state renders: live game (join or
- * watch), the next confirmed date, an open poll to vote on, or a quiet "no
- * game planned". Replaces the separate LiveWatchBanner / PollBanner on the
- * home page so the same message is never shown twice.
+ * "Happening now / next" hero, the one lit-up card on Home. Exactly one state
+ * renders: a live game (join or watch), the next confirmed night, an open poll
+ * to vote on, or a quiet "no game planned".
  */
 export default function HomeHero() {
   const resumableId = useResumableLiveGameId();
@@ -89,146 +229,67 @@ export default function HomeHero() {
   const isAdmin = useIsAdmin();
   const { loading, next } = useNextGame();
 
-  const liveHref = resumableId
-    ? `/games/${resumableId}`
-    : watchableId
-      ? `/games/${watchableId}/watch`
-      : null;
   const isHost = !!resumableId;
+  const liveHref = resumableId ? `/games/${resumableId}` : watchableId ? `/games/${watchableId}/watch` : null;
 
-  let body: React.ReactNode;
+  let body: ReactNode;
   if (liveHref) {
     body = (
-      <Link
+      <HeroCard
+        tone="red"
+        tag="On air"
+        stub={
+          <>
+            <span className="relative flex h-3.5 w-3.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-red-500" />
+            </span>
+            <span className="mt-2 font-mono text-[11px] font-bold tracking-[0.2em] text-red-300">LIVE</span>
+          </>
+        }
+        title={isHost ? "Your game's running" : "Game on now"}
+        detail={isHost ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
         href={liveHref}
-        className={`${CARD} border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]`}
-      >
-        <ConsoleRail tone="red" />
-        <ConsoleTile tone="red">
-          <span className="relative flex h-3 w-3" aria-hidden>
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-          </span>
-          <span className="mt-1 font-mono text-[10px] font-bold tracking-[0.2em] text-red-400" aria-hidden>
-            LIVE
-          </span>
-        </ConsoleTile>
-        <div className="flex-1 min-w-0">
-          <ConsoleTag tone="red">On air</ConsoleTag>
-          <p className="mt-1 text-base md:text-lg font-black tracking-widest uppercase text-red-400 truncate">
-            {isHost ? "Join live game" : "Game on now"}
-          </p>
-          <p className="text-xs md:text-sm text-white/60 truncate">
-            {isHost ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
-          </p>
-        </div>
-        <Cta>
-          {!isHost && <Eye size={14} aria-hidden="true" />}
-          {isHost ? "Join" : "Watch"}
-        </Cta>
-      </Link>
+        cta={
+          isHost ? (
+            "Back to the table"
+          ) : (
+            <>
+              <Eye size={16} aria-hidden="true" />
+              Watch
+            </>
+          )
+        }
+        ctaStyle="live"
+      />
     );
   } else if (loading) {
-    body = <Skeleton className="h-[76px] md:h-[84px] w-full rounded-2xl" />;
+    // Same height as the card that replaces it, so the page doesn't jump.
+    body = <Skeleton className="h-[245px] md:h-[193px] w-full rounded-2xl" />;
   } else if (next?.kind === "confirmed") {
-    const time = formatTime(next.startTime);
-    const href = next.signedIn ? `/games/poll?date=${next.dateIso}` : "/login";
-    const done = next.myVote === "yes";
-    body = (
-      <Link
-        href={href}
-        className={`${CARD} border-[#39FF14]/40 bg-[#39FF14]/10 hover:border-[#39FF14]/70 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]`}
-      >
-        <ConsoleRail tone="green" />
-        <ConsoleTile tone="green">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#39FF14]/80 leading-none" aria-hidden>
-            {dateParts(next.dateIso).dow}
-          </span>
-          <span className="mt-0.5 text-lg md:text-xl font-black tabular-nums leading-none text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" aria-hidden>
-            {dateParts(next.dateIso).day}
-          </span>
-        </ConsoleTile>
-        <div className="flex-1 min-w-0">
-          <ConsoleTag tone="green">Next game</ConsoleTag>
-          <p className="mt-1 text-base md:text-lg font-black truncate">
-            <span className="sr-only">{formatDay(next.dateIso)}</span>
-            <span aria-hidden>
-              {dateParts(next.dateIso).weekday}
-              <span className="hidden sm:inline"> {dateParts(next.dateIso).day} {monthShort(next.dateIso)}</span>
-            </span>
-            {time ? <span className="text-[#39FF14] tabular-nums">{` · ${time}`}</span> : ""}
-          </p>
-          <div className="flex items-center gap-2 min-w-0">
-            <p className="text-xs md:text-sm text-white/60 truncate">
-              {next.label ? `${next.label} · ` : ""}
-              {next.yes} in{done ? " · you're in" : ""}
-            </p>
-            <VoterStack voters={next.voters} />
-          </div>
-        </div>
-        <Cta tone={done ? "text-white/80" : "text-[#39FF14]"}>
-          {done ? "Details" : next.signedIn ? "Are you in?" : "Log in"}
-        </Cta>
-      </Link>
-    );
+    body = <ConfirmedHero next={next} />;
   } else if (next?.kind === "open") {
-    body = (
-      <Link
-        href={next.signedIn ? `/games/poll?date=${next.dateIso}` : "/login"}
-        className={`${CARD} border-cyan-400/40 bg-cyan-400/10 hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(34,211,238,0.25)]`}
-      >
-        <ConsoleRail tone="cyan" />
-        <ConsoleTile tone="cyan">
-          <Calendar size={20} className="text-cyan-400" aria-hidden="true" />
-        </ConsoleTile>
-        <div className="flex-1 min-w-0">
-          <ConsoleTag tone="cyan">Calendar open</ConsoleTag>
-          <p className="mt-1 text-base md:text-lg font-black leading-snug">Vote on the next date</p>
-          <p className="text-xs md:text-sm text-white/60 truncate">Earliest option: {formatDay(next.dateIso)}</p>
-        </div>
-        <Cta tone="text-cyan-400">{next.signedIn ? "Vote now" : "Log in"}</Cta>
-      </Link>
-    );
+    body = <OpenHero next={next} />;
   } else {
     body = (
-      <Link
+      <HeroCard
+        tone="grey"
+        tag="Next game"
+        stub={<Calendar size={28} className="text-white/55" />}
+        title="No game planned"
+        detail="Dates show up here once there's a calendar to vote on."
         href="/games/poll"
-        className={`${CARD} border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10`}
-      >
-        <ConsoleRail tone="grey" />
-        <ConsoleTile tone="grey">
-          <Calendar size={18} className="text-white/55" aria-hidden="true" />
-        </ConsoleTile>
-        <div className="flex-1 min-w-0">
-          <ConsoleTag tone="grey">Standby</ConsoleTag>
-          <p className="mt-1 text-sm md:text-base font-bold text-white/60 truncate">No game planned</p>
-        </div>
-        <Cta tone="text-white/60 group-hover:text-white/80">Polls</Cta>
-      </Link>
+        cta="Open polls"
+        ctaStyle="quiet"
+        footer={calendarLink}
+      />
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
       {body}
-      {/* Subscribe to the calendar feed (F6) — hidden while a game is live,
-          same as the admin shortcut below, since that banner is the priority
-          then. Plain <a>, not <Link>: it's a feed endpoint, not a page. */}
-      {!liveHref && (
-        <div className="flex justify-start">
-          <a
-            href="/api/calendar.ics"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 min-h-11 px-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-white/70 hover:text-[#39FF14] transition-all"
-          >
-            <CalendarPlus className="text-[#39FF14]" size={14} aria-hidden="true" />
-            Add to my calendar
-          </a>
-        </div>
-      )}
-      {/* Admin-only shortcut (md+), hidden while a game is live — same rule
-          as the old top-right button. */}
+      {/* Admin-only shortcut (md+), hidden while a game is live. */}
       {isAdmin && !resumableId && (
         <div className="hidden md:flex justify-end">
           <Link href="/games/create">

@@ -5,22 +5,31 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
 import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { todayUk } from "@/lib/format";
-import { pickNextGame } from "@/lib/next-game";
+import { nightCountdown, pickNextGame } from "@/lib/next-game";
+import { frontRunner, playableWeekends } from "@/lib/playable-weekends";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
   | {
       kind: "confirmed";
       dateIso: string;
+      /** "Tonight", "In 5 days", … */
+      countdown: string;
       startTime: string;
-      label: string;
       yes: number;
       signedIn: boolean;
       myVote: "yes" | "maybe" | "no" | null;
       /** Yes-voters for this date, resolved to name + avatar for a face stack. */
       voters: VoterAvatar[];
     }
-  | { kind: "open"; dateIso: string; label: string; signedIn: boolean }
+  | {
+      kind: "open";
+      signedIn: boolean;
+      /** I've answered for at least one of the nights coming up. */
+      voted: boolean;
+      /** The night with the most people in, out of the weekends we'd really play. */
+      leader: { dateIso: string; yes: number; voters: VoterAvatar[] } | null;
+    }
   | null;
 
 export type NextGameState = { loading: boolean; next: NextGame };
@@ -39,7 +48,8 @@ function toIsoDate(d: Date): string {
  * MeDashboard reads (this year and next). Confirmed = the date is locked in
  * (a push_sends "game-confirmed" row) or is a poll's confirmed option; votes
  * alone never confirm a night. Otherwise, if there are upcoming options, we
- * report an open poll to vote on. A failed read shows nothing at all.
+ * report an open poll to vote on, with whichever night is in front. A failed
+ * read shows nothing at all.
  */
 export function useNextGame(): NextGameState {
   const { user: me, loading: userLoading } = useSignedInUserCtx();
@@ -95,27 +105,29 @@ export function useNextGame(): NextGameState {
           todayIso,
         );
         const signedIn = !!me?.id;
+        // The faces are a nice extra: without them the count still shows.
+        const votersFor = async (optionId: string): Promise<VoterAvatar[]> => {
+          try {
+            const found = await fetchVotersWithAvatars(sb, tallies.get(optionId)?.voters.yes ?? []);
+            return found.sort((a, b) => a.name.localeCompare(b.name));
+          } catch {
+            return [];
+          }
+        };
 
         if (confirmed) {
           const myVote = me
             ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === confirmed.id)?.response ?? null)
             : null;
-          const yesVoterIds = tallies.get(confirmed.id)?.voters.yes ?? [];
-          let voters: VoterAvatar[] = [];
-          try {
-            voters = await fetchVotersWithAvatars(sb, yesVoterIds);
-            voters.sort((a, b) => a.name.localeCompare(b.name));
-          } catch {
-            voters = [];
-          }
+          const voters = await votersFor(confirmed.id);
           if (cancelled) return;
           setState({
             loading: false,
             next: {
               kind: "confirmed",
               dateIso: confirmed.game_date,
+              countdown: nightCountdown(confirmed.game_date, todayIso),
               startTime: confirmed.start_time,
-              label: confirmed.label,
               yes: tallies.get(confirmed.id)?.yes ?? 0,
               signedIn,
               myVote,
@@ -125,9 +137,19 @@ export function useNextGame(): NextGameState {
           return;
         }
         if (upcoming.length > 0) {
+          const nights = playableWeekends(poll.options, todayUk()).flatMap((w) => w.nights);
+          const lead = frontRunner(nights, tallies);
+          const voters = lead ? await votersFor(lead.id) : [];
+          if (cancelled) return;
+          const nightIds = new Set(nights.map((n) => n.id));
           setState({
             loading: false,
-            next: { kind: "open", dateIso: upcoming[0].game_date, label: upcoming[0].label, signedIn },
+            next: {
+              kind: "open",
+              signedIn,
+              voted: !!me && poll.rsvps.some((r) => r.user_id === me.id && nightIds.has(r.poll_option_id)),
+              leader: lead && { dateIso: lead.game_date, yes: tallies.get(lead.id)?.yes ?? 0, voters },
+            },
           });
           return;
         }
