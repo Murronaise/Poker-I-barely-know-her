@@ -342,7 +342,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
 
   const stats = [
     { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users, tone: "text-white" },
-    { label: "Pot", value: money(summary.pot), icon: Wallet, tone: "text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]" },
+    { label: "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
     { label: "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
     { label: "Busts", value: String(summary.busts), icon: Skull, tone: "text-white" },
   ];

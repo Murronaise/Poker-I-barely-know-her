@@ -63,7 +63,6 @@ export default function SeasonStandings({
             </h2>
             <p className="text-xs text-white/60 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {gameCount} night{gameCount === 1 ? "" : "s"}
-              {finished ? " · finished" : " · in progress"}
             </p>
             <p className="hidden sm:block text-[11px] font-bold tracking-widest uppercase text-white/50 mt-0.5">
               Net profit · min {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"}

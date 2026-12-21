@@ -27,6 +27,21 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.189",
+    date: "December 21, 2026",
+    summary: "Easier voting, a clearer Home and a proper finish to game night",
+    items: [
+      { type: "feature", category: "Game Polls", text: "Polls now opens with Next Nights: the next three weekends we'd really play, with who's in and how many more are needed. Tap a night to vote. The full calendar is still underneath." },
+      { type: "feature", category: "Live Game", text: "The end-game screen now puts the winner's name and photo at the top once the drumroll finishes, with one big Settle Up button and the night's biggest leaderboard climbs. If two players tie for first, they share it." },
+      { type: "improvement", category: "Dashboard", text: "Home has one next-game card with the date, a countdown, who's in and a single button. If nights are level on votes, it says so." },
+      { type: "improvement", category: "Leaderboards", text: "The Rich List and Money Printer showed the same thing, so they're now one board, with the podium on top and the chip chart below. Whoever's number one is still the Money Printer." },
+      { type: "improvement", category: "Design", text: "Colours now mean the same thing across the app: green and red for money won and lost, gold for winners, cyan for the pot and pink for food." },
+      { type: "improvement", category: "Dashboard", text: "The season race uses gold, silver and bronze medals, matching the leaderboards." },
+      { type: "fix", category: "Dashboard", text: "On laptops, Home can now be scrolled, so the Lifetime Profit chart is no longer squashed off the bottom of the screen." },
+      { type: "fix", category: "Design", text: "On tablets, the Log In button no longer runs off the edge of the menu bar." },
+    ],
+  },
+  {
     version: "2.12.188",
     date: "December 21, 2026",
     summary: "Easier to read, and a few loose ends tidied",

@@ -322,7 +322,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
-    { key: "pot", text: `Pot ${money(summary.pot)}`, tone: "text-[#39FF14]" },
+    { key: "pot", text: `Pot ${money(summary.pot)}`, tone: "text-cyan-300" },
     ...events.slice(0, 4).map((ev) => ({ key: `ev-${ev.id}`, text: ev.label, tone: eventColor(ev.type) })),
   ];
 
@@ -440,7 +440,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 ),
                 tone: "",
               },
-              { label: "Pot", icon: Wallet, value: money(summary.pot), tone: "text-[#39FF14] drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]" },
+              { label: "Pot", icon: Wallet, value: money(summary.pot), tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
             ].map((s, i) => (
               <motion.div
                 key={s.label}
