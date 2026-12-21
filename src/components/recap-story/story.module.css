@@ -124,6 +124,7 @@
   font-weight: 900;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .body {
   margin-top: 14px;
@@ -165,16 +166,9 @@
   font-variant-numeric: tabular-nums;
 }
 .initial {
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100%;
-  container-type: size;
   background: linear-gradient(135deg, #1f2937, #111827);
-  font-weight: 900;
-}
-.initial::first-letter {
-  font-size: 50cqmin;
 }
 
 /* Cover */

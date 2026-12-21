@@ -44,7 +44,15 @@ export function photoSrc(photos: Photos, name: string, width: number): string | 
 /** A player's picture filling its parent; their initial when there isn't one. */
 function Picture({ name, photos, width }: { name: string; photos: Photos; width: number }) {
   const src = photoSrc(photos, name, width);
-  if (!src) return <span className={styles.initial} aria-hidden="true">{name.charAt(0).toUpperCase()}</span>;
+  if (!src) {
+    return (
+      <svg viewBox="0 0 100 100" className={styles.initial} aria-hidden="true">
+        <text x="50" y="50" dy="0.36em" textAnchor="middle" fontSize="46" fontWeight="900" fill="#FAFAFA">
+          {name.charAt(0).toUpperCase()}
+        </text>
+      </svg>
+    );
+  }
   // eslint-disable-next-line @next/next/no-img-element -- already the optimised URL
   return <img src={src} alt="" draggable={false} />;
 }

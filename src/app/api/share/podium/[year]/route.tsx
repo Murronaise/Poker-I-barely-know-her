@@ -87,7 +87,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
   }
   if (standings.length === 0) return notFound();
 
-  const onTheTable = nights.reduce((sum, g) => sum + g.players.reduce((s, p) => s + (p.buyIn ?? 0), 0), 0);
+  const onTheTable = nights.reduce((sum, g) => sum + (g.totalPot || 0), 0);
   const top = standings.slice(0, 3);
   const avatars = await loadAvatars(await fetchPlayerRows(), top.map((s) => s.name));
   // Podium order, left to right: 2nd, 1st, 3rd (skipping places nobody holds).
