@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.171",
+    date: "December 21, 2026",
+    summary: "Feedback, Site Activity and Attendance join the Admin Console look",
+    items: [
+      { type: "improvement", adminOnly: true, text: "Feedback, Site Activity and Attendance now match the rest of the Admin Console: the cyan admin badge above each title, a faint grid behind the header, and lists laid out as console panels with a header bar." },
+      { type: "improvement", adminOnly: true, text: "Feedback: each message has a coloured strip down its left edge showing its status (green for new, cyan for seen, yellow for planned, orange for in progress, grey for done), and the filter buttons show a matching dot. The What's New note box now says plainly whether the note is Live or Hidden." },
+      { type: "improvement", adminOnly: true, text: "Site Activity: the numbers at the top are bigger and easier to scan, and anyone not seen for 30+ days gets an amber strip and an \"overdue\" count in the list header. The raw visit log is still tucked away at the bottom, closed until you open it." },
+      { type: "improvement", adminOnly: true, text: "Attendance: the busiest night is highlighted in the day-of-the-week chart and named in its header, the bars have faint guide lines, and the monthly chart is now cyan to match. The 4w / 6w / 8w / 12w buttons work the same as before." },
+    ],
+  },
+  {
     version: "2.12.170",
     date: "December 21, 2026",
     summary: "The Admin page now looks like a control room",

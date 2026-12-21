@@ -34,6 +34,24 @@ const STATUS_TONES: Record<FeedbackStatus, string> = {
   done: "border-white/30 bg-white/10 text-white",
 };
 
+/** Left-edge status rail per row, same progression as STATUS_TONES. */
+const STATUS_RAILS: Record<FeedbackStatus, string> = {
+  new: "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]",
+  seen: "bg-cyan-400/70",
+  planned: "bg-yellow-400/80",
+  in_progress: "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.6)]",
+  done: "bg-white/20",
+};
+
+/** Small dot shown beside each status name in the filter bar. */
+const STATUS_DOTS: Record<FeedbackStatus, string> = {
+  new: "bg-[#39FF14]",
+  seen: "bg-cyan-400",
+  planned: "bg-yellow-400",
+  in_progress: "bg-orange-400",
+  done: "bg-white/40",
+};
+
 type Filter = "all" | FeedbackStatus;
 
 function whenLabel(iso: string): string {
@@ -89,11 +107,31 @@ function PublicNoteEditor({
 
   const live = saved !== "";
   return (
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
-      <label htmlFor={`note-${row.id}`} className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-white/60">
-        <Globe size={12} aria-hidden="true" />
-        Shown to players on What&apos;s New
-      </label>
+    <div
+      className={`mt-4 rounded-xl border p-3 ${
+        live ? "border-cyan-400/30 bg-cyan-400/[0.04]" : "border-white/10 bg-black/30"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={`note-${row.id}`}
+          className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300/80"
+        >
+          <Globe size={12} aria-hidden="true" />
+          Public note · What&apos;s New
+        </label>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] ${
+            live ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]" : "border-white/15 bg-white/5 text-white/40"
+          }`}
+        >
+          <span
+            className={`size-1.5 rounded-full ${live ? "bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" : "bg-white/30"}`}
+            aria-hidden="true"
+          />
+          {live ? "Live" : "Hidden"}
+        </span>
+      </div>
       <div className="mt-2 flex gap-2">
         <input
           id={`note-${row.id}`}
@@ -109,18 +147,18 @@ function PublicNoteEditor({
             }
           }}
           placeholder="e.g. Working on letting you reposition your profile picture"
-          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#39FF14]/50"
+          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
         />
         <button
           type="button"
           onClick={save}
           disabled={!dirty || disabled || saving}
-          className="min-h-11 px-4 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/10 text-sm font-black text-[#39FF14] disabled:opacity-40"
+          className="min-h-11 px-4 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-sm font-black uppercase tracking-wide text-cyan-300 hover:bg-cyan-400/20 disabled:opacity-40 disabled:hover:bg-cyan-400/10 transition-colors"
         >
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
-      <p className={`mt-2 text-xs ${live ? "text-[#39FF14]/80" : "text-white/40"}`}>
+      <p className={`mt-2 text-xs ${live ? "text-white/60" : "text-white/40"}`}>
         {live
           ? "Live now. Players see only these words, never what they wrote."
           : "Write a line in your own words to show this on What's New. With no note it stays hidden."}
@@ -174,10 +212,13 @@ export default function AdminFeedbackList({
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl bg-white/5 border border-white/10 p-8 text-center">
-        <Inbox className="mx-auto text-white/30" size={32} aria-hidden="true" />
-        <p className="mt-3 font-black uppercase tracking-wide">Nothing yet</p>
-        <p className="mt-1 text-sm text-white/50">
+      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-8 text-center">
+        <Inbox className="mx-auto text-cyan-300/40" size={32} aria-hidden="true" />
+        <p className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+          <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
+          Inbox empty · nothing yet
+        </p>
+        <p className="mt-2 text-sm text-white/50">
           When a player sends feedback it lands here, and you&apos;ll get a notification.
         </p>
       </div>
@@ -193,74 +234,103 @@ export default function AdminFeedbackList({
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-11 px-4 rounded-xl border text-sm font-black transition-colors ${
+            className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-xl border font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors ${
               filter === f
-                ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14]"
-                : "border-white/10 bg-white/5 text-white/60 hover:text-white"
+                ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
+                : "border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/25"
             }`}
           >
-            {f === "all" ? "All" : STATUS_LABELS[f]} <span className="text-white/40">{counts[f]}</span>
+            {f !== "all" && <span className={`size-1.5 rounded-full shrink-0 ${STATUS_DOTS[f]}`} aria-hidden="true" />}
+            {f === "all" ? "All" : STATUS_LABELS[f]}
+            <span className={`tabular-nums ${filter === f ? "text-cyan-300/60" : "text-white/35"}`}>{counts[f]}</span>
           </button>
         ))}
       </div>
 
-      {shown.length === 0 ? (
-        <p className="text-sm text-white/50">Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {shown.map((r) => {
-            const CatIcon = r.category ? CATEGORY_ICONS[r.category] : null;
-            return (
-              <li
-                key={r.id}
-                className={`rounded-2xl p-4 bg-white/5 backdrop-blur-xl border ${
-                  r.status === "new" ? "border-[#39FF14]/30" : "border-white/10"
-                } ${r.status === "done" ? "opacity-70" : ""}`}
-              >
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="font-black truncate max-w-full">{r.playerName}</p>
-                  {r.category && CatIcon && (
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wide border ${CATEGORY_TONES[r.category]}`}
-                    >
-                      <CatIcon size={12} aria-hidden="true" />
-                      {CATEGORY_LABELS[r.category]}
-                    </span>
+      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
+            {filter === "all" ? "Inbox" : STATUS_LABELS[filter]}
+          </span>
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tabular-nums text-white/30">
+            {counts.new > 0 && (
+              <span className="rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-0.5 text-[#39FF14]">
+                {counts.new} new
+              </span>
+            )}
+            {shown.length} {shown.length === 1 ? "message" : "messages"}
+          </span>
+        </div>
+
+        {shown.length === 0 ? (
+          <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+            Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}
+          </p>
+        ) : (
+          <ul className="divide-y divide-white/5">
+            {shown.map((r) => {
+              const CatIcon = r.category ? CATEGORY_ICONS[r.category] : null;
+              return (
+                <li
+                  key={r.id}
+                  className={`relative p-4 transition-colors ${r.status === "new" ? "bg-[#39FF14]/[0.03]" : ""} ${
+                    r.status === "done" ? "opacity-70" : ""
+                  }`}
+                >
+                  {/* Left rail shows the message's status at a glance. */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${STATUS_RAILS[r.status]}`}
+                  />
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="font-black truncate max-w-full">{r.playerName}</p>
+                    {r.category && CatIcon && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] border ${CATEGORY_TONES[r.category]}`}
+                      >
+                        <CatIcon size={12} aria-hidden="true" />
+                        {CATEGORY_LABELS[r.category]}
+                      </span>
+                    )}
+                    <time dateTime={r.createdAt} className="font-mono text-[11px] tabular-nums text-white/40 ml-auto">
+                      {whenLabel(r.createdAt)}
+                    </time>
+                  </div>
+
+                  <p className="mt-3 text-base text-white/90 whitespace-pre-wrap break-words">{r.message}</p>
+
+                  <div
+                    className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-1.5"
+                    role="group"
+                    aria-label={`Status of feedback from ${r.playerName}`}
+                  >
+                    {FEEDBACK_STATUSES.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-pressed={r.status === s}
+                        disabled={busyId === r.id}
+                        onClick={() => setStatus(r.id, s)}
+                        className={`min-h-11 rounded-lg border font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors disabled:opacity-60 ${
+                          r.status === s
+                            ? STATUS_TONES[s]
+                            : "border-white/10 bg-black/20 text-white/40 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        {STATUS_LABELS[s]}
+                      </button>
+                    ))}
+                  </div>
+
+                  {comingUpReady && isPublicStatus(r.status) && (
+                    <PublicNoteEditor row={r} disabled={busyId === r.id} onSaved={(note) => setNote(r.id, note)} />
                   )}
-                  <time dateTime={r.createdAt} className="text-xs text-white/40 ml-auto">
-                    {whenLabel(r.createdAt)}
-                  </time>
-                </div>
-
-                <p className="mt-3 text-base text-white/90 whitespace-pre-wrap break-words">{r.message}</p>
-
-                <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-1.5" role="group" aria-label={`Status of feedback from ${r.playerName}`}>
-                  {FEEDBACK_STATUSES.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      aria-pressed={r.status === s}
-                      disabled={busyId === r.id}
-                      onClick={() => setStatus(r.id, s)}
-                      className={`min-h-11 rounded-xl border text-sm font-black transition-colors disabled:opacity-60 ${
-                        r.status === s
-                          ? STATUS_TONES[s]
-                          : "border-white/10 bg-transparent text-white/40 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      {STATUS_LABELS[s]}
-                    </button>
-                  ))}
-                </div>
-
-                {comingUpReady && isPublicStatus(r.status) && (
-                  <PublicNoteEditor row={r} disabled={busyId === r.id} onSaved={(note) => setNote(r.id, note)} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

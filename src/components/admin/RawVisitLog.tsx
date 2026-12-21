@@ -35,35 +35,37 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
+    <section className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 min-h-11 px-4 py-3"
+        className="group w-full flex items-center justify-between gap-3 min-h-11 px-4 py-3 bg-black/20 hover:bg-black/30 transition-colors"
       >
-        <span className="flex items-center gap-2 text-sm font-bold text-white/70">
-          <ListTree size={16} className="text-white/40 shrink-0" aria-hidden="true" />
-          Raw visit log
-          <span className="text-white/50 font-normal">(last {visits.length})</span>
+        <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40 group-hover:text-white/60 transition-colors">
+          <ListTree size={14} className="shrink-0" aria-hidden="true" />
+          Raw visit log · debug
+          <span className="tabular-nums text-white/30 normal-case tracking-normal">(last {visits.length})</span>
         </span>
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`text-white/40 transition-transform shrink-0 ${open ? "rotate-180" : ""}`}
+          className={`text-white/30 group-hover:text-white/60 transition-[transform,color] shrink-0 ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
         <div className="border-t border-white/10">
           {visits.length === 0 ? (
-            <p className="text-sm text-white/40 px-4 py-6 text-center">No visits recorded yet.</p>
+            <p className="px-4 py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+              No visits recorded yet
+            </p>
           ) : (
-            <div className="divide-y divide-white/5 max-h-96 overflow-auto">
+            <div className="divide-y divide-white/5 max-h-96 overflow-auto font-mono">
               {visits.map((v) => (
-                <div key={v.id} className="grid grid-cols-12 gap-3 px-4 py-2.5 items-center text-xs">
-                  <div className="col-span-4 min-w-0 truncate text-white/70">{v.label}</div>
-                  <div className="col-span-5 min-w-0 truncate font-mono text-white/50">{v.path}</div>
+                <div key={v.id} className="grid grid-cols-12 gap-3 px-4 py-2 items-center text-[11px]">
+                  <div className="col-span-4 min-w-0 truncate font-sans text-xs text-white/70">{v.label}</div>
+                  <div className="col-span-5 min-w-0 truncate text-cyan-300/60">{v.path}</div>
                   <div className="col-span-3 text-right tabular-nums text-white/40">
                     {formatAbsolute(v.visitedAtIso)}
                   </div>

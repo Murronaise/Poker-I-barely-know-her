@@ -109,75 +109,119 @@ export default async function AdminVisitsPage() {
   }));
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div className="relative max-w-5xl mx-auto">
+        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
-      <div className="max-w-5xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/20 shrink-0">
-            <Eye className="text-cyan-400" size={22} />
+        <header className="mb-6">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
+            Admin · Site activity
+          </span>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
+              <Eye className="text-cyan-400" size={22} aria-hidden="true" />
+            </div>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Site Activity</h1>
           </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Site Activity
-            </h1>
-            <p className="text-white/50 text-base mt-2">Who hasn&apos;t opened the app lately.</p>
-            {hiddenCount > 0 && (
-              <p className="text-white/50 text-xs mt-1">
-                {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
-              </p>
-            )}
-          </div>
-        </div>
+          <p className="text-white/50 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
+          {hiddenCount > 0 && (
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-white/40">
+              {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
+            </p>
+          )}
+        </header>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <Stat icon={Users} label="People tracked" value={people.length.toLocaleString()} accent="text-white/60" />
+          <Stat
+            icon={Users}
+            label="People tracked"
+            value={people.length.toLocaleString()}
+            accent="text-white/80"
+            tone="border-white/10 bg-white/5"
+          />
           <Stat
             icon={Clock}
             label={`Not seen ${STALE_DAYS}+ days`}
             value={staleCount.toLocaleString()}
             accent={staleCount > 0 ? "text-amber-400" : "text-[#39FF14]"}
+            tone={staleCount > 0 ? "border-amber-400/25 bg-amber-400/5" : "border-white/10 bg-white/5"}
           />
           <Stat
             icon={Bell}
             label="Alerts on"
             value={alertsStatus ? `${alertsStatus.onCount} of ${alertsStatus.totalCount}` : "—"}
             accent="text-[#39FF14]"
+            tone="border-white/10 bg-white/5"
           />
-          <Stat icon={Eye} label="Visits (24h)" value={last24h.toLocaleString()} accent="text-cyan-400" />
+          <Stat
+            icon={Eye}
+            label="Visits (24h)"
+            value={last24h.toLocaleString()}
+            accent="text-cyan-400"
+            tone="border-cyan-400/20 bg-cyan-400/5"
+          />
         </div>
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
-          <div className="grid grid-cols-12 gap-3 px-4 py-3 border-b border-white/10 bg-black/40 text-xs font-bold text-white/40 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Last seen</span>
+            {staleCount > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-amber-300">
+                {staleCount} overdue
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] font-bold tabular-nums text-white/30">{people.length} people</span>
+            )}
+          </div>
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 font-mono text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">
             <div className="col-span-5">Person</div>
-            <div className="col-span-4 text-right">Last Seen</div>
+            <div className="col-span-4 text-right">Seen</div>
             <div className="col-span-3 text-right">Alerts</div>
           </div>
           {people.length === 0 ? (
-            <p className="text-sm text-white/40 px-4 py-8 text-center">No accounts yet.</p>
+            <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+              No accounts yet
+            </p>
           ) : (
             <div className="divide-y divide-white/5">
               {people.map((p) => {
                 const stale = !p.lastSeenIso || now - new Date(p.lastSeenIso).getTime() >= STALE_MS;
                 return (
-                  <div key={p.userId} className="grid grid-cols-12 gap-3 px-4 py-3 items-center">
+                  <div
+                    key={p.userId}
+                    className={`relative grid grid-cols-12 gap-3 px-4 py-3 items-center ${stale ? "bg-amber-400/[0.03]" : ""}`}
+                  >
+                    {/* Left rail flags anyone not seen in STALE_DAYS+ days. */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${stale ? "bg-amber-400/80" : "bg-transparent"}`}
+                    />
                     <div className="col-span-5 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{p.name}</p>
                     </div>
                     <div className="col-span-4 text-right">
-                      <span className={`text-xs tabular-nums ${stale ? "text-amber-400 font-bold" : "text-white/60"}`}>
+                      <span
+                        className={`font-mono text-xs tabular-nums ${stale ? "text-amber-400 font-bold" : "text-white/60"}`}
+                      >
                         {p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}
                       </span>
                       {stale && (
-                        <span className="block text-xs font-black uppercase tracking-widest text-amber-400">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-amber-400/80">
                           {STALE_DAYS}+ days
                         </span>
                       )}
                     </div>
                     <div className="col-span-3 text-right">
                       <span
-                        className={`text-xs font-black uppercase tracking-widest ${
-                          p.alertsOn ? "text-[#39FF14]" : "text-white/50"
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] ${
+                          p.alertsOn
+                            ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]"
+                            : "border-white/15 bg-white/5 text-white/50"
                         }`}
                       >
                         {p.alertsOn ? "On" : "Off"}
@@ -198,16 +242,27 @@ export default async function AdminVisitsPage() {
 
 // ---------------------------------------------------------------------------
 
-function Stat({ icon: Icon, label, value, accent }: { icon: typeof Eye; label: string; value: string; accent: string }) {
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  accent,
+  tone,
+}: {
+  icon: typeof Eye;
+  label: string;
+  value: string;
+  accent: string;
+  /** Border + background tint for the readout tile. */
+  tone: string;
+}) {
   return (
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 flex items-center gap-3">
-      <div className="p-2 rounded-lg bg-black/30 border border-white/5 shrink-0">
-        <Icon className={accent} size={16} />
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">{label}</p>
-        <p className="text-base md:text-lg font-black text-white truncate">{value}</p>
-      </div>
+    <div className={`rounded-xl border px-3 py-3 ${tone}`}>
+      <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+        <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
+        <span className="truncate">{label}</span>
+      </p>
+      <p className={`mt-1 font-mono text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
     </div>
   );
 }
