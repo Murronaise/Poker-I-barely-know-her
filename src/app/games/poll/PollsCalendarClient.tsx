@@ -5,24 +5,23 @@ import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Trophy, Send, Loader2,
+  Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
   X, Star, ChevronDown, Info,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
-import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, currentOrNextBoundaryPair, overlayPendingVotes, planVoteChange, type PendingVote, type VoteIntent } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote, type VoteIntent } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
-import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { posterVersion } from "@/lib/poster-version";
 import { todayUk } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 import { VoteSheet } from "./VoteSheet";
 import { MonthGrid } from "./PollCalendarGrid";
+import { NextNights } from "./NextNights";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -42,7 +41,7 @@ type UserMap = Record<string, { player_name: string; avatar_url: string | null }
 
 const NO_DATES: ReadonlySet<string> = new Set();
 
-export default function PollsCalendarClient() {
+export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const supabase = createSupabaseBrowserClient();
 
   const [baseDate, setBaseDate] = useState(() => {
@@ -916,8 +915,20 @@ export default function PollsCalendarClient() {
         </div>
       ) : (
         <>
-          <TopSummaryBanner poll={pollsAggregated} tallies={tallies} users={users} />
+          <NextNights
+            poll={pollsAggregated}
+            tallies={tallies}
+            users={users}
+            myUserId={me?.id}
+            confirmedDates={confirmedDates}
+            quorum={quorum}
+            onOpenNight={(option) => setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") })}
+          />
 
+          <h2 className="flex items-center gap-1.5 mb-3 text-[11px] font-black tracking-[0.25em] uppercase text-[#39FF14]">
+            <CalendarIcon size={12} aria-hidden="true" />
+            Full calendar
+          </h2>
           <VoteLegend />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
@@ -1066,130 +1077,6 @@ function VoteLegend() {
   );
 }
 
-// --- Top Summary Banner ---
-function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tallies: Map<string, OptionTally>, users: UserMap }) {
-  const leaderInfo = useMemo(() => {
-    // We want the most votes out of the upcoming last weekend and first weekend of the month.
-    const today = todayUk();
-    const bounds = currentOrNextBoundaryPair(today);
-    
-    // Collect all options that belong to these two boundary weekends
-    const boundaryIsos = new Set<string>();
-    
-    // Last weekend dates
-    const lwFriday = new Date(bounds.lastFriday);
-    for (let i = 0; i < 3; i++) {
-      const d = new Date(lwFriday);
-      d.setDate(d.getDate() + i);
-      boundaryIsos.add(toIsoDate(d));
-    }
-    // Also include Monday if it's a bank holiday (will be caught if it exists as an option)
-    const lwMon = new Date(lwFriday); lwMon.setDate(lwMon.getDate() + 3);
-    boundaryIsos.add(toIsoDate(lwMon));
-
-    // First weekend dates
-    const fwFriday = new Date(bounds.firstFridayNext);
-    for (let i = 0; i < 3; i++) {
-      const d = new Date(fwFriday);
-      d.setDate(d.getDate() + i);
-      boundaryIsos.add(toIsoDate(d));
-    }
-    const fwMon = new Date(fwFriday); fwMon.setDate(fwMon.getDate() + 3);
-    boundaryIsos.add(toIsoDate(fwMon));
-
-    // Filter viable options
-    const viableOptions = poll.options.filter(o => 
-      boundaryIsos.has(o.game_date) && o.game_date >= toIsoDate(today)
-    );
-
-    if (viableOptions.length === 0) return null;
-
-    // Find the one with most votes
-    const leader = [...viableOptions].sort((a, b) => {
-      const ta = tallies.get(a.id);
-      const tb = tallies.get(b.id);
-      const yesA = ta?.yes ?? 0;
-      const yesB = tb?.yes ?? 0;
-      if (yesB !== yesA) return yesB - yesA;
-      return a.game_date.localeCompare(b.game_date);
-    })[0];
-
-    const tally = tallies.get(leader.id);
-    if (!tally || tally.yes === 0) return null; // No votes at all yet
-
-    return { leader, tally };
-  }, [poll, tallies]);
-
-  if (!leaderInfo) return null;
-
-  const leadDate = new Date(leaderInfo.leader.game_date + "T00:00:00");
-  const leadVoters = leaderInfo.tally.voters.yes.map((uid) => users[uid] || { player_name: "Unknown", avatar_url: null });
-  const shownVoters = leadVoters.slice(0, 5);
-
-  // A "front-runner" ticket: date stub, perforation, then who's in.
-  return (
-    <div className="relative mb-6 md:mb-8 flex rounded-2xl bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_30px_rgba(57,255,20,0.08)]">
-      <FoilEdge />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-r from-[#39FF14]/10 via-transparent to-cyan-400/[0.06]" />
-
-      <div className="relative shrink-0 w-[74px] md:w-24 flex flex-col items-center justify-center py-4 rounded-l-2xl bg-[#39FF14]/[0.08]" aria-hidden="true">
-        <span className="text-[11px] font-black tracking-[0.2em] text-[#39FF14]">
-          {leadDate.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()}
-        </span>
-        <span className="text-4xl md:text-5xl leading-none font-black tabular-nums text-white my-1 drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
-          {leadDate.getDate()}
-        </span>
-        <span className="text-[11px] font-bold tracking-[0.16em] text-white/60">
-          {leadDate.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}
-        </span>
-      </div>
-      {/* Perforation with punched notches top and bottom. */}
-      <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(57,255,20,0.35)_0_3px,transparent_3px_7px)]">
-        <span className="absolute -top-px left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
-        <span className="absolute -bottom-px left-1/2 -translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
-      </div>
-
-      <div className="relative min-w-0 flex-1 p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Trophy className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={14} aria-hidden="true" />
-            <span className="text-[11px] font-black tracking-[0.22em] uppercase text-[#39FF14]">
-              Upcoming Weekend Leader
-            </span>
-          </div>
-          <p className="text-lg md:text-2xl font-black uppercase tracking-tight text-white leading-tight">
-            {formatDateLong(leaderInfo.leader.game_date)}
-          </p>
-          <div className="mt-2 flex items-center gap-2 min-w-0">
-            <div className="flex -space-x-2 shrink-0" aria-hidden="true">
-              {shownVoters.map((u, i) =>
-                u.avatar_url ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img key={i} {...optimizedAvatarSrc(u.avatar_url, 28)} alt="" className="w-6 h-6 rounded-full object-cover border-2 border-[#0E1117] bg-white/10" />
-                ) : (
-                  <span key={i} className="w-6 h-6 rounded-full border-2 border-[#0E1117] bg-white/15 flex items-center justify-center text-[10px] font-black text-white/70">
-                    {u.player_name.charAt(0).toUpperCase()}
-                  </span>
-                ),
-              )}
-            </div>
-            <p className="text-xs md:text-sm font-semibold text-white/60 truncate">
-              {leaderInfo.leader.label} · <span className="text-[#39FF14] font-black">{leaderInfo.tally.yes} in</span> ({leadVoters.map((u) => u.player_name).join(", ")})
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href={`/games/poll?date=${leaderInfo.leader.game_date}`}
-          className="self-start md:self-auto shrink-0 inline-flex items-center justify-center min-h-10 px-5 rounded-xl bg-[#39FF14] text-black font-black uppercase text-sm tracking-widest shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-shadow"
-        >
-          RSVP
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 // --- Utils ---
 
 // todayUk() (UK-anchored "today", E6) now lives in src/lib/format.ts, shared
@@ -1216,16 +1103,4 @@ function formatIsoDateShort(iso: string): string {
     month: "short",
     timeZone: "UTC",
   });
-}
-
-// Reads back the local Y/M/D of whatever Date it's given — correct here only
-// because every caller already anchors its Date to the intended calendar day
-// (todayUk() for "today", or a local Y/M/D construction for calendar-grid
-// steps) before this runs, same convention as src/lib/bank-holidays.ts's
-// toIsoDate.
-function toIsoDate(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
 }

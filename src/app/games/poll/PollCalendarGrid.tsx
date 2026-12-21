@@ -53,7 +53,7 @@ function toIsoDate(d: Date): string {
  * bank-holiday — that's shown separately via a small star icon so the
  * legend's 4 colours keep one meaning each, matching <VoteLegend />).
  */
-function dayCellColorClasses(option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isPast: boolean): string {
+export function dayCellColorClasses(option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isPast: boolean): string {
   // Perf: up to ~190 of these render at once, so the ordinary branches are flat
   // colours and borders only — no blur, no shadow. Glow is kept to "you're in"
   // (one per vote you've cast) and hover, which only touches one cell at a time.

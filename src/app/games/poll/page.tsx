@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 import PollsCalendarClient from "./PollsCalendarClient";
 
@@ -11,6 +12,9 @@ import PollsCalendarClient from "./PollsCalendarClient";
 // create/vote pages) were removed (G1, 14 Dec 2026) — only this Yearly
 // Calendar remains.
 
+// The link preview and the page both need the quorum: one read per request.
+const loadSettings = cache(() => loadAutoConfirmSettings());
+
 const TITLE = "Vote for the next poker night 🃏";
 const describe = (quorum: number) => `Tap the dates you can make — ${quorum}+ votes and it's game on.`;
 
@@ -20,7 +24,7 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const sp = await searchParams;
-  const DESCRIPTION = describe((await loadAutoConfirmSettings()).quorum);
+  const DESCRIPTION = describe((await loadSettings()).quorum);
   const raw = Array.isArray(sp.v) ? sp.v[0] : sp.v;
   const v = raw && /^[A-Za-z0-9_-]{1,24}$/.test(raw) ? raw : undefined;
   const query = v ? `?v=${v}` : "";
@@ -41,6 +45,7 @@ export async function generateMetadata({
   };
 }
 
-export default function PollsPage() {
-  return <PollsCalendarClient />;
+export default async function PollsPage() {
+  const { quorum } = await loadSettings();
+  return <PollsCalendarClient quorum={quorum} />;
 }
