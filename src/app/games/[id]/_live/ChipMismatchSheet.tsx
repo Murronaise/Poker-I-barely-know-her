@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Scale, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { PlayerState } from "./types";
 import { formatMoney } from "@/lib/money";
@@ -143,6 +143,15 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
     onResolved(buildCashOuts(amountsPence), splitDiff === 0 ? null : splitDiff);
   };
 
+  // Look: an audit slip on the table — the same dark padded rail round a
+  // felt face as the Table Audit card and the chip-requests review, with
+  // the two totals and the gap read out of sunk chip-tray wells. Real money
+  // changes hands here, so it stays sober: red/green status stripes, no
+  // flourishes, and the even split kept visibly secondary.
+  const well = "rounded-lg border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]";
+  const rowBase =
+    "relative overflow-hidden flex items-center gap-2 pl-3.5 pr-2 py-2 rounded-xl border border-white/[0.07] bg-black/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full";
+
   return (
     <motion.div
       role="dialog"
@@ -160,53 +169,79 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-sm bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
+        className="w-full md:max-w-md isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
       >
+        <div aria-hidden className="md:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-white/15" />
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
         >
           <X size={20} />
         </button>
 
         <div className="flex items-start gap-3 pr-10">
           <div
-            className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 border ${
-              balanced ? "bg-[#39FF14]/10 border-[#39FF14]/30" : "bg-red-500/15 border-red-500/30"
+            className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 border-2 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] ${
+              balanced ? "bg-[#39FF14]/10 border-[#39FF14]/40" : "bg-red-500/15 border-red-500/45"
             }`}
           >
             {balanced ? (
-              <CheckCircle2 size={20} className="text-[#39FF14]" />
+              <CheckCircle2 size={18} className="text-[#39FF14]" />
             ) : (
-              <AlertTriangle size={20} className="text-red-400" />
+              <AlertTriangle size={18} className="text-red-400" />
             )}
           </div>
-          <div>
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/45">
+              <Scale size={11} className="text-cyan-400/80" /> Chip count audit
+            </p>
             <h2 id="chip-mismatch-title" className="text-base font-black uppercase tracking-widest">
               {splitPreview ? "Check the split" : "Who\u2019s wrong?"}
             </h2>
-            <p className="text-xs text-white/50 mt-0.5">
-              Buy-ins {formatMoney(totalBuyInPence / 100)} · Cash-outs {formatMoney(totalCashOutPence / 100)}
-              {balanced ? (
-                <span className="text-[#39FF14] font-bold"> — balanced, ready to finish</span>
-              ) : (
-                <>
-                  {" — "}
-                  {diffCents < 0 ? "short by" : "over by"}{" "}
-                  <span className="text-red-400 font-bold">{formatMoney(Math.abs(diffCents) / 100)}</span>
-                </>
-              )}
-            </p>
           </div>
+        </div>
+
+        {/* The ledger: buy-ins vs cash-outs, and the gap between them. */}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Buy-ins</span>
+            <span className="text-sm font-black tabular-nums text-white/90 truncate">
+              {formatMoney(totalBuyInPence / 100)}
+            </span>
+          </div>
+          <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Cash-outs</span>
+            <span className="text-sm font-black tabular-nums text-white/90 truncate">
+              {formatMoney(totalCashOutPence / 100)}
+            </span>
+          </div>
+        </div>
+        <div
+          role="status"
+          className={`mt-2 rounded-xl border-2 px-3 py-2 flex items-center justify-between gap-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] ${
+            balanced ? "border-[#39FF14]/45 bg-[#39FF14]/10" : "border-red-500/55 bg-red-500/10"
+          }`}
+        >
+          <span
+            className={`text-xs font-black uppercase tracking-widest ${balanced ? "text-[#39FF14]" : "text-red-400"}`}
+          >
+            {balanced ? "Balanced — ready to finish" : diffCents < 0 ? "Short by" : "Over by"}
+          </span>
+          {!balanced && (
+            <span className="text-lg font-black tabular-nums text-red-400">
+              {formatMoney(Math.abs(diffCents) / 100)}
+            </span>
+          )}
         </div>
 
         {splitPreview ? (
           <>
-            <p className="mt-4 text-xs text-white/60 leading-relaxed">
+            <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/60 leading-relaxed">
               Splitting {formatMoney(Math.abs(splitPreview.diffCents) / 100)} evenly{" "}
-              {splitPreview.diffCents > 0 ? "takes it off" : "adds it to"} everyone&apos;s cash-out. Here&apos;s
+              {splitPreview.diffCents > 0 ? "takes it off" : "adds it to"}{" "}
+              everyone&apos;s cash-out. Here&apos;s
               each player&apos;s result before and after. Nothing is saved until you confirm.
             </p>
             <div className="mt-3 flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pr-1">
@@ -215,7 +250,10 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                 const afterNet = splitPreview.amountsPence[i] - buyInPence[i];
                 const changed = beforeNet !== afterNet;
                 return (
-                  <div key={p.name} className="flex items-center gap-2 px-2 py-2 rounded-lg bg-white/5">
+                  <div
+                    key={p.name}
+                    className={`${rowBase} ${changed ? "before:bg-amber-300/80" : "before:bg-white/15"}`}
+                  >
                     <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
                     <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
                     <span className="text-xs tabular-nums shrink-0 text-right">
@@ -231,24 +269,26 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
             </div>
             <p className="mt-2 text-xs text-white/40 leading-relaxed">
               Result = cash-out minus buy-in. Total of all results after the split:{" "}
-              {formatMoney(
-                splitPreview.amountsPence.reduce((sum, c, i) => sum + c - buyInPence[i], 0) / 100,
-                { signed: true },
-              )}
+              <span className="font-bold tabular-nums text-white/70">
+                {formatMoney(
+                  splitPreview.amountsPence.reduce((sum, c, i) => sum + c - buyInPence[i], 0) / 100,
+                  { signed: true },
+                )}
+              </span>
               .
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleConfirmSplit}
-                className="w-full min-h-11 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black text-xs uppercase tracking-widest hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+                className="w-full min-h-12 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all"
               >
                 Confirm split
               </button>
               <button
                 type="button"
                 onClick={() => setSplitPreview(null)}
-                className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/60 uppercase tracking-widest hover:bg-white/10 transition-colors"
+                className="w-full min-h-11 rounded-xl border border-white/10 bg-black/40 text-xs font-bold text-white/60 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:text-white hover:border-white/25 active:translate-y-px transition-colors"
               >
                 Cancel — back to fixing
               </button>
@@ -256,59 +296,66 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
           </>
         ) : (
           <>
-        <div className="mt-4 flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pr-1">
-            {players.map((p, i) => (
-              <div key={p.name} className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-white/5">
-                <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
-                <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
-                <span className="text-xs text-white/55 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
-                <div className="relative w-[72px] shrink-0">
-                  <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-xs pointer-events-none">
-                    £
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    pattern="[0-9]*[.,]?[0-9]*"
-                    aria-label={`${p.name}'s cash-out`}
-                    value={edits[p.name] ?? String(editedPence[i] / 100)}
-                    onChange={(e) => setEdits((s) => ({ ...s, [p.name]: e.target.value }))}
-                    className="w-full bg-black/40 border border-white/10 rounded-md min-h-9 py-1 pl-5 pr-1.5 font-bold text-sm text-white focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
-                  />
+            <p className="mt-4 pt-3 border-t border-dashed border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
+              <span>Player</span>
+              <span>In · Cash-out</span>
+            </p>
+            <div className="mt-2 flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pr-1">
+              {players.map((p, i) => (
+                <div
+                  key={p.name}
+                  className={`${rowBase} ${edits[p.name] !== undefined ? "before:bg-cyan-400 before:shadow-[0_0_8px_rgba(34,211,238,0.6)]" : "before:bg-white/15"}`}
+                >
+                  <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
+                  <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
+                  <span className="text-xs text-white/55 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
+                  <div className="relative w-[76px] shrink-0">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-xs pointer-events-none">
+                      £
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      pattern="[0-9]*[.,]?[0-9]*"
+                      aria-label={`${p.name}'s cash-out`}
+                      value={edits[p.name] ?? String(editedPence[i] / 100)}
+                      onChange={(e) => setEdits((s) => ({ ...s, [p.name]: e.target.value }))}
+                      className="w-full bg-black/55 border border-white/10 rounded-lg min-h-9 py-1 pl-5 pr-1.5 font-bold text-sm text-white shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all text-right tabular-nums"
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <p className="mt-3 text-xs text-white/45 leading-relaxed">
-            Edit whichever player&apos;s cash-out is wrong (tap its box) — check the event log and chip counter first. Split the
-            gap evenly only as a last resort, if nobody can tell whose count is off.
-          </p>
+            <p className="mt-3 text-xs text-white/45 leading-relaxed">
+              Edit whichever player&apos;s cash-out is wrong (tap its box) — check the event log and chip counter first. Split the
+              gap evenly only as a last resort, if nobody can tell whose count is off.
+            </p>
 
-          <div className="mt-4 flex flex-col gap-2">
-            <button
-              type="button"
-              disabled={!balanced}
-              onClick={handleDone}
-              className={`w-full min-h-11 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
-                balanced
-                  ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]"
-                  : "border-white/10 bg-white/5 text-white/30 pointer-events-none"
-              }`}
-            >
-              Done
-            </button>
+            <div className="mt-4 flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={!balanced}
+                onClick={handleDone}
+                className={`w-full min-h-12 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
+                  balanced
+                    ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+                    : "border-white/10 bg-black/40 text-white/30 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
+                }`}
+              >
+                Done
+              </button>
 
-            <button
-              type="button"
-              disabled={balanced}
-              onClick={handleSplitEvenly}
-              className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/50 uppercase tracking-widest hover:bg-white/10 transition-colors disabled:opacity-30 disabled:pointer-events-none"
-            >
-              Split {formatMoney(Math.abs(diffCents) / 100)} evenly instead (last resort)
-            </button>
-          </div>
-        </>
+              <button
+                type="button"
+                disabled={balanced}
+                onClick={handleSplitEvenly}
+                className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 text-xs font-bold text-white/50 uppercase tracking-widest hover:text-white/75 hover:border-white/30 active:translate-y-px transition-colors disabled:opacity-30 disabled:pointer-events-none"
+              >
+                Split {formatMoney(Math.abs(diffCents) / 100)} evenly instead (last resort)
+              </button>
+            </div>
+          </>
         )}
       </motion.div>
     </motion.div>
