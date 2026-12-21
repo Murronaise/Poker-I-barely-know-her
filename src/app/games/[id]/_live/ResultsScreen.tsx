@@ -15,19 +15,34 @@ import StandingsTable from "./StandingsTable";
 import { formatMoneyPence } from "@/lib/money";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
 
+// Felt-and-rail pieces shared with the live table (see TableAudit): a dark
+// padded rail round a green felt face, and a stitched seam just inside it.
+const RAIL =
+  "relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.34),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)]";
+const SEAM =
+  "absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10";
+/** A note slipped onto the rail: sunk well with a coloured stripe down its left edge. */
+const NOTE =
+  "relative mt-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pl-5 pr-4 py-3 before:absolute before:left-0 before:inset-y-2.5 before:w-[3px] before:rounded-r-full";
+/** Tactile button that presses down into the rail. */
+const BTN =
+  "min-h-11 px-5 py-3 rounded-xl font-bold tracking-widest uppercase text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
+
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
   return (
     <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
-      <div className="max-w-md w-full text-center bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#39FF14]/10 border border-[#39FF14]/20 mb-5">
-          <Users className="text-[#39FF14]" size={28} />
+      {/* Look: an empty table — the felt-and-rail card with nobody seated. */}
+      <div className={`${RAIL} max-w-md w-full text-center p-8`}>
+        <div aria-hidden className={SEAM} />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
+          <Users className="text-[#39FF14]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
         <p className="text-white/50 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
         <Link
           href="/games/create"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[0_0_30px_rgba(57,255,20,0.4)] hover:shadow-[0_0_40px_rgba(57,255,20,0.6)] transition-shadow"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
           Configure Session
@@ -85,12 +100,17 @@ export default function ResultsScreen({
     <main className="flex-1 min-h-0 overflow-auto px-6 xl:px-12 py-6 text-[#FAFAFA]">
       {isTest && <TestGameBanner ended />}
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="p-3 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
-            <Check className="text-[#39FF14]" size={24} />
+        {/* Look: closing out the table — a dealer-button style badge, then
+            the last hand laid out on the felt below. */}
+        <div className="flex items-center gap-4 mb-5">
+          <div className="shrink-0 w-12 h-12 rounded-full border-[3px] border-[#14100c] bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.25),rgba(8,30,17,0.9))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(57,255,20,0.3),0_0_18px_rgba(57,255,20,0.25)] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full border border-dashed border-[#39FF14]/50 flex items-center justify-center">
+              <Check className="text-[#39FF14]" size={18} strokeWidth={3} />
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase leading-none">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">Table closed</p>
+            <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5">
               Game Finalized
             </h1>
             <p className="text-white/50 mt-1 text-base">Final settlement report.</p>
@@ -104,7 +124,7 @@ export default function ResultsScreen({
         />
 
         {hasDiscrepancy && (
-          <div className="mt-4 flex items-start gap-3 bg-yellow-400/5 border border-yellow-400/20 rounded-xl px-4 py-3">
+          <div className={`${NOTE} before:bg-yellow-400/80`}>
             <Scale size={16} className="text-yellow-400 shrink-0 mt-0.5" />
             <p className="text-sm text-white/70">
               {chipDiscrepancyPence! > 0 ? (
@@ -131,7 +151,7 @@ export default function ResultsScreen({
         )}
 
         {guests.length > 0 && (
-          <div className="mt-4 flex items-start gap-3 bg-cyan-400/5 border border-cyan-400/20 rounded-xl px-4 py-3">
+          <div className={`${NOTE} before:bg-cyan-300/70`}>
             <UserRound size={16} className="text-cyan-300 shrink-0 mt-0.5" />
             <p className="text-sm text-white/70">
               {guests.map((g) => g.name).join(", ")} {guests.length === 1 ? "is a" : "are"} one-night{" "}
@@ -150,12 +170,12 @@ export default function ResultsScreen({
           {saved && !isTest && (
             <ShareResultsButton
               gameId={gameId}
-              className="px-5 py-3 bg-white/5 hover:bg-white/10 disabled:opacity-60 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base inline-flex items-center gap-2"
+              className={`${BTN} border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white/85 hover:border-white/20 disabled:opacity-60 inline-flex items-center gap-2`}
             />
           )}
           <button
             onClick={onBackToTable}
-            className="px-5 py-3 bg-white/5 hover:bg-white/10 transition-colors rounded-xl font-bold tracking-widest uppercase border border-white/10 text-base"
+            className={`${BTN} border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white/85 hover:border-white/20`}
           >
             Back to Table
           </button>
@@ -164,7 +184,7 @@ export default function ResultsScreen({
               clear here, otherwise the user loses the in-memory data
               they could otherwise recover via "Resume Live Session". */}
           <Link href="/">
-            <button className="px-6 py-3 bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 transition-colors rounded-xl font-black tracking-widest uppercase shadow-xl text-base">
+            <button className={`${BTN} px-6 font-black border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] hover:border-[#39FF14]/70 hover:shadow-[0_0_16px_rgba(57,255,20,0.3)]`}>
               Return to Dashboard
             </button>
           </Link>
