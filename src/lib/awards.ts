@@ -1,6 +1,6 @@
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency, gameDateKey } from "./format";
-import { computeSeason, gamesInSeason, parseSeasonId, type Season } from "./seasons";
+import { computeSeason, gamesInSeason, parseSeasonId, type Season, type SeasonStanding } from "./seasons";
 import { isWin } from "./win-rule";
 
 // ---------------------------------------------------------------------------
@@ -34,6 +34,15 @@ export type AwardId =
   | "felt-collector"
   | "quarter-champion";
 
+/** The raw numbers behind an award, for drawing it (the recap story). */
+export type AwardFigure =
+  | { kind: "lead"; net: number; runnerUp: { player: string; net: number } | null }
+  | { kind: "night"; buyIn: number; cashOut: number }
+  | { kind: "halves"; first: number; second: number }
+  | { kind: "count"; on: number; of: number }
+  | { kind: "rebuys"; count: number }
+  | { kind: "climb"; low: number; final: number };
+
 export type Award = {
   id: AwardId;
   /** "Biggest Winner" */
@@ -48,6 +57,7 @@ export type Award = {
   quip: string;
   /** Raw number behind `stat`, handy for tests and sorting. */
   value: number;
+  figure: AwardFigure;
 };
 
 export type AwardsNight = {
@@ -185,8 +195,54 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const sum = (xs: Night[], f: (n: Night) => number) => xs.reduce((t, n) => t + f(n), 0);
 const netOf = (pl: Player) => clean(sum(pl.nights, (n) => n.net));
 
-function makeAward(id: AwardId, title: string, player: string, stat: string, detail: string, value: number): Award {
-  return { id, title, player, stat, detail, quip: pick(QUIPS[id], player), value };
+function makeAward(id: AwardId, title: string, player: string, stat: string, detail: string, value: number, figure: AwardFigure): Award {
+  return { id, title, player, stat, detail, quip: pick(QUIPS[id], player), value, figure };
+}
+
+/** Best net first; ties go to fewer nights, then name A-Z (so the top of the
+ *  table is always the Biggest Winner). */
+function byNet(all: Player[]): Player[] {
+  return [...all].sort((a, b) => {
+    const d = netOf(b) - netOf(a);
+    if (Math.abs(d) > EPS) return d;
+    return a.nights.length - b.nights.length || a.name.localeCompare(b.name);
+  });
+}
+
+/** A winner's margin over the next best of `rows` (best first). */
+function leadFigure(net: number, winner: string, rows: { player: string; net: number }[]): AwardFigure {
+  const next = rows.find((r) => r.player.toLowerCase() !== winner.toLowerCase());
+  return { kind: "lead", net, runnerUp: next ? { player: next.player, net: clean(next.net) } : null };
+}
+
+/** Same, for a season: only players who could have been champion count. */
+function seasonLeadFigure(champion: SeasonStanding, standings: SeasonStanding[]): AwardFigure {
+  return leadFigure(champion.net, champion.player, standings.filter((s) => s.eligible));
+}
+
+export type YearStanding = {
+  name: string;
+  net: number;
+  /** Oldest first. */
+  nights: { date: string; net: number }[];
+};
+
+function yearGamesOf(games: HistoricalGame[], year: number): HistoricalGame[] {
+  return (games ?? []).filter((g) => g && gameKey(g).startsWith(`${year}-`));
+}
+
+/** The year's games, oldest first. */
+export function gamesInYear(games: HistoricalGame[], year: number): HistoricalGame[] {
+  return yearGamesOf(games, year).sort((a, b) => gameKey(a).localeCompare(gameKey(b)));
+}
+
+/** Everyone who played in `year`, best net first. */
+export function yearStandings(games: HistoricalGame[], year: number): YearStanding[] {
+  return byNet(buildPlayers(yearGamesOf(games, year))).map((p) => ({
+    name: p.name,
+    net: netOf(p),
+    nights: p.nights.map((n) => ({ date: n.gameDate, net: n.net })),
+  }));
 }
 
 /**
@@ -243,7 +299,8 @@ function biggestWinnerAward(all: Player[]): Award | null {
   const w = best(all.filter((p) => netOf(p) > 0).map((p) => ({ p, value: netOf(p), tie: [-p.nights.length] })));
   if (!w) return null;
   return makeAward("biggest-winner", "Biggest Winner", w.p.name, formatCurrency(w.value, true),
-    `across ${plural(w.p.nights.length, "night", "nights")}`, w.value);
+    `across ${plural(w.p.nights.length, "night", "nights")}`, w.value,
+    leadFigure(w.value, w.p.name, byNet(all).map((p) => ({ player: p.name, net: netOf(p) }))));
 }
 
 /** Luckiest Night: biggest single-night net; ties go to the earlier game,
@@ -258,7 +315,8 @@ function luckiestNightAward(all: Player[]): Award | null {
       : a.n.key.localeCompare(b.n.key) || a.n.order - b.n.order || a.p.name.localeCompare(b.p.name));
   const w = cands[0];
   if (!w) return null;
-  return makeAward("luckiest-night", "Luckiest Night", w.p.name, formatCurrency(w.n.net, true), w.n.gameDate, w.n.net);
+  return makeAward("luckiest-night", "Luckiest Night", w.p.name, formatCurrency(w.n.net, true), w.n.gameDate, w.n.net,
+    { kind: "night", buyIn: w.n.buyIn, cashOut: w.n.cashOut });
 }
 
 /** Rebuy Royalty: most estimated rebuys; ties go to more money topped up,
@@ -270,7 +328,7 @@ function rebuyRoyaltyAward(all: Player[]): Award | null {
   const w = best(cands);
   if (!w) return null;
   return makeAward("most-rebuys", "Rebuy Royalty", w.p.name, plural(w.value, "rebuy", "rebuys"),
-    `${formatCurrency(w.tie[0])} topped up`, w.value);
+    `${formatCurrency(w.tie[0])} topped up`, w.value, { kind: "rebuys", count: w.value });
 }
 
 /**
@@ -283,13 +341,11 @@ function rebuyRoyaltyAward(all: Player[]): Award | null {
  * final net; Felt Collector - fewer nights (higher bust rate).
  */
 export function computeAwards(games: HistoricalGame[], year: number, now: Date): AwardsNight {
-  const prefix = `${year}-`;
-  const yearGames = (games ?? []).filter((g) => g && gameKey(g).startsWith(prefix));
+  const yearGames = yearGamesOf(games, year);
   const all = buildPlayers(yearGames);
 
   const awards: Award[] = [];
-  const add = (id: AwardId, title: string, player: string, stat: string, detail: string, value: number) =>
-    awards.push({ id, title, player, stat, detail, quip: pick(QUIPS[id], player), value });
+  const add = (...args: Parameters<typeof makeAward>) => awards.push(makeAward(...args));
 
   // 1. Biggest Winner
   {
@@ -305,7 +361,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
       if (r.champion) {
         add("season-champion", `Q4 ${year} ${r.finished ? "Champion" : "Leader"}`, r.champion.player,
           formatCurrency(r.champion.net, true),
-          `${plural(r.champion.nights, "night", "nights")} in ${season.months ?? "Oct–Dec"}`, r.champion.net);
+          `${plural(r.champion.nights, "night", "nights")} in ${season.months ?? "Oct–Dec"}`, r.champion.net,
+          seasonLeadFigure(r.champion, r.standings));
       }
     }
   }
@@ -331,14 +388,16 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
     const w = best(cands) as (Candidate & { first: number; second: number }) | null;
     if (w) {
       add("most-improved", "Most Improved", w.p.name, `${formatCurrency(w.value, true)} a night`,
-        `from ${formatCurrency(w.first, true)} to ${formatCurrency(w.second, true)} per night`, w.value);
+        `from ${formatCurrency(w.first, true)} to ${formatCurrency(w.second, true)} per night`, w.value,
+        { kind: "halves", first: w.first, second: w.second });
     }
   }
 
   // 5. Iron Man
   {
     const w = best(all.map((p) => ({ p, value: p.nights.length, tie: [netOf(p)] })));
-    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} games`, w.value);
+    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} games`, w.value,
+      { kind: "count", on: w.value, of: yearGames.length });
   }
 
   // 6. Rebuy Royalty
@@ -364,7 +423,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
     const w = best(cands) as (Candidate & { low: number; final: number }) | null;
     if (w) {
       add("comeback-kid", "Comeback Kid", w.p.name, `${formatCurrency(w.value, true)} climb`,
-        `from ${formatCurrency(w.low, true)} to ${formatCurrency(w.final, true)}`, w.value);
+        `from ${formatCurrency(w.low, true)} to ${formatCurrency(w.final, true)}`, w.value,
+        { kind: "climb", low: w.low, final: w.final });
     }
   }
 
@@ -376,7 +436,8 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
     const w = best(cands);
     if (w) {
       add("felt-collector", "Felt Collector", w.p.name, plural(w.value, "bust", "busts"),
-        `out of ${plural(w.p.nights.length, "night", "nights")}`, w.value);
+        `out of ${plural(w.p.nights.length, "night", "nights")}`, w.value,
+        { kind: "count", on: w.value, of: w.p.nights.length });
     }
   }
 
@@ -432,7 +493,7 @@ export function computeQuarterAwards(games: HistoricalGame[], season: Season, no
   const awards: Award[] = [];
 
   // Hero: Quarter Champion.
-  const champion = computeSeason(games, season, now).champion;
+  const { champion, standings } = computeSeason(games, season, now);
   if (champion) {
     awards.push(
       makeAward(
@@ -442,6 +503,7 @@ export function computeQuarterAwards(games: HistoricalGame[], season: Season, no
         formatCurrency(champion.net, true),
         `${plural(champion.nights, "night", "nights")} in ${season.months ?? season.label}`,
         champion.net,
+        seasonLeadFigure(champion, standings),
       ),
     );
   }
