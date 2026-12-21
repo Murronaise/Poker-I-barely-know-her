@@ -1,147 +1,56 @@
-# Handoff — 20 December 2026, ~evening (Claude Desktop, Sonnet 5)
+# Handoff — 21 December 2026, evening (Claude Desktop, Sonnet 5)
 
 ## Live state
 
-- Live site version: **v2.12.157** (top of `src/lib/changelog.ts`) — confirmed
-  live on https://poker-i-barely-know-her.vercel.app (checked both pages below
-  directly in a browser, mobile width, after deploy).
-- Latest `main` commit: **`2ba0dc9`** "Merge: Redesign the Stats page as a
-  money-vault ledger" — pushed, and GitHub's commit-status check for it
-  reports `success`.
-- `main` is clean. The only untracked file is `.claude/launch.json`
-  (deliberately untracked, see `docs/HANDOFF.md`) — don't commit it.
-- All worktrees checked for uncommitted changes (`git worktree list` +
-  `git status --short` on each); only `.claude/launch.json` showed up
-  anywhere, same as above. Nothing lost, nothing to save.
+- Live site version: **v2.12.178** (confirmed live after a push earlier today).
+- Local `main` is **2 commits ahead of `origin/main`, NOT pushed**:
+  - `c0390e4` "Fix Hand Helper threat descriptions to verify, not just pattern-match" — adds changelog entry v2.12.179, full `npm run check` passed, live-verified in browser.
+  - `3e08fb6` "WIP: require grounding, not just exhaustiveness, for threat wildcards" — **no changelog entry yet**, and `npm run check` (eslint/build/tsc) has **not been re-run** since this edit — only `npx vitest run src/lib/poker-hand.test.ts` (33/33 pass) and manual browser checks on 5 constructed hands.
+- Do not push to `origin/main` without the user's explicit "Push it" — standing rule, no exception.
 
-## What happened this session
+## In progress: Hand Helper "Could lose to" threat-description bugs
 
-This was a **page-by-page visual redesign pass**, applying the site's
-established high-fidelity look (foil edges, ticket/award motifs, glowing
-rings) to pages that were still visually flat. Toby said usage is nearly
-out until the weekly reset and asked for a handover once Stats shipped.
+Toby has been live-testing the Hand Helper's "Could lose to" feature (in `src/lib/poker-hand.ts`, rendered by `src/app/games/[id]/_live/HandHelperSheet.tsx`) and finding real bugs in how it describes threats, on top of an earlier fix this session that made it catch same-category-but-bigger hands (already pushed, v2.12.178).
 
-Shipped this session, each via a dispatched Opus background agent (full
-read of the target file(s) first to find the protected-logic boundary, a
-tightly scoped brief, then personal review + merge + `npm run check` +
-push):
+**Bug chain found this session, in order:**
 
-1. **Me / Account page** — member-card profile link, tidier settings cards.
-   `v2.12.153`.
-2. **Rivals page** — fight-poster theme (green/pink corners, VS badge,
-   tug-of-war score bar, fight tickets for past meetups). `v2.12.154`.
-3. **Rivals pink → cyan** — Toby didn't like the pink accent; asked via
-   `AskUserQuestion`, he picked cyan (`#22d3ee`, matches the site's existing
-   secondary accent). `v2.12.155`.
-4. **Leaderboards** — trophy-cabinet theme: podium + lane race with medal
-   coins, gold season-champion plate, numbered name-plate category pills.
-   New shared `RankMedal.tsx`. `v2.12.156`.
-5. **Stats page** ("Pot Breakdown") — money-vault ledger theme: vault-dial
-   header, Hall of Records as safe-deposit boxes (locked when a record
-   doesn't exist yet), Volume by Player as a ruled ledger with a
-   double-underlined total. `v2.12.157`.
+1. **Original bug (fixed, pushed, v2.12.178):** `boardThreats()` only flagged a strictly higher hand *category* (e.g. quads beating a full house), missing a bigger hand of the *same* category (e.g. a bigger full house). Fixed by comparing full hand value via `compareHandValues()` instead of category alone.
 
-All five are reviewed, merged to `main`, `npm run check`-clean, pushed, and
-visually confirmed live. Nothing from this list is left half-done.
+2. **Second bug (fixed locally, NOT pushed, commit `c0390e4`):** `describeThreat()`'s "Anyone holding a `<rank>`" / "Any two `<suit>`" wildcard descriptions only checked that the combos *already known* to qualify happened to share a rank/suit — not that *every* unseen card of that rank/suit actually beats the current hand regardless of its partner. On a board that pairs twice (e.g. 8-8 and 6-6), this let it claim "anyone holding an 8" beats a full house of eights-full-of-fives, when only an 8 paired with a 6 actually does (paired with a dead card it's just trips). Fixed by adding an exhaustive check: every possible partner for the candidate rank/suit must independently reach the target category and beat the current hand. Also fixed "a 8"/"a Ace" grammar → "an 8"/"an Ace".
 
-In the middle of this, Toby also asked for a planning survey: "what pages
-are left to redesign?" — I built an accurate done/not-done list by checking
-`git log -- <file>` for an actual **"Redesign the X page"** commit per file
-(far more reliable than guessing from memory or from `bg-white/5
-backdrop-blur-xl` classes, which persist under the new treatment too). That
-survey is reproduced in full under **Next steps** below, since it lives in
-this account's own memory, which the other account can't read.
+3. **Third bug (fixed locally, NOT pushed, commit `3e08fb6`, "WIP"):** The exhaustive check from fix #2 isn't sufficient on its own — it lets a rank that merely *guarantees some improvement* get credited to a bucket it never actually lands in. Example: on a board with a lone King, holding a King always makes **at least** a pair (board already supplies one King) — so "anyone holding a K" trivially passes the "every partner beats current" check *even for the "High Card" bucket*, despite no King-combo ever actually staying at High Card (it always escalates to Pair or better). Found live-testing a constructed hand (A♥2♠3♣4♦ vs K♥Q♥J♥10♥9♠ — board drips with straight/flush potential), where both the "High Card" and "Pair" threat rows wrongly said "Anyone holding a K". Fixed by requiring the rank/suit to also be *grounded*: it must appear in literally every real qualifying combo already grouped into that bucket (this was the original pre-existing check, before fix #2 accidentally dropped it while adding the exhaustive check).
+
+**Tested, all correct after fix #3** (5 hands Toby gave to preview, screenshots already sent to him):
+
+| # | Hole | Board | Result |
+|---|---|---|---|
+| 1 | A♥2♠3♣4♦ | K♥Q♥J♥10♥9♠ | High Card; ceiling Straight Flush; 6 threat tiers, all correctly worded (no more false "Anyone holding a K") |
+| 2 | 4♣5♣9♦9♠ | A♣2♣3♣K♥Q♥ | Steel Wheel (A-low Straight Flush) — correctly "the nuts", zero threats |
+| 3 | K♠K♥2♣3♦ | K♦A♠A♥7♣7♦ | Kings full of Aces; Full House + Quads threats, correctly worded |
+| 4 | A♠K♦Q♣J♥ | 8♠8♥8♦5♣2♠ | Trips (board's own 8s); Full House + Quads threats — "Anyone holding an 8" here is **correct** (board already shows 3 eights, so any 4th is a genuine floor guarantee) |
+| 5 | 9♠8♠2♥3♦ | Q♠J♠10♠7♠2♣ | Queen-high Straight Flush; single correct threat "K♠ with A♠" (the Royal) |
 
 ## Waiting on Toby
 
-Nothing. The last push ("Push it and prep the handover") has already
-happened — no pending approvals or unanswered questions.
+- Whether to push `c0390e4` + `3e08fb6` (2 commits, local `main` only) to `origin/main`.
+- Before pushing `3e08fb6` specifically, it needs: a regression test for the King/High-Card scenario (hand #1 above is a ready-made test case), and a full `npm run check` run (eslint/build/tsc — only vitest has been run against it so far).
+- `3e08fb6`'s commit message is deliberately titled "WIP" and has no changelog entry yet — add one (type `"fix"`) once it's verified, following the same style as the v2.12.179 entry already in `src/lib/changelog.ts`.
 
-## Next steps
+## Next steps (in order)
 
-Work this list top-down unless Toby names a different page. Same workflow
-every time: read the full target file(s) first, identify the exact
-line-number boundary between protected logic (state/hooks/computed values)
-and safe-to-restyle JSX, grep for every shared/imported component to black-box
-it in the brief, dispatch an Opus agent (`isolation: "worktree"`), then
-personally review the diff (`git diff <merge-base> <branch> | grep "^@@"` to
-confirm no hunk touches the protected-logic line range) before merging.
-
-1. **Player profile page** (`src/app/profile/[player]/ProfileClient.tsx`).
-2. **Individual game detail page** (`src/app/games/history/[id]/page.tsx`).
-3. **Remaining Home dashboard pieces** that never got the pass:
-   `HeadlineStats.tsx` (top stat-tile row), `HomeHero.tsx` (next-game/calendar
-   banner), `LifetimeProfitPanel.tsx`, `GameAlertsCard.tsx`, `BalanceChip.tsx`.
-   (Other Home pieces — `SuperlativesMarquee`, `SeasonRace`, `MyStatsStrip`,
-   `RecentSessionsPanel` — are already done, from before this session.)
-4. **How It Works guide** (`src/app/how-it-works/page.tsx`).
-5. **Changelog / "What's New" page** (`src/app/changelog/page.tsx`).
-6. **Season recap pages** (`src/app/recap/[year]/page.tsx` and
-   `.../[quarter]/page.tsx` — the Awards Night / quarterly wrap).
-7. **New Game creation flow** (`src/app/games/create/page.tsx`).
-8. **Add Player form** (`src/app/players/new/page.tsx`).
-9. **RSVP landing page** (`src/app/rsvp/[token]/page.tsx`).
-10. **Auth pages**: login, signup, forgot-password, reset-password.
-11. **Live game table + TV/watch spectator views** (`src/app/games/[id]/...`)
-    — deliberately last. CLAUDE.md flags a fragile chip-drop animation
-    pattern here (`ChipStackShape`); this page needs a tighter-scoped brief
-    and more hands-on review than the others got.
-12. **Admin tools** under `src/app/admin/*` (attendance, auto-confirm,
-    feedback, live-games, merge, payouts, restore, roles, test-games, visits,
-    the admin hub) — Toby's own internal pages. He confirmed on 2026-12-20
-    these are in scope too; do them last.
-
-Already done, for reference, so you don't re-survey from scratch: Home
-(partial, see item 3 above), Players roster, Games page, Polls calendar, Me /
-Account, Rivals, Leaderboards, Stats (all five from this session, listed
-above, plus the pre-existing Home/Players/Games/Polls work from earlier
-sessions).
+1. Add a regression test to `src/lib/poker-hand.test.ts` using hand #1 above (A♥2♠3♣4♦ vs K♥Q♥J♥10♥9♠): assert the "High Card" bucket's reason is NOT "Anyone holding a K" (and isn't a vacuous/wrong wildcard in general).
+2. Run full `npm run check` (`rm -rf .next && npm run check`) and fix anything that surfaces.
+3. Add a changelog entry (type `"fix"`) for the grounding bug, in the same spirit as the existing v2.12.179 entry two above it.
+4. Re-verify live in browser if anything changed.
+5. Ask Toby "Push it?" before pushing — do not push unannounced.
 
 ## Watch out
 
-- **Changelog version collisions are routine, not a bug.** Every agent's
-  worktree branches from whatever `main` was at dispatch time. If two agents
-  run back-to-back before the first merges, both pick the same next version
-  number independently — this happened again this session (Leaderboards and
-  Stats both grabbed `2.12.156`). Resolve at merge time: keep both entries,
-  renumber the later one to stack on top, re-grep for stray `<<<<<<<` /
-  `=======` / `>>>>>>>` conflict markers after resolving.
-- **`ChipStackShape`** (`src/components/ChipStackShape.tsx`) is shared by the
-  Home/Leaderboards lifetime-profit chart *and* the Stats pot-size chart —
-  CLAUDE.md flags it as fragile. Any brief touching a page with this chart
-  must explicitly forbid touching `style={{ overflow: "visible" }}` on
-  `<BarChart>`, `isAnimationActive={false}` on `<Bar>`, or the
-  `<ChipStackShape>` props/palette — only the chart's surrounding card chrome
-  is fair game.
-- **`StatTile`** (`src/components/StatTile.tsx`) is shared across Games,
-  Profile, Home, Stats, and a couple of social-share (`opengraph-image.tsx`)
-  renders. Treat it as an untouched black box in every brief; only its grid
-  wrapper is restylable.
-- **Local dev-server preview (`preview_start name:"stat-tile"`, port 3231) is
-  unreliable** — it has repeatedly served stale, pre-redesign content even
-  right after a verified-fresh build (most recently confirmed again this
-  session). Don't chase it: rely on code review + `npm run check` + checking
-  the *live production* site after pushing instead. Dispatched background
-  agents run their own separate `npm run dev` inside their own worktree via
-  Bash — that mechanism has been reliable, this is only about *this*
-  session's own local preview.
-- **The reliable way to tell if a page is already redesigned**: check
-  `git log --oneline -3 -- <file>` for an actual **"Redesign the X page"**
-  commit message. Don't trust memory, and don't trust the presence of
-  `bg-white/5 backdrop-blur-xl` classes — they persist as a base layer under
-  the new foil/ticket motifs even after a page is redesigned.
-- A large pile of old worktrees sits on disk (`.claude/worktrees/*` and
-  top-level `wt-*` in the parent folder, ~70+ of them) — checked this session,
-  all clean/merged, nothing to lose. Two from today specifically
-  (`worktree-agent-ab61b42ccd4369a4c` for Leaderboards,
-  `worktree-agent-aa8d801143aa88c26` for Stats) are fully merged and safe to
-  remove along with the rest whenever there's a lull (`git worktree remove`).
-  Not urgent.
-- **Lower-priority backlog, carried over, still accurate and still not
-  started:** A8 (profile photo URLs can point to any site; needs a
-  migration), H5 (live-table/money file refactor deliberately half-finished —
-  the site-review doc's own advice is to finish it together with E9 and B1,
-  not alone), CCTV clip-capture (blocked on Toby's own Home Assistant +
-  camera hardware, not something to pick up autonomously), the three
-  end-game-screen redesign mockups (A/B/C, sent to Toby a while ago, no
-  response yet).
+- **Port 3200 / `poker-tracker-prod` launch config runs a PRODUCTION build** (`npm --prefix poker-tracker run start`), not dev mode — it does **not** hot-reload. If you edit `poker-hand.ts` and the browser preview doesn't reflect the change, you're looking at a stale build: run `npm run build` in `poker-tracker/` and restart the preview server. (There's also a confusingly-identically-named `poker-tracker-prod` entry in `poker-tracker/.claude/launch.json` that runs `npm run dev` instead — which one wins depends on which directory's `launch.json` the tool reads, which varies with the session's current working directory. If in doubt, check `preview_logs` for the literal command line — "next start" means stale/production, "next dev" means live-reloading.)
+- The Hand Helper has **no localStorage** — it's pure in-memory React state, cleared on page reload. To drive it quickly without 3 clicks per card via the UI, I used a small `window.__enterHand([[rank, suit], ...])` JS helper (defined via `javascript_tool`, see this session's transcript) that clicks "Add card" → suit (by `aria-label`) → rank (by `aria-label`, format `"${rank} of ${suit}"`) for each card in sequence, awaiting each click. Rank/suit buttons are matched by `aria-label`, not visible text (visible text on "Add card N" is just a bare "+").
+- This is the **second** round of "the threat-description heuristic was cleverer than it was correct" — the pattern to watch for in any future touch of `describeThreat()`: a blanket "Anyone holding a `<rank>`" claim needs BOTH (a) grounding (every real member of this bucket actually has that rank) AND (b) exhaustiveness (every possible card of that rank, with any partner, truly belongs in this bucket or higher) — either alone is insufficient, as this session found twice.
+- There are ~100 pre-existing leftover worktrees under `.claude/worktrees/` and sibling `wt-*` folders at the parent-directory level, from many past dispatched-agent batches. This is normal/expected clutter from the visual-redesign project (now complete) — leave them, don't clean up.
+
+## Leftover worktrees/branches
+
+Nothing new from this session (no worktree was created — all work happened directly on `main`). The large pre-existing pile of `wt-*` folders and `.claude/worktrees/agent-*` entries predates this session and is unrelated.
