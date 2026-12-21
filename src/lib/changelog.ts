@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.173",
+    date: "December 21, 2026",
+    summary: "The live game screen now looks like a real card table",
+    items: [
+      { type: "improvement", text: "The timer and the player list on the live game screen are now built like a poker table: a dark padded rail round a green felt centre, with a stitched seam just inside the rail. The timer's rail turns yellow when time is running low and red when it's up, just like before." },
+      { type: "improvement", text: "Each player is now a seat on the felt, with a coloured strip down the left edge: green while they're playing, red once they've busted, grey once they've cashed out. Players who are done for the night also say \"Bust\" or \"Out\" (\"Busted\" or \"Cashed out\" on a bigger screen) next to their name." },
+      { type: "improvement", text: "The rebuy buttons now look like poker chips, and the money boxes sit sunk into the felt like a chip tray. The running total on a phone card is labelled \"Net\" so it's clear what it means." },
+      { type: "improvement", text: "On phones and tablets, the blinds and time strip above the player list now has a thin bar along its bottom that shrinks as the level runs down. The bar at the bottom of the screen shows the money In and Out in two separate boxes so they're easier to read at a glance. Everything works exactly as before." },
+    ],
+  },
+  {
     version: "2.12.172",
     date: "December 21, 2026",
     summary: "Pay Winners, Player Merge and Restore Games join the Admin Console look",

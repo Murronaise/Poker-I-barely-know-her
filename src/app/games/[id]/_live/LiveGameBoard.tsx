@@ -1147,13 +1147,17 @@ export default function LiveGameBoard({
           ref={timerDetailsRef}
           className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-3`}
         >
+        {/* Timer card, built like a corner of the table: a dark padded rail
+            (the thick border + inner highlight) around a felt face, with a
+            stitched seam just inside the rail. The rail's edge takes the
+            clock's colour when time is low or up. */}
         <div
-          className={`relative rounded-2xl border overflow-hidden shrink-0 transition-colors ${
+          className={`relative isolate rounded-[1.75rem] border-[5px] overflow-hidden shrink-0 transition-colors bg-[#0a0d0b] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] ${
             expired
-              ? "border-red-500/60"
+              ? "border-red-500/50"
               : lowTime
-                ? "border-yellow-400/60"
-                : "border-white/10"
+                ? "border-yellow-400/45"
+                : "border-[#14100c]"
           }`}
           style={{ minHeight: 240 }}
         >
@@ -1184,15 +1188,21 @@ export default function LiveGameBoard({
                   : "0 0 12px rgba(57,255,20,0.6)",
             }}
           />
-          {/* Background base */}
-          <div className="absolute inset-0 bg-white/5 backdrop-blur-xl pointer-events-none -z-10" />
+          {/* Background base — the felt face: a lit centre falling off to
+              dark at the rail, like a lamp over the table. */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(22,101,52,0.42),rgba(8,36,20,0.55)_55%,rgba(0,0,0,0.7))] pointer-events-none -z-10" />
+          {/* Stitched seam just inside the rail */}
+          <div
+            aria-hidden
+            className="absolute inset-1.5 rounded-[1.25rem] border border-dashed border-white/[0.07] pointer-events-none"
+          />
 
           {/* Card content */}
           <div className="relative z-10 p-5 flex flex-col items-center justify-center h-full min-h-[240px]">
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
               <button
                 onClick={() => setShowHelp(true)}
-                className="text-white/40 hover:text-white transition-colors p-1"
+                className="text-white/40 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/30 transition-colors"
                 title="Keyboard shortcuts (?)"
                 aria-label="Show keyboard shortcuts"
               >
@@ -1200,7 +1210,7 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={openConfig}
-                className="text-white/40 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
+                className="text-white/40 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
                 title="Edit configuration (B)"
                 aria-label="Edit configuration"
               >
@@ -1213,9 +1223,9 @@ export default function LiveGameBoard({
                 Break
               </p>
             ) : (
-              <p className="text-white/50 font-bold tracking-widest uppercase text-xs mb-1">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-0.5 text-white/60 font-bold tracking-widest uppercase text-xs mb-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
                 Level {blindLevel}
-                {schedule && <span className="text-cyan-400/60"> · Auto</span>}
+                {schedule && <span className="text-cyan-400/70">· Auto</span>}
               </p>
             )}
             <div className="flex items-end justify-center gap-4 mb-1">
@@ -1233,10 +1243,14 @@ export default function LiveGameBoard({
                 {formatTime(timeLeft)}
               </div>
             </div>
-            <p className={`text-lg font-black tracking-widest ${onBreak ? "text-cyan-300/40" : "text-cyan-300"}`}>
+            <p
+              className={`text-lg font-black tracking-widest tabular-nums ${
+                onBreak ? "text-cyan-300/40" : "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.45)]"
+              }`}
+            >
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
-            <p className="text-xs font-bold tracking-widest text-white/50 uppercase mt-1 flex items-center gap-1">
+            <p className="text-xs font-bold tracking-widest text-white/50 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
               Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
@@ -1244,12 +1258,12 @@ export default function LiveGameBoard({
             <div className="flex gap-2 w-full mt-4">
               <button
                 onClick={toggleTimer}
-                className={`flex-1 py-2.5 rounded-xl flex items-center justify-center gap-2 text-base font-bold tracking-widest uppercase transition-all ${
+                className={`flex-1 min-h-11 py-2.5 rounded-xl flex items-center justify-center gap-2 text-base font-black tracking-widest uppercase transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px ${
                   isRunning
                     ? "bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30"
                     : expired
-                      ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-400/30"
-                      : "bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#39FF14]/30"
+                      ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-400/30 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)]"
+                      : "bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#39FF14]/30 hover:shadow-[0_0_24px_rgba(57,255,20,0.4)]"
                 }`}
                 title={
                   expired
@@ -1306,7 +1320,7 @@ export default function LiveGameBoard({
         <button
           onClick={calculateResults}
           disabled={finalizing}
-          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black tracking-widest uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:translate-y-px transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
         >
           End Game
         </button>
@@ -1317,13 +1331,22 @@ export default function LiveGameBoard({
           3-column grid so Buy-in / Food / Cash Out line up the way you'd
           read them on a sheet of paper.
           Tablet+ (md:): original spreadsheet table with sticky player col. */}
-      <section className="order-1 xl:order-2 md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-        <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0 bg-black/30">
-          <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70">Live Table</h2>
-          <div className="flex items-center gap-3">
+      {/* Same rail-around-felt build as the timer card: a dark padded rail
+          border, a felt face, and a chip-tray header bar across the top. */}
+      <section className="order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.3),rgba(8,30,17,0.35)_45%,rgba(0,0,0,0.55))] border-[5px] border-[#14100c] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] rounded-[1.75rem] overflow-hidden flex flex-col">
+        <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.6),rgba(0,0,0,0.35))]">
+          <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-black tracking-widest uppercase text-white/80">
+            <span aria-hidden className="relative flex w-2 h-2 shrink-0">
+              <span className="absolute inset-0 rounded-full bg-[#39FF14] animate-ping opacity-60" />
+              <span className="relative w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
+            </span>
+            Live Table
+          </h2>
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 min-w-0">
             <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-            <span className="text-xs font-mono tracking-widest uppercase text-white/50">
-              {players.length} players
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tabular-nums tracking-widest uppercase text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] whitespace-nowrap">
+              <span aria-hidden className="w-2 h-2 rounded-full border border-dashed border-white/50" />
+              {players.length} <span className="hidden xl:inline">players</span>
             </span>
             <button
               onClick={() =>
@@ -1332,18 +1355,18 @@ export default function LiveGameBoard({
                   : drawSeatsNow()
               }
               title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Armchair size={12} /> Seats
+              <Armchair size={12} /> <span className="sr-only lg:not-sr-only">Seats</span>
             </button>
             <button
               onClick={() =>
                 setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })
               }
               title="Count chips to fill in cash-outs"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Coins size={12} /> Chips
+              <Coins size={12} /> <span className="sr-only lg:not-sr-only">Chips</span>
             </button>
             <span className="hidden md:inline-flex">
               <TvCastButton gameId={gameId} />
@@ -1351,23 +1374,23 @@ export default function LiveGameBoard({
             <button
               onClick={() => setShowHandHelper(true)}
               title="Check your hand privately — your cards never leave this device"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Spade size={12} /> Hand Helper
+              <Spade size={12} /> <span className="sr-only lg:not-sr-only whitespace-nowrap">Hand Helper</span>
             </button>
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
             >
               <UserPlus size={12} /> Add
             </button>
             <Link
               href="/how-it-works#omaha-rules"
               title="Settle an argument: how Omaha's rules actually work"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <BookOpen size={12} /> Rules
+              <BookOpen size={12} /> <span className="sr-only lg:not-sr-only">Rules</span>
             </Link>
             {/* Phones only — Seats/Chips/TV/Add/Rules above are `hidden md:inline-flex`,
                 so below md they'd otherwise vanish with no replacement. */}
@@ -1394,23 +1417,41 @@ export default function LiveGameBoard({
           onClick={() => setShowTimerDetails((v) => !v)}
           aria-expanded={showTimerDetails}
           aria-controls="live-timer-details"
-          className={`xl:hidden w-full px-3 py-2 flex items-center justify-between gap-2 border-b shrink-0 transition-colors ${
+          className={`xl:hidden relative overflow-hidden w-full px-3 py-2 min-h-11 flex items-center justify-between gap-2 border-b shrink-0 transition-colors ${
             showTimerDetails ? "ring-1 ring-inset ring-white/30 shadow-[inset_0_-2px_0_rgba(255,255,255,0.35)] " : ""
           }${
             expired
               ? "border-red-500/30 bg-red-500/10"
               : lowTime
                 ? "border-yellow-400/30 bg-yellow-400/10"
-                : "border-[#39FF14]/20 bg-[#39FF14]/10"
+                : "border-[#39FF14]/20 bg-[#39FF14]/[0.07]"
           }`}
         >
+          {/* Time-left fuse: the same level-progress the timer card drains, as a hairline along the strip's bottom edge. */}
+          <span
+            aria-hidden
+            className={`absolute left-0 bottom-0 h-[2px] transition-[width] duration-1000 ease-linear pointer-events-none ${
+              expired
+                ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
+                : lowTime
+                  ? "bg-yellow-300 shadow-[0_0_8px_rgba(250,204,21,0.8)]"
+                  : "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)]"
+            }`}
+            style={{ width: `${fillPct}%` }}
+          />
           <span className="flex items-center gap-2 text-sm font-black tabular-nums text-white/80 min-w-0 truncate">
             <Clock
               size={14}
               className={`shrink-0 ${expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"}`}
             />
-            {formatMoney(smallBlind)} / {formatMoney(bigBlind)}{" "}
-            <span className={expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"}>
+            <span className="text-cyan-300/90">
+              {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
+            </span>{" "}
+            <span
+              className={`rounded-md bg-black/40 px-1 py-px shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] ${
+                expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"
+              }`}
+            >
               {formatTime(timeLeft)}
             </span>
           </span>
@@ -1419,7 +1460,7 @@ export default function LiveGameBoard({
               showTimerDetails ? "text-white" : "text-white/55"
             }`}
           >
-            {showTimerDetails ? "Hide" : "Show"} timer & log
+            {showTimerDetails ? "Hide" : "Show"} timer<span className="hidden sm:inline">&nbsp;& log</span>
             <ChevronDown
               size={13}
               className={`transition-transform duration-300 ${showTimerDetails ? "rotate-180" : ""}`}
@@ -1428,16 +1469,16 @@ export default function LiveGameBoard({
         </button>
 
         {/* Mobile cards */}
-        <div className="md:hidden p-3 flex flex-col gap-2 overflow-y-auto">
+        <div className="md:hidden p-2.5 flex flex-col gap-2.5 overflow-y-auto">
           {mobileCards}
         </div>
 
         {/* Desktop table */}
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
-            <thead className="sticky top-0 z-20 bg-black/60 backdrop-blur-md">
-              <tr className="border-b border-white/10 text-sm font-bold uppercase tracking-widest text-white/40">
-                <th className="text-left px-3 md:px-4 py-2.5 sticky left-0 bg-black/60 z-30">
+            <thead className="sticky top-0 z-20 bg-[#070b08]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+              <tr className="border-b border-black/70 text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+                <th className="text-left px-3 md:px-4 py-2.5 sticky left-0 bg-[#070b08] z-30">
                   <div className="flex items-center gap-2">
                     <CircleDollarSign size={11} className="text-white/30" /> Player
                   </div>
@@ -1595,17 +1636,29 @@ export default function LiveGameBoard({
           They share this single sticky container instead of each owning
           their own `position: sticky`, which would otherwise have both
           fighting to sit at the viewport's bottom edge at once. */}
-      <div className="xl:hidden sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#0E1117]/90 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-center gap-2.5 px-3 py-2 border-t border-white/10">
-          <span className="flex-1 min-w-0 text-xs font-bold tabular-nums text-white/70 truncate">
-            In <span className="text-[#39FF14]">{formatMoney(totalBuyIns)}</span>
-            {" · "}Out <span className="text-white/90">{formatMoney(totalCashOuts)}</span>
+      {/* Footer look: the table's front rail — a dark band with a felt-green
+          seam along its top edge, and the In/Out totals sat in it like the
+          bank's chip tray. `order-3` keeps it after the roster (order-1) and
+          the aside (order-2) in this flex column — without it, it sorted to
+          the very top of the page and never actually stuck to the bottom. */}
+      <div className="xl:hidden order-3 sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#090c0a]/92 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
+        <div aria-hidden className="h-px bg-[linear-gradient(90deg,transparent,rgba(57,255,20,0.45),transparent)]" />
+        <div className="flex items-center gap-2.5 px-3 py-2">
+          <span className="flex-1 min-w-0 flex items-center gap-2 tabular-nums">
+            <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-0.5">In</span>
+              <span className="text-sm font-black text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
+            </span>
+            <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-0.5">Out</span>
+              <span className="text-sm font-black text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
+            </span>
           </span>
           <button
             type="button"
             onClick={calculateResults}
             disabled={finalizing}
-            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-xs uppercase tracking-widest hover:bg-[#39FF14]/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
             End Game
           </button>
