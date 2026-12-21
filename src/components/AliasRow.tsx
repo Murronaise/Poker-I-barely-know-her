@@ -25,16 +25,23 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
   };
 
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5 transition-colors">
-      <div className="min-w-0 flex items-center gap-2 flex-wrap">
-        <code className="font-mono text-xs text-white/60 bg-black/30 rounded px-1.5 py-0.5">
-          {alias.aliasLower}
-        </code>
-        <ArrowRight size={12} className="text-white/30 shrink-0" />
-        <span className="text-sm font-bold text-purple-400 truncate">
-          {alias.canonicalName}
-        </span>
-        <span className="text-xs text-white/50 tracking-widest uppercase">
+    <li className="group relative flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/[0.04] transition-colors">
+      {/* Left edge rail lights purple on hover, like the other console lists. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-purple-400/0 group-hover:bg-purple-400 group-hover:shadow-[0_0_8px_rgba(192,132,252,0.8)] transition-colors"
+      />
+      <div className="min-w-0 flex flex-col gap-1">
+        <div className="min-w-0 flex items-center gap-2 flex-wrap">
+          <code className="font-mono text-xs text-white/60 bg-black/30 border border-white/5 rounded px-1.5 py-0.5">
+            {alias.aliasLower}
+          </code>
+          <ArrowRight size={12} className="text-purple-400/50 shrink-0" aria-hidden="true" />
+          <span className="text-sm font-bold text-purple-400 truncate">
+            {alias.canonicalName}
+          </span>
+        </div>
+        <span className="font-mono text-[10px] font-bold text-white/35 tracking-[0.2em] uppercase tabular-nums">
           {new Date(alias.createdAt).toLocaleDateString()}
           {alias.createdByName ? ` · ${alias.createdByName}` : ""}
         </span>
@@ -42,7 +49,8 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       <button
         onClick={remove}
         disabled={pending}
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/40 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
+        aria-label={`Remove the ${alias.aliasLower} alias`}
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/40 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
       >
         {pending ? <Loader2 size={10} className="animate-spin" /> : <Trash2 size={10} />}
         Remove

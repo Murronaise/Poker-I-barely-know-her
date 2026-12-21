@@ -34,7 +34,7 @@ export default function RestoreButton({ gameId }: { gameId: string }) {
     <button
       onClick={handleClick}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-11 rounded-lg bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/40 hover:border-cyan-400/70 hover:shadow-[0_0_14px_rgba(34,211,238,0.25)] text-cyan-300 font-black uppercase text-xs tracking-widest transition-[color,background-color,border-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none shrink-0"
     >
       {pending ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />}
       {pending ? "Restoring" : "Restore"}

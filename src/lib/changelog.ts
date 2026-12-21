@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.172",
+    date: "December 21, 2026",
+    summary: "Pay Winners, Player Merge and Restore Games join the Admin Console look",
+    items: [
+      { type: "improvement", adminOnly: true, text: "Pay Winners, Player Merge and Restore Games now match the rest of the Admin Console: an admin badge above each title, a faint grid behind the header, and lists laid out as panels with a header bar. Each keeps its own colour so you can tell them apart at a glance: green for paying out money, purple for merging names, cyan for restoring games." },
+      { type: "improvement", adminOnly: true, text: "Pay Winners: the progress box has a header showing what percentage is marked paid, and the note that the app never sends money itself now sits in its own box so it's easy to read. Each winner gets a strip down the left edge that turns green once they're fully paid, and the \"Mark paid\" buttons are green so they stand out. Amounts, PayPal links and \"settle the difference\" work exactly as before." },
+      { type: "improvement", adminOnly: true, text: "Player Merge and Restore Games: the add-alias form, the alias list and the bin of deleted games are laid out as panels with a count in the header. Removing an alias still asks you to confirm first, and a deleted game whose details can't be found gets an amber strip." },
+    ],
+  },
+  {
     version: "2.12.171",
     date: "December 21, 2026",
     summary: "Feedback, Site Activity and Attendance join the Admin Console look",
