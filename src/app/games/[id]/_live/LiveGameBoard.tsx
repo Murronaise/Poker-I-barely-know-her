@@ -1528,7 +1528,7 @@ export default function LiveGameBoard({
                 <th className="text-center px-2 py-2.5">Rebuy</th>
                 <th className="text-right px-2 py-2.5">
                   <span className="inline-flex items-center gap-1">
-                    <Pizza size={11} className="text-yellow-400/70" /> Food
+                    <Pizza size={11} className="text-pink-400/70" /> Food
                   </span>
                 </th>
                 <th className="text-right px-2 py-2.5">

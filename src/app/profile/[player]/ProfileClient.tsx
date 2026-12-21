@@ -659,7 +659,7 @@ export default function ProfileClient({
                               <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <Pizza size={11} className="text-yellow-400/60" aria-hidden="true" /><span className="sr-only">Food</span>
+                              <Pizza size={11} className="text-pink-400/60" aria-hidden="true" /><span className="sr-only">Food</span>
                               <span className="font-bold text-white/75">{formatMoney(s.food)}</span>
                             </span>
                           </div>

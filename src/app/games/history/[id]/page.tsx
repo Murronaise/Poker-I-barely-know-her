@@ -340,7 +340,7 @@ export default async function HistoricalGamePage({
                     <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
                     {f.label}
                   </dt>
-                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.35)]" : "text-white"}`}>
+                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.35)]" : "text-white"}`}>
                     {f.value}
                   </dd>
                 </div>

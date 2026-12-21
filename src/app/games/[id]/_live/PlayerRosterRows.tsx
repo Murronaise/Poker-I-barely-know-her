@@ -197,7 +197,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
         </div>
         <div className="flex flex-col gap-1">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/60">
-            <Pizza size={10} className="text-yellow-400/70" /> Food
+            <Pizza size={10} className="text-pink-400/70" /> Food
           </span>
           <div className="relative">
             <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>

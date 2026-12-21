@@ -518,7 +518,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
               <div className="flex justify-between border-t border-white/10 pt-1 text-white/60">
                 <span>Total Food:</span>
-                <span className="tabular-nums font-bold text-yellow-400/90">{formatMoney(totalFood)}</span>
+                <span className="tabular-nums font-bold text-pink-400/90">{formatMoney(totalFood)}</span>
               </div>
               
               {!isZeroSum && (

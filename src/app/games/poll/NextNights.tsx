@@ -77,7 +77,7 @@ function NightButton({
       <span aria-hidden="true" className="text-2xl font-black leading-none my-1">{date.getDate()}</span>
       <span
         aria-hidden="true"
-        className={`text-[10px] font-black leading-tight ${iAmIn ? "text-black/75" : yes > 0 ? "text-[#39FF14]" : "text-white/40"}`}
+        className={`text-[10px] font-black leading-tight ${iAmIn ? "text-black/75" : yes > 0 ? "text-[#39FF14]" : "text-white/55"}`}
       >
         {yes > 0 ? `${yes} in` : "No votes"}
       </span>
@@ -157,17 +157,9 @@ export function NextNights({
               {lit && (
                 <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
               )}
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2.5">
-                <h3 className="text-sm font-black uppercase tracking-wide text-white">
-                  {w.position === "first" ? "First" : "Last"} weekend of {month}
-                </h3>
-                {confirmed && (
-                  <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[#39FF14]">
-                    <Lock size={9} strokeWidth={3} aria-hidden="true" />
-                    Confirmed
-                  </span>
-                )}
-              </div>
+              <h3 className="mb-2.5 text-sm font-black uppercase tracking-wide text-white">
+                {w.position === "first" ? "First" : "Last"} weekend of {month}
+              </h3>
 
               <div className="grid grid-flow-col auto-cols-fr gap-1.5">
                 {w.nights.map((option) => (
@@ -186,7 +178,8 @@ export function NextNights({
               {/* mt-auto keeps the lines level across cards of different heights in the desktop row. */}
               <div className="mt-auto pt-2.5 flex items-center gap-2 min-w-0">
                 {voters.length > 0 && <Faces voters={voters} users={users} />}
-                <p className={`min-w-0 text-xs font-semibold leading-snug ${subject.length > 0 ? "text-white/75" : "text-white/50"}`}>
+                {confirmed && <Lock size={12} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-[#39FF14]" />}
+                <p className={`min-w-0 text-xs font-semibold leading-snug ${confirmed ? "text-[#39FF14]" : subject.length > 0 ? "text-white/75" : "text-white/60"}`}>
                   {weekendLine(confirmed, leaders, tallies.get(leaders[0]?.id)?.yes ?? 0, quorum)}
                 </p>
               </div>

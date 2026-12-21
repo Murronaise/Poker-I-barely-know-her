@@ -149,7 +149,7 @@ export default function ResultsBoard({
               >
                 <span className="whitespace-nowrap"><span className="text-white/50">IN</span> {formatCurrency(p.buyIn)}</span>
                 <span className="whitespace-nowrap"><span className="text-white/50">OUT</span> {formatCurrency(p.cashOut)}</span>
-                {p.food > 0 && <span className="whitespace-nowrap text-yellow-400/80"><span className="text-yellow-400/50">FOOD</span> {formatCurrency(p.food)}</span>}
+                {p.food > 0 && <span className="whitespace-nowrap text-pink-400/80"><span className="text-pink-400/50">FOOD</span> {formatCurrency(p.food)}</span>}
                 {!p.guest && (
                   <Link
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}

@@ -397,13 +397,13 @@ export default function GameHistoryDetails({
               </div>
               <div className="px-2 py-2.5 text-center min-w-0">
                 <p className="text-[11px] md:text-xs font-black text-white/55 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1">
-                  <Pizza size={10} className="text-yellow-400 shrink-0" /> Food
+                  <Pizza size={10} className="text-pink-400 shrink-0" /> Food
                 </p>
-                <p className="font-mono text-sm md:text-base font-black text-yellow-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
+                <p className="font-mono text-sm md:text-base font-black text-pink-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
               </div>
               <div className="px-2 py-2.5 text-center min-w-0 bg-[#39FF14]/[0.06]">
-                <p className="text-[11px] md:text-xs font-black text-[#39FF14]/70 uppercase tracking-widest mb-0.5">Total Pot</p>
-                <p className="font-mono text-sm md:text-base font-black text-[#39FF14] tabular-nums truncate drop-shadow-[0_0_8px_rgba(57,255,20,0.4)]">{formatCurrency(game.totalPot)}</p>
+                <p className="text-[11px] md:text-xs font-black text-cyan-400/70 uppercase tracking-widest mb-0.5">Total Pot</p>
+                <p className="font-mono text-sm md:text-base font-black text-cyan-400 tabular-nums truncate drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
 
