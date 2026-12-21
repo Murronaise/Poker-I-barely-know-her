@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.175",
+    date: "December 21, 2026",
+    summary: "The event log and the final results join the card-table look",
+    items: [
+      { type: "improvement", text: "The Events list on the live game screen now matches the Table Audit box above it: the same padded rail round green felt, with each event on its own slip with a coloured stripe down its side (green for buy-ins and rebuys, red for busts, cyan for level changes). Undone events are crossed out with a dashed \"undone\" tag, and edited ones get a yellow \"edited\" tag, so you can tell them apart at a glance." },
+      { type: "improvement", text: "The results screen after you end a game is laid out on the felt too. The standings sit on the table with a gold stripe for the night's top winner, green for everyone up and red for everyone down, and rows still waiting to be revealed look like face-down cards. The drumroll reveal plays just like before." },
+      { type: "improvement", text: "The buttons on the results screen now press down when you tap them, and the notes about uneven chip counts and one-night guests sit in their own sunk boxes with a coloured stripe." },
+    ],
+  },
+  {
     version: "2.12.174",
     date: "December 21, 2026",
     summary: "More of the live game screen joins the card-table look",

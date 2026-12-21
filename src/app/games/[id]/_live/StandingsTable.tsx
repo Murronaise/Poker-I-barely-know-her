@@ -23,7 +23,23 @@ export type RankedPlayer = PlayerState & { net: number };
 // Phones get two columns (name and result, with buy-in and cash-out underneath
 // the name) so nobody has to scroll sideways to see how they did.
 const COLUMNS = "grid grid-cols-[1fr_auto] sm:grid-cols-4 gap-4 px-5";
-const ROW = `${COLUMNS} py-3 items-center hover:bg-white/5 transition-colors`;
+const ROW = `${COLUMNS} py-3 items-center hover:bg-white/[0.04] transition-colors`;
+
+// Look: the last hand laid on the felt. Each seat carries a stripe down its
+// left edge — gold for the night's top spot, green for anyone up, red for
+// anyone down — so the table reads at a glance.
+function rowClass(p: RankedPlayer, first: boolean) {
+  const stripe = first && p.net > 0
+    ? "before:bg-yellow-400 before:shadow-[0_0_10px_rgba(250,204,21,0.7)]"
+    : p.net > 0
+      ? "before:bg-[#39FF14]/70"
+      : p.net < 0
+        ? "before:bg-red-400/60"
+        : "before:bg-white/20";
+  return `relative ${ROW} before:absolute before:left-0 before:inset-y-2 before:w-[3px] before:rounded-r-full ${stripe}${
+    first && p.net > 0 ? " bg-[linear-gradient(90deg,rgba(250,204,21,0.07),transparent_60%)]" : ""
+  }`;
+}
 
 function RowCells({
   player: p,
@@ -116,7 +132,8 @@ function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean
           Drumroll…
         </motion.div>
       ) : (
-        <div className="h-2.5 flex-1 rounded-full bg-white/[0.06]" />
+        // Face-down: a strip of card-back crosshatch waiting its turn.
+        <div className="h-2.5 flex-1 rounded-full border border-white/[0.06] bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.06)_0_4px,transparent_4px_8px)]" />
       )}
     </motion.div>
   );
@@ -163,23 +180,28 @@ export default function StandingsTable({
         <AchievementBurst originTop={burstTop} amount={0.6} onDone={() => setBurstTop(null)} />
       )}
       <div
-        className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+        className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.34),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] p-2"
         onClick={revealing ? onRevealDone : undefined}
         data-revealing={revealing || undefined}
       >
+        {/* Stitched seam just inside the rail */}
+        <div
+          aria-hidden
+          className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
+        />
         <div className="overflow-x-auto">
           <div className="sm:min-w-[560px]">
-            <div className={`${COLUMNS} py-3 border-b border-white/10 bg-black/40 text-sm font-bold text-white/40 uppercase tracking-wider`}>
+            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-[11px] font-bold text-white/45 uppercase tracking-widest`}>
               <div>Player</div>
               <div className="hidden sm:block text-right">Buy-in</div>
               <div className="hidden sm:block text-right">Cash Out</div>
-              <div className="text-right text-[#39FF14]">Game Profit</div>
+              <div className="text-right text-[#39FF14]/90">Game Profit</div>
             </div>
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-dashed divide-white/[0.08]">
               {ranked.map((p, i) => {
                 if (!revealing) {
                   return (
-                    <div key={p.name} className={ROW}>
+                    <div key={p.name} className={rowClass(p, i === 0)}>
                       <RowCells player={p} first={i === 0} />
                     </div>
                   );
@@ -201,7 +223,7 @@ export default function StandingsTable({
                     {/* Rows drop in from just above (never below or wider, so
                         the scroll container doesn't flash a scrollbar). */}
                     <motion.div
-                      className={`relative ${ROW}`}
+                      className={rowClass(p, i === 0)}
                       initial={{ opacity: 0, y: -10, scale: winner ? 0.85 : 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ delay: at, type: "spring", stiffness: 420, damping: 30 }}
