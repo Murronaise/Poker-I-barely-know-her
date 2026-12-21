@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.170",
+    date: "December 21, 2026",
+    summary: "The Admin page now looks like a control room",
+    items: [
+      { type: "improvement", adminOnly: true, text: "The Admin page is now an Admin Console: a cyan \"Restricted · Admin clearance\" badge up top, a faint grid behind the header, and every tool tile numbered 01, 02, 03 and so on. Tiles light up cyan with a glowing edge when you hover them. Every tool still goes to the same place." },
+      { type: "improvement", adminOnly: true, text: "Auto-confirm Rules, Co-hosts, Leftover Live Games and Test Games share the same look: a small admin badge above each title, and lists laid out as console panels with a header bar." },
+      { type: "improvement", adminOnly: true, text: "Auto-confirm Rules shows whether your numbers are saved, unsaved or invalid, and what's currently saved under each box. Co-hosts shows how many admins and players there are at the top, and asks you to confirm any change in a clearly marked yellow box. Make admin stays green and Remove admin stays red." },
+      { type: "improvement", adminOnly: true, text: "Leftover Live Games shows how many abandoned tables it found, or \"All clear\" when there are none. Test Games shows how many games there are and how many have ended, and a player's results table uses monospaced numbers so they line up. Discard and Delete still ask before anything is removed." },
+    ],
+  },
+  {
     version: "2.12.169",
     date: "December 20, 2026",
     summary: "Watching the game now feels like watching it on TV",

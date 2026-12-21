@@ -163,24 +163,37 @@ export default async function AdminHubPage() {
   if (!userIsAdmin) redirect("/");
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <div className="max-w-4xl mx-auto">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+      {/* Faint console grid behind the header, fading out downwards. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div className="relative max-w-5xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
 
-        <div className="flex items-center gap-3 mb-8 animate-fade-up">
-          <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30">
-            <Shield className="text-cyan-400" size={22} aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Admin
+        <header className="mb-8 animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)] animate-pulse" aria-hidden="true" />
+            Restricted · Admin clearance
+          </span>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shadow-[0_0_18px_rgba(34,211,238,0.2)] shrink-0">
+              <Shield className="text-cyan-400" size={22} aria-hidden="true" />
+            </div>
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
+              Admin <span className="text-cyan-400">Console</span>
             </h1>
-            <p className="text-white/50 text-base mt-2">
-              Everything only you can do, in one place. Settling up lives on each game&apos;s page.
-            </p>
           </div>
-        </div>
+          <p className="text-white/50 text-base mt-3 max-w-2xl">
+            Everything only you can do, in one place. Settling up lives on each game&apos;s page.
+          </p>
+        </header>
 
+        <h2 className="mb-3 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/70">
+          <span>Status</span>
+          <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
           <Suspense fallback={<CardSkeleton />}>
             <MoneyCard sb={sb} />
@@ -203,22 +216,36 @@ export default async function AdminHubPage() {
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
-            <h2 className="text-xs font-black tracking-widest uppercase text-white/40 mb-3">
-              {section.title}
+            <h2 className="mb-3 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/70">
+              <span>{section.title}</span>
+              <span className="text-white/25">[{section.tools.length}]</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {section.tools.map((tool, toolIndex) => {
                 const Icon = tool.icon;
                 const delay = `${(sectionIndex * 3 + toolIndex) * 50}ms`;
+                // Running tile number across sections, shown as a
+                // console-style index code (01, 02, ...) on each tile.
+                const offset = SECTIONS.slice(0, sectionIndex).reduce((n, sec) => n + sec.tools.length, 0);
+                const code = String(offset + toolIndex + 1).padStart(2, "0");
                 const className =
-                  "group animate-fade-up flex items-center gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(57,255,20,0.15)] transition-[border-color,background-color,box-shadow] min-h-11";
+                  "group relative overflow-hidden animate-fade-up flex items-start gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(34,211,238,0.15)] transition-[border-color,background-color,box-shadow] min-h-11";
                 const content = (
                   <>
+                    {/* Left edge status rail lights up on hover. */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-cyan-400/0 group-hover:bg-cyan-400 group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-colors"
+                    />
                     <span className={`p-2.5 rounded-xl border shrink-0 ${tool.tone}`}>
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-base font-black tracking-wide uppercase group-hover:text-[#39FF14] transition-colors">
+                      <span className="block font-mono text-[10px] font-bold tracking-[0.2em] text-white/30 group-hover:text-cyan-300/80 transition-colors">
+                        {tool.download ? `${code} · DOWNLOAD` : code}
+                      </span>
+                      <span className="block text-base font-black tracking-wide uppercase group-hover:text-cyan-300 transition-colors">
                         {tool.title}
                       </span>
                       <span className="block text-sm text-white/50">{tool.blurb}</span>
@@ -227,13 +254,13 @@ export default async function AdminHubPage() {
                       <Download
                         size={18}
                         aria-hidden="true"
-                        className="text-white/30 group-hover:text-[#39FF14] transition-colors shrink-0"
+                        className="self-center text-white/30 group-hover:text-cyan-300 transition-colors shrink-0"
                       />
                     ) : (
                       <ChevronRight
                         size={18}
                         aria-hidden="true"
-                        className="text-white/30 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
+                        className="self-center text-white/30 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
                       />
                     )}
                   </>
@@ -266,6 +293,10 @@ export default async function AdminHubPage() {
             </div>
           </section>
         ))}
+
+        <p className="mt-2 mb-4 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-white/20">
+          Session verified · admin only
+        </p>
       </div>
     </main>
   );
