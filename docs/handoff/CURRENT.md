@@ -2,12 +2,12 @@
 
 ## Live state
 
-- Live site version: **v2.12.178** (confirmed live after a push earlier today).
-- Local `main` is **3 commits ahead of `origin/main`, NOT pushed**:
-  - `c0390e4` "Fix Hand Helper threat descriptions to verify, not just pattern-match" — adds changelog entry v2.12.179, full `npm run check` passed, live-verified in browser.
+- Live site version: **v2.12.180** — pushed (`0a60740`) and confirmed deployed (GitHub commit-status `success`).
+- The whole Hand Helper threat-description bug chain from this handoff is now shipped:
+  - `c0390e4` "Fix Hand Helper threat descriptions to verify, not just pattern-match" — v2.12.179.
   - `3e08fb6` "WIP: require grounding, not just exhaustiveness, for threat wildcards" — the grounding fix itself.
-  - `af8b6ad` "Add regression test and changelog entry for the threat-grounding fix" — **picked up this handoff and finished it**: added a regression test (`poker-hand.test.ts`, the King/High-Card case), added changelog entry **v2.12.180**, and `npm run check` now passes clean (all 4 steps, fresh `.next`). Toby separately had someone run an independent 5-hand test pass against this exact fix (pasted into chat) — 4.5/5, and the one "bug" they flagged (Two Pair missing from hand 1's threat list) was checked computationally and confirmed correct, not a gap: every two-pair-making combo on that board escalates to a straight, because the board itself (9-10-J-Q-K) is five consecutive ranks.
-  - This WIP chain is now **fully verified and ready to ship** — nothing left to do before pushing except get the go-ahead.
+  - `af8b6ad` / `0a60740` — regression test (`poker-hand.test.ts`, the King/High-Card case) + changelog entry v2.12.180. Toby separately had someone run an independent 5-hand test pass against this fix (pasted into chat) — 4.5/5, and the one "bug" they flagged (Two Pair missing from hand 1's threat list) was checked computationally and confirmed correct, not a gap: every two-pair-making combo on that board escalates to a straight, because the board itself (9-10-J-Q-K) is five consecutive ranks.
+- `main` is clean and matches `origin/main`. Nothing queued.
 - Do not push to `origin/main` without the user's explicit "Push it" — standing rule, no exception.
 
 ## In progress: Hand Helper "Could lose to" threat-description bugs
@@ -34,13 +34,11 @@ Toby has been live-testing the Hand Helper's "Could lose to" feature (in `src/li
 
 ## Waiting on Toby
 
-- Whether to push `c0390e4` + `3e08fb6` + `af8b6ad` (3 commits, local `main` only) to `origin/main`. Everything that was blocking this is now done (see Live state above) — this is purely waiting on the go-ahead, not on more work.
+Nothing. The Hand Helper bug chain is shipped and live (v2.12.180). No open questions.
 
 ## Next steps (in order)
 
-1. Ask Toby "Push it?" and push once he says so.
-2. Poll the GitHub commit-status API for the pushed SHA until it reports success, then spot-check the live Hand Helper (or just trust `npm run check` + the two independent verification passes already done, if usage is tight).
-3. Continue wherever Toby points next — nothing else is queued from this bug chain.
+Nothing queued from this bug chain — it's done. Whatever Toby asks for next.
 
 ## Watch out
 
