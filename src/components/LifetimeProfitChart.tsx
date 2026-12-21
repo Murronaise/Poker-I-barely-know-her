@@ -202,19 +202,19 @@ export default function LifetimeProfitChart({ players, games }: Props) {
 
   if (!isMounted) {
     content = (
-      <div className="w-full h-full flex items-center justify-center text-white/50 font-bold">
+      <div className="w-full h-full flex items-center justify-center text-white/60 font-bold">
         LOADING...
       </div>
     );
   } else if (chartData.length === 0) {
     content = (
-      <div className="w-full h-full flex flex-col items-center justify-center text-white/40">
+      <div className="w-full h-full flex flex-col items-center justify-center text-white/55">
         <div className="relative mb-4 opacity-30">
           <Coins size={64} className="text-white" />
           <TrendingUp size={24} className="absolute -bottom-2 -right-2 text-[#39FF14]" />
         </div>
         <p className="text-sm font-bold tracking-widest uppercase">No Session Data Yet</p>
-        <p className="text-xs text-white/50 mt-2 text-center max-w-[250px]">
+        <p className="text-xs text-white/60 mt-2 text-center max-w-[250px]">
           Play your first session to see player profit rankings here.
         </p>
       </div>

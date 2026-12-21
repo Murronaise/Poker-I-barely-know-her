@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.188",
+    date: "December 21, 2026",
+    summary: "Easier to read, and a few loose ends tidied",
+    items: [
+      { type: "improvement", category: "Design", text: "Small and faint grey text is bigger and brighter across the app, so it's easier to read at a dim poker table." },
+      { type: "improvement", category: "Dashboard", text: "On phones, Home's award cards now stop on one whole card at a time instead of drifting past half cut off." },
+      { type: "improvement", category: "Design", text: "The Games and Players pages have new headers to match the rest of the app, and the pictures on the stat tiles no longer run into the numbers." },
+      { type: "fix", category: "Games", text: "Average Duration and Most Active Day on the Games page are now worked out from the games we've actually played. Before, they always said 2h 45m and Friday." },
+      { type: "fix", category: "Profile", text: "The Night by Night chart no longer shows a stray scrollbar when every night already fits." },
+    ],
+  },
+  {
     version: "2.12.187",
     date: "December 21, 2026",
     summary: "Your year in poker, as a story",

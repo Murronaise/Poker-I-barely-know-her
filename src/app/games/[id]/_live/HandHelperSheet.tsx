@@ -84,8 +84,8 @@ function CardRow({
   return (
     <div className={`${WELL} px-3 pt-2 pb-2.5`}>
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-[10px] font-black uppercase tracking-widest text-white/45">{title}</span>
-        <span className="text-[10px] font-bold tabular-nums text-white/30">
+        <span className="text-[10px] font-black uppercase tracking-widest text-white/60">{title}</span>
+        <span className="text-[10px] font-bold tabular-nums text-white/50">
           {cards.length}/{max}
         </span>
       </div>
@@ -118,7 +118,7 @@ function CardRow({
           {groups.map((g, i) => (
             <div
               key={i}
-              className="text-[9px] font-bold uppercase tracking-wider text-white/30 text-center border-t border-dashed border-white/10 pt-0.5"
+              className="text-[9px] font-bold uppercase tracking-wider text-white/50 text-center border-t border-dashed border-white/10 pt-0.5"
               style={{ width: g.count * 44 + (g.count - 1) * 6 }}
             >
               {g.label}
@@ -152,7 +152,7 @@ function StrengthMeter({
 
   return (
     <div className="mt-4">
-      <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">
+      <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-widest text-white/55 mb-2">
         <span>Where you stand</span>
         <span className="text-right">
           {atCeiling ? "You have the best possible hand" : `Board tops out at ${categoryName(ceiling)}`}
@@ -239,10 +239,10 @@ function ThreatRow({ index, threat }: { index: number; threat: ThreatInfo }) {
         <div className="text-xs font-black" style={{ color }}>
           {threat.label}
         </div>
-        <div className="text-[11px] text-white/50 truncate">{threat.reason}</div>
+        <div className="text-[11px] text-white/60 truncate">{threat.reason}</div>
       </div>
       <span
-        className="ml-auto shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-black/45 border border-white/[0.07] text-white/45 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]"
+        className="ml-auto shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-black/45 border border-white/[0.07] text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]"
       >
         {threat.likelihood}
       </span>
@@ -340,7 +340,7 @@ export default function HandHelperSheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+            className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
           >
             <X size={20} />
           </button>
@@ -350,7 +350,7 @@ export default function HandHelperSheet({
               <Spade size={18} className="text-[#39FF14]" fill="currentColor" />
             </div>
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/45">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60">
                 <EyeOff size={11} className="text-[#39FF14]/80" /> Your hand only
               </p>
               <h2 id="hand-helper-title" className="text-base font-black uppercase tracking-widest">
@@ -358,7 +358,7 @@ export default function HandHelperSheet({
               </h2>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-white/50">
+          <p className="mt-2 text-[11px] text-white/60">
             Private to this device — nobody else sees what you enter.
           </p>
 
@@ -373,7 +373,7 @@ export default function HandHelperSheet({
                 className={`flex-1 min-h-9 rounded-lg text-xs font-black uppercase tracking-widest transition-all ${
                   variant === v
                     ? "border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)]"
-                    : "border border-transparent text-white/50 hover:text-white/80"
+                    : "border border-transparent text-white/60 hover:text-white/80"
                 }`}
               >
                 {v === "omaha" ? "Omaha" : "Hold'em"}
@@ -456,7 +456,7 @@ export default function HandHelperSheet({
                       })()}
                     </motion.div>
                     <div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-white/40">
+                      <div className="text-[10px] font-black uppercase tracking-widest text-white/55">
                         Your best hand
                       </div>
                       <div className="text-base font-black -mt-0.5" style={{ color: RESULT_TIER[result.category].color }}>
@@ -487,7 +487,7 @@ export default function HandHelperSheet({
                   </div>
                   <div className="relative flex items-center gap-1.5 mt-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14] shrink-0" style={{ boxShadow: "0 0 4px rgba(57,255,20,0.8)" }} />
-                    <span className="text-[10px] text-white/35">your cards</span>
+                    <span className="text-[10px] text-white/50">your cards</span>
                   </div>
                 </motion.div>
               ) : (
@@ -496,7 +496,7 @@ export default function HandHelperSheet({
                   initial={reduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-3 text-center text-sm text-white/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
+                  className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-3 text-center text-sm text-white/60 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
                 >
                   {missing}
                 </motion.div>
@@ -508,7 +508,7 @@ export default function HandHelperSheet({
                 <StrengthMeter current={threats.current.category} ceiling={threats.ceiling} threats={threats.threats} />
                 {threats.threats.length > 0 ? (
                   <div className="mt-4">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-1.5">
+                    <div className="text-[10px] font-black uppercase tracking-widest text-white/55 mb-1.5">
                       Could lose to
                     </div>
                     <div className="flex flex-col gap-1.5">
@@ -518,14 +518,14 @@ export default function HandHelperSheet({
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-4 text-xs text-white/35">Nobody can beat this hand right now.</p>
+                  <p className="mt-4 text-xs text-white/50">Nobody can beat this hand right now.</p>
                 )}
               </>
             )}
 
             {outs && outs.length > 0 && (
               <div className="mt-3">
-                <div className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-1.5">
+                <div className="text-[10px] font-black uppercase tracking-widest text-white/55 mb-1.5">
                   Drawing to
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -548,7 +548,7 @@ export default function HandHelperSheet({
             )}
 
             {outs && outs.length === 0 && (
-              <p className="mt-3 text-xs text-white/35">No cards left that improve this hand.</p>
+              <p className="mt-3 text-xs text-white/50">No cards left that improve this hand.</p>
             )}
           </div>
 

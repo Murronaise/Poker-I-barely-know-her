@@ -95,7 +95,7 @@ export function TicketDateStub({
     >
       {stub ? (
         <>
-          <span className={`text-[9px] font-black tracking-[0.18em] ${latest ? "text-[#39FF14]" : "text-white/45"}`}>
+          <span className={`text-[10px] font-black tracking-[0.18em] ${latest ? "text-[#39FF14]" : "text-white/60"}`}>
             {stub.month}
           </span>
           <span className="text-[22px] leading-none font-black tabular-nums text-white my-0.5">{stub.day}</span>
@@ -104,13 +104,13 @@ export function TicketDateStub({
               LATEST
             </span>
           ) : (
-            <span className="text-[9px] font-bold tracking-[0.14em] text-white/35">
+            <span className="text-[10px] font-bold tracking-[0.14em] text-white/50">
               {foot === "year" ? stub.year : stub.weekday}
             </span>
           )}
         </>
       ) : (
-        <span className="px-1 text-center text-[10px] font-bold leading-tight text-white/70">{date}</span>
+        <span className="px-1 text-center text-[11px] font-bold leading-tight text-white/70">{date}</span>
       )}
     </div>
   );
@@ -186,7 +186,7 @@ export function PotGauge({
         <span className="text-[11px] font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
           {potLabel}
         </span>
-        <span className="text-[8px] font-bold tracking-[0.2em] text-white/30">POT</span>
+        <span className="text-[10px] font-bold tracking-[0.2em] text-white/50">POT</span>
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ const getProviderStyle = (provider: PaymentProvider): string => {
       // Hot coral / orange Monzo theme
       return "bg-[#ff4f5a]/10 border-[#ff4f5a]/30 text-[#ff4f5a] hover:bg-[#ff4f5a]/20 hover:border-[#ff4f5a] hover:text-[#ff7880] shadow-[0_0_12px_rgba(255,79,90,0.08)]";
     default:
-      return "bg-white/5 border-white/10 text-white/50 hover:bg-white/10";
+      return "bg-white/5 border-white/10 text-white/60 hover:bg-white/10";
   }
 };
 
@@ -78,7 +78,7 @@ function PaymentBreakdown({
   ].filter((part) => part.pence > 0);
 
   return (
-    <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-3 text-xs text-white/40 font-mono">
+    <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-3 text-xs text-white/55 font-mono">
       <span>Breakdown:</span>
       <span className="flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
         {parts.map((part) => (
@@ -333,7 +333,7 @@ export default function GameHistoryDetails({
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs md:text-sm font-black tracking-widest uppercase rounded-xl transition-all duration-200 ${
             activeTab === "standings"
               ? "bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.15)]"
-              : "border border-transparent text-white/40 hover:text-white"
+              : "border border-transparent text-white/55 hover:text-white"
           }`}
         >
           <Crown size={16} />
@@ -344,7 +344,7 @@ export default function GameHistoryDetails({
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs md:text-sm font-black tracking-widest uppercase rounded-xl transition-all duration-200 ${
             activeTab === "payments"
               ? "bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.18)]"
-              : "border border-transparent text-white/40 hover:text-white"
+              : "border border-transparent text-white/55 hover:text-white"
           }`}
         >
           <ArrowRightSquare size={16} />
@@ -359,13 +359,13 @@ export default function GameHistoryDetails({
             {/* Box-score header */}
             <div className="hidden md:flex items-end justify-between gap-4 border-b border-white/10 pb-4 mb-1">
               <div>
-                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#39FF14]/70">Final · Box score</p>
+                <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[#39FF14]/70">Final · Box score</p>
                 <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <Crown className="text-yellow-400" size={20} />
                   Game Standings
                 </h2>
               </div>
-              <p className="text-xs text-white/45">Final leaderboard and performance breakdown</p>
+              <p className="text-xs text-white/60">Final leaderboard and performance breakdown</p>
             </div>
 
             <ResultsBoard rows={ranked} avatarMap={avatarMap} />
@@ -392,17 +392,17 @@ export default function GameHistoryDetails({
             {/* Totals: a scoreboard strip under the box score */}
             <div className="grid grid-cols-3 rounded-xl border border-white/10 bg-black/35 divide-x divide-white/10 overflow-hidden">
               <div className="px-2 py-2.5 text-center min-w-0">
-                <p className="text-[10px] md:text-xs font-black text-white/40 uppercase tracking-widest mb-0.5">Buy-ins</p>
+                <p className="text-[11px] md:text-xs font-black text-white/55 uppercase tracking-widest mb-0.5">Buy-ins</p>
                 <p className="font-mono text-sm md:text-base font-black text-white/85 tabular-nums truncate">{formatCurrency(totalBuyIn)}</p>
               </div>
               <div className="px-2 py-2.5 text-center min-w-0">
-                <p className="text-[10px] md:text-xs font-black text-white/40 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1">
+                <p className="text-[11px] md:text-xs font-black text-white/55 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1">
                   <Pizza size={10} className="text-yellow-400 shrink-0" /> Food
                 </p>
                 <p className="font-mono text-sm md:text-base font-black text-yellow-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
               </div>
               <div className="px-2 py-2.5 text-center min-w-0 bg-[#39FF14]/[0.06]">
-                <p className="text-[10px] md:text-xs font-black text-[#39FF14]/70 uppercase tracking-widest mb-0.5">Total Pot</p>
+                <p className="text-[11px] md:text-xs font-black text-[#39FF14]/70 uppercase tracking-widest mb-0.5">Total Pot</p>
                 <p className="font-mono text-sm md:text-base font-black text-[#39FF14] tabular-nums truncate drop-shadow-[0_0_8px_rgba(57,255,20,0.4)]">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
@@ -439,12 +439,12 @@ export default function GameHistoryDetails({
             {/* Payments Header */}
             <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-4 mb-1 flex-wrap gap-2">
               <div>
-                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-cyan-300/70">Settlement · Till slip</p>
+                <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-cyan-300/70">Settlement · Till slip</p>
                 <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <ArrowRightSquare className="text-cyan-400" size={20} />
                   Ledger
                 </h2>
-                <p className="text-xs text-white/50 mt-0.5">Admin-collects-all settlements</p>
+                <p className="text-xs text-white/60 mt-0.5">Admin-collects-all settlements</p>
               </div>
               {userIsAdmin && (
                 <div className="shrink-0 flex flex-wrap items-center gap-2">
@@ -486,7 +486,7 @@ export default function GameHistoryDetails({
             )}
 
             {settlements.length === 0 && payouts.length === 0 ? (
-              <p className="font-mono text-sm text-white/40 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
+              <p className="font-mono text-sm text-white/55 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
                 No payments required for this session
               </p>
             ) : (
@@ -500,7 +500,7 @@ export default function GameHistoryDetails({
                     count={settlements.length}
                   />
                   {settlements.length === 0 ? (
-                    <p className="font-mono text-xs text-white/50 py-6 text-center">
+                    <p className="font-mono text-xs text-white/60 py-6 text-center">
                       No incoming payments pending
                     </p>
                   ) : (
@@ -541,7 +541,7 @@ export default function GameHistoryDetails({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-black text-white truncate">{s.from}</p>
-                                  <p className="font-mono text-[11px] text-white/40 uppercase tracking-widest">
+                                  <p className="font-mono text-[11px] text-white/55 uppercase tracking-widest">
                                     owes {s.to}
                                   </p>
                                 </div>
@@ -559,7 +559,7 @@ export default function GameHistoryDetails({
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {providers.length > 0 && !meta ? (
                                   <>
-                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/50 mr-1">
+                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/60 mr-1">
                                       Pay:
                                     </span>
                                     {providers.map((provider) => {
@@ -593,7 +593,7 @@ export default function GameHistoryDetails({
                               {/* Right part: action button */}
                               <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
                                 {isDeleted ? (
-                                  <span className="text-xs font-black tracking-widest uppercase text-white/50">
+                                  <span className="text-xs font-black tracking-widest uppercase text-white/60">
                                     Payments locked — game deleted
                                   </span>
                                 ) : (
@@ -636,7 +636,7 @@ export default function GameHistoryDetails({
                     </div>
                   )}
                   {payouts.length === 0 ? (
-                    <p className="font-mono text-xs text-white/50 py-6 text-center">
+                    <p className="font-mono text-xs text-white/60 py-6 text-center">
                       No outgoing payouts pending
                     </p>
                   ) : (
@@ -688,7 +688,7 @@ export default function GameHistoryDetails({
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {providers.length > 0 && !meta ? (
                                   <>
-                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/50 mr-1">
+                                    <span className="font-mono text-xs font-black tracking-widest uppercase text-white/60 mr-1">
                                       Pay:
                                     </span>
                                     {providers.map((provider) => {
@@ -722,7 +722,7 @@ export default function GameHistoryDetails({
                               {/* Right part: Action button */}
                               <div className="shrink-0">
                                 {isDeleted ? (
-                                  <span className="text-xs font-black tracking-widest uppercase text-white/50">
+                                  <span className="text-xs font-black tracking-widest uppercase text-white/60">
                                     Payments locked — game deleted
                                   </span>
                                 ) : (
@@ -780,7 +780,7 @@ function ReceiptHead({
   const color = tone === "red" ? "text-red-400" : "text-[#39FF14]";
   return (
     <div className="px-3.5 pt-3 pb-2.5 border-b-2 border-double border-white/15">
-      <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/30 text-center">
+      <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-white/50 text-center">
         ** Poker night receipt **
       </p>
       <h3 className={`mt-1.5 flex items-center justify-between gap-2 font-mono text-xs font-black tracking-wider uppercase ${color}`}>
@@ -788,7 +788,7 @@ function ReceiptHead({
           {icon}
           <span className="truncate">{title}</span>
         </span>
-        <span className="shrink-0 text-white/40 tabular-nums">
+        <span className="shrink-0 text-white/55 tabular-nums">
           {count} {count === 1 ? "line" : "lines"}
         </span>
       </h3>

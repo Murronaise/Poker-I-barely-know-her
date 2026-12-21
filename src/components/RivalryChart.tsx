@@ -101,7 +101,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
                 <span className="font-bold text-white/90 truncate max-w-[7rem]">{name}</span>
                 <span className="ml-auto pl-3 font-black text-white">{formatCurrency(total, true)}</span>
                 {p.n > 0 && (
-                  <span className="text-white/50 text-xs">({formatCurrency(net, true)})</span>
+                  <span className="text-white/60 text-xs">({formatCurrency(net, true)})</span>
                 )}
               </div>
             );
@@ -112,7 +112,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
                   className="pointer-events-none absolute top-0 inset-x-3 h-px"
                   style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
                 />
-                <p className="text-xs font-black tracking-widest uppercase text-white/50 mb-2">
+                <p className="text-xs font-black tracking-widest uppercase text-white/60 mb-2">
                   {p.n === 0 ? "Start" : `Game ${p.n} · ${p.date}`}
                 </p>
                 <div className="flex flex-col gap-1">

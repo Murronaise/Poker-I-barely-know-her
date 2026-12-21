@@ -132,12 +132,12 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft size={14} className="text-[#39FF14]" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/50">
+                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
                   They owe you
                 </p>
                 <p className="text-base md:text-lg font-black text-[#39FF14] tabular-nums">
                   {formatPence(owedToYouPence)}
-                  <span className="text-white/50 font-medium text-xs ml-1.5">
+                  <span className="text-white/60 font-medium text-xs ml-1.5">
                     · {owedToYouCount}
                   </span>
                 </p>
@@ -148,12 +148,12 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowUpRight size={14} className="text-red-400" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/50">
+                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
                   You owe
                 </p>
                 <p className="text-base md:text-lg font-black text-red-400 tabular-nums">
                   {formatPence(youOwePence)}
-                  <span className="text-white/50 font-medium text-xs ml-1.5">
+                  <span className="text-white/60 font-medium text-xs ml-1.5">
                     · {youOweCount}
                   </span>
                 </p>

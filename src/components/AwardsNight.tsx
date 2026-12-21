@@ -68,13 +68,13 @@ export default function AwardsNight({
             <Sparkles className="text-[#39FF14] absolute -top-1.5 -right-1.5" size={12} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-[0.3em] uppercase text-yellow-400/80">
+            <p className="text-[11px] font-black tracking-[0.3em] uppercase text-yellow-400/80">
               The awards · {total} {total === 1 ? "slide" : "slides"}
             </p>
             <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1 break-words">
               {heading ?? `${year} Awards Night`}
             </h2>
-            {subtitle && <p className="text-xs text-white/50 mt-1.5 break-words">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-white/60 mt-1.5 break-words">{subtitle}</p>}
           </div>
         </div>
         {shareButton ?? (year !== undefined && <ShareAwardsButton year={year} />)}
@@ -121,7 +121,7 @@ export default function AwardsNight({
                       {a.title}
                     </p>
                   </div>
-                  <span className="text-[10px] font-black tracking-widest text-white/30 tabular-nums shrink-0">
+                  <span className="text-[11px] font-black tracking-widest text-white/50 tabular-nums shrink-0">
                     {pad(i + 1)}/{pad(total)}
                   </span>
                 </div>
@@ -132,7 +132,7 @@ export default function AwardsNight({
                 >
                   {a.stat}
                 </p>
-                <p className="relative text-xs text-white/55 mt-2 break-words">{a.detail}</p>
+                <p className="relative text-xs text-white/65 mt-2 break-words">{a.detail}</p>
 
                 <div className="relative mt-auto pt-4">
                   <div className="flex items-center gap-3 min-w-0 pt-3 border-t border-white/10">
@@ -143,13 +143,13 @@ export default function AwardsNight({
                       className={`rounded-full border-2 shrink-0 ${s.border}`}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-black tracking-[0.25em] uppercase text-white/35">Goes to</p>
+                      <p className="text-[11px] font-black tracking-[0.25em] uppercase text-white/50">Goes to</p>
                       <p className={`font-black text-white truncate leading-tight ${hero ? "text-2xl md:text-3xl" : "text-lg"}`}>
                         {a.player}
                       </p>
                     </div>
                   </div>
-                  <p className="text-xs italic text-white/45 mt-2.5 break-words">&ldquo;{a.quip}&rdquo;</p>
+                  <p className="text-xs italic text-white/60 mt-2.5 break-words">&ldquo;{a.quip}&rdquo;</p>
                 </div>
               </Link>
             </motion.div>

@@ -91,7 +91,7 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
         <h2 className="text-sm md:text-base font-black tracking-widest uppercase">
           Achievements
         </h2>
-        <span className="text-xs font-bold tracking-widest uppercase text-white/50 ml-1 tabular-nums">
+        <span className="text-xs font-bold tracking-widest uppercase text-white/60 ml-1 tabular-nums">
           {unlockedCount} / {badges.length}
         </span>
       </div>
@@ -127,14 +127,14 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
                   {b.unlocked ? (
                     <Icon size={14} className={tokens.iconColor} />
                   ) : (
-                    <Lock size={14} className="text-white/30" />
+                    <Lock size={14} className="text-white/50" />
                   )}
                 </div>
                 {/* Wraps instead of ellipsizing: 2-up badges at 375px only
                     leave ~90px for names like "Comeback Kid". */}
                 <h3
                   className={`min-w-0 text-xs md:text-sm font-black tracking-wider sm:tracking-widest uppercase leading-tight break-words ${
-                    b.unlocked ? "text-white/90" : "text-white/40"
+                    b.unlocked ? "text-white/90" : "text-white/55"
                   }`}
                 >
                   {b.name}
@@ -142,7 +142,7 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
               </div>
               <p
                 className={`text-xs leading-snug line-clamp-3 ${
-                  b.unlocked ? "text-white/60" : "text-white/30"
+                  b.unlocked ? "text-white/60" : "text-white/50"
                 }`}
               >
                 {b.description}

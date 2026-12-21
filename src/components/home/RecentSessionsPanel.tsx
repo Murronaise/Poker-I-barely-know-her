@@ -72,7 +72,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
         </div>
         <Link
           href="/games"
-          className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
         >
           View All
           <ChevronRight size={12} />
@@ -134,7 +134,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           <p className="text-[13px] font-bold text-white/90 truncate">{s.winner.name}</p>
                           {s.story && (
                             <span
-                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-[8px] font-black uppercase tracking-wider ${s.story.className}`}
+                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-[10px] font-black uppercase tracking-wider ${s.story.className}`}
                             >
                               {s.story.label}
                             </span>
@@ -162,19 +162,19 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           style={{ width: `${sharePct}%` }}
                         />
                       </div>
-                      <span className="shrink-0 text-[10px] font-bold tabular-nums text-white/45">
+                      <span className="shrink-0 text-[11px] font-bold tabular-nums text-white/60">
                         {sharePct}% of pot
                       </span>
                     </div>
 
-                    <div className="mt-1.5 flex items-center gap-x-2 gap-y-1 text-[11px] text-white/45 min-w-0">
+                    <div className="mt-1.5 flex items-center gap-x-2 gap-y-1 text-[11px] text-white/60 min-w-0">
                       <span className="inline-flex items-center gap-1 shrink-0">
-                        <Clock size={10} className="text-white/30" />
+                        <Clock size={10} className="text-white/50" />
                         <span className="font-mono">{s.duration}</span>
                       </span>
                       <span className="font-mono truncate">{s.blinds}</span>
                       <span className="inline-flex items-center gap-0.5 shrink-0">
-                        <Users size={10} className="text-white/30" />
+                        <Users size={10} className="text-white/50" />
                         {s.playerCount}
                       </span>
                     </div>

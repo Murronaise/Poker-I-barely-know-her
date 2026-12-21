@@ -68,7 +68,7 @@ export default function AccountBalance({ userId }: Props) {
           <div className="h-12 bg-white/5 rounded-xl animate-pulse" />
         </div>
       ) : (keys ?? []).length === 0 ? (
-        <p className="text-sm text-white/50 mt-2">
+        <p className="text-sm text-white/60 mt-2">
           Set your player name above to see what you owe or are owed.
         </p>
       ) : square ? (
@@ -82,7 +82,7 @@ export default function AccountBalance({ userId }: Props) {
               <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
             )}
           </p>
-          <p className="text-xs text-white/40 mt-1">
+          <p className="text-xs text-white/55 mt-1">
             Across {rows.length} unsettled game{rows.length === 1 ? "" : "s"}
             {owes ? ` · pay ${hostName}` : ` · ${hostName} pays you`}
           </p>
@@ -102,9 +102,9 @@ export default function AccountBalance({ userId }: Props) {
                     >
                       <p className="text-sm font-bold truncate group-hover:text-[#39FF14] transition-colors flex items-center gap-1">
                         {r.date}
-                        <ChevronRight size={14} className="text-white/30 group-hover:text-[#39FF14] shrink-0" aria-hidden="true" />
+                        <ChevronRight size={14} className="text-white/50 group-hover:text-[#39FF14] shrink-0" aria-hidden="true" />
                       </p>
-                      {r.location && <p className="text-xs text-white/40 truncate">{r.location}</p>}
+                      {r.location && <p className="text-xs text-white/55 truncate">{r.location}</p>}
                     </Link>
                     <span
                       className={`text-sm md:text-base font-black tabular-nums shrink-0 ${
@@ -116,7 +116,7 @@ export default function AccountBalance({ userId }: Props) {
                   </div>
                   {owing && providers.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-white/5">
-                      <span className="text-xs font-black tracking-widest uppercase text-white/50 mr-1">Pay:</span>
+                      <span className="text-xs font-black tracking-widest uppercase text-white/60 mr-1">Pay:</span>
                       {providers.map((provider) => {
                         const href = buildPaymentLink(provider, handles[provider], -r.pence);
                         if (!href) return null;

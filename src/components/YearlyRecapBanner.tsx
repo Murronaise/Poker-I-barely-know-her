@@ -47,7 +47,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
       <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
       <span className="flex-1 min-w-0 text-sm font-bold truncate">
         <span className="text-yellow-400/90">{target.subtitle}</span>
-        <span className="text-white/30"> · </span>
+        <span className="text-white/50"> · </span>
         {target.year} in Poker
       </span>
       <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-400 shrink-0">

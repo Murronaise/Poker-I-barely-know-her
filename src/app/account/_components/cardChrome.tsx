@@ -7,10 +7,10 @@
 import { Lock } from "lucide-react";
 
 // --- Shared field styles ---------------------------------------------------
-export const LABEL = "block text-[11px] font-black text-white/55 uppercase mb-2 tracking-widest";
-export const HINT = "text-xs text-white/55 mt-2";
+export const LABEL = "block text-[11px] font-black text-white/65 uppercase mb-2 tracking-widest";
+export const HINT = "text-xs text-white/65 mt-2";
 export const LOCKED_INPUT =
-  "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/55 cursor-not-allowed truncate";
+  "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/65 cursor-not-allowed truncate";
 export const CYAN_INPUT =
   "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] hover:border-white/20 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 focus:shadow-[0_0_16px_rgba(34,211,238,0.18)] transition-[border-color,box-shadow]";
 export const HANDLE_FIELD =
@@ -69,7 +69,7 @@ export function PanelHeading({
 /** "Locked" chip inside a read-only field so it can't be mistaken for editable. */
 export function LockedTag() {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase text-white/45 bg-white/5 border border-white/10">
+    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-white/60 bg-white/5 border border-white/10">
       <Lock size={9} />
       Locked
     </span>

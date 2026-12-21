@@ -40,7 +40,7 @@ export default function PreGameCheck() {
             <span className="block font-black uppercase tracking-widest text-sm">
               Pre-game check
             </span>
-            <span className="block text-xs text-white/40 font-semibold mt-0.5">
+            <span className="block text-xs text-white/55 font-semibold mt-0.5">
               {doneCount === STEPS.length
                 ? "All checked — you're good to go"
                 : `${STEPS.length} quick things to confirm before tonight ${doneCount > 0 ? `(${doneCount}/${STEPS.length})` : ""}`}
@@ -50,7 +50,7 @@ export default function PreGameCheck() {
         <ChevronDown
           size={18}
           aria-hidden="true"
-          className={`text-white/40 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`text-white/55 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -71,16 +71,16 @@ export default function PreGameCheck() {
               />
               <span
                 className={`text-sm font-semibold leading-snug transition-colors ${
-                  checked[i] ? "text-white/40 line-through" : "text-white/80 group-hover:text-white"
+                  checked[i] ? "text-white/55 line-through" : "text-white/80 group-hover:text-white"
                 }`}
               >
                 {step}
               </span>
             </label>
           ))}
-          <p className="text-xs text-white/50 mt-1">
+          <p className="text-xs text-white/60 mt-1">
             Full feature-by-feature QA checklist:{" "}
-            <code className="text-white/50">docs/game-night-checklist.md</code>
+            <code className="text-white/60">docs/game-night-checklist.md</code>
           </p>
         </div>
       )}

@@ -122,7 +122,7 @@ export default async function RsvpTokenPage({
         serial={first.date}
         top={
           <>
-            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-white/45">You&apos;re invited to</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-white/60">You&apos;re invited to</p>
             <h1 className="mt-1.5 text-3xl font-black uppercase tracking-tight leading-none bg-gradient-to-r from-[#39FF14] via-[#7CFF5B] to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]">
               Poker Night
             </h1>
@@ -137,11 +137,11 @@ export default async function RsvpTokenPage({
 
                 <dl className="mt-5 grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/25">
                   <div className="px-3 py-3">
-                    <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Doors</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">Doors</dt>
                     <dd className="mt-1 text-lg font-black tabular-nums text-white">{first.startTime ?? "TBC"}</dd>
                   </div>
                   <div className="px-3 py-3">
-                    <dt className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Seats taken</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">Seats taken</dt>
                     <dd className="mt-1 text-lg font-black tabular-nums text-[#39FF14]">
                       {first.inCount !== null ? first.inCount : "–"}
                     </dd>
@@ -171,7 +171,7 @@ export default async function RsvpTokenPage({
           )
         }
       />
-      <p className="rise-in mt-5 text-center text-xs text-white/45" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
+      <p className="rise-in mt-5 text-center text-xs text-white/60" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
         No account needed — this link is just for you.
       </p>
     </TicketShell>
@@ -268,10 +268,10 @@ function AdmissionTicket({
           className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[repeating-linear-gradient(135deg,_#fff_0_1px,_transparent_1px_9px)]"
         />
 
-        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-[10px] font-bold uppercase tracking-[0.3em]">
-          <span className={live ? "text-[#39FF14]" : "text-white/40"}>Admit one</span>
-          <span className="flex items-center gap-1.5 text-white/35">
-            <Spade size={11} aria-hidden="true" className={live ? "text-[#39FF14]/70" : "text-white/30"} fill="currentColor" />
+        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-[11px] font-bold uppercase tracking-[0.3em]">
+          <span className={live ? "text-[#39FF14]" : "text-white/55"}>Admit one</span>
+          <span className="flex items-center gap-1.5 text-white/50">
+            <Spade size={11} aria-hidden="true" className={live ? "text-[#39FF14]/70" : "text-white/50"} fill="currentColor" />
             No. {serialNo}
           </span>
         </div>
@@ -317,10 +317,10 @@ function ExpiredCard() {
         top={
           <div className="relative py-2">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-              <History size={26} className="text-white/40" aria-hidden="true" />
+              <History size={26} className="text-white/55" aria-hidden="true" />
             </div>
             <p className="text-lg font-black text-white/75">This link has expired</p>
-            <p className="mt-1 text-sm text-white/45">
+            <p className="mt-1 text-sm text-white/60">
               That date&apos;s already passed, or the link is too old.
             </p>
             {/* "Void" stamp across the ticket */}

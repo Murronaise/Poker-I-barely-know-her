@@ -40,7 +40,7 @@ export default function OfflinePage() {
         <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-shimmer mb-3">
           You’re offline
         </h1>
-        <p className="text-base md:text-lg text-white/50 mb-8">
+        <p className="text-base md:text-lg text-white/60 mb-8">
           The dealer can’t reach the server right now. Check your Wi‑Fi or
           mobile data. This page reloads by itself once you’re back online.
         </p>

@@ -122,7 +122,7 @@ function PublicNoteEditor({
         </label>
         <span
           className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] ${
-            live ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]" : "border-white/15 bg-white/5 text-white/40"
+            live ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]" : "border-white/15 bg-white/5 text-white/55"
           }`}
         >
           <span
@@ -147,7 +147,7 @@ function PublicNoteEditor({
             }
           }}
           placeholder="e.g. Working on letting you reposition your profile picture"
-          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
+          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
         />
         <button
           type="button"
@@ -158,7 +158,7 @@ function PublicNoteEditor({
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
-      <p className={`mt-2 text-xs ${live ? "text-white/60" : "text-white/40"}`}>
+      <p className={`mt-2 text-xs ${live ? "text-white/60" : "text-white/55"}`}>
         {live
           ? "Live now. Players see only these words, never what they wrote."
           : "Write a line in your own words to show this on What's New. With no note it stays hidden."}
@@ -218,7 +218,7 @@ export default function AdminFeedbackList({
           <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
           Inbox empty · nothing yet
         </p>
-        <p className="mt-2 text-sm text-white/50">
+        <p className="mt-2 text-sm text-white/60">
           When a player sends feedback it lands here, and you&apos;ll get a notification.
         </p>
       </div>
@@ -242,17 +242,17 @@ export default function AdminFeedbackList({
           >
             {f !== "all" && <span className={`size-1.5 rounded-full shrink-0 ${STATUS_DOTS[f]}`} aria-hidden="true" />}
             {f === "all" ? "All" : STATUS_LABELS[f]}
-            <span className={`tabular-nums ${filter === f ? "text-cyan-300/60" : "text-white/35"}`}>{counts[f]}</span>
+            <span className={`tabular-nums ${filter === f ? "text-cyan-300/60" : "text-white/50"}`}>{counts[f]}</span>
           </button>
         ))}
       </div>
 
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
             {filter === "all" ? "Inbox" : STATUS_LABELS[filter]}
           </span>
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tabular-nums text-white/30">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tabular-nums text-white/50">
             {counts.new > 0 && (
               <span className="rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-0.5 text-[#39FF14]">
                 {counts.new} new
@@ -263,7 +263,7 @@ export default function AdminFeedbackList({
         </div>
 
         {shown.length === 0 ? (
-          <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+          <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
             Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}
           </p>
         ) : (
@@ -292,7 +292,7 @@ export default function AdminFeedbackList({
                         {CATEGORY_LABELS[r.category]}
                       </span>
                     )}
-                    <time dateTime={r.createdAt} className="font-mono text-[11px] tabular-nums text-white/40 ml-auto">
+                    <time dateTime={r.createdAt} className="font-mono text-[11px] tabular-nums text-white/55 ml-auto">
                       {whenLabel(r.createdAt)}
                     </time>
                   </div>
@@ -314,7 +314,7 @@ export default function AdminFeedbackList({
                         className={`min-h-11 rounded-lg border font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors disabled:opacity-60 ${
                           r.status === s
                             ? STATUS_TONES[s]
-                            : "border-white/10 bg-black/20 text-white/40 hover:text-white hover:bg-white/5"
+                            : "border-white/10 bg-black/20 text-white/55 hover:text-white hover:bg-white/5"
                         }`}
                       >
                         {STATUS_LABELS[s]}

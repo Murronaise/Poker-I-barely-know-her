@@ -39,7 +39,7 @@ export default function SeasonChampions({
           <Trophy size={18} className="text-yellow-400" />
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] font-black tracking-[0.3em] uppercase text-yellow-400/80">The crowning</p>
+          <p className="text-[11px] font-black tracking-[0.3em] uppercase text-yellow-400/80">The crowning</p>
           <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">
             Season champions
           </h2>
@@ -78,7 +78,7 @@ export default function SeasonChampions({
                 <p className="text-3xl md:text-5xl font-black tabular-nums text-yellow-400 leading-none mt-1 drop-shadow-[0_0_18px_rgba(250,204,21,0.35)]">
                   {formatMoney(year.champion.net, { signed: true })}
                 </p>
-                <p className="text-xs text-white/55 tabular-nums mt-1.5">
+                <p className="text-xs text-white/65 tabular-nums mt-1.5">
                   over {year.champion.nights} nights
                 </p>
               </div>
@@ -113,7 +113,7 @@ export default function SeasonChampions({
                     >
                       {q.label}
                     </span>
-                    <p className="relative text-xs font-black tracking-widest uppercase text-white/45 truncate">
+                    <p className="relative text-xs font-black tracking-widest uppercase text-white/60 truncate">
                       {q.label}{q.months ? ` · ${q.months}` : ""}
                     </p>
                     <div className="relative flex items-center gap-2 mt-2">
@@ -128,16 +128,16 @@ export default function SeasonChampions({
                     <p className="relative text-lg font-black tabular-nums text-[#39FF14] leading-none mt-2.5">
                       {formatMoney(q.champion.net, { signed: true })}
                     </p>
-                    <p className="relative text-[10px] font-bold tracking-widest uppercase text-white/40 mt-1">
+                    <p className="relative text-[11px] font-bold tracking-widest uppercase text-white/55 mt-1">
                       {q.finished ? "champion" : "leading"}
                     </p>
                   </Link>
                 ) : (
                   <div className="h-full bg-white/[0.03] border border-dashed border-white/10 rounded-2xl p-3">
-                    <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">
+                    <p className="text-xs font-black tracking-widest uppercase text-white/60 truncate">
                       {q.label}{q.months ? ` · ${q.months}` : ""}
                     </p>
-                    <p className="text-xs text-white/50 mt-2">No champion</p>
+                    <p className="text-xs text-white/60 mt-2">No champion</p>
                   </div>
                 )}
               </motion.div>

@@ -747,13 +747,13 @@ export default function PollsCalendarClient() {
             <CalendarIcon className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-[0.3em] uppercase text-cyan-300/80 mb-1">
+            <p className="text-[11px] font-black tracking-[0.3em] uppercase text-cyan-300/80 mb-1">
               Game night planner
             </p>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
               Rolling Poll
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-1.5">
+            <p className="text-white/60 text-sm md:text-base mt-1.5">
               Plan and vote on upcoming games
             </p>
           </div>
@@ -789,7 +789,7 @@ export default function PollsCalendarClient() {
             aria-label="Confirm push reminder"
           >
             <FoilEdge />
-            <p className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.25em] uppercase text-[#39FF14] mb-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-[0.25em] uppercase text-[#39FF14] mb-2">
               <Send size={11} aria-hidden="true" />
               Push reminder
             </p>
@@ -828,12 +828,12 @@ export default function PollsCalendarClient() {
             aria-label="Cancel this game night"
           >
             <FoilEdge tone="red" />
-            <p className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.25em] uppercase text-red-400 mb-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-[0.25em] uppercase text-red-400 mb-2">
               <X size={11} aria-hidden="true" />
               Call it off
             </p>
             <p className="font-bold mb-1">Cancel {formatDateLong(cancelSheet.game_date)}?</p>
-            <p className="text-white/50 text-sm mb-3">
+            <p className="text-white/60 text-sm mb-3">
               This takes it off the calendar feed and stops tonight&apos;s reminder. RSVPs stay as they are.
             </p>
             <label className="flex items-start gap-2.5 mb-1 cursor-pointer select-none">
@@ -907,10 +907,10 @@ export default function PollsCalendarClient() {
         <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
           <FoilEdge />
           <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#39FF14]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
-            <CalendarIcon className="text-white/30" size={40} />
+            <CalendarIcon className="text-white/50" size={40} />
           </div>
           <h2 className="text-2xl font-black uppercase mb-2">No Calendar Data</h2>
-          <p className="text-white/50 text-base mb-6">
+          <p className="text-white/60 text-base mb-6">
             There are no initialized polls for this 6-month window.
           </p>
         </div>
@@ -966,7 +966,7 @@ export default function PollsCalendarClient() {
                 <button
                   type="button"
                   onClick={() => setVisibleMonths(DEFAULT_VISIBLE_MONTHS)}
-                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 hover:text-white/70 font-black uppercase text-xs tracking-widest transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/55 hover:text-white/70 font-black uppercase text-xs tracking-widest transition-colors"
                 >
                   <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                   Show fewer months
@@ -1058,7 +1058,7 @@ function VoteLegend() {
           Bank holiday
         </span>
       </div>
-      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-xs font-semibold text-white/45">
+      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-xs font-semibold text-white/60">
         <Info size={12} className="text-cyan-300/70 shrink-0" aria-hidden="true" />
         Tap a day to vote and see who&apos;s in. The green number is how many are in.
       </p>
@@ -1133,13 +1133,13 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-r from-[#39FF14]/10 via-transparent to-cyan-400/[0.06]" />
 
       <div className="relative shrink-0 w-[74px] md:w-24 flex flex-col items-center justify-center py-4 rounded-l-2xl bg-[#39FF14]/[0.08]" aria-hidden="true">
-        <span className="text-[10px] font-black tracking-[0.2em] text-[#39FF14]">
+        <span className="text-[11px] font-black tracking-[0.2em] text-[#39FF14]">
           {leadDate.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()}
         </span>
         <span className="text-4xl md:text-5xl leading-none font-black tabular-nums text-white my-1 drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
           {leadDate.getDate()}
         </span>
-        <span className="text-[10px] font-bold tracking-[0.16em] text-white/45">
+        <span className="text-[11px] font-bold tracking-[0.16em] text-white/60">
           {leadDate.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}
         </span>
       </div>
@@ -1153,7 +1153,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1.5">
             <Trophy className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={14} aria-hidden="true" />
-            <span className="text-[10px] font-black tracking-[0.22em] uppercase text-[#39FF14]">
+            <span className="text-[11px] font-black tracking-[0.22em] uppercase text-[#39FF14]">
               Upcoming Weekend Leader
             </span>
           </div>
@@ -1167,7 +1167,7 @@ function TopSummaryBanner({ poll, tallies, users }: { poll: PollWithDetails, tal
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img key={i} {...optimizedAvatarSrc(u.avatar_url, 28)} alt="" className="w-6 h-6 rounded-full object-cover border-2 border-[#0E1117] bg-white/10" />
                 ) : (
-                  <span key={i} className="w-6 h-6 rounded-full border-2 border-[#0E1117] bg-white/15 flex items-center justify-center text-[9px] font-black text-white/70">
+                  <span key={i} className="w-6 h-6 rounded-full border-2 border-[#0E1117] bg-white/15 flex items-center justify-center text-[10px] font-black text-white/70">
                     {u.player_name.charAt(0).toUpperCase()}
                   </span>
                 ),

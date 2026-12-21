@@ -78,11 +78,11 @@ export default function SeasonRace({
           </div>
           <div className="min-w-0">
             <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
-            <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate">
+            <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {left} day{left === 1 ? "" : "s"} left
             </p>
           </div>
-          <ArrowRight size={14} className="ml-auto text-white/40 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <ArrowRight size={14} className="ml-auto text-white/55 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </div>
         {/* How far through the quarter we are */}
         <div aria-hidden className="relative h-1 rounded-full bg-white/10 overflow-hidden mb-3">
@@ -106,7 +106,7 @@ export default function SeasonRace({
                 ) : row.rank === 3 ? (
                   <Medal size={16} className="text-orange-400" aria-hidden="true" />
                 ) : (
-                  <span className="text-white/40 font-black tabular-nums">#{row.rank}</span>
+                  <span className="text-white/55 font-black tabular-nums">#{row.rank}</span>
                 )}
               </span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
@@ -122,7 +122,7 @@ export default function SeasonRace({
           ))}
         </ol>
         {top.length > 1 && (
-          <p className="relative text-xs text-white/50 mt-2 tabular-nums">
+          <p className="relative text-xs text-white/60 mt-2 tabular-nums">
             {formatMoney(leaderNet - top[1].net)} clear of 2nd · min {MIN_NIGHTS_FOR_CHAMPION} nights to lead
           </p>
         )}

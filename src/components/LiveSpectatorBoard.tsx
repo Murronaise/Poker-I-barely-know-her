@@ -93,7 +93,7 @@ function OnAirBug({ live }: { live: boolean }) {
       className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-[11px] font-black uppercase tracking-[0.2em] leading-none ${
         live
           ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_16px_rgba(239,68,68,0.45)]"
-          : "border-white/15 bg-white/5 text-white/45"
+          : "border-white/15 bg-white/5 text-white/60"
       }`}
     >
       <span className="relative flex h-1.5 w-1.5" aria-hidden>
@@ -179,7 +179,7 @@ function Notice({
         <div className="relative p-6">
           <div className="flex items-center justify-center gap-2 mb-3">
             <OnAirBug live={false} />
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/35">Please stand by</span>
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/50">Please stand by</span>
           </div>
           <h1 className="text-xl font-black tracking-widest uppercase mb-2">{title}</h1>
           <p className="text-white/60 text-base mb-5">{body}</p>
@@ -213,7 +213,7 @@ function StatusPill({ p }: { p: SpectatorPlayer }) {
     );
   }
   return (
-    <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/50 tabular-nums">
+    <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/60 tabular-nums">
       Out {money(p.cashOut ?? 0)}
     </span>
   );
@@ -273,7 +273,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
       <Shell>
         <div className="max-w-xs mx-auto mt-24 flex flex-col items-center gap-3">
           <ColourBars className="h-1.5 w-full rounded-full overflow-hidden opacity-70 motion-safe:animate-pulse" />
-          <div className="flex items-center gap-3 text-white/50 font-bold tracking-widest uppercase text-sm">
+          <div className="flex items-center gap-3 text-white/60 font-bold tracking-widest uppercase text-sm">
             <span className="h-2 w-2 rounded-full bg-cyan-300/70 animate-pulse" /> Finding the table…
           </div>
         </div>
@@ -356,7 +356,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           ? "text-cyan-400"
           : type === "undo"
             ? "text-yellow-400"
-            : "text-white/40";
+            : "text-white/55";
 
   const crawl = events.slice(0, 5).map((ev) => ({ key: String(ev.id), text: ev.label, tone: eventColor(ev.type) }));
   const clockText = clock(seconds);
@@ -372,7 +372,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               Live{venue ? ` · ${venue}` : ""}
             </h1>
           </div>
-          <p className="text-xs md:text-sm text-white/40 font-bold tracking-widest uppercase mt-1.5">
+          <p className="text-xs md:text-sm text-white/55 font-bold tracking-widest uppercase mt-1.5">
             {summary.startedAtMs
               ? `Started ${hhmm(summary.startedAtMs)} · ${duration(now - summary.startedAtMs)} in`
               : "In progress"}
@@ -385,7 +385,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               ? "Connected: changes appear as the host makes them"
               : "Live updates are unavailable, so this page checks every few seconds"
           }
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/30 backdrop-blur-xl border border-white/10 text-xs font-bold tracking-widest uppercase text-white/50"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/30 backdrop-blur-xl border border-white/10 text-xs font-bold tracking-widest uppercase text-white/60"
         >
           <Eye size={12} className="text-cyan-300/80" />
           Watching
@@ -395,7 +395,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
             }`}
           />
-          <span className="text-white/50 normal-case tracking-normal font-medium">
+          <span className="text-white/60 normal-case tracking-normal font-medium">
             updated {ago(now - lastChange)}
           </span>
         </div>
@@ -451,7 +451,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     Break
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs font-black tracking-[0.25em] uppercase text-white/50">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs font-black tracking-[0.25em] uppercase text-white/60">
                     Level <span className="text-white tabular-nums">{blindLevel}</span>
                   </span>
                 )}
@@ -459,7 +459,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                   className={`inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md border ${
                     running
                       ? "bg-[#39FF14]/10 border-[#39FF14]/30 text-[#39FF14]"
-                      : "bg-white/5 border-white/10 text-white/40"
+                      : "bg-white/5 border-white/10 text-white/55"
                   }`}
                 >
                   {running ? <Play size={9} /> : <Pause size={9} />}
@@ -505,7 +505,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                   </div>
                 ))}
               </div>
-              <p className="text-xs font-bold tracking-widest text-white/40 uppercase mt-2 flex items-center gap-1">
+              <p className="text-xs font-bold tracking-widest text-white/55 uppercase mt-2 flex items-center gap-1">
                 <ArrowUp size={9} className="text-cyan-400/70" />
                 Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
               </p>
@@ -519,7 +519,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           >
             {stats.map((s) => (
               <div key={s.label} className="bg-[#0E1117]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
-                <p className="flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-white/40">
+                <p className="flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-white/55">
                   <s.icon size={11} className="text-cyan-300/70" /> {s.label}
                 </p>
                 <p className={`text-lg md:text-xl font-black tabular-nums truncate ${s.tone}`}>{s.value}</p>
@@ -546,7 +546,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
                 <Radio size={15} className="text-cyan-300/80" /> The wire
               </h2>
-              <span className="text-xs font-mono text-white/50">{snapshot.events.length}</span>
+              <span className="text-xs font-mono text-white/60">{snapshot.events.length}</span>
             </div>
             <div role="log" aria-live="polite" aria-label="Game events" className="overflow-auto p-2 flex flex-col gap-1">
               {events.map((ev, i) => {
@@ -572,7 +572,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                         Just in
                       </span>
                     )}
-                    <span className="text-xs font-mono text-white/50 shrink-0">
+                    <span className="text-xs font-mono text-white/60 shrink-0">
                       {Number.isFinite(ts) ? hhmm(ts) : ""}
                     </span>
                   </div>
@@ -590,11 +590,11 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
               Line-up
-              <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs font-mono font-bold tracking-normal text-white/50">
+              <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs font-mono font-bold tracking-normal text-white/60">
                 {summary.players.length}
               </span>
             </h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/50">Buy-ins</span>
+            <span className="text-xs font-bold tracking-widest uppercase text-white/60">Buy-ins</span>
           </div>
           <ul className="divide-y divide-white/5">
             {summary.players.map((p) => (
@@ -621,7 +621,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-base font-bold truncate">{p.name}</p>
-                  <p className="text-xs text-white/40 tabular-nums">
+                  <p className="text-xs text-white/55 tabular-nums">
                     {p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
                   </p>
                 </div>

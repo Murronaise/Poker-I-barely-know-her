@@ -98,7 +98,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
             tone="cyan"
             label="Totals"
             right={
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-white/30">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">
                 All time
               </span>
             }

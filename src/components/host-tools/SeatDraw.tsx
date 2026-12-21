@@ -112,13 +112,13 @@ export function SeatDrawReveal({
             >
               <Armchair className="text-[#39FF14] shrink-0" size={40} /> Seat Draw
             </h2>
-            <p className="text-white/50 text-base md:text-xl mt-1">
+            <p className="text-white/60 text-base md:text-xl mt-1">
               {n} players · seat 1 at the top, going clockwise
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-xl hover:bg-white/10 transition-colors shrink-0"
+            className="text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-xl hover:bg-white/10 transition-colors shrink-0"
             aria-label="Close"
           >
             <X size={28} />
@@ -139,7 +139,7 @@ export function SeatDrawReveal({
               transition={{ delay: dealerDelay, duration: 0.5 }}
               className="text-center"
             >
-              <p className="text-sm xl:text-base font-bold tracking-[0.3em] uppercase text-white/50">First deal</p>
+              <p className="text-sm xl:text-base font-bold tracking-[0.3em] uppercase text-white/60">First deal</p>
               <p className="text-3xl xl:text-5xl font-black text-white drop-shadow-[0_0_20px_rgba(57,255,20,0.5)]">
                 {dealer}
               </p>
@@ -229,7 +229,7 @@ export function SeatDrawReveal({
           transition={{ delay: orderDelay, duration: 0.4 }}
           className="w-full mt-5 md:mt-6 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-4 py-3 md:px-6 md:py-4"
         >
-          <p className="text-xs md:text-sm font-bold tracking-widest uppercase text-white/40 mb-2">
+          <p className="text-xs md:text-sm font-bold tracking-widest uppercase text-white/55 mb-2">
             Dealer order
           </p>
           <ol className="flex flex-wrap gap-x-2 gap-y-2 items-center">
@@ -280,7 +280,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
         <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70 flex items-center gap-2">
           <Armchair size={16} className="text-[#39FF14]/80" /> Seats
         </h2>
-        <span className="text-xs font-bold tracking-widest uppercase text-white/50">
+        <span className="text-xs font-bold tracking-widest uppercase text-white/60">
           First deal: {draw.seats[draw.dealerSeat]}
         </span>
       </div>

@@ -35,7 +35,7 @@ export default function NightBars({ nights }: { nights: Night[] }) {
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1 mb-2">
         <h2 className="text-sm md:text-lg font-black tracking-widest uppercase">Night by night</h2>
-        <p className="text-xs font-bold text-white/40 tabular-nums">
+        <p className="text-xs font-bold text-white/55 tabular-nums">
           {high > 0 && <>Best {formatMoney(high, { signed: true })}</>}
           {high > 0 && low < 0 && " · "}
           {low < 0 && <>Worst {formatMoney(low, { signed: true })}</>}
@@ -75,7 +75,7 @@ export default function NightBars({ nights }: { nights: Night[] }) {
                       {figure === 0 ? "0" : `${up ? "+" : "−"}${figure}`}
                     </span>
                   </div>
-                  <span className="block text-center text-[10px] min-[360px]:text-[11px] leading-tight text-white/45 whitespace-nowrap">
+                  <span className="block text-center text-[11px] min-[360px]:text-[11px] leading-tight text-white/60 whitespace-nowrap">
                     {day}
                     <br />
                     {month}

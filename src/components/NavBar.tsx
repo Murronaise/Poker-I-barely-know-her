@@ -373,7 +373,7 @@ export default function NavBar() {
                     <ChevronDown
                       size={12}
                       aria-hidden="true"
-                      className={`text-white/40 transition-transform ${showUserMenu ? "rotate-180 text-[#39FF14]" : ""}`}
+                      className={`text-white/55 transition-transform ${showUserMenu ? "rotate-180 text-[#39FF14]" : ""}`}
                     />
                   </button>
 
@@ -396,7 +396,7 @@ export default function NavBar() {
                           />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-black text-white truncate">{displayName}</p>
-                            <p className="text-xs text-white/40 truncate">{user.email}</p>
+                            <p className="text-xs text-white/55 truncate">{user.email}</p>
                           </div>
                         </div>
                         <Link
@@ -503,7 +503,7 @@ export default function NavBar() {
                         <span className="text-sm font-black text-white truncate">{displayName}</span>
                         {iAmAdmin && <Shield size={12} className="text-cyan-400/80 shrink-0" />}
                       </div>
-                      <span className="text-xs text-white/40 uppercase tracking-widest font-bold">Account</span>
+                      <span className="text-xs text-white/55 uppercase tracking-widest font-bold">Account</span>
                     </div>
                   </Link>
                   <button
@@ -544,7 +544,7 @@ export default function NavBar() {
                 </Link>
               )}
 
-              <p className="pt-2 pb-1 text-xs font-black tracking-widest uppercase text-white/50">
+              <p className="pt-2 pb-1 text-xs font-black tracking-widest uppercase text-white/60">
                 More
               </p>
               {[...(iAmAdmin ? [ADMIN_LINK] : []), ...mobileMenuLinks].map((l) => {

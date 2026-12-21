@@ -296,7 +296,7 @@ export default function HowItWorksPage() {
             <div>
               <p className="flex items-center gap-2 text-[#39FF14] text-xs font-black tracking-widest uppercase mb-1">
                 Guide
-                <span aria-hidden="true" className="text-white/30">
+                <span aria-hidden="true" className="text-white/50">
                   · Player&apos;s handbook
                 </span>
               </p>
@@ -331,7 +331,7 @@ export default function HowItWorksPage() {
           >
             <p
               aria-hidden="true"
-              className="mb-2 flex items-center gap-2 text-[10px] font-black tracking-[0.3em] uppercase text-white/40"
+              className="mb-2 flex items-center gap-2 text-[10px] font-black tracking-[0.3em] uppercase text-white/55"
             >
               Contents
               <span className="h-px flex-1 bg-white/10" />
@@ -349,7 +349,7 @@ export default function HowItWorksPage() {
                     >
                       {chapterNo(i)}
                     </span>
-                    <s.icon size={14} className="shrink-0 text-white/35 group-hover:text-[#39FF14]" aria-hidden="true" />
+                    <s.icon size={14} className="shrink-0 text-white/50 group-hover:text-[#39FF14]" aria-hidden="true" />
                     <span className="text-xs font-bold tracking-wider uppercase leading-snug text-white/70 group-hover:text-white">
                       {s.title}
                     </span>
@@ -436,7 +436,7 @@ export default function HowItWorksPage() {
                   </dl>
 
                   <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-dashed border-white/10 pt-4">
-                    <span aria-hidden="true" className="text-[10px] font-black tracking-[0.3em] uppercase text-white/30">
+                    <span aria-hidden="true" className="text-[10px] font-black tracking-[0.3em] uppercase text-white/50">
                       See also
                     </span>
                     <Link
@@ -452,7 +452,7 @@ export default function HowItWorksPage() {
             ))}
 
             {/* Colophon */}
-            <div className="flex items-center gap-3 pt-1 text-[10px] font-black tracking-[0.3em] uppercase text-white/30">
+            <div className="flex items-center gap-3 pt-1 text-[10px] font-black tracking-[0.3em] uppercase text-white/50">
               <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
               <a href="#contents" className="inline-flex items-center min-h-11 px-2 hover:text-[#39FF14] transition-colors">
                 Back to contents

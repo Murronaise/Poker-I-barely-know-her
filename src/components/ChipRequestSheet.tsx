@@ -186,7 +186,7 @@ export default function ChipRequestSheet({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
         >
           <X size={20} />
         </button>
@@ -200,12 +200,12 @@ export default function ChipRequestSheet({
           </h2>
         </div>
 
-        {identity === undefined && <p className="mt-4 text-sm text-white/50">Loading…</p>}
+        {identity === undefined && <p className="mt-4 text-sm text-white/60">Loading…</p>}
 
-        {identity === null && <p className="mt-4 text-sm text-white/50">Sign in to send a chip count.</p>}
+        {identity === null && <p className="mt-4 text-sm text-white/60">Sign in to send a chip count.</p>}
 
         {identity && !identity.playerName && (
-          <p className="mt-4 text-sm text-white/50">
+          <p className="mt-4 text-sm text-white/60">
             Your account isn&apos;t linked to a player name yet — ask the host to sort that out first.
           </p>
         )}
@@ -238,7 +238,7 @@ export default function ChipRequestSheet({
               type="button"
               onClick={cancel}
               disabled={cancelling}
-              className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/50 uppercase tracking-widest hover:bg-white/10 transition-colors disabled:opacity-40"
+              className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/60 uppercase tracking-widest hover:bg-white/10 transition-colors disabled:opacity-40"
             >
               {cancelling ? "Cancelling…" : "Cancel request"}
             </button>
@@ -308,7 +308,7 @@ export default function ChipRequestSheet({
 
             {mode === "final" ? (
               <div className="flex flex-col gap-3">
-                <p className="text-xs text-white/45">
+                <p className="text-xs text-white/60">
                   Count every chip you&apos;re cashing out. The host will independently re-count before it&apos;s applied.
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -317,7 +317,7 @@ export default function ChipRequestSheet({
                   ))}
                 </div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest uppercase text-white/40">Total</span>
+                  <span className="text-xs font-bold tracking-widest uppercase text-white/55">Total</span>
                   <span className="text-xl font-black tabular-nums text-[#39FF14]">
                     {formatMoneyPence(stackPence(chipSet, counts))}
                   </span>
@@ -325,7 +325,7 @@ export default function ChipRequestSheet({
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                <p className="text-xs text-white/45">
+                <p className="text-xs text-white/60">
                   Count what you&apos;re giving and what you want back. Both sides must balance in £ before you can send —
                   consolidation only happens through the host now, never player-to-player.
                 </p>
@@ -348,7 +348,7 @@ export default function ChipRequestSheet({
                       ))}
                     </div>
                     <div className="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-center justify-between">
-                      <span className="text-xs font-bold tracking-widest uppercase text-white/40">Worth</span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/55">Worth</span>
                       <span className={`text-lg font-black tabular-nums ${side.color}`}>
                         {formatMoneyPence(stackPence(chipSet, side.map))}
                       </span>
@@ -359,7 +359,7 @@ export default function ChipRequestSheet({
                   className={`rounded-xl border p-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest ${
                     balanced
                       ? "border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14]"
-                      : "border-white/10 bg-white/5 text-white/40"
+                      : "border-white/10 bg-white/5 text-white/55"
                   }`}
                 >
                   {balanced ? (
@@ -380,7 +380,7 @@ export default function ChipRequestSheet({
               className={`w-full min-h-11 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
                 canSend && !sending
                   ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]"
-                  : "border-white/10 bg-white/5 text-white/30 pointer-events-none"
+                  : "border-white/10 bg-white/5 text-white/50 pointer-events-none"
               }`}
             >
               {sending ? "Sending…" : "Send to host"}

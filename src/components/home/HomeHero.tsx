@@ -28,7 +28,7 @@ function VoterStack({ voters }: { voters: { userId: string; name: string; avatar
         />
       ))}
       {overflow > 0 && (
-        <span className="size-[18px] rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[8px] font-bold text-white/60 shrink-0">
+        <span className="size-[18px] rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/60 shrink-0">
           +{overflow}
         </span>
       )}
@@ -109,7 +109,7 @@ export default function HomeHero() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
           </span>
-          <span className="mt-1 font-mono text-[8px] font-bold tracking-[0.2em] text-red-400" aria-hidden>
+          <span className="mt-1 font-mono text-[10px] font-bold tracking-[0.2em] text-red-400" aria-hidden>
             LIVE
           </span>
         </ConsoleTile>
@@ -141,7 +141,7 @@ export default function HomeHero() {
       >
         <ConsoleRail tone="green" />
         <ConsoleTile tone="green">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#39FF14]/80 leading-none" aria-hidden>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#39FF14]/80 leading-none" aria-hidden>
             {dateParts(next.dateIso).dow}
           </span>
           <span className="mt-0.5 text-lg md:text-xl font-black tabular-nums leading-none text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" aria-hidden>
@@ -197,13 +197,13 @@ export default function HomeHero() {
       >
         <ConsoleRail tone="grey" />
         <ConsoleTile tone="grey">
-          <Calendar size={18} className="text-white/40" aria-hidden="true" />
+          <Calendar size={18} className="text-white/55" aria-hidden="true" />
         </ConsoleTile>
         <div className="flex-1 min-w-0">
           <ConsoleTag tone="grey">Standby</ConsoleTag>
           <p className="mt-1 text-sm md:text-base font-bold text-white/60 truncate">No game planned</p>
         </div>
-        <Cta tone="text-white/50 group-hover:text-white/80">Polls</Cta>
+        <Cta tone="text-white/60 group-hover:text-white/80">Polls</Cta>
       </Link>
     );
   }

@@ -1243,7 +1243,7 @@ export default function LiveGameBoard({
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
               <button
                 onClick={() => setShowHelp(true)}
-                className="text-white/40 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/30 transition-colors"
+                className="text-white/55 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/30 transition-colors"
                 title="Keyboard shortcuts (?)"
                 aria-label="Show keyboard shortcuts"
               >
@@ -1251,7 +1251,7 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={openConfig}
-                className="text-white/40 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+                className="text-white/55 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
                 title="Edit configuration (B)"
                 aria-label="Edit configuration"
               >
@@ -1291,7 +1291,7 @@ export default function LiveGameBoard({
             >
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
-            <p className="text-xs font-bold tracking-widest text-white/50 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
+            <p className="text-xs font-bold tracking-widest text-white/60 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
               Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
@@ -1498,7 +1498,7 @@ export default function LiveGameBoard({
           </span>
           <span
             className={`flex items-center gap-1 text-xs font-black uppercase tracking-widest shrink-0 transition-colors ${
-              showTimerDetails ? "text-white" : "text-white/55"
+              showTimerDetails ? "text-white" : "text-white/65"
             }`}
           >
             {showTimerDetails ? "Hide" : "Show"} timer<span className="hidden sm:inline">&nbsp;& log</span>
@@ -1518,10 +1518,10 @@ export default function LiveGameBoard({
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
             <thead className="sticky top-0 z-20 bg-[#070b08]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
-              <tr className="border-b border-black/70 text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+              <tr className="border-b border-black/70 text-xs font-bold uppercase tracking-[0.18em] text-white/60">
                 <th className="text-left px-3 md:px-4 py-2.5 sticky left-0 bg-[#070b08] z-30">
                   <div className="flex items-center gap-2">
-                    <CircleDollarSign size={11} className="text-white/30" /> Player
+                    <CircleDollarSign size={11} className="text-white/50" /> Player
                   </div>
                 </th>
                 <th className="text-right px-2 py-2.5">Buy-in</th>
@@ -1687,11 +1687,11 @@ export default function LiveGameBoard({
         <div className="flex items-center gap-2.5 px-3 py-2">
           <span className="flex-1 min-w-0 flex items-center gap-2 tabular-nums">
             <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-0.5">In</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-0.5">In</span>
               <span className="text-sm font-black text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
             </span>
             <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-0.5">Out</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-0.5">Out</span>
               <span className="text-sm font-black text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
             </span>
           </span>

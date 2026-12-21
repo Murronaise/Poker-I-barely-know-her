@@ -106,7 +106,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
         >
           <X size={20} />
         </button>
@@ -145,14 +145,14 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               rows={5}
               maxLength={FEEDBACK_MAX_LENGTH}
               placeholder="What's on your mind?"
-              className="mt-4 w-full resize-none rounded-xl bg-white/5 border border-white/10 focus:border-[#39FF14]/50 focus:outline-none px-3.5 py-3 text-base text-white placeholder:text-white/30"
+              className="mt-4 w-full resize-none rounded-xl bg-white/5 border border-white/10 focus:border-[#39FF14]/50 focus:outline-none px-3.5 py-3 text-base text-white placeholder:text-white/50"
             />
-            <p className="mt-1 text-right text-xs text-white/30" aria-hidden="true">
+            <p className="mt-1 text-right text-xs text-white/50" aria-hidden="true">
               {message.length} / {FEEDBACK_MAX_LENGTH}
             </p>
 
             <fieldset className="mt-3">
-              <legend className="text-xs font-black tracking-widest uppercase text-white/40 mb-2">
+              <legend className="text-xs font-black tracking-widest uppercase text-white/55 mb-2">
                 What kind? <span className="normal-case tracking-normal font-semibold">(optional)</span>
               </legend>
               <div className="flex flex-wrap gap-2">

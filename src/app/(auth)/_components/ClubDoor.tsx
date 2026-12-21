@@ -150,7 +150,7 @@ export function ClubDoor({
           className="mb-6 text-center"
         >
           <DoorMedallion emblem={emblem} tone={tone} />
-          <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-white/40">
+          <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-[0.3em] text-white/55">
             <span className="h-px w-6 bg-gradient-to-r from-transparent to-white/25" />
             <span style={{ color: `${color}CC` }}>{plaque}</span>
             <span className="h-px w-6 bg-gradient-to-l from-transparent to-white/25" />
@@ -158,7 +158,7 @@ export function ClubDoor({
           <h1 className="mt-2 text-3xl md:text-4xl font-black tracking-tight uppercase leading-none">
             {title}
           </h1>
-          <p className="mt-2 text-white/50 text-base">{subtitle}</p>
+          <p className="mt-2 text-white/60 text-base">{subtitle}</p>
         </motion.div>
 
         {/* The door */}
@@ -183,7 +183,7 @@ export function ClubDoor({
             className="relative mb-5 flex items-center justify-center gap-2 overflow-hidden rounded-full border border-white/10 bg-black/60 py-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]"
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/45">{slot}</span>
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">{slot}</span>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
           </div>
 
@@ -210,13 +210,13 @@ export function DoorLoading() {
   return (
     <main className="flex-1 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_62%)] text-[#FAFAFA]">
       <DoorMedallion emblem="checking" />
-      <div className="text-white/40 text-sm tracking-widest uppercase">Loading…</div>
+      <div className="text-white/55 text-sm tracking-widest uppercase">Loading…</div>
     </main>
   );
 }
 
 export const doorLabelClass =
-  "block text-[11px] font-black text-white/50 uppercase mb-2 tracking-[0.2em]";
+  "block text-[11px] font-black text-white/60 uppercase mb-2 tracking-[0.2em]";
 
 export const doorInputClass =
   "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none focus:border-[#39FF14]/70 focus:ring-2 focus:ring-[#39FF14]/25 transition-colors";
@@ -225,12 +225,12 @@ export const doorPrimaryClass =
   "group w-full inline-flex items-center justify-center gap-2 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/60 text-[#39FF14] font-black uppercase tracking-wider text-sm py-3.5 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none";
 
 export const doorRevealButtonClass =
-  "absolute right-0 top-0 h-full w-12 flex items-center justify-center text-white/40 hover:text-white/70 transition-colors";
+  "absolute right-0 top-0 h-full w-12 flex items-center justify-center text-white/55 hover:text-white/70 transition-colors";
 
 /** Footer row under the door, e.g. "New here? — Get your key cut". */
 export function DoorFooterLink({ prompt, href, cta }: { prompt: string; href: string; cta: string }) {
   return (
-    <p className="flex items-center justify-center gap-2 text-sm text-white/55">
+    <p className="flex items-center justify-center gap-2 text-sm text-white/65">
       <span>{prompt}</span>
       <Link
         href={href}

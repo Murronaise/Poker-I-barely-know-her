@@ -363,7 +363,7 @@ export default function AccountPage() {
         <header className="flex items-center gap-4 mb-7 animate-fade-up">
           <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
             <UserCircle className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} aria-hidden="true" />
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border border-[#39FF14]/40 text-[10px] leading-none text-[#39FF14] flex items-center justify-center">
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border border-[#39FF14]/40 text-[11px] leading-none text-[#39FF14] flex items-center justify-center">
               ♠
             </span>
           </div>
@@ -371,7 +371,7 @@ export default function AccountPage() {
             <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
               Me
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-1.5">Your next game, money and form</p>
+            <p className="text-white/60 text-sm md:text-base mt-1.5">Your next game, money and form</p>
           </div>
         </header>
 
@@ -406,7 +406,7 @@ export default function AccountPage() {
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-2 shrink-0">
             <Settings size={15} className="text-[#39FF14]/70" aria-hidden="true" />
-            <h2 className="text-xs font-black tracking-[0.25em] uppercase text-white/55">Settings</h2>
+            <h2 className="text-xs font-black tracking-[0.25em] uppercase text-white/65">Settings</h2>
           </div>
           <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/40 via-white/10 to-transparent" />
         </div>
@@ -414,7 +414,7 @@ export default function AccountPage() {
         <CollapsibleSection
           title="Profile & Password"
           icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/45">Your name, email and sign-in</span>}
+          subtitle={<span className="text-xs text-white/60">Your name, email and sign-in</span>}
           defaultOpen={unlinked}
           className="mb-4"
         >
@@ -553,7 +553,7 @@ export default function AccountPage() {
         <CollapsibleSection
           title="Payment handles"
           icon={<IconTile><Wallet className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/45">Tap-to-pay links on settle-ups</span>}
+          subtitle={<span className="text-xs text-white/60">Tap-to-pay links on settle-ups</span>}
           className="mb-4"
         >
         <form
@@ -561,7 +561,7 @@ export default function AccountPage() {
           className="flex flex-col"
           noValidate
         >
-          <p className="text-xs text-white/50 mb-4">
+          <p className="text-xs text-white/60 mb-4">
             Settlement rows show a tap-to-pay button for each handle you fill in.
             Paste your username or the full link — we&apos;ll clean it up.
           </p>
@@ -578,7 +578,7 @@ export default function AccountPage() {
                 </label>
               </div>
               <div className={HANDLE_FIELD}>
-                <span className="text-white/40 text-sm shrink-0 font-mono">monzo.me/</span>
+                <span className="text-white/55 text-sm shrink-0 font-mono">monzo.me/</span>
                 <input
                   id="account-monzo-handle"
                   type="text"
@@ -587,7 +587,7 @@ export default function AccountPage() {
                   placeholder="handle"
                   maxLength={64}
                   autoComplete="off"
-                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/30 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>
             </div>
@@ -601,7 +601,7 @@ export default function AccountPage() {
                 </label>
               </div>
               <div className={HANDLE_FIELD}>
-                <span className="text-white/40 text-sm shrink-0 font-mono">paypal.me/</span>
+                <span className="text-white/55 text-sm shrink-0 font-mono">paypal.me/</span>
                 <input
                   id="account-paypal-handle"
                   type="text"
@@ -610,7 +610,7 @@ export default function AccountPage() {
                   placeholder="handle"
                   maxLength={64}
                   autoComplete="off"
-                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/30 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>
             </div>
@@ -667,7 +667,7 @@ export default function AccountPage() {
               A plain-English guide to voting, the live table, settling up and the stats.
             </p>
           </div>
-          <ChevronRight size={18} className="text-white/40 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
+          <ChevronRight size={18} className="text-white/55 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
         </Link>
 
         {/* Session info + logout: a ticket with the member-since date and a

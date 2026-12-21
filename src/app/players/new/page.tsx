@@ -179,14 +179,14 @@ export default function NewPlayerPage() {
             </div>
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black tracking-[0.22em] uppercase text-[#39FF14]/70">
+            <p className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-black tracking-[0.22em] uppercase text-[#39FF14]/70">
               <Spade size={11} aria-hidden="true" />
               Card press · new issue
             </p>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
               Add New Player
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-2">
+            <p className="text-white/60 text-sm md:text-base mt-2">
               Pick a photo, frame it, name them, and print their rookie card.
             </p>
           </div>
@@ -215,11 +215,11 @@ export default function NewPlayerPage() {
 
                 {/* Card strip */}
                 <div className="relative flex items-center justify-between gap-2 mb-4 pl-2 pr-1">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.22em] uppercase text-white/40">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/55">
                     <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
                     Player card
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
                     <Sparkles size={10} aria-hidden="true" />
                     Rookie
                   </span>
@@ -271,7 +271,7 @@ export default function NewPlayerPage() {
                       <Camera size={15} />
                     </span>
                   </div>
-                  <p className="text-[10px] text-white/40 mt-3 font-bold tracking-widest uppercase">
+                  <p className="text-[11px] text-white/55 mt-3 font-bold tracking-widest uppercase">
                     Tap to {avatarUrl ? "replace" : "upload"} photo
                   </p>
 
@@ -284,7 +284,7 @@ export default function NewPlayerPage() {
                     >
                       {name.trim() ? name.trim() : "Your name here"}
                     </p>
-                    <p className="mt-1 text-[10px] font-black tracking-[0.22em] uppercase text-[#39FF14]/60">
+                    <p className="mt-1 text-[11px] font-black tracking-[0.22em] uppercase text-[#39FF14]/60">
                       {name.trim() ? "Ready to print" : "Awaiting name"}
                     </p>
                   </div>
@@ -314,7 +314,7 @@ export default function NewPlayerPage() {
               className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all ${
                 name.trim() && !isUploading
                   ? "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
-                  : "bg-white/10 text-white/30 cursor-not-allowed"
+                  : "bg-white/10 text-white/50 cursor-not-allowed"
               }`}
             >
               {isUploading ? (
@@ -362,12 +362,12 @@ export default function NewPlayerPage() {
                 <CropMark className="bottom-3 right-3 rotate-180" />
                 <CropMark className="bottom-3 left-3 -rotate-90" />
                 <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/15 group-hover:border-[#39FF14]/50 transition-colors">
-                  <ImagePlus size={28} className="text-white/30 group-hover:text-[#39FF14] transition-colors" />
+                  <ImagePlus size={28} className="text-white/50 group-hover:text-[#39FF14] transition-colors" />
                 </span>
                 <span className="text-sm font-black tracking-widest uppercase text-white/60 group-hover:text-white transition-colors">
                   Choose a photo
                 </span>
-                <span className="text-xs text-white/35 px-6">
+                <span className="text-xs text-white/50 px-6">
                   Then drag and zoom it into the circle here.
                 </span>
               </button>

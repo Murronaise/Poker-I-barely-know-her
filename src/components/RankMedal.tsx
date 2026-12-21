@@ -25,7 +25,7 @@ export default function RankMedal({ rank, size = 22 }: { rank: number; size?: nu
     return (
       <span
         aria-hidden="true"
-        className="inline-flex items-center justify-center shrink-0 rounded-full border border-white/15 bg-black/40 font-black tabular-nums text-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+        className="inline-flex items-center justify-center shrink-0 rounded-full border border-white/15 bg-black/40 font-black tabular-nums text-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         style={{ width: size, height: size, fontSize }}
       >
         {rank}

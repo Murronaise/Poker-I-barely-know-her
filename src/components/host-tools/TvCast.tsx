@@ -237,7 +237,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-white/50 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-4 right-4 text-white/60 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
           aria-label="Close"
         >
           <X size={22} />
@@ -245,12 +245,12 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
         <h2 id="tv-sheet-title" className="flex items-center gap-2 text-xl font-black tracking-widest uppercase">
           <MonitorPlay size={20} className="text-[#39FF14]" /> Show on TV
         </h2>
-        <p className="text-sm text-white/50 mt-1 mb-5">
+        <p className="text-sm text-white/60 mt-1 mb-5">
           A big blind clock, pot and event feed. The TV needs no login: the link carries its own key, so only share it with people at the table.
         </p>
 
         {link.status === "loading" && (
-          <div className="flex items-center justify-center gap-2 py-8 text-white/50 text-sm font-bold tracking-widest uppercase">
+          <div className="flex items-center justify-center gap-2 py-8 text-white/60 text-sm font-bold tracking-widest uppercase">
             <Loader2 size={16} className="animate-spin" /> Making your link…
           </div>
         )}
@@ -277,7 +277,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
                   </button>
                 )}
                 {!casting && available === false && (
-                  <p className="text-xs text-white/40 mt-1.5 text-center">
+                  <p className="text-xs text-white/55 mt-1.5 text-center">
                     No cast screens spotted yet. Make sure the TV or Chromecast is on and on the same Wi-Fi.
                   </p>
                 )}
@@ -285,7 +285,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
             )}
 
             <div>
-              <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1.5">TV link (smart TV, Fire TV, other devices)</p>
+              <p className="text-xs font-black tracking-widest uppercase text-white/55 mb-1.5">TV link (smart TV, Fire TV, other devices)</p>
               <div className="flex gap-2">
                 <input
                   readOnly
@@ -310,14 +310,14 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
                 <div className="bg-white rounded-2xl p-3">
                   <Image src={qr} alt="QR code for the TV link" width={240} height={240} unoptimized className="block w-44 h-44" />
                 </div>
-                <p className="text-xs text-white/50">Scan with the TV or a phone</p>
+                <p className="text-xs text-white/60">Scan with the TV or a phone</p>
               </div>
             )}
           </div>
         )}
 
-        <div className="mt-5 pt-4 border-t border-white/10 text-xs text-white/50 space-y-1.5">
-          <p className="font-black tracking-widest uppercase text-white/40">Other ways to cast</p>
+        <div className="mt-5 pt-4 border-t border-white/10 text-xs text-white/60 space-y-1.5">
+          <p className="font-black tracking-widest uppercase text-white/55">Other ways to cast</p>
           <p>
             <span className="text-white/70 font-bold">iPhone / iPad:</span> open the link, then Control Centre → Screen Mirroring (AirPlay).
           </p>

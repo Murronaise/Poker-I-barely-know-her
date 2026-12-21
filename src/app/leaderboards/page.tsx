@@ -104,7 +104,7 @@ export default async function LeaderboardsPage({
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
               {category.title}
             </h1>
-            <p className="text-white/50 text-base mt-2">
+            <p className="text-white/60 text-base mt-2">
               {category.subtitle}
               {activeSeason ? ` ${activeSeason.label} only.` : ""}
             </p>
@@ -138,7 +138,7 @@ export default async function LeaderboardsPage({
               {awardsYear} Awards
             </span>
             {/* Ticket stub */}
-            <span aria-hidden="true" className="inline-flex items-center px-2 border-l border-dashed border-yellow-400/40 bg-yellow-400/10 text-[10px] text-yellow-300/80">
+            <span aria-hidden="true" className="inline-flex items-center px-2 border-l border-dashed border-yellow-400/40 bg-yellow-400/10 text-[11px] text-yellow-300/80">
               ★
             </span>
           </Link>
@@ -165,7 +165,7 @@ export default async function LeaderboardsPage({
                   active
                     ? "bg-[linear-gradient(135deg,rgba(57,255,20,0.22),rgba(57,255,20,0.06))] border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]"
                     : s.kind === "quarter"
-                      ? "bg-black/20 border-white/5 text-white/40 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                      ? "bg-black/20 border-white/5 text-white/55 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
                       : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
                 }`}
               >
@@ -208,8 +208,8 @@ export default async function LeaderboardsPage({
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded text-[10px] font-black tabular-nums ${
-                    active ? "bg-[#39FF14] text-black" : "bg-black/40 text-white/35 group-hover:text-[#39FF14]/80"
+                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded text-[11px] font-black tabular-nums ${
+                    active ? "bg-[#39FF14] text-black" : "bg-black/40 text-white/50 group-hover:text-[#39FF14]/80"
                   }`}
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -244,14 +244,14 @@ export default async function LeaderboardsPage({
                 <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
                   {activeSeason ? `${activeSeason.label} Profit` : "Lifetime Profit"}
                 </h2>
-                <p className="text-sm text-white/40 mt-0.5">
+                <p className="text-sm text-white/55 mt-0.5">
                   {activeSeason
                     ? "Net per player across this season's sessions."
                     : "Net per player across every recorded session."}
                 </p>
               </div>
             </div>
-            <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-[10px] font-black tracking-[0.2em] uppercase text-yellow-300/90">
+            <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-[11px] font-black tracking-[0.2em] uppercase text-yellow-300/90">
               <Trophy size={11} />
               Chip count
             </span>
@@ -281,7 +281,7 @@ export default async function LeaderboardsPage({
             <span className="w-8 h-3.5 rounded-t border border-b-0 border-dashed border-white/20" />
           </div>
           <p className="text-sm font-bold text-white/60">The podium&apos;s empty</p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/55 mt-1">
             Nobody qualifies for this board in {activeSeason.label} yet.
           </p>
         </div>

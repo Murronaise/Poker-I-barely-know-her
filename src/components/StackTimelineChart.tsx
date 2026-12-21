@@ -56,7 +56,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
       className="mb-4"
     >
       <p className="sr-only">{summary}</p>
-      <p className="text-xs text-white/50 mb-2">
+      <p className="text-xs text-white/60 mb-2">
         Money each player had on the table through the night. Steps up on a buy-in or rebuy, drops to £0 on a bust,
         and the far right shows what they cashed out with.
       </p>
@@ -133,7 +133,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
                 {formatMoney(s.net, { signed: true })}
               </span>
               {s.bustedAtMinutes !== null && (
-                <span className="text-white/50">out at {elapsed(s.bustedAtMinutes)}</span>
+                <span className="text-white/60">out at {elapsed(s.bustedAtMinutes)}</span>
               )}
             </button>
           );

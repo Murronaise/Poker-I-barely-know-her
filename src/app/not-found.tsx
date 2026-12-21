@@ -16,7 +16,7 @@ export default function NotFound() {
         <p className="text-2xl font-black uppercase tracking-widest text-white/90 mb-2">
           Bust Hand
         </p>
-        <p className="text-white/50 mb-8">
+        <p className="text-white/60 mb-8">
           That page folded before the river. Return to the table to keep
           playing.
         </p>

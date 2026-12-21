@@ -45,7 +45,7 @@ export default async function AdminRolesPage() {
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Co-hosts</h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             Choose who else can run the game. Admins can start and edit games, pay winners and use every tool on the Admin page.
           </p>
         </header>

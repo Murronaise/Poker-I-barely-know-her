@@ -59,7 +59,7 @@ function CardShell({
         <span className={`p-2 rounded-xl border shrink-0 ${tone}`}>
           <Icon size={18} aria-hidden="true" />
         </span>
-        <h2 className="text-xs font-black tracking-widest uppercase text-white/50 flex-1">
+        <h2 className="text-xs font-black tracking-widest uppercase text-white/60 flex-1">
           {title}
         </h2>
         {href && (
@@ -80,7 +80,7 @@ function CardShell({
 function CardError({ title, icon, tone }: { title: string; icon: LucideIcon; tone: string }) {
   return (
     <CardShell title={title} icon={icon} tone={tone}>
-      <p className="text-sm text-white/50">Couldn&apos;t load. Refresh to try again.</p>
+      <p className="text-sm text-white/60">Couldn&apos;t load. Refresh to try again.</p>
     </CardShell>
   );
 }
@@ -133,30 +133,30 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
   return (
     <CardShell title="Money" icon={Banknote} tone={tone} href="/admin/payouts" linkLabel="Payouts">
       {owedToYou === 0 && youOwe === 0 ? (
-        <p className="text-sm text-white/50">All square. Nobody owes anything.</p>
+        <p className="text-sm text-white/60">All square. Nobody owes anything.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40">
+            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
               <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
               They owe you
             </p>
             <p className="text-xl font-black text-[#39FF14] tabular-nums">
               {formatMoneyPence(owedToYou)}
             </p>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/55">
               {owedCount} player{owedCount === 1 ? "" : "s"}
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40">
+            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
               <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
               You owe
             </p>
             <p className="text-xl font-black text-red-400 tabular-nums">
               {formatMoneyPence(youOwe)}
             </p>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/55">
               {oweCount} player{oweCount === 1 ? "" : "s"}
             </p>
           </div>
@@ -270,7 +270,7 @@ export async function CronStatusSection() {
     return (
       <div className="mb-8">
         <CardShell title={title} icon={Timer} tone={tone}>
-          <p className="text-sm text-white/50">Not yet tracked — run-history migration is pending.</p>
+          <p className="text-sm text-white/60">Not yet tracked — run-history migration is pending.</p>
         </CardShell>
       </div>
     );
@@ -285,12 +285,12 @@ export async function CronStatusSection() {
             const row = byJob.get(job);
             return (
               <p key={job} className="text-sm break-words">
-                <span className="font-black tracking-wide uppercase text-xs text-white/50">
+                <span className="font-black tracking-wide uppercase text-xs text-white/60">
                   {label}
                 </span>
                 <br />
                 {!row ? (
-                  <span className="text-white/50">Never run yet.</span>
+                  <span className="text-white/60">Never run yet.</span>
                 ) : row.ok ? (
                   <span className="text-white/70">
                     Last run: <span className="text-[#39FF14] font-bold">OK</span>,{" "}
@@ -345,7 +345,7 @@ export async function PollCard() {
   if (!tile) {
     return (
       <CardShell title={title} icon={CalendarDays} tone={tone} href="/games/poll" linkLabel="Calendar">
-        <p className="text-sm text-white/50">No upcoming date on the calendar yet.</p>
+        <p className="text-sm text-white/60">No upcoming date on the calendar yet.</p>
       </CardShell>
     );
   }
@@ -355,11 +355,11 @@ export async function PollCard() {
         <p className="text-lg font-black text-white">
           {tile.confirmed ? `Confirmed: ${fmtDate(tile.date)}` : fmtDate(tile.date)}
         </p>
-        <p className="text-sm text-white/50">Next up on the calendar</p>
+        <p className="text-sm text-white/60">Next up on the calendar</p>
       </div>
       <p className="text-sm text-white/70">
         <span className="font-black text-[#39FF14] tabular-nums">{tile.yes}</span> yes
-        <span className="text-white/40"> · need {tile.min}</span>
+        <span className="text-white/55"> · need {tile.min}</span>
       </p>
     </CardShell>
   );
@@ -489,16 +489,16 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
             <p className="text-xs font-black uppercase tracking-widest text-[#39FF14]">Tonight</p>
           </div>
           <p className="text-lg font-black text-white">{formatIsoDateShort(tonight.date)}</p>
-          {tonight.time && <p className="text-sm text-white/50">{tonight.time}</p>}
+          {tonight.time && <p className="text-sm text-white/60">{tonight.time}</p>}
         </div>
         <div className="flex items-center gap-4">
           <div>
             <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/40">In</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-white/55">In</p>
           </div>
           <div>
             <p className="text-2xl font-black text-white/60 tabular-nums">{tonight.unansweredCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/40">
+            <p className="text-xs font-bold uppercase tracking-widest text-white/55">
               Haven&apos;t answered
             </p>
           </div>
@@ -514,7 +514,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
               />
             ))}
             {overflow > 0 && (
-              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-xs font-bold text-white/40 shrink-0">
+              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-xs font-bold text-white/55 shrink-0">
                 +{overflow}
               </div>
             )}
@@ -529,7 +529,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
 
   return (
     <CardShell title={title} icon={Plus} tone={tone}>
-      <p className="text-sm text-white/50">No game running right now.</p>
+      <p className="text-sm text-white/60">No game running right now.</p>
       <Link href="/games/create" className={btn}>
         <Plus size={16} aria-hidden="true" /> Start new game
       </Link>

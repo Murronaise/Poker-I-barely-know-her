@@ -56,13 +56,13 @@ function UnlockCard({
         className="rounded-full border-2 border-white/20"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/50 truncate">
+        <p className="text-xs font-bold tracking-widest uppercase text-white/60 truncate">
           {unlock.player}
         </p>
         <p className="text-sm md:text-base font-black tracking-wider uppercase text-white/90 leading-tight break-words">
           {a.name}
         </p>
-        <p className="text-xs text-white/50 leading-snug line-clamp-2">{a.description}</p>
+        <p className="text-xs text-white/60 leading-snug line-clamp-2">{a.description}</p>
       </div>
       <motion.div
         className={`p-2 rounded-xl shrink-0 ${tokens.bg}`}
@@ -169,7 +169,7 @@ export default function UnlockedAchievements({
           >
             Unlocked Tonight
           </h2>
-          <p className="text-white/50 mt-1 text-sm md:text-base">New achievements earned this game.</p>
+          <p className="text-white/60 mt-1 text-sm md:text-base">New achievements earned this game.</p>
         </div>
       </div>
       <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">

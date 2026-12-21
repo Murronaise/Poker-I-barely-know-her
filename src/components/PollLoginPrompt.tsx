@@ -199,7 +199,7 @@ export default function PollLoginPrompt() {
             <button
               onClick={dismiss}
               aria-label="Close"
-              className="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 text-white/50 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+              className="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 text-white/60 hover:text-white rounded-md hover:bg-white/5 transition-colors"
             >
               <X size={18} />
             </button>
@@ -233,12 +233,12 @@ export default function PollLoginPrompt() {
                         <p className="text-sm font-bold text-white truncate">
                           {opt.label}
                         </p>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-white/55">
                           {formatDateLong(opt.game_date)}
                         </p>
                       </div>
                       {tally && (
-                        <p className="text-xs font-bold tracking-widest uppercase text-white/40 shrink-0">
+                        <p className="text-xs font-bold tracking-widest uppercase text-white/55 shrink-0">
                           {tally.yes} Yes
                         </p>
                       )}

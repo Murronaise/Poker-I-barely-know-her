@@ -24,7 +24,7 @@ import { rivalsHref, MIN_SHARED_GAMES_FOR_RIVAL, type HeadToHead, type RivalryPa
 import { profileSlug } from "@/lib/registered-players";
 
 const card = "relative overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
-const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/40";
+const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/55";
 
 const reveal = (i: number) => ({
   initial: { opacity: 0, y: 12 },
@@ -69,7 +69,7 @@ function SectionHeading({ icon, title, sub }: { icon: React.ReactNode; title: st
       </span>
       <div className="min-w-0">
         <h2 className="text-base md:text-lg font-black tracking-widest uppercase leading-none">{title}</h2>
-        {sub && <p className="text-sm text-white/45 mt-1">{sub}</p>}
+        {sub && <p className="text-sm text-white/60 mt-1">{sub}</p>}
       </div>
     </div>
   );
@@ -113,7 +113,7 @@ function PlayerSelect({
             </option>
           ))}
         </select>
-        <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/40" />
+        <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/55" />
       </span>
     </label>
   );
@@ -136,7 +136,7 @@ function Fighter({
 }) {
   return (
     <Link href={`/profile/${profileSlug(name)}`} className="flex flex-col items-center gap-2 min-w-0 flex-1 group text-center">
-      <span className="text-[10px] md:text-xs font-black tracking-[0.12em] md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
+      <span className="text-[11px] md:text-xs font-black tracking-[0.12em] md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
         {corner}
       </span>
       <span className="relative">
@@ -202,7 +202,7 @@ function TapeTile({
         {label}
       </p>
       <p className="text-2xl md:text-3xl font-black tabular-nums mt-1.5 leading-none">{value}</p>
-      {sub && <div className="text-xs text-white/45 mt-1.5 truncate">{sub}</div>}
+      {sub && <div className="text-xs text-white/60 mt-1.5 truncate">{sub}</div>}
     </>
   );
 }
@@ -248,14 +248,14 @@ export default function RivalsView({
           <Swords className="text-white" size={24} />
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] md:text-xs font-black tracking-[0.3em] uppercase text-white/40">Head to head</p>
+          <p className="text-[11px] md:text-xs font-black tracking-[0.3em] uppercase text-white/55">Head to head</p>
           <h1
             className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-clip-text text-transparent mt-1"
             style={{ backgroundImage: `linear-gradient(90deg, ${RIVAL_A_COLOR}, #ffffff 50%, ${RIVAL_B_COLOR})` }}
           >
             Rivals
           </h1>
-          <p className="text-white/50 text-sm md:text-base mt-1.5">Head-to-head over the games you both sat in.</p>
+          <p className="text-white/60 text-sm md:text-base mt-1.5">Head-to-head over the games you both sat in.</p>
         </div>
       </motion.div>
 
@@ -298,10 +298,10 @@ export default function RivalsView({
             </span>
           </div>
           <Users className="mx-auto text-white/20 mb-2" size={22} />
-          <p className="text-sm font-bold tracking-widest uppercase text-white/50">
+          <p className="text-sm font-bold tracking-widest uppercase text-white/60">
             {h2h ? `${a} and ${b} haven't shared a table yet` : "Pick two players to compare"}
           </p>
-          {h2h && <p className="text-sm text-white/35 mt-2">The bout&apos;s still to be booked.</p>}
+          {h2h && <p className="text-sm text-white/50 mt-2">The bout&apos;s still to be booked.</p>}
         </motion.section>
       ) : (
         <>
@@ -321,7 +321,7 @@ export default function RivalsView({
               className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rotate-[8deg] scale-y-125 bg-gradient-to-b from-transparent via-white/15 to-transparent"
             />
             <div className="relative flex items-center justify-between gap-2 mb-3 min-h-9">
-              <span className="text-[10px] md:text-xs font-black tracking-[0.25em] uppercase text-white/40">
+              <span className="text-[11px] md:text-xs font-black tracking-[0.25em] uppercase text-white/55">
                 {shared} round{shared === 1 ? "" : "s"} on the card
               </span>
               {shared >= MIN_SHARED_GAMES_FOR_RIVAL && <ShareRivalryButton a={a} b={b} />}
@@ -338,17 +338,17 @@ export default function RivalsView({
                   }}
                 >
                   <div className="w-full h-full rounded-full bg-[#0E1117] flex flex-col items-center justify-center">
-                    <span className="text-xs md:text-sm font-black italic tracking-widest text-white/45 leading-none">VS</span>
+                    <span className="text-xs md:text-sm font-black italic tracking-widest text-white/60 leading-none">VS</span>
                     <span className="text-xl md:text-3xl font-black tabular-nums leading-none mt-1 whitespace-nowrap">
                       <span style={{ color: RIVAL_A_COLOR }}>{h2h.aAhead}</span>
-                      <span className="text-white/30 mx-0.5 md:mx-1">–</span>
+                      <span className="text-white/50 mx-0.5 md:mx-1">–</span>
                       <span style={{ color: RIVAL_B_COLOR }}>{h2h.bAhead}</span>
                     </span>
                   </div>
                 </div>
-                <span className={`${tileLabel} mt-2 text-center text-[10px] md:text-xs`}>finished ahead</span>
+                <span className={`${tileLabel} mt-2 text-center text-[11px] md:text-xs`}>finished ahead</span>
                 {h2h.level > 0 && (
-                  <span className="text-[11px] text-white/55 mt-1 px-2 py-0.5 rounded-full border border-white/10 bg-black/30">
+                  <span className="text-[11px] text-white/65 mt-1 px-2 py-0.5 rounded-full border border-white/10 bg-black/30">
                     {h2h.level} level
                   </span>
                 )}
@@ -434,7 +434,7 @@ export default function RivalsView({
                         <span className="truncate">
                           {swingWinner} ahead · {swing.date}
                         </span>
-                        <ChevronRight size={12} className="shrink-0 text-white/30 group-hover:text-[#39FF14]" />
+                        <ChevronRight size={12} className="shrink-0 text-white/50 group-hover:text-[#39FF14]" />
                       </span>
                     }
                     accent="rgba(250,204,21,0.6)"
@@ -480,7 +480,7 @@ export default function RivalsView({
             <div className="mb-3">
               <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Shared games" sub="Every round, newest first." />
             </div>
-            <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 md:gap-x-6 px-2 pb-2 text-xs font-bold tracking-widest uppercase text-white/50">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 md:gap-x-6 px-2 pb-2 text-xs font-bold tracking-widest uppercase text-white/60">
               <span>Date</span>
               <span className="text-right truncate max-w-[5.5rem] min-w-[4.5rem]" style={{ color: tint(RIVAL_A_COLOR, 0.8) }}>
                 {a}
@@ -500,7 +500,7 @@ export default function RivalsView({
                     style={winner ? { boxShadow: `inset 3px 0 0 ${winner}` } : undefined}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className="shrink-0 text-[10px] font-black tabular-nums tracking-wider text-white/35 w-7">
+                      <span className="shrink-0 text-[11px] font-black tabular-nums tracking-wider text-white/50 w-7">
                         R{shared - i}
                       </span>
                       <span className="text-sm font-bold text-white/85 truncate">{g.date}</span>
@@ -550,14 +550,14 @@ export default function RivalsView({
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5">
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: RIVAL_A_COLOR }} aria-hidden="true" />
                     {p.a}
-                    <span className="text-[10px] font-black italic text-white/35 mx-0.5">VS</span>
+                    <span className="text-[11px] font-black italic text-white/50 mx-0.5">VS</span>
                     {p.b}
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: RIVAL_B_COLOR }} aria-hidden="true" />
                   </span>
                   {/* Ticket stub: shared-game count behind a perforated edge. */}
                   <span
                     className={`inline-flex items-center px-2.5 tabular-nums border-l border-dashed ${
-                      active ? "border-[#39FF14]/40 text-[#39FF14]" : "border-white/15 text-white/45"
+                      active ? "border-[#39FF14]/40 text-[#39FF14]" : "border-white/15 text-white/60"
                     }`}
                   >
                     {p.sharedGames}

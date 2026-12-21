@@ -79,7 +79,7 @@ export default function EventCorrectionSheet({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+          className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
           aria-label="Close"
         >
           <X size={20} />
@@ -131,7 +131,7 @@ export default function EventCorrectionSheet({
                   className="flex gap-2"
                 >
                   <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-white/40 pointer-events-none">£</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-white/55 pointer-events-none">£</span>
                     <input
                       autoFocus
                       type="text"
@@ -169,7 +169,7 @@ export default function EventCorrectionSheet({
                 <Trash2 size={16} /> Remove ({formatMoney(eff)})
               </button>
             )}
-            <p className="text-xs text-white/50 leading-relaxed">
+            <p className="text-xs text-white/60 leading-relaxed">
               The event stays in the log. A correction line is added to it and the totals update.
             </p>
           </div>

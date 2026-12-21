@@ -103,7 +103,7 @@ export default function BlindScheduleEditor({
                 className={`relative text-xs font-bold tracking-widest uppercase min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-lg border transition-colors ${
                   active
                     ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
-                    : "border-transparent text-white/50 hover:text-cyan-300"
+                    : "border-transparent text-white/60 hover:text-cyan-300"
                 }`}
               >
                 {active && (
@@ -121,7 +121,7 @@ export default function BlindScheduleEditor({
         </div>
       }
     >
-      <p className="text-xs text-white/40 font-bold tracking-widest uppercase">
+      <p className="text-xs text-white/55 font-bold tracking-widest uppercase">
         {MODES.find((m) => m.id === mode)?.hint}
       </p>
 
@@ -137,7 +137,7 @@ export default function BlindScheduleEditor({
           >
             {mode === "double" && (
               <div className="mt-3 max-w-xs">
-                <label htmlFor="schedule-cap" className="block font-mono text-[10px] md:text-xs font-bold text-white/50 uppercase tracking-widest mb-1">
+                <label htmlFor="schedule-cap" className="block font-mono text-[11px] md:text-xs font-bold text-white/60 uppercase tracking-widest mb-1">
                   Cap big blind at (£)
                 </label>
                 <input
@@ -154,7 +154,7 @@ export default function BlindScheduleEditor({
 
             {mode === "custom" && (
               <div className="mt-3 space-y-1.5">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 font-mono text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/40 px-1 pb-1 border-b border-dashed border-white/10">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 font-mono text-[11px] md:text-xs font-bold tracking-widest uppercase text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
                   <span>#</span>
                   <span>SB (£)</span>
                   <span>BB (£)</span>
@@ -255,7 +255,7 @@ export default function BlindScheduleEditor({
 
             {/* Compact preview of what the live clock will step through. */}
             <div className="mt-4 pt-3 border-t border-dashed border-white/10">
-              <p className="font-mono text-[10px] md:text-xs font-bold text-white/40 uppercase mb-2 tracking-widest">
+              <p className="font-mono text-[11px] md:text-xs font-bold text-white/55 uppercase mb-2 tracking-widest">
                 {preview
                   ? `Preview · ${preview.length} step${preview.length === 1 ? "" : "s"} · ${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m, then the last level repeats`
                   : "Preview"}
@@ -290,7 +290,7 @@ export default function BlindScheduleEditor({
                     </span>
                   ))}
                   {preview.length > PREVIEW_COUNT && (
-                    <span className="inline-flex items-center text-xs font-bold tracking-wider px-2 py-1 rounded-lg text-white/40">
+                    <span className="inline-flex items-center text-xs font-bold tracking-wider px-2 py-1 rounded-lg text-white/55">
                       +{preview.length - PREVIEW_COUNT} more
                     </span>
                   )}

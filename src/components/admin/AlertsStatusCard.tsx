@@ -39,21 +39,21 @@ export default function AlertsStatusCard({
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`text-white/40 transition-transform shrink-0 ${open ? "rotate-180" : ""}`}
+          className={`text-white/55 transition-transform shrink-0 ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
         <div className="mt-3 pt-3 border-t border-white/10 space-y-2">
           {players.length === 0 ? (
-            <p className="text-sm text-white/40">No accounts yet.</p>
+            <p className="text-sm text-white/55">No accounts yet.</p>
           ) : (
             players.map((p) => (
               <div key={p.name} className="flex items-center justify-between text-sm">
                 <span className="text-white/70">{p.name}</span>
                 <span
                   className={`text-xs font-black uppercase tracking-widest ${
-                    p.on ? "text-[#39FF14]" : "text-white/50"
+                    p.on ? "text-[#39FF14]" : "text-white/60"
                   }`}
                 >
                   {p.on ? "On" : "Off"}

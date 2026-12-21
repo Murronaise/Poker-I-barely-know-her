@@ -97,7 +97,7 @@ export default function CollapsibleSection({
           <ChevronDown
             size={18}
             aria-hidden="true"
-            className={`text-white/40 transition-transform ${open ? "rotate-180" : ""}`}
+            className={`text-white/55 transition-transform ${open ? "rotate-180" : ""}`}
           />
           <span className="sr-only">{open ? "Collapse" : "Expand"}</span>
         </div>

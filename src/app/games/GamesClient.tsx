@@ -269,16 +269,16 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           </div>
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
             <div className="relative w-full sm:w-auto">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
               <input
                 type="text"
                 placeholder="Search date, player..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
+                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
-            <span className="hidden md:inline text-xs text-white/50 font-mono uppercase tracking-widest shrink-0">
+            <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">
               {filteredGames.length} sessions
             </span>
           </div>
@@ -306,13 +306,13 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
                 : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
             const unsettledPill = unsettled && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-[9px] font-black uppercase tracking-wider text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-[10px] font-black uppercase tracking-wider text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
                 Unsettled
               </span>
             );
             const storyPill = story && (
-              <span className={`shrink-0 rounded-full border px-1.5 py-px text-[8px] font-black uppercase tracking-wider ${story.className}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-px text-[10px] font-black uppercase tracking-wider ${story.className}`}>
                 {story.label}
               </span>
             );
@@ -367,7 +367,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 py-1 md:w-[230px] md:shrink-0 lg:w-[260px]">
-                      <span className="text-xs font-bold uppercase tracking-widest text-white/45">No players</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-white/60">No players</span>
                       <span className="ml-auto md:hidden">{unsettledPill}</span>
                     </div>
                   )}
@@ -382,28 +382,28 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                             style={{ width: `${sharePct}%` }}
                           />
                         </div>
-                        <span className="shrink-0 text-[10px] font-bold tabular-nums text-white/45">{sharePct}% of pot</span>
+                        <span className="shrink-0 text-[11px] font-bold tabular-nums text-white/60">{sharePct}% of pot</span>
                         <span className="hidden shrink-0 items-center gap-1.5 md:flex">
                           {storyPill}
                           {unsettledPill}
                         </span>
                       </div>
                     )}
-                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-white/45 md:flex-nowrap md:text-xs">
+                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-white/60 md:flex-nowrap md:text-xs">
                       <span className="inline-flex shrink-0 items-center gap-1">
-                        <Clock size={10} className="text-white/30" />
+                        <Clock size={10} className="text-white/50" />
                         <span className="font-mono">{game.duration}</span>
                       </span>
                       <span className="shrink-0 rounded border border-cyan-400/20 bg-cyan-400/10 px-1 font-mono font-semibold text-cyan-300">
                         {game.blinds}
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-0.5" title={`${table.length} players`}>
-                        <Users size={10} className="text-white/30" />
+                        <Users size={10} className="text-white/50" />
                         {table.length}
                       </span>
                       {game.location && (
                         <span className="inline-flex min-w-0 max-w-full items-center gap-0.5" title={game.location}>
-                          <MapPin size={10} className="shrink-0 text-white/30" />
+                          <MapPin size={10} className="shrink-0 text-white/50" />
                           <span className="truncate">{game.location}</span>
                         </span>
                       )}
@@ -422,16 +422,16 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                   className="w-[54px] max-[359px]:w-[48px] pb-2.5 pr-2 pt-2 md:w-[104px] md:flex-row md:items-end md:justify-center md:gap-2.5 md:py-2.5"
                 />
 
-                <div className="hidden w-10 shrink-0 items-center justify-center border-l border-white/[0.05] text-white/35 transition-colors group-hover:text-[#39FF14] md:flex">
+                <div className="hidden w-10 shrink-0 items-center justify-center border-l border-white/[0.05] text-white/50 transition-colors group-hover:text-[#39FF14] md:flex">
                   <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
               </Link>
             );
           })) : (
-            <div className="flex flex-col items-center justify-center py-12 text-white/40">
+            <div className="flex flex-col items-center justify-center py-12 text-white/55">
               <Search size={48} className="mb-4 opacity-20" />
               <p className="text-sm font-bold tracking-widest uppercase">No sessions found</p>
-              <p className="text-xs text-white/50 mt-1">Try adjusting your search filters.</p>
+              <p className="text-xs text-white/60 mt-1">Try adjusting your search filters.</p>
             </div>
           )}
         </div>

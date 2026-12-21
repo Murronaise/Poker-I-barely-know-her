@@ -78,7 +78,7 @@ function RowCells({
           <span>{p.name}</span>
           {p.guest && <GuestBadge />}
         </div>
-        <div className="sm:hidden pl-[22px] text-xs text-white/45">
+        <div className="sm:hidden pl-[22px] text-xs text-white/60">
           {formatMoney(p.buyIn)} in · {formatMoney(p.cashOut || 0)} out
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function StandingsTable({
         />
         <div className="overflow-x-auto">
           <div className="sm:min-w-[560px]">
-            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-[11px] font-bold text-white/45 uppercase tracking-widest`}>
+            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-[11px] font-bold text-white/60 uppercase tracking-widest`}>
               <div>Player</div>
               <div className="hidden sm:block text-right">Buy-in</div>
               <div className="hidden sm:block text-right">Cash Out</div>

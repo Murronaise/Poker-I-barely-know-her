@@ -260,7 +260,7 @@ export default function InstallGuide() {
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
               Get <span className="text-shimmer">the app</span>
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-2 leading-relaxed">
+            <p className="text-white/60 text-sm md:text-base mt-2 leading-relaxed">
               Put Poker Tracker on your home screen. It opens full-screen like a real app, and
               it&apos;s how you get game-weekend reminders.
             </p>
@@ -379,7 +379,7 @@ export default function InstallGuide() {
                     {step.label}
                   </span>
                   {i < NOTIFICATION_FLOW.length - 1 && (
-                    <ArrowRight size={14} className="text-white/30" aria-hidden="true" />
+                    <ArrowRight size={14} className="text-white/50" aria-hidden="true" />
                   )}
                 </motion.li>
               ))}
@@ -393,7 +393,7 @@ export default function InstallGuide() {
                 Go to Account
                 <ArrowRight size={14} />
               </Link>
-              <p className="text-xs text-white/40 leading-relaxed">
+              <p className="text-xs text-white/55 leading-relaxed">
                 On iPhone this only works in the home-screen app, not in a Safari tab, and needs
                 iOS 16.4 or newer.
               </p>
@@ -448,7 +448,7 @@ function PlatformSwitch({
               <p.icon size={compact ? 20 : 32} className="text-[#39FF14]" aria-hidden="true" />
               <span>{p.label}</span>
               {!compact && (
-                <span className="text-xs font-bold tracking-widest text-white/40">{p.hint}</span>
+                <span className="text-xs font-bold tracking-widest text-white/55">{p.hint}</span>
               )}
               {detected === p.id && !compact && (
                 <span className="absolute top-2 right-2 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
@@ -514,7 +514,7 @@ function PlatformPanel({
     >
       <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-black tracking-widest uppercase text-white/40">
+          <p className="text-xs font-black tracking-widest uppercase text-white/55">
             {eyebrow}
           </p>
           <h2 className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight">
@@ -551,7 +551,7 @@ function PlatformPanel({
               <h3 className="text-sm md:text-base font-bold text-white leading-snug">
                 {step.title}
               </h3>
-              <p className="text-xs md:text-sm text-white/50 leading-relaxed mt-0.5">
+              <p className="text-xs md:text-sm text-white/60 leading-relaxed mt-0.5">
                 {step.body}
               </p>
               {step.visual}
@@ -563,7 +563,7 @@ function PlatformPanel({
       <button
         type="button"
         onClick={() => onSwitch(other.to)}
-        className="mt-5 w-full min-h-12 rounded-xl border border-white/10 text-xs font-bold text-white/55 hover:text-white hover:border-white/25 transition-colors"
+        className="mt-5 w-full min-h-12 rounded-xl border border-white/10 text-xs font-bold text-white/65 hover:text-white hover:border-white/25 transition-colors"
       >
         {other.label}
       </button>
@@ -581,7 +581,7 @@ function PinTip() {
           Make it quicker next time
         </p>
       </div>
-      <p className="mt-1.5 text-xs md:text-sm text-white/55 leading-relaxed">
+      <p className="mt-1.5 text-xs md:text-sm text-white/65 leading-relaxed">
         In the share sheet, tap <Ui>View More</Ui>, scroll to the bottom and tap{" "}
         <Ui>Edit Actions</Ui>. Tap the green <Ui>+</Ui> next to <Ui>Add to Home Screen</Ui>{" "}
         to add it to your favourites, then <Ui>Done</Ui>. From then on it&apos;s right at the
@@ -689,7 +689,7 @@ function StatusBanner({
           </p>
           <p className="text-sm text-white/60">{body}</p>
           {inApp && safariFailed && (
-            <p className="text-xs text-white/45 mt-1">
+            <p className="text-xs text-white/60 mt-1">
               Most apps have <Ui>Open in Safari</Ui> (or <Ui>Open in browser</Ui>) in their{" "}
               <Ui>•••</Ui> or share menu.
             </p>

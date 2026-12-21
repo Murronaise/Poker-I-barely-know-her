@@ -135,7 +135,7 @@ export default async function YearlyRecapPage({
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
               <Trophy className="text-yellow-400" size={14} />
-              <span className="text-[10px] font-black tracking-[0.3em] uppercase text-white/70">
+              <span className="text-[11px] font-black tracking-[0.3em] uppercase text-white/70">
                 Wrapped · your year at the table
               </span>
             </div>
@@ -288,7 +288,7 @@ export default async function YearlyRecapPage({
             plain list for scannability; only the podium gets a tint. */}
         <ChapterHeading kicker="The final word" title="Year-end standings" icon={<Trophy className="text-yellow-400" size={18} />} />
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-[10px] font-black tracking-widest uppercase text-white/35">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-[11px] font-black tracking-widest uppercase text-white/50">
             <div className="col-span-1 text-center">#</div>
             <div className="col-span-6 sm:col-span-5">Player</div>
             <div className="col-span-2 text-right">Nights</div>
@@ -307,7 +307,7 @@ export default async function YearlyRecapPage({
                     ? "bg-white/10 border-white/30 text-white/80"
                     : i === 2
                       ? "bg-orange-400/10 border-orange-400/40 text-orange-300"
-                      : "border-transparent text-white/40";
+                      : "border-transparent text-white/55";
               return (
                 <Link
                   key={a.name}
@@ -335,7 +335,7 @@ export default async function YearlyRecapPage({
                     />
                     <span className="font-bold text-sm md:text-base truncate">{a.name}</span>
                   </div>
-                  <div className="col-span-2 text-right text-xs text-white/40 tabular-nums">
+                  <div className="col-span-2 text-right text-xs text-white/55 tabular-nums">
                     {a.sessions}
                   </div>
                   <div className="hidden sm:block col-span-1 text-right text-xs text-orange-400/70 tabular-nums">
@@ -354,7 +354,7 @@ export default async function YearlyRecapPage({
           </div>
         </section>
 
-        <p className="text-center text-[10px] font-black tracking-[0.35em] uppercase text-white/30 pb-4">
+        <p className="text-center text-[11px] font-black tracking-[0.35em] uppercase text-white/50 pb-4">
           That&rsquo;s a wrap on {year}
         </p>
       </div>
@@ -373,7 +373,7 @@ function ChapterHeading({
     <div className="flex items-center gap-3 mb-4">
       <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0">{icon}</div>
       <div className="min-w-0">
-        <p className="text-[10px] font-black tracking-[0.3em] uppercase text-white/45">{kicker}</p>
+        <p className="text-[11px] font-black tracking-[0.3em] uppercase text-white/60">{kicker}</p>
         <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">{title}</h2>
       </div>
     </div>
@@ -401,7 +401,7 @@ function NumberSlide({
       <div aria-hidden className={`pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full blur-3xl ${bloom}`} />
       <div className="relative flex items-center gap-2 min-w-0">
         <span className="p-1.5 rounded-lg bg-black/30 border border-white/5 shrink-0">{icon}</span>
-        <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">{label}</p>
+        <p className="text-xs font-black tracking-widest uppercase text-white/60 truncate">{label}</p>
       </div>
       <p
         className={`relative font-black tabular-nums leading-none tracking-tight break-words ${tone} ${
@@ -445,7 +445,7 @@ function RecapCard({
       <p className={`mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
         {value}
       </p>
-      <p className="text-xs text-white/55 mt-1.5">{caption}</p>
+      <p className="text-xs text-white/65 mt-1.5">{caption}</p>
       <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-3 min-w-0">
         <PlayerAvatar
           name={playerName}
@@ -474,12 +474,12 @@ function PeakCard({
     <div className={`relative overflow-hidden bg-white/5 backdrop-blur-xl border ${edge} rounded-2xl p-4`}>
       <div className="flex items-center gap-1.5 mb-3">
         {icon}
-        <p className="text-xs font-black tracking-widest uppercase text-white/50 truncate">
+        <p className="text-xs font-black tracking-widest uppercase text-white/60 truncate">
           {label}
         </p>
       </div>
       <p className={`text-4xl font-black tabular-nums leading-none tracking-tight break-words ${accent}`}>{value}</p>
-      <p className="text-xs text-white/55 truncate mt-2">
+      <p className="text-xs text-white/65 truncate mt-2">
         {who && <span className="font-bold text-white/80">{who}</span>}
         {who && " · "}
         {date}

@@ -57,7 +57,7 @@ export default function MemberDashboard({
               <UserX size={22} className="text-amber-300" />
             </div>
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-amber-300 bg-amber-400/10 border border-amber-400/30">
+              <span className="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-full text-[11px] font-black tracking-widest uppercase text-amber-300 bg-amber-400/10 border border-amber-400/30">
                 Unclaimed
               </span>
               <h2 id="unlinked-heading" className="text-lg md:text-xl font-black uppercase tracking-tight leading-tight">Not linked to a player yet</h2>
@@ -97,7 +97,7 @@ export default function MemberDashboard({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black tracking-widest uppercase text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                     <BadgeCheck size={11} aria-hidden="true" />
                     Verified
                   </span>
@@ -107,7 +107,7 @@ export default function MemberDashboard({
                   {displayName}
                 </p>
                 {gamesLoaded ? (
-                  <p className="text-sm text-white/55 mt-0.5">
+                  <p className="text-sm text-white/65 mt-0.5">
                     {sessionCount > 0
                       ? `${sessionCount} session${sessionCount === 1 ? "" : "s"} on record`
                       : "No history yet — your stats will appear after your first session"}
@@ -126,16 +126,16 @@ export default function MemberDashboard({
                   <span className="text-2xl md:text-3xl font-black leading-none text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)] tabular-nums">
                     {sessionCount}
                   </span>
-                  <span className="text-[9px] font-black tracking-widest uppercase text-white/45">
+                  <span className="text-[10px] font-black tracking-widest uppercase text-white/60">
                     {sessionCount === 1 ? "Session" : "Sessions"}
                   </span>
                 </>
               ) : gamesLoaded ? (
                 <span className="text-sm font-black tracking-widest uppercase text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
               ) : (
-                <span className="text-[10px] font-black tracking-widest uppercase text-white/45 text-center">Profile</span>
+                <span className="text-[11px] font-black tracking-widest uppercase text-white/60 text-center">Profile</span>
               )}
-              <span className="inline-flex items-center text-[9px] font-black tracking-widest uppercase text-white/35 group-hover:text-[#39FF14] transition-colors mt-1">
+              <span className="inline-flex items-center text-[10px] font-black tracking-widest uppercase text-white/50 group-hover:text-[#39FF14] transition-colors mt-1">
                 View
                 <ChevronRight size={12} aria-hidden="true" />
               </span>

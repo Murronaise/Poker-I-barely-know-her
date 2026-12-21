@@ -66,24 +66,24 @@ export default function AdminRolesList({
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-[#39FF14]/20 bg-[#39FF14]/5 px-4 py-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Clearance</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">Clearance</p>
           <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[#39FF14]">
-            {adminCount} <span className="text-sm text-white/50">{adminCount === 1 ? "admin" : "admins"}</span>
+            {adminCount} <span className="text-sm text-white/60">{adminCount === 1 ? "admin" : "admins"}</span>
           </p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Standard</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">Standard</p>
           <p className="mt-1 font-mono text-2xl font-black tabular-nums text-white/80">
             {rows.length - adminCount}{" "}
-            <span className="text-sm text-white/50">{rows.length - adminCount === 1 ? "player" : "players"}</span>
+            <span className="text-sm text-white/60">{rows.length - adminCount === 1 ? "player" : "players"}</span>
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Access roster</span>
-          <span className="font-mono text-[11px] font-bold tabular-nums text-white/30">{rows.length} accounts</span>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Access roster</span>
+          <span className="font-mono text-[11px] font-bold tabular-nums text-white/50">{rows.length} accounts</span>
         </div>
 
         <ul className="divide-y divide-white/5">
@@ -117,7 +117,7 @@ export default function AdminRolesList({
                         </span>
                       )}
                     </p>
-                    <p className="font-mono text-[11px] text-white/40">{joined ? `Joined ${joined}` : "Player account"}</p>
+                    <p className="font-mono text-[11px] text-white/55">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
                   <span
                     className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-black uppercase tracking-[0.15em] border ${
@@ -132,7 +132,7 @@ export default function AdminRolesList({
                 </div>
 
                 {isMe ? (
-                  <p className="mt-3 flex items-start gap-2 text-sm text-white/50">
+                  <p className="mt-3 flex items-start gap-2 text-sm text-white/60">
                     <Lock size={14} className="mt-0.5 shrink-0 text-cyan-300/70" aria-hidden="true" />
                     <span>
                       You can&apos;t change your own access here. That stops you locking yourself out. Ask another admin if

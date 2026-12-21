@@ -36,7 +36,7 @@ function FormChip({ net, latest }: { net: number | null; latest: boolean }) {
     >
       {/* Edge spots, like the stripes on a real chip */}
       <span aria-hidden className="absolute inset-[1.5px] rounded-full border-2 border-dashed border-[#0E1117]/70" />
-      <span className="relative text-[9px] font-black leading-none text-white">{letter}</span>
+      <span className="relative text-[10px] font-black leading-none text-white">{letter}</span>
     </span>
   );
 }
@@ -101,21 +101,21 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-black tracking-widest uppercase truncate">Your game</p>
-          <p className="text-xs font-bold tracking-widest uppercase text-white/40 truncate tabular-nums">
+          <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate tabular-nums">
             {me.sessions} night{me.sessions === 1 ? "" : "s"} · {me.winRate}% won
           </p>
         </div>
         <ArrowRight
           size={14}
           aria-hidden
-          className="ml-auto text-white/40 shrink-0 transition-transform group-hover:translate-x-0.5"
+          className="ml-auto text-white/55 shrink-0 transition-transform group-hover:translate-x-0.5"
         />
       </div>
 
       {/* Hero: lifetime net with the running-net line beside it */}
       <div className="relative mt-3 flex items-end gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-white/40">Lifetime</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/55">Lifetime</p>
           <p
             className={`text-3xl md:text-4xl font-black tabular-nums leading-none mt-1 truncate ${tone(me.netLifetime)}`}
             style={{ textShadow: `0 0 18px rgba(${rgb},0.45)` }}
@@ -132,13 +132,13 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       <div aria-hidden className="relative my-3 border-t border-dashed border-white/10" />
       <div className="relative flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Last night</p>
-          <p className={`text-base font-black tabular-nums leading-tight truncate ${last ? tone(last.net) : "text-white/40"}`}>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Last night</p>
+          <p className={`text-base font-black tabular-nums leading-tight truncate ${last ? tone(last.net) : "text-white/55"}`}>
             {last ? formatMoney(last.net, { signed: true }) : "—"}
           </p>
         </div>
         <div className="ml-auto flex flex-col items-end shrink-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
             Form{results.length ? ` · ${wins}/${results.length}` : ""}
           </p>
           <div className="flex items-center gap-1.5 mt-1">

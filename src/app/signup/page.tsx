@@ -300,7 +300,7 @@ export default function SignupPage() {
                   <span>Found {historicalSessions} session{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
                 </p>
               ) : (
-                <p className="mt-2 text-xs text-white/40 flex items-start gap-1.5">
+                <p className="mt-2 text-xs text-white/55 flex items-start gap-1.5">
                   <Info size={12} className="mt-0.5 shrink-0" />
                   <span>No history found for this name yet. Your stats will appear after your first session.</span>
                 </p>
@@ -363,7 +363,7 @@ export default function SignupPage() {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <p className="text-xs text-white/50 mt-2">Min 8 characters with at least one letter and number</p>
+            <p className="text-xs text-white/60 mt-2">Min 8 characters with at least one letter and number</p>
           </div>
 
           {error && (

@@ -59,11 +59,11 @@ export default function LeaderboardRace({
       {/* Lane header */}
       <div
         aria-hidden="true"
-        className="flex items-center gap-2 md:gap-4 px-3 md:px-4 py-2 border-y border-white/10 bg-black/30 text-[10px] md:text-xs font-black tracking-[0.2em] uppercase text-white/40"
+        className="flex items-center gap-2 md:gap-4 px-3 md:px-4 py-2 border-y border-white/10 bg-black/30 text-[11px] md:text-xs font-black tracking-[0.2em] uppercase text-white/55"
       >
         <span className="w-[68px] min-[360px]:w-[80px] md:w-48 shrink-0">The field</span>
         <span className="flex-1 min-w-0 flex items-center justify-end gap-1 mx-[17px]">
-          <Flag size={11} className="text-white/40" />
+          <Flag size={11} className="text-white/55" />
           <span className="hidden min-[400px]:inline">Finish</span>
         </span>
         <span className="min-w-[64px] min-[360px]:min-w-[70px] md:min-w-28 shrink-0 text-right whitespace-nowrap text-[#39FF14]/70">{metricLabel}</span>
@@ -103,7 +103,7 @@ export default function LeaderboardRace({
                     {leader && <Crown size={12} aria-hidden="true" className="hidden md:block shrink-0 text-yellow-400 fill-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.7)]" />}
                   </p>
                   <PlayerTagline text={taglineMap[row.player]} />
-                  <p className="flex items-center gap-1 text-[11px] md:text-xs font-semibold text-white/40 tabular-nums whitespace-nowrap mt-0.5">
+                  <p className="flex items-center gap-1 text-[11px] md:text-xs font-semibold text-white/55 tabular-nums whitespace-nowrap mt-0.5">
                     <span className="hidden md:inline">{row.winRate} win · </span>
                     {row.sessions} {row.sessions === 1 ? "game" : "games"}
                     {row.trendDirection === "up" && (

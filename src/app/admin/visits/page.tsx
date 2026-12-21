@@ -128,9 +128,9 @@ export default async function AdminVisitsPage() {
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Site Activity</h1>
           </div>
-          <p className="text-white/50 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
+          <p className="text-white/60 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
           {hiddenCount > 0 && (
-            <p className="mt-1 font-mono text-[11px] tabular-nums text-white/40">
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-white/55">
               {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
             </p>
           )}
@@ -169,22 +169,22 @@ export default async function AdminVisitsPage() {
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Last seen</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Last seen</span>
             {staleCount > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-amber-300">
                 {staleCount} overdue
               </span>
             ) : (
-              <span className="font-mono text-[11px] font-bold tabular-nums text-white/30">{people.length} people</span>
+              <span className="font-mono text-[11px] font-bold tabular-nums text-white/50">{people.length} people</span>
             )}
           </div>
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 font-mono text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 font-mono text-[10px] font-bold text-white/50 uppercase tracking-[0.2em]">
             <div className="col-span-5">Person</div>
             <div className="col-span-4 text-right">Seen</div>
             <div className="col-span-3 text-right">Alerts</div>
           </div>
           {people.length === 0 ? (
-            <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+            <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
               No accounts yet
             </p>
           ) : (
@@ -221,7 +221,7 @@ export default async function AdminVisitsPage() {
                         className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] ${
                           p.alertsOn
                             ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]"
-                            : "border-white/15 bg-white/5 text-white/50"
+                            : "border-white/15 bg-white/5 text-white/60"
                         }`}
                       >
                         {p.alertsOn ? "On" : "Off"}
@@ -258,7 +258,7 @@ function Stat({
 }) {
   return (
     <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+      <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
         <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
         <span className="truncate">{label}</span>
       </p>

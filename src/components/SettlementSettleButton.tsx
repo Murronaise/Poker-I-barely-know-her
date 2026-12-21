@@ -53,7 +53,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
         Paid
       </span>
     ) : (
-      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-white/40 bg-white/5 border border-white/10 shrink-0">
+      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-white/55 bg-white/5 border border-white/10 shrink-0">
         Owing
       </span>
     );

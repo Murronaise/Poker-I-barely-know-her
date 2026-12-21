@@ -43,7 +43,7 @@ export default function PlayerPickerStep({
       className="mb-3 shrink-0 flex flex-col"
       bodyClassName=""
       meta={
-        <span className="font-mono text-xs font-bold tabular-nums text-white/50 px-2 py-0.5 rounded-full bg-black/30 border border-white/10 shrink-0">
+        <span className="font-mono text-xs font-bold tabular-nums text-white/60 px-2 py-0.5 rounded-full bg-black/30 border border-white/10 shrink-0">
           {selectedPlayers.length}/{availablePlayers.length}
         </span>
       }
@@ -95,7 +95,7 @@ export default function PlayerPickerStep({
               >
                 <span
                   aria-hidden
-                  className={`absolute top-1.5 left-1.5 font-mono text-[10px] font-black tabular-nums tracking-wider px-1 rounded ${
+                  className={`absolute top-1.5 left-1.5 font-mono text-[11px] font-black tabular-nums tracking-wider px-1 rounded ${
                     isSelected ? "bg-[#39FF14] text-black" : "text-white/25"
                   }`}
                 >
@@ -115,7 +115,7 @@ export default function PlayerPickerStep({
                 </span>
                 {playerStats[player] && (
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#39FF14]/70" : "text-white/50"}`}>
+                    <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#39FF14]/70" : "text-white/60"}`}>
                       {playerStats[player].winRate}%
                     </span>
                     {playerStats[player].lastResult !== null && (

@@ -255,7 +255,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         <div className="flex flex-col md:flex-row w-full md:w-auto gap-3">
           <div className="w-full md:w-72 relative">
             <Search
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55"
               size={16}
             />
             <input
@@ -287,13 +287,13 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           <div className="flex items-center gap-3">
             <Users className="text-[#39FF14]" size={18} />
             <h2 className="text-base md:text-lg font-black tracking-widest uppercase">All Players</h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/40 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
+            <span className="text-xs font-bold tracking-widest uppercase text-white/55 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
               {isLoading ? "…" : visiblePlayers.length}
             </span>
           </div>
 
           <div className="flex items-center gap-1 bg-black/30 border border-white/10 rounded-lg p-1">
-            <ArrowUpDown size={12} className="hidden min-[360px]:block text-white/30 ml-1.5 mr-0.5" />
+            <ArrowUpDown size={12} className="hidden min-[360px]:block text-white/50 ml-1.5 mr-0.5" />
             {sortOptions.map((opt) => (
               <button
                 key={opt.key}
@@ -301,7 +301,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                 className={`whitespace-nowrap text-xs md:text-sm font-bold min-[360px]:tracking-widest uppercase px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
                   sortKey === opt.key
                     ? "bg-[#39FF14]/15 text-[#39FF14]"
-                    : "text-white/50 hover:text-white"
+                    : "text-white/60 hover:text-white"
                 }`}
               >
                 {opt.label}
@@ -314,7 +314,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           {isLoading ? (
             <SkeletonList rows={6} />
           ) : visiblePlayers.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-white/50">
+            <div className="h-full flex items-center justify-center text-white/60">
               <p className="text-base font-bold uppercase tracking-widest">
                 No players match &ldquo;{query}&rdquo;
               </p>
@@ -375,7 +375,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             e.stopPropagation();
                             handleRemoveLocalPlayer(player.name);
                           }}
-                          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md hover:bg-red-500/25 border border-dashed border-white/20 hover:border-red-400/70 text-white/50 hover:text-red-400 hover:shadow-[0_0_12px_rgba(248,113,113,0.45)] flex items-center justify-center transition-all"
+                          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md hover:bg-red-500/25 border border-dashed border-white/20 hover:border-red-400/70 text-white/60 hover:text-red-400 hover:shadow-[0_0_12px_rgba(248,113,113,0.45)] flex items-center justify-center transition-all"
                           title={`Remove ${player.name} from local roster`}
                           aria-label={`Remove ${player.name}`}
                         >
@@ -395,12 +395,12 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
                             )}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45 tabular-nums">
+                          <p className="mt-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 tabular-nums">
                             <span className="whitespace-nowrap">
                               {player.sessions} {player.sessions === 1 ? "game" : "games"}
                             </span>
                             <span aria-hidden className="text-white/20">·</span>
-                            <span className="truncate normal-case tracking-normal font-semibold text-white/35">{lastPlayedText}</span>
+                            <span className="truncate normal-case tracking-normal font-semibold text-white/50">{lastPlayedText}</span>
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
@@ -436,10 +436,10 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               )}
                             </div>
                             <p
-                              className="mt-1 flex items-center gap-1 text-xs text-white/40 min-w-0"
+                              className="mt-1 flex items-center gap-1 text-xs text-white/55 min-w-0"
                               title={player.sessions === 0 ? undefined : `Last played ${player.lastPlayed}`}
                             >
-                              <CalendarDays size={12} className="shrink-0 text-white/30" aria-hidden />
+                              <CalendarDays size={12} className="shrink-0 text-white/50" aria-hidden />
                               <span className="truncate">{lastPlayedText}</span>
                             </p>
                           </div>
@@ -451,7 +451,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
 
                         <div className="mt-4 flex items-end justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40 whitespace-nowrap">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 whitespace-nowrap">
                               Lifetime
                               {medal && (
                                 <span className="font-black" style={{ color: `rgb(${medal.rgb})` }}>
@@ -482,7 +482,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                         <div className="pt-3 flex items-end justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline justify-between gap-2">
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Win %</p>
+                              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Win %</p>
                               <p className="text-sm font-black tabular-nums text-cyan-300">{player.winRate}%</p>
                             </div>
                             <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
@@ -493,7 +493,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </div>
                           </div>
                           <div className="text-right shrink-0 pl-3 border-l border-white/10">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Sessions</p>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Sessions</p>
                             <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
                           </div>
                         </div>
@@ -569,7 +569,7 @@ function WinRateRing({
       <span
         aria-hidden
         className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#0E1117]/95 font-black tabular-nums text-cyan-300 leading-none ${
-          size >= 70 ? "text-[10px] px-1.5 py-[3px]" : "text-[9px] px-1 py-[2px]"
+          size >= 70 ? "text-[11px] px-1.5 py-[3px]" : "text-[10px] px-1 py-[2px]"
         }`}
       >
         {sessions === 0 ? "–" : `${winRate}%`}

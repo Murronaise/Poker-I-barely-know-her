@@ -39,7 +39,7 @@ export function NoPlayersScreen() {
           <Users className="text-[#39FF14]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
-        <p className="text-white/50 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
+        <p className="text-white/60 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
         <Link
           href="/games/create"
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
@@ -62,7 +62,7 @@ export function FinishedGameScreen({ gameId }: { gameId: string }) {
           <Check className="text-[#39FF14]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">Game Finished</h2>
-        <p className="text-white/50 mb-6 text-base">This game has ended and its results are saved.</p>
+        <p className="text-white/60 mb-6 text-base">This game has ended and its results are saved.</p>
         <Link
           href={`/games/history/${encodeURIComponent(gameId)}`}
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
@@ -164,7 +164,7 @@ export default function ResultsScreen({
             </div>
           </div>
           <div className="min-w-0" role="status">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">{headline.eyebrow}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">{headline.eyebrow}</p>
             <h1
               className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
                 alarm ? "text-yellow-400" : ""
@@ -172,7 +172,7 @@ export default function ResultsScreen({
             >
               {headline.title}
             </h1>
-            <p className="text-white/50 mt-1 text-base">{headline.sub}</p>
+            <p className="text-white/60 mt-1 text-base">{headline.sub}</p>
           </div>
         </div>
 

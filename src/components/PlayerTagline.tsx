@@ -10,7 +10,7 @@ export default function PlayerTagline({
 }) {
   if (!text) return null;
   return (
-    <p className={`text-xs italic text-white/45 truncate mt-0.5 ${className}`} title={text}>
+    <p className={`text-xs italic text-white/60 truncate mt-0.5 ${className}`} title={text}>
       {text}
     </p>
   );

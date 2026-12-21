@@ -97,7 +97,7 @@ export default function GameAlertsCard() {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-white/40 hover:text-white transition-colors"
+        className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-white/55 hover:text-white transition-colors"
       >
         <X size={16} aria-hidden="true" />
       </button>
@@ -132,7 +132,7 @@ export default function GameAlertsCard() {
           type="button"
           onClick={() => setShowSteps((v) => !v)}
           aria-expanded={showSteps}
-          className="text-xs text-white/40 hover:text-white/60 underline underline-offset-2 self-center mt-1 inline-flex items-center gap-1 transition-colors"
+          className="text-xs text-white/55 hover:text-white/60 underline underline-offset-2 self-center mt-1 inline-flex items-center gap-1 transition-colors"
         >
           On iPhone? Here&apos;s how
           <ChevronDown
@@ -144,8 +144,8 @@ export default function GameAlertsCard() {
       </div>
 
       {showSteps && (
-        <div className="mt-3 pt-3 border-t border-dashed border-white/10 text-xs text-white/50 space-y-1.5">
-          <p className="flex items-center gap-1.5 font-mono font-bold tracking-[0.18em] uppercase text-white/40 mb-1">
+        <div className="mt-3 pt-3 border-t border-dashed border-white/10 text-xs text-white/60 space-y-1.5">
+          <p className="flex items-center gap-1.5 font-mono font-bold tracking-[0.18em] uppercase text-white/55 mb-1">
             <Smartphone size={12} className="text-[#39FF14]" aria-hidden="true" />
             iPhone needs the app installed first
           </p>
@@ -167,7 +167,7 @@ export default function GameAlertsCard() {
         </p>
       )}
 
-      <p className="text-xs text-white/50 mt-3">
+      <p className="text-xs text-white/60 mt-3">
         Dismissing hides it, and it won&apos;t come back — you can still turn alerts on later from your
         profile.
       </p>

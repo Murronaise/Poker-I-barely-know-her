@@ -285,7 +285,7 @@ function InstallCard({ variant }: { variant: Variant }) {
             type="button"
             onClick={dismissForTwoWeeks}
             aria-label="Dismiss for two weeks"
-            className="absolute top-2 right-2 inline-flex items-center justify-center w-9 h-9 rounded-md text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+            className="absolute top-2 right-2 inline-flex items-center justify-center w-9 h-9 rounded-md text-white/55 hover:text-white hover:bg-white/5 transition-colors"
           >
             <X size={18} />
           </button>
@@ -319,14 +319,14 @@ function InstallCard({ variant }: { variant: Variant }) {
                   animate={{ opacity: 1, y: 0, transition: { delay: 1.35 + i * 0.08 } }}
                   className="relative flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-1.5 pt-2.5 pb-2 text-center"
                 >
-                  <span className="absolute top-1 left-1.5 font-mono text-xs font-black text-white/50">
+                  <span className="absolute top-1 left-1.5 font-mono text-xs font-black text-white/60">
                     {i + 1}
                   </span>
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
                     <step.icon size={16} aria-hidden="true" />
                   </span>
                   <span className="text-xs font-bold leading-tight text-white/90">{step.title}</span>
-                  <span className="text-xs leading-tight text-white/40">{step.hint}</span>
+                  <span className="text-xs leading-tight text-white/55">{step.hint}</span>
                 </motion.li>
               ))}
             </ol>

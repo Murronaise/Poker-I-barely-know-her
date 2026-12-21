@@ -136,7 +136,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase text-white/40">
+      <div className="flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase text-white/55">
         <Move size={11} className="text-[#39FF14]" />
         Drag to move · pinch or scroll to zoom
       </div>
@@ -184,7 +184,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           />
 
           {!dims && (
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold tracking-widest uppercase text-white/40">
+            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold tracking-widest uppercase text-white/55">
               {failed ? "Couldn't load picture" : <span className="animate-pulse">Loading…</span>}
             </div>
           )}
@@ -226,12 +226,12 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
       <div>
         <label
           htmlFor="avatar-cropper-zoom"
-          className="flex items-center justify-between gap-3 text-xs font-bold tracking-widest uppercase text-white/50 mb-2"
+          className="flex items-center justify-between gap-3 text-xs font-bold tracking-widest uppercase text-white/60 mb-2"
         >
           <span className="flex items-center gap-1.5">
             <ZoomIn size={12} className="text-[#39FF14]" /> Zoom
           </span>
-          <span className="font-mono text-white/40">{view.zoom.toFixed(2)}×</span>
+          <span className="font-mono text-white/55">{view.zoom.toFixed(2)}×</span>
         </label>
         <input
           id="avatar-cropper-zoom"

@@ -96,8 +96,8 @@ export default function TestGamesManager() {
   if (rows.length === 0) {
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/40">Sandbox empty · no test games</p>
-        <p className="text-sm text-white/50 mt-2">
+        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55">Sandbox empty · no test games</p>
+        <p className="text-sm text-white/60 mt-2">
           Tick &ldquo;Test game&rdquo; on the{" "}
           <Link href="/games/create" className="text-amber-400 hover:underline">create game</Link>{" "}
           screen to start one.
@@ -111,7 +111,7 @@ export default function TestGamesManager() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40 tabular-nums">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 tabular-nums">
           {rows.length} {rows.length === 1 ? "test game" : "test games"} · {endedIds.length} ended
         </span>
         {endedIds.length > 1 && (
@@ -156,9 +156,9 @@ export default function TestGamesManager() {
               >
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-black tracking-[0.15em] uppercase px-2 py-0.5 rounded-md border ${
+                    className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-black tracking-[0.15em] uppercase px-2 py-0.5 rounded-md border ${
                       ended
-                        ? "bg-white/5 border-white/15 text-white/50"
+                        ? "bg-white/5 border-white/15 text-white/60"
                         : "bg-amber-400/15 border-amber-400/50 text-amber-400"
                     }`}
                   >
@@ -174,10 +174,10 @@ export default function TestGamesManager() {
                   <ChevronDown
                     size={14}
                     aria-hidden="true"
-                    className={`text-white/40 transition-transform ${expanded ? "rotate-180" : ""}`}
+                    className={`text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`}
                   />
                 </div>
-                <p className="font-mono text-[11px] text-white/40 tabular-nums flex items-center gap-1.5 flex-wrap">
+                <p className="font-mono text-[11px] text-white/55 tabular-nums flex items-center gap-1.5 flex-wrap">
                   <Users size={12} aria-hidden="true" /> {s.players.length} players · {formatCurrency(pot)} in ·
                   {" "}started {fmtWhen(r.createdAt)}
                   {ended && s.meta?.testEndedAt ? ` · ended ${fmtWhen(new Date(s.meta.testEndedAt).toISOString())}` : ""}
@@ -204,7 +204,7 @@ export default function TestGamesManager() {
             </div>
             {expanded && (
               <div className="border-t border-white/10 bg-black/40 px-4 py-3">
-                <div className="grid grid-cols-4 gap-2 border-b border-white/10 font-mono text-[10px] font-bold tracking-[0.15em] uppercase text-cyan-300/60 pb-2 mb-1">
+                <div className="grid grid-cols-4 gap-2 border-b border-white/10 font-mono text-[11px] font-bold tracking-[0.15em] uppercase text-cyan-300/60 pb-2 mb-1">
                   <div>Player</div>
                   <div className="text-right">Buy-in</div>
                   <div className="text-right">Cash out</div>
@@ -222,7 +222,7 @@ export default function TestGamesManager() {
                     </div>
                   </div>
                 ))}
-                <p className="font-mono text-[11px] text-white/40 mt-3 tracking-widest uppercase tabular-nums">
+                <p className="font-mono text-[11px] text-white/55 mt-3 tracking-widest uppercase tabular-nums">
                   {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
                 </p>
               </div>

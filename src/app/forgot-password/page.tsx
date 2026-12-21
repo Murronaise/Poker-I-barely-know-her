@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <p className="text-xs text-white/45 leading-relaxed">
+          <p className="text-xs text-white/60 leading-relaxed">
             Happens to the best of us. We&apos;ll post a fresh key to your inbox so you can cut a new password.
           </p>
           <div>

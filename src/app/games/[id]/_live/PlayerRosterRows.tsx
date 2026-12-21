@@ -115,7 +115,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
         {p.guest && <GuestBadge />}
         <span
           className={`shrink-0 text-[10px] font-black uppercase tracking-widest ${
-            status === "busted" ? "text-red-400/70" : "text-white/35"
+            status === "busted" ? "text-red-400/70" : "text-white/50"
           }`}
         >
           {status === "busted" ? "Bust" : "Out"}
@@ -179,9 +179,9 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
       {/* Money inputs — 3 columns so they line up vertically */}
       <div className="grid grid-cols-3 gap-2">
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold tracking-widest uppercase text-white/50">Buy-in</span>
+          <span className="text-[11px] font-bold tracking-widest uppercase text-white/60">Buy-in</span>
           <div className="relative">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
             <input
               type="text"
               inputMode="decimal"
@@ -196,11 +196,11 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/50">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/60">
             <Pizza size={10} className="text-yellow-400/70" /> Food
           </span>
           <div className="relative">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
             <input
               type="text"
               inputMode="decimal"
@@ -215,9 +215,9 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold tracking-widest uppercase text-white/50">Cash Out</span>
+          <span className="text-[11px] font-bold tracking-widest uppercase text-white/60">Cash Out</span>
           <div className="relative">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
             <input
               type="text"
               inputMode="decimal"
@@ -237,7 +237,7 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
       {/* Wraps on narrow phones (≤ ~380px) so the running net drops to its own line instead of pushing the last preset off the card. */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2.5 border-t border-dashed border-white/10">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="text-[11px] font-bold tracking-widest uppercase text-white/50 mr-1">Rebuy</span>
+          <span className="text-[11px] font-bold tracking-widest uppercase text-white/60 mr-1">Rebuy</span>
           {rebuyPresets.map((amt) => (
             <button
               key={amt}
@@ -251,8 +251,8 @@ export function MobilePlayerCard({ player: p, rebuyPresets, handlers }: RowProps
           ))}
         </div>
         <span className="flex flex-col items-end shrink-0 ml-auto leading-none">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1">Net</span>
-          <span className="text-lg font-black tabular-nums text-white/55">{formatMoney(-p.buyIn)}</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 mb-1">Net</span>
+          <span className="text-lg font-black tabular-nums text-white/65">{formatMoney(-p.buyIn)}</span>
         </span>
       </div>
     </div>
@@ -294,7 +294,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             {cashedOut && (
               <span
                 className={`text-[10px] font-black uppercase tracking-widest ${
-                  status === "busted" ? "text-red-400/80" : "text-white/40"
+                  status === "busted" ? "text-red-400/80" : "text-white/55"
                 }`}
               >
                 {status === "busted" ? "Busted" : "Cashed out"}
@@ -307,7 +307,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Buy-in */}
       <td className="px-2 py-3.5">
         <div className="relative w-28 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
           <input
@@ -346,7 +346,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Food */}
       <td className="px-2 py-3.5">
         <div className="relative w-28 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
           <input
@@ -366,7 +366,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Cash Out */}
       <td className="px-2 py-3.5">
         <div className="relative w-28 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
           <input
@@ -394,7 +394,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             {formatMoney(net, { signed: true })}
           </span>
         ) : (
-          <span className="text-sm font-mono text-white/50 tabular-nums">{formatMoney(-p.buyIn)}</span>
+          <span className="text-sm font-mono text-white/60 tabular-nums">{formatMoney(-p.buyIn)}</span>
         )}
       </td>
 

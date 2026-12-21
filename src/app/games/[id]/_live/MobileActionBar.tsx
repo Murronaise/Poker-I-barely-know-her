@@ -81,10 +81,10 @@ export default function MobileActionBar({
             {clock}
           </p>
           <p className="text-xs font-bold uppercase tracking-widest truncate">
-            <span className={onBreak ? "text-amber-300/80" : "text-white/55"}>
+            <span className={onBreak ? "text-amber-300/80" : "text-white/65"}>
               {onBreak ? "Break" : `L${blindLevel}`}
             </span>
-            <span className="text-white/30"> · </span>
+            <span className="text-white/50"> · </span>
             <span className="text-cyan-300/80">{blinds}</span>
           </p>
         </div>

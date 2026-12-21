@@ -140,10 +140,10 @@ export default function ChangelogPage() {
               <span className="w-2 h-2 rounded-full bg-yellow-400/70" />
               <span className="w-2 h-2 rounded-full bg-[#39FF14]/70" />
             </span>
-            <span className="font-mono text-xs text-white/40 truncate">release.log</span>
+            <span className="font-mono text-xs text-white/55 truncate">release.log</span>
           </div>
           <div className="px-4 md:px-6 pt-4 pb-5">
-            <p className="font-mono text-xs text-white/40 truncate" aria-hidden="true">
+            <p className="font-mono text-xs text-white/55 truncate" aria-hidden="true">
               <span className="text-[#39FF14]">$</span> git log --releases --newest-first
             </p>
             <div className="flex items-start gap-3 mt-2">
@@ -151,7 +151,7 @@ export default function ChangelogPage() {
                 <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
                   What&apos;s New
                 </h1>
-                <p className="text-white/50 text-base mt-2">Version history and release notes</p>
+                <p className="text-white/60 text-base mt-2">Version history and release notes</p>
               </div>
               {authResolved && iAmAdmin && (
             <button
@@ -178,14 +178,14 @@ export default function ChangelogPage() {
             {visibleEntries.length > 0 && (
               <dl className="mt-4 grid grid-cols-2 gap-2 font-mono">
                 <div className="rounded-lg border border-[#39FF14]/25 bg-[#39FF14]/[0.06] px-3 py-2 min-w-0">
-                  <dt className="text-[11px] uppercase tracking-widest text-white/40">Current build</dt>
+                  <dt className="text-[11px] uppercase tracking-widest text-white/55">Current build</dt>
                   <dd className="mt-0.5 flex items-center gap-1.5 text-sm md:text-base font-bold text-[#39FF14] truncate">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)] animate-pulse shrink-0" aria-hidden="true" />
                     v{visibleEntries[0].version}
                   </dd>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 min-w-0">
-                  <dt className="text-[11px] uppercase tracking-widest text-white/40">Releases logged</dt>
+                  <dt className="text-[11px] uppercase tracking-widest text-white/55">Releases logged</dt>
                   <dd className="mt-0.5 text-sm md:text-base font-bold text-white/85 truncate">
                     {visibleEntries.length}
                   </dd>
@@ -198,7 +198,7 @@ export default function ChangelogPage() {
               {TYPE_ORDER.map((type) => {
                 const config = typeConfig[type];
                 return (
-                  <li key={type} className="inline-flex items-center gap-1.5 text-xs text-white/50">
+                  <li key={type} className="inline-flex items-center gap-1.5 text-xs text-white/60">
                     <span className={`inline-flex items-center justify-center w-4 h-4 rounded font-mono text-[11px] font-black ${config.color} ${config.gutter}`} aria-hidden="true">
                       {config.glyph}
                     </span>
@@ -232,13 +232,13 @@ export default function ChangelogPage() {
           {comingUp.length > 0 && <ComingUp items={comingUp} />}
           {authResolved && visibleEntries.length === 0 && (
             <div className="bg-white/5 border border-dashed border-white/15 rounded-2xl p-6 text-center">
-              <p className="font-mono text-xs text-white/40 mb-2">
+              <p className="font-mono text-xs text-white/55 mb-2">
                 <span className="text-[#39FF14]">$</span> git log → 0 releases
               </p>
-              <p className="text-sm font-bold tracking-widest uppercase text-white/50">
+              <p className="text-sm font-bold tracking-widest uppercase text-white/60">
                 No public updates yet
               </p>
-              <p className="text-xs text-white/50 mt-2">
+              <p className="text-xs text-white/60 mt-2">
                 Check back after the next release.
               </p>
             </div>
@@ -265,8 +265,8 @@ export default function ChangelogPage() {
 
         {/* Footer: end-of-log marker */}
         <div className="mt-10 pt-6 border-t border-dashed border-white/10 text-center">
-          <p className="font-mono text-xs text-white/30 tracking-widest uppercase">— end of log —</p>
-          <p className="text-sm text-white/40 mt-2">
+          <p className="font-mono text-xs text-white/50 tracking-widest uppercase">— end of log —</p>
+          <p className="text-sm text-white/55 mt-2">
             Built with precision for your poker sessions. Updates released regularly.
           </p>
         </div>
@@ -287,13 +287,13 @@ function ComingUp({ items }: { items: ComingUpItem[] }) {
       aria-labelledby="coming-up-heading"
       className="relative rounded-2xl border border-dashed border-white/20 bg-white/[0.03] backdrop-blur-xl p-4 md:p-5 rise-in"
     >
-      <p className="font-mono text-xs text-white/40" aria-hidden="true">
+      <p className="font-mono text-xs text-white/55" aria-hidden="true">
         <span className="text-orange-300">$</span> git status
       </p>
       <h2 id="coming-up-heading" className="mt-1 text-base md:text-lg font-black tracking-widest uppercase text-white">
         Coming up
       </h2>
-      <p className="text-xs text-white/50 mt-1">What the host is working on, from your feedback. Not released yet.</p>
+      <p className="text-xs text-white/60 mt-1">What the host is working on, from your feedback. Not released yet.</p>
       <div className="mt-4 space-y-4">
         {groups.map(({ status, label, marker, icon: Icon, tone, chip, gutter }) => {
           const list = items.filter((i) => i.status === status);
@@ -312,7 +312,7 @@ function ComingUp({ items }: { items: ComingUpItem[] }) {
                     className={`flex items-stretch rounded-md border border-dashed overflow-hidden ${chip}`}
                   >
                     <span
-                      className={`shrink-0 w-11 flex justify-center pt-2.5 font-mono text-[10px] font-bold uppercase tracking-wider ${tone} ${gutter}`}
+                      className={`shrink-0 w-11 flex justify-center pt-2.5 font-mono text-[11px] font-bold uppercase tracking-wider ${tone} ${gutter}`}
                       aria-hidden="true"
                     >
                       {marker}
@@ -374,13 +374,13 @@ function MonthGroup({
             </span>
           </span>
           <span className="flex items-center gap-3 shrink-0">
-            <span className="font-mono text-xs text-white/50 tracking-wider">
+            <span className="font-mono text-xs text-white/60 tracking-wider">
               {month.releaseCount} {month.releaseCount === 1 ? "release" : "releases"}
             </span>
             <ChevronDown
               size={18}
               aria-hidden="true"
-              className={`text-white/40 group-hover:text-white/70 transition-transform ${open ? "rotate-180" : ""}`}
+              className={`text-white/55 group-hover:text-white/70 transition-transform ${open ? "rotate-180" : ""}`}
             />
           </span>
         </button>
@@ -459,11 +459,11 @@ function DayEntry({
         rightSlot={
           <div className="hidden sm:flex flex-col items-end gap-1 text-right">
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/70 bg-black/30 border border-white/10 rounded px-1.5 py-0.5">
-              <Tag size={11} className="text-white/40" aria-hidden="true" />
+              <Tag size={11} className="text-white/55" aria-hidden="true" />
               {versions}
-              {merged && <span className="text-white/40">· {day.versions.length} releases</span>}
+              {merged && <span className="text-white/55">· {day.versions.length} releases</span>}
             </span>
-            <span className="font-mono text-xs text-white/45">{counts}</span>
+            <span className="font-mono text-xs text-white/60">{counts}</span>
           </div>
         }
       >
@@ -473,13 +473,13 @@ function DayEntry({
             wrapped into cramped, uneven lines. Full-width lines give each
             enough room to stay on one. */}
         <dl className="sm:hidden grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs mb-3 pb-3 border-b border-dashed border-white/10">
-          <dt className="text-white/35">tag</dt>
+          <dt className="text-white/50">tag</dt>
           <dd className="text-white/75 min-w-0">
             {versions}
-            {merged && <span className="text-white/40"> · {day.versions.length} releases</span>}
+            {merged && <span className="text-white/55"> · {day.versions.length} releases</span>}
           </dd>
-          <dt className="text-white/35">diff</dt>
-          <dd className="text-white/55 min-w-0">{counts}</dd>
+          <dt className="text-white/50">diff</dt>
+          <dd className="text-white/65 min-w-0">{counts}</dd>
         </dl>
 
         {/* Summary tagline(s), set like a commit message */}
@@ -557,7 +557,7 @@ function CategorySection({
     <section>
       {showCategoryHeader && name && (
         <h3 className="flex items-baseline gap-2 text-sm md:text-base font-black tracking-tight uppercase text-white mb-3 pb-2 border-b border-white/10">
-          <span className="font-mono text-xs font-normal normal-case text-white/35" aria-hidden="true">scope:</span>
+          <span className="font-mono text-xs font-normal normal-case text-white/50" aria-hidden="true">scope:</span>
           <span className="min-w-0">{name}</span>
         </h3>
       )}

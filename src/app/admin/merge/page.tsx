@@ -69,7 +69,7 @@ export default async function AdminMergePage() {
               Player Merge
             </h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             Merge duplicate names (case variants, typos) so they count as one player in leaderboards, seasons, awards, badges and profiles. Who owes what stays under the name written on the night.
           </p>
         </header>
@@ -111,7 +111,7 @@ export default async function AdminMergePage() {
 
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mt-4">
           <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
               Existing aliases
             </h2>
             <span className="font-mono text-[11px] font-bold tabular-nums text-purple-300/70">
@@ -119,7 +119,7 @@ export default async function AdminMergePage() {
             </span>
           </header>
           {aliases.length === 0 ? (
-            <p className="px-4 py-8 text-center text-xs text-white/50">
+            <p className="px-4 py-8 text-center text-xs text-white/60">
               No aliases yet. Add one above to merge duplicate names.
             </p>
           ) : (

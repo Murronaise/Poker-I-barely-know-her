@@ -42,7 +42,7 @@ function LiveGameDialog({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-white/50 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/30 transition-colors"
+          className="absolute top-4 right-4 text-white/60 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/30 transition-colors"
           aria-label="Close"
         >
           <X size={20} />
@@ -53,7 +53,7 @@ function LiveGameDialog({
   );
 }
 
-const fieldLabel = "block text-[10px] font-bold text-white/45 uppercase tracking-widest mb-1.5";
+const fieldLabel = "block text-[10px] font-bold text-white/60 uppercase tracking-widest mb-1.5";
 const fieldInput =
   "w-full bg-black/55 border border-white/10 rounded-xl px-3 py-2.5 font-bold shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:ring-1 transition-all";
 /** Tactile primary button: lit face, bottom shadow that presses in. */
@@ -99,13 +99,13 @@ export function AdvanceLevelDialog({
         Blinds up
       </p>
       <h2 id="config-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10">Advance Level</h2>
-      <p className="text-white/50 mb-3 text-sm">
+      <p className="text-white/60 mb-3 text-sm">
         {fromSchedule
           ? "Pre-filled with the next scheduled level. The schedule carries on from here."
           : "Pre-filled at 2× current blinds."}
       </p>
       <div className="mb-5 rounded-lg border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest">
-        <span className="text-white/40">Now · level {blindLevel}</span>
+        <span className="text-white/55">Now · level {blindLevel}</span>
         <span className="font-mono tabular-nums text-white/75">
           {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
         </span>
@@ -200,7 +200,7 @@ export function AddPlayerDialog({
         <h2 id="add-player-dialog-title" className="text-2xl font-black tracking-tight mb-1 uppercase pr-10 flex items-center gap-2">
           <UserPlus size={20} className="text-[#39FF14]" /> {guest ? "Add Guest" : "Add Player"}
         </h2>
-        <p className="text-white/50 mb-4 text-sm">
+        <p className="text-white/60 mb-4 text-sm">
           {guest
             ? "A friend-of-a-friend for tonight only. They play and settle up like anyone else, but get no account and don't count in lifetime stats."
             : "Joins the table now. Their buy-in goes in the event log with the time."}
@@ -226,7 +226,7 @@ export function AddPlayerDialog({
                     ? o.value
                       ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
                       : "bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
-                    : "text-white/50 hover:text-white/80 border border-transparent"
+                    : "text-white/60 hover:text-white/80 border border-transparent"
                 }`}
               >
                 {o.label}
@@ -352,7 +352,7 @@ export function EndGameConfirmDialog({
         This saves the final results to history and can&apos;t be undone from here.
       </p>
       <div className="rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2.5 mb-6 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/45">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/60">
           <span aria-hidden className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#39FF14]/70 bg-[#39FF14]/20" />
           {playerCount} {playerCount === 1 ? "player" : "players"} · pot
         </span>

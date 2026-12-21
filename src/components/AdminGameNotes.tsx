@@ -84,7 +84,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/50 hover:text-cyan-400 font-bold text-xs uppercase tracking-widest transition-colors"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase tracking-widest transition-colors"
         >
           {open ? (
             <>
@@ -111,7 +111,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             {note.trim()}
           </p>
         ) : (
-          <p className="text-xs text-white/50 italic">
+          <p className="text-xs text-white/60 italic">
             No notes yet. Click <span className="font-bold">Add notes</span> to record context, disputes, or anything worth remembering.
           </p>
         )
@@ -125,10 +125,10 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             onBlur={persist}
             placeholder="Private context for this session — who arrived late, what the table dynamic was, why a settlement got disputed…"
             rows={5}
-            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
+            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-xs font-bold tracking-widest uppercase text-white/50 tabular-nums">
+            <span className="text-xs font-bold tracking-widest uppercase text-white/60 tabular-nums">
               {note.length}/{MAX_LENGTH}
             </span>
             {/* aria-live so screen readers hear the save status changes;
@@ -162,7 +162,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             </div>
           </div>
           {initialNote?.updatedAt && (
-            <p className="text-xs text-white/50 tabular-nums">
+            <p className="text-xs text-white/60 tabular-nums">
               Last updated {new Date(initialNote.updatedAt).toLocaleString()}
             </p>
           )}

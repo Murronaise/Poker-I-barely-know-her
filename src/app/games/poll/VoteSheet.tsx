@@ -122,13 +122,13 @@ export function VoteSheet({
             }`}
             aria-hidden="true"
           >
-            <span className={`text-[9px] font-black tracking-[0.18em] ${isConfirmed ? "text-[#39FF14]" : "text-cyan-300/80"}`}>{stubMonth}</span>
+            <span className={`text-[10px] font-black tracking-[0.18em] ${isConfirmed ? "text-[#39FF14]" : "text-cyan-300/80"}`}>{stubMonth}</span>
             <span className="text-[26px] leading-none font-black tabular-nums text-white my-0.5">{date.getDate()}</span>
-            <span className="text-[9px] font-bold tracking-[0.14em] text-white/40">{stubWeekday}</span>
+            <span className="text-[10px] font-bold tracking-[0.14em] text-white/55">{stubWeekday}</span>
           </div>
           <div className="min-w-0 flex-1 flex flex-col justify-center">
             <p className="text-lg font-black tracking-tight leading-tight">{dateLabel}</p>
-            <p className="text-sm text-white/45 font-semibold mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-sm text-white/60 font-semibold mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="tabular-nums">{option.start_time.slice(0, 5)}</span>
               {option.is_bank_holiday && (
                 <span className="inline-flex items-center gap-1 text-amber-400">
@@ -138,7 +138,7 @@ export function VoteSheet({
               )}
             </p>
             {isConfirmed && (
-              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-black tracking-widest uppercase text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                 <Lock size={10} aria-hidden="true" />
                 Confirmed
               </span>
@@ -148,7 +148,7 @@ export function VoteSheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="self-start inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="self-start inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -158,7 +158,7 @@ export function VoteSheet({
         <div aria-hidden="true" className="my-4 h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
 
         <div>
-          <p className="text-[10px] font-black tracking-[0.25em] uppercase text-white/40 mb-2">Your RSVP</p>
+          <p className="text-[11px] font-black tracking-[0.25em] uppercase text-white/55 mb-2">Your RSVP</p>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your RSVP">
             {voteButtons.map((b) => {
               const active = myVote === b.value;
@@ -179,7 +179,7 @@ export function VoteSheet({
             })}
           </div>
           {!isSignedIn && (
-            <p className="text-xs text-white/40 mt-2">Sign in to vote.</p>
+            <p className="text-xs text-white/55 mt-2">Sign in to vote.</p>
           )}
         </div>
 
@@ -191,7 +191,7 @@ export function VoteSheet({
               {maybeN > 0 && <span className="h-full bg-yellow-400/80" style={{ width: `${(maybeN / answered) * 100}%` }} />}
               {noN > 0 && <span className="h-full bg-red-500/70" style={{ width: `${(noN / answered) * 100}%` }} />}
             </div>
-            <div className="mt-1.5 flex justify-between text-[10px] font-black tracking-widest uppercase tabular-nums">
+            <div className="mt-1.5 flex justify-between text-[11px] font-black tracking-widest uppercase tabular-nums">
               <span className="text-[#39FF14]">{yesN} in</span>
               <span className="text-yellow-400/80">{maybeN} maybe</span>
               <span className="text-red-400/80">{noN} out</span>
@@ -207,7 +207,7 @@ export function VoteSheet({
             if (voters.length === 0) return null;
             return (
               <div key={g.key}>
-                <p className={`text-[10px] font-black tracking-[0.2em] uppercase mb-2 flex items-center gap-1.5 ${g.color}`}>
+                <p className={`text-[11px] font-black tracking-[0.2em] uppercase mb-2 flex items-center gap-1.5 ${g.color}`}>
                   <g.icon size={12} strokeWidth={3} aria-hidden="true" />
                   {g.label} ({voters.length})
                 </p>
@@ -241,8 +241,8 @@ export function VoteSheet({
           {answered === 0 && (
             <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-5 text-center">
               <Users size={20} className="mx-auto mb-1.5 text-white/25" aria-hidden="true" />
-              <p className="text-white/45 text-sm font-semibold">No one&apos;s answered yet</p>
-              <p className="text-white/30 text-xs mt-0.5">Be the first to call it.</p>
+              <p className="text-white/60 text-sm font-semibold">No one&apos;s answered yet</p>
+              <p className="text-white/50 text-xs mt-0.5">Be the first to call it.</p>
             </div>
           )}
         </div>

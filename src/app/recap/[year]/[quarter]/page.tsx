@@ -53,7 +53,7 @@ export default async function QuarterWrapPage({
             <div className="min-w-0">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
                 <Sparkles className="text-[#39FF14]" size={13} />
-                <span className="text-[10px] font-black tracking-[0.3em] uppercase text-white/70">
+                <span className="text-[11px] font-black tracking-[0.3em] uppercase text-white/70">
                   Season Wrap
                 </span>
               </div>
@@ -68,11 +68,11 @@ export default async function QuarterWrapPage({
               <p className="text-5xl md:text-6xl font-black tabular-nums leading-none text-[#39FF14]">
                 {wrap.gameCount}
               </p>
-              <p className="text-[10px] font-black tracking-widest uppercase text-white/50 mt-1">
+              <p className="text-[11px] font-black tracking-widest uppercase text-white/60 mt-1">
                 session{wrap.gameCount === 1 ? "" : "s"}
               </p>
               {season.months && (
-                <p className="text-xs text-white/50 mt-2">{season.months}</p>
+                <p className="text-xs text-white/60 mt-2">{season.months}</p>
               )}
             </div>
           </div>
@@ -87,7 +87,7 @@ export default async function QuarterWrapPage({
         />
 
         {wrap.awards.length === 0 && (
-          <p className="text-sm text-white/50 text-center py-8 mb-6 rounded-2xl border border-dashed border-white/10 bg-white/[0.03]">
+          <p className="text-sm text-white/60 text-center py-8 mb-6 rounded-2xl border border-dashed border-white/10 bg-white/[0.03]">
             Not enough happened this quarter for a wrap yet.
           </p>
         )}
@@ -98,7 +98,7 @@ export default async function QuarterWrapPage({
           className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl px-4 py-4 mb-4 transition-all hover:-translate-y-0.5 hover:border-[#39FF14]/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
         >
           <div className="min-w-0">
-            <p className="text-[10px] font-black tracking-[0.3em] uppercase text-white/45">Up next</p>
+            <p className="text-[11px] font-black tracking-[0.3em] uppercase text-white/60">Up next</p>
             <p className="text-lg md:text-xl font-black uppercase tracking-tight truncate">
               See the full {season.year} recap
             </p>

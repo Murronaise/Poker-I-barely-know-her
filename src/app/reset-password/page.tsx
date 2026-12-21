@@ -169,7 +169,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
       ) : tokenValid === null ? (
-        <div className="text-center text-white/50 text-sm py-6">Validating link…</div>
+        <div className="text-center text-white/60 text-sm py-6">Validating link…</div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>

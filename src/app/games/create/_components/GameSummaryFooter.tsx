@@ -55,7 +55,7 @@ export default function GameSummaryFooter({
       className="relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
     >
       <div className="px-4 pt-3 pb-3">
-        <p className="font-mono text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-white/40 mb-2">
+        <p className="font-mono text-[11px] md:text-xs font-bold tracking-[0.3em] uppercase text-white/55 mb-2">
           Tonight&apos;s table
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -101,12 +101,12 @@ export default function GameSummaryFooter({
               onChange={(e) => onTestModeChange(e.target.checked)}
               className="w-5 h-5 accent-amber-400 shrink-0"
             />
-            <FlaskConical className={testMode ? "text-amber-400" : "text-white/40"} size={18} />
+            <FlaskConical className={testMode ? "text-amber-400" : "text-white/55"} size={18} />
             <span className="flex flex-col min-w-0">
               <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
                 Test game
               </span>
-              <span className="text-xs text-white/50">
+              <span className="text-xs text-white/60">
                 Try features out. Never counts towards stats, history or settlements, and sends no notifications.
               </span>
             </span>
@@ -117,7 +117,7 @@ export default function GameSummaryFooter({
           disabled={selectedPlayers.length < 2}
           className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${
             selectedPlayers.length < 2
-              ? "bg-white/10 text-white/30 cursor-not-allowed"
+              ? "bg-white/10 text-white/50 cursor-not-allowed"
               : testMode && isAdminUser
                 ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
                 : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"

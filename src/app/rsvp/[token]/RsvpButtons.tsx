@@ -100,7 +100,7 @@ export function NightRsvp({
   return (
     <div>
       <p className="text-base font-black leading-tight text-white">{dateLabel}</p>
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">
         Doors {startTime || "TBC"} · Seats taken{" "}
         <span className="text-[#39FF14] tabular-nums">{inCount ?? "–"}</span>
       </p>
@@ -148,7 +148,7 @@ export default function RsvpButtons({
         <p className={`text-xl font-black mb-1 ${isIn ? "text-[#39FF14]" : "text-white"}`}>
           {isIn ? "You're in!" : "Noted, see you next time"}
         </p>
-        <p className="text-sm text-white/50 mb-6">
+        <p className="text-sm text-white/60 mb-6">
           {dateLabel}
           {status.inCount !== null ? ` · ${status.inCount} in so far` : ""}
         </p>
@@ -167,7 +167,7 @@ export default function RsvpButtons({
 
   return (
     <div>
-      <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.35em] text-white/55">
+      <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.35em] text-white/65">
         Are you in?
       </p>
 

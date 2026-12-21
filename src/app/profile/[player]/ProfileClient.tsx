@@ -304,7 +304,7 @@ export default function ProfileClient({
 
           {/* Card strip: series label on the left, credentials on the right */}
           <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
-            <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black tracking-[0.22em] uppercase text-white/40">
+            <span className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-black tracking-[0.22em] uppercase text-white/55">
               <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
               Player card
             </span>
@@ -312,7 +312,7 @@ export default function ProfileClient({
               <div className="flex items-center gap-1.5">
                 {isVerified && (
                   <span
-                    className="inline-flex items-center gap-1 text-[10px] md:text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
+                    className="inline-flex items-center gap-1 text-[11px] md:text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
                     title="Linked to a registered account"
                   >
                     <BadgeCheck size={11} />
@@ -320,7 +320,7 @@ export default function ProfileClient({
                   </span>
                 )}
                 {isMine && (
-                  <span className="inline-flex items-center text-[10px] md:text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center text-[11px] md:text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
                     You
                   </span>
                 )}
@@ -435,7 +435,7 @@ export default function ProfileClient({
               )
             )}
             {!showWelcome && loaded && (
-              <p aria-hidden="true" className="mt-0.5 text-[10px] font-black tracking-[0.22em] uppercase text-white/35">
+              <p aria-hidden="true" className="mt-0.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/50">
                 Lifetime
               </p>
             )}
@@ -504,7 +504,7 @@ export default function ProfileClient({
             {/* Stat-sheet divider */}
             <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
-              <span className="text-[10px] font-black tracking-[0.22em] uppercase text-white/35">Career stats</span>
+              <span className="text-[11px] font-black tracking-[0.22em] uppercase text-white/50">Career stats</span>
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
@@ -602,7 +602,7 @@ export default function ProfileClient({
             <Link
               href="/games"
               onClick={(e) => e.stopPropagation()}
-              className="whitespace-nowrap text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+              className="whitespace-nowrap text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
             >
               <span className="hidden sm:inline">View </span>All →
             </Link>
@@ -610,7 +610,7 @@ export default function ProfileClient({
           collapseUnderHeight={900}
         >
           {playerSessions.length === 0 ? (
-            <div className="py-8 text-center text-white/50 text-xs font-bold tracking-widest uppercase">
+            <div className="py-8 text-center text-white/60 text-xs font-bold tracking-widest uppercase">
               No tracked sessions yet
             </div>
           ) : (
@@ -632,12 +632,12 @@ export default function ProfileClient({
                       <div className="flex w-14 md:w-16 shrink-0 flex-col items-center justify-center rounded-l-xl bg-black/25 py-2">
                         {day && month ? (
                           <>
-                            <span className="text-[9px] font-black tracking-[0.18em] uppercase text-white/45">{month}</span>
+                            <span className="text-[10px] font-black tracking-[0.18em] uppercase text-white/60">{month}</span>
                             <span className="text-xl leading-none font-black tabular-nums text-white my-0.5">{day}</span>
-                            <span className="text-[9px] font-bold tracking-[0.14em] text-white/35 tabular-nums">{year}</span>
+                            <span className="text-[10px] font-bold tracking-[0.14em] text-white/50 tabular-nums">{year}</span>
                           </>
                         ) : (
-                          <span className="px-1 text-center text-[10px] font-bold leading-tight text-white/70">{s.date}</span>
+                          <span className="px-1 text-center text-[11px] font-bold leading-tight text-white/70">{s.date}</span>
                         )}
                       </div>
                       {/* Perforation with punched notches */}
@@ -651,11 +651,11 @@ export default function ProfileClient({
                           <p className="sr-only">{s.date}</p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs md:text-sm tabular-nums">
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-[10px] font-black tracking-widest uppercase text-white/35">In</span>
+                              <span className="text-[11px] font-black tracking-widest uppercase text-white/50">In</span>
                               <span className="font-bold text-white/75">{formatMoney(s.buyIn)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-[10px] font-black tracking-widest uppercase text-white/35">Out</span>
+                              <span className="text-[11px] font-black tracking-widest uppercase text-white/50">Out</span>
                               <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -725,18 +725,18 @@ export default function ProfileClient({
             <button
               onClick={closeCropper}
               disabled={isUploading}
-              className="absolute top-2 right-2 inline-flex items-center justify-center w-11 h-11 text-white/50 hover:text-white disabled:opacity-40"
+              className="absolute top-2 right-2 inline-flex items-center justify-center w-11 h-11 text-white/60 hover:text-white disabled:opacity-40"
               aria-label="Cancel and close crop dialog"
             >
               <X size={20} />
             </button>
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.22em] uppercase text-white/40 mb-1">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/55 mb-1">
               <Spade size={10} className="text-[#39FF14]/70" aria-hidden="true" /> Card portrait
             </p>
             <h3 className="text-xl font-black tracking-tight uppercase mb-1 pr-10">
               Crop Picture
             </h3>
-            <p className="text-sm text-white/50 mb-4">
+            <p className="text-sm text-white/60 mb-4">
               Line your face up inside the circle — that&apos;s exactly what everyone will see.
             </p>
             <AvatarCropper

@@ -94,7 +94,7 @@ export default function AfterGameChecklist({
         </div>
         <div>
           <h2 className="text-sm font-black uppercase tracking-widest text-white">After the game</h2>
-          <p className="text-xs text-white/40 font-semibold mt-0.5">
+          <p className="text-xs text-white/55 font-semibold mt-0.5">
             {doneCount === rows.length ? "All done" : `${doneCount}/${rows.length} done`}
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function AfterGameChecklist({
               )}
               <span
                 className={`text-sm font-bold leading-snug ${
-                  row.done ? "text-white/40 line-through decoration-white/20" : "text-white/80"
+                  row.done ? "text-white/55 line-through decoration-white/20" : "text-white/80"
                 }`}
               >
                 {row.label}

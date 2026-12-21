@@ -142,7 +142,7 @@ export function DemoFrame({
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? "Resume animation" : "Pause animation"}
-          className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white/50 backdrop-blur transition-colors hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+          className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white/60 backdrop-blur transition-colors hover:border-[#39FF14]/40 hover:text-[#39FF14]"
         >
           {paused ? <Play size={11} fill="currentColor" /> : <Pause size={11} fill="currentColor" />}
         </button>

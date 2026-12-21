@@ -54,7 +54,7 @@ export default function PersonalBests({
             {biggestLoss < 0 ? formatNet(biggestLoss) : "—"}
           </p>
           {biggestLossSession && biggestLoss < 0 && (
-            <p className="text-xs text-white/50 truncate" title={biggestLossSession.date}>
+            <p className="text-xs text-white/60 truncate" title={biggestLossSession.date}>
               {biggestLossSession.date}
             </p>
           )}
@@ -62,7 +62,7 @@ export default function PersonalBests({
         <Plaque label="Longest win streak">
           <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
             {longestWinStreak}{" "}
-            <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
+            <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
               session{longestWinStreak === 1 ? "" : "s"}
             </span>
           </p>
@@ -70,7 +70,7 @@ export default function PersonalBests({
         <Plaque label="Longest losing streak">
           <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
             {longestLossStreak}{" "}
-            <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
+            <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
               session{longestLossStreak === 1 ? "" : "s"}
             </span>
           </p>
@@ -131,7 +131,7 @@ function Plaque({ label, gold = false, children }: { label: string; gold?: boole
         ))}
         <p
           className={`flex items-center gap-1 text-xs font-bold tracking-widest uppercase pb-1 mb-1.5 border-b ${
-            gold ? "text-yellow-300 border-yellow-400/25" : "text-white/40 border-white/10"
+            gold ? "text-yellow-300 border-yellow-400/25" : "text-white/55 border-white/10"
           }`}
         >
           {gold && <Trophy size={11} aria-hidden="true" className="shrink-0" />}

@@ -65,7 +65,7 @@ export default function EventLog({
           <ScrollText size={11} className="text-cyan-400/80" />
           Events
         </h3>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-white/45">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-white/60">
           {onSelect ? "tap to fix · " : ""}
           <span className="font-mono text-white/70 tabular-nums">{events.length}</span>
         </span>
@@ -81,7 +81,7 @@ export default function EventLog({
           const body = (
             <>
               <span
-                className={`text-xs font-black ${COLOR[ev.type] ?? "text-white/40"} shrink-0 w-5 h-5 rounded-full border border-dashed border-white/15 bg-black/40 flex items-center justify-center ${state === "removed" ? "opacity-40" : ""}`}
+                className={`text-xs font-black ${COLOR[ev.type] ?? "text-white/55"} shrink-0 w-5 h-5 rounded-full border border-dashed border-white/15 bg-black/40 flex items-center justify-center ${state === "removed" ? "opacity-40" : ""}`}
               >
                 {ICON[ev.type] ?? "·"}
               </span>
@@ -89,7 +89,7 @@ export default function EventLog({
                 <p
                   className={`text-sm truncate ${
                     state === "removed"
-                      ? "text-white/35 line-through decoration-white/40"
+                      ? "text-white/50 line-through decoration-white/40"
                       : state === "adjusted"
                         ? "text-white/80 italic"
                         : "text-white/80"
@@ -102,14 +102,14 @@ export default function EventLog({
                 <span
                   className={`text-[10px] font-black uppercase tracking-widest shrink-0 rounded-full px-1.5 py-px border ${
                     state === "removed"
-                      ? "border-dashed border-white/20 text-white/45"
+                      ? "border-dashed border-white/20 text-white/60"
                       : "border-yellow-400/40 bg-yellow-400/10 text-yellow-400/90"
                   }`}
                 >
                   {state === "removed" ? "undone" : "edited"}
                 </span>
               )}
-              <span className="text-xs font-mono text-white/45 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
+              <span className="text-xs font-mono text-white/60 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
             </>
           );
           const stripe =

@@ -70,24 +70,24 @@ export default async function AdminRestorePage() {
               Restore Games
             </h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             Games soft-deleted across all devices. Restoring puts them back on the games index.
           </p>
         </header>
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Bin</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Bin</span>
             <span className="font-mono text-[11px] font-bold tabular-nums text-cyan-300/70">
               {decorated.length} deleted
             </span>
           </div>
         {decorated.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/40">
+            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55">
               Nothing in the bin
             </p>
-            <p className="text-xs text-white/50 mt-2">
+            <p className="text-xs text-white/60 mt-2">
               Deleted games show up here so you can put them back.
             </p>
           </div>
@@ -111,7 +111,7 @@ export default async function AdminRestorePage() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar size={14} className="text-white/40 shrink-0" />
+                      <Calendar size={14} className="text-white/55 shrink-0" />
                       <p className="text-base font-bold text-white truncate">
                         {r.game ? r.game.date : <span className="text-yellow-400">Unknown game · {r.gameId}</span>}
                       </p>
@@ -121,10 +121,10 @@ export default async function AdminRestorePage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/40 tabular-nums">
+                    <p className="text-xs text-white/55 tabular-nums">
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
-                    <p className="font-mono text-[10px] font-bold text-white/40 mt-1.5 tracking-[0.2em] uppercase tabular-nums">
+                    <p className="font-mono text-[10px] font-bold text-white/55 mt-1.5 tracking-[0.2em] uppercase tabular-nums">
                       Deleted {new Date(r.deletedAt).toLocaleString()}
                       {actor ? ` · by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}

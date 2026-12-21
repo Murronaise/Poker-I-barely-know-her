@@ -73,7 +73,7 @@ export default async function AdminFeedbackPage() {
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Feedback</h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             What players have sent from &ldquo;Send feedback&rdquo;, newest first. Each one shows who sent it.
           </p>
         </header>

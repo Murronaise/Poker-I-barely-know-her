@@ -157,7 +157,7 @@ export default function SignInNudge() {
               type="button"
               onClick={dismiss}
               aria-label="Dismiss"
-              className="absolute top-1.5 right-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-white/50 hover:text-white hover:bg-white/5 transition-colors"
+              className="absolute top-1.5 right-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors"
             >
               <X size={16} />
             </button>
@@ -174,7 +174,7 @@ export default function SignInNudge() {
               <button
                 type="button"
                 onClick={dismiss}
-                className="min-h-10 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-white/50 transition-colors hover:text-white"
+                className="min-h-10 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-white/60 transition-colors hover:text-white"
               >
                 Not now
               </button>

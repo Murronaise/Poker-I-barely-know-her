@@ -174,7 +174,7 @@ export default function BottomTabBar() {
                   aria-current={active ? "page" : undefined}
                   aria-label={tab.ariaLabel}
                   className={`relative flex-1 flex flex-col items-center justify-center gap-1 min-h-11 min-w-11 rounded-xl transition-[color,transform] duration-150 active:scale-95 ${
-                    active ? "text-[#39FF14]" : "text-white/50 hover:text-white/80"
+                    active ? "text-[#39FF14]" : "text-white/60 hover:text-white/80"
                   }`}
                 >
                   {active && (

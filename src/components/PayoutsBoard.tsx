@@ -189,13 +189,13 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Payout ledger</span>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Payout ledger</span>
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#39FF14]/80">Clear</span>
         </div>
         <div className="p-8 text-center">
           <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
           <p className="text-lg font-black uppercase">No winners to pay</p>
-          <p className="text-sm text-white/50 mt-1">
+          <p className="text-sm text-white/60 mt-1">
             {singleGame ? "Nobody finished up on this game." : "Every winner has been paid."}
           </p>
         </div>
@@ -208,18 +208,18 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
       {/* Progress */}
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Payout ledger</span>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Payout ledger</span>
           <span className="font-mono text-[11px] font-bold tabular-nums text-[#39FF14]/80">{pct}% marked paid</span>
         </div>
         <div className="p-4 md:p-5">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <p className="text-xl md:text-2xl font-black" aria-live="polite">
             <span className="text-[#39FF14] tabular-nums">{paidCount}</span>
-            <span className="text-white/50"> of </span>
+            <span className="text-white/60"> of </span>
             <span className="tabular-nums">{total}</span>
-            <span className="text-white/50"> paid</span>
+            <span className="text-white/60"> paid</span>
           </p>
-          <p className="text-sm text-white/50 tabular-nums">
+          <p className="text-sm text-white/60 tabular-nums">
             {formatCurrency(paidPence / 100)} of {formatCurrency(totalPence / 100)}
           </p>
         </div>
@@ -288,7 +288,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
               <PlayerAvatar name={g.name} size={40} className="rounded-full border border-white/10 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-base md:text-lg font-black truncate">{g.name}</p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-white/55">
                   {g.items.length} game{g.items.length === 1 ? "" : "s"}
                 </p>
               </div>
@@ -407,7 +407,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
               </div>
             )}
 
-            <p className="mt-4 mb-1.5 flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">
+            <p className="mt-4 mb-1.5 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
               <span>Per game</span>
               <span className="h-px flex-1 bg-gradient-to-r from-[#39FF14]/25 to-transparent" aria-hidden="true" />
             </p>
@@ -430,7 +430,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
                       {i.gameLabel}
                     </Link>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className={`text-sm font-black tabular-nums ${isPaid ? "text-white/40 line-through" : "text-[#39FF14]"}`}>
+                      <span className={`text-sm font-black tabular-nums ${isPaid ? "text-white/55 line-through" : "text-[#39FF14]"}`}>
                         {formatCurrency(i.pence / 100)}
                       </span>
                       {isPaid ? (

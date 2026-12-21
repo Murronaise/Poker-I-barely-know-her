@@ -185,7 +185,7 @@ export default async function AdminHubPage() {
               Admin <span className="text-cyan-400">Console</span>
             </h1>
           </div>
-          <p className="text-white/50 text-base mt-3 max-w-2xl">
+          <p className="text-white/60 text-base mt-3 max-w-2xl">
             Everything only you can do, in one place. Settling up lives on each game&apos;s page.
           </p>
         </header>
@@ -242,25 +242,25 @@ export default async function AdminHubPage() {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block font-mono text-[10px] font-bold tracking-[0.2em] text-white/30 group-hover:text-cyan-300/80 transition-colors">
+                      <span className="block font-mono text-[10px] font-bold tracking-[0.2em] text-white/50 group-hover:text-cyan-300/80 transition-colors">
                         {tool.download ? `${code} · DOWNLOAD` : code}
                       </span>
                       <span className="block text-base font-black tracking-wide uppercase group-hover:text-cyan-300 transition-colors">
                         {tool.title}
                       </span>
-                      <span className="block text-sm text-white/50">{tool.blurb}</span>
+                      <span className="block text-sm text-white/60">{tool.blurb}</span>
                     </span>
                     {tool.download ? (
                       <Download
                         size={18}
                         aria-hidden="true"
-                        className="self-center text-white/30 group-hover:text-cyan-300 transition-colors shrink-0"
+                        className="self-center text-white/50 group-hover:text-cyan-300 transition-colors shrink-0"
                       />
                     ) : (
                       <ChevronRight
                         size={18}
                         aria-hidden="true"
-                        className="self-center text-white/30 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
+                        className="self-center text-white/50 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
                       />
                     )}
                   </>

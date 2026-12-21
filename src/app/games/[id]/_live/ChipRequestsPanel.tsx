@@ -61,14 +61,14 @@ function RequestRow({
       />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold truncate">{row.playerName}</p>
-        <p className="text-xs text-white/45 truncate">
+        <p className="text-xs text-white/60 truncate">
           <span className="font-bold uppercase tracking-widest text-[10px] text-cyan-300/80">
             {row.kind === "final_count" ? "Final count" : "Exchange"}
           </span>{" "}
           · <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
-      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-[11px] font-mono text-white/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-[11px] font-mono text-white/65 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
         {ago(row.createdAt)}
       </span>
     </button>
@@ -253,7 +253,7 @@ export default function ChipRequestsPanel({
               type="button"
               onClick={close}
               aria-label="Close"
-              className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+              className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
             >
               <X size={20} />
             </button>
@@ -267,10 +267,10 @@ export default function ChipRequestsPanel({
                   />
                   Chip requests
                 </h2>
-                <p className="mt-1 text-xs text-white/45">Tap one to recount their chips yourself.</p>
+                <p className="mt-1 text-xs text-white/60">Tap one to recount their chips yourself.</p>
                 <div className="mt-4 flex flex-col gap-2">
                   {requests.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-4 text-center text-sm text-white/40">
+                    <p className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-4 text-center text-sm text-white/55">
                       Nothing waiting right now.
                     </p>
                   ) : (
@@ -314,7 +314,7 @@ export default function ChipRequestsPanel({
                 )}
 
                 <div className="mt-3 rounded-xl bg-black/50 border border-white/[0.08] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] p-3 text-sm text-white/70">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Their claim</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Their claim</p>
                   {selected.kind === "final_count" && claimedCounts ? (
                     <>
                       Claims{" "}
@@ -329,7 +329,7 @@ export default function ChipRequestsPanel({
                   ) : null}
                 </div>
 
-                <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/50">
+                <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/60">
                   <span className="font-bold uppercase tracking-widest text-white/70">Your count</span> — count the same
                   chips they handed over, independently.
                 </p>
@@ -354,7 +354,7 @@ export default function ChipRequestsPanel({
                       ] as const
                     ).map((side) => (
                       <div key={side.label} className="flex flex-col gap-2">
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/55">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/65">
                           <span
                             aria-hidden
                             className={`inline-block w-2 h-2 rounded-full ${
@@ -407,7 +407,7 @@ export default function ChipRequestsPanel({
                     className={`w-full min-h-12 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
                       matches && !busy
                         ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
-                        : "border-white/10 bg-black/40 text-white/30 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
+                        : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
                     }`}
                   >
                     Confirm

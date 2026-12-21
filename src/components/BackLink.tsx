@@ -46,7 +46,7 @@ export default function BackLink({ fallbackHref, fallbackLabel, className = "", 
         e.preventDefault();
         router.back();
       }}
-      className={`group inline-flex items-center gap-2 text-base text-white/50 hover:text-[#39FF14] font-semibold transition-colors w-fit min-h-11 py-2 -my-2 ${className}`}
+      className={`group inline-flex items-center gap-2 text-base text-white/60 hover:text-[#39FF14] font-semibold transition-colors w-fit min-h-11 py-2 -my-2 ${className}`}
     >
       <ChevronLeft
         size={18}

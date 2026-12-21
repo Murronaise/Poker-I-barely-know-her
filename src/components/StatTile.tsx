@@ -9,9 +9,9 @@ import CountUpNumber from "@/components/CountUpNumber";
 
 /**
  * The one stat tile used on Home, Stats and Profile: a tinted glass tile with
- * a label in its colour, a big number, a small caption and a large faded icon
- * bleeding off the bottom-right corner (masked so it never sits behind the
- * number). Each stat keeps the same colour on
+ * a label in its colour, a big number, a small caption and a faded icon
+ * bleeding off the bottom-right corner (small, and fading towards the number,
+ * so the two never clash). Each stat keeps the same colour on
  * every page (pot = cyan, sessions = green, players = yellow, and so on), so
  * a colour starts to mean something.
  */
@@ -66,7 +66,7 @@ export default function StatTile({
       <Icon
         aria-hidden="true"
         strokeWidth={1.5}
-        className="pointer-events-none absolute -right-3 -bottom-4 h-20 w-20 text-[var(--tile)] opacity-30 [mask-image:linear-gradient(to_top,black_38%,transparent_62%)] transition-transform duration-300 group-hover:scale-110 group-hover:opacity-40"
+        className="pointer-events-none absolute -right-1.5 -bottom-2 h-13 w-13 text-[var(--tile)] opacity-[0.38] [mask-image:linear-gradient(to_top_left,black_45%,rgba(0,0,0,0.25)_80%)] transition-transform duration-300 group-hover:scale-110 group-hover:opacity-50"
       />
       <div className="relative">
         <p className="text-xs font-bold tracking-wider uppercase text-[var(--tile)] truncate">{label}</p>
@@ -74,13 +74,13 @@ export default function StatTile({
           <p className="mt-1 text-[clamp(1.25rem,6vw,1.75rem)] font-black leading-tight text-white tabular-nums whitespace-nowrap animate-count-pop">
             <CountUpNumber text={value} />
             {suffix ? (
-              <span className="ml-1 text-xs font-bold tracking-wider text-white/40">{suffix}</span>
+              <span className="ml-1 text-xs font-bold tracking-wider text-white/55">{suffix}</span>
             ) : null}
           </p>
         ) : (
           <Skeleton className="mt-1.5 h-7 w-20" />
         )}
-        {caption ? <p className="mt-0.5 text-xs text-white/50 truncate">{caption}</p> : null}
+        {caption ? <p className="mt-0.5 text-xs text-white/60 truncate">{caption}</p> : null}
       </div>
     </>
   );

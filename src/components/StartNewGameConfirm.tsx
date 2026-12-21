@@ -51,7 +51,7 @@ export default function StartNewGameConfirm({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 text-white/50 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
+          className="absolute top-5 right-5 text-white/60 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
           aria-label="Close"
         >
           <X size={22} />

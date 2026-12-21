@@ -233,12 +233,12 @@ export default function CardPickerSheet({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-2.5 right-2.5 z-10 text-white/50 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/30 transition-colors"
+          className="absolute top-2.5 right-2.5 z-10 text-white/60 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/30 transition-colors"
         >
           <X size={18} />
         </button>
 
-        <p className="pr-10 text-[10px] font-bold uppercase tracking-widest text-white/40">The deck</p>
+        <p className="pr-10 text-[10px] font-bold uppercase tracking-widest text-white/55">The deck</p>
         <h2
           id="card-picker-title"
           className="pr-10 min-h-[22px] text-sm font-black uppercase tracking-widest text-white/85"
@@ -285,11 +285,11 @@ export default function CardPickerSheet({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-2 text-xs text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-2 text-xs text-white/60 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
             >
               <Hand size={14} className="shrink-0 text-[#39FF14]/70" aria-hidden />
               <span>
-                Hold a suit and slide up, let go on the rank. <span className="text-white/30">Or just tap a suit.</span>
+                Hold a suit and slide up, let go on the rank. <span className="text-white/50">Or just tap a suit.</span>
               </span>
             </motion.p>
           )}
@@ -437,7 +437,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
         transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 700 }}
       >
         {cancel ? (
-          <span className="mt-6 whitespace-nowrap text-[10px] font-black uppercase tracking-widest text-white/50">
+          <span className="mt-6 whitespace-nowrap text-[10px] font-black uppercase tracking-widest text-white/60">
             {drag.moved ? "Cancel" : "Slide up"}
           </span>
         ) : (

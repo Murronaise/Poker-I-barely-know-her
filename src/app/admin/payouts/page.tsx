@@ -134,7 +134,7 @@ export default async function PayoutsPage({
               Pay winners
             </h1>
           </div>
-          <p className="text-white/50 text-sm md:text-base mt-3">
+          <p className="text-white/60 text-sm md:text-base mt-3">
             {singleGame
               ? `${singleGame.date} · ${singleGame.location}`
               : gameParam

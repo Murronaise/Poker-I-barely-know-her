@@ -42,22 +42,22 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
         aria-expanded={open}
         className="group w-full flex items-center justify-between gap-3 min-h-11 px-4 py-3 bg-black/20 hover:bg-black/30 transition-colors"
       >
-        <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40 group-hover:text-white/60 transition-colors">
+        <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 group-hover:text-white/60 transition-colors">
           <ListTree size={14} className="shrink-0" aria-hidden="true" />
           Raw visit log · debug
-          <span className="tabular-nums text-white/30 normal-case tracking-normal">(last {visits.length})</span>
+          <span className="tabular-nums text-white/50 normal-case tracking-normal">(last {visits.length})</span>
         </span>
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`text-white/30 group-hover:text-white/60 transition-[transform,color] shrink-0 ${open ? "rotate-180" : ""}`}
+          className={`text-white/50 group-hover:text-white/60 transition-[transform,color] shrink-0 ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
         <div className="border-t border-white/10">
           {visits.length === 0 ? (
-            <p className="px-4 py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+            <p className="px-4 py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
               No visits recorded yet
             </p>
           ) : (
@@ -66,7 +66,7 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
                 <div key={v.id} className="grid grid-cols-12 gap-3 px-4 py-2 items-center text-[11px]">
                   <div className="col-span-4 min-w-0 truncate font-sans text-xs text-white/70">{v.label}</div>
                   <div className="col-span-5 min-w-0 truncate text-cyan-300/60">{v.path}</div>
-                  <div className="col-span-3 text-right tabular-nums text-white/40">
+                  <div className="col-span-3 text-right tabular-nums text-white/55">
                     {formatAbsolute(v.visitedAtIso)}
                   </div>
                 </div>

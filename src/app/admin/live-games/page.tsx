@@ -21,7 +21,7 @@ export default async function AdminLiveGamesPage() {
       <div className="relative max-w-4xl mx-auto">
         <Link
           href="/admin"
-          className="inline-flex items-center gap-2 text-base text-white/50 hover:text-cyan-300 font-semibold transition-colors mb-6 min-h-11 py-2"
+          className="inline-flex items-center gap-2 text-base text-white/60 hover:text-cyan-300 font-semibold transition-colors mb-6 min-h-11 py-2"
         >
           <ChevronLeft size={18} aria-hidden="true" />
           <span>Back to Admin</span>
@@ -38,7 +38,7 @@ export default async function AdminLiveGamesPage() {
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Leftover Live Games</h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             Live tables nobody ended &mdash; a crashed tab, a closed browser, a game
             that just never got finished. Discard the ones that aren&apos;t coming back.
           </p>

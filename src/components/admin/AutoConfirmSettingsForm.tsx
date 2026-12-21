@@ -64,7 +64,7 @@ export default function AutoConfirmSettingsForm({
   return (
     <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5 sm:px-5">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
           Config · auto_confirm
         </span>
         <span
@@ -79,10 +79,10 @@ export default function AutoConfirmSettingsForm({
         <label className={ROW}>
           <span>
             <span className="block font-black uppercase tracking-wide">Yes votes needed</span>
-            <span className="block text-sm text-white/50">
+            <span className="block text-sm text-white/60">
               A night is locked in once this many people say yes ({QUORUM_RANGE.min}-{QUORUM_RANGE.max}).
             </span>
-            <span className="mt-1 block font-mono text-[11px] text-white/30">saved: {saved.quorum}</span>
+            <span className="mt-1 block font-mono text-[11px] text-white/50">saved: {saved.quorum}</span>
           </span>
           <input
             type="number"
@@ -98,10 +98,10 @@ export default function AutoConfirmSettingsForm({
         <label className={ROW}>
           <span>
             <span className="block font-black uppercase tracking-wide">Days ahead to look</span>
-            <span className="block text-sm text-white/50">
+            <span className="block text-sm text-white/60">
               Only nights within this many days are confirmed ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
             </span>
-            <span className="mt-1 block font-mono text-[11px] text-white/30">saved: {saved.windowDays}</span>
+            <span className="mt-1 block font-mono text-[11px] text-white/50">saved: {saved.windowDays}</span>
           </span>
           <input
             type="number"

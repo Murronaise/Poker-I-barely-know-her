@@ -103,7 +103,7 @@ export default function LeaderboardShifts({
           >
             Leaderboard Shake-up
           </h2>
-          <p className="text-white/50 mt-1 text-sm md:text-base">
+          <p className="text-white/60 mt-1 text-sm md:text-base">
             How tonight moved everyone on every board.
           </p>
         </div>
@@ -149,12 +149,12 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
         <h3 className="font-black uppercase tracking-widest text-sm text-white/80 truncate">
           {board.title}
         </h3>
-        <span className="text-xs font-bold uppercase tracking-widest text-white/50 shrink-0">
+        <span className="text-xs font-bold uppercase tracking-widest text-white/60 shrink-0">
           {board.metricLabel}
         </span>
       </Link>
       {shown.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-white/40">No one from tonight is on this board yet.</p>
+        <p className="px-4 py-3 text-sm text-white/55">No one from tonight is on this board yet.</p>
       ) : (
         <ul className="divide-y divide-white/5">
           {shown.map((c) => (
@@ -183,7 +183,7 @@ function ShiftRow({ change: c, signed }: { change: PositionChange; signed?: bool
       aria-label={label}
       className={`flex items-center gap-3 px-4 py-2 min-h-11 ${c.played ? "" : "opacity-55"}`}
     >
-      <span className="w-8 shrink-0 text-right font-black tabular-nums text-white/50">#{c.after}</span>
+      <span className="w-8 shrink-0 text-right font-black tabular-nums text-white/60">#{c.after}</span>
       <MoveBadge change={c} />
       <span className={`flex-1 min-w-0 truncate ${c.played ? "font-bold text-white" : "text-white/70"}`}>
         {c.player}
@@ -222,7 +222,7 @@ function MoveBadge({ change: c }: { change: PositionChange }) {
     );
   }
   return (
-    <span className={`${base} border-white/10 bg-white/5 text-white/30`} aria-hidden="true">
+    <span className={`${base} border-white/10 bg-white/5 text-white/50`} aria-hidden="true">
       <Minus size={12} />
     </span>
   );

@@ -103,7 +103,7 @@ function OnAirBug({ live }: { live: boolean }) {
       className={`inline-flex items-center gap-[0.5em] shrink-0 rounded-[0.35em] border px-[0.6em] py-[0.25em] font-black uppercase tracking-[0.25em] leading-none text-[max(10px,min(1.7vw,2.8vh))] ${
         live
           ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_24px_rgba(239,68,68,0.45)]"
-          : "border-white/15 bg-white/5 text-white/45"
+          : "border-white/15 bg-white/5 text-white/60"
       }`}
     >
       <span className="relative flex h-[0.6em] w-[0.6em]" aria-hidden>
@@ -134,12 +134,12 @@ function Message({ title, body }: { title: string; body: string }) {
           <div className="relative flex flex-col items-center gap-[2vh] px-[5vw] py-[6vh]">
             <div className="flex items-center gap-[1vw]">
               <OnAirBug live={false} />
-              <span className="font-black uppercase tracking-[0.3em] text-white/35 text-[min(1.7vw,2.8vh)]">
+              <span className="font-black uppercase tracking-[0.3em] text-white/50 text-[min(1.7vw,2.8vh)]">
                 Please stand by
               </span>
             </div>
             <h1 className="text-[min(6vw,9vh)] font-black tracking-widest uppercase leading-tight">{title}</h1>
-            <p className="text-[min(2.6vw,4vh)] text-white/55 max-w-[26ch] sm:max-w-[40ch] leading-snug">{body}</p>
+            <p className="text-[min(2.6vw,4vh)] text-white/65 max-w-[26ch] sm:max-w-[40ch] leading-snug">{body}</p>
           </div>
         </div>
       </div>
@@ -301,7 +301,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const nextText = nextLevelText(snapshot.schedule, smallBlind, bigBlind, money);
   const stale = now - feed.row.updatedAtMs > 5 * 60_000;
 
-  const clockColor = expired || lastMinute ? "text-red-500" : paused ? "text-white/45" : "text-white";
+  const clockColor = expired || lastMinute ? "text-red-500" : paused ? "text-white/60" : "text-white";
   const borderColor = expired || lastMinute ? "border-red-500/70" : paused ? "border-amber-300/40" : "border-white/10";
   const fillColor = expired || lastMinute ? "bg-red-500/20" : "bg-[#39FF14]/12";
 
@@ -314,7 +314,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           ? "text-cyan-300"
           : type === "undo"
             ? "text-yellow-300"
-            : "text-white/40";
+            : "text-white/55";
 
   // The crawl repeats the essentials so a glance at the bottom of the screen
   // is enough: level, blinds, players, pot, then the last few events.
@@ -335,7 +335,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             Live{venue ? ` · ${venue}` : ""}
           </h1>
           {summary.startedAtMs && (
-            <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold tracking-widest uppercase text-white/50 tabular-nums">
+            <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold tracking-widest uppercase text-white/60 tabular-nums">
               Started {hhmm(summary.startedAtMs)}
             </span>
           )}
@@ -373,7 +373,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           />
           <div aria-hidden className={SCANLINES} />
           <div className="relative z-10 h-full flex flex-col items-center justify-center text-center gap-[1.4vh] px-[2vw]">
-            <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black tracking-[0.3em] uppercase text-white/55">
+            <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black tracking-[0.3em] uppercase text-white/65">
               {onBreak ? (
                 <span className="text-amber-300">Break</span>
               ) : (
@@ -419,7 +419,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 </div>
               ))}
             </div>
-            <p className="font-bold tracking-widest uppercase text-white/45 tabular-nums text-[min(2.6vw,4.4vh)]">
+            <p className="font-bold tracking-widest uppercase text-white/60 tabular-nums text-[min(2.6vw,4.4vh)]">
               Next <span className="text-white/70">{nextText}</span>
             </p>
           </div>
@@ -435,7 +435,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 value: (
                   <>
                     {summary.inCount}
-                    <span className="text-white/50"> / {summary.players.length}</span>
+                    <span className="text-white/60"> / {summary.players.length}</span>
                   </>
                 ),
                 tone: "",
@@ -449,7 +449,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: "easeOut" }}
                 className={`relative px-[1.6vw] py-[1.6vh] min-w-0 ${i > 0 ? "border-l border-white/10" : ""}`}
               >
-                <p className="flex items-center gap-2 font-black tracking-widest uppercase text-white/40 text-[min(1.7vw,2.8vh)]">
+                <p className="flex items-center gap-2 font-black tracking-widest uppercase text-white/55 text-[min(1.7vw,2.8vh)]">
                   <s.icon className="h-[1.1em] w-[1.1em] text-cyan-300/70" /> {s.label}
                 </p>
                 <p className={`font-black tabular-nums leading-tight text-[min(5vw,7.5vh)] truncate ${s.tone}`}>{s.value}</p>
@@ -464,17 +464,17 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             aria-label="Latest events"
             className="flex-1 min-h-0 rounded-[2vh] border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden flex flex-col"
           >
-            <h2 className="flex items-center justify-between gap-2 px-[1.6vw] py-[1.2vh] border-b border-white/10 font-black tracking-widest uppercase text-white/50 text-[min(1.9vw,3vh)] shrink-0">
+            <h2 className="flex items-center justify-between gap-2 px-[1.6vw] py-[1.2vh] border-b border-white/10 font-black tracking-widest uppercase text-white/60 text-[min(1.9vw,3vh)] shrink-0">
               <span className="flex items-center gap-[0.5em]">
                 <Radio className="h-[1em] w-[1em] text-cyan-300/80" /> Latest
               </span>
-              <span className="font-mono font-bold tracking-normal text-white/30 text-[min(1.5vw,2.4vh)]">
+              <span className="font-mono font-bold tracking-normal text-white/50 text-[min(1.5vw,2.4vh)]">
                 {snapshot.events.length}
               </span>
             </h2>
             <ul role="log" aria-live="polite" className="flex-1 min-h-0 overflow-hidden px-[1vw] py-[0.8vh] flex flex-col justify-start gap-[0.4vh]">
               {events.length === 0 && (
-                <li className="px-[0.6vw] py-[1vh] text-white/50 text-[min(2.2vw,3.6vh)]">Nothing yet.</li>
+                <li className="px-[0.6vw] py-[1vh] text-white/60 text-[min(2.2vw,3.6vh)]">Nothing yet.</li>
               )}
               {events.map((ev, i) => {
                 const color = eventColor(ev.type);
@@ -504,7 +504,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                     <p className={`flex-1 min-w-0 truncate font-bold text-[min(2.3vw,3.8vh)] ${newest ? "text-white" : "text-white/70"}`}>
                       {ev.label}
                     </p>
-                    <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/50"}`}>
+                    <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/60"}`}>
                       {Number.isFinite(ts) ? hhmm(ts) : ""}
                     </span>
                   </motion.li>

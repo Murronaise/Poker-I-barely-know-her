@@ -68,7 +68,7 @@ export default function PlayerTaglineEditor({
 
   return (
     <div className="mt-3 max-w-md">
-      <label className="block text-xs font-bold tracking-widest uppercase text-white/50 mb-1.5" htmlFor="player-tagline">
+      <label className="block text-xs font-bold tracking-widest uppercase text-white/60 mb-1.5" htmlFor="player-tagline">
         Tagline
       </label>
       <input
@@ -82,11 +82,11 @@ export default function PlayerTaglineEditor({
           if (e.key === "Escape") setEditing(false);
         }}
         placeholder="e.g. Always bluffs on a Tuesday"
-        className="w-full rounded-lg bg-white/5 border border-white/10 focus:border-[#39FF14]/50 px-3 py-2 text-base text-white placeholder:text-white/30 outline-none"
+        className="w-full rounded-lg bg-white/5 border border-white/10 focus:border-[#39FF14]/50 px-3 py-2 text-base text-white placeholder:text-white/50 outline-none"
         autoFocus
       />
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <span className="text-xs text-white/40 tabular-nums">
+        <span className="text-xs text-white/55 tabular-nums">
           {draft.length}/{TAGLINE_MAX}
         </span>
         {error && <span className="text-xs text-red-400">{error}</span>}

@@ -56,7 +56,7 @@ export default function SoundControl({
         title="Sound"
         className={className}
       >
-        <Icon size={16} className={muted ? "text-white/30" : "text-white/70"} />
+        <Icon size={16} className={muted ? "text-white/50" : "text-white/70"} />
       </button>
 
       <AnimatePresence>
@@ -74,7 +74,7 @@ export default function SoundControl({
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-black tracking-widest uppercase text-white/50">
+              <p className="text-xs font-black tracking-widest uppercase text-white/60">
                 Sound on this device
               </p>
               <button
@@ -100,7 +100,7 @@ export default function SoundControl({
 
             <label className="mt-3 flex items-center gap-2.5">
               <span className="sr-only">Volume</span>
-              <VolumeX size={13} className="text-white/30 shrink-0" aria-hidden="true" />
+              <VolumeX size={13} className="text-white/50 shrink-0" aria-hidden="true" />
               <input
                 type="range"
                 min={0}
@@ -114,12 +114,12 @@ export default function SoundControl({
                 onKeyUp={() => playSound("buyin")}
                 className="flex-1 accent-[#39FF14] disabled:opacity-30"
               />
-              <Volume2 size={13} className="text-white/30 shrink-0" aria-hidden="true" />
+              <Volume2 size={13} className="text-white/50 shrink-0" aria-hidden="true" />
               <span className="w-8 text-right font-mono text-xs text-white/60">{pct}%</span>
             </label>
 
             <div className="mt-3 flex items-center justify-between gap-2">
-              <p className="text-xs text-white/50 leading-snug">
+              <p className="text-xs text-white/60 leading-snug">
                 Saved on this device only.
               </p>
               <button

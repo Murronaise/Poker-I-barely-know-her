@@ -22,8 +22,8 @@ export default function SetupRail({
         {steps.map((s, i) => (
           <li key={s.label} className="flex flex-col gap-1 min-w-0">
             <span
-              className={`font-mono text-[10px] font-bold tracking-widest uppercase truncate ${
-                s.ready ? STEP_ACCENTS[s.accent].text : "text-white/30"
+              className={`font-mono text-[11px] font-bold tracking-widest uppercase truncate ${
+                s.ready ? STEP_ACCENTS[s.accent].text : "text-white/50"
               }`}
             >
               {stepNo(i + 1)}
@@ -41,7 +41,7 @@ export default function SetupRail({
         ))}
       </ol>
       <span
-        className={`font-mono text-xs md:text-sm font-black tabular-nums shrink-0 ${all ? "text-[#39FF14]" : "text-white/50"}`}
+        className={`font-mono text-xs md:text-sm font-black tabular-nums shrink-0 ${all ? "text-[#39FF14]" : "text-white/60"}`}
       >
         {done}/{steps.length}
       </span>

@@ -177,7 +177,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 text-white/50 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+          className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
         >
           <X size={20} />
         </button>
@@ -195,7 +195,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
             )}
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/45">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60">
               <Scale size={11} className="text-cyan-400/80" /> Chip count audit
             </p>
             <h2 id="chip-mismatch-title" className="text-base font-black uppercase tracking-widest">
@@ -207,13 +207,13 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
         {/* The ledger: buy-ins vs cash-outs, and the gap between them. */}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Buy-ins</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Buy-ins</span>
             <span className="text-sm font-black tabular-nums text-white/90 truncate">
               {formatMoney(totalBuyInPence / 100)}
             </span>
           </div>
           <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Cash-outs</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Cash-outs</span>
             <span className="text-sm font-black tabular-nums text-white/90 truncate">
               {formatMoney(totalCashOutPence / 100)}
             </span>
@@ -258,9 +258,9 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                     <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
                     <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
                     <span className="text-xs tabular-nums shrink-0 text-right">
-                      <span className="text-white/50">{formatMoney(beforeNet / 100, { signed: true })}</span>
-                      <span className="text-white/30"> → </span>
-                      <span className={changed ? "font-black text-white" : "text-white/50"}>
+                      <span className="text-white/60">{formatMoney(beforeNet / 100, { signed: true })}</span>
+                      <span className="text-white/50"> → </span>
+                      <span className={changed ? "font-black text-white" : "text-white/60"}>
                         {formatMoney(afterNet / 100, { signed: true })}
                       </span>
                     </span>
@@ -268,7 +268,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                 );
               })}
             </div>
-            <p className="mt-2 text-xs text-white/40 leading-relaxed">
+            <p className="mt-2 text-xs text-white/55 leading-relaxed">
               Result = cash-out minus buy-in. Total of all results after the split:{" "}
               <span className="font-bold tabular-nums text-white/70">
                 {formatMoney(
@@ -297,7 +297,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
           </>
         ) : (
           <>
-            <p className="mt-4 pt-3 border-t border-dashed border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mt-4 pt-3 border-t border-dashed border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-white/55">
               <span>Player</span>
               <span>In · Cash-out</span>
             </p>
@@ -309,9 +309,9 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                 >
                   <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={26} className="rounded-full shrink-0" />
                   <span className="text-sm font-bold flex-1 truncate min-w-0">{p.name}</span>
-                  <span className="text-xs text-white/55 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
+                  <span className="text-xs text-white/65 tabular-nums shrink-0">In {formatMoney(p.buyIn)}</span>
                   <div className="relative w-[76px] shrink-0">
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/40 text-xs pointer-events-none">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-xs pointer-events-none">
                       £
                     </span>
                     <input
@@ -328,7 +328,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
               ))}
             </div>
 
-            <p className="mt-3 text-xs text-white/45 leading-relaxed">
+            <p className="mt-3 text-xs text-white/60 leading-relaxed">
               Edit whichever player&apos;s cash-out is wrong (tap its box) — check the event log and chip counter first. Split the
               gap evenly only as a last resort, if nobody can tell whose count is off.
             </p>
@@ -341,7 +341,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                 className={`w-full min-h-12 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
                   balanced
                     ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
-                    : "border-white/10 bg-black/40 text-white/30 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
+                    : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
                 }`}
               >
                 Done
@@ -351,7 +351,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
                 type="button"
                 disabled={balanced}
                 onClick={handleSplitEvenly}
-                className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 text-xs font-bold text-white/50 uppercase tracking-widest hover:text-white/75 hover:border-white/30 active:translate-y-px transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 text-xs font-bold text-white/60 uppercase tracking-widest hover:text-white/75 hover:border-white/30 active:translate-y-px transition-colors disabled:opacity-30 disabled:pointer-events-none"
               >
                 Split {formatMoney(Math.abs(diffCents) / 100)} evenly instead (last resort)
               </button>

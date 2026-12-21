@@ -72,21 +72,21 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="hidden md:block border-t border-white/10 bg-black/40 backdrop-blur-xl px-6 xl:px-12 py-2 text-sm text-white/40 shrink-0 safe-pb">
+      <footer className="hidden md:block border-t border-white/10 bg-black/40 backdrop-blur-xl px-6 xl:px-12 py-2 text-sm text-white/55 shrink-0 safe-pb">
         <div className="w-full flex items-center justify-end gap-3">
           <div className="hidden md:flex items-center gap-5 shrink-0">
           {/* Changelog left the top bar to make room for Stats; keep it one
               click away for signed-out visitors too. */}
           <Link
             href="/changelog"
-            className="text-white/50 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="text-white/60 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
           >
             What&apos;s new
           </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}
-            className="hidden md:inline-flex items-center gap-2 text-white/50 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="hidden md:inline-flex items-center gap-2 text-white/60 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
             aria-label="Show keyboard shortcuts"
           >
             press
@@ -112,7 +112,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setShowHelp(false)}
-              className="absolute top-3 right-3 inline-flex items-center justify-center w-11 h-11 text-white/50 hover:text-white"
+              className="absolute top-3 right-3 inline-flex items-center justify-center w-11 h-11 text-white/60 hover:text-white"
               aria-label="Close shortcuts dialog"
             >
               <X size={20} />
@@ -148,7 +148,7 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-white/50">
+            <p className="mt-4 text-xs text-white/60">
               Tip: chord shortcuts (e.g. <kbd className="px-1 rounded bg-white/5">g</kbd>{" "}
               <kbd className="px-1 rounded bg-white/5">d</kbd>) only work when no input is
               focused.{" "}

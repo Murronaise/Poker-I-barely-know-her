@@ -161,12 +161,12 @@ export default function SideBets({
           Side bets
         </h2>
       </div>
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-white/55 mb-3">
         Just for fun, bragging rights only. No money involved.
       </p>
 
       {sorted.length === 0 ? (
-        <p className="text-sm text-white/50 mb-3">No side bets yet. Be the first to set one.</p>
+        <p className="text-sm text-white/60 mb-3">No side bets yet. Be the first to set one.</p>
       ) : (
         <ul className="flex flex-col gap-2 mb-3">
           {sorted.map((bet) => {
@@ -182,7 +182,7 @@ export default function SideBets({
                     <p className="text-sm md:text-base font-bold text-white break-words">
                       {bet.description}
                     </p>
-                    <p className="text-xs text-white/40 mt-0.5">Set by {bet.proposedByName}</p>
+                    <p className="text-xs text-white/55 mt-0.5">Set by {bet.proposedByName}</p>
                   </div>
                   {isHost && mode === "live" && (
                     <button
@@ -190,7 +190,7 @@ export default function SideBets({
                       onClick={() => remove(bet)}
                       disabled={busy}
                       aria-label={`Remove bet: ${bet.description}`}
-                      className="p-1.5 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-400/10 transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-white/55 hover:text-red-400 hover:bg-red-400/10 transition-colors shrink-0"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -205,7 +205,7 @@ export default function SideBets({
                         Won by {bet.winnerName}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold tracking-widest uppercase text-white/50 bg-white/5 border border-white/10 rounded-md px-2 py-1">
+                      <span className="text-xs font-bold tracking-widest uppercase text-white/60 bg-white/5 border border-white/10 rounded-md px-2 py-1">
                         No winner
                       </span>
                     )}
@@ -216,7 +216,7 @@ export default function SideBets({
                           setEditing(bet.id);
                           setPick(bet.winnerName ?? NO_WINNER);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white/40 hover:text-yellow-400 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white/55 hover:text-yellow-400 transition-colors"
                       >
                         <Pencil size={11} /> Change
                       </button>
@@ -262,7 +262,7 @@ export default function SideBets({
                           setPick("");
                         }}
                         aria-label="Cancel"
-                        className="p-1.5 rounded-lg text-white/40 hover:text-white transition-colors"
+                        className="p-1.5 rounded-lg text-white/55 hover:text-white transition-colors"
                       >
                         <X size={14} />
                       </button>
@@ -291,7 +291,7 @@ export default function SideBets({
                 maxLength={SIDE_BET_MAX}
                 placeholder="e.g. first to bust buys pizza"
                 aria-label="Describe a side bet"
-                className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-yellow-400/50"
+                className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-yellow-400/50"
               />
               <button
                 type="submit"
@@ -307,7 +307,7 @@ export default function SideBets({
                   key={s}
                   type="button"
                   onClick={() => setDraft(s)}
-                  className="text-xs text-white/50 hover:text-yellow-400 bg-white/5 hover:bg-yellow-400/10 border border-white/10 hover:border-yellow-400/30 rounded-full px-2.5 py-1 transition-colors"
+                  className="text-xs text-white/60 hover:text-yellow-400 bg-white/5 hover:bg-yellow-400/10 border border-white/10 hover:border-yellow-400/30 rounded-full px-2.5 py-1 transition-colors"
                 >
                   {s}
                 </button>
@@ -315,9 +315,9 @@ export default function SideBets({
             </div>
           </div>
         ) : viewerLoaded && viewer ? (
-          <p className="text-sm text-white/50">Only players in this game can add side bets.</p>
+          <p className="text-sm text-white/60">Only players in this game can add side bets.</p>
         ) : viewerLoaded ? (
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-white/60">
             <Link href="/login" className="text-yellow-400 font-bold hover:underline">
               Sign in
             </Link>{" "}

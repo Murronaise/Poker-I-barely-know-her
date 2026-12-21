@@ -61,11 +61,11 @@ export default function SeasonStandings({
             <h2 className="text-sm md:text-base font-black tracking-widest uppercase truncate">
               Season standings
             </h2>
-            <p className="text-xs text-white/45 truncate">
+            <p className="text-xs text-white/60 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {gameCount} night{gameCount === 1 ? "" : "s"}
               {finished ? " · finished" : " · in progress"}
             </p>
-            <p className="hidden sm:block text-[11px] font-bold tracking-widest uppercase text-white/35 mt-0.5">
+            <p className="hidden sm:block text-[11px] font-bold tracking-widest uppercase text-white/50 mt-0.5">
               Net profit · min {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"}
             </p>
           </div>
@@ -80,10 +80,10 @@ export default function SeasonStandings({
           <span className="text-xl md:text-2xl font-black leading-none text-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">
             {season.quarter ? `Q${season.quarter}` : season.year}
           </span>
-          <span className="mt-1 text-[10px] font-black tracking-[0.2em] uppercase text-white/45">
+          <span className="mt-1 text-[11px] font-black tracking-[0.2em] uppercase text-white/60">
             {season.quarter ? season.year : "Season"}
           </span>
-          <span className={`mt-1 text-[9px] font-black tracking-widest uppercase ${finished ? "text-white/40" : "text-[#39FF14]"}`}>
+          <span className={`mt-1 text-[10px] font-black tracking-widest uppercase ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
             {finished ? "Final" : "Live"}
           </span>
         </div>
@@ -92,14 +92,14 @@ export default function SeasonStandings({
       {standings.length === 0 ? (
         <div className="px-4 py-8 flex flex-col items-center text-center gap-2">
           <Trophy size={26} className="text-white/15" aria-hidden="true" />
-          <p className="text-sm text-white/40">No games in this season yet.</p>
+          <p className="text-sm text-white/55">No games in this season yet.</p>
         </div>
       ) : (
         <>
           {champion && <TitlePlate champion={champion} badge={badge} avatarUrl={avatarMap[champion.player]} />}
           <div
             role="row"
-            className="hidden md:grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 bg-black/20 text-xs font-bold text-white/40 uppercase tracking-widest"
+            className="hidden md:grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 bg-black/20 text-xs font-bold text-white/55 uppercase tracking-widest"
           >
             <div className="col-span-1 text-center">#</div>
             <div className="col-span-5">Player</div>
@@ -159,7 +159,7 @@ export default function SeasonStandings({
                           {row.player}
                         </p>
                         <PlayerTagline text={taglineMap[row.player]} />
-                        <p className="text-xs text-white/40 tabular-nums">
+                        <p className="text-xs text-white/55 tabular-nums">
                           {row.nights} night{row.nights === 1 ? "" : "s"} · {row.wins} win{row.wins === 1 ? "" : "s"}
                           <span className="block">best {formatMoney(row.bestNight, { signed: true })}</span>
                         </p>
@@ -235,11 +235,11 @@ function TitlePlate({
         <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] md:text-xs font-black tracking-[0.25em] uppercase text-yellow-300/80">
+        <p className="text-[11px] md:text-xs font-black tracking-[0.25em] uppercase text-yellow-300/80">
           {badge === "Champion" ? "Season champion" : "Leading the season"}
         </p>
         <p className="text-lg md:text-xl font-black uppercase tracking-tight truncate">{champion.player}</p>
-        <p className="text-xs text-white/45 tabular-nums">
+        <p className="text-xs text-white/60 tabular-nums">
           {champion.nights} night{champion.nights === 1 ? "" : "s"} · {champion.wins} win{champion.wins === 1 ? "" : "s"}
         </p>
       </div>

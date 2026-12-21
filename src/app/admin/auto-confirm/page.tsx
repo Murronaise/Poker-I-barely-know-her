@@ -37,7 +37,7 @@ export default async function AutoConfirmSettingsPage() {
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Auto-confirm</h1>
           </div>
-          <p className="text-white/50 text-base mt-3">
+          <p className="text-white/60 text-base mt-3">
             Every morning the app locks in any upcoming night with enough yes votes. Change the rule here.
           </p>
         </header>

@@ -71,13 +71,13 @@ export default function DeleteAccountSection() {
       </div>
 
       <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-white/50 max-w-md">
+        <p className="text-xs text-white/60 max-w-md">
           Permanently delete your account — your login and saved payment details go with it.
           Your game history stays, listed under your name.
         </p>
         <button
           onClick={() => setOpen(true)}
-          className="shrink-0 px-3 py-2 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/50 hover:text-red-400 font-bold text-xs uppercase transition-all"
+          className="shrink-0 px-3 py-2 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-xs uppercase transition-all"
         >
           Delete my account
         </button>
@@ -104,7 +104,7 @@ export default function DeleteAccountSection() {
                 onClick={close}
                 disabled={deleting}
                 aria-label="Cancel"
-                className="text-white/40 hover:text-white -mt-1 -mr-1 p-1 disabled:opacity-50"
+                className="text-white/55 hover:text-white -mt-1 -mr-1 p-1 disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -117,7 +117,7 @@ export default function DeleteAccountSection() {
 
             <label
               htmlFor="delete-account-confirm"
-              className="block text-xs font-bold text-white/50 uppercase mb-2 tracking-widest"
+              className="block text-xs font-bold text-white/60 uppercase mb-2 tracking-widest"
             >
               Type DELETE to confirm
             </label>

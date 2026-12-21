@@ -31,7 +31,7 @@ const TONES: Record<ConsoleTone, { rail: string; text: string; led: string; tile
   },
   grey: {
     rail: "bg-white/20",
-    text: "text-white/40",
+    text: "text-white/55",
     led: "bg-white/30",
     tile: "border-white/10 bg-white/5",
   },
@@ -66,7 +66,7 @@ export function ConsoleTag({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase leading-none tracking-[0.22em] ${TONES[tone].text} ${className}`}
+      className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.22em] ${TONES[tone].text} ${className}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${TONES[tone].led}`} />
       {children}

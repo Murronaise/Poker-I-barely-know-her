@@ -189,7 +189,7 @@ export function NextGameCard({ userId }: { userId: string }) {
         </div>
         <Link
           href="/games/poll"
-          className="text-xs font-bold tracking-widest uppercase text-white/50 hover:text-[#39FF14] transition-colors"
+          className="text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
         >
           Calendar →
         </Link>
@@ -201,17 +201,17 @@ export function NextGameCard({ userId }: { userId: string }) {
           <Skeleton className="h-11" />
         </div>
       ) : !next ? (
-        <p className="text-sm text-white/50 mt-2">
+        <p className="text-sm text-white/60 mt-2">
           Nothing scheduled yet. Check the calendar to vote on dates.
         </p>
       ) : (
         <>
           <p className="mt-2 text-xl md:text-2xl font-black tracking-tight">
             {dateLabel}
-            {time && <span className="text-white/40 font-bold"> · {time}</span>}
+            {time && <span className="text-white/55 font-bold"> · {time}</span>}
           </p>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/55">
               {next.confirmed ? (
                 <span className="text-[#39FF14] font-bold uppercase tracking-widest">Confirmed</span>
               ) : (
@@ -233,7 +233,7 @@ export function NextGameCard({ userId }: { userId: string }) {
                   />
                 ))}
                 {voters.length > 5 && (
-                  <span className="size-5 rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[8px] font-bold text-white/60 shrink-0">
+                  <span className="size-5 rounded-full bg-white/10 border border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/60 shrink-0">
                     +{voters.length - 5}
                   </span>
                 )}
@@ -320,7 +320,7 @@ export function FormCard({
           <Skeleton className="h-8" />
         </div>
       ) : !last ? (
-        <p className="text-sm text-white/50 mt-2">No sessions yet.</p>
+        <p className="text-sm text-white/60 mt-2">No sessions yet.</p>
       ) : (
         <>
           <Link
@@ -328,18 +328,18 @@ export function FormCard({
             className="group mt-2 flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <p className="text-xs font-black tracking-widest uppercase text-white/40">Last result</p>
+              <p className="text-xs font-black tracking-widest uppercase text-white/55">Last result</p>
               <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
                 {formatMoney(last.net, { signed: true })}
               </p>
-              <p className="text-xs text-white/40 truncate group-hover:text-[#39FF14] transition-colors">{last.date}</p>
+              <p className="text-xs text-white/55 truncate group-hover:text-[#39FF14] transition-colors">{last.date}</p>
             </div>
-            <ChevronRight size={18} className="text-white/30 group-hover:text-[#39FF14] transition-colors shrink-0" aria-hidden="true" />
+            <ChevronRight size={18} className="text-white/50 group-hover:text-[#39FF14] transition-colors shrink-0" aria-hidden="true" />
           </Link>
 
           <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1.5">
+              <p className="text-xs font-black tracking-widest uppercase text-white/55 mb-1.5">
                 Last {recent.length} session{recent.length === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-1.5">

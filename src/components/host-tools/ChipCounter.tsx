@@ -68,11 +68,11 @@ function BalanceBar({ players }: { players: CounterPlayer[] }) {
   return (
     <div className="grid grid-cols-3 gap-2 md:gap-3">
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/40">Pot (buy-ins)</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Pot (buy-ins)</p>
         <p className="text-xl md:text-3xl font-black tabular-nums text-[#39FF14]">{formatPence(potPence)}</p>
       </div>
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/40">Counted</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Counted</p>
         <p className="text-xl md:text-3xl font-black tabular-nums">{formatPence(cashedPence)}</p>
       </div>
       <div className={`rounded-2xl border px-3 py-2 md:px-4 md:py-3 ${tone}`} role="status" aria-live="polite">
@@ -167,7 +167,7 @@ function ChipSetEditor({
             className="flex-1 min-w-[90px] bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-bold focus:outline-none focus:border-[#39FF14]"
           />
           <div className="relative w-28">
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-white/40 text-sm pointer-events-none">£</span>
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
             <input
               aria-label={`Value of one ${d.label} chip in pounds`}
               type="text"
@@ -193,7 +193,7 @@ function ChipSetEditor({
           <button
             onClick={() => onChange(set.filter((x) => x.id !== d.id))}
             disabled={set.length <= 1}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-20 disabled:hover:bg-transparent transition-colors"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-20 disabled:hover:bg-transparent transition-colors"
             aria-label={`Remove the ${d.label} chip`}
           >
             <Trash2 size={16} />
@@ -216,7 +216,7 @@ function ChipSetEditor({
         >
           <RotateCcw size={12} /> Defaults
         </button>
-        <span className="text-xs text-white/50 ml-auto hidden sm:inline">Remembered for your next game</span>
+        <span className="text-xs text-white/60 ml-auto hidden sm:inline">Remembered for your next game</span>
       </div>
     </div>
   );
@@ -237,7 +237,7 @@ export function CountInput({
 }) {
   return (
     <div className="flex flex-col items-center gap-1 min-w-[92px]">
-      <span className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/40 whitespace-nowrap">
+      <span className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55 whitespace-nowrap">
         <ChipSwatch color={denom.color} size={12} /> {denom.label}
       </span>
       <div className="flex items-center">
@@ -247,7 +247,7 @@ export function CountInput({
             playSound("count", { gain: 0.7 });
             onChange(value && value > 1 ? value - 1 : undefined);
           }}
-          className="w-7 h-10 inline-flex items-center justify-center rounded-l-lg bg-white/5 border border-white/10 text-white/50 hover:text-white"
+          className="w-7 h-10 inline-flex items-center justify-center rounded-l-lg bg-white/5 border border-white/10 text-white/60 hover:text-white"
           aria-label={`One fewer ${denom.label}`}
         >
           <Minus size={12} />
@@ -272,7 +272,7 @@ export function CountInput({
             playSound("count");
             onChange((value ?? 0) + 1);
           }}
-          className="w-7 h-10 inline-flex items-center justify-center rounded-r-lg bg-white/5 border border-white/10 text-white/50 hover:text-white"
+          className="w-7 h-10 inline-flex items-center justify-center rounded-r-lg bg-white/5 border border-white/10 text-white/60 hover:text-white"
           aria-label={`One more ${denom.label}`}
         >
           <Plus size={12} />
@@ -382,7 +382,7 @@ export default function ChipCounter({
               </button>
               <button
                 onClick={onClose}
-                className="text-white/50 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/5 transition-colors"
+                className="text-white/60 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/5 transition-colors"
                 aria-label="Close"
               >
                 <X size={24} />
@@ -416,7 +416,7 @@ export default function ChipCounter({
                   />
                   <div className="min-w-0">
                     <p className="text-lg md:text-xl font-black truncate">{p.name}</p>
-                    <p className="text-xs text-white/40 tabular-nums">
+                    <p className="text-xs text-white/55 tabular-nums">
                       {formatMoney(p.buyIn)} in
                       {!counted && p.cashOut !== null && (
                         <> · {p.cashOut === 0 ? "bust" : `out ${formatMoney(p.cashOut)}`}</>
@@ -451,7 +451,7 @@ export default function ChipCounter({
                     {counted && (
                       <button
                         onClick={() => clearPlayer(p.name)}
-                        className="text-xs font-bold uppercase tracking-widest text-white/40 hover:text-red-400"
+                        className="text-xs font-bold uppercase tracking-widest text-white/55 hover:text-red-400"
                       >
                         Clear
                       </button>
@@ -464,7 +464,7 @@ export default function ChipCounter({
         </div>
 
         <div className="px-4 md:px-6 py-3 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
-          <p className="text-xs md:text-sm text-white/40">
+          <p className="text-xs md:text-sm text-white/55">
             Counts fill in each player&apos;s cash-out. Players you don&apos;t count keep what&apos;s typed on the table.
           </p>
           <button

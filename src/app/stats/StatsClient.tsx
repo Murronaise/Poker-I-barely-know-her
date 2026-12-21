@@ -275,13 +275,13 @@ export default function StatsClient({
             <PotBucket className="relative text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.6)]" size={24} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="font-mono text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/70">
+            <p className="font-mono text-[11px] md:text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/70">
               The Vault · Money Ledger
             </p>
             <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
               Pot Breakdown
             </h1>
-            <p className="text-white/50 text-sm md:text-base mt-1.5">
+            <p className="text-white/60 text-sm md:text-base mt-1.5">
               How much money has flowed across {sessionCount} sessions.
             </p>
           </div>
@@ -332,7 +332,7 @@ export default function StatsClient({
             />
             <Link
               href="/games"
-              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/55 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] md:text-xs font-bold tracking-widest uppercase text-white/65 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
             >
               All sessions
               <ChevronRight size={12} aria-hidden="true" />
@@ -477,7 +477,7 @@ export default function StatsClient({
                 />
                 <div
                   aria-hidden
-                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
+                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
                     chartScrolledToEnd ? "opacity-0" : "opacity-100"
                   }`}
                 >
@@ -489,7 +489,7 @@ export default function StatsClient({
             ) : null}
           </div>
           {/* Legend: what the two chip colours mean */}
-          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] md:text-xs font-bold tracking-widest uppercase text-white/45">
+          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] md:text-xs font-bold tracking-widest uppercase text-white/60">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]" />
               One night&apos;s pot
@@ -596,7 +596,7 @@ export default function StatsClient({
           {/* Column headings */}
           <div
             aria-hidden
-            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-cyan-200/50"
+            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-200/50"
           >
             <span>#</span>
             <span>Player</span>
@@ -620,7 +620,7 @@ export default function StatsClient({
                   >
                     <span
                       className={`font-mono text-xs font-bold tabular-nums ${
-                        top ? "text-[#39FF14] [text-shadow:0_0_8px_rgba(57,255,20,0.6)]" : "text-white/35"
+                        top ? "text-[#39FF14] [text-shadow:0_0_8px_rgba(57,255,20,0.6)]" : "text-white/50"
                       }`}
                     >
                       {String(i + 1).padStart(2, "0")}
@@ -629,7 +629,7 @@ export default function StatsClient({
                       <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#39FF14] transition-colors">
                         <span className="truncate">{p.name}</span>
                         {top ? (
-                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px font-mono text-[9px] font-bold tracking-widest uppercase text-[#39FF14]">
+                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px font-mono text-[10px] font-bold tracking-widest uppercase text-[#39FF14]">
                             High roller
                           </span>
                         ) : null}
@@ -649,7 +649,7 @@ export default function StatsClient({
                     <span className="font-black text-sm md:text-base text-cyan-300 tabular-nums text-right">
                       {formatCurrency(p.buyIn)}
                     </span>
-                    <span className="font-mono text-xs font-bold text-white/45 tabular-nums text-right">
+                    <span className="font-mono text-xs font-bold text-white/60 tabular-nums text-right">
                       {pct}%
                     </span>
                   </Link>
@@ -660,20 +660,20 @@ export default function StatsClient({
           {/* Ledger total, accountant-style double underline */}
           <div className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-3 border-t border-cyan-400/25 bg-cyan-400/[0.04] rounded-b-2xl">
             <span aria-hidden className="font-mono text-xs text-cyan-300/60">Σ</span>
-            <span className="font-mono text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-white/60">
+            <span className="font-mono text-[11px] md:text-xs font-bold tracking-[0.2em] uppercase text-white/60">
               Total bought in
             </span>
             <span className="font-black text-sm md:text-base text-white tabular-nums text-right border-b-[3px] border-double border-cyan-300/70 pb-0.5">
               {formatCurrency(totalBuyIns)}
             </span>
-            <span className="font-mono text-xs font-bold text-white/45 tabular-nums text-right">100%</span>
+            <span className="font-mono text-xs font-bold text-white/60 tabular-nums text-right">100%</span>
           </div>
         </section>
 
         {/* Footer hint: the torn-off end of the till roll */}
         <div className="flex items-center gap-3 pt-1">
           <span aria-hidden className="h-px flex-1 border-t border-dashed border-white/15" />
-          <span className="flex items-center gap-2 text-center font-mono text-[10px] md:text-xs text-white/50 font-bold tracking-widest uppercase">
+          <span className="flex items-center gap-2 text-center font-mono text-[11px] md:text-xs text-white/60 font-bold tracking-widest uppercase">
             <TrendingUp size={12} className="shrink-0 text-[#39FF14]/60" aria-hidden="true" />
             Volume = sum of pot sizes across {sessionCount} sessions.
           </span>
@@ -715,7 +715,7 @@ function LedgerHeading({
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[10px] font-bold tracking-[0.3em] uppercase text-cyan-300/60">
+      <p className="font-mono text-[11px] font-bold tracking-[0.3em] uppercase text-cyan-300/60">
         Ledger · {entry}
       </p>
       <h2 className="mt-1 flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase leading-tight">
@@ -724,7 +724,7 @@ function LedgerHeading({
         </span>
         {title}
       </h2>
-      {subtitle ? <p className="text-sm text-white/40 mt-1.5">{subtitle}</p> : null}
+      {subtitle ? <p className="text-sm text-white/55 mt-1.5">{subtitle}</p> : null}
     </div>
   );
 }
@@ -763,20 +763,20 @@ function RecordBox({
         />
       ))}
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-md border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-white/50">
+        <span className="rounded-md border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.25em] text-white/60">
           BOX {box}
         </span>
         <span
           className="grid place-items-center w-8 h-8 rounded-full border bg-black/30 border-[color-mix(in_srgb,var(--box)_45%,transparent)] shadow-[0_0_12px_color-mix(in_srgb,var(--box)_25%,transparent)]"
         >
           {sealed ? (
-            <Lock size={13} className="text-white/35" aria-hidden="true" />
+            <Lock size={13} className="text-white/50" aria-hidden="true" />
           ) : (
             <Icon size={14} className="text-[var(--box)]" aria-hidden="true" />
           )}
         </span>
       </div>
-      <span className="mt-3 text-xs font-bold tracking-widest uppercase text-white/45">{label}</span>
+      <span className="mt-3 text-xs font-bold tracking-widest uppercase text-white/60">{label}</span>
       {sealed ? (
         <span className="text-2xl font-black text-white/25 leading-tight">—</span>
       ) : (
@@ -784,12 +784,12 @@ function RecordBox({
           {value}
         </span>
       )}
-      <span className="mt-2 pt-2 border-t border-dashed border-white/10 flex items-center justify-between gap-2 text-xs text-white/40 group-hover:text-white/65 transition-colors">
+      <span className="mt-2 pt-2 border-t border-dashed border-white/10 flex items-center justify-between gap-2 text-xs text-white/55 group-hover:text-white/65 transition-colors">
         <span className="truncate">{sealed ? "Sealed · no record yet" : meta}</span>
         {sealed ? null : (
           <ChevronRight
             size={13}
-            className="shrink-0 text-white/30 group-hover:text-[var(--box)] group-hover:translate-x-0.5 transition-[color,transform]"
+            className="shrink-0 text-white/50 group-hover:text-[var(--box)] group-hover:translate-x-0.5 transition-[color,transform]"
             aria-hidden="true"
           />
         )}

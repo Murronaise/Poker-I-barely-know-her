@@ -44,7 +44,7 @@ export default function TableAudit({
         {showMostIn && mostIn && (
           <span
             title="Still in, with the biggest total buy-in"
-            className="min-w-0 flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/50"
+            className="min-w-0 flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/60"
           >
             <span
               aria-hidden
@@ -57,17 +57,17 @@ export default function TableAudit({
 
       <div className="grid grid-cols-2 gap-2">
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Buy-ins</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Buy-ins</span>
           <span className="text-sm font-black tabular-nums text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
         </div>
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Cashed Out</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Cashed Out</span>
           <span className="text-sm font-black tabular-nums text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
         </div>
       </div>
 
       <div className={`${well} mt-2 px-3 py-2 flex justify-between items-center`}>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/55">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/65">
           <span
             aria-hidden
             className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-cyan-400/70 bg-cyan-400/20"
@@ -80,7 +80,7 @@ export default function TableAudit({
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-dashed border-white/10 space-y-1.5">
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/50">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/60">
           <span>Still In</span>
           <span className="tabular-nums">
             <span className="text-[#39FF14]/90">{stillIn.length}</span> / {players.length}
@@ -95,7 +95,7 @@ export default function TableAudit({
             style={{ width: `${stillInPct}%` }}
           />
         </div>
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/50 pt-1">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/60 pt-1">
           <span>Session</span>
           <span className="font-mono text-white/70">{formatSessionTime(sessionSeconds)}</span>
         </div>

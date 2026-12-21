@@ -289,7 +289,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
           <>
             <button
               onClick={handleOpenEdit}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/50 hover:text-cyan-400 font-bold text-xs uppercase transition-all"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase transition-all"
               title="Edit game details"
             >
               <Edit2 size={12} />
@@ -297,7 +297,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
             </button>
             <button
               onClick={() => setShowDeleteConfirm(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/50 hover:text-red-400 font-bold text-xs uppercase transition-all"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-xs uppercase transition-all"
               title="Delete game"
             >
               <Trash2 size={12} />
@@ -323,7 +323,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
           >
             <button
               onClick={() => setShowEditModal(false)}
-              className="absolute top-4 right-4 text-white/50 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
+              className="absolute top-4 right-4 text-white/60 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/5 transition-colors"
               aria-label="Close"
             >
               <X size={20} />
@@ -340,7 +340,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
 
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
-                <label htmlFor="edit-game-date" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-date" className="block text-xs font-bold text-white/60 uppercase mb-1.5">
                   Date
                 </label>
                 <input
@@ -353,7 +353,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label htmlFor="edit-game-duration" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-duration" className="block text-xs font-bold text-white/60 uppercase mb-1.5">
                   Duration
                 </label>
                 <input
@@ -366,7 +366,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label htmlFor="edit-game-blinds" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-blinds" className="block text-xs font-bold text-white/60 uppercase mb-1.5">
                   Blinds
                 </label>
                 <input
@@ -379,7 +379,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
               </div>
 
               <div>
-                <label htmlFor="edit-game-location" className="block text-xs font-bold text-white/50 uppercase mb-1.5">
+                <label htmlFor="edit-game-location" className="block text-xs font-bold text-white/60 uppercase mb-1.5">
                   Location
                 </label>
                 <input
@@ -403,7 +403,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                       <PlayerAvatar name={p.name} size={28} className="rounded-full shrink-0" />
                       <span className="font-bold text-xs truncate text-white/90">{p.name}</span>
                       {p.guest && (
-                        <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300">
+                        <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-[11px] font-black uppercase tracking-widest text-cyan-300">
                           Guest
                         </span>
                       )}
@@ -411,9 +411,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     
                     <div className="grid grid-cols-3 gap-1.5 flex-1">
                       <div>
-                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Buy-in</span>
+                        <span className="block text-xs font-bold text-white/60 uppercase mb-0.5">Buy-in</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/55 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -427,9 +427,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                       </div>
                       
                       <div>
-                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Cash-out</span>
+                        <span className="block text-xs font-bold text-white/60 uppercase mb-0.5">Cash-out</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/55 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -443,9 +443,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                       </div>
                       
                       <div>
-                        <span className="block text-xs font-bold text-white/50 uppercase mb-0.5">Food</span>
+                        <span className="block text-xs font-bold text-white/60 uppercase mb-0.5">Food</span>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/40 text-xs">£</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white/55 text-xs">£</span>
                           <input
                             type="number"
                             step="0.01"
@@ -462,7 +462,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     <button
                       type="button"
                       onClick={() => handleRemovePlayer(p.name)}
-                      className="p-1.5 text-white/40 hover:text-red-400 hover:bg-white/5 rounded transition-colors self-end sm:self-center shrink-0"
+                      className="p-1.5 text-white/55 hover:text-red-400 hover:bg-white/5 rounded transition-colors self-end sm:self-center shrink-0"
                       title="Remove player"
                     >
                       <Trash size={14} />
@@ -470,7 +470,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   </div>
                 ))}
                 {editPlayers.length === 0 && (
-                  <p className="text-center text-xs text-white/40 py-4">No players in this session.</p>
+                  <p className="text-center text-xs text-white/55 py-4">No players in this session.</p>
                 )}
               </div>
             </div>
@@ -516,7 +516,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                 <span>Total Cash-out:</span>
                 <span className="tabular-nums font-bold text-white">{formatMoney(totalCashOut)}</span>
               </div>
-              <div className="flex justify-between border-t border-white/10 pt-1 text-white/50">
+              <div className="flex justify-between border-t border-white/10 pt-1 text-white/60">
                 <span>Total Food:</span>
                 <span className="tabular-nums font-bold text-yellow-400/90">{formatMoney(totalFood)}</span>
               </div>
@@ -548,7 +548,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                 className={`flex-1 px-4 py-2 rounded-lg font-bold uppercase text-sm transition-all border ${
                   isZeroSum && editPlayers.length >= 2 && !isSaving
                     ? "bg-[#39FF14]/25 hover:bg-[#39FF14]/35 border-[#39FF14]/50 text-[#39FF14]"
-                    : "bg-white/5 border-white/5 text-white/30 cursor-not-allowed"
+                    : "bg-white/5 border-white/5 text-white/50 cursor-not-allowed"
                 }`}
               >
                 {isSaving ? "Saving..." : "Save"}

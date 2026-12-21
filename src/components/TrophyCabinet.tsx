@@ -24,7 +24,7 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
           <Trophy size={14} className="text-yellow-400" />
         </div>
         <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Trophy cabinet</h2>
-        <span className="ml-auto text-xs font-bold tracking-widest uppercase text-white/40">
+        <span className="ml-auto text-xs font-bold tracking-widest uppercase text-white/55">
           {years > 0 && `${years} year${years === 1 ? "" : "s"}`}
           {years > 0 && quarters > 0 && " · "}
           {quarters > 0 && `${quarters} quarter${quarters === 1 ? "" : "s"}`}
@@ -61,7 +61,7 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
                   <p className="text-xs font-black tracking-widest uppercase text-white leading-tight whitespace-nowrap">
                     {t.season.label}
                   </p>
-                  <p className="text-xs font-bold tracking-widest uppercase text-white/40 leading-tight whitespace-nowrap tabular-nums">
+                  <p className="text-xs font-bold tracking-widest uppercase text-white/55 leading-tight whitespace-nowrap tabular-nums">
                     {isYear ? "Year" : t.season.label.split(" ")[0]} · {formatMoney(t.net, { signed: true })}
                   </p>
                 </div>

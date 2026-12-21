@@ -41,18 +41,18 @@ export default function HeadToHeadList({
               <PlayerAvatar name={opponent} size={52} className="rounded-full border-2 border-white/10 group-hover:border-cyan-400/50 transition-colors" />
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-[9px] font-black italic tracking-widest text-cyan-400 leading-tight"
+                className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-[10px] font-black italic tracking-widest text-cyan-400 leading-tight"
               >
                 VS
               </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-base font-bold text-white/90 truncate">{opponent}</p>
-              <p className="text-sm text-white/40 tabular-nums">
+              <p className="text-sm text-white/55 tabular-nums">
                 <span className="text-[#39FF14] font-black">{record.wins}W</span>
                 <span className="mx-1 text-white/25">–</span>
                 <span className="text-red-400 font-black">{record.losses}L</span>
-                {record.draws > 0 && <span className="text-white/50 font-bold"> · {record.draws}D</span>}
+                {record.draws > 0 && <span className="text-white/60 font-bold"> · {record.draws}D</span>}
               </p>
               <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
                 {isMine ? "you're" : `${playerName} is`} {formatMoney(record.netVs, { signed: true })}
@@ -60,7 +60,7 @@ export default function HeadToHeadList({
             </div>
             <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
               <p className={`text-lg font-black tabular-nums leading-none ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-              <p className="mt-1 text-[10px] text-white/50 uppercase tracking-widest font-bold">win rate</p>
+              <p className="mt-1 text-[11px] text-white/60 uppercase tracking-widest font-bold">win rate</p>
             </div>
           </Link>
         );

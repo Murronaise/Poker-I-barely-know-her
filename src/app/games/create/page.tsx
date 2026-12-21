@@ -471,7 +471,7 @@ export default function CreateGamePage() {
               <ClipboardList className="text-[#39FF14]" size={22} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#39FF14]/70">
+              <p className="font-mono text-[11px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#39FF14]/70">
                 TD Setup Sheet
               </p>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
@@ -479,7 +479,7 @@ export default function CreateGamePage() {
               </h1>
             </div>
           </div>
-          <p className="text-white/50 text-sm md:text-base mt-3">
+          <p className="text-white/60 text-sm md:text-base mt-3">
             Work down the sheet: seat the table, set the blinds and the clock, then deal.
           </p>
           <SetupRail
@@ -512,7 +512,7 @@ export default function CreateGamePage() {
               <span className="text-sm md:text-base font-black tracking-widest uppercase text-[#39FF14]">
                 Same as last time
               </span>
-              <span className="hidden sm:inline font-mono text-[10px] font-bold tracking-widest uppercase text-[#39FF14]/50">
+              <span className="hidden sm:inline font-mono text-[11px] font-bold tracking-widest uppercase text-[#39FF14]/50">
                 Reload last sheet
               </span>
             </span>

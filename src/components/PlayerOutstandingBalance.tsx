@@ -119,7 +119,7 @@ export default function PlayerOutstandingBalance({
           {formatLedgerPence(entry.outstandingPence)}
         </p>
       </div>
-      <p className="text-xs text-white/50 mt-2">
+      <p className="text-xs text-white/60 mt-2">
         {owesAdmin
           ? `${entry.displayName} still owes ${ADMIN_PLAYER} this amount across ${entry.unsettled.length} session${entry.unsettled.length === 1 ? "" : "s"}.`
           : `${ADMIN_PLAYER} still owes ${entry.displayName} this amount across ${entry.unsettled.length} session${entry.unsettled.length === 1 ? "" : "s"}.`}
@@ -144,7 +144,7 @@ export default function PlayerOutstandingBalance({
             </li>
           ))}
           {entry.unsettled.length > 6 && (
-            <li className="text-xs text-white/50 px-2 py-1 col-span-full">
+            <li className="text-xs text-white/60 px-2 py-1 col-span-full">
               + {entry.unsettled.length - 6} more session
               {entry.unsettled.length - 6 === 1 ? "" : "s"} unsettled.
             </li>

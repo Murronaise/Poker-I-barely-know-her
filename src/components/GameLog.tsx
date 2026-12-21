@@ -60,7 +60,7 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
               desc.dimmed ? "opacity-50" : ""
             }`}
           >
-            <span className="text-xs font-mono text-white/50 tabular-nums w-12 shrink-0">
+            <span className="text-xs font-mono text-white/60 tabular-nums w-12 shrink-0">
               {hhmm(row.occurred_at)}
             </span>
             <span className={`text-sm flex-1 ${desc.dimmed ? "italic" : ""}`}>
