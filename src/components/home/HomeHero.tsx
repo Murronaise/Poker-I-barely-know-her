@@ -21,7 +21,7 @@ function VoterStack({ voters }: { voters: VoterAvatar[] }) {
   if (voters.length === 0) return null;
   const overflow = voters.length - MAX_FACES;
   return (
-    <span className="flex -space-x-2 shrink-0" aria-hidden="true">
+    <span className="flex -space-x-1.5 shrink-0" aria-hidden="true">
       {voters.slice(0, MAX_FACES).map((v) => (
         <PlayerAvatar
           key={v.userId}
@@ -141,7 +141,7 @@ function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?: strin
   if (untilIso !== iso) {
     return (
       <>
-        <span className="text-[21px] font-black tabular-nums leading-none text-white">
+        <span className="whitespace-nowrap text-[19px] font-black tracking-tight tabular-nums leading-none text-white">
           {nightPart(iso, { day: "numeric" })}–{nightPart(untilIso, { day: "numeric" })}
         </span>
         <span className={`mt-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>

@@ -80,7 +80,8 @@ export default function SeasonRace({
           <div className="min-w-0">
             <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
             <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate">
-              {season.label}{season.months ? ` · ${season.months}` : ""} · {left} day{left === 1 ? "" : "s"} left
+              {season.label}
+              {season.months && <span className="max-[374px]:hidden"> · {season.months}</span>} · {left} day{left === 1 ? "" : "s"} left
             </p>
           </div>
           <ArrowRight size={14} className="ml-auto text-white/55 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
