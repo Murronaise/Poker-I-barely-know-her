@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.185",
+    date: "December 21, 2026",
+    summary: "Tidied up the Polls page's code behind the scenes",
+    items: [
+      { type: "improvement", text: "Tidied up the Polls page's code into smaller files behind the scenes, no visible change.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.184",
     date: "December 21, 2026",
     summary: "Tidied up the new-game page's code behind the scenes",
