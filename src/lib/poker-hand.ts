@@ -393,9 +393,10 @@ function describeThreat(category: HandCategory, qualifying: Card[][]): ThreatInf
  * stand-in for Omaha too, since Omaha only ever uses 2 of an opponent's
  * hole cards at showdown anyway.
  *
- * Deliberately organised by hand CATEGORY only, matching the strength
- * meter's 9-tier ladder — a same-category-but-better hand (e.g. a bigger
- * two pair) is a real risk too, but isn't a "threat" this feature tracks.
+ * Grouped by hand CATEGORY for the strength meter's 9-tier ladder, but a
+ * combo only counts as a threat if it's strictly better than the current
+ * hand — including a bigger hand of the SAME category (a bigger full
+ * house, a bigger two pair, etc.), not just a different, higher category.
  */
 export function boardThreats(variant: Variant, holeCards: Card[], board: Card[]): BoardThreats {
   const current = bestHand(variant, holeCards, board);
@@ -405,7 +406,7 @@ export function boardThreats(variant: Variant, holeCards: Card[], board: Card[])
   for (const combo of combinations(unseen, 2)) {
     const value = bestHand(variant, combo, board);
     if (value.category > ceiling) ceiling = value.category;
-    if (value.category > current.category) {
+    if (compareHandValues(value, current) > 0) {
       const list = byCategory.get(value.category) ?? [];
       list.push(combo);
       byCategory.set(value.category, list);

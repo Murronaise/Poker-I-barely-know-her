@@ -141,7 +141,12 @@ function StrengthMeter({
   threats: ThreatInfo[];
 }) {
   const reduceMotion = !!useReducedMotion();
-  const atCeiling = ceiling === current;
+  // A literally higher category being reachable (crown-worthy) is a
+  // different thing from merely having no threats at all: a bigger full
+  // house of the SAME category is still a real threat even when `ceiling`
+  // (a category, not a full hand value) equals `current`.
+  const categoryCeilingAbove = ceiling > current;
+  const atCeiling = threats.length === 0;
   const fill = ceiling === 0 ? 1 : current / ceiling;
   const tierColor = RESULT_TIER[current].color;
 
@@ -153,7 +158,7 @@ function StrengthMeter({
           {atCeiling ? "You have the best possible hand" : `Board tops out at ${categoryName(ceiling)}`}
         </span>
       </div>
-      <div className={`relative h-2.5 ${atCeiling ? "" : "mr-7"}`}>
+      <div className={`relative h-2.5 ${categoryCeilingAbove ? "mr-7" : ""}`}>
         <div className="absolute inset-0 rounded-full bg-black/55 border border-white/[0.06] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]" />
         <motion.div
           className="absolute inset-y-0 left-0 rounded-full"
@@ -182,7 +187,7 @@ function StrengthMeter({
               {i + 1}
             </motion.div>
           ))}
-        {!atCeiling && (
+        {categoryCeilingAbove && (
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}

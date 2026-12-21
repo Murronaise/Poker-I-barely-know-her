@@ -3,6 +3,7 @@ import {
   bestHoldemHand,
   bestOmahaHand,
   boardThreats,
+  combinations,
   compareHandValues,
   computeOuts,
   evaluate5,
@@ -206,11 +207,14 @@ describe("boardThreats — what beats the current hand on this board", () => {
   const hole = cards(["Qs", "7d", "2c", "3d"]);
   const board = cards(["Qh", "9h", "9c", "4h"]);
 
-  it("finds the ceiling and every strictly-higher category the board allows", () => {
+  it("finds the ceiling and every category that actually beats the current hand", () => {
     const result = boardThreats("omaha", hole, board);
     expect(result.current.category).toBe(HandCategory.TwoPair);
     expect(result.ceiling).toBe(HandCategory.FourOfAKind);
+    // TwoPair itself shows up here too — a pocket pair of Kings or Aces
+    // makes a bigger two pair than the current Queens and Nines.
     expect(result.threats.map((t) => t.category)).toEqual([
+      HandCategory.TwoPair,
       HandCategory.ThreeOfAKind,
       HandCategory.Flush,
       HandCategory.FullHouse,
@@ -247,13 +251,14 @@ describe("boardThreats — what beats the current hand on this board", () => {
     ]);
   });
 
-  it("ignores a same-category-but-better hand — only strictly higher categories count", () => {
-    // A pocket pair of Kings makes a *better* two pair (Kings and Nines)
-    // than the current Queens and Nines, but it's still "Two Pair" — not a
-    // threat this feature reports, since the strength meter is organised by
-    // category, not fine-grained hand value.
+  it("flags a same-category-but-better hand too, not just a strictly higher category", () => {
+    // A pocket pair of Kings (or Aces) makes a *better* two pair than the
+    // current Queens and Nines — still "Two Pair", but a real threat: a
+    // same-category combo only has to beat the current hand's full value,
+    // not reach a whole new category.
     const result = boardThreats("omaha", hole, board);
-    expect(result.threats.some((t) => t.category === HandCategory.TwoPair)).toBe(false);
+    const twoPair = result.threats.find((t) => t.category === HandCategory.TwoPair);
+    expect(twoPair).toBeDefined();
   });
 
   it("reports no threats and a matching ceiling when already holding the nuts", () => {
@@ -262,5 +267,42 @@ describe("boardThreats — what beats the current hand on this board", () => {
     expect(result.current.category).toBe(HandCategory.FourOfAKind);
     expect(result.ceiling).toBe(HandCategory.FourOfAKind);
     expect(result.threats).toEqual([]);
+  });
+
+  // Board pairs the tens, so a hand that's already a full house (fives over
+  // tens) can still be beaten by a BETTER full house of several different
+  // shapes, not just the (different-category) quads — the case Toby found
+  // missing from a real game.
+  describe("on a double-paired board, with an already-made full house", () => {
+    const pairedHole = cards(["2s", "6s", "5d", "5c"]);
+    const pairedBoard = cards(["5s", "8c", "10d", "10c", "Kd"]);
+
+    it("still finds the quads threat (a different, higher category)", () => {
+      const result = boardThreats("omaha", pairedHole, pairedBoard);
+      expect(result.current.category).toBe(HandCategory.FullHouse);
+      expect(result.current.tiebreak).toEqual([5, 10]);
+      expect(result.ceiling).toBe(HandCategory.FourOfAKind);
+      const quads = result.threats.find((t) => t.category === HandCategory.FourOfAKind)!;
+      expect(quads.reason).toBe("Both remaining 10s");
+    });
+
+    it("also flags every bigger full house of the SAME category", () => {
+      const result = boardThreats("omaha", pairedHole, pairedBoard);
+      const fullHouse = result.threats.find((t) => t.category === HandCategory.FullHouse);
+      expect(fullHouse).toBeDefined();
+
+      // Every 2-card combo that makes a full house beating Fives-over-Tens:
+      // Kings full of Tens (KK), Tens full of Kings (10+K), Tens full of
+      // Eights (10+8), Eights full of Tens (88), and Tens full of Fives —
+      // reachable after all with just ONE 5 (5h) plus a third ten, pairing
+      // with the board's own 5s rather than needing a pocket pair of 5s.
+      const beatsCurrent = (combo: Card[]) =>
+        compareHandValues(bestOmahaHand(combo, pairedBoard), { category: HandCategory.FullHouse, tiebreak: [5, 10], cards: [] }) > 0;
+      const unseen = cards(["Ks", "Kh", "Kc", "10s", "10h", "8s", "8h", "8d", "5h"]);
+      const qualifyingCount = combinations(unseen, 2).filter(
+        (combo) => bestOmahaHand(combo, pairedBoard).category === HandCategory.FullHouse && beatsCurrent(combo),
+      ).length;
+      expect(qualifyingCount).toBe(3 + 6 + 6 + 3 + 2); // KK, 10+K, 10+8, 88, 10+5h
+    });
   });
 });

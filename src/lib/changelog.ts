@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.178",
+    date: "December 21, 2026",
+    summary: "Hand Helper's \"Could lose to\" now catches bigger hands of your own category",
+    items: [
+      { type: "fix", text: "The Hand Helper's \"Could lose to\" list was only warning you about a completely different, higher-ranked hand (like someone making quads while you hold a full house) — it missed a BIGGER version of your own hand, like a higher full house. It now checks the actual hand value, not just the category, so a bigger full house, flush, two pair and so on all show up too." },
+    ],
+  },
+  {
     version: "2.12.177",
     date: "December 21, 2026",
     summary: "The Hand Helper joins the card-table look, finishing the live game screen",
