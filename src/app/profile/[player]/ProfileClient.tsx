@@ -5,9 +5,7 @@
 // numbers are in the HTML. Only the personal checks (who is signed in, are
 // they the owner / an admin) run in the browser.
 
-import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
-import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode, type CSSProperties } from "react";
+import { useState, useEffect, useMemo, type ReactNode, type CSSProperties } from "react";
 import Link from "next/link";
 import RankMedal from "@/components/RankMedal";
 import {
@@ -15,7 +13,6 @@ import {
   Calendar,
   PoundSterling,
   Pizza,
-  Trophy,
   ChevronRight,
   X,
   Crop,
@@ -33,19 +30,15 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
 import AvatarCropper from "@/components/AvatarCropper";
-import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
 import CollapsibleSection from "@/components/CollapsibleSection";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { isWin, isLoss } from "@/lib/win-rule";
 import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
-import { getSignedInUser } from "@/lib/supabase/current-user";
 import type { SettlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
-import { getStoredPlayers, getDeletedGameIds, setAvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
-import { lookupIsAdmin } from "@/lib/auth";
+import { getDeletedGameIds } from "@/lib/local-store";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
@@ -58,18 +51,10 @@ import ProfileRivals from "@/components/ProfileRivals";
 import { formatMoney } from "@/lib/money";
 import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
-
-// Storage bucket rejects anything outside this set, but doing the check
-// client-side gives users a fast error message and avoids burning their
-// upload quota on a doomed request.
-const AVATAR_MAX_BYTES = 4 * 1024 * 1024; // 4 MB
-const AVATAR_ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-]);
-const AVATAR_ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif"]);
+import { useViewerPermissions } from "./_profile/useViewerPermissions";
+import { useAvatarUpload } from "./_profile/useAvatarUpload";
+import PersonalBests from "./_profile/PersonalBests";
+import HeadToHeadList from "./_profile/HeadToHeadList";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -107,32 +92,9 @@ export default function ProfileClient({
   initialTagline,
   taglinesAvailable,
 }: Props) {
-  // A picture set in this browser session (upload / preview). Takes priority
-  // over the server's avatar.
-  const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
   const isMounted = useIsMounted();
-  // A player added locally (when Supabase wasn't available) can still show
-  // their saved avatar. Browser-only, so applied after mount.
-  const localAvatar = useMemo(() => {
-    if (!isMounted) return null;
-    const stored = getStoredPlayers().find(
-      (p) => p.name.toLowerCase() === playerName.toLowerCase(),
-    );
-    return stored?.avatarUrl ?? null;
-  }, [isMounted, playerName]);
-  const avatarUrl = avatarOverride ?? initialAvatarUrl ?? localAvatar;
-  const setAvatarUrl = setAvatarOverride;
-  // The picture being cropped (a freshly picked file, or the current avatar
-  // when reframing). Nothing is uploaded until the player confirms the crop.
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [cropView, setCropView] = useState<CropView>(DEFAULT_CROP);
-  const [cropReady, setCropReady] = useState(false);
-  const [showAvatarMenu, setShowAvatarMenu] = useState(false);
-  const [posBump, setPosBump] = useState(0); // forces PlayerAvatar to re-read its framing after a save
   // Starts from the server's tagline; the editor updates it after a save.
   const [tagline, setTagline] = useState<string | null>(initialTagline);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Legacy per-browser "deleted" list (empty for almost everyone), applied
   // only after mount so the first render matches the server.
@@ -170,160 +132,26 @@ export default function ProfileClient({
   // owner of the linked account or an admin should be able to change it).
   // `iAmAdmin` separately gates admin-only entry points (e.g. Site Activity).
   const isVerified = Boolean(ownerUserId);
-  const [isMine, setIsMine] = useState(false);
-  const [canEdit, setCanEdit] = useState(false);
-  const [iAmAdmin, setIAmAdmin] = useState(false);
+  const { isMine, canEdit, iAmAdmin } = useViewerPermissions(ownerUserId);
 
-  // Personal checks: whether the viewer owns this profile and whether they
-  // are admin (admins keep edit rights for moderation). Uses the SSR-aware
-  // browser client so the cookie-stored session is visible.
-  useEffect(() => {
-    let cancelled = false;
-    const check = async () => {
-      const sb = createSupabaseBrowserClient();
-      const me = await getSignedInUser(sb);
-      if (cancelled) return;
-      const myId = me?.id ?? null;
-      const myEmail = me?.email ?? null;
-      const mine = Boolean(ownerUserId && myId && ownerUserId === myId);
-      setIsMine(mine);
-
-      // Admin check: the users.is_admin flag on the viewer's own row, read
-      // with the signed-in (cookie) client (the plain `supabase` client is
-      // anonymous and can't see the users table).
-      const admin = await lookupIsAdmin(sb, myEmail);
-      if (cancelled) return;
-      setCanEdit(mine || admin);
-      setIAmAdmin(admin);
-    };
-    check();
-    return () => { cancelled = true; };
-  }, [ownerUserId]);
-
-  const handleAvatarClick = () => {
-    // Only the owning account (or an admin) can change the picture. We've
-    // already hidden the edit affordances when canEdit is false, but this
-    // belt-and-braces guard stops the menu from opening if the click reaches
-    // the avatar through some other path (keyboard focus, etc.).
-    if (!canEdit) return;
-    // Always toggle the menu so users can choose between Replace and Adjust.
-    // (Previously, with no avatar set we jumped straight to the file picker,
-    // which hid the menu entirely once supabase fell back to a placeholder.)
-    setShowAvatarMenu((m) => !m);
-  };
-
-  // Close avatar menu when clicking outside
-  useEffect(() => {
-    if (!showAvatarMenu) return;
-    const close = () => setShowAvatarMenu(false);
-    document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
-  }, [showAvatarMenu]);
-
-  const openCropper = (src: string) => {
-    setCropView(DEFAULT_CROP);
-    setCropReady(false);
-    setCropSrc(src);
-  };
-
-  const closeCropper = useCallback(() => {
-    setCropSrc((src) => {
-      if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
-      return null;
-    });
-  }, []);
-
-  // Close the cropper on Escape (unless a save is in flight)
-  useEffect(() => {
-    if (!cropSrc || isUploading) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCropper();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [cropSrc, isUploading, closeCropper]);
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Reset the input so the same file can be re-selected if the upload
-    // gets rejected (otherwise onChange won't fire twice in a row).
-    e.target.value = "";
-
-    // Validate before we kick off the upload. The bucket should reject the
-    // same set of inputs server-side, but failing early avoids a hung
-    // "uploading" state.
-    if (file.size > AVATAR_MAX_BYTES) {
-      toast.error(`Image is too large — keep it under ${Math.round(AVATAR_MAX_BYTES / (1024 * 1024))} MB.`);
-      return;
-    }
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    const mimeOk = AVATAR_ALLOWED_TYPES.has(file.type);
-    const extOk = AVATAR_ALLOWED_EXTENSIONS.has(ext);
-    if (!mimeOk || !extOk) {
-      toast.error("Avatar must be a JPG, PNG, WEBP, or GIF image.");
-      return;
-    }
-
-    // Open the crop step first; the upload happens when they confirm it.
-    openCropper(URL.createObjectURL(file));
-  };
-
-  // Cuts the chosen square out of the picture, uploads that, and saves it.
-  // The crop is baked into the stored file, so everyone sees the framing the
-  // player chose (not just this browser).
-  const handleCropSave = async () => {
-    if (!cropSrc || isUploading) return;
-    try {
-      setIsUploading(true);
-      const toUpload = await renderCrop(cropSrc, cropView, "avatar");
-      const uploadExt = toUpload.name.split(".").pop()?.toLowerCase() ?? "webp";
-
-      // Use the SSR-aware client so the upload + upsert carry the user's
-      // auth cookie. Storage RLS and the players-table policy reject
-      // unauthenticated writes, which is what was happening with the plain
-      // module client.
-      const sb = createSupabaseBrowserClient();
-      // The extension comes from our own rendered file, never from the
-      // original filename.
-      const fileName = `${playerName.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${uploadExt}`;
-
-      const { error: uploadError } = await sb.storage
-        .from("avatars")
-        .upload(fileName, toUpload, { contentType: toUpload.type });
-
-      if (uploadError) {
-        console.error("Error uploading avatar:", uploadError);
-        toast.error("Couldn't upload your avatar — please try again.");
-        return;
-      }
-
-      const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
-      const { error: upsertError } = await sb
-        .from("players")
-        .upsert({ name: playerName, avatar_url: data.publicUrl }, { onConflict: "name" });
-      clearPlayerAvatarsCache();
-      void refreshSharedDataSafely();
-      if (upsertError) {
-        console.error("Error saving avatar URL:", upsertError);
-        toast.error("Avatar uploaded, but saving it to your profile failed.");
-        return;
-      }
-      // The new file is already framed, so drop any older per-browser framing
-      // or it would be applied on top of the crop.
-      setAvatarPosition(playerName, defaultAvatarPosition);
-      setAvatarUrl(data.publicUrl);
-      setPosBump((n) => n + 1);
-      closeCropper();
-      toast.success("Profile picture updated");
-    } catch (error) {
-      console.error("Error uploading avatar:", error);
-      toast.error("Something went wrong uploading your avatar.");
-    } finally {
-      setIsUploading(false);
-    }
-  };
+  const {
+    avatarUrl,
+    isUploading,
+    cropSrc,
+    cropView,
+    setCropView,
+    cropReady,
+    setCropReady,
+    showAvatarMenu,
+    setShowAvatarMenu,
+    posBump,
+    fileInputRef,
+    handleAvatarClick,
+    openCropper,
+    closeCropper,
+    handleFileChange,
+    handleCropSave,
+  } = useAvatarUpload({ playerName, initialAvatarUrl, isMounted, canEdit });
 
   // Seasons (quarters/years) this player has won. Only finished seasons
   // count; the cabinet hides itself when empty.
@@ -752,61 +580,17 @@ export default function ProfileClient({
             the gold one. */}
         {playerSessions.length > 0 && (
           <Reveal i={3}>
-          <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4">
-            <SectionHead
-              icon={<Crown size={14} className="text-yellow-400" />}
-              tone="yellow"
-              title="Personal Bests"
+            <PersonalBests
+              biggestWin={biggestWin}
+              biggestWinSession={biggestWinSession}
+              biggestLoss={biggestLoss}
+              biggestLossSession={biggestLossSession}
+              longestWinStreak={longestWinStreak}
+              longestLossStreak={longestLossStreak}
+              firstSession={firstSession}
+              mostRecentSession={mostRecentSession}
+              formatNet={formatNet}
             />
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
-              <Plaque label="Biggest win" gold>
-                <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
-                  {biggestWin > 0 ? formatNet(biggestWin) : "—"}
-                </p>
-                {biggestWinSession && biggestWin > 0 && (
-                  <p className="text-xs text-yellow-200/60 truncate" title={biggestWinSession.date}>
-                    {biggestWinSession.date}
-                  </p>
-                )}
-              </Plaque>
-              <Plaque label="Biggest loss">
-                <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
-                  {biggestLoss < 0 ? formatNet(biggestLoss) : "—"}
-                </p>
-                {biggestLossSession && biggestLoss < 0 && (
-                  <p className="text-xs text-white/50 truncate" title={biggestLossSession.date}>
-                    {biggestLossSession.date}
-                  </p>
-                )}
-              </Plaque>
-              <Plaque label="Longest win streak">
-                <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
-                  {longestWinStreak}{" "}
-                  <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
-                    session{longestWinStreak === 1 ? "" : "s"}
-                  </span>
-                </p>
-              </Plaque>
-              <Plaque label="Longest losing streak">
-                <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
-                  {longestLossStreak}{" "}
-                  <span className="text-xs font-bold text-white/40 uppercase tracking-widest">
-                    session{longestLossStreak === 1 ? "" : "s"}
-                  </span>
-                </p>
-              </Plaque>
-              <Plaque label="Debut">
-                <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
-                  {firstSession?.date ?? "—"}
-                </p>
-              </Plaque>
-              <Plaque label="Most recent">
-                <p className="text-base md:text-lg font-black text-white tabular-nums leading-tight break-words">
-                  {mostRecentSession?.date ?? "—"}
-                </p>
-              </Plaque>
-            </div>
-          </section>
           </Reveal>
         )}
 
@@ -919,53 +703,7 @@ export default function ProfileClient({
             icon={<Swords className="text-cyan-400" size={18} />}
             collapseUnderHeight={900}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {h2hEntries.map(([opponent, record]) => {
-                const total = record.wins + record.losses + record.draws;
-                const winPct = total > 0 ? Math.round((record.wins / total) * 100) : 0;
-                const isAhead = record.wins > record.losses;
-                const isLevel = record.wins === record.losses;
-                return (
-                  <Link
-                    key={opponent}
-                    href={`/profile/${encodeURIComponent(opponent.toLowerCase().replace(/ /g, "-"))}`}
-                    className="relative flex items-center gap-3 overflow-hidden bg-[linear-gradient(100deg,rgba(34,211,238,0.06),rgba(0,0,0,0.25)_55%)] hover:bg-white/5 border border-white/10 hover:border-cyan-400/40 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)] rounded-xl p-3 pl-4 transition-all group"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-y-0 left-0 w-1 ${
-                        isLevel ? "bg-white/20" : isAhead ? "bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.6)]" : "bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]"
-                      }`}
-                    />
-                    <div className="relative shrink-0">
-                      <PlayerAvatar name={opponent} size={52} className="rounded-full border-2 border-white/10 group-hover:border-cyan-400/50 transition-colors" />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-[9px] font-black italic tracking-widest text-cyan-400 leading-tight"
-                      >
-                        VS
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-base font-bold text-white/90 truncate">{opponent}</p>
-                      <p className="text-sm text-white/40 tabular-nums">
-                        <span className="text-[#39FF14] font-black">{record.wins}W</span>
-                        <span className="mx-1 text-white/25">–</span>
-                        <span className="text-red-400 font-black">{record.losses}L</span>
-                        {record.draws > 0 && <span className="text-white/50 font-bold"> · {record.draws}D</span>}
-                      </p>
-                      <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
-                        you&apos;re {formatMoney(record.netVs, { signed: true })}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
-                      <p className={`text-lg font-black tabular-nums leading-none ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-                      <p className="mt-1 text-[10px] text-white/50 uppercase tracking-widest font-bold">win rate</p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <HeadToHeadList entries={h2hEntries} />
           </CollapsibleSection>
           </Reveal>
         )}
@@ -1060,55 +798,3 @@ function CardCorner({ className }: { className: string }) {
   );
 }
 
-const SECTION_TONES = {
-  yellow: "bg-yellow-400/10 border-yellow-400/30",
-  green: "bg-[#39FF14]/10 border-[#39FF14]/30",
-  cyan: "bg-cyan-400/10 border-cyan-400/30",
-} as const;
-
-function SectionHead({ icon, tone, title }: { icon: ReactNode; tone: keyof typeof SECTION_TONES; title: string }) {
-  return (
-    <div className="flex items-center gap-2 mb-3">
-      <div className={`p-1.5 rounded-lg border shrink-0 ${SECTION_TONES[tone]}`}>{icon}</div>
-      <h2 className="text-sm md:text-base font-black tracking-widest uppercase">{title}</h2>
-      <span aria-hidden="true" className="ml-1 h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
-    </div>
-  );
-}
-
-/** An engraved plaque for a personal best: rivets in the corners, the
- *  label stamped across the top. `gold` marks the headline record. */
-function Plaque({ label, gold = false, children }: { label: string; gold?: boolean; children: ReactNode }) {
-  return (
-    <div
-      className={`relative rounded-xl p-[1px] ${
-        gold
-          ? "bg-[linear-gradient(135deg,#FDE68A,#FACC15_35%,rgba(250,204,21,0.25)_70%,#FDE68A)] shadow-[0_0_18px_rgba(250,204,21,0.2)]"
-          : "bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04)_50%,rgba(255,255,255,0.12))]"
-      }`}
-    >
-      <div
-        className={`relative h-full rounded-[11px] px-3 pt-2.5 pb-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-8px_16px_rgba(0,0,0,0.25)] ${
-          gold ? "bg-[linear-gradient(160deg,#2a2410,#13120c_70%)]" : "bg-[linear-gradient(160deg,#1a1f27,#0f1218_70%)]"
-        }`}
-      >
-        {["top-1.5 left-1.5", "top-1.5 right-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5"].map((pos) => (
-          <span
-            key={pos}
-            aria-hidden="true"
-            className={`absolute ${pos} h-1 w-1 rounded-full ${gold ? "bg-yellow-200/60" : "bg-white/20"}`}
-          />
-        ))}
-        <p
-          className={`flex items-center gap-1 text-xs font-bold tracking-widest uppercase pb-1 mb-1.5 border-b ${
-            gold ? "text-yellow-300 border-yellow-400/25" : "text-white/40 border-white/10"
-          }`}
-        >
-          {gold && <Trophy size={11} aria-hidden="true" className="shrink-0" />}
-          {label}
-        </p>
-        {children}
-      </div>
-    </div>
-  );
-}
