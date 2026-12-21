@@ -38,7 +38,11 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Design", text: "Colours now mean the same thing across the app: green and red for money won and lost, gold for winners, cyan for the pot and pink for food." },
       { type: "improvement", category: "Dashboard", text: "The season race uses gold, silver and bronze medals, matching the leaderboards." },
       { type: "fix", category: "Dashboard", text: "On laptops, Home can now be scrolled, so the Lifetime Profit chart is no longer squashed off the bottom of the screen." },
+      { type: "fix", category: "Games", text: "On laptops, a game's results and payments now show in full. On smaller screens they were being cut off with no way to scroll to them." },
+      { type: "fix", category: "Games", text: "On laptops, the Past Sessions list scrolls instead of flattening every game to fit the window." },
+      { type: "fix", category: "Live Game", text: "On the TV screen, the pot is no longer cut short, long updates wrap onto a second line, and the clock has room around it." },
       { type: "fix", category: "Design", text: "On tablets, the Log In button no longer runs off the edge of the menu bar." },
+      { type: "fix", category: "Design", text: "On very small phones, dates on the Players and Rivals pages now show in full." },
     ],
   },
   {

@@ -500,10 +500,10 @@ export default function RivalsView({
                     style={winner ? { boxShadow: `inset 3px 0 0 ${winner}` } : undefined}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className="shrink-0 text-[11px] font-black tabular-nums tracking-wider text-white/50 w-7">
+                      <span className="shrink-0 text-[11px] font-black tabular-nums tracking-wider text-white/50 w-7 max-[374px]:hidden">
                         R{shared - i}
                       </span>
-                      <span className="text-sm font-bold text-white/85 truncate">{g.date}</span>
+                      <span className="text-sm max-[374px]:text-xs font-bold text-white/85 truncate">{g.date}</span>
                     </span>
                     <span
                       className={`text-sm font-black tabular-nums text-right min-w-[4.5rem] px-1.5 py-0.5 rounded-md ${netClass(g.aNet)}`}

@@ -395,12 +395,12 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
                             )}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 tabular-nums">
+                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-[11px] font-bold uppercase tracking-wider text-white/60 tabular-nums">
                             <span className="whitespace-nowrap">
                               {player.sessions} {player.sessions === 1 ? "game" : "games"}
                             </span>
-                            <span aria-hidden className="text-white/20">·</span>
-                            <span className="truncate normal-case tracking-normal font-semibold text-white/50">{lastPlayedText}</span>
+                            <span aria-hidden className="text-white/20 max-[374px]:hidden">·</span>
+                            <span className="truncate max-[374px]:basis-full normal-case tracking-normal font-semibold text-white/50">{lastPlayedText}</span>
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">

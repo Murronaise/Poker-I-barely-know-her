@@ -318,7 +318,7 @@ export default async function HistoricalGamePage({
             </div>
             <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
               <p className="font-mono text-[11px] md:text-xs tracking-[0.22em] uppercase text-[#39FF14]/80 truncate">
-                Post-game report · #{game.id}
+                Post-game report<span className="max-[374px]:hidden"> · #{game.id}</span>
               </p>
               <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none truncate">
                 {game.date}

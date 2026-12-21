@@ -284,7 +284,9 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           </div>
         </div>
 
-        <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4 grid gap-3">
+        {/* auto-rows-max: rows keep their full height and the list scrolls,
+            instead of being squashed to fit a short window. */}
+        <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4 grid auto-rows-max gap-3">
           {!loaded ? (
             <SkeletonList rows={4} />
           ) : filteredGames.length > 0 ? (

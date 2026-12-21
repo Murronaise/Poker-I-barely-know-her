@@ -375,7 +375,8 @@ function MonthGroup({
           </span>
           <span className="flex items-center gap-3 shrink-0">
             <span className="font-mono text-xs text-white/60 tracking-wider">
-              {month.releaseCount} {month.releaseCount === 1 ? "release" : "releases"}
+              {month.releaseCount}
+              <span className="max-[374px]:sr-only"> {month.releaseCount === 1 ? "release" : "releases"}</span>
             </span>
             <ChevronDown
               size={18}

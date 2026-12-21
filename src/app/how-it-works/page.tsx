@@ -47,11 +47,11 @@ const SECTIONS: Section[] = [
     icon: CalendarDays,
     title: "Voting on a game night",
     intro:
-      "The Polls page is a calendar of nights the game could happen. This is where everyone says what they can make, so the host doesn't have to chase people on WhatsApp.",
+      "The Polls page shows the nights the game could happen. This is where everyone says what they can make, so the host doesn't have to chase people on WhatsApp.",
     points: [
       {
-        heading: "Tap a day to vote",
-        body: "A little sheet opens with three choices: Yes, Maybe or Can't make it. You'll also see who else has said what. You need to be signed in to vote.",
+        heading: "Tap a night to vote",
+        body: "Next Nights, at the top, has the weekends we're most likely to play, with who's in and how many more are needed. The full calendar is underneath. Tap a night in either and a little sheet opens with three choices: Yes, Maybe or Can't make it. You'll also see who else has said what. You need to be signed in to vote.",
       },
       {
         heading: "Changed your mind? No problem",
@@ -125,7 +125,7 @@ const SECTIONS: Section[] = [
       },
       {
         heading: "When the night ends",
-        body: "The host ends the game and it's saved to the history. From then on it counts towards the stats and leaderboards. Everyone who played can then react to the night with an emoji, and the reactions show on the game's history page too.",
+        body: "The host ends the game and it's saved to the history. From then on it counts towards the stats and leaderboards. The end screen names the night's winner and has a Settle Up button. Everyone who played can then react to the night with an emoji, and the reactions show on the game's history page too.",
       },
     ],
     link: { href: "/games", label: "Go to Games" },

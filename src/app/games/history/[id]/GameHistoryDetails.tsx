@@ -323,7 +323,7 @@ export default function GameHistoryDetails({
       />
     )}
     <div
-      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden mb-6 shadow-xl"
+      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden shrink-0 mb-6 shadow-xl"
       style={{ ["--rise-delay" as string]: "80ms" }}
     >
       {/* Full-Width Segmented Tab Switcher (Evenly Split): box score vs. till receipt */}

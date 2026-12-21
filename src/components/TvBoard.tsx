@@ -23,6 +23,8 @@ import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 //     normal spectator feed (Realtime + slow poll)
 
 const money = (n: number) => formatMoney(n);
+/** Whole pounds without the ".00": the TV column is narrow and read from across a room. */
+const trimPennies = (text: string) => text.replace(/\.00\b/g, "");
 
 const clock = (seconds: number) => {
   const m = Math.floor(seconds / 60);
@@ -287,6 +289,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     return <Message title="Can't reach the table" body="It'll keep trying. Check the connection." />;
 
   const summary = summarizeSnapshot(snapshot);
+  const potText = trimPennies(money(summary.pot));
   const { seconds, running } = time;
   const maxTime = snapshot.timer.maxTime || 1;
   const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
@@ -385,7 +388,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             <div role="timer" aria-label={paused ? "Clock paused" : "Time left in this level"}>
               <ScoreDigits
                 text={clock(seconds)}
-                base="font-black tabular-nums leading-none text-[min(22vw,36vh)] landscape:text-[min(20vw,42vh)]"
+                base="font-black tabular-nums leading-none text-[min(22vw,36vh)] landscape:text-[min(17.5vw,42vh)]"
                 tone={`${clockColor} ${lastMinute ? "motion-safe:animate-pulse" : ""} ${paused ? "motion-safe:animate-pulse" : ""}`}
                 style={lastMinute ? { textShadow: "0 0 40px rgba(239,68,68,0.45)" } : undefined}
               />
@@ -413,7 +416,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                   <span className="font-black uppercase tracking-[0.3em] text-cyan-300/60 text-[min(1.5vw,2.4vh)]">
                     {b.label}
                   </span>
-                  <span className="font-black text-cyan-300 tracking-wider tabular-nums leading-none text-[min(8vw,11vh)]">
+                  <span className="font-black text-cyan-300 tracking-wider tabular-nums leading-none text-[min(8vw,11vh)] landscape:text-[min(6.6vw,11vh)]">
                     {money(b.value)}
                   </span>
                 </div>
@@ -440,19 +443,26 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 ),
                 tone: "",
               },
-              { label: "Pot", icon: Wallet, value: money(summary.pot), tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
+              { label: "Pot", icon: Wallet, value: potText, tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
             ].map((s, i) => (
               <motion.div
                 key={s.label}
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: "easeOut" }}
-                className={`relative px-[1.6vw] py-[1.6vh] min-w-0 ${i > 0 ? "border-l border-white/10" : ""}`}
+                className={`relative px-[1.6vw] py-[1.6vh] min-w-0 ${i > 0 ? "border-l border-white/10 [container-type:inline-size]" : ""}`}
               >
                 <p className="flex items-center gap-2 font-black tracking-widest uppercase text-white/55 text-[min(1.7vw,2.8vh)]">
                   <s.icon className="h-[1.1em] w-[1.1em] text-cyan-300/70" /> {s.label}
                 </p>
-                <p className={`font-black tabular-nums leading-tight text-[min(5vw,7.5vh)] truncate ${s.tone}`}>{s.value}</p>
+                <p
+                  className={`font-black tabular-nums leading-tight text-[min(5vw,7.5vh)] whitespace-nowrap ${s.tone}`}
+                  // The pot shrinks to fit its column (a digit is about 0.62em
+                  // wide), so a big one is never cut short.
+                  style={i > 0 ? { fontSize: `min(5vw, 7.5vh, ${(100 / (potText.length * 0.62)).toFixed(1)}cqi)` } : undefined}
+                >
+                  {s.value}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -501,8 +511,8 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                         {ev.type === "rebuy" ? "+" : ev.type === "buyin" || ev.type === "join" ? "£" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : "·"}
                       </span>
                     )}
-                    <p className={`flex-1 min-w-0 truncate font-bold text-[min(2.3vw,3.8vh)] ${newest ? "text-white" : "text-white/70"}`}>
-                      {ev.label}
+                    <p className={`flex-1 min-w-0 line-clamp-2 leading-tight font-bold text-[min(2vw,3.4vh)] ${newest ? "text-white" : "text-white/70"}`}>
+                      {ev.type === "level" ? ev.label : trimPennies(ev.label)}
                     </p>
                     <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/60"}`}>
                       {Number.isFinite(ts) ? hhmm(ts) : ""}
