@@ -27,6 +27,29 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.186",
+    date: "December 21, 2026",
+    summary: "Safer game saving, clearer voting links and more accurate balances",
+    items: [
+      { type: "fix", category: "Live games", text: "Ending a game now checks that no other phone has changed or already ended it, so results can't be overwritten. If the save fails, the screen says so and gives you a Save Again button.", adminOnly: true },
+      { type: "fix", category: "Live games", text: "Locking your screen or refreshing mid-game can no longer replace changes made on another phone.", adminOnly: true },
+      { type: "fix", category: "Live games", text: "Going back to the table and ending the game again no longer lists rebuys twice, and chip requests that were already cancelled can't be applied.", adminOnly: true },
+      { type: "fix", category: "Live games", text: "The TV screen shows the real next blinds and breaks when a blind schedule is set." },
+      { type: "fix", category: "Voting", text: "Reminder links that cover several nights now let you answer each night separately." },
+      { type: "fix", category: "Voting", text: "Home only calls a night confirmed once it's locked in, and voting reminders carry on across New Year." },
+      { type: "fix", category: "Voting", text: "The calendar says when it couldn't load instead of looking empty, and a brief outage no longer removes nights from your phone's calendar." },
+      { type: "fix", category: "Voting", text: "A night you cancel stays cancelled: automatic confirming won't lock it back in.", adminOnly: true },
+      { type: "fix", category: "Payments", text: "If a game is edited after someone was marked paid, balances now show just the difference, in whichever direction it falls." },
+      { type: "fix", category: "Payments", text: "A game that fails to load asks you to try again instead of saying it doesn't exist." },
+      { type: "fix", category: "Players", text: "Award cards now always agree with the leaderboards, and balances include any merged names." },
+      { type: "fix", category: "Players", text: "Head-to-head counts dead-even nights as ties, and only says \"you\" on your own profile." },
+      { type: "improvement", category: "Players", text: "The recap's biggest-loser card is now called Biggest Donor." },
+      { type: "improvement", category: "Behind the scenes", text: "Updated the app's framework and patched packages with known security problems.", adminOnly: true },
+      { type: "improvement", category: "Behind the scenes", text: "Crash alerts are limited to one per problem per day and ten a day in total. Scheduled jobs that fail are now reported as failed.", adminOnly: true },
+      { type: "improvement", category: "Behind the scenes", text: "The backup now covers 13 more tables, and the weekly copy includes profile photos.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.185",
     date: "December 21, 2026",
     summary: "Tidied up the Polls page's code behind the scenes",
