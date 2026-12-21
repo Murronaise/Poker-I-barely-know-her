@@ -36,9 +36,11 @@ const spelled = (n: number, one: string) => `${WORDS[n] ?? n} ${one}${n === 1 ? 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const netClass = (n: number) => (n > 0 ? styles.up : n < 0 ? styles.down : undefined);
 
+/** The photo at `width` real pixels. optimizedAvatarSrc doubles the size it is
+ *  given, and its plain `src` is the double-density copy of that. */
 export function photoSrc(photos: Photos, name: string, width: number): string | null {
   const url = photos[name.toLowerCase()];
-  return url ? optimizedAvatarSrc(url, width / 2).src : null;
+  return url ? optimizedAvatarSrc(url, width / 4).src : null;
 }
 
 /** A player's picture filling its parent; their initial when there isn't one. */
