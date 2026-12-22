@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { pickLiveGameLink } from "./live-game-link";
+import { pickLiveGameLink, shouldNoteTable } from "./live-game-link";
+
+describe("shouldNoteTable", () => {
+  it("notes the table as soon as it's opened, before we know who it is", () => {
+    expect(shouldNoteTable({ tableId: "g1", seenId: null, viewer: null })).toBe(true);
+    expect(shouldNoteTable({ tableId: "g1", seenId: "g0", viewer: "admin" })).toBe(true);
+  });
+
+  it("doesn't note it again when the admin check comes back", () => {
+    // The game had finished and the page wiped the note in between: noting it
+    // again showed "Live game on" on the results of a game that was over.
+    expect(shouldNoteTable({ tableId: "g1", seenId: "g1", viewer: "admin" })).toBe(false);
+    expect(shouldNoteTable({ tableId: "g1", seenId: "g1", viewer: "unsure" })).toBe(false);
+  });
+
+  it("leaves other pages, and known players, alone", () => {
+    expect(shouldNoteTable({ tableId: null, seenId: "g1", viewer: "admin" })).toBe(false);
+    expect(shouldNoteTable({ tableId: "g1", seenId: null, viewer: "player" })).toBe(false);
+  });
+});
 
 describe("pickLiveGameLink", () => {
   it("sends the host back to the table", () => {

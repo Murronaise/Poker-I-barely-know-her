@@ -19,6 +19,7 @@ import {
   type LiveSyncConflict,
 } from "@/lib/live-games-db";
 import { isGameSaved } from "@/lib/games-db";
+import { clearOfflineResumeGameId, getOfflineResumeGameIdIfFresh } from "@/lib/offline-resume";
 import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
@@ -111,6 +112,7 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
           sync.stop();
           clearLiveGameState(gameId);
           if (getLiveGameIdIfFresh() === gameId) clearLiveGameId();
+          if (getOfflineResumeGameIdIfFresh() === gameId) clearOfflineResumeGameId();
           setBoot({ phase: "finished" });
           return;
         }

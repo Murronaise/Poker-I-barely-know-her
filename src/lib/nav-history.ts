@@ -64,6 +64,18 @@ function subscribe(cb: () => void) {
 }
 
 /**
+ * Is `previous` the live table (or watch screen) of the very game whose results
+ * are at `current`? Once a game is over, going back there only says "Game
+ * finished", so its results page uses its normal parent instead.
+ */
+export function isOwnLiveTable(previous: string, current: string): boolean {
+  const id = /^\/games\/history\/([^/]+)$/.exec(pathOnly(current))?.[1];
+  if (!id) return false;
+  const before = pathOnly(previous);
+  return before === `/games/${id}` || before === `/games/${id}/watch`;
+}
+
+/**
  * The in-app page visited before this one, or null when this page was opened
  * directly (shared link, home-screen launch, refresh of a first page).
  */
@@ -79,7 +91,8 @@ export function usePreviousPath(): string | null {
   const top = stack[stack.length - 1];
   // Only trust the stack once it has caught up with the current route.
   if (!top || pathOnly(top) !== pathname || stack.length < 2) return null;
-  return stack[stack.length - 2];
+  const previous = stack[stack.length - 2];
+  return isOwnLiveTable(previous, pathname) ? null : previous;
 }
 
 const titleCase = (slug: string) =>

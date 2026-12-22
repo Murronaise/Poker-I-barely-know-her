@@ -80,6 +80,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "feature", category: "Game Polls", text: "Every results page now ends with the next game night, and you can vote right there. It's on the Me tab too." },
       { type: "improvement", category: "Design", text: "Questions like \"Log out?\" now look like the rest of the app and say what will happen. Logging out always asks first." },
       { type: "improvement", category: "Navigation", text: "On phones, the Players page has buttons for Leaderboards, Rivals and Stats." },
+      { type: "fix", category: "Navigation", text: "Once a game's over, the Back link on its results takes you to Games, not to an empty table." },
       { type: "fix", category: "Money", text: "What you owe, or are owed, is always shown in full." },
       { type: "fix", category: "Design", text: "The log-in card no longer covers the end of a page." },
       { type: "improvement", category: "Create Game", adminOnly: true, text: "Same as last time now has Start right beside it, and anyone who said yes to a locked-in night is ticked for you." },

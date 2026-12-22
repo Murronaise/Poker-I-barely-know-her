@@ -52,7 +52,7 @@ export default function StoryOfTheNightCard({ story }: { story: StoryOfTheNight 
         <>
           <b className="font-black text-white">{player}</b> was down {formatMoneyPence(-lowPence)}
           {minutesIn !== null ? ` ${minutesIn} min in` : ""}, finished{" "}
-          <span className="font-black text-[#39FF14]">{formatMoneyPence(finalPence, { signed: true })}</span> — biggest
+          <span className="whitespace-nowrap font-black text-[#39FF14]">{formatMoneyPence(finalPence, { signed: true })}</span> — biggest
           comeback of the night.
         </>
       ),

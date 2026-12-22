@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
+import { shouldNoteTable } from "@/lib/live-game-link";
 import { useLiveGameLink, useLiveGameViewer } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
@@ -182,11 +183,13 @@ export default function NavBar() {
 
   // Persist the live game id whenever we land on a live game URL so the
   // way back to the table appears immediately. The helper also stamps today's
-  // date so a stale id from a previous day is ignored. Not for someone we
-  // know is a player: they're about to be sent to the watch screen.
+  // date so a stale id from a previous day is ignored.
   const viewer = useLiveGameViewer();
+  const seenTable = useRef<string | null>(null);
   useEffect(() => {
-    if (liveGameIdInUrl && viewer !== "player") {
+    const seenId = seenTable.current;
+    seenTable.current = liveGameIdInUrl;
+    if (liveGameIdInUrl && shouldNoteTable({ tableId: liveGameIdInUrl, seenId, viewer })) {
       setLiveGameId(liveGameIdInUrl);
       // Durable mirror (localStorage, not sessionStorage) so the offline
       // page's "Resume live game" button still finds the game after a full

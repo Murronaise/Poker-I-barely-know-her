@@ -269,7 +269,8 @@ export default function LiveGameBoard({
     const draft = inputDrafts[draftKey(name, field)];
     if (draft !== undefined) return draft;
     if (numeric === null || numeric === 0) return "";
-    return String(numeric);
+    // "62.40", not "62.4", once they've moved on from the box.
+    return Number.isInteger(numeric) ? String(numeric) : numeric.toFixed(2);
   };
 
   const [showResults, setShowResults] = useState(false);

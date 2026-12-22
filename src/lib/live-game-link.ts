@@ -19,6 +19,27 @@ const hostLink = (gameId: string): LiveGameLink => ({ gameId, href: `/games/${ga
 const watchLink = (gameId: string): LiveGameLink => ({ gameId, href: `/games/${gameId}/watch`, role: "player" });
 
 /**
+ * Should this phone note the table it has just opened, so the way back to it
+ * shows up everywhere? Once per visit only: the page wipes the note when it
+ * finds the game has already finished, and noting it again (when the admin
+ * check comes back, say) would show "Live game on" for a game that's over.
+ */
+export function shouldNoteTable({
+  tableId,
+  seenId,
+  viewer,
+}: {
+  /** The table in the address bar, or null on any other page. */
+  tableId: string | null;
+  /** The table that was in the address bar the last time this was asked. */
+  seenId: string | null;
+  viewer: LiveGameViewer | null;
+}): boolean {
+  // A known player is about to be sent to the watch screen.
+  return tableId !== null && tableId !== seenId && viewer !== "player";
+}
+
+/**
  * `resumableId` is the game this phone could carry on hosting; `watchableId`
  * is the game any logged-in player can follow.
  *

@@ -29,7 +29,7 @@ export default function HeadToHeadList({
           <Link
             key={opponent}
             href={`/profile/${encodeURIComponent(opponent.toLowerCase().replace(/ /g, "-"))}`}
-            className="relative flex items-center gap-3 overflow-hidden bg-[linear-gradient(100deg,rgba(34,211,238,0.06),rgba(0,0,0,0.25)_55%)] hover:bg-white/5 border border-white/10 hover:border-cyan-400/40 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)] rounded-xl p-3 pl-4 transition-all group"
+            className="relative flex items-center gap-2 min-[360px]:gap-3 overflow-hidden bg-[linear-gradient(100deg,rgba(34,211,238,0.06),rgba(0,0,0,0.25)_55%)] hover:bg-white/5 border border-white/10 hover:border-cyan-400/40 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)] rounded-xl p-3 pl-4 transition-all group"
           >
             <span
               aria-hidden="true"
@@ -48,19 +48,20 @@ export default function HeadToHeadList({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-base font-bold text-white/90 truncate">{opponent}</p>
-              <p className="text-sm text-white/55 tabular-nums">
+              <p className="text-sm text-white/55 tabular-nums whitespace-nowrap">
                 <span className="text-[#39FF14] font-black">{record.wins}W</span>
                 <span className="mx-1 text-white/25">–</span>
                 <span className="text-red-400 font-black">{record.losses}L</span>
                 {record.draws > 0 && <span className="text-white/60 font-bold"> · {record.draws}D</span>}
               </p>
               <p className={`text-xs font-bold tabular-nums mt-1 ${record.netVs >= 0 ? "text-[#39FF14]/80" : "text-red-400/80"}`}>
-                {isMine ? "you're" : `${playerName} is`} {formatMoney(record.netVs, { signed: true })}
+                {isMine ? "you're" : `${playerName} is`}{" "}
+                <span className="whitespace-nowrap">{formatMoney(record.netVs, { signed: true })}</span>
               </p>
             </div>
-            <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
+            <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2 min-[360px]:px-2.5 py-1.5">
               <p className={`text-lg font-black tabular-nums leading-none ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-              <p className="mt-1 text-xs text-white/60 uppercase tracking-wider font-bold">win rate</p>
+              <p className="mt-1 text-xs text-white/60 font-bold">win rate</p>
             </div>
           </Link>
         );

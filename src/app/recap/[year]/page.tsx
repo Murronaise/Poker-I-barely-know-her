@@ -288,12 +288,12 @@ export default async function YearlyRecapPage({
             plain list for scannability; only the podium gets a tint. */}
         <ChapterHeading kicker="The final word" title="Year-end standings" icon={<Trophy className="text-yellow-400" size={18} />} />
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-xs font-black tracking-wider uppercase text-white/50">
-            <div className="col-span-1 text-center">#</div>
-            <div className="col-span-6 sm:col-span-5">Player</div>
-            <div className="col-span-2 text-right">Nights</div>
+          <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.75rem] min-[360px]:grid-cols-[1.75rem_minmax(0,1fr)_3.5rem_4.75rem] sm:grid-cols-12 gap-2 sm:gap-3 px-4 py-2 border-b border-white/10 text-xs font-black tracking-wider uppercase text-white/50">
+            <div className="sm:col-span-1 text-center">#</div>
+            <div className="sm:col-span-5">Player</div>
+            <div className="hidden min-[360px]:block sm:col-span-2 text-right">Nights</div>
             <div className="hidden sm:block col-span-1 text-right">Food</div>
-            <div className="col-span-3 text-right">Net</div>
+            <div className="sm:col-span-3 text-right">Net</div>
           </div>
           <div className="divide-y divide-white/5">
             {[...aggs]
@@ -312,37 +312,43 @@ export default async function YearlyRecapPage({
                 <Link
                   key={a.name}
                   href={`/profile/${encodeURIComponent(a.name.toLowerCase().replace(/ /g, "-"))}`}
-                  className={`relative grid grid-cols-12 gap-3 px-4 py-3 items-center hover:bg-white/5 transition-colors focus:outline-none focus-visible:bg-white/10 ${
+                  className={`relative grid grid-cols-[1.75rem_minmax(0,1fr)_4.75rem] min-[360px]:grid-cols-[1.75rem_minmax(0,1fr)_3.5rem_4.75rem] sm:grid-cols-12 gap-2 sm:gap-3 px-4 py-3 items-center hover:bg-white/5 transition-colors focus:outline-none focus-visible:bg-white/10 ${
                     i === 0 ? "bg-gradient-to-r from-yellow-400/10 to-transparent" : ""
                   }`}
                 >
                   {i === 0 && (
                     <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[3px] bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.6)]" />
                   )}
-                  <div className="col-span-1 flex justify-center">
+                  <div className="sm:col-span-1 flex justify-center">
                     <span
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black tabular-nums ${podium ? "border" : ""} ${rankTone}`}
+                      className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black tabular-nums ${podium ? "border" : ""} ${rankTone}`}
                     >
                       {i === 0 ? <Crown size={13} className="text-yellow-400" aria-label="1st" /> : i + 1}
                     </span>
                   </div>
-                  <div className="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
+                  <div className="sm:col-span-5 flex items-center gap-2 sm:gap-3 min-w-0">
                     <PlayerAvatar
                       name={a.name}
                       avatarUrl={avatarMap[a.name]}
                       size={36}
                       className={`rounded-full border shrink-0 ${i === 0 ? "border-yellow-400/60" : "border-white/10"}`}
                     />
-                    <span className="font-bold text-sm md:text-base truncate">{a.name}</span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-sm md:text-base truncate">{a.name}</span>
+                      {/* No room for a Nights column on the narrowest phones. */}
+                      <span className="block min-[360px]:hidden text-xs text-white/55 tabular-nums">
+                        {a.sessions} night{a.sessions === 1 ? "" : "s"}
+                      </span>
+                    </span>
                   </div>
-                  <div className="col-span-2 text-right text-xs text-white/55 tabular-nums">
+                  <div className="hidden min-[360px]:block sm:col-span-2 text-right text-xs text-white/55 tabular-nums">
                     {a.sessions}
                   </div>
                   <div className="hidden sm:block col-span-1 text-right text-xs text-orange-400/70 tabular-nums">
                     {formatCurrency(a.food)}
                   </div>
                   <div
-                    className={`col-span-3 text-right font-black text-base tabular-nums ${
+                    className={`sm:col-span-3 text-right font-black text-base tabular-nums whitespace-nowrap ${
                       a.netLifetime >= 0 ? "text-[#39FF14]" : "text-red-400"
                     }`}
                   >
