@@ -64,8 +64,11 @@ import EventLog from "./EventLog";
 import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
+import CountUpSheet from "./CountUpSheet";
+import { countUp } from "./countUp";
 import HandHelperSheet, { createHandHelperDraft, type HandHelperState } from "./HandHelperSheet";
 import ChipRequestsPanel from "./ChipRequestsPanel";
+import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
 import UndoBanner, { type UndoBannerState } from "./UndoBanner";
@@ -278,10 +281,17 @@ export default function LiveGameBoard({
   // E2: one consistent confirm sheet between validation passing and the
   // actual finalize — see calculateResults/finalizeGame below.
   const [showEndGameConfirm, setShowEndGameConfirm] = useState(false);
-  // B6: "who's wrong?" sheet opened by calculateResults on a chip mismatch,
-  // replacing the old toast-based Auto-Balance action — see
-  // ChipMismatchSheet.tsx.
+  // End Game's count-up: everyone's cash-out on one screen, opened by
+  // calculateResults when somebody is missing or it doesn't add up.
+  const [showCountUp, setShowCountUp] = useState(false);
+  // B6: the last-resort even split with its before-and-after, opened from the
+  // count-up when nobody can find the mistake — see ChipMismatchSheet.tsx.
   const [showChipMismatchSheet, setShowChipMismatchSheet] = useState(false);
+  // Counts and swaps players have sent, waiting for the host's own recount.
+  // Read once here for both the requests panel and the count-up, which can
+  // open one of them directly (reviewRequestId).
+  const { requests: chipRequests } = usePendingChipRequests(gameId);
+  const [reviewRequestId, setReviewRequestId] = useState<string | null>(null);
   const [showHandHelper, setShowHandHelper] = useState(false);
   // HH3: owned here (not inside the sheet) so closing/reopening the sheet
   // mid-hand doesn't throw away the cards you've already entered.
@@ -567,6 +577,8 @@ export default function LiveGameBoard({
       if (e.key === "Escape") {
         if (showEndGameConfirm) { setShowEndGameConfirm(false); return; }
         if (showChipMismatchSheet) { setShowChipMismatchSheet(false); return; }
+        if (reviewRequestId) { setReviewRequestId(null); return; }
+        if (showCountUp) { setShowCountUp(false); return; }
         if (showConfig) { setShowConfig(false); return; }
         if (showHelp) { setShowHelp(false); return; }
         if (showAddPlayer) { setShowAddPlayer(false); return; }
@@ -576,7 +588,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -595,7 +607,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, hostTool]);
 
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
@@ -967,31 +979,21 @@ export default function LiveGameBoard({
   const rebuyPresets = useMemo(() => rebuyPresetsFor(defaultBuyIn), [defaultBuyIn]);
 
   const calculateResults = () => {
-    const missing = players.filter((p) => p.cashOut === null);
-    if (missing.length > 0) {
-      toast.error(
-        `Missing Cash Out values for: ${missing.map((m) => m.name).join(", ")}. If they busted, hit BUST.`
-      );
-      return;
-    }
-
-    // Compare in whole pence: the database refuses a save unless buy-ins and
+    // Compared in whole pence: the database refuses a save unless buy-ins and
     // cash-outs match to the penny.
-    if (Math.round(totalBuyIns * 100) !== Math.round(totalCashOuts * 100)) {
-      // B6: instead of a toast offering a silent Auto-Balance, open the
-      // "who's wrong?" sheet — it shows the same buy-ins/cash-outs/
-      // difference plus a per-player breakdown, so the host can find and
-      // fix the real error. The even-split rescale still exists, but only
-      // as a de-emphasized last resort inside the sheet (see
-      // ChipMismatchSheet.tsx's rescaleEvenlyPence, moved there unchanged).
-      playSound("mismatch");
-      setShowChipMismatchSheet(true);
+    const { state } = countUp(players);
+    if (state !== "balanced") {
+      // Somebody is missing, or it doesn't add up. The count-up shows everyone
+      // and what's still to count, so it all gets fixed in one place.
+      if (state !== "counting") playSound("mismatch");
+      setShowCountUp(true);
       return;
     }
 
-    // Both checks passed — ask for confirmation before finalizing. The
-    // actual finalize (finalizeGame) only runs from the confirm dialog's
+    // Everyone's in and it matches — ask for confirmation before finalizing.
+    // The actual finalize (finalizeGame) only runs from the confirm dialog's
     // "End game" button.
+    setShowCountUp(false);
     setShowEndGameConfirm(true);
   };
 
@@ -1348,7 +1350,12 @@ export default function LiveGameBoard({
           />
         )}
         <ChipRequestsPanel
-          gameId={gameId}
+          // A fresh panel for each request opened from the count-up, so a
+          // recount never starts with the last player's numbers in it.
+          key={reviewRequestId ?? "list"}
+          requests={chipRequests}
+          openId={reviewRequestId}
+          onOpenIdDone={() => setReviewRequestId(null)}
           chipSet={chips?.set ?? loadRememberedChipSet()}
           players={players}
           onApplyFinalCount={applyChipRequestFinalCount}
@@ -1575,20 +1582,36 @@ export default function LiveGameBoard({
         />
       )}
 
-      {/* B6: chip-count mismatch — "who's wrong?" instead of a silent
-          Auto-Balance. Resolving it (by hand, or the last-resort even
-          split) applies the cash-outs and goes straight to End Game
-          confirm, same as the old flow did once the totals matched. */}
+      {/* End Game with somebody missing, or totals that don't match. */}
+      <AnimatePresence>
+        {showCountUp && (
+          <CountUpSheet
+            players={players}
+            handlers={playerRowHandlers}
+            sentCounts={chipRequests.filter((r) => r.kind === "final_count")}
+            onReview={setReviewRequestId}
+            onSplit={() => setShowChipMismatchSheet(true)}
+            onDone={calculateResults}
+            onClose={() => setShowCountUp(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* B6: the last-resort even split, shown over the count-up. Confirming
+          it applies the cash-outs and goes straight to End Game confirm;
+          cancelling goes back to the count-up. */}
       <AnimatePresence>
         {showChipMismatchSheet && (
           <ChipMismatchSheet
             players={players}
+            startWithSplit
             onResolved={(cashOuts, discrepancyPence) => {
               setPlayers((prev) =>
                 prev.map((p) => (p.name in cashOuts ? { ...p, cashOut: cashOuts[p.name] } : p)),
               );
               setChipDiscrepancyPence(discrepancyPence);
               setShowChipMismatchSheet(false);
+              setShowCountUp(false);
               setShowEndGameConfirm(true);
             }}
             onClose={() => setShowChipMismatchSheet(false)}

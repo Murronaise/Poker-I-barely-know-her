@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, ChevronLeft, Coins, Repeat, X } from "lucide-react";
@@ -17,7 +18,6 @@ import {
   confirmChipCountRequest,
   fetchDeclinedCount,
   rejectChipCountRequest,
-  usePendingChipRequests,
   type ChipCountRequestRow,
 } from "@/lib/chip-requests-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -82,13 +82,20 @@ function RequestRow({
  * red/green mismatch language and ChipCounter's CountInput stepper.
  */
 export default function ChipRequestsPanel({
-  gameId,
+  requests,
+  openId = null,
+  onOpenIdDone,
   chipSet,
   players,
   onApplyFinalCount,
   onApplyExchange,
 }: {
-  gameId: string;
+  /** Every pending request for this game (usePendingChipRequests, read once by LiveGameBoard). */
+  requests: ChipCountRequestRow[];
+  /** Open straight at this request, from End Game's count-up. Leaving it then goes back there.
+   *  Read once on mount: give the panel a new `key` to open a different one. */
+  openId?: string | null;
+  onOpenIdDone?: () => void;
   chipSet: ChipDenom[];
   players: { name: string; avatar_url?: string }[];
   /** Host's independent count matched the claim: set this player's cashOut (ChipCounter's applyChipCounts shape). */
@@ -96,10 +103,9 @@ export default function ChipRequestsPanel({
   /** Host's independent count matched both sides: update the chip breakdown + log the "exchange" event. */
   onApplyExchange: (playerName: string, giving: ChipCountMap, receiving: ChipCountMap) => void;
 }) {
-  const { requests } = usePendingChipRequests(gameId);
   const identity = useMyIdentity();
-  const [open, setOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [open, setOpen] = useState(openId !== null);
+  const [selectedId, setSelectedId] = useState<string | null>(openId);
   const [hostCounts, setHostCounts] = useState<ChipCountMap>({});
   const [hostGiving, setHostGiving] = useState<ChipCountMap>({});
   const [hostReceiving, setHostReceiving] = useState<ChipCountMap>({});
@@ -151,6 +157,12 @@ export default function ChipRequestsPanel({
   const close = () => {
     setOpen(false);
     setSelectedId(null);
+    onOpenIdDone?.();
+  };
+  /** Finished with one request: back to the list, or to the count-up if it was opened from there. */
+  const leaveRequest = () => {
+    if (openId !== null) close();
+    else setSelectedId(null);
   };
 
   const confirm = async () => {
@@ -184,7 +196,7 @@ export default function ChipRequestsPanel({
       }
     }
     setBusy(false);
-    setSelectedId(null);
+    leaveRequest();
   };
 
   const decline = async () => {
@@ -203,7 +215,7 @@ export default function ChipRequestsPanel({
     const result = await rejectChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
     if (!result.ok) toast.error(`Couldn't decline it. ${result.error}`);
     setBusy(false);
-    setSelectedId(null);
+    leaveRequest();
   };
 
   if (requests.length === 0 && !open) return null;
@@ -228,7 +240,8 @@ export default function ChipRequestsPanel({
         </span>
       </button>
 
-      {open && (
+      {/* On <body>, so it opens above the count-up as well as the table. */}
+      {open && createPortal(
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -284,7 +297,7 @@ export default function ChipRequestsPanel({
               <>
                 <button
                   type="button"
-                  onClick={() => setSelectedId(null)}
+                  onClick={leaveRequest}
                   className="inline-flex items-center gap-1 min-h-8 px-2.5 -ml-1 mb-3 rounded-lg border border-white/10 bg-black/40 text-xs font-bold text-white/60 hover:text-white hover:border-white/25 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
                 >
                   <ChevronLeft size={14} /> Back
@@ -424,7 +437,8 @@ export default function ChipRequestsPanel({
               </>
             )}
           </motion.div>
-        </motion.div>
+        </motion.div>,
+        document.body,
       )}
     </>
   );

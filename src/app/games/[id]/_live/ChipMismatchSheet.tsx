@@ -88,6 +88,9 @@ type ChipMismatchSheetProps = {
   /** Closes the sheet with no changes applied — same as the old toast
    * simply timing out or being dismissed. */
   onClose: () => void;
+  /** Open straight at the even split's before-and-after, from End Game's
+   * count-up. Cancelling then closes the sheet, back to the count-up. */
+  startWithSplit?: boolean;
 };
 
 /**
@@ -98,7 +101,12 @@ type ChipMismatchSheetProps = {
  * any row. The even-split rescale is kept, but only as a de-emphasized
  * last resort with the resulting changes shown before they're applied.
  */
-export default function ChipMismatchSheet({ players, onResolved, onClose }: ChipMismatchSheetProps) {
+export default function ChipMismatchSheet({
+  players,
+  onResolved,
+  onClose,
+  startWithSplit = false,
+}: ChipMismatchSheetProps) {
   // Raw text per player, mirroring the table's own draft-input pattern —
   // undefined means "use the player's current cash-out unedited".
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -109,7 +117,14 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
   const [splitPreview, setSplitPreview] = useState<{
     amountsPence: number[];
     diffCents: number;
-  } | null>(null);
+  } | null>(() =>
+    startWithSplit
+      ? rescaleEvenlyPence(
+          players.map((p) => Math.round(p.buyIn * 100)),
+          players.map((p) => Math.round((p.cashOut ?? 0) * 100)),
+        )
+      : null,
+  );
 
   const parseEditPence = (raw: string | undefined, fallback: number | null): number => {
     if (raw === undefined) return Math.round((fallback ?? 0) * 100);
@@ -288,7 +303,7 @@ export default function ChipMismatchSheet({ players, onResolved, onClose }: Chip
               </button>
               <button
                 type="button"
-                onClick={() => setSplitPreview(null)}
+                onClick={() => (startWithSplit ? onClose() : setSplitPreview(null))}
                 className="w-full min-h-11 rounded-xl border border-white/10 bg-black/40 text-xs font-bold text-white/60 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:text-white hover:border-white/25 active:translate-y-px transition-colors"
               >
                 Cancel — back to fixing
