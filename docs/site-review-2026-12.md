@@ -95,7 +95,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   past results already linked. Show a design first. Only an admin can make a link (checked on
   the server), and each one works once and runs out. WhatsApp opens links by itself to draw
   the preview, so a link must only be used up by a button press on the page. Needs a database
-  change, so ask before applying it. The design (with 5.12) is made and waiting for his yes:
+  change, so ask before applying it. He said yes to the design (with 5.12), and it's being built:
   `docs/handoff/invite/README.md`.
 - [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
   mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other

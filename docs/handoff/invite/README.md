@@ -1,6 +1,7 @@
 # Personal invites and the welcome (5.9 and 5.12): design
 
-Drawn 22 December 2026. **Waiting for Toby's yes. Nothing is built.**
+Drawn 22 December 2026. **Toby said "Build it" the same day.** How far it's got is in
+`docs/handoff/CURRENT.md`.
 `kit.js` and `kit.css` draw the nine screens (they need the photos, the Geist font files and
 some numbers passed in, so they're a reference for the look, not something to ship).
 
@@ -24,8 +25,8 @@ some numbers passed in, so they're a reference for the look, not something to sh
   again cancels the last one. Opening the page must not use it up (WhatsApp opens links to
   draw the preview): only the button's POST does, in one atomic update.
 - New table for the links, closed to everyone but the server. **Ask Toby before applying it.**
-- The account needs an email address in Supabase, so make one up under `.invalid`. Check
-  everything that reads `user.email` first: the account page, password change, delete
+- The account needs an email address in Supabase, so one is made up (`NO_EMAIL_DOMAIN` in
+  `src/lib/invites.ts`). Check everything that reads `user.email` first: the account page, password change, delete
   account, and `isAdminDb`. Let them add a real email later, on the Me tab.
 - The welcome shows once per account, not per phone, and the X goes to Home.
 - Losing players: "best night" needs kinder wording if they've never finished up. Closest

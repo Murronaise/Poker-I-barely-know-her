@@ -1,4 +1,4 @@
-# Handoff — 22 December 2026, about 12:00 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 11:55 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -23,10 +23,44 @@
   by itself. It was checked on the private copy with a pretend 30 November and 2 January,
   animations off, and a game from the deal to the winner. Not tried on a real phone.
 
+## In progress: personal invites and the welcome (5.9 and 5.12)
+
+He said **"Build it"** to the design on 22 December: `docs/handoff/invite/README.md`, with the
+nine screens in `kit.js` and `kit.css`. Work stopped at 89% of the 5-hour limit (it resets at
+13:00). It's on `december-improvements` as `WIP:` commits, so don't merge them into `main` or
+push until it's finished.
+
+**Done and tested (17 tests, types clean):**
+- `supabase/migrations/20261222_player_invites.sql`, the new table. **NOT APPLIED. Ask Toby
+  first**, once it all works on the private copy.
+- `src/lib/invites.ts`: make a link, look at one without using it, use it once, seven days.
+- `POST /api/admin/invites` makes a link and the WhatsApp message (admins only).
+- `POST /api/invites/use` uses it up and signs the phone in. It refuses if somebody is
+  already logged in, so the host can't swap accounts by trying a link.
+
+**Left to do:**
+1. `/admin/invites` as drawn, a tile for it on Admin, and a button on a player's page. Read the
+   table with the service client, after the admin check. Opening WhatsApp after waiting for the
+   server can be blocked as a pop-up on iPhones, so test that tap.
+2. `/in/[code]`: the face-down card, the turn, "You're in", and kind pages for used, run out,
+   replaced and unknown links and for a phone that's already logged in. Plus the preview picture.
+   Don't let search engines list it, send no referrer, and keep the app's pop-ups off it. Never
+   record the code: leave `in` out of the list in `api/track-visit`, and check what
+   `api/client-error` saves.
+3. The story. Pull the player (bars, taps, timers) out of `RecapStoryPlayer.tsx` so both
+   stories share it. Show it when the account is new (`isNew`). Then the vote, with `saveRsvp`.
+4. Never show the made-up email address: look for `user.email` on the account page, and use
+   `hasNoRealEmail()`. Password change and delete account need checking for these players.
+5. Keeping iPhones logged in: Safari drops cookies written by page scripts after about seven
+   days, and the login is rewritten by the page each time it refreshes. The server should set it
+   again (`src/proxy.ts`). Look up what an app on an iPhone's home screen keeps.
+6. The private copy's stand-in login needs `admin/users`, `generate_link`, `verify` and the new
+   table before any of this can be tried there.
+7. Changelog 2.12.198, full checks, pictures for Toby. Then ask for the table, and the push.
+
 ## Waiting on Toby
 
-- **A yes to the invites and welcome design** (5.9 and 5.12), sent 22 December about 12:10:
-  `docs/handoff/invite/README.md`. Nothing built. It needs a new table: ask before applying it.
+- Nothing on the invites yet. Two questions are coming: adding the table, then the push.
 - Sundays 28 March and 29 August 2027 are before English bank holidays only. He's been told
   they stay in the calendar unless he asks for them to be removed.
 - A practice game on two phones before Friday 25 December: the End Game list, a player
@@ -43,12 +77,12 @@
 
 ## Next steps
 
-1. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
+1. Finish the invites and welcome (above).
+2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with his yes.)
-2. Then the to-do list in `docs/site-review-2026-12.md`, section 5: personal invites (5.9) with
-   a proper welcome (5.12), say who's in for them (5.10), drop-out alert (5.13), smooth moves
-   between pages (5.14), table looks (5.11). Each needs a design shown to him first.
+3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: say who's in for them
+   (5.10), drop-out alert (5.13), smooth moves between pages (5.14), table looks (5.11). Each needs a design shown to him first.
 
 ## Watch out
 
@@ -83,6 +117,7 @@
 
 ## Leftover worktrees/branches
 
-- `december-improvements` is merged into local `main`. `visual-round-2` is merged too.
+- `december-improvements` holds the unfinished invites, ahead of local `main`.
+  `visual-round-2` is merged.
 - Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
   inside and ask Toby before removing any.
