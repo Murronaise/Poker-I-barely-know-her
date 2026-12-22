@@ -157,6 +157,7 @@ on the live site.
 
 ## Leftover worktrees/branches
 
-- `december-improvements` and `main` are the same. `visual-round-2` is merged.
+- 2.12.199 is on `december-improvements`. Local `main` doesn't have it yet, so move it forward
+  before pushing. `visual-round-2` is merged.
 - Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
   inside and ask Toby before removing any.
