@@ -237,30 +237,73 @@ export function pluralRank(rank: Rank): string {
   return label === "6" ? "Sixes" : `${label}s`;
 }
 
-/** "Two Pair, Queens and Fives" / "Flush, Ace High" / "Full House, Kings over Fours" etc. */
+const RANK_WORDS = [
+  "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace",
+];
+
+/** "king", "seven" */
+export function rankWord(rank: Rank): string {
+  return RANK_WORDS[rank - 2];
+}
+
+/** "Straight, king high" / "Two pair, queens and fives": how you'd say it at the table. */
 export function describeHand(value: HandValue): string {
-  const r = (i: number) => rankLabel(value.tiebreak[i]);
-  const plural = pluralRank;
+  const [first, second] = value.tiebreak;
+  const one = rankWord(first);
+  const many = (rank: Rank) => (rank === 6 ? "sixes" : `${rankWord(rank)}s`);
   switch (value.category) {
     case HandCategory.StraightFlush:
-      return value.tiebreak[0] === 14 ? "Royal Flush" : `Straight Flush, ${r(0)} High`;
+      return first === 14 ? "Royal flush" : `Straight flush, ${one} high`;
     case HandCategory.FourOfAKind:
-      return `Four of a Kind, ${plural(value.tiebreak[0])}`;
+      return `Four ${many(first)}`;
     case HandCategory.FullHouse:
-      return `Full House, ${plural(value.tiebreak[0])} over ${plural(value.tiebreak[1])}`;
+      return `Full house, ${many(first)} over ${many(second)}`;
     case HandCategory.Flush:
-      return `Flush, ${r(0)} High`;
+      return `Flush, ${one} high`;
     case HandCategory.Straight:
-      return `Straight, ${r(0)} High`;
+      return `Straight, ${one} high`;
     case HandCategory.ThreeOfAKind:
-      return `Three of a Kind, ${plural(value.tiebreak[0])}`;
+      return `Three ${many(first)}`;
     case HandCategory.TwoPair:
-      return `Two Pair, ${plural(value.tiebreak[0])} and ${plural(value.tiebreak[1])}`;
+      return `Two pair, ${many(first)} and ${many(second)}`;
     case HandCategory.Pair:
-      return `Pair of ${plural(value.tiebreak[0])}`;
+      return `Pair of ${many(first)}`;
     default:
-      return `High Card, ${r(0)}`;
+      return `${one[0].toUpperCase()}${one.slice(1)} high`;
   }
+}
+
+/** The five cards as you'd lay them out: the pair or three first, then high to low. Ace-to-five ends with its ace. */
+export function layOut(value: HandValue): Card[] {
+  const aceIsLow =
+    (value.category === HandCategory.Straight || value.category === HandCategory.StraightFlush) &&
+    value.tiebreak[0] === 5;
+  const height = (c: Card) => (aceIsLow && c.rank === 14 ? 1 : c.rank);
+  const howMany = (c: Card) => value.cards.filter((x) => x.rank === c.rank).length;
+  return [...value.cards].sort((a, b) => howMany(b) - howMany(a) || height(b) - height(a));
+}
+
+export interface OmahaTrap {
+  /** The hand it looks like you have, but don't. */
+  category: HandCategory;
+  /** How many of your own cards that hand would use: anything but the two Omaha insists on. */
+  ownCards: number;
+}
+
+/**
+ * The classic Omaha mistake: four hearts on the table and one in your hand looks
+ * like a flush, but a hand must use exactly two of your own cards. Null unless the
+ * best five of ALL the cards is a better type of hand than the one you really have.
+ */
+export function omahaTrap(holeCards: Card[], board: Card[]): OmahaTrap | null {
+  if (holeCards.length < 4 || board.length < 3) return null;
+  const looksLike = bestHoldemHand(holeCards, board);
+  if (looksLike.category <= bestOmahaHand(holeCards, board).category) return null;
+  const own = new Set(holeCards.map(cardKey));
+  return {
+    category: looksLike.category,
+    ownCards: looksLike.cards.filter((c) => own.has(cardKey(c))).length,
+  };
 }
 
 export interface DrawOuts {

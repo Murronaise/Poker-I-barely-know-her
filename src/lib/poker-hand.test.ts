@@ -6,8 +6,11 @@ import {
   combinations,
   compareHandValues,
   computeOuts,
+  describeHand,
   evaluate5,
   HandCategory,
+  layOut,
+  omahaTrap,
   type Card,
 } from "./poker-hand";
 
@@ -19,6 +22,56 @@ const c = (spec: string): Card => {
   return { rank, suit };
 };
 const cards = (specs: string[]): Card[] => specs.map(c);
+
+describe("saying what a hand is", () => {
+  it.each([
+    ["As Ks Qs Js 10s", "Royal flush"],
+    ["9h 8h 7h 6h 5h", "Straight flush, nine high"],
+    ["6s 6h 6d 6c 2h", "Four sixes"],
+    ["Ks Kh Kd 4c 4h", "Full house, kings over fours"],
+    ["Ah 9h 7h 4h 2h", "Flush, ace high"],
+    ["Ah 2s 3d 4c 5h", "Straight, five high"],
+    ["8s 8h 8d Kc 2h", "Three eights"],
+    ["Qs Qh 5d 5c 2h", "Two pair, queens and fives"],
+    ["6s 6h Ad 9c 2h", "Pair of sixes"],
+    ["As Jh 9d 4c 2h", "Ace high"],
+  ])("%s is %s", (hand, words) => {
+    expect(describeHand(evaluate5(cards(hand.split(" "))))).toBe(words);
+  });
+
+  it("lays the cards out the way you'd read them", () => {
+    const order = (hand: string) =>
+      layOut(evaluate5(cards(hand.split(" ")))).map((x) => x.rank);
+    expect(order("2h 9s 7c 9h 4d")).toEqual([9, 9, 7, 4, 2]);
+    expect(order("4c Ks 4h Kh Kd")).toEqual([13, 13, 13, 4, 4]);
+    expect(order("9h Qd 10s Ks Jh")).toEqual([13, 12, 11, 10, 9]);
+    // An ace-to-five straight ends with its ace, not starts with it.
+    expect(order("Ah 3d 5h 2s 4c")).toEqual([5, 4, 3, 2, 14]);
+  });
+});
+
+describe("omahaTrap — a hand that looks better than Omaha allows", () => {
+  const trap = (hole: string, board: string) => omahaTrap(cards(hole.split(" ")), cards(board.split(" ")));
+
+  it("spots a flush that would only use one of your cards", () => {
+    // Really a straight: K and Q from your hand, with J, 10 and 9 from the table.
+    expect(trap("Ks Ah Qd 7c", "9h Jh 5h 10s 2h")).toEqual({ category: HandCategory.Flush, ownCards: 1 });
+  });
+
+  it("spots a hand that's all on the table", () => {
+    expect(trap("2s 3h 5d 7c", "Ks Kh Kd Qs Qh")).toEqual({ category: HandCategory.FullHouse, ownCards: 0 });
+  });
+
+  it("spots three or four of a kind in your own hand", () => {
+    expect(trap("9s 9h 9d 2c", "Ks 7h 4d")).toEqual({ category: HandCategory.ThreeOfAKind, ownCards: 3 });
+    expect(trap("9s 9h 9d 9c", "Ks 7h 4d")).toEqual({ category: HandCategory.FourOfAKind, ownCards: 4 });
+  });
+
+  it("stays quiet when the hand is real, or it's too early to say", () => {
+    expect(trap("Ah Kh Qd 7c", "9h Jh 5h 10s 2c")).toBeNull();
+    expect(omahaTrap(cards(["Ks", "Ah", "Qd", "7c"]), cards(["9h", "Jh"]))).toBeNull();
+  });
+});
 
 describe("evaluate5 — standard hand ranking", () => {
   it("ranks a plain pair", () => {
