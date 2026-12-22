@@ -2,8 +2,8 @@
 
 ## Live state
 
-- Live site: version 2.12.196, pushed to `main` on 22 December at 10:10 (`ba631e7`) after his
-  "Yes, do both". Checked live: the main pages answer, and Polls shows Sunday 3 January.
+- Live site: version 2.12.197, the festive look, pushed to `main` on 22 December at 11:37
+  (`98988c4`) after his "Push it". Checked live: the main pages and the artwork all answer.
 - 2.12.192 to 2.12.196 are his "Work your way through all of them" list from 22 December, plus
   the missing Sunday he reported. No database structure changes.
 - Last full check: 892 tests, types, lint (15 old warnings, no errors), the production build,
@@ -20,13 +20,9 @@
 - **2.12.195** Nothing under 12px, and one name for each page.
 - **2.12.196** Nights before a bank holiday now follow Scotland's list, not England's.
 
-## Built, not pushed
-
-- **2.12.197, the festive look** (his "Build it", 22 December). On `december-improvements` and
-  local `main`. Waiting for "push it". No database changes. Checked on the private copy: 916
-  tests, types, lint, the production build, the main screens at 412, 320 and 1280px, a
-  pretend 30 November and 2 January, animations off, and a game from the deal to the winner.
-  Not tried on a real phone.
+- **2.12.197** The festive look, from the design he approved. On from 1 December to 1 January
+  by itself. It was checked on the private copy with a pretend 30 November and 2 January,
+  animations off, and a game from the deal to the winner. Not tried on a real phone.
 
 ## Waiting on Toby
 
