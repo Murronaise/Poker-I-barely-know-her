@@ -1,14 +1,14 @@
-# Handoff — 22 December 2026, about 14:00 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 16:50 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.197, the festive look, pushed to `main` on 22 December at 11:37
-  (`98988c4`) after Toby's "Push it". Checked live: the main pages and the artwork all answer.
-- 2.12.192 to 2.12.196 are Toby's "Work your way through all of them" list from 22 December, plus
-  the missing Sunday Toby reported. No database structure changes.
-- Last full check: 916 tests, types, lint (15 old warnings, no errors), the production build,
-  and 58 screens measured at 412 and 320px wide, with animations on and off. A pretend game
-  was also played to the end: count-up, End game, the save, the results, a player's view.
+- Live site: version 2.12.198, personal invites and the welcome, pushed to `main` on 22 December
+  at about 16:50, after Toby's "Do both steps".
+- The `player_invites` table was added to the live database just before the push. Checked: signed
+  out and logged-in visitors have no access to it, the server does, and it started empty. The
+  security report's "RLS enabled, no policy" note about it is on purpose.
+- Last full check: 965 tests, types, lint (15 old warnings, no errors), the production build, and
+  62 page views at 412px. The live game played to the end was last checked for 2.12.197.
 
 ## What went live
 
@@ -22,20 +22,11 @@
 - **2.12.197** The festive look, from the approved design. On from 1 December to 1 January
   by itself. It was checked on the private copy with a pretend 30 November and 2 January,
   animations off, and a game from the deal to the winner. Not tried on a real phone.
+- **2.12.198** Personal invites and a proper welcome, from the approved design
+  (`docs/handoff/invite/README.md`). More below.
 
-## Built, not live: personal invites and the welcome (5.9 and 5.12)
+## How invites fit together (5.9 and 5.12)
 
-Toby said **"Build it"** to the design on 22 December (`docs/handoff/invite/README.md`). It's
-finished as **2.12.198** and tested on the private copy only. Two things need Toby's yes, in
-this order, because the code needs the table:
-
-1. **Add the table** in `supabase/migrations/20261222_player_invites.sql` to the live database.
-   **NOT APPLIED.** It adds one table and changes nothing else. Afterwards check that signed-out
-   and logged-in visitors can't read it, and run the security advisors.
-2. **Push** `main`. Then check `/in/AAAAAAAAAAAAAAAAAAAAAA` says it can't find that card, and that
-   the main pages answer. Don't make a test player on the live site.
-
-**How it fits together**
 - `/admin/invites`, or the button on a player's page, makes a link and opens WhatsApp with the
   message written (`src/components/admin/InviteList.tsx`, `src/components/invite/SendInvite.tsx`).
 - `/in/<code>` is the face-down card. Turning it over calls `POST /api/invites/use`, which uses
@@ -48,17 +39,19 @@ this order, because the code needs the table:
   app starts with a copy of Safari's login, and the two used to log each other out, so the app
   gets a login of its own.
 
-**Checked:** 965 tests, types, lint (15 old warnings), the production build, every page at 412px,
-the invite screens at 320 to 1280px, animations off, no signal, a server fault, two taps at once,
-used, replaced, expired and made-up links, and hosts being refused.
+**Checked on the private copy:** the invite screens at 320 to 1280px, animations off, no signal,
+a server fault, two taps at once, used, replaced, expired and made-up links, and hosts being
+refused.
 
 **Not checked:** a real iPhone or Android phone, and Supabase's real log-in service (the private
 copy has a stand-in; their source code agrees with how it's used). The first real link is the
-first true test, so it should go to someone who'll say if it goes wrong.
+first true test, so it should go to someone who'll say if it goes wrong. Don't make a test player
+on the live site.
 
 ## Waiting on Toby
 
-- **Adding the invites table, then the push** (above).
+- Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
+  who hasn't got a login yet.
 - One night in the live records is dated 31 December 2020, five years before the next (1 March
   2026). It might be 2025. The new story opens with it for everyone who played. Toby's been
   asked; don't change it without an answer.
@@ -80,7 +73,8 @@ first true test, so it should go to someone who'll say if it goes wrong.
 
 ## Next steps
 
-1. The table and the push for the invites (above), once Toby says yes to each.
+1. When the first invite has been used, ask Toby how it went. If it failed, start with
+   `src/app/api/invites/use/route.ts` and the live site's error log.
 2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
@@ -124,7 +118,6 @@ first true test, so it should go to someone who'll say if it goes wrong.
 
 ## Leftover worktrees/branches
 
-- `december-improvements` and local `main` are the same: the finished invites, not pushed.
-  `visual-round-2` is merged.
+- `december-improvements` and `main` are the same. `visual-round-2` is merged.
 - Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
   inside and ask Toby before removing any.

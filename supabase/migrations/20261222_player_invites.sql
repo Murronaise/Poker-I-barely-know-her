@@ -1,5 +1,6 @@
+-- STATUS: APPLIED 22 Dec 2026 - recorded in the live migration history as version 20261222164226.
 -- Personal invites (5.9): one row per link the host sends.
--- NOT APPLIED until Toby says yes. Adds a table and changes nothing else.
+-- Adds a table and changes nothing else.
 -- The link's code is never stored, only its SHA-256. No policies on purpose:
 -- only the server (service role) may read or write this table.
 

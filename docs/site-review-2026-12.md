@@ -92,8 +92,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   pieces in `src/components/festive/`, and the artwork comes from `scripts/draw-festive.mjs`.
 - [x] **5.9 Personal invites (M, Toby's pick, 22 December).** Built in 2.12.198 from the
   approved design (`docs/handoff/invite/README.md`). Links are made at `/admin/invites` or on a
-  player's page, and open at `/in/<code>`. The rules are in `src/lib/invites.ts`. It needs the
-  `player_invites` table, and `docs/handoff/CURRENT.md` says whether that's been added yet.
+  player's page, and open at `/in/<code>`. The rules are in `src/lib/invites.ts`. The
+  `player_invites` table was added to the live database on 22 December.
 - [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
   mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other
   vote and shows that the host added it; if the player then votes, theirs replaces it. Show a
@@ -106,7 +106,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   their card's turned over, a new player sees their own story, then votes for the next nights.
   It's `src/components/invite/WelcomeStory.tsx`, played by the same `StoryPlayer` as the recap.
 - [ ] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** If someone pulls out of a
-  locked-in night, he's told straight away, and anyone who said maybe gets asked if they can
+  locked-in night, Toby's told straight away, and anyone who said maybe gets asked if they can
   make it. Votes are saved in two places, so cover both: the Polls page writes them itself,
   and the buttons on an alert go through `src/app/api/rsvp/quick`. Send each alert once only
   (`claimPushSend`), and don't fire on a slip that's put right within a minute or so. Never
