@@ -17,6 +17,7 @@ import {
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { rankTable } from "@/lib/guests";
+import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
   games: HistoricalGame[];
@@ -113,16 +114,19 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                     <div className="flex items-start gap-2.5">
                       <div className="relative shrink-0 mt-0.5">
                         <PlayerAvatar
+                          festiveHat="gold"
                           name={s.winner.name}
                           avatarUrl={avatarMap[s.winner.name]}
                           size={36}
                           className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
                         />
-                        <Crown
-                          size={13}
-                          fill="currentColor"
-                          className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
-                        />
+                        <OffSeason>
+                          <Crown
+                            size={13}
+                            fill="currentColor"
+                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
+                          />
+                        </OffSeason>
                       </div>
                       {/* Headline number is the winner's final stack (£81.50)
                           not the net (£56.50) — readers expected to see what

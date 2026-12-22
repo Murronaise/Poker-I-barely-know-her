@@ -5,7 +5,7 @@
 // the rest of the year. The artwork is in public/festive, made by
 // scripts/draw-festive.mjs. None of it takes taps or gets read aloud.
 
-import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { isLiveTablePath, shouldSnow, SNOW_SECONDS } from "@/lib/festive";
 import { useFestive } from "@/lib/use-festive";
@@ -23,6 +23,19 @@ export function SantaHat({ gold = false }: { gold?: boolean }) {
   const festive = useFestive();
   if (!festive) return null;
   return <span aria-hidden="true" className={`${styles.hat} ${gold ? styles.gold : ""}`} />;
+}
+
+/** Extra space above a photo whose hat would cover the words over it. */
+export function HatRoom({ size }: { size: number }) {
+  const festive = useFestive();
+  if (!festive) return null;
+  return <span aria-hidden="true" className="block shrink-0" style={{ height: size }} />;
+}
+
+/** Put away while the look is on: a winner's crown, where the gold hat goes. */
+export function OffSeason({ children }: { children: ReactNode }) {
+  const festive = useFestive();
+  return festive ? null : children;
 }
 
 /** Settled snow along the top edge of a `relative` box that doesn't clip. */

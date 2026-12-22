@@ -231,7 +231,7 @@ function TitlePlate({
         className="rounded-full p-[2px] shrink-0"
         style={{ background: "conic-gradient(from 210deg, #FDE68A, #FACC15, #FDE68A, #FACC15, #FDE68A)", boxShadow: "0 0 18px rgba(250,204,21,0.45)" }}
       >
-        <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" />
+        <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" festiveHat="gold" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-black tracking-[0.16em] uppercase text-yellow-300/80">

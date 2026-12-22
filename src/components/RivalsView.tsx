@@ -22,6 +22,7 @@ import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
 import { formatCurrency } from "@/lib/format";
 import { rivalsHref, MIN_SHARED_GAMES_FOR_RIVAL, type HeadToHead, type RivalryPair } from "@/lib/rivalries";
 import { profileSlug } from "@/lib/registered-players";
+import { HatRoom } from "@/components/festive/Festive";
 
 const card = "relative overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
 const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/55";
@@ -139,6 +140,7 @@ function Fighter({
       <span className="text-xs font-black tracking-wider md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
         {corner}
       </span>
+      <HatRoom size={8} />
       <span className="relative">
         {leads && (
           <span

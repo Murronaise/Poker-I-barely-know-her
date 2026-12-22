@@ -253,6 +253,7 @@ export default function NewPlayerPage() {
                           avatarUrl={croppedPreview ?? avatarUrl}
                           size={128}
                           position={{ x: 50, y: 50, scale: 1 }}
+                          festiveHat="none"
                         />
                       </div>
                     </div>

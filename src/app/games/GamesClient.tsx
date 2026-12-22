@@ -43,6 +43,7 @@ import {
   sessionStory,
   winnerShare,
 } from "@/components/SessionTicket";
+import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
@@ -344,16 +345,19 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                     <div className="flex min-w-0 items-start gap-2.5 md:w-[230px] md:shrink-0 md:items-center lg:w-[260px]">
                       <div className="relative mt-0.5 shrink-0 md:mt-0">
                         <PlayerAvatar
+                          festiveHat="gold"
                           name={winner.name}
                           avatarUrl={avatarMap[winner.name]}
                           size={36}
                           className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
                         />
-                        <Crown
-                          size={13}
-                          fill="currentColor"
-                          className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
-                        />
+                        <OffSeason>
+                          <Crown
+                            size={13}
+                            fill="currentColor"
+                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
+                          />
+                        </OffSeason>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 items-center gap-1.5">

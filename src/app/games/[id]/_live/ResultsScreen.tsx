@@ -16,6 +16,7 @@ import { gamePaymentsPath } from "@/lib/game-share";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
 import { isWin } from "@/lib/win-rule";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
+import { OffSeason } from "@/components/festive/Festive";
 
 // Felt-and-rail pieces shared with the live table (see TableAudit): a dark
 // padded rail round a green felt face, and a stitched seam just inside it.
@@ -111,15 +112,17 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
               key={p.name}
               className="rounded-full p-[3px] bg-[conic-gradient(from_210deg,#FDE68A,#FACC15,#FDE68A,#FACC15,#FDE68A)] shadow-[0_0_26px_rgba(250,204,21,0.45)]"
             >
-              <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={shared ? 52 : 68} className="rounded-full border-2 border-[#0E1117]" />
+              <PlayerAvatar festiveHat="gold" name={p.name} avatarUrl={p.avatar_url} size={shared ? 52 : 68} className="rounded-full border-2 border-[#0E1117]" />
             </span>
           ))}
         </span>
-        <Crown
-          size={24}
-          aria-hidden="true"
-          className="absolute -top-3.5 -right-1 rotate-12 fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]"
-        />
+        <OffSeason>
+          <Crown
+            size={24}
+            aria-hidden="true"
+            className="absolute -top-3.5 -right-1 rotate-12 fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]"
+          />
+        </OffSeason>
       </span>
       <span className="min-w-0">
         <span className="block text-xs font-black uppercase tracking-[0.14em] text-yellow-300">

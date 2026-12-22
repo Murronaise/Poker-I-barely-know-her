@@ -36,8 +36,8 @@ type PlayerAvatarProps = {
   isSelected?: boolean;
   /** Override stored position. If omitted, looks up by name in localStorage. */
   position?: AvatarPosition;
-  /** The Santa hat it wears in December. Whoever's in the lead gets gold. */
-  festiveHat?: "red" | "gold";
+  /** The Santa hat it wears in December: winners get gold. */
+  festiveHat?: "red" | "gold" | "none";
 };
 
 export default function PlayerAvatar({
@@ -50,7 +50,7 @@ export default function PlayerAvatar({
   festiveHat = "red",
 }: PlayerAvatarProps) {
   // The hat hangs over the edge, so the photo is clipped by the span inside.
-  const hat = useFestive() && size >= HAT_MIN_SIZE;
+  const hat = useFestive() && size >= HAT_MIN_SIZE && festiveHat !== "none";
   const clip = hat ? "" : "overflow-hidden ";
 
   // Avatar framing comes from localStorage and varies between SSR (none) and

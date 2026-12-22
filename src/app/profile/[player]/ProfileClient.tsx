@@ -56,6 +56,7 @@ import { useViewerPermissions } from "./_profile/useViewerPermissions";
 import { useAvatarUpload } from "./_profile/useAvatarUpload";
 import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
+import { HatRoom, SantaHat } from "@/components/festive/Festive";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -328,6 +329,7 @@ export default function ProfileClient({
             )}
           </div>
 
+        <HatRoom size={12} />
         <div className="relative flex gap-3.5 md:gap-6 items-center">
           <div
             className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 ${
@@ -374,10 +376,14 @@ export default function ProfileClient({
                     at a literal pixel size via inline style (className can't
                     override that), so a single instance here would mismatch
                     this wrapper's responsive width and clip off-center. */}
-                <PlayerAvatar key={posBump} name={playerName} avatarUrl={avatarUrl} size={84} className="md:hidden" />
-                <PlayerAvatar key={`${posBump}-md`} name={playerName} avatarUrl={avatarUrl} size={128} className="hidden md:block" />
+                <PlayerAvatar key={posBump} name={playerName} avatarUrl={avatarUrl} size={84} className="md:hidden" festiveHat="none" />
+                <PlayerAvatar key={`${posBump}-md`} name={playerName} avatarUrl={avatarUrl} size={128} className="hidden md:block" festiveHat="none" />
               </div>
             </div>
+            {/* Out here because the frame above cuts off anything past its edge. */}
+            <span className="pointer-events-none absolute inset-[6px]">
+              <SantaHat gold={allTimeRank === 1} />
+            </span>
             {allTimeRank && (
               <span className="absolute -bottom-1 -right-1 rounded-full ring-[3px] ring-[#121a17]">
                 <RankMedal rank={allTimeRank} size={30} />

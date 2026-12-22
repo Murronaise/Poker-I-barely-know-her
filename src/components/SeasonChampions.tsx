@@ -8,6 +8,7 @@ import { Trophy, Crown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 import type { SeasonChampionEntry } from "@/lib/seasons";
+import { HatRoom } from "@/components/festive/Festive";
 
 function profileHref(name: string) {
   return `/profile/${encodeURIComponent(name.toLowerCase().replace(/ /g, "-"))}`;
@@ -64,8 +65,10 @@ export default function SeasonChampions({
                 {year.label} {year.finished ? "champion" : "leader"}
               </p>
             </div>
+            <HatRoom size={12} />
             <div className="relative flex items-center gap-4 min-w-0">
               <PlayerAvatar
+                festiveHat="gold"
                 name={year.champion.player}
                 avatarUrl={avatarMap[year.champion.player]}
                 size={80}

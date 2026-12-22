@@ -23,7 +23,7 @@ import type { PlayerState } from "./types";
 
 const short = (pounds: number) => formatMoney(pounds, { short: true });
 
-const ROW = "relative overflow-hidden before:absolute before:left-0 before:w-[3px] before:rounded-r-full";
+const ROW = "relative before:absolute before:left-0 before:w-[3px] before:rounded-r-full";
 
 /** Which row is open, and which of its boxes to start typing in. */
 type Open = { name: string; field?: DraftField } | null;
@@ -215,6 +215,7 @@ function PlayingRow({
         {open && (
           <motion.div
             id={drawer}
+            className="overflow-y-clip"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -266,7 +267,7 @@ function SettledRow({
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
   return (
     <div
-      className={`${ROW} flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-black/40 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
+      className={`${ROW} overflow-hidden flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-black/40 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
     >
       <PlayerAvatar
         name={p.name}
