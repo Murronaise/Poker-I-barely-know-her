@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (problem) return reply(400, { ok: false, error: problem });
 
   try {
-    const { games } = await fetchEffectiveGames(sb);
+    const games = await fetchEffectiveGames(sb);
     const same = (name: string) => name.trim().toLowerCase() === asked.toLowerCase();
     const theirs = games.filter((g) => g.players.some((p) => same(p.name)));
     // Spell it the way the results do, so their nights match up.
