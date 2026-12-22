@@ -6,7 +6,7 @@
   (`98988c4`) after his "Push it". Checked live: the main pages and the artwork all answer.
 - 2.12.192 to 2.12.196 are his "Work your way through all of them" list from 22 December, plus
   the missing Sunday he reported. No database structure changes.
-- Last full check: 892 tests, types, lint (15 old warnings, no errors), the production build,
+- Last full check: 916 tests, types, lint (15 old warnings, no errors), the production build,
   and 58 screens measured at 412 and 320px wide, with animations on and off. A pretend game
   was also played to the end: count-up, End game, the save, the results, a player's view.
 
@@ -19,7 +19,6 @@
 - **2.12.194** One slim row per player on the host's phone, "Who wins?", Hand of the Night.
 - **2.12.195** Nothing under 12px, and one name for each page.
 - **2.12.196** Nights before a bank holiday now follow Scotland's list, not England's.
-
 - **2.12.197** The festive look, from the design he approved. On from 1 December to 1 January
   by itself. It was checked on the private copy with a pretend 30 November and 2 January,
   animations off, and a game from the deal to the winner. Not tried on a real phone.
