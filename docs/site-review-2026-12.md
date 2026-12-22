@@ -105,6 +105,23 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
   backs on the live table. The festive look (5.8) could be the first, then Halloween and
   birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.
+- [ ] **5.12 A proper welcome (M, Toby's pick, 22 December).** The first time a player opens
+  their invite (5.9), they see their own story: nights played, best win, closest rival. Then
+  one button to vote for the next night. Design it together with the invites and reuse the
+  recap story (`src/components/recap-story/`). It shows once, it needs a good version for
+  someone with no games yet, and it isn't a tour of the app (he dropped that idea before).
+- [ ] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** If someone pulls out of a
+  locked-in night, he's told straight away, and anyone who said maybe gets asked if they can
+  make it. Votes are saved in two places, so cover both: the Polls page writes them itself,
+  and the buttons on an alert go through `src/app/api/rsvp/quick`. Send each alert once only
+  (`claimPushSend`), and don't fire on a slip that's put right within a minute or so. Never
+  send real alerts while testing.
+- [ ] **5.14 Smooth moves between pages (S-M, Toby's pick, 22 December).** Pages slide across
+  like they do in a phone app, instead of just swapping. Read
+  `node_modules/next/dist/docs/app/guides/view-transitions.md` first. The top and bottom bars
+  stay still, going back slides the other way and keeps your place on the page, and people
+  with animations turned off see no movement. Phones that can't do it change page as they do
+  now. Try it on a real phone before it goes live: a jerky slide is worse than none.
 
 ---
 
