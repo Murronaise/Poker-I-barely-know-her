@@ -140,7 +140,7 @@ function Fighter({
       <span className="text-xs font-black tracking-wider md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
         {corner}
       </span>
-      <HatRoom size={8} />
+      <HatRoom className="h-2" />
       <span className="relative">
         {leads && (
           <span

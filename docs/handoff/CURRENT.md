@@ -1,4 +1,4 @@
-# Handoff — 22 December 2026, about 10:20 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 12:00 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -19,6 +19,14 @@
 - **2.12.194** One slim row per player on the host's phone, "Who wins?", Hand of the Night.
 - **2.12.195** Nothing under 12px, and one name for each page.
 - **2.12.196** Nights before a bank holiday now follow Scotland's list, not England's.
+
+## Built, not pushed
+
+- **2.12.197, the festive look** (his "Build it", 22 December). On `december-improvements` and
+  local `main`. Waiting for "push it". No database changes. Checked on the private copy: 916
+  tests, types, lint, the production build, the main screens at 412, 320 and 1280px, a
+  pretend 30 November and 2 January, animations off, and a game from the deal to the winner.
+  Not tried on a real phone.
 
 ## Waiting on Toby
 
@@ -41,11 +49,15 @@
 1. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with his yes.)
-2. An idea to pitch in chat, not build: when everyone's all in with cards to come, "Who
-   wins?" could show each player's chance, like on TV.
+2. Then the to-do list in `docs/site-review-2026-12.md`, section 5: personal invites (5.9) with
+   a proper welcome (5.12), say who's in for them (5.10), drop-out alert (5.13), smooth moves
+   between pages (5.14), table looks (5.11). Each needs a design shown to him first.
 
 ## Watch out
 
+- **Festive look:** `PlayerAvatar` clips its photo with an inner span so the hat can overhang.
+  A photo inside a clipping frame needs `festiveHat="none"` and its own `SantaHat` outside
+  (see the profile). `HatRoom` adds space under a label, `OffSeason` hides a crown.
 - **Nights before bank holidays** come from `src/lib/calendar-nights.ts` and
   `src/lib/bank-holidays.ts`. `src/lib/calendar-top-up.ts` only ever adds nights, and never
   one less than three days away. A cancelled night keeps its row, so it isn't added back.

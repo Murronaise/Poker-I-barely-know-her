@@ -87,11 +87,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   Instead, start with two big choices, **iPhone** and **Android**, then show only that
   phone's steps. Pre-select the one matching the visitor's device (with a way to switch),
   and keep the one-tap install button where the browser supports it.
-- [ ] **5.8 Festive look (S, Toby's pick, 22 December).** Snow and a few Christmas touches
-  across the app until New Year. Show him a design first. It should switch itself on and off
-  by date (test with the date moved on, so it's sure to go), keep still for people who have
-  animations turned off, and never get in the way of the live table. The design is made and
-  waiting for his yes: `docs/handoff/festive/README.md`.
+- [x] **5.8 Festive look (S, Toby's pick, 22 December).** Built in 2.12.197 from the design he
+  approved. On from 1 December to 1 January by itself. Dates are in `src/lib/festive.ts`, the
+  pieces in `src/components/festive/`, and the artwork comes from `scripts/draw-festive.mjs`.
 - [ ] **5.9 Personal invites (M, Toby's pick, 22 December).** He taps a player's name and
   sends them a private link on WhatsApp. They tap it and they're in as themselves, with their
   past results already linked. Show a design first. Only an admin can make a link (checked on

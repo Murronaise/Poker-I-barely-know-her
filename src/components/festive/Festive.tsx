@@ -26,10 +26,10 @@ export function SantaHat({ gold = false }: { gold?: boolean }) {
 }
 
 /** Extra space above a photo whose hat would cover the words over it. */
-export function HatRoom({ size }: { size: number }) {
+export function HatRoom({ className }: { className: string }) {
   const festive = useFestive();
   if (!festive) return null;
-  return <span aria-hidden="true" className="block shrink-0" style={{ height: size }} />;
+  return <span aria-hidden="true" className={`block shrink-0 ${className}`} />;
 }
 
 /** Put away while the look is on: a winner's crown, where the gold hat goes. */

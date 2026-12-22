@@ -65,7 +65,7 @@ export default function SeasonChampions({
                 {year.label} {year.finished ? "champion" : "leader"}
               </p>
             </div>
-            <HatRoom size={12} />
+            <HatRoom className="h-3" />
             <div className="relative flex items-center gap-4 min-w-0">
               <PlayerAvatar
                 festiveHat="gold"

@@ -329,7 +329,7 @@ export default function ProfileClient({
             )}
           </div>
 
-        <HatRoom size={12} />
+        <HatRoom className="h-3 md:h-8" />
         <div className="relative flex gap-3.5 md:gap-6 items-center">
           <div
             className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 ${

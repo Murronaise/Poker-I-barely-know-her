@@ -31,9 +31,9 @@ export const changelog: ChangelogEntry[] = [
     date: "December 22, 2026",
     summary: "The app's dressed for Christmas",
     items: [
-      { type: "feature", category: "Design", text: "Fairy lights along the top, Santa hats on everyone's photo, and a bit of snow when you open the app that settles on the cards. It all packs itself away after New Year's Day." },
-      { type: "feature", category: "Leaderboards", text: "Whoever's top swaps their crown for a gold Santa hat." },
-      { type: "feature", category: "Live Table", text: "Cards are dealt with Christmas jumper backs at the start of a game." },
+      { type: "feature", category: "Design", text: "Fairy lights along the top, Santa hats on everyone's photo, and a bit of snow when you open the app that settles on the cards. The next game's date is wrapped up like a present. It all packs itself away after New Year's Day." },
+      { type: "feature", category: "Leaderboards", text: "Whoever's top swaps their crown for a gold Santa hat. So does each night's winner." },
+      { type: "feature", category: "Live Game", text: "Cards are dealt with Christmas jumper backs at the start of a game." },
       { type: "improvement", category: "Design", text: "If you've turned animations off on your phone, nothing falls or twinkles." },
     ],
   },
