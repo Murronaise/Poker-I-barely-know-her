@@ -25,6 +25,8 @@
 
 ## Waiting on Toby
 
+- **A yes to the invites and welcome design** (5.9 and 5.12), sent 22 December about 12:10:
+  `docs/handoff/invite/README.md`. Nothing built. It needs a new table: ask before applying it.
 - Sundays 28 March and 29 August 2027 are before English bank holidays only. He's been told
   they stay in the calendar unless he asks for them to be removed.
 - A practice game on two phones before Friday 25 December: the End Game list, a player
