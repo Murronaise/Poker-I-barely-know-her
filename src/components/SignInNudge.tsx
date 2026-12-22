@@ -12,6 +12,8 @@
 // - "Not now" / the close button hide it for 7 days (localStorage).
 // - Sits above the phone tab bar; framer-motion honours reduced motion via
 //   MotionProvider.
+// - Phones: while it's up, a gap of the same height is added to the end of the
+//   page, so the last thing on it can always be scrolled clear of the card.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -141,47 +143,50 @@ export default function SignInNudge() {
     shownOn === pathname && signedIn === false && !isQuietRoute(pathname) && !installPromptUp;
 
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          role="region"
-          aria-label="Sign in"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          transition={{ type: "spring", damping: 26, stiffness: 300 }}
-          className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[58] flex justify-center px-3 pointer-events-none"
-        >
-          <div className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-[#39FF14]/30 bg-[#0E1117]/90 backdrop-blur-xl p-4 pr-11 shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]">
-            <button
-              type="button"
-              onClick={dismiss}
-              aria-label="Dismiss"
-              className="absolute top-1.5 right-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors"
-            >
-              <X size={16} />
-            </button>
-            <p className="text-sm font-semibold text-white/90">{text}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <Link
-                href={`/login?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}
-                onClick={() => setShownOn(null)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-xs font-black uppercase tracking-widest text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
-              >
-                <LogIn size={14} />
-                Sign in
-              </Link>
+    <>
+      {show && <div aria-hidden="true" className="h-36 shrink-0 md:hidden" />}
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            role="region"
+            aria-label="Sign in"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ type: "spring", damping: 26, stiffness: 300 }}
+            className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[58] flex justify-center px-3 pointer-events-none"
+          >
+            <div className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-[#39FF14]/30 bg-[#0E1117]/90 backdrop-blur-xl p-4 pr-11 shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]">
               <button
                 type="button"
                 onClick={dismiss}
-                className="min-h-10 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-white/60 transition-colors hover:text-white"
+                aria-label="Dismiss"
+                className="absolute top-1.5 right-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors"
               >
-                Not now
+                <X size={16} />
               </button>
+              <p className="text-sm font-semibold text-white/90">{text}</p>
+              <div className="mt-3 flex items-center gap-2">
+                <Link
+                  href={`/login?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}
+                  onClick={() => setShownOn(null)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-xs font-black uppercase tracking-widest text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
+                >
+                  <LogIn size={14} />
+                  Sign in
+                </Link>
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="min-h-10 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-white/60 transition-colors hover:text-white"
+                >
+                  Not now
+                </button>
+              </div>
             </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

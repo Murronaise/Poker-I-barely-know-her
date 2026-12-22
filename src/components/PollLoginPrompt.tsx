@@ -11,6 +11,7 @@ import {
   tallyPoll,
 } from "@/lib/polls";
 import { todayUk } from "@/lib/format";
+import { fetchActiveLiveGame } from "@/lib/live-games-active";
 
 const FRESH_LOGIN_KEY = "pt:freshLogin";
 const SNOOZE_KEY = "pt:pollPromptSnoozedFor"; 
@@ -102,9 +103,14 @@ export default function PollLoginPrompt() {
     (async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user || cancelled) return;
-      const found = await findRelevantPoll(data.user.id);
+      // While a game's on they've logged in to follow it, and this would sit
+      // on top of the Watch button. It comes back the next time they log in.
+      const [found, live] = await Promise.all([
+        findRelevantPoll(data.user.id),
+        fetchActiveLiveGame(supabase),
+      ]);
       if (cancelled) return;
-      if (found) {
+      if (found && !live) {
         setPoll(found);
         setOpen(true);
       }

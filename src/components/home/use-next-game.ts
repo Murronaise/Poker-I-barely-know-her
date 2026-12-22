@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { type Poll, type PollOption, type Rsvp, tallyPoll } from "@/lib/polls";
+import { type Poll, type PollOption, type Rsvp, type RsvpResponse, tallyPoll } from "@/lib/polls";
 import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { todayUk } from "@/lib/format";
 import { nightCountdown, pickNextGame } from "@/lib/next-game";
@@ -12,13 +12,14 @@ import { useSignedInUserCtx } from "./SignedInUserContext";
 export type NextGame =
   | {
       kind: "confirmed";
+      option: PollOption;
       dateIso: string;
       /** "Tonight", "In 5 days", … */
       countdown: string;
       startTime: string;
       yes: number;
       signedIn: boolean;
-      myVote: "yes" | "maybe" | "no" | null;
+      myVote: RsvpResponse | null;
       /** Yes-voters for this date, resolved to name + avatar for a face stack. */
       voters: VoterAvatar[];
     }
@@ -28,11 +29,22 @@ export type NextGame =
       /** I've answered for at least one of the nights coming up. */
       voted: boolean;
       /** The night with the most people in, out of the weekends we'd really play; several nights if they're level. */
-      leader: { nights: PollOption[]; yes: number; voters: VoterAvatar[] } | null;
+      leader: {
+        nights: PollOption[];
+        yes: number;
+        voters: VoterAvatar[];
+        /** My answer, when one night is out in front on its own. */
+        myVote: RsvpResponse | null;
+      } | null;
     }
   | null;
 
-export type NextGameState = { loading: boolean; next: NextGame };
+export type NextGameState = {
+  loading: boolean;
+  next: NextGame;
+  /** Read it all again (after a vote). What's on screen stays until it's back. */
+  reload: () => void;
+};
 
 // Reads back the local Y/M/D of whatever Date it's given — correct here only
 // because todayUk() (below) already anchors "today" to the UK calendar day
@@ -50,10 +62,16 @@ function toIsoDate(d: Date): string {
  * alone never confirm a night. Otherwise, if there are upcoming options, we
  * report an open poll to vote on, with whichever night is in front. A failed
  * read shows nothing at all.
+ *
+ * `playedThrough` is the date of the last game that's finished (YYYY-MM-DD).
+ * Nights up to and including it are over, so once tonight's game has been
+ * saved this moves on to the next one instead of still saying "Tonight".
  */
-export function useNextGame(): NextGameState {
+export function useNextGame(playedThrough = ""): NextGameState {
   const { user: me, loading: userLoading } = useSignedInUserCtx();
-  const [state, setState] = useState<NextGameState>({ loading: true, next: null });
+  const [state, setState] = useState<Omit<NextGameState, "reload">>({ loading: true, next: null });
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     // Wait for the shared identity resolve (SignedInUserProvider); this
@@ -90,7 +108,7 @@ export function useNextGame(): NextGameState {
         if (cancelled) return;
         const poll = {
           ...polls[0],
-          options: (opts.data as PollOption[]) ?? [],
+          options: ((opts.data as PollOption[]) ?? []).filter((o) => o.game_date > playedThrough),
           rsvps: (votes.data as Rsvp[]) ?? [],
         };
         const tallies = tallyPoll(poll);
@@ -105,6 +123,8 @@ export function useNextGame(): NextGameState {
           todayIso,
         );
         const signedIn = !!me?.id;
+        const myVoteOn = (option: PollOption) =>
+          me ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === option.id)?.response ?? null) : null;
         // The faces are a nice extra: without them the count still shows.
         const votersFor = async (options: PollOption[]): Promise<VoterAvatar[]> => {
           try {
@@ -117,21 +137,19 @@ export function useNextGame(): NextGameState {
         };
 
         if (confirmed) {
-          const myVote = me
-            ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === confirmed.id)?.response ?? null)
-            : null;
           const voters = await votersFor([confirmed]);
           if (cancelled) return;
           setState({
             loading: false,
             next: {
               kind: "confirmed",
+              option: confirmed,
               dateIso: confirmed.game_date,
               countdown: nightCountdown(confirmed.game_date, todayIso),
               startTime: confirmed.start_time,
               yes: tallies.get(confirmed.id)?.yes ?? 0,
               signedIn,
-              myVote,
+              myVote: myVoteOn(confirmed),
               voters,
             },
           });
@@ -149,7 +167,15 @@ export function useNextGame(): NextGameState {
               kind: "open",
               signedIn,
               voted: !!me && poll.rsvps.some((r) => r.user_id === me.id && nightIds.has(r.poll_option_id)),
-              leader: leaders.length > 0 ? { nights: leaders, yes: tallies.get(leaders[0].id)?.yes ?? 0, voters } : null,
+              leader:
+                leaders.length > 0
+                  ? {
+                      nights: leaders,
+                      yes: tallies.get(leaders[0].id)?.yes ?? 0,
+                      voters,
+                      myVote: leaders.length === 1 ? myVoteOn(leaders[0]) : null,
+                    }
+                  : null,
             },
           });
           return;
@@ -167,7 +193,7 @@ export function useNextGame(): NextGameState {
     // Re-run only when the signed-in id (or its loading state) changes, not
     // on every re-render of the `me` object reference from context.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me?.id, userLoading]);
+  }, [me?.id, userLoading, playedThrough, version]);
 
-  return state;
+  return { ...state, reload };
 }

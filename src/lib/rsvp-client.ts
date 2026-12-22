@@ -5,6 +5,19 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Rsvp, RsvpResponse } from "@/lib/polls";
 
+/** What the pop-up says once a vote is saved. null = the vote was taken away. */
+export function voteSavedMessage(response: RsvpResponse | null, gameDate: string): string {
+  const night = new Date(`${gameDate}T12:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  if (response === null) return `Vote cleared for ${night}`;
+  if (response === "yes") return `You're in for ${night}`;
+  return response === "maybe" ? `Marked maybe for ${night}` : `Marked you out for ${night}`;
+}
+
 export async function saveRsvp(
   sb: SupabaseClient,
   args: {

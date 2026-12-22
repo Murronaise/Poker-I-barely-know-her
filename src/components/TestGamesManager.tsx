@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronDown, Loader2, Play, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteTestGames, fetchTestGames, type TestGameRow } from "@/lib/test-games";
 import { formatCurrency } from "@/lib/format";
@@ -52,7 +53,13 @@ export default function TestGamesManager() {
 
   const remove = async (ids: string[], label: string) => {
     if (ids.length === 0) return;
-    if (!window.confirm(`Delete ${label}? This can't be undone.`)) return;
+    const sure = await askToConfirm({
+      title: `Delete ${label}?`,
+      body: "This can’t be undone. Real games aren’t affected.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!sure) return;
     setDeleting((d) => new Set([...d, ...ids]));
     try {
       const n = await deleteTestGames(createSupabaseBrowserClient(), ids);

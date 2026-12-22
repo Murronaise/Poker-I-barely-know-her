@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import { togglePlayerSettledDb } from "@/lib/settlements-db";
 import { useIsMounted } from "@/lib/use-hydration";
 import { emitSettlementToggled, onSettlementToggled } from "@/lib/settlement-events";
@@ -66,7 +67,15 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   const handleClick = async () => {
     if (pending) return;
     // One tap on a green "Paid" must not silently un-pay someone.
-    if (settled && !window.confirm(`Un-mark ${playerName} as paid?`)) return;
+    if (settled) {
+      const sure = await askToConfirm({
+        title: `Mark ${playerName} as not paid?`,
+        body: "Their balance goes back to what it was before you ticked it.",
+        confirmLabel: "Not paid",
+        tone: "danger",
+      });
+      if (!sure) return;
+    }
     const previous = settled;
     const optimistic = !previous;
     setSettled(optimistic);

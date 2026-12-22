@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Trash2, ArrowRight } from "lucide-react";
 import { deleteAlias, type AliasRecord } from "@/lib/aliases-db";
 import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
 
 export default function AliasRow({ alias }: { alias: AliasRecord }) {
   const [pending, setPending] = useState(false);
@@ -12,7 +13,13 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
 
   const remove = async () => {
     if (pending) return;
-    if (!confirm(`Remove the "${alias.aliasLower}" → "${alias.canonicalName}" alias?`)) return;
+    const sure = await askToConfirm({
+      title: "Stop merging these names?",
+      body: `“${alias.aliasLower}” will count as a separate player from ${alias.canonicalName} again. You can merge them back later.`,
+      confirmLabel: "Stop merging",
+      tone: "danger",
+    });
+    if (!sure) return;
     setPending(true);
     try {
       await deleteAlias(alias.aliasLower);

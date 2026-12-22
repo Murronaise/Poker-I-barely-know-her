@@ -57,16 +57,15 @@ export default function BalanceChip() {
       }`}
     >
       <ConsoleRail tone={owes ? "red" : "green"} />
-      <ConsoleTag tone={owes ? "red" : "green"} className="shrink-0">
-        Ledger
-      </ConsoleTag>
-      <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/15" />
-      <span className={`flex-1 min-w-0 text-sm font-bold truncate ${owes ? "text-red-300" : "text-[#39FF14]"}`}>
-        {owes ? (
-          <>You owe {hostName} <span className="tabular-nums">{amount}</span></>
-        ) : (
-          <>{hostName} owes you <span className="tabular-nums">{amount}</span></>
-        )}
+      {/* Phones: the words and the figure need the room more than the tag does. */}
+      <span className="hidden sm:flex shrink-0 items-center gap-3">
+        <ConsoleTag tone={owes ? "red" : "green"}>Ledger</ConsoleTag>
+        <span aria-hidden="true" className="h-4 w-px bg-white/15" />
+      </span>
+      {/* Only the name can shorten; the figure always shows in full. */}
+      <span className={`flex-1 min-w-0 flex items-baseline gap-1.5 text-base sm:text-sm font-bold ${owes ? "text-red-300" : "text-[#39FF14]"}`}>
+        <span className="truncate">{owes ? `You owe ${hostName}` : `${hostName} owes you`}</span>
+        <span className="shrink-0 font-black tabular-nums">{amount}</span>
       </span>
       <ChevronRight
         size={16}

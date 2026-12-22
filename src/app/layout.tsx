@@ -12,6 +12,7 @@ import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import BottomTabBar from "@/components/BottomTabBar";
 import SignInNudge from "@/components/SignInNudge";
+import ConfirmHost from "@/components/ConfirmDialog";
 import PullToRefresh from "@/components/PullToRefresh";
 import { SITE_URL } from "@/lib/og";
 import "./globals.css";
@@ -117,6 +118,7 @@ export default function RootLayout({
           <InstallPrompt />
           <SignInNudge />
           <PullToRefresh />
+          <ConfirmHost />
         </MotionProvider>
       </body>
     </html>

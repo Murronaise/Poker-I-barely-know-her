@@ -14,8 +14,12 @@ import {
   BadgeCheck,
   Crown,
   CalendarDays,
+  Trophy,
+  Swords,
+  BarChart3,
 } from "lucide-react";
 import PageTitle from "@/components/PageTitle";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
@@ -85,6 +89,13 @@ function computeSeedPlayers(games: HistoricalGame[]): PlayerRow[] {
     };
   });
 }
+
+// The phone tab bar only has room for Players, so these hang off it.
+const MORE_PAGES = [
+  { href: "/leaderboards", label: "Leaderboards", icon: Trophy, color: "text-yellow-400" },
+  { href: "/rivals", label: "Rivals", icon: Swords, color: "text-red-400" },
+  { href: "/stats", label: "Stats", icon: BarChart3, color: "text-cyan-400" },
+];
 
 type SortKey = "name" | "profit" | "winRate" | "sessions";
 
@@ -186,8 +197,14 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   // Remove a locally-stored player (Test/Another etc). Only available for
   // rows with isLocal === true; seed players from historical games can't be
   // deleted from the UI.
-  const handleRemoveLocalPlayer = (name: string) => {
-    if (!confirm(`Remove ${name} from your local roster? Their stored avatar will also be cleared.`)) return;
+  const handleRemoveLocalPlayer = async (name: string) => {
+    const sure = await askToConfirm({
+      title: `Remove ${name}?`,
+      body: "They were only ever added on this device, so they and their picture go for good.",
+      confirmLabel: "Remove",
+      tone: "danger",
+    });
+    if (!sure) return;
     removeStoredPlayer(name);
     setRemovedLocal((prev) => new Set(prev).add(name));
   };
@@ -282,6 +299,20 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         </div>
       </div>
 
+      {/* Phones only: these are in the top bar on bigger screens. */}
+      <nav aria-label="More about the players" className="mb-4 grid shrink-0 grid-cols-3 gap-2 md:hidden">
+        {MORE_PAGES.map((p) => (
+          <Link
+            key={p.href}
+            href={p.href}
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white/85 transition-colors active:border-[#39FF14]/50 active:text-[#39FF14]"
+          >
+            <p.icon size={18} className={p.color} aria-hidden="true" />
+            {p.label}
+          </Link>
+        ))}
+      </nav>
+
       <div className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col md:overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10 shrink-0 flex-wrap">
           <div className="flex items-center gap-3">
@@ -373,7 +404,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            handleRemoveLocalPlayer(player.name);
+                            void handleRemoveLocalPlayer(player.name);
                           }}
                           className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md hover:bg-red-500/25 border border-dashed border-white/20 hover:border-red-400/70 text-white/60 hover:text-red-400 hover:shadow-[0_0_12px_rgba(248,113,113,0.45)] flex items-center justify-center transition-all"
                           title={`Remove ${player.name} from local roster`}

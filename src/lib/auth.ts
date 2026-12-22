@@ -14,24 +14,33 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export async function lookupIsAdmin(
+/** Like `lookupIsAdmin`, but null when it couldn't find out (no signal), instead of "no". */
+export async function lookupIsAdminOrUnknown(
   sb: SupabaseClient,
   email?: string | null,
-): Promise<boolean> {
+): Promise<boolean | null> {
   if (!email) return false;
   try {
     // Filtering on is_admin = true (and taking the first match) keeps this
     // working even if another account edited its own users.email to match.
-    const { data } = await sb
+    const { data, error } = await sb
       .from("users")
       .select("is_admin")
       .eq("email", email)
       .eq("is_admin", true)
       .limit(1);
+    if (error) return null;
     return Array.isArray(data) && data[0]?.is_admin === true;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function lookupIsAdmin(
+  sb: SupabaseClient,
+  email?: string | null,
+): Promise<boolean> {
+  return (await lookupIsAdminOrUnknown(sb, email)) === true;
 }
 
 export async function isAdminDb(

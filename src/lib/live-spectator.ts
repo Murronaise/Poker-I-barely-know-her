@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
+import { createSharedLookup } from "./shared-lookup";
 import {
   fetchActiveLiveGame,
   fetchLiveGame,
@@ -204,57 +205,53 @@ export function useLiveGameFeed(gameId: string): SpectatorFeed {
   return feed;
 }
 
+const watchableGame = createSharedLookup<string | null>(null, (set) => {
+  const client = createSupabaseBrowserClient();
+
+  const refresh = async () => {
+    const { data } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
+    if (!data.session) {
+      set(null);
+      return;
+    }
+    const game = await fetchActiveLiveGame(client);
+    set(game?.id ?? null);
+  };
+
+  void refresh();
+  const channel = client
+    .channel(`live-games-list:${Math.random().toString(36).slice(2, 8)}`)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLE }, () => void refresh())
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: TABLE }, () => void refresh())
+    .subscribe();
+  const timer = setInterval(() => {
+    if (document.visibilityState === "visible") void refresh();
+  }, 3 * 60_000);
+  const onVisible = () => {
+    if (document.visibilityState === "visible") void refresh();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  const { data: auth } = client.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT") void refresh();
+  });
+
+  return () => {
+    clearInterval(timer);
+    void client.removeChannel(channel);
+    document.removeEventListener("visibilitychange", onVisible);
+    auth.subscription.unsubscribe();
+  };
+});
+
 /**
  * Id of the game that's running right now, for any signed-in player (the
  * admin-only `useResumableLiveGameId` is for resuming as host). Refreshes
  * when a live row appears or disappears, on focus, and every few minutes.
- * SSR-safe: null until mounted.
+ * Shared: however many components ask, there's one lookup and one live
+ * connection. SSR-safe: null until mounted.
  */
 export function useWatchableLiveGameId(): string | null {
-  const [id, setId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const client = createSupabaseBrowserClient();
-    let cancelled = false;
-    let channel: RealtimeChannel | null = null;
-
-    const refresh = async () => {
-      const { data } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
-      if (!data.session) {
-        if (!cancelled) setId(null);
-        return;
-      }
-      const game = await fetchActiveLiveGame(client);
-      if (!cancelled) setId(game?.id ?? null);
-    };
-
-    void refresh();
-    channel = client
-      .channel(`live-games-list:${Math.random().toString(36).slice(2, 8)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLE }, () => void refresh())
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: TABLE }, () => void refresh())
-      .subscribe();
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
-    }, 3 * 60_000);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    const { data: auth } = client.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT") void refresh();
-    });
-
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-      if (channel) void client.removeChannel(channel);
-      document.removeEventListener("visibilitychange", onVisible);
-      auth.subscription.unsubscribe();
-    };
-  }, []);
-
-  return id;
+  return watchableGame.use();
 }
 
 // =========================================================================

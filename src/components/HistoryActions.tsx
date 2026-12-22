@@ -13,6 +13,7 @@ import { HistoricalGame } from "@/lib/historical-games";
 import { motion } from "framer-motion";
 import { onSettlementToggled, emitSettlementToggled } from "@/lib/settlement-events";
 import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { updateGameAndPlayers } from "@/lib/games-db";
 import { clearGameStoreCache } from "@/lib/game-store";
@@ -70,7 +71,6 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   }, [settled, isAdmin, gameId]);
 
   const [showEditModal, setShowEditModal] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [editData, setEditData] = useState({
     date: game.date,
@@ -237,6 +237,13 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   };
 
   const handleDelete = async () => {
+    const sure = await askToConfirm({
+      title: "Delete this game?",
+      body: "It comes out of the history, stats and leaderboards for everyone. You can bring it back from Admin Tools, under Restore Games.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!sure) return;
     // Local fallback so the UI updates instantly even if the network call
     // hiccups. The DB write is the authoritative copy that syncs across
     // devices — if it fails, we surface a toast but keep the local hide.
@@ -246,7 +253,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
       clearGameStoreCache();
     } catch (err) {
       console.error("[soft-delete] DB write failed", err);
-      toast.error("Hidden locally, but the cross-device delete failed — try again or restore from /admin/restore.");
+      toast.error("It's hidden on this phone, but deleting it for everyone didn't work. Try again when you have signal.");
     }
     router.push("/games");
   };
@@ -263,7 +270,13 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
             {isAdmin && !isDeleted && (
               <button
                 onClick={async () => {
-                  if (!confirm("Reset this game's settlement? Everyone will be marked as unpaid again.")) return;
+                  const sure = await askToConfirm({
+                    title: "Mark everyone as not paid?",
+                    body: "Every tick on this game is cleared, so you’d need to tick each person again.",
+                    confirmLabel: "Clear the ticks",
+                    tone: "danger",
+                  });
+                  if (!sure) return;
                   try {
                     await clearGameSettlementDb(gameId);
                   } catch (err) {
@@ -277,9 +290,9 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                 }}
                 title="Reset settlement"
                 aria-label="Reset settlement"
-                className="ml-1 inline-flex items-center justify-center w-6 h-6 rounded-md text-[#39FF14]/70 hover:text-white hover:bg-[#39FF14]/20 transition-colors"
+                className="ml-1 -my-1 inline-flex items-center justify-center w-11 h-11 rounded-md text-[#39FF14]/70 hover:text-white hover:bg-[#39FF14]/20 transition-colors"
               >
-                <RotateCcw size={12} />
+                <RotateCcw size={16} />
               </button>
             )}
           </div>
@@ -289,18 +302,18 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
           <>
             <button
               onClick={handleOpenEdit}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase transition-all"
+              className="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-white/5 hover:bg-cyan-400/10 border border-white/15 hover:border-cyan-400/40 text-white/75 hover:text-cyan-400 font-bold text-sm transition-all"
               title="Edit game details"
             >
-              <Edit2 size={12} />
+              <Edit2 size={16} aria-hidden="true" />
               Edit
             </button>
             <button
-              onClick={() => setShowDeleteConfirm(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-xs uppercase transition-all"
+              onClick={() => void handleDelete()}
+              className="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/15 hover:border-red-500/40 text-white/75 hover:text-red-400 font-bold text-sm transition-all"
               title="Delete game"
             >
-              <Trash2 size={12} />
+              <Trash2 size={16} aria-hidden="true" />
               Delete
             </button>
           </>
@@ -552,45 +565,6 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                 }`}
               >
                 {isSaving ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteConfirm && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4"
-          onClick={() => setShowDeleteConfirm(false)}
-        >
-          <motion.div
-            initial={{ scale: 0.95 }}
-            animate={{ scale: 1 }}
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117] border border-red-500/30 rounded-2xl max-w-sm w-full p-6"
-          >
-            <h2 className="text-lg font-black tracking-tight mb-2 uppercase text-red-400">
-              Delete Game?
-            </h2>
-            <p className="text-white/60 mb-6">
-              This will permanently remove this game from history. This action cannot be undone.
-            </p>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white font-bold uppercase text-sm transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                className="flex-1 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 font-bold uppercase text-sm transition-colors"
-              >
-                Delete
               </button>
             </div>
           </motion.div>

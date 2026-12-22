@@ -17,6 +17,7 @@ import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/paym
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
+import { askToConfirm, LOG_OUT_QUESTION } from "@/components/ConfirmDialog";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
@@ -328,6 +329,7 @@ export default function AccountPage() {
   };
 
   const handleLogout = async () => {
+    if (!(await askToConfirm(LOG_OUT_QUESTION))) return;
     await unregisterThisBrowser();
     await supabase.auth.signOut();
     emitProfileUpdated();

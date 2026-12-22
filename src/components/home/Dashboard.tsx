@@ -32,6 +32,7 @@ import SeasonRace from "@/components/home/SeasonRace";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
+import { gameDateKey } from "@/lib/format";
 
 const GUTTER = "px-4 md:px-6 xl:px-12 shrink-0";
 
@@ -144,7 +145,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
-        <HomeHero />
+        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} />
       </div>
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}

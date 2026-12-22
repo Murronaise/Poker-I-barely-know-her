@@ -61,11 +61,8 @@ export function saveLastGameSetup(setup: LastGameSetup): void {
   }
 }
 
-/** Best-effort parse of a historical blinds string like "£0.10/£0.20". */
-export function parseBlinds(s: string): { sb: number; bb: number } | null {
-  const m = s.match(/(\d+(?:\.\d+)?)\s*\/\s*£?\s*(\d+(?:\.\d+)?)/);
-  if (!m) return null;
-  const sb = parseFloat(m[1]);
-  const bb = parseFloat(m[2]);
-  return sb > 0 && bb > sb ? { sb, bb } : null;
+/** Each name as the roster spells it, leaving out anyone who isn't on it. */
+export function matchRoster(names: readonly string[], roster: readonly string[]): string[] {
+  const byLower = new Map(roster.map((p) => [p.toLowerCase(), p]));
+  return [...new Set(names.flatMap((n) => byLower.get(n.toLowerCase()) ?? []))];
 }

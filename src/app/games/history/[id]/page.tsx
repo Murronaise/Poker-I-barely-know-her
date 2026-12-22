@@ -11,6 +11,7 @@ import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
 import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
+import NextGameVoteCard from "@/components/NextGameVoteCard";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { TicketDateStub } from "@/components/SessionTicket";
 import { fetchGameNote } from "@/lib/game-notes-db";
@@ -42,6 +43,7 @@ import {
 } from "@/lib/payment-links";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
+import { gameDateKey } from "@/lib/format";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 
@@ -377,7 +379,18 @@ export default async function HistoricalGamePage({
         stackTimeline={stackTimeline}
         sideBets={sideBets}
         reactions={reactions}
-        afterResults={<UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />}
+        afterResults={
+          <>
+            {!isDeleted && (
+              // Tonight's game being saved means tonight's night is done with.
+              <NextGameVoteCard
+                playedThrough={[gameDateKey(game.date), gameDateKey(shared.games[0]?.date)].sort().at(-1)}
+                className="mb-6 shrink-0"
+              />
+            )}
+            <UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />
+          </>
+        }
       />
     </main>
   );

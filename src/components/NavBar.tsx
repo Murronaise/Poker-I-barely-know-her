@@ -11,13 +11,13 @@ import {
 } from "lucide-react";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
-import { useResumableLiveGameId } from "@/lib/live-games-db";
-import { useWatchableLiveGameId } from "@/lib/live-spectator";
+import { useLiveGameLink, useLiveGameViewer } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import FeedbackSheet from "@/components/FeedbackSheet";
+import { askToConfirm, LOG_OUT_QUESTION } from "@/components/ConfirmDialog";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
 import { escapeIlike } from "@/lib/sql-escape";
@@ -159,6 +159,7 @@ export default function NavBar() {
   }, [showUserMenu]);
 
   const handleLogout = async () => {
+    if (!(await askToConfirm(LOG_OUT_QUESTION))) return;
     await unregisterThisBrowser();
     await supabase.auth.signOut();
     setUser(null);
@@ -180,31 +181,23 @@ export default function NavBar() {
   })();
 
   // Persist the live game id whenever we land on a live game URL so the
-  // dashboard's "Resume Live Session" CTA appears immediately. The helper
-  // also stamps today's date so a stale id from a previous day is ignored.
+  // way back to the table appears immediately. The helper also stamps today's
+  // date so a stale id from a previous day is ignored. Not for someone we
+  // know is a player: they're about to be sent to the watch screen.
+  const viewer = useLiveGameViewer();
   useEffect(() => {
-    if (liveGameIdInUrl) {
+    if (liveGameIdInUrl && viewer !== "player") {
       setLiveGameId(liveGameIdInUrl);
       // Durable mirror (localStorage, not sessionStorage) so the offline
       // page's "Resume live game" button still finds the game after a full
       // app relaunch — see src/lib/offline-resume.ts.
       setOfflineResumeGameId(liveGameIdInUrl);
     }
-  }, [liveGameIdInUrl]);
+  }, [liveGameIdInUrl, viewer]);
 
-  const storedFromSession = useResumableLiveGameId();
-  const storedGameId = liveGameIdInUrl ?? storedFromSession;
-  // The admin resumes hosting; everyone else gets the read-only watch page
-  // for whatever game is running in the cloud.
-  const watchableGameId = useWatchableLiveGameId();
-  const liveHref = iAmAdmin
-    ? storedGameId
-      ? `/games/${storedGameId}`
-      : null
-    : watchableGameId
-      ? `/games/${watchableGameId}/watch`
-      : null;
-  const showLiveBadge = Boolean(liveHref);
+  // The host goes back to the table; everyone else gets the read-only watch page.
+  const live = useLiveGameLink();
+  const hosting = live?.role === "host";
 
   // A link is active if it's the longest prefix-match for the current
   // pathname — without this, "/games" would also light up when on
@@ -320,11 +313,11 @@ export default function NavBar() {
 
         {/* ---- Right: status chips ---- */}
         <div className="flex items-center gap-2 shrink-0">
-          {showLiveBadge && liveHref && (
+          {live && (
             <Link
-              href={liveHref}
+              href={live.href}
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 hover:border-red-500/50 transition-colors"
-              title={iAmAdmin ? "Resume the active live session" : "Watch the game that's on now"}
+              title={hosting ? "Back to the live table" : "Watch the game that's on now"}
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -531,9 +524,9 @@ export default function NavBar() {
 
               {/* The LIVE badge in the bar is hidden below `sm` to fit the
                   logo, so phones get the shortcut here instead. */}
-              {showLiveBadge && liveHref && (
+              {live && (
                 <Link
-                  href={liveHref}
+                  href={live.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="sm:hidden min-h-11 flex items-center gap-2.5 rounded-md px-2 -mx-2 mb-1 bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold tracking-widest uppercase"
                 >
@@ -541,7 +534,7 @@ export default function NavBar() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
                   </span>
-                  {iAmAdmin ? "Resume live game" : "Watch live game"}
+                  {hosting ? "Resume live game" : "Watch live game"}
                 </Link>
               )}
 

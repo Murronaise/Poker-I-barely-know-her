@@ -4,44 +4,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
-import { useResumableLiveGameId } from "@/lib/live-games-db";
-import { useWatchableLiveGameId } from "@/lib/live-spectator";
+import { useLiveGameLink } from "@/lib/use-live-game-link";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
-import PlayerAvatar from "@/components/PlayerAvatar";
 import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame } from "./use-next-game";
+import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
-
-const MAX_FACES = 5;
-
-/** Overlapping faces of the people who are in. The count beside it carries the number. */
-function VoterStack({ voters }: { voters: VoterAvatar[] }) {
-  if (voters.length === 0) return null;
-  const overflow = voters.length - MAX_FACES;
-  return (
-    <span className="flex -space-x-1.5 shrink-0" aria-hidden="true">
-      {voters.slice(0, MAX_FACES).map((v) => (
-        <PlayerAvatar
-          key={v.userId}
-          name={v.name}
-          avatarUrl={v.avatarUrl}
-          size={26}
-          className="rounded-full border-2 border-[#0E1117]"
-        />
-      ))}
-      {overflow > 0 && (
-        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/70">
-          +{overflow}
-        </span>
-      )}
-    </span>
-  );
-}
-
-const nightPart = (iso: string, options: Intl.DateTimeFormatOptions) =>
-  new Date(iso + "T00:00:00").toLocaleDateString("en-GB", options);
 
 // Literal class strings so Tailwind picks them up. The wash fades out across
 // the card: this is the one card on Home that's lit all the way across.
@@ -135,34 +105,6 @@ function HeroCard({
   );
 }
 
-/** A day, or the first and last of a few that are level ("25–27"). */
-function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?: string; tone: "green" | "cyan" }) {
-  const text = tone === "green" ? "text-[#39FF14]" : "text-cyan-300";
-  if (untilIso !== iso) {
-    return (
-      <>
-        <span className="whitespace-nowrap text-[19px] font-black tracking-tight tabular-nums leading-none text-white">
-          {nightPart(iso, { day: "numeric" })}–{nightPart(untilIso, { day: "numeric" })}
-        </span>
-        <span className={`mt-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
-          {nightPart(untilIso, { month: "short" })}
-        </span>
-      </>
-    );
-  }
-  return (
-    <>
-      <span className={`font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
-        {nightPart(iso, { weekday: "short" })}
-      </span>
-      <span className="my-1 text-[30px] font-black tabular-nums leading-none text-white">{nightPart(iso, { day: "numeric" })}</span>
-      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] leading-none text-white/65">
-        {nightPart(iso, { month: "short" })}
-      </span>
-    </>
-  );
-}
-
 /** Subscribe to the calendar feed (F6). Plain <a>: it's a feed, not a page. */
 const calendarLink = (
   <a
@@ -245,17 +187,15 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
  * renders: a live game (join or watch), the next confirmed night, an open poll
  * to vote on, or a quiet "no game planned".
  */
-export default function HomeHero() {
-  const resumableId = useResumableLiveGameId();
-  const watchableId = useWatchableLiveGameId();
+export default function HomeHero({ playedThrough }: { playedThrough?: string }) {
+  const live = useLiveGameLink();
   const isAdmin = useIsAdmin();
-  const { loading, next } = useNextGame();
+  const { loading, next } = useNextGame(playedThrough);
 
-  const isHost = !!resumableId;
-  const liveHref = resumableId ? `/games/${resumableId}` : watchableId ? `/games/${watchableId}/watch` : null;
+  const isHost = live?.role === "host";
 
   let body: ReactNode;
-  if (liveHref) {
+  if (live) {
     body = (
       <HeroCard
         tone="red"
@@ -271,7 +211,7 @@ export default function HomeHero() {
         }
         title={isHost ? "Your game's running" : "Game on now"}
         detail={isHost ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
-        href={liveHref}
+        href={live.href}
         cta={
           isHost ? (
             "Back to the table"
@@ -312,7 +252,7 @@ export default function HomeHero() {
     <div className="flex flex-col gap-2">
       {body}
       {/* Admin-only shortcut (md+), hidden while a game is live. */}
-      {isAdmin && !resumableId && (
+      {isAdmin && !live && (
         <div className="hidden md:flex justify-end">
           <Link href="/games/create">
             <motion.span

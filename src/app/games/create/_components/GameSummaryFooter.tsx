@@ -9,10 +9,11 @@
 
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Play, Timer, Users } from "lucide-react";
+import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Users } from "lucide-react";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import type { ScheduleMode } from "@/components/BlindScheduleEditor";
+import StartButton from "./StartButton";
 
 function SummaryChip({ children }: { children: ReactNode }) {
   return (
@@ -112,20 +113,7 @@ export default function GameSummaryFooter({
             </span>
           </label>
         )}
-        <button
-          onClick={onStart}
-          disabled={selectedPlayers.length < 2}
-          className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${
-            selectedPlayers.length < 2
-              ? "bg-white/10 text-white/50 cursor-not-allowed"
-              : testMode && isAdminUser
-                ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
-                : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
-          }`}
-        >
-          {testMode && isAdminUser ? <FlaskConical size={18} /> : <Play fill="currentColor" size={18} />}
-          {testMode && isAdminUser ? "Start Test Session" : "Start Session"}
-        </button>
+        <StartButton disabled={selectedPlayers.length < 2} test={testMode && isAdminUser} onStart={onStart} />
         {selectedPlayers.length < 2 && (
           <p className="text-center text-xs font-bold tracking-widest uppercase text-red-400/80 animate-pulse mt-1">
             Select at least 2 players to start

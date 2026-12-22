@@ -10,7 +10,9 @@ import { UserX, BadgeCheck, ChevronRight } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import WelcomeCard from "@/components/WelcomeCard";
 import AccountBalance from "@/components/AccountBalance";
-import { NextGameCard, FormCard } from "@/components/MeDashboard";
+import { FormCard } from "@/components/MeDashboard";
+import NextGameVoteCard from "@/components/NextGameVoteCard";
+import { gameDateKey } from "@/lib/format";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { FoilEdge } from "./cardChrome";
 
@@ -156,7 +158,7 @@ export default function MemberDashboard({
               Next Game (E4) — a brand-new player can't owe anything, so
               this never fires alongside firstRun. */}
           <div className={!firstRun && owesMoney ? "order-2" : undefined}>
-            <NextGameCard userId={userId} />
+            <NextGameVoteCard id="next-game" playedThrough={gameDateKey(games[0]?.date)} keepWhenEmpty calendarFeed />
           </div>
           {!firstRun && (
             <div

@@ -23,7 +23,7 @@ import { getDeletedGameIds } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
-import { useResumableLiveGameId } from "@/lib/live-games-db";
+import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
 import StatTile from "@/components/StatTile";
@@ -69,7 +69,10 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [selectId, setSelectId] = useState<string | null>(null);
   const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
-  const resumableLiveGameId = useResumableLiveGameId();
+  const live = useLiveGameLink();
+  const hosting = live?.role === "host";
+  // The host's running game, if there is one: "Start New Game" checks first.
+  const resumableLiveGameId = hosting ? live.gameId : null;
   const supabase = createSupabaseBrowserClient();
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
@@ -171,9 +174,9 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       {/* Resume banner for a game already live — same copy/styling as the
           Home page's hero (HomeHero.tsx) so the message reads the same
           wherever a player sees it. Demotes "Start New Game" below. */}
-      {resumableLiveGameId && (
+      {live && (
         <Link
-          href={`/games/${resumableLiveGameId}`}
+          href={live.href}
           className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all mb-4 shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
         >
           <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
@@ -182,12 +185,14 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           </span>
           <div className="flex-1 min-w-0">
             <p className="text-base md:text-lg font-black tracking-widest uppercase text-red-400">
-              Join live game
+              {hosting ? "Your game's running" : "Game on now"}
             </p>
-            <p className="text-xs md:text-sm text-white/60 truncate">Pick up where you left off.</p>
+            <p className="text-xs md:text-sm text-white/60">
+              {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
+            </p>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
-            Join
+            {hosting ? "Open table" : "Watch"}
             <ChevronRight size={16} aria-hidden="true" />
           </span>
         </Link>

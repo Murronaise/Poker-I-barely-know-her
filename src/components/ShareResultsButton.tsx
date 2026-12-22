@@ -59,10 +59,10 @@ export default function ShareResultsButton({ gameId, className }: { gameId: stri
       disabled={busy}
       className={
         className ??
-        "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] hover:bg-[#39FF14]/20 disabled:opacity-60 transition-colors font-bold text-xs tracking-widest uppercase"
+        "inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] hover:bg-[#39FF14]/20 disabled:opacity-60 transition-colors font-bold text-sm"
       }
     >
-      <Share2 size={14} />
+      <Share2 size={16} aria-hidden="true" />
       {busy ? "Preparing…" : "Share results"}
     </button>
   );

@@ -12,8 +12,8 @@
 //   no-distractions zone during play.
 // - Safe-area aware: the bar pads itself above the iPhone home indicator.
 // - While a game is live, a "Live game on" strip sits on top of the bar on
-//   every page, so the table is always one tap away (it used to be only a
-//   small red dot on the Games tab, or a link inside the hamburger menu).
+//   every page, so it's always one tap away: the host gets "Open table",
+//   everyone else gets "Watch".
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,7 +28,7 @@ import {
   Vote,
   type LucideProps,
 } from "lucide-react";
-import { useResumableLiveGameId } from "@/lib/live-games-db";
+import { useLiveGameLink } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 // /games/<segment> children that are ordinary pages, not a live game id.
@@ -90,11 +90,13 @@ type Tab = {
 export default function BottomTabBar() {
   const pathname = usePathname() || "/";
   const signedIn = useSignedIn();
-  // Same source as the NavBar's LIVE badge: this tab's live game, or (for
-  // admins) the running game in the cloud, so a relaunched app finds it too.
-  const liveGameId = useResumableLiveGameId();
+  // Same source as the NavBar's LIVE badge and Home, so they always agree.
+  const live = useLiveGameLink();
 
   if (isLiveGameRoute(pathname)) return null;
+
+  // No point offering the page they're already on.
+  const strip = live && live.href !== pathname ? live : null;
 
   const current = activeTabFor(pathname);
   const tabs: Tab[] = [
@@ -104,8 +106,8 @@ export default function BottomTabBar() {
       href: "/games",
       label: "Games",
       icon: Spade,
-      live: Boolean(liveGameId),
-      ariaLabel: liveGameId ? "Games (live game in progress)" : undefined,
+      live: Boolean(live),
+      ariaLabel: live ? "Games (live game in progress)" : undefined,
     },
     { id: "polls", href: "/games/poll", label: "Polls", icon: Vote },
     { id: "players", href: "/players", label: "Players", icon: Users },
@@ -127,7 +129,7 @@ export default function BottomTabBar() {
       <div
         aria-hidden="true"
         className={`md:hidden shrink-0 ${
-          liveGameId
+          strip
             ? "h-[calc(7rem+env(safe-area-inset-bottom,0px))]"
             : "h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
         }`}
@@ -143,10 +145,10 @@ export default function BottomTabBar() {
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60"
         />
 
-        {liveGameId && (
+        {strip && (
           <Link
-            href={`/games/${liveGameId}`}
-            aria-label="Live game in progress: open the table"
+            href={strip.href}
+            aria-label={strip.role === "host" ? "Live game in progress: open the table" : "Live game in progress: watch it"}
             className="group relative flex items-center gap-2.5 h-10 mx-2 mt-2 px-3 rounded-xl bg-red-500/10 border border-red-500/35 shadow-[0_0_18px_rgba(239,68,68,0.18)] active:scale-[0.98] transition-transform animate-fade-up"
           >
             <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
@@ -157,7 +159,7 @@ export default function BottomTabBar() {
               Live game on
             </span>
             <span className="ml-auto inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-white/80">
-              Open table
+              {strip.role === "host" ? "Open table" : "Watch"}
               <ChevronRight size={14} aria-hidden="true" className="text-red-400" />
             </span>
           </Link>

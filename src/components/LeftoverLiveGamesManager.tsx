@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Loader2, MapPin, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteLiveGame, notifyLiveGamesChanged } from "@/lib/live-games-db";
 import { fetchLeftoverLiveGames, type LeftoverLiveGame } from "@/lib/live-games-active";
@@ -51,7 +52,13 @@ export default function LeftoverLiveGamesManager() {
 
   const discard = async (row: LeftoverLiveGame) => {
     const label = row.venue ? `the live game at ${row.venue}` : "this live game";
-    if (!window.confirm(`Discard ${label}? This can't be undone — its live state is lost for good.`)) return;
+    const sure = await askToConfirm({
+      title: `Discard ${label}?`,
+      body: "Its buy-ins, rebuys and chip counts are gone for good, and it won’t be saved as a result.",
+      confirmLabel: "Discard",
+      tone: "danger",
+    });
+    if (!sure) return;
     setDeleting((d) => new Set(d).add(row.id));
     try {
       await deleteLiveGame(createSupabaseBrowserClient(), row.id);

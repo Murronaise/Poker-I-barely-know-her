@@ -2,6 +2,7 @@
 
 import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
+import { askToConfirm } from "@/components/ConfirmDialog";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -17,6 +18,7 @@ import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tal
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
+import { voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
 import { todayUk } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
@@ -453,14 +455,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     applied: { option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null },
   ) => {
     const { option, toggleOff, previousResponse } = applied;
-    const dateLabel = formatIsoDateShort(option.game_date);
-    const message = toggleOff
-      ? `Vote cleared for ${dateLabel}`
-      : response === "yes"
-        ? `You're in for ${dateLabel}`
-        : response === "maybe"
-          ? `Marked maybe for ${dateLabel}`
-          : `Marked you out for ${dateLabel}`;
+    const message = voteSavedMessage(toggleOff ? null : response, option.game_date);
     // Undo sets the vote back to exactly what it was before this tap (a different answer, or no
     // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
     toast.success(message, {
@@ -535,8 +530,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   // Admin: lock in a date and notify everyone (yes-voters get "Game on",
   // everyone else "Game on, are you in?"). The server is idempotent per date.
   const handleConfirmDate = async (option: PollOption) => {
-    const when = `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}`;
-    if (!window.confirm(`Lock in ${when}?\n\nEveryone with notifications on gets a "Game on" message.`)) return;
+    const sure = await askToConfirm({
+      title: "Lock this night in?",
+      body: `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}. Everyone with alerts on gets a “Game on” message.`,
+      confirmLabel: "Lock it in",
+    });
+    if (!sure) return;
     try {
       const res = await fetch("/api/push/game-confirmed", {
         method: "POST",
