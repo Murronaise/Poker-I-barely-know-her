@@ -1,0 +1,5 @@
+const T = window.__fxTools, q = (s, r = document) => [...r.querySelectorAll(s)], byText = (re) => q("*").filter((e) => re.test(e.textContent.trim())).pop();
+const cardOf = (e, min = innerWidth * 0.8) => { while (e && !(e.offsetWidth > min && parseFloat(getComputedStyle(e).borderTopWidth) > 0)) e = e.parentElement; return e; };
+const steps = q("div").filter((e) => /^[123]$/.test(e.textContent.trim()) && e.offsetWidth > 90 && e.offsetHeight > 26).filter((e, i, a) => !a.includes(e.parentElement)); steps.forEach((e, i) => T.capOn(e, { seed: 4 + i, up: 6, down: 5, step: 18, edge: 5 }));
+const crown = q("svg").filter((e) => /crown/i.test(e.getAttribute("class") || "") && e.getBoundingClientRect().width > 14)[0]; if (crown) crown.style.visibility = "hidden";
+const lead = q('[class*="overflow-hidden"][class*="flex-shrink-0"]').filter((e) => e.querySelector("img") && e.offsetWidth >= 28).sort((a, b) => b.offsetWidth - a.offsetWidth)[0]; const old = [...lead.parentElement.children].find((e) => e.classList.contains("fx-hat")); old?.remove(); T.hatOn(lead, 0.8, T.A.gold); return JSON.stringify({ steps: steps.length, crown: !!crown });

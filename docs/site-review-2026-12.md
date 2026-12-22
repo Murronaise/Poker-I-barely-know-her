@@ -90,7 +90,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [ ] **5.8 Festive look (S, Toby's pick, 22 December).** Snow and a few Christmas touches
   across the app until New Year. Show him a design first. It should switch itself on and off
   by date (test with the date moved on, so it's sure to go), keep still for people who have
-  animations turned off, and never get in the way of the live table.
+  animations turned off, and never get in the way of the live table. The design is made and
+  waiting for his yes: `docs/handoff/festive/README.md`.
 - [ ] **5.9 Personal invites (M, Toby's pick, 22 December).** He taps a player's name and
   sends them a private link on WhatsApp. They tap it and they're in as themselves, with their
   past results already linked. Show a design first. Only an admin can make a link (checked on
@@ -109,7 +110,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   their invite (5.9), they see their own story: nights played, best win, closest rival. Then
   one button to vote for the next night. Design it together with the invites and reuse the
   recap story (`src/components/recap-story/`). It shows once, it needs a good version for
-  someone with no games yet, and it isn't a tour of the app (he dropped that idea before).
+  someone with no games yet (build on the small `src/components/WelcomeCard.tsx`), and it
+  isn't a tour of the app (he dropped that idea before).
 - [ ] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** If someone pulls out of a
   locked-in night, he's told straight away, and anyone who said maybe gets asked if they can
   make it. Votes are saved in two places, so cover both: the Polls page writes them itself,

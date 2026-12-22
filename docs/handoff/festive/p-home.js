@@ -1,0 +1,6 @@
+const T = window.__fxTools, q = (s, r = document) => [...r.querySelectorAll(s)], byText = (re) => q("*").filter((e) => re.test(e.textContent.trim())).pop();
+const cardOf = (e, min = innerWidth * 0.8) => { while (e && !(e.offsetWidth > min && parseFloat(getComputedStyle(e).borderTopWidth) > 0)) e = e.parentElement; return e; };
+T.capOn(cardOf(byText(/^next game$/i)));
+const tile = q("*").filter((e) => /^\d+(–\d+)?\s*DEC$/i.test(e.textContent.trim()) && e.offsetWidth < 90 && e.offsetWidth > 40)[0];
+if (tile) { tile.style.isolation = "isolate"; tile.style.position = "relative"; tile.style.overflow = "visible"; const rb = T.mk("fx-ribbon"); Object.assign(rb.style, { position: "absolute", inset: "0", zIndex: -1, borderRadius: "inherit", background: "linear-gradient(90deg,transparent calc(50% - 6px),#B3182C 0,#D92C40 50%,#B3182C calc(50% + 6px),transparent 0)", opacity: ".9", maskImage: "linear-gradient(#000 0 18%,transparent 30% 80%,#000 92%)" }); tile.prepend(rb); const b = T.mk("fx-bow", T.A.bow); Object.assign(b.style, { position: "absolute", width: "36px", left: "calc(50% - 18px)", top: "-15px", zIndex: 2, filter: "drop-shadow(0 2px 2px rgba(0,0,0,.5))" }); tile.append(b); }
+return !!tile;
