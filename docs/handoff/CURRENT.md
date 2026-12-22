@@ -1,4 +1,4 @@
-# Handoff — 22 December 2026, about 02:45 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 02:55 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -10,14 +10,16 @@
 ## In progress
 
 - Nothing is half-built. All three pieces of **"Build all three"** are live.
-- **Next, asked for on 22 December:** "Improve the how it works page, expand on it and
-  improve the animations". Not started. Show him a design before building it.
+- **Asked for on 22 December:** "Improve the how it works page, expand on it and improve the
+  animations". A working design is made: `docs/handoff/how-it-works-design.html` (made-up
+  names; open it in a browser and tap the pictures). He has a private link to the same page.
+  Nothing is built in the app yet. Wait for his yes.
 - He also asked for other improvements to think about. They were pitched in chat. Don't
   build them, or add them to the roadmap docs, until he picks some.
 
 ## Waiting on Toby
 
-- Which improvement comes next.
+- Whether the How It Works design is right, and which improvement comes next.
 - A practice game on two phones before Friday 25 December. As well as the recap on his own
   phone, it should now cover the End Game list, a player opening the Hand Helper, and
   hold-and-slide with a real finger. None of those have been tried on a real phone.
@@ -36,7 +38,14 @@
 
 ## Next steps
 
-1. Design a better How It Works page (more in it, better animations) and show him first.
+1. Once he says yes, build the How It Works design. Things to keep:
+   - The live table, its More menu and the watch screen all link to
+     `/how-it-works#omaha-rules`, so that address must still work.
+   - Each picture plays once when reached, then waits to be tapped. None of them loop.
+   - The Omaha questions were checked with `src/lib/poker-hand.ts`. In the app, work the
+     answers out with that code instead of typing them in.
+   - Today's page is out of date in two places: it says you must be signed in to vote, and it
+     never mentions the Hand Helper.
 2. Build whichever improvements he picks. Start new branches from `main`.
 
 ## Watch out
