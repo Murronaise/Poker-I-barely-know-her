@@ -11,7 +11,7 @@
 // The other half is /api/keep-login.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isRunningStandalone } from "@/lib/install-platform";
+import { isRunningStandalone } from "@/lib/standalone";
 
 // Safari's storage isn't copied to the home screen, only its cookies, so a new
 // app never has this.

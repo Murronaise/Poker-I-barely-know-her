@@ -118,6 +118,15 @@ output small.
   created_at, plus payment handles for admins. It is **read-only**: only SELECT is
   granted to anon and authenticated (fixed 11 Dec 2026).
 - `site_visits`: inserted only by the service role (via /api/track-visit).
+- `player_invites` (personal links, 2.12.198): only the service role can read or write it, and
+  it holds a fingerprint of each link's code, never the code. A link works once, for a week, and
+  never for an admin: they log in with a password. Opening one changes nothing, because WhatsApp
+  opens links itself for the preview. Only the button on the page uses it up. Never log an
+  `/in/<code>` address (`hideInviteCodes`).
+- Players who came in with a link have a made-up email address (`src/lib/no-email.ts`). Check
+  `hasNoRealEmail()` before showing anyone an email.
+- `/api/keep-login` keeps iPhones logged in. It only ever renews the login the phone already
+  has. Why it's needed is explained in `src/lib/keep-login.ts`.
 - Admin checks happen on the server (`isAdminDb`) for every admin page and API route.
   Share images (`/api/share/*`) are public and show only names, nets and vote counts.
 - Payment and vote status are readable without login on purpose (the public pages

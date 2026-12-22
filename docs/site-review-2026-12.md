@@ -90,13 +90,10 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **5.8 Festive look (S, Toby's pick, 22 December).** Built in 2.12.197 from the design he
   approved. On from 1 December to 1 January by itself. Dates are in `src/lib/festive.ts`, the
   pieces in `src/components/festive/`, and the artwork comes from `scripts/draw-festive.mjs`.
-- [ ] **5.9 Personal invites (M, Toby's pick, 22 December).** He taps a player's name and
-  sends them a private link on WhatsApp. They tap it and they're in as themselves, with their
-  past results already linked. Show a design first. Only an admin can make a link (checked on
-  the server), and each one works once and runs out. WhatsApp opens links by itself to draw
-  the preview, so a link must only be used up by a button press on the page. Needs a database
-  change, so ask before applying it. He said yes to the design (with 5.12), and it's being built:
-  `docs/handoff/invite/README.md`.
+- [x] **5.9 Personal invites (M, Toby's pick, 22 December).** Built in 2.12.198 from the
+  approved design (`docs/handoff/invite/README.md`). Links are made at `/admin/invites` or on a
+  player's page, and open at `/in/<code>`. The rules are in `src/lib/invites.ts`. It needs the
+  `player_invites` table, and `docs/handoff/CURRENT.md` says whether that's been added yet.
 - [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
   mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other
   vote and shows that the host added it; if the player then votes, theirs replaces it. Show a
@@ -105,12 +102,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
   backs on the live table. The festive look (5.8) could be the first, then Halloween and
   birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.
-- [ ] **5.12 A proper welcome (M, Toby's pick, 22 December).** The first time a player opens
-  their invite (5.9), they see their own story: nights played, best win, closest rival. Then
-  one button to vote for the next night. Design it together with the invites and reuse the
-  recap story (`src/components/recap-story/`). It shows once, it needs a good version for
-  someone with no games yet (build on the small `src/components/WelcomeCard.tsx`), and it
-  isn't a tour of the app (he dropped that idea before).
+- [x] **5.12 A proper welcome (M, Toby's pick, 22 December).** Built in 2.12.198 with 5.9. After
+  their card's turned over, a new player sees their own story, then votes for the next nights.
+  It's `src/components/invite/WelcomeStory.tsx`, played by the same `StoryPlayer` as the recap.
 - [ ] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** If someone pulls out of a
   locked-in night, he's told straight away, and anyone who said maybe gets asked if they can
   make it. Votes are saved in two places, so cover both: the Polls page writes them itself,

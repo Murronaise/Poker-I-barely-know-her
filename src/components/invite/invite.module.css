@@ -259,6 +259,7 @@
 }
 .words .problem {
   color: #fca5a5;
+  animation-delay: 0s;
 }
 .small a {
   display: inline-block;
@@ -318,6 +319,7 @@
 }
 .say .count {
   margin: 0 0 16px -4px;
+  color: #fff;
   font-size: 150px;
   font-weight: 900;
   line-height: 0.78;
@@ -346,7 +348,7 @@
 .chips {
   display: grid;
   grid-auto-flow: column;
-  gap: 14px 9px;
+  gap: 14px min(9px, 2vw);
 }
 .chips li {
   display: grid;
@@ -358,7 +360,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chips svg {
-  width: min(84px, 20.5vw);
+  width: min(84px, 19vw);
   filter: drop-shadow(0 8px 14px #0009);
 }
 .arch li:first-child,

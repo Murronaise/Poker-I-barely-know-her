@@ -117,7 +117,7 @@ export default function InviteFlow({
         <div key="down">
           <h1 style={{ "--fit": Math.min(1, 10 / longest) } as React.CSSProperties}>{name}, you&apos;ve been dealt in</h1>
           <p>
-            {teaser} {wrongPlace ? "Open this in Safari first, or your phone won't remember you." : "Turn your card over to come in."}
+            {teaser} {wrongPlace ? "Open it in Safari, so your phone remembers you." : "Turn your card over to come in."}
           </p>
           <button type="button" className={styles.button} onClick={turnOver} aria-disabled={phase === "turning"}>
             {wrongPlace ? "Open in Safari" : phase === "turning" ? "Turning it over…" : "Turn it over"}

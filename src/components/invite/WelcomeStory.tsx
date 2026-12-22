@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Picture, WORDS, photoSrc, spelled, type Photos } from "@/components/recap-story/slides";
 import StoryPlayer, { useStoryNav, type Slide } from "@/components/recap-story/StoryPlayer";
@@ -176,7 +175,8 @@ function FirstTimePage({ house }: { house: HouseFacts }) {
         {place && <li><b>{place}{weekday ? "," : "."}</b>{weekday && ` usually a ${weekday}.`}</li>}
       </ul>
       <button type="button" className={styles.button} onClick={next}>Pick your nights</button>
-      <Link href="/how-it-works" className={styles.quiet}>How the game works</Link>
+      {/* A full load, so the top bar notices they've logged in. */}
+      <a href="/how-it-works" className={styles.quiet}>How the game works</a>
     </Page>
   );
 }

@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.198",
+    date: "December 22, 2026",
+    summary: "Your own way in, no password needed",
+    items: [
+      { type: "feature", category: "Logging in", text: "Toby can now send you your own link on WhatsApp. Tap it, turn your card over and you're in as yourself, with your past nights already there. There's no email or password to remember." },
+      { type: "feature", category: "Logging in", text: "The first time you come in you get your own story: every night you've played, your best one and your closest rival. Then you can say which of the next nights you can do." },
+      { type: "feature", category: "Admin", adminOnly: true, text: "Invites, on the Admin page. Pick a player or type a new name, and WhatsApp opens with their link already written. Each link works once and lasts a week, and opening it doesn't use it up, only turning the card over does. There's a button on each player's page too, for when someone changes phone." },
+      { type: "improvement", category: "Logging in", text: "No password? The log-in page now takes a link from Toby. Paste his whole message in and it finds it." },
+      { type: "fix", category: "Logging in", text: "iPhones should stop logging you out after a week away, or when you use both Safari and the app on your home screen." },
+    ],
+  },
+  {
     version: "2.12.197",
     date: "December 22, 2026",
     summary: "The app's dressed for Christmas",

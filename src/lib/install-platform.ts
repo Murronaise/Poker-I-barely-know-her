@@ -7,6 +7,7 @@
 // first client render identical (no hydration mismatch).
 
 import { useSyncExternalStore } from "react";
+import { isRunningStandalone, STANDALONE_QUERY } from "./standalone";
 
 export type InstallEnvironment =
   /** Already running from the home screen (standalone display mode). */
@@ -30,8 +31,6 @@ export type InstallEnvironment =
   | "android"
   /** Desktop and anything else. */
   | "desktop";
-
-const STANDALONE_QUERY = "(display-mode: standalone)";
 
 // Full browsers on iOS that can "Add to Home Screen" (iOS 16.4+).
 const IOS_BROWSERS: [RegExp, string][] = [
@@ -63,12 +62,6 @@ function isAppleMobile(ua: string): boolean {
   // iPadOS 13+ reports a desktop Mac user agent; touch support gives it away.
   const isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
   return /iPhone|iPad|iPod/.test(ua) || isIPadOS;
-}
-
-export function isRunningStandalone(): boolean {
-  if (window.matchMedia(STANDALONE_QUERY).matches) return true;
-  // iOS Safari's legacy flag, still the most reliable signal on older iOS.
-  return (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 export function detectInstallEnvironment(): InstallEnvironment {
