@@ -2,15 +2,15 @@
 
 ## Live state
 
-- Live site: version 2.12.191, pushed to `main` early on 22 December (`f04bd02`).
-- **Built, tested and merged into local `main`, but not pushed:** 2.12.192 to 2.12.196. They
-  are Toby's "Work your way through all of them" list from 22 December, plus the missing
-  Sunday he reported. No database structure changes.
+- Live site: version 2.12.196, pushed to `main` on 22 December at 10:10 (`ba631e7`) after his
+  "Yes, do both". Checked live: the main pages answer, and Polls shows Sunday 3 January.
+- 2.12.192 to 2.12.196 are his "Work your way through all of them" list from 22 December, plus
+  the missing Sunday he reported. No database structure changes.
 - Last full check: 892 tests, types, lint (15 old warnings, no errors), the production build,
   and 58 screens measured at 412 and 320px wide, with animations on and off. A pretend game
   was also played to the end: count-up, End game, the save, the results, a player's view.
 
-## What's waiting to go live
+## What went live
 
 - **2.12.192** Players get the "Live game on" strip. The next game, with voting, is on every
   results page and the Me tab. "Are you sure?" boxes in the app's own style.
@@ -22,13 +22,8 @@
 
 ## Waiting on Toby
 
-- **A yes to push, and a yes to add Sunday 3 January 2027 to the live calendar.** Once pushed,
-  the 08:00 (UTC) job adds it by itself the next morning. Adding it by hand just makes it
-  appear at once: one `poll_options` row in the "Yearly Calendar 2027" poll, `start_time`
-  19:30, `label` "Sunday (bank holiday Monday)", `is_bank_holiday` true.
-- The same job will add Thursday 25 March (Good Friday eve), Sunday 1 August and Monday
-  29 November 2027. Sundays 28 March and 29 August are before English bank holidays only.
-  They stay unless he asks for them to be removed.
+- Sundays 28 March and 29 August 2027 are before English bank holidays only. He's been told
+  they stay in the calendar unless he asks for them to be removed.
 - A practice game on two phones before Friday 25 December: the End Game list, a player
   opening the Hand Helper, hold-and-slide with a real finger, "Who wins?", the slim rows and
   the recap on his own phone. None of those have been tried on a real phone.
@@ -43,10 +38,10 @@
 
 ## Next steps
 
-1. When he says yes: push `main`, check the deploy and the live site, then add the Sunday
-   and check the Polls page shows it.
-2. The morning after, check the 08:00 job on Admin: "Auto-confirm & reminders" should say OK.
-3. An idea to pitch in chat, not build: when everyone's all in with cards to come, "Who
+1. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
+   OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
+   29 November 2027. (Sunday 3 January was added by hand, with his yes.)
+2. An idea to pitch in chat, not build: when everyone's all in with cards to come, "Who
    wins?" could show each player's chance, like on TV.
 
 ## Watch out
