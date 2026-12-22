@@ -34,6 +34,7 @@ function sendStepFailures(name: string, step: SendStep): string[] {
 }
 
 export function housekeepingOutcome(summary: {
+  calendar?: { error?: string };
   autoConfirm: { errors: string[]; results: ConfirmResult[] };
   reminders: SendStep;
   gameDay: SendStep;
@@ -45,6 +46,7 @@ export function housekeepingOutcome(summary: {
       failures.push(`auto-confirm ${r.date}: ${r.errors.join(", ")}`);
     }
   }
+  if (summary.calendar?.error) failures.push(`calendar: ${summary.calendar.error}`);
   failures.push(...sendStepFailures("weekend reminder", summary.reminders));
   failures.push(...sendStepFailures("game day", summary.gameDay));
   return outcome(failures);

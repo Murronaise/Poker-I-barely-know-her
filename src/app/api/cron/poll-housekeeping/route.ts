@@ -15,6 +15,9 @@
 // be confirmed (and how many would be notified). No writes, no pushes, no
 // reminders.
 //
+// First of all it adds any night missing from the calendar, such as one before
+// a bank holiday (src/lib/calendar-top-up.ts), reported as `summary.calendar`.
+//
 // Also: sends the game-weekend push reminder (see src/lib/rsvp-reminders.ts)
 // every Monday leading up to the soonest upcoming first/last weekend of the
 // month, until it's confirmed. Its result is reported as `summary.reminders`.
@@ -46,6 +49,7 @@ import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
 import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
+import { topUpCalendars, type TopUpResult } from "@/lib/calendar-top-up";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
@@ -168,13 +172,20 @@ async function runGameDay() {
   }
 }
 
+async function runCalendarTopUp(): Promise<TopUpResult> {
+  const sb = tryCreateServiceClient();
+  if (!sb) return { added: [], error: "no database access" };
+  return topUpCalendars(sb, todayIsoLondon());
+}
+
 async function runAll() {
+  const calendar = await runCalendarTopUp();
   // Before the reminders, so a freshly confirmed date doesn't also get a
   // "get your votes in" nudge.
   const autoConfirm = await runAutoConfirm(false);
   const reminders = await runReminders();
   const gameDay = await runGameDay();
-  return { autoConfirm, reminders, gameDay };
+  return { calendar, autoConfirm, reminders, gameDay };
 }
 
 function isDryRun(req: NextRequest): boolean {

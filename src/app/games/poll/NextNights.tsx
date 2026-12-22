@@ -71,7 +71,9 @@ function NightButton({
       <span aria-hidden="true" className="flex flex-wrap justify-center gap-x-1 text-xs font-black uppercase tracking-wide leading-tight opacity-70">
         <span>{date.toLocaleDateString("en-GB", { weekday: "short" })}</span>
         {option.game_date.slice(0, 7) !== weekendMonth && (
-          <span>{date.toLocaleDateString("en-GB", { month: "short" })}</span>
+          // No room beside the weekday on the narrowest phones, and a second
+          // line would push the number out of step with the other nights.
+          <span className="hidden min-[340px]:inline">{date.toLocaleDateString("en-GB", { month: "short" })}</span>
         )}
       </span>
       <span aria-hidden="true" className="text-2xl font-black leading-none my-1">{date.getDate()}</span>

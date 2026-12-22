@@ -4,14 +4,15 @@
 //
 // Source: https://www.gov.uk/bank-holidays.json
 //   * Free, no auth, no rate limit, machine-readable.
-//   * Returns three divisions; we use "england-and-wales" — change if you
-//     ever care about Scotland / NI.
+//   * Returns three divisions. We use Scotland's: it has 2nd January and
+//     St Andrew's Day, which England and Wales's doesn't, and its summer bank
+//     holiday is the first Monday of August instead of the last.
 //
 // We cache the response for 24h via Next's fetch revalidate so we don't hit
 // gov.uk on every request.
 
 const FEED_URL = "https://www.gov.uk/bank-holidays.json";
-const DIVISION = "england-and-wales";
+const DIVISION = "scotland";
 const REVALIDATE_SECONDS = 60 * 60 * 24; // 24h
 // Small, geographically-fixed JSON feed — a few seconds is generous. Without
 // this, a hung gov.uk request would block whatever scheduled job called in
@@ -36,7 +37,8 @@ type GovUkFeed = Record<string, GovUkDivision>;
 let memoryCache: { fetchedAt: number; map: Map<string, string> } | null = null;
 const MEMORY_TTL_MS = 6 * 60 * 60 * 1000; // 6h in-process fallback
 
-async function loadHolidayMap(): Promise<Map<string, string>> {
+/** Every bank holiday as date → name. Empty if the list can't be read. */
+export async function loadBankHolidays(): Promise<Map<string, string>> {
   // Hot path — same Node process, last fetched recently.
   if (memoryCache && Date.now() - memoryCache.fetchedAt < MEMORY_TTL_MS) {
     return memoryCache.map;
@@ -69,7 +71,7 @@ async function loadHolidayMap(): Promise<Map<string, string>> {
 
 /** Returns the holiday name if the given date is a bank holiday, else null. */
 export async function getBankHolidayName(date: Date | string): Promise<string | null> {
-  const map = await loadHolidayMap();
+  const map = await loadBankHolidays();
   const key = typeof date === "string" ? date : toIsoDate(date);
   return map.get(key) ?? null;
 }

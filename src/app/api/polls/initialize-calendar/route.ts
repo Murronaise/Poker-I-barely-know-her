@@ -2,7 +2,8 @@
 //
 // Initializes the yearly calendar for the given year.
 // Creates a single "Yearly Calendar" poll in the database and pre-populates
-// all weekends (Fri, Sat, Sun) and UK bank holidays as poll options.
+// every Friday, Saturday and night before a bank holiday as poll options
+// (src/lib/calendar-nights.ts). The daily cron adds any that turn up later.
 //
 // Auth: requires a signed-in admin.
 
@@ -10,7 +11,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
-import { toIsoDate } from "@/lib/bank-holidays";
+import { loadBankHolidays } from "@/lib/bank-holidays";
+import { calendarNights } from "@/lib/calendar-nights";
+import { NIGHT_START_TIME } from "@/lib/calendar-top-up";
 import { insertYearlyCalendarPoll } from "@/lib/yearly-calendar-poll";
 
 export const dynamic = "force-dynamic";
@@ -45,25 +48,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, created: false, pollId: existing[0].id });
   }
 
-  // Fetch UK Bank holidays. Without them the holiday-eve nights would be
-  // silently missing from the year, so fail before writing anything.
-  const bankHolidays = new Map<string, string>();
-  try {
-    const res = await fetch("https://www.gov.uk/bank-holidays.json", {
-      next: { revalidate: 60 * 60 * 24 },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const division = data["england-and-wales"];
-      if (division && division.events) {
-        for (const ev of division.events) {
-          bankHolidays.set(ev.date, ev.title);
-        }
-      }
-    }
-  } catch (err) {
-    console.error("[initialize-calendar] failed to load gov.uk feed", err);
-  }
+  // Without the bank holidays the nights before them would be silently missing
+  // from the year, so fail before writing anything.
+  const bankHolidays = await loadBankHolidays();
   if (bankHolidays.size === 0) {
     return NextResponse.json(
       { ok: false, error: "couldn't load UK bank holidays, try again shortly" },
@@ -93,48 +80,11 @@ export async function POST(req: NextRequest) {
   }
   const insertedPoll = { id: insertResult.pollId };
 
-  // Generate all playable days: Fri, Sat, always, plus any day (Sun-Thu)
-  // whose following day is a bank holiday — not just Sunday-before-a-Monday.
-  // Most UK bank holidays are Mondays (so this is usually a Sunday), but
-  // Christmas Day / Boxing Day / New Year's Day can land on any weekday, and
-  // a substitute-day holiday can follow another holiday (e.g. 2027: Christmas
-  // Day substitute Mon 27th, Boxing Day substitute Tue 28th — the 27th's own
-  // eve, Mon the 27th night itself, needs the 28th check to show up).
-  const optionRows = [];
-  const start = new Date(year, 0, 1);
-  const end = new Date(year, 11, 31);
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const iso = toIsoDate(d);
-    const dow = d.getDay();
-    const isFri = dow === 5;
-    const isSat = dow === 6;
-
-    const nextDay = new Date(d);
-    nextDay.setDate(nextDay.getDate() + 1);
-    const nextIso = toIsoDate(nextDay);
-    // Fri/Sat nights don't need the holiday-eve explanation — the next day
-    // (Sat/Sun) is never a workday anyway, so only flag it for the rest.
-    const holidayEve = !isFri && !isSat ? bankHolidays.get(nextIso) : null;
-
-    if (isFri || isSat || holidayEve) {
-      let label = "";
-      if (holidayEve) {
-        label = `${dayNames[dow]} (${holidayEve} ${dayNames[(dow + 1) % 7].slice(0, 3)})`;
-      } else {
-        label = isFri ? "Friday" : "Saturday";
-      }
-
-      optionRows.push({
-        poll_id: insertedPoll.id,
-        game_date: iso,
-        start_time: "19:30:00",
-        label,
-        is_bank_holiday: !!holidayEve,
-      });
-    }
-  }
+  const optionRows = calendarNights(year, bankHolidays).map((night) => ({
+    poll_id: insertedPoll.id,
+    start_time: NIGHT_START_TIME,
+    ...night,
+  }));
 
   // Batch insert options
   const chunkSize = 100;

@@ -18,6 +18,14 @@ describe("housekeepingOutcome", () => {
     ).toEqual({ ok: true });
   });
 
+  it("fails when the calendar couldn't be topped up", () => {
+    expect(housekeepingOutcome({ ...quiet, calendar: {} })).toEqual({ ok: true });
+    expect(housekeepingOutcome({ ...quiet, calendar: { error: "nights: db down" } })).toEqual({
+      ok: false,
+      error: "calendar: nights: db down",
+    });
+  });
+
   it("fails on auto-confirm errors and a reminder step that threw", () => {
     expect(
       housekeepingOutcome({
