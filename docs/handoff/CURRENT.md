@@ -55,9 +55,6 @@ on the live site.
 
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
-- One night in the live records is dated 31 December 2020, five years before the next (1 March
-  2026). It might be 2025. The new story opens with it for everyone who played. Toby's been
-  asked; don't change it without an answer.
 - Six names on the live players list have never played (Another, Player A, Player F, Player G,
   Test, Tester). They sit behind a "more" button on Invites. Not deleted.
 - Sundays 28 March and 29 August 2027 are before English bank holidays only. Toby's been
@@ -86,6 +83,9 @@ on the live site.
 
 ## Watch out
 
+- **The night dated 31 December 2020 is right**, even though the next one is 1 March 2026. Toby
+  confirmed it on 22 December. Don't change it or ask again. Its recap pages work, and nothing
+  links to the empty years between.
 - **Server code reaches `src/lib/supabase/client.ts`** (through `aliases-db.ts`), so nothing that
   file imports may use a React hook. Only the production build notices. That's why
   `src/lib/standalone.ts` is separate from `install-platform.ts`.
