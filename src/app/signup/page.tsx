@@ -26,6 +26,7 @@ import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-sto
 import { escapeIlike } from "@/lib/sql-escape";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { findNearMissName } from "@/lib/name-similarity";
+import { safeNext } from "@/lib/safe-next";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -37,6 +38,8 @@ export default function SignupPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [dismissedNearMiss, setDismissedNearMiss] = useState<string | null>(null);
+  // Where they were headed before signing up (?next=), such as the night they were voting on.
+  const [next, setNext] = useState<string | null>(null);
   const router = useRouter();
   const supabase = createSupabaseBrowserClient();
 
@@ -132,6 +135,7 @@ export default function SignupPage() {
       if (data.user) {
         router.replace("/");
       } else {
+        setNext(new URLSearchParams(window.location.search).get("next"));
         setAuthChecked(true);
       }
     });
@@ -235,9 +239,10 @@ export default function SignupPage() {
       // navigation — a failed check just means no alert, nothing else.
       fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
 
-      // Land on /account, not Home, so a brand-new signup actually sees the
+      // Back to what they were in the middle of, such as a vote. Otherwise land
+      // on /account, not Home, so a brand-new signup actually sees the
       // WelcomeCard (E11) instead of the general dashboard.
-      router.push("/account");
+      router.push(next ? safeNext(next, window.location.origin) : "/account");
       router.refresh();
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
@@ -261,7 +266,11 @@ export default function SignupPage() {
       slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
       footer={
         !confirmationSent ? (
-          <DoorFooterLink prompt="Already have an account?" href="/login" cta="Log in" />
+          <DoorFooterLink
+            prompt="Already have an account?"
+            href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+            cta="Log in"
+          />
         ) : undefined
       }
     >

@@ -5,6 +5,7 @@ import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
@@ -19,6 +20,14 @@ import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { posterVersion } from "@/lib/poster-version";
 import { todayUk } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
+import {
+  clearSignedOutVote,
+  describeSignedOutVote,
+  readSignedOutVote,
+  saveSignedOutVote,
+  signedOutVotePath,
+  type SignedOutVote,
+} from "@/lib/signed-out-vote";
 import { VoteSheet } from "./VoteSheet";
 import { MonthGrid } from "./PollCalendarGrid";
 import { NextNights } from "./NextNights";
@@ -43,6 +52,7 @@ const NO_DATES: ReadonlySet<string> = new Set();
 
 export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const supabase = createSupabaseBrowserClient();
+  const router = useRouter();
 
   const [baseDate, setBaseDate] = useState(() => {
     const d = todayUk();
@@ -343,7 +353,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     // The latest poll data, not this render's copy: an Undo tap arrives from an old render.
     const current = pollsRef.current;
     if (!me || !current) {
-      toast.error("You must be logged in to vote.");
+      toast.error("Log in to vote.");
       return null;
     }
     // A second tap while this day's request is still running would act on the temporary id.
@@ -437,17 +447,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     return { option, toggleOff, previousResponse };
   };
 
-  // E10: tapping a day opens a Yes/Maybe/No choice instead of silently
-  // casting "yes" (see <VoteSheet />) — this is what that choice calls. A
-  // visible confirmation plus a real "Undo" window follows the same 5-7s
-  // undo-toast pattern already used elsewhere (PaymentClaimControl,
-  // LiveGameBoard's showUndoBanner). `silent` is used only by the Undo
-  // button itself, so undoing a vote doesn't chain another undo toast.
-  const handleVote = async (optionId: string, response: RsvpResponse, opts?: { silent?: boolean }) => {
-    const result = await applyVote(optionId, { kind: "tap", response });
-    if (!result || opts?.silent) return;
-    const { option, toggleOff, previousResponse } = result;
-
+  /** Say what was saved, with a real Undo. Shared by a tap and by a vote cast after logging in. */
+  const announceVote = (
+    response: RsvpResponse,
+    applied: { option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null },
+  ) => {
+    const { option, toggleOff, previousResponse } = applied;
     const dateLabel = formatIsoDateShort(option.game_date);
     const message = toggleOff
       ? `Vote cleared for ${dateLabel}`
@@ -460,9 +465,72 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
     toast.success(message, {
       duration: 6000,
-      action: { label: "Undo", onClick: () => { void applyVote(optionId, { kind: "set", response: previousResponse }); } },
+      action: { label: "Undo", onClick: () => { void applyVote(option.id, { kind: "set", response: previousResponse }); } },
     });
   };
+
+  // E10: tapping a day opens a Yes/Maybe/No choice instead of silently
+  // casting "yes" (see <VoteSheet />) — this is what that choice calls. A
+  // visible confirmation plus a real "Undo" window follows the same 5-7s
+  // undo-toast pattern already used elsewhere (PaymentClaimControl,
+  // LiveGameBoard's showUndoBanner). `silent` is used only by the Undo
+  // button itself, so undoing a vote doesn't chain another undo toast.
+  const handleVote = async (optionId: string, response: RsvpResponse, opts?: { silent?: boolean }) => {
+    const result = await applyVote(optionId, { kind: "tap", response });
+    if (!result || opts?.silent) return;
+    announceVote(response, result);
+  };
+
+  /** Signed out: keep the answer on this device and go and log in, so the tap isn't lost. */
+  const logInToVote = (option: PollOption, response: RsvpResponse) => {
+    const vote = { optionId: option.id, date: option.game_date, response };
+    saveSignedOutVote(vote);
+    router.push(`/login?next=${encodeURIComponent(signedOutVotePath(vote))}`);
+  };
+
+  /** Back from logging in: cast the answer they tapped before. */
+  const castSavedVote = async (vote: SignedOutVote) => {
+    const current = pollsRef.current;
+    const option =
+      current?.options.find((o) => o.id === vote.optionId) ?? current?.options.find((o) => o.game_date === vote.date);
+    if (!current || !option) {
+      toast.error("That night isn't in the calendar any more, so your answer wasn't saved.");
+      return;
+    }
+    const mine = current.rsvps.find((r) => r.user_id === me?.id && r.poll_option_id === option.id);
+    if (mine?.response === vote.response) {
+      toast.success(`You were already a ${describeSignedOutVote(vote)}`);
+      return;
+    }
+    const applied = await applyVote(option.id, { kind: "set", response: vote.response });
+    if (applied) announceVote(vote.response, applied);
+    // It didn't save (applyVote has said so): open the night again so it's one tap to retry.
+    else setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") });
+  };
+  const castSavedVoteRef = useRef(castSavedVote);
+  useEffect(() => {
+    castSavedVoteRef.current = castSavedVote;
+  });
+
+  // Runs once the calendar and the player are both here, and only if this page was opened for that
+  // same night, which is where the log-in page sends them. A link on its own can never cast a vote.
+  const savedVoteCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!me || loading || !pollsAggregated || savedVoteCheckedRef.current) return;
+    const id = window.setTimeout(() => {
+      savedVoteCheckedRef.current = true;
+      const vote = readSignedOutVote();
+      if (!vote || new URLSearchParams(window.location.search).get("date") !== vote.date) return;
+      clearSignedOutVote(); // before casting, so it can never be cast twice
+      void castSavedVoteRef.current(vote);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [me, loading, pollsAggregated]);
+
+  // Fetch the log-in page while they're choosing, so it opens at once.
+  useEffect(() => {
+    if (voteSheet && !me) router.prefetch("/login");
+  }, [voteSheet, me, router]);
 
   // Admin: lock in a date and notify everyone (yes-voters get "Game on",
   // everyone else "Game on, are you in?"). The server is idempotent per date.
@@ -996,6 +1064,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         isSignedIn={me !== null}
         isAdmin={iAmAdmin}
         onVote={(response) => {
+          if (!me) {
+            if (voteSheet) logInToVote(voteSheet.option, response);
+            return;
+          }
           if (!voteSheet) return;
           void handleVote(voteSheet.option.id, response);
           setVoteSheet(null);

@@ -17,6 +17,12 @@ import {
 } from "@/app/(auth)/_components/ClubDoor";
 import { loginMessageFor } from "@/lib/login-messages";
 import { markFreshLogin } from "@/components/PollLoginPrompt";
+import {
+  describeSignedOutVote,
+  signedOutVoteFor,
+  signedOutVotePath,
+  type SignedOutVote,
+} from "@/lib/signed-out-vote";
 
 // Map Supabase's terse error strings into something the user can act on.
 // Anything we don't recognise falls back to the original message.
@@ -45,8 +51,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  // An answer tapped on the polls page while signed out, waiting for this log-in.
+  const [vote, setVote] = useState<SignedOutVote | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = searchParams.get("next") ?? (vote ? signedOutVotePath(vote) : null);
   const supabase = createSupabaseBrowserClient();
 
   // Only a fixed set of known notices is ever shown (looked up by code), never
@@ -57,9 +66,12 @@ export default function LoginPage() {
   // they don't need.
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
+      const asked = searchParams.get("next");
+      const waiting = signedOutVoteFor(asked);
       if (data.user) {
-        router.replace(nextTarget(searchParams.get("next")));
+        router.replace(nextTarget(waiting ? signedOutVotePath(waiting) : asked));
       } else {
+        setVote(waiting);
         setAuthChecked(true);
       }
     });
@@ -89,8 +101,9 @@ export default function LoginPage() {
       }
 
       // Tell the global poll prompt to check for an unresponded poll on
-      // the next page load. Consumed exactly once.
-      markFreshLogin();
+      // the next page load. Consumed exactly once. Not when they're off to
+      // save a vote: they're about to see the whole calendar anyway.
+      if (!vote) markFreshLogin();
 
       // Best-effort, fire-and-forget: catches the case signup's own call
       // missed (e.g. email confirmation was required, so this is this
@@ -102,7 +115,7 @@ export default function LoginPage() {
       // the manual `refresh()` — the Supabase auth listener already triggers
       // a re-render of server-component data on cookie change, and the
       // extra refresh occasionally double-renders the dashboard.
-      router.replace(nextTarget(searchParams.get("next")));
+      router.replace(nextTarget(next));
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
       setError(errorMsg);
@@ -120,10 +133,16 @@ export default function LoginPage() {
       backLabel="Back to Dashboard"
       plaque="Members' entrance"
       title="Let yourself in"
-      subtitle="Sign in to RSVP and track your sessions"
+      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Sign in to RSVP and track your sessions"}
       emblem="keyhole"
       slot="Members only"
-      footer={<DoorFooterLink prompt="Don't have an account?" href="/signup" cta="Sign up" />}
+      footer={
+        <DoorFooterLink
+          prompt="Don't have an account?"
+          href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
+          cta="Sign up"
+        />
+      }
     >
       {success && (
         <div className="bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
@@ -194,7 +213,7 @@ export default function LoginPage() {
 
         <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
           <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-          {loading ? "Logging in..." : "Login"}
+          {loading ? "Logging in..." : vote ? "Log in and vote" : "Login"}
         </button>
       </form>
     </ClubDoor>

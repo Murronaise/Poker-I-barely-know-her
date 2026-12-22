@@ -11,6 +11,7 @@
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
 import { Check, HelpCircle, Lock, Star, Users, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { todayUk } from "@/lib/format";
 import type { OptionTally, PollOption, RsvpResponse } from "@/lib/polls";
@@ -91,13 +92,15 @@ export function VoteSheet({
   const stubMonth = date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
   const stubWeekday = date.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase();
 
-  return (
+  // On <body>, above the tab bar (z-50) and the floating "Sign in" card (z-58),
+  // which used to sit on top of the names.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-3"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-3"
       onClick={onClose}
     >
       <div
-        className={`relative w-full sm:max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border rounded-t-3xl sm:rounded-3xl p-5 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-5 max-h-[85vh] overflow-y-auto ${
+        className={`relative w-full sm:max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border rounded-t-3xl sm:rounded-3xl p-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 max-h-[85vh] overflow-y-auto ${
           isConfirmed
             ? "border-[#39FF14]/35 shadow-[0_-10px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(57,255,20,0.12)]"
             : "border-white/10 shadow-[0_-10px_60px_rgba(0,0,0,0.6)]"
@@ -179,7 +182,7 @@ export function VoteSheet({
             })}
           </div>
           {!isSignedIn && (
-            <p className="text-xs text-white/55 mt-2">Sign in to vote.</p>
+            <p className="text-sm text-white/70 mt-2.5">Tap your answer, then log in to save it.</p>
           )}
         </div>
 
@@ -267,6 +270,7 @@ export function VoteSheet({
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
