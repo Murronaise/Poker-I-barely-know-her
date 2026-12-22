@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.190",
+    date: "December 22, 2026",
+    summary: "Vote first, log in after",
+    items: [
+      { type: "feature", category: "Game Polls", text: "You can now tap your answer for a game night before you've logged in. Log in and it's saved for you, with an Undo in case you change your mind." },
+      { type: "fix", category: "Game Polls", text: "The Sign In card no longer covers the list of who's in while you're voting." },
+      { type: "feature", category: "Live Game", adminOnly: true, text: "End Game now opens one list of everyone, with what's still to count at the top. It tells you what the last player should have, and by how much the total is out if it doesn't match. Counts players have sent are on the same list, ready for your recount." },
+    ],
+  },
+  {
     version: "2.12.189",
     date: "December 21, 2026",
     summary: "Easier voting, a clearer Home and a proper finish to game night",
