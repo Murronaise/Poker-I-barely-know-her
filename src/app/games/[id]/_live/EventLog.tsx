@@ -10,6 +10,7 @@ const COLOR: Partial<Record<GameEvent["type"], string>> = {
   level: "text-cyan-400",
   undo: "text-yellow-400",
   exchange: "text-cyan-300",
+  hand: "text-amber-300",
 };
 
 // The coloured seat stripe down each row's left edge, same palette as the
@@ -22,6 +23,7 @@ const STRIPE: Partial<Record<GameEvent["type"], string>> = {
   level: "before:bg-cyan-400/70",
   undo: "before:bg-yellow-400/70",
   exchange: "before:bg-cyan-300/60",
+  hand: "before:bg-amber-300/80",
 };
 
 const ICON: Partial<Record<GameEvent["type"], string>> = {
@@ -33,6 +35,7 @@ const ICON: Partial<Record<GameEvent["type"], string>> = {
   undo: "↩",
   seats: "◎",
   exchange: "⇄",
+  hand: "★",
 };
 
 const hhmm = (d: Date) =>
@@ -87,7 +90,7 @@ export default function EventLog({
               </span>
               <div className="flex-1 min-w-0">
                 <p
-                  className={`text-sm truncate ${
+                  className={`text-sm leading-snug line-clamp-2 ${
                     state === "removed"
                       ? "text-white/50 line-through decoration-white/40"
                       : state === "adjusted"

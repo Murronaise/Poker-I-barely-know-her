@@ -26,6 +26,7 @@ import SideBets from "@/components/SideBets";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
+import { newestFirst } from "@/lib/live-game-store";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
   spectatorTimeLeft,
@@ -233,6 +234,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
   level: "level",
   undo: "undo",
   exchange: "rebuy",
+  hand: "balanced",
 };
 
 /**
@@ -243,7 +245,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
 function useSpectatorSounds(events: { id: number; type: string }[] | undefined) {
   const lastSeen = useRef<number | null>(null);
   useEffect(() => {
-    preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "drumroll", "seat", "dealer"]);
+    preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "drumroll", "seat", "dealer", "balanced"]);
   }, []);
   useEffect(() => {
     if (!events) return;
@@ -252,7 +254,7 @@ function useSpectatorSounds(events: { id: number; type: string }[] | undefined) 
       lastSeen.current = maxId;
       return;
     }
-    const fresh = events.filter((e) => e.id > (lastSeen.current ?? 0)).slice(-3);
+    const fresh = newestFirst(events.filter((e) => e.id > (lastSeen.current ?? 0))).slice(0, 3).reverse();
     fresh.forEach((e, i) => {
       const cue = EVENT_CUES[e.type];
       if (cue) playSound(cue, { delay: i * 0.25 });
@@ -335,7 +337,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   // Blind schedule, when the host set one (older snapshots have none).
   const onBreak = isOnBreak(snapshot.schedule);
   const lastChange = feed.row.updatedAtMs;
-  const events = [...snapshot.events].reverse().slice(0, 30);
+  const events = newestFirst(snapshot.events).slice(0, 30);
   const venue = snapshot.meta?.venue;
 
   const fade = (i: number) =>
@@ -363,7 +365,9 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           ? "text-cyan-400"
           : type === "undo"
             ? "text-yellow-400"
-            : "text-white/55";
+            : type === "hand"
+              ? "text-amber-300"
+              : "text-white/55";
 
   const crawl = events.slice(0, 5).map((ev) => ({ key: String(ev.id), text: ev.label, tone: eventColor(ev.type) }));
   const clockText = clock(seconds);
@@ -567,7 +571,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               {events.map((ev, i) => {
                 const color = eventColor(ev.type);
                 const icon =
-                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : "·";
+                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : ev.type === "hand" ? "★" : "·";
                 const ts = Date.parse(ev.ts);
                 const newest = i === 0;
                 return (
@@ -581,7 +585,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                       <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]" />
                     )}
                     <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
-                    <p className={`flex-1 min-w-0 text-sm truncate ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
+                    <p className={`flex-1 min-w-0 text-sm line-clamp-2 ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
                     {newest && (
                       <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
                         Just in

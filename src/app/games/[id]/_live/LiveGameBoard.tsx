@@ -20,6 +20,7 @@ import {
   ChevronDown,
   Spade,
   BookOpen,
+  Crown,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
@@ -69,6 +70,9 @@ import CountUpSheet from "./CountUpSheet";
 import { countUp } from "./countUp";
 import HandHelperSheet from "./HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "./handHelper";
+import WhoWinsSheet from "./WhoWinsSheet";
+import { createShowdown, type ShowdownState } from "./showdown";
+import { findNightHand, nightHandLabel, type NightHand } from "@/lib/hand-of-the-night";
 import ChipRequestsPanel from "./ChipRequestsPanel";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
@@ -299,6 +303,11 @@ export default function LiveGameBoard({
   // HH3: owned here (not inside the sheet) so closing/reopening the sheet
   // mid-hand doesn't throw away the cards you've already entered.
   const [handHelperDraft, setHandHelperDraft] = useState<HandHelperState>(createHandHelperDraft);
+  // Same for "Who wins?". The only part of it that's ever saved is a hand the
+  // host picks as Hand of the Night, which goes in the log like anything else.
+  const [showWhoWins, setShowWhoWins] = useState(false);
+  const [showdown, setShowdown] = useState<ShowdownState>(createShowdown);
+  const nightHand = useMemo(() => findNightHand(events.map((e) => ({ ...e, at: e.ts.getTime() }))), [events]);
   const [showHelp, setShowHelp] = useState(false);
   // "Add player" dialog (late arrivals), see addPlayerMidGame.
   const [showAddPlayer, setShowAddPlayer] = useState(false);
@@ -591,7 +600,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -610,7 +619,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, hostTool]);
 
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
@@ -682,6 +691,11 @@ export default function LiveGameBoard({
       label: undoCashOutLabel(name, player?.cashOut ?? null),
       ...(bust ? { reverts: bust.id } : {}),
     });
+  };
+
+  const saveNightHand = (hand: NightHand) => {
+    playSound("balanced");
+    addEvent({ type: "hand", player: hand.player, label: nightHandLabel(hand) });
   };
 
   const rebuyPlayer = (name: string, amount: number) => {
@@ -1405,7 +1419,7 @@ export default function LiveGameBoard({
               title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Armchair size={12} /> <span className="sr-only lg:not-sr-only">Seats</span>
+              <Armchair size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Seats</span>
             </button>
             <button
               onClick={() =>
@@ -1414,7 +1428,7 @@ export default function LiveGameBoard({
               title="Count chips to fill in cash-outs"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Coins size={12} /> <span className="sr-only lg:not-sr-only">Chips</span>
+              <Coins size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Chips</span>
             </button>
             <span className="hidden md:inline-flex">
               <TvCastButton gameId={gameId} />
@@ -1424,7 +1438,14 @@ export default function LiveGameBoard({
               title="Check your hand privately — your cards never leave this device"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Spade size={12} /> <span className="sr-only lg:not-sr-only whitespace-nowrap">Hand Helper</span>
+              <Spade size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only whitespace-nowrap">Hand Helper</span>
+            </button>
+            <button
+              onClick={() => setShowWhoWins(true)}
+              title="Put in the cards people have turned over and see who has the best hand"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+            >
+              <Crown size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only whitespace-nowrap">Who wins?</span>
             </button>
             <button
               onClick={openAddPlayer}
@@ -1438,7 +1459,7 @@ export default function LiveGameBoard({
               title="Settle an argument: how Omaha's rules actually work"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <BookOpen size={12} /> <span className="sr-only lg:not-sr-only">Rules</span>
+              <BookOpen size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Rules</span>
             </Link>
             {/* Phones only — Seats/Chips/TV/Add/Rules above are `hidden md:inline-flex`,
                 so below md they'd otherwise vanish with no replacement. */}
@@ -1450,6 +1471,7 @@ export default function LiveGameBoard({
               onAddPlayer={openAddPlayer}
               onTv={() => setShowTv(true)}
               onHandHelper={() => setShowHandHelper(true)}
+              onWhoWins={() => setShowWhoWins(true)}
             />
           </div>
         </div>
@@ -1686,6 +1708,22 @@ export default function LiveGameBoard({
             onDraftChange={setHandHelperDraft}
             playersIn={players.filter((p) => p.cashOut === null).length}
             onClose={() => setShowHandHelper(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showWhoWins && (
+          <WhoWinsSheet
+            draft={showdown}
+            onDraftChange={setShowdown}
+            // Whoever just lost may already be marked bust, so they're still here, last.
+            players={[...players].sort((a, b) => Number(a.cashOut !== null) - Number(b.cashOut !== null))}
+            helper={handHelperDraft}
+            best={nightHand?.hand ?? null}
+            onSaveBest={saveNightHand}
+            onUndoBest={() => nightHand && applyCorrection(nightHand.id, "unhand")}
+            onClose={() => setShowWhoWins(false)}
           />
         )}
       </AnimatePresence>

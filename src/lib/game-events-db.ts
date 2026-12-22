@@ -11,6 +11,7 @@
 // the history page for an older game that has no log at all.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { nightHandWords, savedNightHand } from "@/lib/hand-of-the-night";
 
 const TABLE = "game_events";
 
@@ -50,10 +51,9 @@ const toPence = (n: number | undefined): number | null =>
 
 /**
  * Save one finished game's event log, best-effort. Inserts rows one at a
- * time, in order, so that by the time an "undo" event is reached (which
- * always corrects something earlier in the same array — see corrections.ts)
- * the row it points at already has a real database id to link
- * `reverts_event_id` to. A handful of sequential inserts is fine here: this
+ * time, oldest first (the live table keeps its log newest first), so that by
+ * the time an "undo" event is reached the row it points at already has a real
+ * database id to link `reverts_event_id` to. A handful of sequential inserts is fine here: this
  * runs once per finished game, after the money-critical save has already
  * succeeded, never blocking anything the player is waiting on.
  *
@@ -88,7 +88,7 @@ export async function saveGameEventLog(
     for (const r of (stored ?? []) as Pick<GameEventRow, "id" | "event_type" | "player_name" | "label" | "occurred_at">[]) {
       already.set(keyOf(r.event_type, r.player_name, r.label, Date.parse(r.occurred_at)), r.id);
     }
-    for (const ev of events) {
+    for (const ev of [...events].sort((a, b) => a.id - b.id)) {
       const existingId = already.get(keyOf(ev.type, ev.player ?? null, ev.label, ev.ts.getTime()));
       if (existingId !== undefined) {
         idMap.set(ev.id, existingId);
@@ -229,6 +229,7 @@ export function describeGameEventRow(
       };
     case "undo": {
       const original = allRows.find((r) => r.id === row.reverts_event_id);
+      if (original?.event_type === "hand") return null;
       return {
         boldText: `${name}'s`,
         suffix: ` ${originalNoun(original?.event_type ?? "")} undone`,
@@ -251,6 +252,19 @@ export function describeGameEventRow(
         amountColor: null,
         signPrefix: "",
       };
+    case "hand": {
+      // The host can change their mind all night: only the one that counts is shown.
+      const best = savedNightHand(allRows);
+      if (best?.id !== row.id) return null;
+      return {
+        boldText: name,
+        suffix: ` had the Hand of the Night: ${nightHandWords(best.hand)}`,
+        dimmed: false,
+        amountPence: null,
+        amountColor: null,
+        signPrefix: "",
+      };
+    }
     default:
       return null;
   }

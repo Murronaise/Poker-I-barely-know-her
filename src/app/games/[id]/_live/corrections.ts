@@ -7,7 +7,7 @@ import type { GameEvent, PlayerState } from "./types";
 // changed by that much; without it the original was reversed outright.
 // Everything here is pure; LiveGameBoard applies the plan.
 
-export type CorrectionKind = "remove" | "amount" | "unbust";
+export type CorrectionKind = "remove" | "amount" | "unbust" | "unhand";
 
 export type EventState = "active" | "removed" | "adjusted";
 
@@ -19,6 +19,7 @@ const round2 = (n: number) => Number(n.toFixed(2));
 export function actionsFor(ev: GameEvent): CorrectionKind[] {
   if (MONEY_TYPES.includes(ev.type)) return ["remove", "amount"];
   if (ev.type === "bust") return ["unbust"];
+  if (ev.type === "hand") return ["unhand"];
   return [];
 }
 
@@ -79,6 +80,7 @@ export function blockedReason(
   }
   const player = players.find((p) => p.name === ev.player);
   if (!player) return "That player is no longer on the table.";
+  if (ev.type === "hand") return null;
 
   if (ev.type === "bust") {
     if (player.cashOut === null) return `${player.name} is already back at the table.`;
@@ -130,6 +132,15 @@ export function planCorrection(
       patch: { cashOut: null },
       event: { type: "undo", player: name, reverts: ev.id, label: `${name} bust undone` },
       summary: `${name} is back in`,
+    };
+  }
+  if (kind === "unhand") {
+    return {
+      ok: true,
+      player: name,
+      patch: {},
+      event: { type: "undo", player: name, reverts: ev.id, label: `${name}'s Hand of the Night taken back` },
+      summary: "Hand of the Night taken back",
     };
   }
 

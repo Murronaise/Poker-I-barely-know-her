@@ -117,6 +117,7 @@ export default function HowItWorksPage() {
                 points={[
                   "Every tap goes in a log, so a slip can be fixed afterwards.",
                   "Your result is what you cashed out, minus what you put in.",
+                  "Not sure who won a hand? The host taps in the cards people have shown, and the app names the winner and says why. The best one can be saved as Hand of the Night.",
                   "Brought a mate? The host can add them as a guest for the night.",
                   "The clock can go on the TV, so the whole table can see the blinds.",
                   "When the host ends the game, the last screen names the winner, and everyone can react with an emoji.",

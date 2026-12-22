@@ -184,7 +184,8 @@ export type LiveGameSnapshot = {
     /** "join": a player added part way through, `amount` = their buy-in. */
     /** "seats": the host drew seats (v3+). */
     /** "exchange": a confirmed chip-count exchange request (v3+, see chip-requests.ts). */
-    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats" | "exchange";
+    /** "hand": the host picked tonight's Hand of the Night (v3+, see hand-of-the-night.ts). */
+    type: "rebuy" | "bust" | "level" | "undo" | "start" | "buyin" | "join" | "seats" | "exchange" | "hand";
     player?: string;
     amount?: number;
     /**
@@ -264,6 +265,15 @@ export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
   const sched = schedule === undefined ? null : parseScheduleState(schedule);
   if (sched) out.schedule = sched;
   return out;
+}
+
+/**
+ * The log with the latest first, for the watch page and the TV. The table keeps
+ * it that way round, so turning it over again shows the start of the night
+ * forever: sort by id instead of trusting the order.
+ */
+export function newestFirst<E extends { id: number }>(events: readonly E[]): E[] {
+  return [...events].sort((a, b) => b.id - a.id);
 }
 
 /** True for an admin test game (see `meta.test`). */

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "lucide-react";
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
+import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot, useLiveGameFeed } from "@/lib/live-spectator";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
@@ -43,6 +44,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
   join: "join",
   level: "level",
   undo: "undo",
+  hand: "balanced",
 };
 
 /**
@@ -53,7 +55,7 @@ function useTvSounds(events: { id: number; type: string }[] | undefined, seconds
   const lastSeen = useRef<number | null>(null);
   const prevSeconds = useRef<number | null>(null);
   useEffect(() => {
-    preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "warning"]);
+    preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "warning", "balanced"]);
   }, []);
   useEffect(() => {
     if (!events) return;
@@ -62,7 +64,7 @@ function useTvSounds(events: { id: number; type: string }[] | undefined, seconds
       lastSeen.current = maxId;
       return;
     }
-    const fresh = events.filter((e) => e.id > (lastSeen.current ?? 0)).slice(-3);
+    const fresh = newestFirst(events.filter((e) => e.id > (lastSeen.current ?? 0))).slice(0, 3).reverse();
     fresh.forEach((e, i) => {
       const cue = EVENT_CUES[e.type];
       if (cue) playSound(cue, { delay: i * 0.25 });
@@ -297,7 +299,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const expired = seconds === 0;
   const paused = !running;
   const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
-  const events = [...snapshot.events].reverse().slice(0, 6);
+  const events = newestFirst(snapshot.events).slice(0, 6);
   const venue = snapshot.meta?.venue;
   // Blind schedule, when the host set one (without it the next level doubles).
   const onBreak = isOnBreak(snapshot.schedule);
@@ -317,7 +319,9 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           ? "text-cyan-300"
           : type === "undo"
             ? "text-yellow-300"
-            : "text-white/55";
+            : type === "hand"
+              ? "text-amber-300"
+              : "text-white/55";
 
   // The crawl repeats the essentials so a glance at the bottom of the screen
   // is enough: level, blinds, players, pot, then the last few events.
@@ -508,7 +512,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                       <Skull className={`h-[min(2.4vw,4vh)] w-[min(2.4vw,4vh)] shrink-0 ${color}`} />
                     ) : (
                       <span aria-hidden className={`shrink-0 w-[2ch] text-center font-black text-[min(2.4vw,4vh)] ${color}`}>
-                        {ev.type === "rebuy" ? "+" : ev.type === "buyin" || ev.type === "join" ? "£" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : "·"}
+                        {ev.type === "rebuy" ? "+" : ev.type === "buyin" || ev.type === "join" ? "£" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "hand" ? "★" : "·"}
                       </span>
                     )}
                     <p className={`flex-1 min-w-0 line-clamp-2 leading-tight font-bold text-[min(2vw,3.4vh)] ${newest ? "text-white" : "text-white/70"}`}>

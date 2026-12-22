@@ -121,6 +121,16 @@ export default function EventCorrectionSheet({
                 <Undo2 size={16} /> Un-bust
               </button>
             )}
+            {actions.includes("unhand") && (
+              <button
+                type="button"
+                disabled={blocked !== null}
+                onClick={() => run("unhand")}
+                className={`${btn} border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60`}
+              >
+                <Undo2 size={16} /> Take it back
+              </button>
+            )}
             {actions.includes("amount") &&
               (editing ? (
                 <form
@@ -170,7 +180,9 @@ export default function EventCorrectionSheet({
               </button>
             )}
             <p className="text-xs text-white/60 leading-relaxed">
-              The event stays in the log. A correction line is added to it and the totals update.
+              {event.type === "hand"
+                ? "The line stays in the log, marked as undone."
+                : "The event stays in the log. A correction line is added to it and the totals update."}
             </p>
           </div>
         )}

@@ -25,6 +25,8 @@ import type { SideBet } from "@/lib/side-bets-db";
 import StackTimelineChart from "@/components/StackTimelineChart";
 import type { StackTimeline } from "@/lib/stack-timeline";
 import StoryOfTheNightCard from "@/components/StoryOfTheNight";
+import HandOfTheNight from "@/components/HandOfTheNight";
+import { savedNightHand } from "@/lib/hand-of-the-night";
 import AfterGameChecklist from "@/components/AfterGameChecklist";
 import { type GameEventRow } from "@/lib/game-events-db";
 import { type StoryOfTheNight } from "@/lib/story-of-night";
@@ -201,6 +203,7 @@ export default function GameHistoryDetails({
   sideBets,
   reactions,
 }: GameHistoryDetailsProps) {
+  const nightHand = savedNightHand(eventLog)?.hand;
   const [activeTab, setActiveTab] = useState<"standings" | "payments">(initialTab);
   const settledPlayers = new Set(settledPlayersList);
   // Made when an admin opens the page, so the share sheet can open on the tap.
@@ -752,6 +755,7 @@ export default function GameHistoryDetails({
     </div>
     {afterResults}
     <GameReactions gameId={game.id} initialReactions={reactions} />
+    {nightHand && <HandOfTheNight hand={nightHand} avatarUrl={avatarMap[nightHand.player]} />}
     <StoryOfTheNightCard story={story} />
     <StackTimelineChart timeline={stackTimeline} />
     <SideBets

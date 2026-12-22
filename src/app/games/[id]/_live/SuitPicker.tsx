@@ -25,7 +25,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Club, Diamond, Heart, Spade } from "lucide-react";
 import { cardKey, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
-import PlayingCard from "./PlayingCard";
+import PlayingCard from "@/components/PlayingCard";
 
 // Ascending — 2 through Ace — matching how ranks read everywhere else in
 // this UI. (poker-hand.ts's own rank numbers are unaffected: 14 still means

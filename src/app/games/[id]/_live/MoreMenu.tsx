@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, BookOpen, Coins, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -20,6 +20,7 @@ export default function MoreMenu({
   onAddPlayer,
   onTv,
   onHandHelper,
+  onWhoWins,
 }: {
   /** Next Level only makes sense once the current level has run out. */
   expired: boolean;
@@ -29,6 +30,7 @@ export default function MoreMenu({
   onAddPlayer: () => void;
   onTv: () => void;
   onHandHelper: () => void;
+  onWhoWins: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -119,6 +121,9 @@ export default function MoreMenu({
             </button>
             <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
               <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
+            </button>
+            <button type="button" role="menuitem" onClick={pick(onWhoWins)} className={item}>
+              <span className={well}><Crown size={14} className="text-amber-300" /></span> Who wins?
             </button>
             <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
               <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player

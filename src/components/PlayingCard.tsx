@@ -1,7 +1,8 @@
 "use client";
 
 // HH1: a face-up playing card (or an empty/placeholder slot), used by the
-// hand helper's hole-card and board rows and by its card picker. Visually a
+// Hand Helper, "Who wins?" and their card picker, and for the Hand of the
+// Night on a game's results. Visually a
 // companion to DealAnimation's card BACK: same rounded corners and neon
 // green frame, but face up with a real rank + suit so it reads instantly at
 // a glance during a live hand. Felt-and-rail redesign: face-up cards sit on
