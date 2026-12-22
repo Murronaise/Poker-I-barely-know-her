@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, hasNoRealEmail, inviteMessage, inviteState, playInvite } from "./invites";
+
+type Row = Record<string, unknown>;
+const NOW = new Date("2026-12-22T12:00:00Z");
+const later = (days: number, ms = 0) => new Date(NOW.getTime() + days * 86_400_000 + ms);
+
+// Just enough of Supabase for invites.ts: filters, one update at a time, and the
+// account calls. `users` rows stand in for both accounts and profiles.
+function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
+  const tables: Record<string, Row[]> = { users, player_invites: [] };
+  const from = (table: string) => {
+    const tests: ((r: Row) => boolean)[] = [];
+    let patch: Row | null = null;
+    const run = () => {
+      const hit = tables[table].filter((r) => tests.every((t) => t(r)));
+      if (patch) hit.forEach((r) => Object.assign(r, patch));
+      return hit.map((r) => ({ ...r }));
+    };
+    const q = {
+      select: () => q,
+      update: (p: Row) => ((patch = p), q),
+      eq: (k: string, v: unknown) => (tests.push((r) => r[k] === v), q),
+      is: (k: string, v: null) => (tests.push((r) => (r[k] ?? null) === v), q),
+      gt: (k: string, v: string) => (tests.push((r) => String(r[k]) > v), q),
+      ilike: (k: string, v: string) => (tests.push((r) => String(r[k]).toLowerCase() === v.replace(/\\(.)/g, "$1").toLowerCase()), q),
+      insert: async (r: Row) => (tables[table].push({ id: `i${tables[table].length + 1}`, used_at: null, cancelled_at: null, ...r }), { error: null }),
+      maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
+      then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: run(), error: null }).then(ok),
+    };
+    return q;
+  };
+  const admin = {
+    getUserById: async (id: string) => ({ data: { user: users.find((u) => u.user_id === id) ?? null }, error: null }),
+    createUser: async (u: { email: string; user_metadata: { player_name: string } }) => {
+      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: u.user_metadata.player_name, is_admin: false });
+      return { data: {}, error: null };
+    },
+    generateLink: async ({ email }: { email: string }) =>
+      opts.signInFails ? { data: null, error: { message: "down" } } : { data: { properties: { hashed_token: `login:${email}` } }, error: null },
+  };
+  return { sb: { from, auth: { admin } } as unknown as SupabaseClient, tables };
+}
+const send = async (sb: SupabaseClient, playerName = "Jake", now = NOW) => {
+  const made = await createInvite(sb, { playerName, createdBy: "toby", now });
+  if (!made.ok) throw new Error(made.error);
+  return made;
+};
+
+describe("sending a link", () => {
+  it("never stores the code itself", async () => {
+    const { sb, tables } = makeDb();
+    const { code } = await send(sb);
+    expect(code).toHaveLength(22);
+    expect(JSON.stringify(tables.player_invites)).not.toContain(code);
+  });
+  it("stops the last one working", async () => {
+    const { sb } = makeDb();
+    const first = await send(sb);
+    const second = await send(sb, "jake");
+    expect(await playInvite(sb, first.code, NOW)).toMatchObject({ ok: false, status: 410 });
+    expect(await playInvite(sb, second.code, NOW)).toMatchObject({ ok: true });
+  });
+  it("won't make one for an admin", async () => {
+    const { sb, tables } = makeDb([{ user_id: "t", player_name: "Toby", is_admin: true, email: "t@x.y" }]);
+    expect(await createInvite(sb, { playerName: "toby", createdBy: "t", now: NOW })).toMatchObject({ ok: false, error: ADMIN_NEEDS_PASSWORD });
+    expect(tables.player_invites).toHaveLength(0);
+  });
+});
+
+describe("turning the card over", () => {
+  it("makes their account, under the name on the card", async () => {
+    const { sb, tables } = makeDb();
+    const { code } = await send(sb);
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: true, playerName: "Jake", isNew: true });
+    expect(tables.users).toHaveLength(1);
+    expect(tables.users[0]).toMatchObject({ player_name: "Jake", is_admin: false });
+    expect(hasNoRealEmail(String(tables.users[0].email))).toBe(true);
+  });
+  it("uses the account they already have", async () => {
+    const { sb, tables } = makeDb([{ user_id: "k", player_name: "Kai", is_admin: false, email: "kai@x.y" }]);
+    const { code } = await send(sb, "kai");
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: true, playerName: "Kai", isNew: false, tokenHash: "login:kai@x.y" });
+    expect(tables.users).toHaveLength(1);
+  });
+  it("only works once, even with two taps at the same moment", async () => {
+    const { sb } = makeDb();
+    const { code } = await send(sb);
+    const both = await Promise.all([playInvite(sb, code, NOW), playInvite(sb, code, NOW)]);
+    expect(both.filter((r) => r.ok)).toHaveLength(1);
+  });
+  it("isn't used up by looking at it", async () => {
+    const { sb } = makeDb();
+    const { code } = await send(sb);
+    for (let i = 0; i < 3; i++) expect((await findInvite(sb, code))?.used_at).toBeNull();
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: true });
+  });
+  it("runs out after seven days", async () => {
+    const { sb } = makeDb();
+    const a = await send(sb, "Jake");
+    const b = await send(sb, "Harry");
+    expect(await playInvite(sb, a.code, later(7, -1000))).toMatchObject({ ok: true });
+    expect(await playInvite(sb, b.code, later(7))).toMatchObject({ ok: false, status: 410 });
+  });
+  it("refuses someone who's been made an admin since", async () => {
+    const users: Row[] = [{ user_id: "k", player_name: "Kai", is_admin: false, email: "kai@x.y" }];
+    const { sb } = makeDb(users);
+    const { code } = await send(sb, "Kai");
+    users[0].is_admin = true;
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: false, status: 403 });
+  });
+  it("gives the link back if signing in fails", async () => {
+    const { sb, tables } = makeDb([], { signInFails: true });
+    const { code } = await send(sb);
+    await expect(playInvite(sb, code, NOW)).rejects.toThrow();
+    expect(tables.player_invites[0].used_at).toBeNull();
+  });
+  it.each(["", "nope", "a".repeat(22), "../../etc/passwd", "a".repeat(5000)])("doesn't know %s", async (code) => {
+    expect(await playInvite(makeDb().sb, code, NOW)).toMatchObject({ ok: false, status: 404 });
+  });
+});
+
+it("says what's happened to a link", () => {
+  const row = { used_at: null, cancelled_at: null, expires_at: later(7).toISOString() };
+  expect(inviteState(row, NOW)).toBe("ready");
+  expect(inviteState(row, later(7))).toBe("expired");
+  expect(inviteState({ ...row, cancelled_at: "x" }, NOW)).toBe("cancelled");
+  expect(inviteState({ ...row, used_at: "x", cancelled_at: "x" }, later(9))).toBe("used");
+});
+
+it("writes the message to suit the player", () => {
+  expect(inviteMessage("Jake", 4, false, "L")).toBe("Jake, this is your way into Poker Tracker. Your 4 nights are already on it. It's just for you, so don't pass it on.\n\nL");
+  expect(inviteMessage("Sam", 1, false, "L")).toContain("Your first night's already on it.");
+  expect(inviteMessage("Sam", 0, false, "L")).not.toContain("already");
+  expect(inviteMessage("Kai", 7, true, "L")).toContain("Kai, here's a new way into Poker Tracker. It's just for you");
+});
