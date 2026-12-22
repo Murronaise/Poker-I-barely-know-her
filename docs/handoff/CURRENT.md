@@ -3,10 +3,11 @@
 ## Live state
 
 - Live site: version 2.12.187 (`main` at `937ad21`), pushed and deployed.
-- Finished and tested but NOT pushed: 2.12.188 (visual tidy-ups) and 2.12.189 (visual
-  round 2). They're on branch `visual-round-2`, which is checked out in this folder.
-  The last full check on `a5174b5` passed: build, 755 tests, lint and types. Only files
-  in `docs/handoff` have changed since.
+- Finished and tested but NOT pushed: 2.12.188 (visual tidy-ups), 2.12.189 (visual
+  round 2) and 2.12.190 (voting before log-in, the End Game list). They're on branch
+  `visual-round-2`, which is checked out in this folder. The last full check on
+  `9d184a7` passed: build, 808 tests, lint and types. Only the changelog and
+  `docs/handoff` have changed since.
 
 ## In progress
 
@@ -33,8 +34,10 @@
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.188 and 2.12.189. He was asked again on 22 December and hasn't
-  answered; before that he said "Not yet".
+- "Push it" for 2.12.188, 2.12.189 and 2.12.190 together. He was asked on 22 December
+  once 190 was finished; before that he said "Not yet".
+- Not tested for voting: signing up with a new account (the link back is carried through,
+  but only logging in was tried), and either new screen on a real phone.
 - A practice game on two phones, and trying the recap on his own phone, before Friday
   25 December.
 - Whether the "Tonight" host screen needs a real "not live yet" state, or should be a step
