@@ -91,6 +91,20 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   across the app until New Year. Show him a design first. It should switch itself on and off
   by date (test with the date moved on, so it's sure to go), keep still for people who have
   animations turned off, and never get in the way of the live table.
+- [ ] **5.9 Personal invites (M, Toby's pick, 22 December).** He taps a player's name and
+  sends them a private link on WhatsApp. They tap it and they're in as themselves, with their
+  past results already linked. Show a design first. Only an admin can make a link (checked on
+  the server), and each one works once and runs out. WhatsApp opens links by itself to draw
+  the preview, so a link must only be used up by a button press on the page. Needs a database
+  change, so ask before applying it.
+- [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
+  mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other
+  vote and shows that the host added it; if the player then votes, theirs replaces it. Show a
+  design first. Votes are stored against an account today, so players without one need a
+  database change (ask first).
+- [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
+  backs on the live table. The festive look (5.8) could be the first, then Halloween and
+  birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.
 
 ---
 
