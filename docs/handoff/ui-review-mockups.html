@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Poker UI review mock-ups</title>
+<meta name="claude:search" content="Phone-size mock-ups of suggested changes to a home poker night app. Try a working Omaha hand helper with quick card entry and a win chance, count up cash-outs at the end of a game, compare player cards, see an easier signed-out vote and a smoother page change. Dark green felt look with neon accents.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0E1117;--ink:#f3f6f4;--dim:#b3bdb8;--g:#39FF14;--c:#22d3ee;--r:#ff6b85;--line:rgba(255,255,255,.13);--felt:radial-gradient(ellipse at 50% 0%,rgba(22,101,52,.5),rgba(8,30,17,.55) 55%,rgba(0,0,0,.55)),#0a0d0b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:radial-gradient(ellipse 90% 520px at 50% 0,#12331d,transparent) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:900;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(25px,6vw,34px);line-height:1.1;font-weight:850;margin:0 0 8px;letter-spacing:-.015em}
+p{margin:0 0 10px}
+header,section{max-width:1040px;margin:auto;padding:32px 16px}
+header{padding-bottom:0}
+header p{max-width:60ch;color:var(--dim)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:99px;padding:9px 15px;min-height:44px;font-weight:600;font-size:15px;display:flex;align-items:center}
+section{display:grid;gap:18px;border-top:1px solid var(--line);margin-top:20px}
+.why{color:var(--dim);max-width:62ch}
+.why b,.notes b{color:var(--ink)}
+.notes{margin:0;padding:0;list-style:none;display:grid;gap:10px;align-content:start;max-width:60ch;color:var(--dim)}
+.notes li{padding-left:22px;position:relative}
+.notes li::before{content:"♠";position:absolute;left:0;color:var(--g)}
+@media(min-width:760px){section{grid-template-columns:375px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:44px}section>.stage{grid-row:1/3}}
+
+/* the phone panel */
+.app{width:100%;max-width:375px;margin-inline:auto;background:var(--felt);border:5px solid #14100c;border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.55);position:relative;overflow:clip}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px}
+.bar b{font-size:18px;font-weight:850;margin-right:auto}
+.pill{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);padding:0 13px;font-weight:650;font-size:14px}
+.pill[aria-pressed=true]{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.1)}
+.well{margin:0 11px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:9px 11px 10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.row{display:flex;gap:7px}
+.lab{font-size:13px;font-weight:650;color:var(--dim);margin:0 0 6px;display:flex;justify-content:space-between}
+.row+.lab{margin-top:11px}
+.slot{flex:0 1 54px;height:68px;border-radius:9px;border:1.5px dashed rgba(255,255,255,.2);background:rgba(0,0,0,.4);padding:0;display:grid;place-items:center;color:rgba(255,255,255,.28);font-size:20px;position:relative}
+.slot.on{border:2px solid var(--g);box-shadow:0 0 16px rgba(57,255,20,.4);color:var(--g)}
+.slot.full{border:1.5px solid rgba(0,0,0,.25);background:linear-gradient(160deg,#fdfdf9,#efefe7 45%,#dcdcd2);box-shadow:0 2px 0 rgba(0,0,0,.45),0 6px 12px -2px rgba(0,0,0,.6);color:#14171c}
+.slot.full.red{color:#c81e3e}
+.slot.full.on{outline:3px solid var(--g);outline-offset:2px}
+.slot.back{background:repeating-linear-gradient(45deg,#14532d 0 5px,#0f3f22 5px 10px);border:3px solid #e9efe9;color:transparent}
+.slot.back *{visibility:hidden}
+.new{animation:deal .22s ease-out}
+@keyframes deal{from{transform:translateY(-14px) rotate(-7deg) scale(.86);opacity:.2}}
+.face{display:grid;justify-items:center;line-height:1;font-weight:900;font-size:22px;gap:3px}
+.face i{font-style:normal;font-size:19px;font-weight:400}
+.red{color:#c81e3e}
+.mini{width:42px;height:54px;border-radius:7px;background:linear-gradient(165deg,#fdfdf9,#e4e4dc);color:#14171c;display:grid;place-items:center;border:0;flex:none}
+.mini .face{font-size:18px;gap:2px}.mini .face i{font-size:15px}
+.mini.red{color:#c81e3e}
+.mini.own{box-shadow:0 0 0 2.5px var(--g),0 0 12px rgba(57,255,20,.45)}
+#res{padding:12px 16px 2px;min-height:262px}
+.may{font-size:15px;line-height:1.4;margin:0 0 9px}
+.may small{display:block;font-size:13px;font-weight:650;color:var(--dim)}
+.may b{font-weight:800}
+.kind{font-size:23px;line-height:1.15;font-weight:850;margin-bottom:9px}
+.five{display:flex;gap:7px;align-items:center;margin-bottom:11px}
+.trap{border-radius:13px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);padding:9px 12px;font-size:14.5px;line-height:1.4;margin:0 0 11px}
+.odds{display:flex;align-items:center;gap:9px;font-size:15px}
+.odds strong{font-size:31px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.step{margin-left:auto;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35)}
+.step button{width:44px;height:44px;border:0;background:none;font-size:22px;font-weight:700;color:var(--g)}
+.step span{min-width:58px;text-align:center;font-weight:750;font-size:14.5px;white-space:nowrap}
+.odds>span:not(.step){font-size:14px;line-height:1.15;color:var(--dim)}
+.own-key{font-size:13px;line-height:1.2;color:var(--dim);margin-left:auto}
+.own-key b{color:var(--g)}
+.meter{height:9px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:7px 0 11px}
+.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#39FF14);transition:width .35s ease-out}
+.list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:14.5px}
+.list li{display:flex;gap:8px;align-items:baseline}
+.list span{color:var(--dim);flex:1}
+.list em{font-style:normal;font-weight:750}
+.sub{font-size:13px;font-weight:650;color:var(--dim);margin:0 0 4px}
+.wait{color:var(--dim);padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center;font-size:15px}
+#mid{position:relative}#mid.shut #res{visibility:hidden}
+#peek{position:absolute;inset:13px 12px 12px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:14px;color:var(--dim);background:rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#peek b{color:var(--ink);font-size:19px}#peek.see{opacity:0}
+#dock{position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,#0b1c12,#08120c 40%);border-top:1px solid var(--line);border-radius:0 0 22px 22px;padding:9px 11px 12px}
+.ask{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin:0 3px 7px;font-weight:750;font-size:15px}
+.ask button{border:0;background:none;color:var(--c);font-weight:650;min-height:44px;margin:-6px 0;padding:0 6px;font-size:15px}
+.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.suits button{height:60px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.35));font-size:31px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.suits .r{color:#ff5c7a}
+.suits [aria-expanded=true]{border-color:var(--g);box-shadow:0 0 18px rgba(57,255,20,.35)}
+.ranks{position:absolute;left:0;right:0;bottom:100%;padding:12px 11px 10px;background:linear-gradient(180deg,rgba(10,24,15,.97),#08120c);border-top:1px solid var(--line);box-shadow:0 -16px 30px rgba(0,0,0,.55);display:grid;grid-template-columns:repeat(7,1fr);gap:5px;animation:up .16s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.ranks button{height:50px;border:0;border-radius:8px;background:linear-gradient(160deg,#fdfdf9,#dcdcd2);color:#14171c;font-size:20px;font-weight:900;padding:0}
+.ranks button.red{color:#c81e3e}
+.ranks button:disabled{opacity:.28;text-decoration:line-through}
+.go{width:100%;min-height:52px;border-radius:14px;border:2px solid rgba(57,255,20,.6);background:linear-gradient(180deg,rgba(57,255,20,.24),rgba(57,255,20,.08));color:var(--g);font-weight:850;font-size:17px}
+.go:disabled{border-color:var(--line);background:rgba(255,255,255,.05);color:var(--dim)}
+#fly{position:fixed;z-index:50;pointer-events:none;border-radius:12px;background:rgba(14,17,23,.95);border:1px solid var(--line);padding:3px;display:flex;flex-direction:column-reverse;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#fly span{border-radius:6px;background:linear-gradient(160deg,#fdfdf9,#dcdcd2);color:#14171c;font-weight:900;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border:1px solid rgba(0,0,0,.25);line-height:1}
+#fly.red span{color:#c81e3e}
+#fly .hit{box-shadow:0 0 0 2.5px var(--g),0 0 16px rgba(57,255,20,.6);z-index:1}
+#fly .off{opacity:.3}
+#big{position:fixed;z-index:51;pointer-events:none;width:64px;height:88px;border-radius:11px;background:linear-gradient(160deg,#fdfdf9,#dcdcd2);display:grid;place-items:center;color:#14171c;box-shadow:0 0 0 3px var(--g),0 12px 30px rgba(0,0,0,.7)}
+#big.red{color:#c81e3e}#big .face{font-size:30px}#big .face i{font-size:26px}
+.try{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:375px;margin:0 auto 12px}
+#taps{max-width:375px;margin:12px auto 0;text-align:center;color:var(--dim);font-size:15px;min-height:24px}
+#taps b{color:var(--g)}
+
+/* end of game */
+.sum{padding:16px 16px 12px}
+.sum strong{display:block;font-size:35px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.sum span{color:var(--dim);font-size:15px}
+.ok strong{color:var(--g)}.over strong{color:var(--r)}
+.over .meter i{background:var(--r)}
+.who{display:flex;align-items:center;gap:11px;padding:8px 14px;border-top:1px solid rgba(255,255,255,.08);min-height:62px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:850;background:#17402a;border:1.5px solid rgba(57,255,20,.45)}
+.who div{flex:1;line-height:1.25}
+.who small{display:block;color:var(--dim);font-size:13.5px}
+.who input{width:104px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.5);text-align:right;padding:0 12px;font-size:18px;font-weight:750}
+.who input:focus{border-color:var(--g);outline:none;box-shadow:0 0 14px rgba(57,255,20,.3)}
+.who .use{border:0;background:none;color:var(--c);padding:0;min-height:44px;margin-bottom:-6px;white-space:nowrap;font-weight:650;font-size:14px;text-align:left}
+.bust{color:var(--dim);font-weight:700;width:104px;text-align:right;padding-right:12px}
+.who.gone{opacity:.62}
+.foot{padding:12px 14px 14px}
+.today{border-radius:14px;border:1px solid rgba(255,107,133,.5);background:rgba(255,107,133,.12);padding:11px 14px;font-size:15px;max-width:60ch}
+
+/* player cards */
+.pc{background:var(--felt);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--g);border-radius:17px;padding:14px;width:100%;max-width:343px;margin-inline:auto;position:relative}
+.cap{display:flex;justify-content:space-between;max-width:343px;margin:0 auto 7px;font-weight:750;font-size:15px}
+.cap span{color:var(--dim);font-weight:500}
+.pc .top{display:flex;align-items:center;gap:10px}
+.pc .top div{flex:1;line-height:1.2;font-weight:800;font-size:17px}
+.pc .top small{display:block;font-weight:650;color:var(--g);font-size:13px}
+.bx{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.bx label{font-size:12px;font-weight:700;color:var(--dim)}
+.bx label b{display:flex;justify-content:space-between;align-items:center;height:42px;margin-top:4px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.5);padding:0 10px;font-size:16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:13px;font-size:13px;font-weight:700;color:var(--dim)}
+.chips i{font-style:normal;border:1.5px dashed rgba(57,255,20,.6);border-radius:99px;color:var(--g);padding:0 13px;height:42px;display:flex;align-items:center;font-size:15px;font-weight:800;background:rgba(57,255,20,.07)}
+.net{font-weight:850;font-size:18px}
+.neg{color:var(--r)}
+.bb{border:1px solid var(--line);border-radius:10px;height:40px;padding:0 13px;display:flex;align-items:center;font-size:14px;font-weight:750;background:rgba(0,0,0,.35)}
+.gap{height:18px}
+
+/* voting flow */
+.flow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.flow>div{flex:0 0 250px;scroll-snap-align:start;background:var(--felt);border:4px solid #14100c;box-shadow:0 0 0 1px rgba(255,255,255,.08);border-radius:22px;padding:15px;min-height:236px;display:flex;flex-direction:column;gap:10px}
+.flow h3{margin:0;font-size:15px;color:var(--dim);font-weight:650}
+.flow .t{font-size:19px;font-weight:850;line-height:1.2}
+.flow .b{border-radius:12px;min-height:46px;display:grid;place-items:center;font-weight:800;border:1px solid var(--line);margin-top:auto}
+.flow .y{background:rgba(57,255,20,.16);border-color:rgba(57,255,20,.6);color:var(--g)}
+.flow .f{border-radius:10px;border:1px solid var(--line);height:42px;display:flex;align-items:center;padding:0 12px;color:var(--dim);background:rgba(0,0,0,.4);font-size:15px}
+.wide{grid-column:1/-1}
+@media(min-width:760px){.flow{margin:0;padding-inline:0}}
+
+/* page change demo */
+#pg{min-height:392px;padding:14px}
+#pg button.p{display:flex;width:100%;align-items:center;gap:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:15px;padding:10px 13px;margin-bottom:9px;font-weight:750;font-size:17px;text-align:left}
+#pg .p span:last-child{margin-left:auto;font-weight:800}
+.ph{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0E1117}
+.ph.s{width:46px;height:46px;font-size:18px}.ph.l{width:116px;height:116px;font-size:45px;margin:10px auto 12px}
+.pos{color:var(--g)}
+.nm{font-size:28px;font-weight:900;text-align:center;line-height:1.1}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+.tiles div{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:13px;padding:10px;font-size:13px;color:var(--dim)}
+.tiles b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}
+.tiles b.pos{color:var(--g)}.tiles b.neg{color:var(--r)}
+::view-transition-group(*){animation-duration:.32s}
+
+/* text size */
+.txt{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:13px 14px;max-width:375px;margin:0 auto 12px;width:100%}
+.txt .l{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.a1{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.5)}
+.a2{font-size:8px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.5)}
+.b1{font-size:13px;font-weight:650;color:rgba(255,255,255,.75)}
+.b2{font-size:12px;color:rgba(255,255,255,.72)}
+.txt b{font-size:18px}
+footer{max-width:1040px;margin:auto;padding:8px 16px 60px;color:var(--dim);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mock-ups to try</h1>
+  <p>Six ideas at phone size. The Hand Helper, the end-of-night count and the page change all work, so have a go. Names and amounts are made up.</p>
+  <nav aria-label="Mock-ups"><a href="#helper">Hand Helper</a><a href="#ending">Ending a game</a><a href="#cards">Player cards</a><a href="#voting">Voting</a><a href="#moving">Moving between pages</a><a href="#text">Text size</a></nav>
+</header>
+
+<section id="helper">
+  <div>
+    <h2>A quicker, clearer Hand Helper</h2>
+    <p class="why">Tap a suit, then a card. It moves to the next space by itself. Or hold a suit and slide up, as you can now.</p>
+  </div>
+  <div class="stage">
+    <div class="try" id="try"></div>
+    <div class="app" id="hh">
+      <div class="bar"><b>Hand Helper</b><button class="pill" id="variant" type="button">Omaha</button><button class="pill" id="cover" type="button" aria-pressed="false">Cover</button></div>
+      <div class="well" id="cardrows"></div>
+      <div id="low"><div id="mid"><div id="res" aria-live="polite"></div><button type="button" id="peek" hidden><span><b>Covered</b><br>Press and hold to peek</span></button></div>
+      <div id="dock"></div></div>
+    </div>
+    <p id="taps"></p>
+  </div>
+  <ul class="notes">
+    <li><b>The picker never closes.</b> A full hand is 18 taps or fewer, or 9 slides. Today it's 27 taps, or 9 taps and 9 slides.</li>
+    <li><b>Tap any card to change it.</b> Today only the last one can be removed.</li>
+    <li><b>It explains the Omaha trap.</b> Load “Looks like a flush” to see it.</li>
+    <li><b>A real win chance</b> replaces the strength bar, and it works before the flop too. Set how many players are still in.</li>
+    <li><b>Cover</b> turns your cards face down when the phone is lying on the table. Hold to peek.</li>
+  </ul>
+</section>
+
+<section id="ending">
+  <div>
+    <h2>End Game opens a count-up</h2>
+    <p class="why">Everyone on one screen. Type each stack and watch what's left fall to zero.</p>
+  </div>
+  <div class="stage"><div class="app" id="eg"></div></div>
+  <div>
+    <p class="sub">What the app says today if anyone is missing</p>
+    <p class="today">Missing Cash Out values for: Priya, Leo, Mia, Zoe. If they busted, hit BUST.</p>
+    <ul class="notes">
+      <li><b>Players can already send their own count</b> from the watch screen. Here it shows up next to their name, ready to use.</li>
+      <li><b>One person left?</b> It tells you what their stack should come to, so a miscount shows up straight away.</li>
+      <li><b>Too much counted?</b> The total turns red on the same screen, in place of a second “Who's wrong?” one.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cards">
+  <div>
+    <h2>Shorter player cards</h2>
+    <p class="why">Dropping the pennies puts all three rebuy buttons on one line, and the net moves up beside the name.</p>
+  </div>
+  <div class="stage" id="pcs"></div>
+  <ul class="notes">
+    <li><b>About 100px shorter for each player</b> on a narrow phone, and about half that on yours.</li>
+    <li><b>Seven players</b> would take roughly two and a half screens. Today it's three and a third.</li>
+  </ul>
+</section>
+
+<section id="voting">
+  <div class="wide">
+    <h2>A vote that survives logging in</h2>
+    <p class="why">Today a signed-out tap on Yes closes the sheet and says “You must be logged in to vote.” There's no button to log in, and the answer is lost.</p>
+  </div>
+  <div class="flow wide" tabindex="0" aria-label="Voting steps">
+    <div><h3>Tap a night</h3><div class="t">Friday 8 January</div><p>Can you make it?</p><div class="b y">Yes</div><div class="b" style="margin-top:0">Maybe</div></div>
+    <div><h3>Log in, once</h3><div class="t">Log in to save your Yes for Friday 8 January</div><div class="f">Email</div><div class="f">Password</div><div class="b y">Log in and vote</div></div>
+    <div><h3>Straight back</h3><div class="t">You're a Yes for Friday 8 January</div><p>5 others can make it so far.</p><div class="b">Undo</div></div>
+  </div>
+</section>
+
+<section id="moving">
+  <div>
+    <h2>Pages that flow into each other</h2>
+    <p class="why">Tap a player. Their photo glides up to become their profile, so you can see where you've gone.</p>
+  </div>
+  <div class="stage"><div class="app" id="pg"></div></div>
+  <ul class="notes">
+    <li>Phones that can't do this just change page as they do now.</li>
+    <li>It would also suit Games to results, and Leaderboards to a profile.</li>
+  </ul>
+</section>
+
+<section id="text">
+  <div>
+    <h2>Small text back up to 12px</h2>
+    <p class="why">The same row twice. Hold your phone at the distance you'd have it on game night.</p>
+  </div>
+  <div class="stage">
+    <p class="cap">Today <span>8 and 9px</span></p>
+    <div class="txt"><div class="l"><span class="a1">Best single night</span><b class="pos">+£86.40</b></div><div class="l"><span class="a2">Won 9 of 14 · 64% of nights</span><span class="a2">12 Dec</span></div></div>
+    <p class="cap">Suggested <span>12 and 13px</span></p>
+    <div class="txt"><div class="l"><span class="b1">Best single night</span><b class="pos">+£86.40</b></div><div class="l"><span class="b2">Won 9 of 14 · 64% of nights</span><span class="b2">12 Dec</span></div></div>
+  </div>
+  <ul class="notes"><li>An automatic check could then stop small text creeping back in.</li></ul>
+</section>
+
+<footer>The win chance deals 4,000 random hands each time a card changes, so it can wobble by a point or two.</footer>
+
+<script>
+/* ---- The app's own hand-ranking code, unchanged ---- */
+// Standalone, client-side poker hand evaluator for the live-game hand helper
+// (HH1). No Supabase, no network — pure functions over plain Card values so
+// this is easy to unit-test in isolation from any UI.
+//
+// The one rule that's easy to get wrong: Omaha requires EXACTLY 2 of the
+// player's 4 hole cards plus EXACTLY 3 of the board's cards. It is NOT
+// "best 5 of however many cards you have" the way Hold'em is — see
+// `bestOmahaHand` and the Omaha-specific tests in poker-hand.test.ts.
+const SUITS = ["s", "h", "d", "c"];
+const RANK_CHARS = {
+    11: "J",
+    12: "Q",
+    13: "K",
+    14: "A",
+};
+function rankLabel(rank) {
+    return RANK_CHARS[rank] ?? String(rank);
+}
+const SUIT_SYMBOLS = { s: "♠", h: "♥", d: "♦", c: "♣" };
+function suitSymbol(suit) {
+    return SUIT_SYMBOLS[suit];
+}
+function cardKey(card) {
+    return `${card.rank}${card.suit}`;
+}
+function fullDeck() {
+    const deck = [];
+    for (const suit of SUITS) {
+        for (let rank = 2; rank <= 14; rank++)
+            deck.push({ rank, suit });
+    }
+    return deck;
+}
+/** Cards from `deck` not present (by rank+suit) in any of `used`. */
+function unseenCards(used) {
+    const seen = new Set(used.flat().map(cardKey));
+    return fullDeck().filter((c) => !seen.has(cardKey(c)));
+}
+var HandCategory;
+(function (HandCategory) {
+    HandCategory[HandCategory["HighCard"] = 0] = "HighCard";
+    HandCategory[HandCategory["Pair"] = 1] = "Pair";
+    HandCategory[HandCategory["TwoPair"] = 2] = "TwoPair";
+    HandCategory[HandCategory["ThreeOfAKind"] = 3] = "ThreeOfAKind";
+    HandCategory[HandCategory["Straight"] = 4] = "Straight";
+    HandCategory[HandCategory["Flush"] = 5] = "Flush";
+    HandCategory[HandCategory["FullHouse"] = 6] = "FullHouse";
+    HandCategory[HandCategory["FourOfAKind"] = 7] = "FourOfAKind";
+    HandCategory[HandCategory["StraightFlush"] = 8] = "StraightFlush";
+})(HandCategory || (HandCategory = {}));
+const CATEGORY_NAMES = {
+    [HandCategory.HighCard]: "High Card",
+    [HandCategory.Pair]: "Pair",
+    [HandCategory.TwoPair]: "Two Pair",
+    [HandCategory.ThreeOfAKind]: "Three of a Kind",
+    [HandCategory.Straight]: "Straight",
+    [HandCategory.Flush]: "Flush",
+    [HandCategory.FullHouse]: "Full House",
+    [HandCategory.FourOfAKind]: "Four of a Kind",
+    [HandCategory.StraightFlush]: "Straight Flush",
+};
+function categoryName(category) {
+    return CATEGORY_NAMES[category];
+}
+/** -1 if a < b, 0 if equal, 1 if a > b. */
+function compareHandValues(a, b) {
+    if (a.category !== b.category)
+        return a.category < b.category ? -1 : 1;
+    const len = Math.max(a.tiebreak.length, b.tiebreak.length);
+    for (let i = 0; i < len; i++) {
+        const av = a.tiebreak[i] ?? 0;
+        const bv = b.tiebreak[i] ?? 0;
+        if (av !== bv)
+            return av < bv ? -1 : 1;
+    }
+    return 0;
+}
+function straightHighCard(distinctRanksDesc) {
+    if (distinctRanksDesc.length !== 5)
+        return null;
+    // Wheel: A-2-3-4-5, where the Ace plays low and the straight's high card is 5.
+    if (distinctRanksDesc[0] === 14 &&
+        distinctRanksDesc[1] === 5 &&
+        distinctRanksDesc[2] === 4 &&
+        distinctRanksDesc[3] === 3 &&
+        distinctRanksDesc[4] === 2) {
+        return 5; // wheel: 5-high straight
+    }
+    if (distinctRanksDesc[0] - distinctRanksDesc[4] === 4) {
+        return distinctRanksDesc[0];
+    }
+    return null;
+}
+/** Evaluate exactly 5 cards into a comparable HandValue. */
+function evaluate5(cards) {
+    if (cards.length !== 5) {
+        throw new Error(`evaluate5 requires exactly 5 cards, got ${cards.length}`);
+    }
+    const isFlush = cards.every((c) => c.suit === cards[0].suit);
+    const ranksDesc = [...cards.map((c) => c.rank)].sort((a, b) => b - a);
+    const distinctDesc = [...new Set(ranksDesc)].sort((a, b) => b - a);
+    const straightHigh = straightHighCard(distinctDesc);
+    const counts = new Map();
+    for (const r of ranksDesc)
+        counts.set(r, (counts.get(r) ?? 0) + 1);
+    // Groups sorted by count desc, then rank desc — e.g. quads before the kicker,
+    // trips before a higher pair that didn't make the full house, etc.
+    const groups = [...counts.entries()]
+        .map(([rank, count]) => ({ rank, count }))
+        .sort((a, b) => (b.count !== a.count ? b.count - a.count : b.rank - a.rank));
+    if (isFlush && straightHigh) {
+        return { category: HandCategory.StraightFlush, tiebreak: [straightHigh], cards };
+    }
+    if (groups[0].count === 4) {
+        const kicker = groups[1].rank;
+        return { category: HandCategory.FourOfAKind, tiebreak: [groups[0].rank, kicker], cards };
+    }
+    if (groups[0].count === 3 && groups[1]?.count === 2) {
+        return { category: HandCategory.FullHouse, tiebreak: [groups[0].rank, groups[1].rank], cards };
+    }
+    if (isFlush) {
+        return { category: HandCategory.Flush, tiebreak: ranksDesc, cards };
+    }
+    if (straightHigh) {
+        return { category: HandCategory.Straight, tiebreak: [straightHigh], cards };
+    }
+    if (groups[0].count === 3) {
+        const kickers = groups.slice(1).map((g) => g.rank);
+        return { category: HandCategory.ThreeOfAKind, tiebreak: [groups[0].rank, ...kickers], cards };
+    }
+    if (groups[0].count === 2 && groups[1]?.count === 2) {
+        const [hi, lo] = [groups[0].rank, groups[1].rank].sort((a, b) => b - a);
+        const kicker = groups[2].rank;
+        return { category: HandCategory.TwoPair, tiebreak: [hi, lo, kicker], cards };
+    }
+    if (groups[0].count === 2) {
+        const kickers = groups.slice(1).map((g) => g.rank);
+        return { category: HandCategory.Pair, tiebreak: [groups[0].rank, ...kickers], cards };
+    }
+    return { category: HandCategory.HighCard, tiebreak: ranksDesc, cards };
+}
+/** All k-combinations of `items`, order-preserving. */
+function combinations(items, k) {
+    if (k === 0)
+        return [[]];
+    if (items.length < k)
+        return [];
+    const [first, ...rest] = items;
+    const withFirst = combinations(rest, k - 1).map((c) => [first, ...c]);
+    const withoutFirst = combinations(rest, k);
+    return [...withFirst, ...withoutFirst];
+}
+function bestOfCombos(fiveCardCombos) {
+    if (fiveCardCombos.length === 0) {
+        throw new Error("no 5-card combinations to evaluate");
+    }
+    let best = evaluate5(fiveCardCombos[0]);
+    for (let i = 1; i < fiveCardCombos.length; i++) {
+        const v = evaluate5(fiveCardCombos[i]);
+        if (compareHandValues(v, best) > 0)
+            best = v;
+    }
+    return best;
+}
+/**
+ * Hold'em (and any "best 5 of N" game): best 5-card hand from any combination
+ * of hole + board cards. Needs at least 5 cards total (so at least a 3-card
+ * board) to produce a result.
+ */
+function bestHoldemHand(holeCards, board) {
+    const all = [...holeCards, ...board];
+    if (all.length < 5) {
+        throw new Error(`need at least 5 cards to evaluate a hand, got ${all.length}`);
+    }
+    return bestOfCombos(combinations(all, 5));
+}
+/**
+ * Omaha: best 5-card hand using EXACTLY 2 of the (usually 4) hole cards and
+ * EXACTLY 3 of the board cards — never more or fewer of either. This is the
+ * rule that's different from Hold'em, and the most common Omaha-evaluator
+ * bug is skipping it and reusing `bestHoldemHand`'s "best 5 of everything"
+ * logic instead.
+ */
+function bestOmahaHand(holeCards, board) {
+    if (board.length < 3) {
+        throw new Error(`need at least 3 board cards to evaluate an Omaha hand, got ${board.length}`);
+    }
+    const holePairs = combinations(holeCards, 2);
+    const boardTriples = combinations(board, 3);
+    const fiveCardCombos = [];
+    for (const pair of holePairs) {
+        for (const triple of boardTriples) {
+            fiveCardCombos.push([...pair, ...triple]);
+        }
+    }
+    return bestOfCombos(fiveCardCombos);
+}
+function bestHand(variant, holeCards, board) {
+    return variant === "omaha" ? bestOmahaHand(holeCards, board) : bestHoldemHand(holeCards, board);
+}
+/** "Fives" / "Kings" / "Sixes" (the one irregular plural) — shared by describeHand and the threat descriptions below. */
+function pluralRank(rank) {
+    const label = rankLabel(rank);
+    return label === "6" ? "Sixes" : `${label}s`;
+}
+/** "Two Pair, Queens and Fives" / "Flush, Ace High" / "Full House, Kings over Fours" etc. */
+function describeHand(value) {
+    const r = (i) => rankLabel(value.tiebreak[i]);
+    const plural = pluralRank;
+    switch (value.category) {
+        case HandCategory.StraightFlush:
+            return value.tiebreak[0] === 14 ? "Royal Flush" : `Straight Flush, ${r(0)} High`;
+        case HandCategory.FourOfAKind:
+            return `Four of a Kind, ${plural(value.tiebreak[0])}`;
+        case HandCategory.FullHouse:
+            return `Full House, ${plural(value.tiebreak[0])} over ${plural(value.tiebreak[1])}`;
+        case HandCategory.Flush:
+            return `Flush, ${r(0)} High`;
+        case HandCategory.Straight:
+            return `Straight, ${r(0)} High`;
+        case HandCategory.ThreeOfAKind:
+            return `Three of a Kind, ${plural(value.tiebreak[0])}`;
+        case HandCategory.TwoPair:
+            return `Two Pair, ${plural(value.tiebreak[0])} and ${plural(value.tiebreak[1])}`;
+        case HandCategory.Pair:
+            return `Pair of ${plural(value.tiebreak[0])}`;
+        default:
+            return `High Card, ${r(0)}`;
+    }
+}
+/**
+ * For each unseen card, simulate it landing on the board and re-check whether
+ * the best hand improves (reaches a higher category). Only meaningful with a
+ * 3- or 4-card board (flop/turn) — with 5 the hand is already final.
+ */
+function computeOuts(variant, holeCards, board) {
+    if (board.length !== 3 && board.length !== 4) {
+        throw new Error(`outs only apply at the flop or turn, got a ${board.length}-card board`);
+    }
+    const current = bestHand(variant, holeCards, board);
+    const unseen = unseenCards([holeCards, board]);
+    const byCategory = new Map();
+    for (const card of unseen) {
+        const next = bestHand(variant, holeCards, [...board, card]);
+        if (compareHandValues(next, current) > 0) {
+            const list = byCategory.get(next.category) ?? [];
+            list.push(card);
+            byCategory.set(next.category, list);
+        }
+    }
+    const draws = [...byCategory.entries()]
+        .sort((a, b) => b[0] - a[0])
+        .map(([category, cards]) => ({
+        category,
+        label: categoryName(category),
+        outs: cards.length,
+        cards,
+    }));
+    return { current, draws };
+}
+const SUIT_NAMES = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
+const RARE_AT_OR_BELOW = 3;
+// "8" and "Ace" are the only rank labels that need "an" instead of "a".
+const NEEDS_AN = new Set(["8", "A"]);
+function withArticle(label) {
+    return `${NEEDS_AN.has(label) ? "an" : "a"} ${label}`;
+}
+function describeThreat(category, qualifying, ctx) {
+    const label = categoryName(category);
+    const likelihood = qualifying.length <= RARE_AT_OR_BELOW ? "rare" : "possible";
+    if (qualifying.length === 1) {
+        const [a, b] = qualifying[0];
+        const reason = a.rank === b.rank
+            ? `Both remaining ${pluralRank(a.rank)}`
+            : `${rankLabel(a.rank)}${suitSymbol(a.suit)} with ${rankLabel(b.rank)}${suitSymbol(b.suit)}`;
+        return { category, label, reason, likelihood, cards: [a, b] };
+    }
+    // "Anyone holding a <rank>" (or "any two <suit>") needs TWO things to both
+    // hold, not just one:
+    //  - Grounding: the rank/suit must actually be what every REAL qualifying
+    //    combo in this bucket has in common — otherwise a rank that merely
+    //    guarantees SOME improvement (e.g. a King always makes at least a pair
+    //    here) gets credited to a bucket it never actually lands in (a King
+    //    always escalates past "High Card" into "Pair", so it has no business
+    //    describing the High Card threat even though "holding a King" is a
+    //    true, if irrelevant, statement).
+    //  - Exhaustiveness: EVERY unseen card of that rank/suit must still reach
+    //    this category and beat the current hand no matter what the OTHER hole
+    //    card turns out to be — not just the combos we already know qualify.
+    //    A lone 8 alongside a board pair of 8s is this trap: it only completes
+    //    a BIGGER full house when the second card also happens to pair
+    //    something, so "anyone holding an 8" would wrongly include an 8 paired
+    //    with a dead card that only makes trips.
+    const reachesThisThreat = (combo) => {
+        const value = bestHand(ctx.variant, combo, ctx.board);
+        return value.category >= category && compareHandValues(value, ctx.current) > 0;
+    };
+    const commonRank = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].find((r) => {
+        const isGrounded = qualifying.every((combo) => combo.some((card) => card.rank === r));
+        if (!isGrounded)
+            return false;
+        const rCards = ctx.unseen.filter((card) => card.rank === r);
+        return rCards.every((rCard) => ctx.unseen.every((other) => cardKey(other) === cardKey(rCard) || reachesThisThreat([rCard, other])));
+    });
+    if (commonRank !== undefined) {
+        return {
+            category,
+            label,
+            reason: `Anyone holding ${withArticle(rankLabel(commonRank))}`,
+            likelihood,
+            cards: [{ rank: commonRank, suit: null }],
+        };
+    }
+    const commonSuit = SUITS.find((s) => {
+        const isGrounded = qualifying.every((combo) => combo.every((card) => card.suit === s));
+        if (!isGrounded)
+            return false;
+        const sCards = ctx.unseen.filter((card) => card.suit === s);
+        return sCards.every((card) => sCards.every((other) => other === card || reachesThisThreat([card, other])));
+    });
+    if (commonSuit !== undefined) {
+        return {
+            category,
+            label,
+            reason: `Any two ${SUIT_NAMES[commonSuit]}`,
+            likelihood,
+            cards: [
+                { rank: null, suit: commonSuit },
+                { rank: null, suit: commonSuit },
+            ],
+        };
+    }
+    // No single rank or suit covers every qualifying combo (e.g. full house can
+    // arrive via several unrelated pocket pairs) — show one real example rather
+    // than overclaim a pattern that isn't actually there.
+    const [a, b] = qualifying[0];
+    return {
+        category,
+        label,
+        reason: `e.g. ${withArticle(rankLabel(a.rank))} with ${withArticle(rankLabel(b.rank))}`,
+        likelihood,
+        cards: [a, b],
+    };
+}
+/**
+ * What beats `holeCards` right now, checked against this board's actual
+ * texture rather than the abstract hand-category ladder. Models "an
+ * opponent" as any 2 unseen cards — correct for Hold'em, and a reasonable
+ * stand-in for Omaha too, since Omaha only ever uses 2 of an opponent's
+ * hole cards at showdown anyway.
+ *
+ * Grouped by hand CATEGORY for the strength meter's 9-tier ladder, but a
+ * combo only counts as a threat if it's strictly better than the current
+ * hand — including a bigger hand of the SAME category (a bigger full
+ * house, a bigger two pair, etc.), not just a different, higher category.
+ */
+function boardThreats(variant, holeCards, board) {
+    const current = bestHand(variant, holeCards, board);
+    const unseen = unseenCards([holeCards, board]);
+    const byCategory = new Map();
+    let ceiling = current.category;
+    for (const combo of combinations(unseen, 2)) {
+        const value = bestHand(variant, combo, board);
+        if (value.category > ceiling)
+            ceiling = value.category;
+        if (compareHandValues(value, current) > 0) {
+            const list = byCategory.get(value.category) ?? [];
+            list.push(combo);
+            byCategory.set(value.category, list);
+        }
+    }
+    const threatCtx = { variant, board, current, unseen };
+    const threats = [...byCategory.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([category, qualifying]) => describeThreat(category, qualifying, threatCtx));
+    return { current, ceiling, threats };
+}
+
+</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const SUIT=[["s","Spades","♠"],["h","Hearts","♥"],["d","Diamonds","♦"],["c","Clubs","♣"]];
+const sym=Object.fromEntries(SUIT.map(([k,,s])=>[k,s])), suitName=Object.fromEntries(SUIT.map(([k,n])=>[k,n]));
+const isRed=s=>s==="h"||s==="d", RK=[2,3,4,5,6,7,8,9,10,11,12,13,14];
+const WORD={2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"jack",12:"queen",13:"king",14:"ace"};
+const many=r=>r===6?"sixes":WORD[r]+"s", cap=s=>s[0].toUpperCase()+s.slice(1);
+const face=c=>`<span class="face">${rankLabel(c.rank)}<i>${sym[c.suit]}</i></span>`;
+const parse=s=>s.split(" ").filter(Boolean).map(x=>({rank:{A:14,K:13,Q:12,J:11,T:10}[x[0]]||+x[0],suit:x[1]}));
+const buzz=()=>{try{navigator.vibrate?.(5)}catch{}};
+
+/* ---- Hand Helper ---- */
+const EX=[["Looks like a flush","Ks Ah Qd 7c","9h Jh 5h Ts 2h"],["On the flop","Qs Jh Ts 8d","9h Jd 4c"],["Before the flop","As Ks 9h 8h",""],["Start empty","",""]];
+let H={v:"omaha",hole:[],board:[],sel:null,suit:null,opp:3,cover:false,order:[],taps:0,count:false}, peek=false, shown={}, sim=null, job=0;
+const size=()=>H.v==="omaha"?4:2;
+const got=r=>H[r].filter(Boolean);
+const nextEmpty=()=>{for(const [r,n] of [["hole",size()],["board",5]])for(let i=0;i<n;i++)if(!H[r][i])return {r,i};return null};
+const load=(h,b)=>{H.hole=Array.from({length:size()},(_,i)=>parse(h)[i]||null);H.board=Array.from({length:5},(_,i)=>parse(b)[i]||null);H.order=[];for(const r of ["hole","board"])H[r].forEach((c,i)=>c&&H.order.push([r,i]));H.sel=nextEmpty();H.suit=null;H.taps=0;H.count=!h};
+const where=({r,i})=>r==="hole"?`Your card ${i+1} of ${size()}`:i<3?`Flop, card ${i+1} of 3`:i===3?"Turn":"River";
+
+/* quick evaluator, used only for the thousands of random deals */
+const SB={s:1,h:2,d:4,c:8}, q=c=>({b:1<<(c.rank-2),s:SB[c.suit]}), pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const run=m=>{for(let h=12;h>=4;h--){const w=31<<(h-4);if((m&w)===w)return h}return (m&4111)===4111?3:-1};
+const five=(a,b,c,d,e)=>{let o=0,t=0,h=0,f=0;for(const x of [a.b,b.b,c.b,d.b,e.b]){f|=h&x;h|=t&x;t|=o&x;o|=x}const fl=(a.s&b.s&c.s&d.s&e.s)!==0,st=pop(o)===5?run(o):-1,K=67108864;if(fl&&st>=0)return 8*K+st;if(f)return 7*K+f*8192+(o^f);if(h&&t!==h)return 6*K+h*8192+(t^h);if(fl)return 5*K+o;if(st>=0)return 4*K+st;if(h)return 3*K+h*8192+(o^h);if(pop(t)===2)return 2*K+t*8192+(o^t);if(t)return K+t*8192+(o^t);return o};
+const pairs=n=>{const a=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)a.push([i,j]);return a}, trips=n=>{const a=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++)a.push([i,j,k]);return a};
+const P2=pairs(4),T3={3:trips(3),4:trips(4),5:trips(5)}, F7=(()=>{const a=[];for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)a.push([0,1,2,3,4,5,6].filter(x=>x!==i&&x!==j));return a})();
+const best=(h,b)=>{let m=-1;if(H.v==="omaha"){for(const [i,j] of P2)for(const [x,y,z] of T3[b.length]){const v=five(h[i],h[j],b[x],b[y],b[z]);if(v>m)m=v}return m}const all=[...h,...b];if(all.length===7){for(const f of F7){const v=five(...f.map(i=>all[i]));if(v>m)m=v}return m}for(const c of combinations(all,5)){const v=five(...c);if(v>m)m=v}return m};
+function simulate(){
+  const h=got("hole"),b=got("board"),n=size(),opp=H.opp,hq=h.map(q),bq=b.map(q),un=unseenCards([h,b]).map(q),need=5-b.length,N=H.v==="omaha"?4000:2500;
+  const now=b.length>=3?best(hq,bq):null,beat={};let w=0;
+  for(let s=0;s<N;s++){
+    const k=need+opp*n;for(let i=0;i<k;i++){const j=i+Math.floor(Math.random()*(un.length-i));[un[i],un[j]]=[un[j],un[i]]}
+    const bd=need?[...bq,...un.slice(0,need)]:bq,me=need||now===null?best(hq,bd):now;let top=-1;const seen=new Set();
+    for(let p=0;p<opp;p++){const o=un.slice(need+p*n,need+p*n+n),v=best(o,bd);if(v>top)top=v;if(now!==null){const c=need?best(o,bq):v;if(c>now)seen.add(Math.floor(c/67108864))}}
+    if(me>top)w++;else if(me===top)w+=.5;
+    for(const c of seen)beat[c]=(beat[c]||0)+1;
+  }
+  for(const c in beat)beat[c]/=N;
+  return {win:w/N,beat};
+}
+const say=v=>{const [a,b]=v.tiebreak;return ({0:()=>cap(WORD[a])+" high",1:()=>"Pair of "+many(a),2:()=>`Two pair, ${many(a)} and ${many(b)}`,3:()=>"Three "+many(a),4:()=>`Straight, ${WORD[a]} high`,5:()=>`Flush, ${WORD[a]} high`,6:()=>`Full house, ${many(a)} over ${many(b)}`,7:()=>"Four "+many(a),8:()=>a===14?"Royal flush":`Straight flush, ${WORD[a]} high`})[v.category]()};
+const NAME=["high card","pair","two pair","three of a kind","straight","flush","full house","four of a kind","straight flush"];
+const inOrder=v=>{const n={};for(const c of v.cards)n[c.rank]=(n[c.rank]||0)+1;const low=(v.category===4||v.category===8)&&v.tiebreak[0]===5;return [...v.cards].sort((x,y)=>n[y.rank]-n[x.rank]||(low&&(x.rank===14||y.rank===14)?(x.rank===14)-(y.rank===14):y.rank-x.rank))};
+const key=c=>c.rank+c.suit;
+function trap(v,h,b){
+  if(H.v!=="omaha")return "";
+  const loose=bestHoldemHand(h,b);if(loose.category<=v.category)return "";
+  const n=loose.cards.filter(c=>h.some(x=>key(x)===key(c))).length;
+  const use=n===0?"none of your own cards":n===1?"only one of your own cards":n===3?"three of your own cards":"all four of your own cards";
+  const art=/^(two|three|four)/.test(NAME[loose.category])?"":"a ";
+  return `<p class="trap"><b>Looks like ${art}${NAME[loose.category]}, but isn't.</b> It would use ${use}. In Omaha it's always exactly two.</p>`;
+}
+const pct=x=>x>0&&x<.01?"under 1%":x<1&&x>.99?"over 99%":Math.round(x*100)+"%";
+const oddsRow=note=>`<div class="odds"><strong>${sim?pct(sim.win):"…"}</strong><span>chance<br>to win</span><span class="step"><button type="button" id="less" aria-label="Fewer players">−</button><span>${H.opp} other${H.opp===1?"":"s"}</span><button type="button" id="more" aria-label="More players">+</button></span></div><div class="meter"><i style="width:${sim?sim.win*100:0}%"></i></div>${note}`;
+function drawCards(){
+  const hide=H.cover&&!peek, slot=(r,i)=>{const c=H[r][i],on=H.sel&&H.sel.r===r&&H.sel.i===i,k=r+i,fresh=c&&shown[k]!==key(c);shown[k]=c?key(c):"";const cls=["slot",c&&"full",on&&"on",c&&isRed(c.suit)&&"red",fresh&&"new",c&&r==="hole"&&hide&&"back"].filter(Boolean).join(" ");
+    return `<button type="button" class="${cls}" data-r="${r}" data-i="${i}" aria-label="${c?(r==="hole"&&hide?"Covered card":`${WORD[c.rank]} of ${suitName[c.suit]}, tap to change`):where({r,i})+", empty"}">${c?face(c):"+"}</button>`};
+  $("#cardrows").innerHTML=`<p class="lab">Your cards</p><div class="row">${Array.from({length:size()},(_,i)=>slot("hole",i)).join("")}</div><p class="lab">On the table</p><div class="row">${[0,1,2,3,4].map(i=>slot("board",i)).join("")}</div>`;
+}
+function drawResult(){
+  const h=got("hole"),b=got("board"),box=$("#res");
+  if(h.length<size()){box.innerHTML=`<p class="wait">${h.length?`${size()-h.length} more of your own cards to go`:"Put your own cards in first. Only you see them, and nothing is saved."}</p>`;return}
+  if(b.length<3){const avg=Math.round(100/(H.opp+1));box.innerHTML=`<div class="kind">Before the flop</div>${oddsRow(`<p class="sub">An average hand wins ${avg}% of the time here.</p>`)}${b.length?`<p class="wait">${3-b.length} more for the flop</p>`:""}`;return}
+  const v=bestHand(H.v,h,b), th=boardThreats(H.v,h,b);
+  const list=(title,items)=>items.length?`<p class="may"><small>${title}</small>${cap(items.map(([n,p])=>n+(p===null?"":` <b>${pct(p)}</b>`)).join(", "))}</p>`:"";
+  const rivals=th.threats.map(t=>[(t.category===v.category?"a better ":/^(two|three|four)/.test(NAME[t.category])?"":"a ")+NAME[t.category],sim?sim.beat[t.category]||0:null]).filter(r=>r[1]===null||r[1]>=.01).sort((a,b)=>(b[1]??0)-(a[1]??0)).slice(0,3);
+  const left=52-h.length-b.length, hopes=b.length===5?[]:computeOuts(H.v,h,b).draws.filter(d=>d.category>v.category).map(d=>[(/^(two|three|four)/.test(NAME[d.category])?"":"a ")+NAME[d.category],b.length===3?1-(left-d.outs)*(left-d.outs-1)/(left*(left-1)):d.outs/left]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  box.innerHTML=`<div class="kind">${say(v)}</div><div class="five">${inOrder(v).map(c=>`<span class="mini${isRed(c.suit)?" red":""}${h.some(x=>key(x)===key(c))?" own":""}">${face(c)}</span>`).join("")}<span class="own-key"><b>Green</b><br>is yours</span></div>${trap(v,h,b)}${oddsRow("")}${rivals.length?list("Someone may have",rivals):`<p class="may">${th.threats.length?"Only very rare hands beat this.":"Nobody can beat this right now."}</p>`}${list(b.length===3?"You could still get, by the river":"You could still get",hopes)}`;
+}
+function drawDock(){
+  const used=new Set([...got("hole"),...got("board")].map(key)), d=$("#dock"), s=H.sel, cur=s&&H[s.r][s.i];
+  if(!s){d.innerHTML=`<p class="ask"><span>That's the whole hand</span><button type="button" id="undo">Undo</button></p><button type="button" class="go" id="again">Next hand</button>`;return}
+  const hid=H.cover&&!peek&&s.r==="hole";
+  d.innerHTML=`${H.suit?`<div class="ranks" role="group" aria-label="${suitName[H.suit]}">${RK.map(r=>`<button type="button" data-k="${r}" class="${isRed(H.suit)?"red":""}" ${used.has(r+H.suit)&&!(cur&&key(cur)===r+H.suit)?"disabled":""} aria-label="${WORD[r]} of ${suitName[H.suit]}">${rankLabel(r)}</button>`).join("")}</div>`:""}<p class="ask"><span>${cur?hid?"Change this card":`Change the ${rankLabel(cur.rank)}${sym[cur.suit]}`:where(s)}</span>${cur?'<button type="button" id="remove">Remove</button>':H.order.length?'<button type="button" id="undo">Undo</button>':""}</p><div class="suits">${SUIT.map(([k,n,y])=>`<button type="button" data-s="${k}" class="${isRed(k)?"r":""}" aria-label="${n}" aria-expanded="${H.suit===k}">${y}</button>`).join("")}</div>`;
+}
+function drawTaps(){const n=H.order.length;$("#taps").innerHTML=H.count&&n?`${n} card${n===1?"":"s"} in <b>${H.taps}</b> ${H.taps===1?"move":"moves"}. Today that takes ${n*3} taps.`:""}
+const veil=()=>{$("#mid").classList.toggle("shut",H.cover&&!peek);$("#peek").hidden=!H.cover;$("#peek").classList.toggle("see",peek)};
+function refresh(){
+  veil();  drawCards();drawDock();drawTaps();$("#cover").setAttribute("aria-pressed",H.cover);$("#variant").textContent=H.v==="omaha"?"Omaha":"Hold'em";
+  const h=got("hole"),b=got("board"),ready=h.length===size()&&(b.length===0||b.length>=3);sim=null;drawResult();
+  const id=++job;if(ready)setTimeout(()=>{if(id!==job)return;sim=simulate();drawResult()},30);
+}
+function pick(rank,suit){
+  const s=H.sel;if(!s)return;const had=!!H[s.r][s.i];H[s.r][s.i]={rank,suit};if(!had)H.order.push([s.r,s.i]);buzz();
+  const nx=nextEmpty(),stage=x=>!x?"end":x.r==="hole"?"hole":x.i<3?"flop":x.i;if(stage(nx)!==stage(s))H.suit=null;H.sel=nx;refresh();
+}
+const undo=()=>{const l=H.order.pop();if(l)H[l[0]][l[1]]=null;H.sel=nextEmpty();H.suit=null;refresh()};
+$("#hh").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.r){const s={r:t.dataset.r,i:+t.dataset.i},same=H.sel&&H.sel.r===s.r&&H.sel.i===s.i;if(!H[s.r][s.i]){H.sel=nextEmpty()}else{H.sel=same?nextEmpty():s;H.suit=null}refresh()}
+  else if(t.dataset.s){if(skip){skip=false;return}H.taps++;H.suit=H.suit===t.dataset.s?null:t.dataset.s;drawDock();drawTaps()}
+  else if(t.dataset.k){H.taps++;pick(+t.dataset.k,H.suit)}
+  else if(t.id==="undo")undo();
+  else if(t.id==="remove"){const {r,i}=H.sel;H[r][i]=null;H.order=H.order.filter(o=>!(o[0]===r&&o[1]===i));H.sel=nextEmpty();H.suit=null;refresh()}
+  else if(t.id==="again"){load("","");refresh()}
+  else if(t.id==="less"||t.id==="more"){H.opp=Math.max(1,Math.min(8,H.opp+(t.id==="more"?1:-1)));sim=simulate();drawResult()}
+  else if(t.id==="cover"){H.cover=!H.cover;peek=false;refresh()}
+  else if(t.id==="variant"){const b=H.board;H.v=H.v==="omaha"?"holdem":"omaha";H.hole=Array.from({length:size()},(_,i)=>H.hole[i]||null);H.board=b;H.order=H.order.filter(([r,i])=>r==="board"||i<size());H.sel=nextEmpty();H.suit=null;refresh()}
+});
+/* hold to peek */
+const look=on=>{if(peek===on)return;peek=on;veil();drawCards();drawDock()};
+$("#peek").addEventListener("pointerdown",e=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}look(true)});
+for(const n of ["pointerup","pointercancel","blur"])addEventListener(n,()=>look(false));
+$("#peek").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")look(true)});$("#peek").addEventListener("keyup",()=>look(false));
+$("#hh").addEventListener("contextmenu",e=>{if(e.target.closest("#peek,.suits"))e.preventDefault()});
+/* hold a suit and slide */
+let g=null,skip=false;
+const shut=()=>{$("#fly")?.remove();$("#big")?.remove()};
+const paint=()=>{const used=new Set([...got("hole"),...got("board")].map(key));let f=$("#fly");if(!f){f=document.createElement("div");f.id="fly";if(isRed(g.s))f.className="red";f.innerHTML=RK.map(r=>`<span class="${used.has(r+g.s)?"off":""}" style="height:${g.h}px;font-size:${Math.min(18,g.h*.52)}px">${rankLabel(r)}<i style="font-style:normal">${sym[g.s]}</i></span>`).join("");f.style.cssText=`left:${g.x-3}px;top:${g.b-g.h*13-6}px;width:${g.w+6}px`;document.body.append(f);const b=document.createElement("div");b.id="big";b.className=isRed(g.s)?"red":"";document.body.append(b)}
+  [...f.children].forEach((n,i)=>n.classList.toggle("hit",i===g.i));const b=$("#big");b.hidden=g.i<0;if(g.i>=0){b.innerHTML=face({rank:RK[g.i],suit:g.s});const right=g.x+g.w/2<innerWidth/2;b.style.left=(right?g.x+g.w+16:g.x-80)+"px";b.style.top=Math.max(8,g.b-(g.i+.5)*g.h-44)+"px";b.style.opacity=used.has(RK[g.i]+g.s)?.4:1}};
+$("#dock").addEventListener("pointerdown",e=>{const t=e.target.closest("[data-s]");if(!t||e.button)return;skip=false;const r=t.getBoundingClientRect();g={s:t.dataset.s,id:e.pointerId,x0:e.clientX,y0:e.clientY,x:r.left,w:r.width,b:r.top-8,h:Math.max(22,Math.min(40,Math.floor((r.top-24)/13))),i:-1,moved:false};try{t.setPointerCapture(e.pointerId)}catch{}g.t=setTimeout(()=>{if(g)paint()},170)});
+addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<8)return;g.moved=true;clearTimeout(g.t);const off=e.clientY>g.b||e.clientX<g.x-34||e.clientX>g.x+g.w+34,i=off?-1:Math.max(0,Math.min(12,Math.floor((g.b-e.clientY)/g.h)));if(i!==g.i||!$("#fly")){if(i>=0)buzz();g.i=i;paint()}});
+const drop=ok=>e=>{if(!g||e.pointerId!==g.id)return;clearTimeout(g.t);const d=g;g=null;shut();if(!d.moved)return;skip=true;setTimeout(()=>skip=false,60);if(!ok||d.i<0)return;const c={rank:RK[d.i],suit:d.s};if([...got("hole"),...got("board")].some(x=>key(x)===key(c)))return;H.taps++;pick(c.rank,c.suit)};
+addEventListener("pointerup",drop(true));addEventListener("pointercancel",drop(false));
+$("#try").innerHTML=EX.map(([n],i)=>`<button type="button" class="pill" data-x="${i}">${n}</button>`).join("");
+$("#try").addEventListener("click",e=>{const t=e.target.closest("[data-x]");if(!t)return;H.v="omaha";H.cover=false;load(EX[t.dataset.x][1],EX[t.dataset.x][2]);refresh()});
+
+/* ---- Ending a game ---- */
+const WHO=[["Sam",25],["Priya",25,41],["Leo",50],["Mia",25],["Zoe",25],["Dan",25,0,1],["Raj",25,0,1]];
+let E={v:["62.50","","","",""],done:false};
+const gbp=n=>"£"+n.toFixed(2), pot=WHO.reduce((a,w)=>a+w[1],0), num=s=>{const n=parseFloat(String(s).replace(",","."));return isFinite(n)&&n>=0?n:null};
+function egTotals(){
+  const counted=E.v.reduce((a,x)=>a+(num(x)||0),0),left=Math.round((pot-counted)*100)/100,blank=E.v.map((x,i)=>num(x)===null?i:-1).filter(i=>i>=0),ok=left===0&&!blank.length;
+  const s=$("#sum");s.className="sum"+(ok?" ok":left<0||(!blank.length&&left)?" over":"");
+  s.innerHTML=ok?`<strong>All £${pot} counted</strong><span>Every chip is accounted for</span>`:left<0?`<strong>${gbp(-left)} too much</strong><span>Check the last few you typed</span>`:!blank.length?`<strong>${gbp(left)} missing</strong><span>Everyone is in, so one of these is wrong</span>`:`<strong>${gbp(left)}</strong><span>still to count, out of £${pot}</span>`;
+  s.insertAdjacentHTML("beforeend",`<div class="meter" style="margin-bottom:0"><i style="width:${Math.min(100,counted/pot*100)}%"></i></div>`);
+  WHO.forEach((w,i)=>{const n=$("#hint"+i);if(!n)return;const last=blank.length===1&&blank[0]===i&&left>=0;n.innerHTML=last?`£${w[1]} in. Should come to <b style="color:var(--g)">${gbp(left)}</b>`:`£${w[1]} in`;const u=$("#use"+i);if(u)u.hidden=num(E.v[i])!==null});
+  $("#fin").disabled=!ok;$("#fin").textContent=E.done&&ok?"Next: the usual “End and save?” check":"End game";
+}
+function eg(){
+  $("#eg").innerHTML=`<div id="sum" class="sum" aria-live="polite"></div>${WHO.map((w,i)=>w[3]?`<div class="who gone"><span class="av">${w[0][0]}</span><div>${w[0]}<small>£${w[1]} in</small></div><span class="bust">Bust</span></div>`:`<div class="who"><span class="av">${w[0][0]}</span><div><label for="amt${i}">${w[0]}</label><small id="hint${i}"></small>${w[2]?`<button type="button" class="use" id="use${i}" data-u="${i}">Use their ${gbp(w[2])}</button>`:""}</div><input id="amt${i}" data-a="${i}" inputmode="decimal" autocomplete="off" placeholder="£" value="${E.v[i]}"></div>`).join("")}<div class="foot"><button type="button" class="go" id="fin">End game</button></div>`;
+  egTotals();
+}
+$("#eg").addEventListener("input",e=>{if(e.target.dataset.a){E.v[e.target.dataset.a]=e.target.value.replace(/[^\d.,]/g,"");E.done=false;egTotals()}});
+$("#eg").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.u){const i=+t.dataset.u;E.v[i]=WHO[i][2].toFixed(2);$("#amt"+i).value=E.v[i];egTotals()}else if(t.id==="fin"){E.done=true;egTotals()}});
+
+/* ---- Player cards ---- */
+const boxes=`<div class="bx"><label>Buy-in<b><span>£</span>25</b></label><label>Food<b><span>£</span>0</b></label><label>Cash out<b><span>£</span>—</b></label></div>`;
+$("#pcs").innerHTML=`<p class="cap">Today</p><div class="pc" style="min-height:317px"><div class="top"><span class="av">S</span><div>Sam<small>£25.00 in</small></div><span class="bb">Bust</span></div>${boxes}<div class="chips" style="margin-top:20px">Rebuy <i>+ £10.00</i><i>+ £25.00</i><i>+ £50.00</i></div><p style="text-align:right;margin:14px 0 0;line-height:1.3"><small style="color:var(--dim);font-weight:700">Net</small><br><span class="net neg">−£25.00</span></p></div><div class="gap"></div><p class="cap">Suggested</p><div class="pc"><div class="top"><span class="av">S</span><div>Sam<small>£25 in</small></div><span class="net neg">−£25</span><span class="bb">Bust</span></div>${boxes}<div class="chips" style="flex-wrap:nowrap">Rebuy <i>+£10</i><i>+£25</i><i>+£50</i></div></div>`;
+
+/* ---- Moving between pages ---- */
+const PL=[["Sam","#7dd3fc","+£112.50",18,"61%"],["Priya","#f9a8d4","+£64.00",15,"53%"],["Leo","#fcd34d","−£18.50",17,"41%"],["Mia","#a7f3d0","−£41.00",12,"33%"]];
+let open=-1;
+function pg(){const p=PL[open];$("#pg").innerHTML=p?`<button type="button" class="pill" data-p="-1">‹ Players</button><div class="ph l" style="background:${p[1]};view-transition-name:face${open}">${p[0][0]}</div><div class="nm">${p[0]}</div><div class="tiles"><div><b class="${p[2][0]==="+"?"pos":"neg"}">${p[2]}</b>all time</div><div><b>${p[3]}</b>nights</div><div><b>${p[4]}</b>nights won</div></div>`:`<p class="kind" style="margin:4px 4px 13px">Players</p>${PL.map((x,i)=>`<button type="button" class="p" data-p="${i}"><span class="ph s" style="background:${x[1]};view-transition-name:face${i}">${x[0][0]}</span><span>${x[0]}</span><span class="${x[2][0]==="+"?"pos":"neg"}">${x[2]}</span></button>`).join("")}`}
+$("#pg").addEventListener("click",e=>{const t=e.target.closest("[data-p]");if(!t)return;const go=()=>{open=+t.dataset.p;pg()};if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(go);else go()});
+
+/* ---- start, and keep your place if this page is updated ---- */
+const start=d=>{load(EX[0][1],EX[0][2]);if(d&&d.H)H={...H,...d.H};if(d&&d.E)E=d.E;refresh();eg();pg()};
+const hot=window.claude&&window.claude.hot;
+if(hot){hot.snapshot&&hot.snapshot(()=>({H,E}))}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
