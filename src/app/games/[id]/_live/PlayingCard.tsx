@@ -8,7 +8,7 @@
 // the felt with a dealt-card drop shadow; empty slots are sunk, stitched card
 // spots, the next fillable one seamed in green.
 //
-// DIMS below must stay in sync with CardPickerSheet's Flyout, which
+// DIMS below must stay in sync with SuitPicker's Flyout, which
 // hardcodes the "lg" size (56 x 78) to position its magnified preview.
 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -16,11 +16,13 @@ import { cardKey, rankLabel, suitSymbol, type Card } from "@/lib/poker-hand";
 
 const RED_SUITS = new Set(["h", "d"]);
 
-export type CardSize = "sm" | "md" | "lg";
+export type CardSize = "sm" | "mini" | "md" | "slot" | "lg";
 
 const DIMS: Record<CardSize, { w: number; h: number }> = {
   sm: { w: 34, h: 47 },
+  mini: { w: 40, h: 54 },
   md: { w: 44, h: 61 },
+  slot: { w: 50, h: 66 },
   lg: { w: 56, h: 78 },
 };
 
@@ -31,6 +33,7 @@ export default function PlayingCard({
   disabled,
   dimmed,
   label,
+  still,
   className = "",
 }: {
   card: Card | null;
@@ -40,6 +43,8 @@ export default function PlayingCard({
   /** Greys the card out without removing it (e.g. a board slot not reached yet). */
   dimmed?: boolean;
   label?: string;
+  /** Swap one card for another at once. The usual flip waits for the old card to go, which leaves it blank while a finger slides past. */
+  still?: boolean;
   className?: string;
 }) {
   const reduceMotion = !!useReducedMotion();
@@ -66,7 +71,29 @@ export default function PlayingCard({
     </>
   );
 
-  const content = (
+  const ink = { color: red ? "#c81e3e" : "#14171c" };
+  const face = card && (
+    <>
+      <span style={{ fontSize: w * 0.36, fontWeight: 900, filter: "drop-shadow(0 1px 0.5px rgba(0,0,0,0.2))" }}>
+        {rankLabel(card.rank)}
+      </span>
+      <span
+        style={{
+          fontSize: w * 0.32,
+          marginTop: -2,
+          filter: `drop-shadow(0 1px 1px ${red ? "rgba(200,30,62,0.35)" : "rgba(0,0,0,0.3)"})`,
+        }}
+      >
+        {suitSymbol(card.suit)}
+      </span>
+    </>
+  );
+
+  const content = still && card ? (
+    <span className="relative flex flex-col items-center justify-center leading-none" style={ink}>
+      {face}
+    </span>
+  ) : (
     <AnimatePresence mode="wait" initial={false}>
       {card ? (
         <motion.span
@@ -76,20 +103,9 @@ export default function PlayingCard({
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
           transition={{ type: "spring", damping: 16, stiffness: 340 }}
-          style={{ color: red ? "#c81e3e" : "#14171c" }}
+          style={ink}
         >
-          <span style={{ fontSize: w * 0.36, fontWeight: 900, filter: "drop-shadow(0 1px 0.5px rgba(0,0,0,0.2))" }}>
-            {rankLabel(card.rank)}
-          </span>
-          <span
-            style={{
-              fontSize: w * 0.32,
-              marginTop: -2,
-              filter: `drop-shadow(0 1px 1px ${red ? "rgba(200,30,62,0.35)" : "rgba(0,0,0,0.3)"})`,
-            }}
-          >
-            {suitSymbol(card.suit)}
-          </span>
+          {face}
         </motion.span>
       ) : (
         <motion.span

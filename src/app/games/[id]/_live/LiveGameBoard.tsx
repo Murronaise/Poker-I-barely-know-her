@@ -66,7 +66,8 @@ import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
 import CountUpSheet from "./CountUpSheet";
 import { countUp } from "./countUp";
-import HandHelperSheet, { createHandHelperDraft, type HandHelperState } from "./HandHelperSheet";
+import HandHelperSheet from "./HandHelperSheet";
+import { createHandHelperDraft, type HandHelperState } from "./handHelper";
 import ChipRequestsPanel from "./ChipRequestsPanel";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
@@ -1687,6 +1688,7 @@ export default function LiveGameBoard({
           <HandHelperSheet
             draft={handHelperDraft}
             onDraftChange={setHandHelperDraft}
+            playersIn={players.filter((p) => p.cashOut === null).length}
             onClose={() => setShowHandHelper(false)}
           />
         )}

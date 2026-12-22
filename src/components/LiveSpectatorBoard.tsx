@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
   BookOpen,
@@ -13,6 +13,7 @@ import {
   Play,
   Radio,
   Skull,
+  Spade,
   Users,
   Wallet,
   Repeat,
@@ -22,6 +23,8 @@ import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import SoundControl from "@/components/SoundControl";
 import ChipRequestSheet from "@/components/ChipRequestSheet";
 import SideBets from "@/components/SideBets";
+import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
+import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
@@ -263,6 +266,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const now = useServerSyncedNow();
   const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
+  // Your own cards: held here only, so closing the helper mid-hand doesn't lose
+  // them. They never leave this phone, so never save or send them.
+  const [showHandHelper, setShowHandHelper] = useState(false);
+  const [handHelperDraft, setHandHelperDraft] = useState<HandHelperState>(createHandHelperDraft);
 
   const snapshot = feed.status === "live" ? feed.row.state : null;
   const summary = useMemo(() => (snapshot ? summarizeSnapshot(snapshot) : null), [snapshot]);
@@ -405,6 +412,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
         >
           <Coins size={13} /> Count your chips
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowHandHelper(true)}
+          title="Check your hand privately. Your cards never leave this phone"
+          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
+        >
+          <Spade size={13} className="text-[#39FF14]" /> Hand Helper
         </button>
         <Link
           href="/how-it-works#omaha-rules"
@@ -642,6 +657,17 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           onClose={() => setShowChipRequest(false)}
         />
       )}
+
+      <AnimatePresence>
+        {showHandHelper && (
+          <HandHelperSheet
+            draft={handHelperDraft}
+            onDraftChange={setHandHelperDraft}
+            playersIn={summary.inCount}
+            onClose={() => setShowHandHelper(false)}
+          />
+        )}
+      </AnimatePresence>
     </Shell>
   );
 }

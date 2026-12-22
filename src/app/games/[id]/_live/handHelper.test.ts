@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import type { Card } from "@/lib/poker-hand";
+import {
+  cardsIn,
+  createHandHelperDraft,
+  describeSpace,
+  type HandHelperState,
+  nextEmpty,
+  nextHand,
+  opponentsIn,
+  placeCard,
+  removeCard,
+  stageOf,
+  switchVariant,
+  takenKeys,
+  undoLast,
+} from "./handHelper";
+
+const card = (rank: number, suit: Card["suit"] = "s"): Card => ({ rank, suit });
+
+/** Fills the next space over and over, the way tapping cards in does. */
+function deal(s: HandHelperState, ...cards: Card[]): HandHelperState {
+  return cards.reduce((state, c) => placeCard(state, nextEmpty(state)!, c), s);
+}
+const ranks = (row: (Card | null)[]) => row.map((c) => c?.rank ?? null);
+
+const own = [card(14), card(13), card(12), card(11)];
+const flop = [card(2, "h"), card(3, "h"), card(4, "h")];
+
+describe("putting cards in", () => {
+  it("fills your own four, then the table from left to right", () => {
+    const s = deal(createHandHelperDraft(), ...own, ...flop);
+    expect(ranks(s.hole)).toEqual([14, 13, 12, 11]);
+    expect(ranks(s.board)).toEqual([2, 3, 4, null, null]);
+    expect(nextEmpty(s)).toEqual({ row: "board", index: 3 });
+  });
+
+  it("knows when the hand is complete", () => {
+    expect(nextEmpty(deal(createHandHelperDraft(), ...own, ...flop, card(5), card(6)))).toBeNull();
+  });
+
+  it("swaps a card in place, and Undo still takes back the last one entered", () => {
+    const s = placeCard(deal(createHandHelperDraft(), ...own), { row: "hole", index: 0 }, card(9, "d"));
+    expect(ranks(s.hole)).toEqual([9, 13, 12, 11]);
+    expect(ranks(undoLast(s).hole)).toEqual([9, 13, 12, null]);
+  });
+
+  it("leaves a gap when one is taken out, and fills that gap next", () => {
+    const s = removeCard(deal(createHandHelperDraft(), ...own, ...flop), { row: "board", index: 1 });
+    expect(ranks(s.board)).toEqual([2, null, 4, null, null]);
+    expect(nextEmpty(s)).toEqual({ row: "board", index: 1 });
+    expect(cardsIn(s.board)).toHaveLength(2);
+    // The gap isn't something Undo should try to take back again.
+    expect(ranks(undoLast(s).board)).toEqual([2, null, null, null, null]);
+  });
+
+  it("has nothing to undo on an empty hand", () => {
+    const s = createHandHelperDraft();
+    expect(undoLast(s)).toBe(s);
+  });
+
+  it("won't offer a card that's in another space, but will offer the one being changed", () => {
+    const s = deal(createHandHelperDraft(), ...own);
+    expect(takenKeys(s, nextEmpty(s)).size).toBe(4);
+    expect(takenKeys(s, { row: "hole", index: 0 }).size).toBe(3);
+  });
+});
+
+describe("switching game and starting again", () => {
+  it("keeps the table and your first two cards when switching to Hold'em and back", () => {
+    const holdem = switchVariant(deal(createHandHelperDraft(), ...own, ...flop));
+    expect(ranks(holdem.hole)).toEqual([14, 13]);
+    expect(ranks(holdem.board)).toEqual([2, 3, 4, null, null]);
+    expect(holdem.order).toHaveLength(5);
+
+    const omaha = switchVariant(holdem);
+    expect(ranks(omaha.hole)).toEqual([14, 13, null, null]);
+    expect(nextEmpty(omaha)).toEqual({ row: "hole", index: 2 });
+  });
+
+  it("clears the cards for the next hand but keeps the game and the cover", () => {
+    const s = nextHand({ ...switchVariant(deal(createHandHelperDraft(), ...own)), covered: true, opponents: 2 });
+    expect(s).toEqual({
+      variant: "holdem",
+      hole: [null, null],
+      board: [null, null, null, null, null],
+      order: [],
+      opponents: null,
+      covered: true,
+    });
+  });
+});
+
+describe("the words and numbers around it", () => {
+  it("says which card is next", () => {
+    const s = createHandHelperDraft();
+    expect(describeSpace(s, { row: "hole", index: 1 })).toBe("Your card 2 of 4");
+    expect(describeSpace(s, { row: "board", index: 0 })).toBe("Flop, card 1 of 3");
+    expect(describeSpace(s, { row: "board", index: 3 })).toBe("Turn");
+    expect(describeSpace(s, { row: "board", index: 4 })).toBe("River");
+  });
+
+  it("knows when the hand moves on a stage", () => {
+    expect([0, 2, 3, 4].map((index) => stageOf({ row: "board", index }))).toEqual(["flop", "flop", "turn", "river"]);
+    expect(stageOf({ row: "hole", index: 3 })).toBe("own");
+    expect(stageOf(null)).toBeNull();
+  });
+
+  it("counts everyone still in as an opponent, unless you've said otherwise", () => {
+    const s = createHandHelperDraft();
+    expect(opponentsIn(s, 7)).toBe(6);
+    expect(opponentsIn(s, 1)).toBe(1);
+    expect(opponentsIn(s, 12)).toBe(8);
+    expect(opponentsIn({ ...s, opponents: 2 }, 7)).toBe(2);
+  });
+});

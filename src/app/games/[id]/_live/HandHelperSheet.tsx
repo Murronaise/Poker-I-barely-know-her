@@ -1,593 +1,662 @@
 "use client";
 
-// HH1: a private, entirely client-side hand-strength helper for live games.
-// Each player enters their OWN hole cards and the board privately, on their
-// own device — nothing here ever touches Supabase, a realtime channel or
-// localStorage: it's in-memory React state, gone the moment the live game
-// page unloads. That's deliberate (confirmed with Toby): hole cards must
-// never be visible to anyone else, and the board is on the table anyway, so
-// there's no privacy loss in everyone just copying it down for themselves.
+// The Hand Helper: put in your own cards and the table's, and it says what you
+// have, how likely it is to win, and what might beat it.
 //
-// HH3: the card-entry draft (variant/holeCards/boardCards) is lifted up and
-// owned by LiveGameBoard, not this component — see HandHelperState below.
-// Previously it lived in local useState here, which meant closing the sheet
-// for any reason (even an accidental backdrop tap) threw away every card
-// you'd entered, since LiveGameBoard mounts this component conditionally.
-// Lifting it one level up keeps the exact same privacy guarantee (still
-// nothing but in-memory state on this device) while surviving close/reopen.
+// Privacy (agreed with Toby): nobody else must ever see your cards. Everything
+// here is in-memory state on this phone, gone when the page closes. Nothing is
+// saved, sent or put in local storage. The cards belong to whoever opens the
+// sheet (LiveGameBoard for the host, LiveSpectatorBoard for players), so closing
+// it mid-hand doesn't lose them.
+//
+// The cards and what comes next are in handHelper.ts, the poker in poker-hand.ts
+// and the win chance in poker-odds.ts, all tested.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Crown, EyeOff, RotateCcw, Spade, Sparkles, X } from "lucide-react";
-import PlayingCard from "./PlayingCard";
-import CardPickerSheet from "./CardPickerSheet";
-import ThreatCard from "./ThreatCard";
+import { ArrowLeftRight, Eye, EyeOff, Minus, Plus, Undo2, X } from "lucide-react";
 import {
   bestHand,
   boardThreats,
   cardKey,
-  categoryName,
-  computeOuts,
+  describeHand,
   HandCategory,
+  layOut,
+  omahaTrap,
+  rankLabel,
+  rankWord,
+  suitSymbol,
   type Card,
-  type ThreatInfo,
-  type Variant,
+  type Suit,
 } from "@/lib/poker-hand";
+import { MAX_OPPONENTS, startOdds, type HandChance, type Odds, type OddsInput } from "@/lib/poker-odds";
+import PlayingCard from "./PlayingCard";
+import SuitPicker from "./SuitPicker";
+import {
+  cardAt,
+  cardsIn,
+  describeSpace,
+  HOLE_CARDS,
+  nextEmpty,
+  nextHand,
+  opponentsIn,
+  placeCard,
+  removeCard,
+  sameSpace,
+  stageOf,
+  switchVariant,
+  takenKeys,
+  undoLast,
+  type HandHelperState,
+  type Space,
+} from "./handHelper";
 
-const HOLE_COUNT: Record<Variant, number> = { omaha: 4, holdem: 2 };
+const SUIT_WORDS: Record<Suit, string> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
+const cardName = (card: Card) => `${rankWord(card.rank)} of ${SUIT_WORDS[card.suit]}`;
 
-/** The hand helper's card-entry draft, owned by the caller (LiveGameBoard) so it survives the sheet closing and reopening mid-hand. */
-export interface HandHelperState {
-  variant: Variant;
-  holeCards: Card[];
-  boardCards: Card[];
-}
-
-export function createHandHelperDraft(): HandHelperState {
-  return { variant: "omaha", holeCards: [], boardCards: [] };
-}
-
-/** Visual tier per hand category, for the result badge — colour and icon get more dramatic as the hand gets stronger. */
-// Felt-and-rail building blocks, shared with the rest of the live screen's
-// sheets: a sunk chip-tray well.
-const WELL = "rounded-xl border border-white/[0.07] bg-black/40 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]";
-
-const RESULT_TIER: Record<HandCategory, { color: string; Icon: typeof Spade }> = {
-  [HandCategory.HighCard]: { color: "#9CA3AF", Icon: Spade },
-  [HandCategory.Pair]: { color: "#9CA3AF", Icon: Spade },
-  [HandCategory.TwoPair]: { color: "#39FF14", Icon: Spade },
-  [HandCategory.ThreeOfAKind]: { color: "#39FF14", Icon: Sparkles },
-  [HandCategory.Straight]: { color: "#22d3ee", Icon: Sparkles },
-  [HandCategory.Flush]: { color: "#22d3ee", Icon: Sparkles },
-  [HandCategory.FullHouse]: { color: "#fbbf24", Icon: Crown },
-  [HandCategory.FourOfAKind]: { color: "#fbbf24", Icon: Crown },
-  [HandCategory.StraightFlush]: { color: "#fbbf24", Icon: Crown },
+/** Each type of hand mid-sentence, and what to call one that beats yours when you have the same type. */
+const HAND_WORDS: Record<HandCategory, { plain: string; better: string }> = {
+  [HandCategory.HighCard]: { plain: "a high card", better: "a higher card" },
+  [HandCategory.Pair]: { plain: "a pair", better: "a bigger pair" },
+  [HandCategory.TwoPair]: { plain: "two pair", better: "a better two pair" },
+  [HandCategory.ThreeOfAKind]: { plain: "three of a kind", better: "a better three of a kind" },
+  [HandCategory.Straight]: { plain: "a straight", better: "a higher straight" },
+  [HandCategory.Flush]: { plain: "a flush", better: "a higher flush" },
+  [HandCategory.FullHouse]: { plain: "a full house", better: "a bigger full house" },
+  [HandCategory.FourOfAKind]: { plain: "four of a kind", better: "a bigger four of a kind" },
+  [HandCategory.StraightFlush]: { plain: "a straight flush", better: "a higher straight flush" },
 };
 
-function CardRow({
+const percent = (x: number) =>
+  x > 0 && x < 0.01 ? "<1%" : x < 1 && x > 0.99 ? ">99%" : `${Math.round(x * 100)}%`;
+
+const PILL =
+  "inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-bold transition-colors active:translate-y-px";
+const PILL_OFF =
+  "border-white/10 bg-black/40 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] hover:border-white/25 hover:text-white";
+const PILL_ON = "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
+
+// ---- The win chance ---------------------------------------------------------
+
+/** 4,000 deals in all, a slice at a time so a slow phone never freezes. */
+const SLICE = 400;
+const SLICES = 10;
+
+type Answer = { key: string; own: string; mine: HandCategory | null; odds: Odds };
+const ownKey = (q: OddsInput) => `${q.variant} ${q.hole.map(cardKey).join(" ")}`;
+
+/**
+ * Works the odds out in the background and stops as soon as the cards change.
+ * Until the new answer is in, the last one for the same hand is returned with
+ * `fresh: false`, so the number dims for a moment instead of blinking out.
+ */
+function useOdds(question: OddsInput | null): (Answer & { fresh: boolean }) | null {
+  const key = question && JSON.stringify(question);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+
+  useEffect(() => {
+    if (!key) return;
+    const asked = JSON.parse(key) as OddsInput;
+    const run = startOdds(asked);
+    const own = ownKey(asked);
+    const mine = asked.board.length >= 3 ? bestHand(asked.variant, asked.hole, asked.board).category : null;
+    let slice = 0;
+    let timer = window.setTimeout(function next() {
+      const odds = run.deal(SLICE);
+      slice++;
+      // Shown three times rather than ten, so the number settles instead of flickering.
+      if (slice === 1 || slice === 3 || slice === SLICES) setAnswer({ key, own, mine, odds });
+      if (slice < SLICES) timer = window.setTimeout(next, 0);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [key]);
+
+  if (!question || !answer || answer.own !== ownKey(question)) return null;
+  return { ...answer, fresh: answer.key === key };
+}
+
+/** The big percentage. A matter of taste at a friendly game: take this out and the rest still works. */
+function WinChance({
+  win,
+  fresh,
+  opponents,
+  onOpponents,
+}: {
+  win: number | null;
+  fresh: boolean;
+  opponents: number;
+  onOpponents: (n: number) => void;
+}) {
+  const reduceMotion = !!useReducedMotion();
+  const step =
+    "inline-flex h-11 w-11 items-center justify-center text-[#39FF14] transition-colors hover:bg-white/5 active:bg-white/10 disabled:text-white/25";
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2.5">
+        <strong
+          className={`text-[31px] font-black leading-none tracking-tight tabular-nums transition-opacity ${fresh ? "" : "opacity-50"}`}
+        >
+          {win === null ? "…" : percent(win)}
+        </strong>
+        <span className="text-sm leading-tight text-white/65">
+          chance
+          <br />
+          to win
+        </span>
+        <div
+          role="group"
+          aria-label="Other players in the hand"
+          className="ml-auto flex items-center overflow-hidden rounded-xl border border-white/10 bg-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
+        >
+          <button
+            type="button"
+            aria-label="One fewer"
+            disabled={opponents <= 1}
+            onClick={() => onOpponents(opponents - 1)}
+            className={step}
+          >
+            <Minus size={18} strokeWidth={3} aria-hidden />
+          </button>
+          <span className="min-w-[4.25rem] whitespace-nowrap text-center text-sm font-bold tabular-nums">
+            {opponents} other{opponents === 1 ? "" : "s"}
+          </span>
+          <button
+            type="button"
+            aria-label="One more"
+            disabled={opponents >= MAX_OPPONENTS}
+            onClick={() => onOpponents(opponents + 1)}
+            className={step}
+          >
+            <Plus size={18} strokeWidth={3} aria-hidden />
+          </button>
+        </div>
+      </div>
+      <div
+        aria-hidden
+        className="mt-2 h-2.5 overflow-hidden rounded-full border border-white/[0.06] bg-black/55 shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]"
+      >
+        <motion.div
+          className="h-full rounded-full bg-[linear-gradient(90deg,#22d3ee,#39FF14)] shadow-[0_0_10px_rgba(57,255,20,0.45)]"
+          initial={{ width: 0 }}
+          animate={{ width: `${(win ?? 0) * 100}%` }}
+          transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 26, stiffness: 160 }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---- The answer -------------------------------------------------------------
+
+/** "Someone may have: A flush 12%, a straight 8%". Three at most, and nothing under 1%. */
+function Chances({
   title,
-  cards,
-  max,
-  groups,
-  onAdd,
-  onRemoveLast,
+  chances,
+  mine,
+  fresh,
 }: {
   title: string;
-  cards: Card[];
-  max: number;
-  /** Visual grouping under the slots, e.g. Omaha board's Flop/Turn/River. */
-  groups?: { count: number; label: string }[];
-  onAdd: () => void;
-  onRemoveLast: () => void;
+  chances: HandChance[];
+  mine: HandCategory;
+  fresh: boolean;
 }) {
-  const slots = Array.from({ length: max }, (_, i) => cards[i] ?? null);
+  const shown = chances.filter((c) => c.chance >= 0.01).slice(0, 3);
+  if (shown.length === 0) return null;
   return (
-    <div className={`${WELL} px-3 pt-2 pb-2.5`}>
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-[10px] font-black uppercase tracking-widest text-white/60">{title}</span>
-        <span className="text-[10px] font-bold tabular-nums text-white/50">
-          {cards.length}/{max}
-        </span>
+    <p className={`mt-2.5 text-[15px] leading-snug transition-opacity ${fresh ? "" : "opacity-50"}`}>
+      <span className="block text-[13px] font-semibold text-white/60">{title}</span>
+      {shown.map(({ category, chance }, i) => {
+        const words = HAND_WORDS[category][category === mine ? "better" : "plain"];
+        return (
+          <span key={category}>
+            {i > 0 && ", "}
+            <span className="whitespace-nowrap">
+              {i === 0 ? words[0].toUpperCase() + words.slice(1) : words}{" "}
+              <b className="font-black tabular-nums">{percent(chance)}</b>
+            </span>
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+const OWN_CARDS_USED = ["none", "only one", "two", "three", "all four"];
+
+function AnswerPanel({
+  state,
+  opponents,
+  onOpponents,
+}: {
+  state: HandHelperState;
+  opponents: number;
+  onOpponents: (n: number) => void;
+}) {
+  const reduceMotion = !!useReducedMotion();
+  const own = cardsIn(state.hole);
+  const onTable = cardsIn(state.board);
+  const size = HOLE_CARDS[state.variant];
+  const ready = own.length === size;
+  // One or two cards of the flop don't say anything yet.
+  const board = onTable.length >= 3 ? onTable : [];
+  const answer = useOdds(ready ? { variant: state.variant, hole: own, board, opponents } : null);
+
+  const hand = useMemo(() => {
+    const mine = cardsIn(state.hole);
+    const table = cardsIn(state.board);
+    if (mine.length < HOLE_CARDS[state.variant] || table.length < 3) return null;
+    const value = bestHand(state.variant, mine, table);
+    return {
+      value,
+      cards: layOut(value),
+      own: new Set(mine.map(cardKey)),
+      trap: state.variant === "omaha" ? omahaTrap(mine, table) : null,
+      unbeatable: boardThreats(state.variant, mine, table).threats.length === 0,
+    };
+  }, [state]);
+
+  if (!ready) {
+    const left = size - own.length;
+    return (
+      <div className="flex min-h-[9.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-white/15 bg-black/30 px-4 py-4 text-center shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]">
+        <p className="text-base font-bold">
+          {own.length === 0
+            ? `Put your own ${size === 4 ? "four" : "two"} cards in first`
+            : `${left} more of your own card${left === 1 ? "" : "s"} to go`}
+        </p>
+        <p className="text-sm text-white/65">Only you see them, and nothing is saved.</p>
+        <p className="text-sm text-white/65">Tap a suit, then the card. Or hold a suit and slide up.</p>
       </div>
-      <div className="flex gap-1.5">
-        {slots.map((card, i) => {
-          const isNextEmpty = card === null && i === cards.length;
-          const isLastFilled = card !== null && i === cards.length - 1;
-          const onClick = isNextEmpty ? onAdd : isLastFilled ? onRemoveLast : undefined;
-          return (
-            <PlayingCard
-              key={i}
-              card={card}
-              onClick={onClick}
-              dimmed={card === null && !isNextEmpty}
-              label={
-                card
-                  ? isLastFilled
-                    ? "Tap to remove"
-                    : undefined
-                  : isNextEmpty
-                    ? `Add card ${i + 1}`
-                    : undefined
-              }
-            />
-          );
-        })}
+    );
+  }
+
+  const headline = hand ? describeHand(hand.value) : "Before the flop";
+  const river = onTable.length === 5;
+  return (
+    <div className="min-h-[9.5rem]">
+      <div aria-live="polite">
+        <motion.p
+          key={headline}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", damping: 22, stiffness: 320 }}
+          className="text-[23px] font-black leading-tight"
+        >
+          {headline}
+        </motion.p>
       </div>
-      {groups && (
-        <div className="flex gap-1.5 mt-1">
-          {groups.map((g, i) => (
-            <div
-              key={i}
-              className="text-[9px] font-bold uppercase tracking-wider text-white/50 text-center border-t border-dashed border-white/10 pt-0.5"
-              style={{ width: g.count * 44 + (g.count - 1) * 6 }}
+
+      {hand && (
+        <div className="mt-2 flex items-center gap-1.5">
+          {hand.cards.map((card, i) => (
+            <motion.span
+              key={cardKey(card)}
+              initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -5 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ delay: reduceMotion ? 0 : i * 0.04, type: "spring", damping: 16, stiffness: 300 }}
             >
-              {g.label}
-            </div>
+              <PlayingCard
+                card={card}
+                size="mini"
+                still
+                label={hand.own.has(cardKey(card)) ? `${cardName(card)}, yours` : cardName(card)}
+                className={hand.own.has(cardKey(card)) ? "ring-[2.5px] ring-[#39FF14]" : ""}
+              />
+            </motion.span>
           ))}
+          <span className="ml-1.5 text-[13px] leading-tight text-white/65">
+            <b className="block font-black text-[#39FF14]">Green</b>
+            is yours
+          </span>
         </div>
+      )}
+
+      {hand?.trap && (
+        <motion.p
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="mt-2.5 rounded-xl border border-amber-400/45 bg-amber-400/10 px-3 py-2 text-sm leading-snug text-white/85"
+        >
+          <b className="font-black text-amber-300">
+            Looks like {HAND_WORDS[hand.trap.category].plain}, but isn&apos;t.
+          </b>{" "}
+          It would use {OWN_CARDS_USED[hand.trap.ownCards]} of your own cards. In Omaha it&apos;s always exactly two.
+        </motion.p>
+      )}
+
+      <WinChance
+        win={answer?.odds.win ?? null}
+        fresh={answer?.fresh ?? false}
+        opponents={opponents}
+        onOpponents={onOpponents}
+      />
+
+      {!hand && (
+        <p className="mt-2 text-sm text-white/65">
+          An average hand wins {Math.round(100 / (opponents + 1))}% of the time here.
+        </p>
+      )}
+      {hand?.unbeatable && (
+        <p className="mt-2.5 text-[15px] font-bold text-[#39FF14]">
+          {river ? "Nobody can beat this." : "Nobody can beat this right now."}
+        </p>
+      )}
+      {hand && !hand.unbeatable && answer && answer.mine !== null && (
+        answer.odds.ahead.some((c) => c.chance >= 0.01) ? (
+          <Chances title="Someone may have" chances={answer.odds.ahead} mine={answer.mine} fresh={answer.fresh} />
+        ) : (
+          <p className="mt-2.5 text-[15px] text-white/75">Only very rare hands beat this.</p>
+        )
+      )}
+      {hand && !river && answer && answer.mine !== null && (
+        <Chances
+          title={onTable.length === 3 ? "You could still get, by the river" : "You could still get"}
+          chances={answer.odds.improve}
+          mine={answer.mine}
+          fresh={answer.fresh}
+        />
       )}
     </div>
   );
 }
 
-/** Capped strength bar: fills to the current hand, caps at the board's ceiling tier, with a numbered marker per live threat. */
-function StrengthMeter({
-  current,
-  ceiling,
-  threats,
+// ---- The cards --------------------------------------------------------------
+
+function CardSpace({
+  card,
+  covered,
+  selected,
+  label,
+  onClick,
+  className,
 }: {
-  current: HandCategory;
-  ceiling: HandCategory;
-  threats: ThreatInfo[];
+  card: Card | null;
+  covered: boolean;
+  selected: boolean;
+  label: string;
+  onClick?: () => void;
+  className?: string;
 }) {
   const reduceMotion = !!useReducedMotion();
-  // A literally higher category being reachable (crown-worthy) is a
-  // different thing from merely having no threats at all: a bigger full
-  // house of the SAME category is still a real threat even when `ceiling`
-  // (a category, not a full hand value) equals `current`.
-  const categoryCeilingAbove = ceiling > current;
-  const atCeiling = threats.length === 0;
-  const fill = ceiling === 0 ? 1 : current / ceiling;
-  const tierColor = RESULT_TIER[current].color;
-
+  const ring = !selected ? "" : card ? "ring-2 ring-[#39FF14] ring-offset-2 ring-offset-[#0b1710]" : "ring-2 ring-[#39FF14]";
   return (
-    <div className="mt-4">
-      <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-widest text-white/55 mb-2">
-        <span>Where you stand</span>
-        <span className="text-right">
-          {atCeiling ? "You have the best possible hand" : `Board tops out at ${categoryName(ceiling)}`}
-        </span>
-      </div>
-      <div className={`relative h-2.5 ${categoryCeilingAbove ? "mr-7" : ""}`}>
-        <div className="absolute inset-0 rounded-full bg-black/55 border border-white/[0.06] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]" />
-        <motion.div
-          className="absolute inset-y-0 left-0 rounded-full"
-          style={{
-            background: `linear-gradient(90deg, ${tierColor}99, ${tierColor})`,
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3), 0 0 10px ${tierColor}66`,
-          }}
-          initial={reduceMotion ? false : { width: 0 }}
-          animate={{ width: `${fill * 100}%` }}
-          transition={{ type: "spring", damping: 22, stiffness: 120 }}
-        />
-        {ceiling > 0 &&
-          threats.map((t, i) => (
-            <motion.div
-              key={t.category}
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: reduceMotion ? 0 : 0.3 + i * 0.05, type: "spring", damping: 14, stiffness: 300 }}
-              className="absolute top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-[#0a1a10] flex items-center justify-center text-[8px] font-black shadow-[0_2px_0_rgba(0,0,0,0.5)]"
-              style={{
-                left: `calc(${(t.category / ceiling) * 100}% - 8px)`,
-                background: RESULT_TIER[t.category].color,
-                color: "#0a1a10",
-              }}
-            >
-              {i + 1}
-            </motion.div>
-          ))}
-        {categoryCeilingAbove && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: reduceMotion ? 0 : 0.4, type: "spring", damping: 12, stiffness: 300 }}
-            className="absolute top-1/2 -translate-y-1/2 -right-7 h-5 w-5 rounded-full bg-black/50 border border-[#fbbf24]/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6),0_0_8px_rgba(251,191,36,0.25)] flex items-center justify-center"
-          >
-            <Crown size={11} className="text-[#fbbf24]" />
-          </motion.div>
+    <span className={`relative inline-flex shrink-0 [perspective:400px] ${className ?? ""}`}>
+      <PlayingCard card={card} size="slot" onClick={onClick} dimmed={!card && !onClick} label={label} className={ring} />
+      <AnimatePresence initial={false}>
+        {card && covered && (
+          <motion.span
+            aria-hidden
+            initial={reduceMotion ? { opacity: 0 } : { rotateY: 90 }}
+            animate={reduceMotion ? { opacity: 1 } : { rotateY: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { rotateY: 90 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="pointer-events-none absolute inset-0 rounded-[8px] border-[3px] border-[#e9efe9] bg-[repeating-linear-gradient(45deg,#14532d_0_5px,#0f3f22_5px_10px)] shadow-[0_2px_0_rgba(0,0,0,0.45)]"
+          />
         )}
-      </div>
-    </div>
+      </AnimatePresence>
+    </span>
   );
 }
 
-function ThreatRow({ index, threat }: { index: number; threat: ThreatInfo }) {
-  const reduceMotion = !!useReducedMotion();
-  const color = RESULT_TIER[threat.category].color;
+function DockButton({ onClick, danger, children }: { onClick: () => void; danger?: boolean; children: ReactNode }) {
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: reduceMotion ? 0 : index * 0.06 }}
-      className="relative overflow-hidden flex items-center gap-2.5 rounded-xl border pl-3.5 pr-2 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-      style={{ borderColor: `${color}2E`, background: `linear-gradient(90deg, ${color}12, rgba(0,0,0,0.35) 60%)` }}
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${PILL} shrink-0 ${danger ? "border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/20" : PILL_OFF}`}
     >
-      {/* Status stripe in the threat's tier colour, like the rest of the live screen's rows. */}
-      <span
-        aria-hidden
-        className="absolute inset-y-2 left-0 w-[3px] rounded-r-full"
-        style={{ background: color, boxShadow: `0 0 8px ${color}99` }}
-      />
-      <div
-        className="h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 border shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]"
-        style={{ background: `${color}22`, borderColor: `${color}55`, color }}
-      >
-        {index + 1}
-      </div>
-      <div className="flex -space-x-2.5 shrink-0">
-        {threat.cards.map((c, i) => (
-          <ThreatCard
-            key={i}
-            slot={c}
-            glow={`${color}40`}
-            rotate={threat.cards.length > 1 ? (i === 0 ? -6 : 6) : 0}
-          />
-        ))}
-      </div>
-      <div className="min-w-0">
-        <div className="text-xs font-black" style={{ color }}>
-          {threat.label}
-        </div>
-        <div className="text-[11px] text-white/60 truncate">{threat.reason}</div>
-      </div>
-      <span
-        className="ml-auto shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-black/45 border border-white/[0.07] text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]"
-      >
-        {threat.likelihood}
-      </span>
-    </motion.div>
+      {children}
+    </button>
   );
 }
 
 export default function HandHelperSheet({
   draft,
   onDraftChange,
+  playersIn,
   onClose,
 }: {
   draft: HandHelperState;
   onDraftChange: (next: HandHelperState) => void;
+  /** Players still at the table, you included: who the win chance is worked out against. */
+  playersIn: number;
   onClose: () => void;
 }) {
   const reduceMotion = !!useReducedMotion();
-  const { variant, holeCards, boardCards } = draft;
-  const [picker, setPicker] = useState<"hole" | "board" | null>(null);
+  /** A card tapped to be changed. Otherwise the next empty space is up. */
+  const [changing, setChanging] = useState<Space | null>(null);
+  const [openSuit, setOpenSuit] = useState<Suit | null>(null);
+  const [peeking, setPeeking] = useState(false);
+  /** The hand just cleared, in case "New hand" was tapped by mistake. */
+  const [cleared, setCleared] = useState<HandHelperState | null>(null);
 
-  const holeMax = HOLE_COUNT[variant];
-  const usedKeys = useMemo(
-    () => new Set([...holeCards, ...boardCards].map(cardKey)),
-    [holeCards, boardCards],
-  );
+  const upNext = nextEmpty(draft);
+  const target = changing ?? upNext;
+  const hidden = draft.covered && !peeking;
+  const started = draft.order.length > 0;
 
-  const setHoleCards = (next: Card[]) => onDraftChange({ ...draft, holeCards: next });
-  const setBoardCards = (next: Card[]) => onDraftChange({ ...draft, boardCards: next });
-
-  const switchVariant = (v: Variant) => {
-    if (v === variant) return;
-    onDraftChange({ variant: v, holeCards: [], boardCards: [] });
+  /** Every change to the cards. The open suit closes unless there's more of the same stage to fill. */
+  const change = (next: HandHelperState, keepSuitOpen = false) => {
+    setChanging(null);
+    if (!keepSuitOpen) setOpenSuit(null);
+    onDraftChange(next);
   };
 
-  const reset = () => {
-    onDraftChange({ ...draft, holeCards: [], boardCards: [] });
+  const pick = (card: Card) => {
+    if (!target) return;
+    navigator.vibrate?.(8);
+    const next = placeCard(draft, target, card);
+    setCleared(null);
+    change(next, stageOf(nextEmpty(next)) === stageOf(target));
   };
 
-  // River's down, so this hand is over for sure — safe to offer a confident
-  // "start next hand" CTA instead of just a generic Reset (see HH3 above:
-  // there's no app-level "new hand" event to detect this any earlier).
-  const handComplete = boardCards.length === 5;
-  const handReady = holeCards.length === holeMax && boardCards.length >= 3;
-  const result = useMemo(() => {
-    if (!handReady) return null;
-    return bestHand(variant, holeCards, boardCards);
-  }, [handReady, variant, holeCards, boardCards]);
+  const startNextHand = () => {
+    setCleared(draft);
+    change(nextHand(draft));
+  };
 
-  const outs = useMemo(() => {
-    if (!handReady || boardCards.length === 5) return null;
-    return computeOuts(variant, holeCards, boardCards).draws;
-  }, [handReady, variant, holeCards, boardCards]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (openSuit) setOpenSuit(null);
+      else onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openSuit, onClose]);
 
-  // HH4: "what could still beat me" — checked against this board's actual
-  // texture, not just the abstract hand-category ladder. Useful at every
-  // street including the river, unlike outs (nothing left to draw to there).
-  const threats = useMemo(() => {
-    if (!handReady) return null;
-    return boardThreats(variant, holeCards, boardCards);
-  }, [handReady, variant, holeCards, boardCards]);
+  // Never leave the cards showing once the finger's up, however that happens.
+  useEffect(() => {
+    if (!peeking) return;
+    const hide = () => setPeeking(false);
+    window.addEventListener("pointerup", hide);
+    window.addEventListener("pointercancel", hide);
+    window.addEventListener("blur", hide);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("pointerup", hide);
+      window.removeEventListener("pointercancel", hide);
+      window.removeEventListener("blur", hide);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [peeking]);
 
-  const missing = holeCards.length < holeMax
-    ? `Enter your ${holeMax} hole card${holeMax > 1 ? "s" : ""}`
-    : boardCards.length < 3
-      ? "Waiting for the flop"
-      : null;
+  const space = (row: Space["row"], index: number) => {
+    const here: Space = { row, index };
+    const card = cardAt(draft, here);
+    const covered = hidden && row === "hole";
+    const where = describeSpace(draft, here);
+    const select = (to: Space | null) => () => {
+      setChanging(to);
+      setOpenSuit(null);
+    };
+    return (
+      <CardSpace
+        key={`${row}${index}`}
+        card={card}
+        covered={covered}
+        selected={sameSpace(target, here)}
+        label={!card ? `${where}, empty` : covered ? `${where}, covered. Tap to change` : `${cardName(card)}. Tap to change`}
+        onClick={card ? select(sameSpace(changing, here) ? null : here) : sameSpace(upNext, here) ? select(null) : undefined}
+        className={row === "board" && index >= 3 ? "ml-1" : ""}
+      />
+    );
+  };
 
-  return (
-    <>
+  const changingCard = changing && cardAt(draft, changing);
+  const prompt = !target
+    ? "That's the whole hand"
+    : !changingCard
+      ? describeSpace(draft, target)
+      : hidden && target.row === "hole"
+        ? "Change this card"
+        : `Change the ${rankLabel(changingCard.rank)}${suitSymbol(changingCard.suit)}`;
+
+  // On <body>: the page's own layer sits under the site's top bar (see CountUpSheet).
+  return createPortal(
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hand-helper-title"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
+      onClick={onClose}
+    >
       <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="hand-helper-title"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
-        onClick={onClose}
+        initial={reduceMotion ? false : { y: 40, opacity: 0.8 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={reduceMotion ? { opacity: 0 } : { y: 40, opacity: 0 }}
+        transition={{ type: "spring", damping: 28, stiffness: 320 }}
+        onClick={(e) => e.stopPropagation()}
+        // Look: the same dark padded rail round a felt face as the other
+        // live-table sheets. The cards and the suits stay put; if a small
+        // screen runs out of room, only the answer between them scrolls.
+        className="relative isolate w-full md:max-w-sm max-h-[97%] flex flex-col overflow-hidden bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)]"
       >
-        <motion.div
-          initial={{ y: 40, opacity: 0.8 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 40, opacity: 0 }}
-          transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          onClick={(e) => e.stopPropagation()}
-          // Look: your own private corner of the table — the same dark padded
-          // rail round a felt face as every other live-screen sheet, with
-          // your cards and the board in sunk card spots, and threats read
-          // off as stripe-marked rows. Warmer than the host's audit sheets:
-          // this is a player's tool, not an admin one.
-          className="w-full md:max-w-sm isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
-        >
-          <div aria-hidden className="md:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-white/15" />
+        <div className="shrink-0 flex items-center gap-1.5 pl-3.5 pr-1 pt-1.5">
+          <h2 id="hand-helper-title" className="mr-auto whitespace-nowrap text-[17px] font-black tracking-tight">
+            Hand Helper
+          </h2>
+          <button
+            type="button"
+            onClick={() => change(switchVariant(draft))}
+            aria-label={`Playing ${draft.variant === "omaha" ? "Omaha. Switch to Hold'em" : "Hold'em. Switch to Omaha"}`}
+            className={`${PILL} ${PILL_OFF}`}
+          >
+            {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
+            <ArrowLeftRight size={13} aria-hidden className="text-[#39FF14]/80" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDraftChange({ ...draft, covered: !draft.covered })}
+            aria-pressed={draft.covered}
+            className={`${PILL} ${draft.covered ? PILL_ON : PILL_OFF}`}
+          >
+            {draft.covered ? <Eye size={14} aria-hidden /> : <EyeOff size={14} aria-hidden />}
+            {draft.covered ? "Uncover" : "Cover"}
+          </button>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-black/30 hover:text-white"
           >
             <X size={20} />
           </button>
+        </div>
 
-          <div className="flex items-center gap-3 pr-10">
-            <div className="h-10 w-10 rounded-full flex items-center justify-center shrink-0 border-2 bg-[#39FF14]/10 border-[#39FF14]/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
-              <Spade size={18} className="text-[#39FF14]" fill="currentColor" />
-            </div>
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60">
-                <EyeOff size={11} className="text-[#39FF14]/80" /> Your hand only
-              </p>
-              <h2 id="hand-helper-title" className="text-base font-black uppercase tracking-widest">
-                Hand Helper
-              </h2>
-            </div>
-          </div>
-          <p className="mt-2 text-[11px] text-white/60">
-            Private to this device — nobody else sees what you enter.
-          </p>
+        <div className="shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-black/40 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+          <p className="mb-1.5 text-[13px] font-semibold text-white/65">Your cards</p>
+          <div className="flex gap-[5px]">{draft.hole.map((_, i) => space("hole", i))}</div>
+          <p className="mt-2.5 mb-1.5 text-[13px] font-semibold text-white/65">On the table</p>
+          <div className="flex gap-[5px]">{draft.board.map((_, i) => space("board", i))}</div>
+        </div>
 
-          {/* Variant toggle: a sunk slot with the chosen game raised out of it. */}
-          <div className={`mt-4 flex gap-1 p-1 ${WELL}`}>
-            {(["omaha", "holdem"] as Variant[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => switchVariant(v)}
-                aria-pressed={variant === v}
-                className={`flex-1 min-h-9 rounded-lg text-xs font-black uppercase tracking-widest transition-all ${
-                  variant === v
-                    ? "border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)]"
-                    : "border border-transparent text-white/60 hover:text-white/80"
-                }`}
-              >
-                {v === "omaha" ? "Omaha" : "Hold'em"}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-4 flex flex-col gap-2.5">
-            <CardRow
-              title="Your hole cards"
-              cards={holeCards}
-              max={holeMax}
-              onAdd={() => setPicker("hole")}
-              onRemoveLast={() => setHoleCards(holeCards.slice(0, -1))}
-            />
-            <CardRow
-              title="Board"
-              cards={boardCards}
-              max={5}
-              groups={[
-                { count: 3, label: "Flop" },
-                { count: 1, label: "Turn" },
-                { count: 1, label: "River" },
-              ]}
-              onAdd={() => setPicker("board")}
-              onRemoveLast={() => setBoardCards(boardCards.slice(0, -1))}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            aria-hidden={hidden}
+            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-3 ${hidden ? "invisible" : ""}`}
+          >
+            <AnswerPanel
+              state={draft}
+              opponents={opponentsIn(draft, playersIn)}
+              onOpponents={(opponents) => onDraftChange({ ...draft, opponents })}
             />
           </div>
-
-          {/* Result */}
-          <div className="mt-4 pt-4 border-t border-dashed border-white/10">
-            <AnimatePresence mode="wait" initial={false}>
-              {result ? (
-                <motion.div
-                  key={`${result.category}-${result.tiebreak.join(",")}`}
-                  initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ type: "spring", damping: 20, stiffness: 280 }}
-                  className="relative rounded-2xl border-2 pl-4 pr-3 py-3 overflow-hidden shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]"
-                  style={{
-                    borderColor: `${RESULT_TIER[result.category].color}55`,
-                    background: `linear-gradient(135deg, ${RESULT_TIER[result.category].color}1F, rgba(0,0,0,0.4) 70%)`,
-                  }}
-                >
-                  <span
-                    aria-hidden
-                    className="absolute inset-y-3 left-0 w-[3px] rounded-r-full"
-                    style={{
-                      background: RESULT_TIER[result.category].color,
-                      boxShadow: `0 0 8px ${RESULT_TIER[result.category].color}99`,
-                    }}
-                  />
-                  {!reduceMotion && (
-                    <motion.div
-                      aria-hidden
-                      className="absolute inset-0 pointer-events-none"
-                      initial={{ opacity: 0.6 }}
-                      animate={{ opacity: 0 }}
-                      transition={{ duration: 0.8 }}
-                      style={{
-                        background: `radial-gradient(circle at 18% 25%, ${RESULT_TIER[result.category].color}66, transparent 70%)`,
-                      }}
-                    />
-                  )}
-                  <div className="relative flex items-center gap-2">
-                    <motion.div
-                      initial={reduceMotion ? false : { scale: 0.4, rotate: -20 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: "spring", damping: 12, stiffness: 300, delay: 0.04 }}
-                      className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 border shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]"
-                      style={{
-                        background: `${RESULT_TIER[result.category].color}1A`,
-                        borderColor: `${RESULT_TIER[result.category].color}4D`,
-                      }}
-                    >
-                      {(() => {
-                        const { Icon } = RESULT_TIER[result.category];
-                        return <Icon size={14} style={{ color: RESULT_TIER[result.category].color }} />;
-                      })()}
-                    </motion.div>
-                    <div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-white/55">
-                        Your best hand
-                      </div>
-                      <div className="text-base font-black -mt-0.5" style={{ color: RESULT_TIER[result.category].color }}>
-                        {categoryName(result.category)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="relative flex gap-1 mt-2.5">
-                    {result.cards.map((card, i) => (
-                      <motion.div
-                        key={cardKey(card)}
-                        initial={reduceMotion ? false : { opacity: 0, y: 8, rotate: -4 }}
-                        animate={{ opacity: 1, y: 0, rotate: 0 }}
-                        transition={{
-                          delay: reduceMotion ? 0 : i * 0.05,
-                          type: "spring",
-                          damping: 16,
-                          stiffness: 300,
-                        }}
-                      >
-                        <ThreatCard
-                          slot={{ rank: card.rank, suit: card.suit }}
-                          glow={`${RESULT_TIER[result.category].color}40`}
-                          marked={holeCards.some((h) => cardKey(h) === cardKey(card))}
-                        />
-                      </motion.div>
-                    ))}
-                  </div>
-                  <div className="relative flex items-center gap-1.5 mt-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14] shrink-0" style={{ boxShadow: "0 0 4px rgba(57,255,20,0.8)" }} />
-                    <span className="text-[10px] text-white/50">your cards</span>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="missing"
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-3 text-center text-sm text-white/60 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
-                >
-                  {missing}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {threats && (
-              <>
-                <StrengthMeter current={threats.current.category} ceiling={threats.ceiling} threats={threats.threats} />
-                {threats.threats.length > 0 ? (
-                  <div className="mt-4">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-white/55 mb-1.5">
-                      Could lose to
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      {threats.threats.map((t, i) => (
-                        <ThreatRow key={t.category} index={i} threat={t} />
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-4 text-xs text-white/50">Nobody can beat this hand right now.</p>
-                )}
-              </>
-            )}
-
-            {outs && outs.length > 0 && (
-              <div className="mt-3">
-                <div className="text-[10px] font-black uppercase tracking-widest text-white/55 mb-1.5">
-                  Drawing to
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <AnimatePresence initial={false}>
-                    {outs.map((draw) => (
-                      <motion.span
-                        key={draw.category}
-                        layout
-                        initial={reduceMotion ? false : { opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        className="px-2.5 py-1 rounded-full text-xs font-bold bg-[linear-gradient(180deg,rgba(34,211,238,0.16),rgba(34,211,238,0.05))] border border-cyan-400/35 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)]"
-                      >
-                        {draw.label}: {draw.outs} out{draw.outs === 1 ? "" : "s"}
-                      </motion.span>
-                    ))}
-                  </AnimatePresence>
-                </div>
-              </div>
-            )}
-
-            {outs && outs.length === 0 && (
-              <p className="mt-3 text-xs text-white/50">No cards left that improve this hand.</p>
-            )}
-          </div>
-
-          {handComplete ? (
+          {draft.covered && (
             <button
               type="button"
-              onClick={reset}
-              className="mt-4 w-full min-h-12 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] text-xs font-black uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all"
+              onPointerDown={() => setPeeking(true)}
+              onKeyDown={(e) => {
+                if (e.key !== " " && e.key !== "Enter") return;
+                e.preventDefault();
+                setPeeking(true);
+              }}
+              onKeyUp={() => setPeeking(false)}
+              onBlur={() => setPeeking(false)}
+              onContextMenu={(e) => e.preventDefault()}
+              className={`absolute inset-2.5 flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-white/20 bg-black/40 text-white/70 select-none [touch-action:none] [-webkit-touch-callout:none] ${peeking ? "opacity-0" : ""}`}
             >
-              <RotateCcw size={13} /> Start next hand
+              <EyeOff size={24} aria-hidden className="text-[#39FF14]/80" />
+              <b className="text-base font-black text-white">Covered</b>
+              <span className="text-sm">Press and hold to peek</span>
             </button>
-          ) : (
-            (holeCards.length > 0 || boardCards.length > 0) && (
-              <button
-                type="button"
-                onClick={reset}
-                className="mt-4 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-black/40 text-white/60 text-xs font-bold uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:text-white hover:border-white/25 active:translate-y-px transition-colors"
-              >
-                <RotateCcw size={13} /> Reset
-              </button>
-            )
           )}
-        </motion.div>
-      </motion.div>
+        </div>
 
-      <AnimatePresence>
-        {picker && (
-          <CardPickerSheet
-            title={picker === "hole" ? "Pick a hole card" : "Pick a board card"}
-            usedKeys={usedKeys}
-            onPick={(card) => {
-              if (picker === "hole") setHoleCards([...holeCards, card]);
-              else setBoardCards([...boardCards, card]);
-              setPicker(null);
-            }}
-            onClose={() => setPicker(null)}
-          />
-        )}
-      </AnimatePresence>
-    </>
+        {/* `relative`: SuitPicker's cards rise from the top edge of this. */}
+        <div className="relative z-10 shrink-0 border-t border-dashed border-white/10 bg-[#08120c] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
+          <div className="mb-1.5 flex min-h-11 items-center gap-1.5">
+            <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{prompt}</p>
+            {changingCard ? (
+              <>
+                <DockButton onClick={() => change(draft)}>Keep it</DockButton>
+                <DockButton danger onClick={() => change(removeCard(draft, target!))}>
+                  Remove
+                </DockButton>
+              </>
+            ) : started ? (
+              <>
+                {target && <DockButton onClick={startNextHand}>New hand</DockButton>}
+                <DockButton onClick={() => change(undoLast(draft))}>
+                  <Undo2 size={14} aria-hidden /> Undo
+                </DockButton>
+              </>
+            ) : (
+              cleared && (
+                <DockButton
+                  onClick={() => {
+                    setCleared(null);
+                    change(cleared);
+                  }}
+                >
+                  <Undo2 size={14} aria-hidden /> Bring it back
+                </DockButton>
+              )
+            )}
+          </div>
+          {target ? (
+            <SuitPicker
+              usedKeys={takenKeys(draft, target)}
+              openSuit={openSuit}
+              onOpenSuit={setOpenSuit}
+              onPick={pick}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={startNextHand}
+              className="h-[60px] w-full rounded-2xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-black uppercase tracking-widest text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+            >
+              Next hand
+            </button>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
