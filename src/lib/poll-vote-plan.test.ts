@@ -26,6 +26,17 @@ describe("planVoteChange: normal taps", () => {
 
 // BUG11: Undo used to re-run the original tap against the vote list as it was when the
 // toast appeared. These pin down what Undo must do against the list as it is NOW.
+describe("planVoteChange: an answer a host added", () => {
+  const added = [{ ...row("r1", "yes"), added_by: "toby" }];
+  it("becomes mine if I give the same one, instead of being cleared", () => {
+    expect(planVoteChange(added, "me", "opt1", { kind: "tap", response: "yes" })).toMatchObject({ action: "update", rowId: "r1", next: "yes", previous: "yes" });
+    expect(planVoteChange(added, "me", "opt1", { kind: "set", response: "yes" }).action).toBe("update");
+  });
+  it("switches like any other", () => {
+    expect(planVoteChange(added, "me", "opt1", { kind: "tap", response: "no" })).toMatchObject({ action: "update", next: "no", previous: "yes" });
+  });
+});
+
 describe("planVoteChange: undo (set the vote back to what it was)", () => {
   it("undoing a first vote deletes the row that vote created", () => {
     const afterFirstVote = [row("saved-1", "yes")];

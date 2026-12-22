@@ -7,7 +7,7 @@ import { askToConfirm } from "@/components/ConfirmDialog";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
   X, Star, ChevronDown, Info,
@@ -20,7 +20,7 @@ import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
-import { todayUk } from "@/lib/format";
+import { todayUk, todayUkIso } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 import {
   clearSignedOutVote,
@@ -33,6 +33,9 @@ import {
 import { VoteSheet } from "./VoteSheet";
 import { MonthGrid } from "./PollCalendarGrid";
 import { NextNights } from "./NextNights";
+import { nightsTogether, stillToAnswer } from "./answers";
+import { AnswersSheet } from "./AnswersSheet";
+import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -51,6 +54,7 @@ const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
 const NO_DATES: ReadonlySet<string> = new Set();
+const NO_VOTES: Rsvp[] = [];
 
 export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const supabase = createSupabaseBrowserClient();
@@ -76,6 +80,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const loadedYearsRef = useRef<number[]>([]);
   const [missingYears, setMissingYears] = useState<number[]>([]);
   const [users, setUsers] = useState<UserMap>({});
+  const usersRef = useRef<UserMap>({});
+  useEffect(() => {
+    usersRef.current = users;
+  }, [users]);
   const [me, setMe] = useState<{ id: string } | null>(null);
   const [iAmAdmin, setIAmAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -112,6 +120,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   // + admin confirm/cancel) instead of immediately casting a "yes" vote and
   // instead of needing a hidden long-press to see who's voted.
   const [voteSheet, setVoteSheet] = useState<{ option: PollOption; date: Date } | null>(null);
+  // Hosts: the weekend they're adding other people's answers for (5.10).
+  const [answerNights, setAnswerNights] = useState<PollOption[] | null>(null);
   // E10: only the next 2-3 months show by default; "Show more months" below
   // the grid reveals the rest of the rolling 6-month window.
   const DEFAULT_VISIBLE_MONTHS = 3;
@@ -168,6 +178,45 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     setConfirmedDates(new Set(dates));
   }, []);
 
+  /** Everyone with a login, by user id. Whatever can't be read is left out. */
+  const readUsers = useCallback(async (): Promise<UserMap> => {
+    const [{ data: logins }, { data: players }] = await Promise.all([
+      supabase.from("user_directory").select("user_id, player_name"),
+      fetchPlayerAvatars(supabase),
+    ]);
+    const photos = new Map((players ?? []).map((p: { name: string; avatar_url: string | null }) => [p.name, p.avatar_url]));
+    return Object.fromEntries(
+      (logins ?? []).map((u: { user_id: string; player_name: string }) => [
+        u.user_id,
+        { player_name: u.player_name, avatar_url: photos.get(u.player_name) || null },
+      ]),
+    );
+  }, [supabase]);
+
+  /**
+   * Reads everyone's votes again. A newer read or vote that starts meanwhile wins. If this
+   * fails, what's on screen stays: it never means a vote didn't save.
+   */
+  const rereadVotes = useCallback(async () => {
+    const current = pollsRef.current;
+    if (!current) return;
+    const seq = ++rsvpSeqRef.current;
+    const pollIds = [...new Set(current.options.map((o) => o.poll_id))];
+    try {
+      const { data } = await supabase.from("rsvps").select("*").in("poll_id", pollIds);
+      if (!data || seq !== rsvpSeqRef.current) return;
+      const rsvps = overlayPendingVotes(data as Rsvp[], pendingVotesRef.current);
+      setPollsAggregated((p) => (p ? { ...p, rsvps } : p));
+      // Someone who's joined, or been answered for, since the names were read.
+      if (rsvps.some((r) => !usersRef.current[r.user_id])) {
+        const fresh = await readUsers();
+        setUsers((now) => ({ ...fresh, ...now }));
+      }
+    } catch (err) {
+      console.warn("[polls] rsvp refetch failed:", err);
+    }
+  }, [supabase, readUsers]);
+
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
     setLoadFailed(false);
@@ -203,11 +252,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
       const pollIds = pollsData.map(p => p.id);
 
-      const [{ data: optionsData, error: optionsError }, { data: rsvpsData, error: rsvpsError }, { data: usersData }, { data: playersData }, { data: confirmedData, error: confirmedError }] = await Promise.all([
+      const [{ data: optionsData, error: optionsError }, { data: rsvpsData, error: rsvpsError }, everyone, { data: confirmedData, error: confirmedError }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
         supabase.from("rsvps").select("*").in("poll_id", pollIds),
-        supabase.from("user_directory").select("user_id, player_name"),
-        fetchPlayerAvatars(supabase),
+        readUsers(),
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
       ]);
@@ -229,16 +277,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         rsvps: votedMeanwhile && prev ? prev.rsvps : freshRsvps,
       }));
 
-      const map: UserMap = {};
-      const playerAvatars: Record<string, string | null> = {};
-      (playersData ?? []).forEach((p: { name: string; avatar_url: string | null }) => {
-        playerAvatars[p.name] = p.avatar_url;
-      });
-
-      (usersData ?? []).forEach((u: { user_id: string; player_name: string }) => {
-        map[u.user_id] = { player_name: u.player_name, avatar_url: playerAvatars[u.player_name] || null };
-      });
-      setUsers(map);
+      setUsers((now) => ({ ...now, ...everyone }));
       loadedYearsRef.current = requiredYears;
     } catch (err) {
       console.error("[polls] load failed:", err);
@@ -252,26 +291,17 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       hasLoadedRef.current = true;
       setLoading(false);
     }
-  }, [supabase, baseDate, applyLockedDates]);
+  }, [supabase, baseDate, applyLockedDates, readUsers]);
 
   // Nights lock server-side (the morning check), so an app left open would never hear of it.
   // Coming back to it re-reads the locked dates, and the votes that go with them.
   useEffect(() => {
     const onVisible = async () => {
-      const current = pollsRef.current;
-      if (document.visibilityState !== "visible" || !current) return;
+      if (document.visibilityState !== "visible" || !pollsRef.current) return;
       const locksAtStart = locksSeqRef.current;
-      const seq = ++rsvpSeqRef.current;
-      const pollIds = [...new Set(current.options.map((o) => o.poll_id))];
+      void rereadVotes();
       try {
-        const [locks, votes] = await Promise.all([
-          supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
-          supabase.from("rsvps").select("*").in("poll_id", pollIds),
-        ]);
-        if (votes.data && seq === rsvpSeqRef.current) {
-          const rsvps = overlayPendingVotes(votes.data as Rsvp[], pendingVotesRef.current);
-          setPollsAggregated((p) => (p ? { ...p, rsvps } : p));
-        }
+        const locks = await supabase.from("push_sends").select("ref").eq("kind", "game-confirmed");
         if (locks.data && locksAtStart === locksSeqRef.current) applyLockedDates(locks.data as { ref: string }[]);
       } catch (err) {
         console.warn("[polls] refresh on return failed:", err);
@@ -279,7 +309,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [supabase, applyLockedDates]);
+  }, [supabase, applyLockedDates, rereadVotes]);
 
   useEffect(() => {
     let cancelled = false;
@@ -379,7 +409,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     const optimistic: Rsvp | null = !response
       ? null
       : existing
-        ? { ...existing, response }
+        ? { ...existing, response, added_by: null }
         : {
             id: `temp-${Date.now()}`,
             poll_id: targetPollId,
@@ -423,29 +453,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     }
     pendingVotesRef.current.delete(optionId);
 
-    // Re-fetch RSVPs (others may have voted too). A failure here doesn't mean the vote failed.
-    const seq = ++rsvpSeqRef.current;
-    try {
-      const startYear = baseDate.getFullYear();
-      const endMonth = new Date(baseDate);
-      endMonth.setMonth(endMonth.getMonth() + 5);
-      const requiredYears = Array.from(new Set([startYear, endMonth.getFullYear()]));
-      const requiredIsos = requiredYears.map(y => `${y}-01-01`);
-
-      const { data: pollsData } = await supabase.from("polls").select("id").in("weekend_start_date", requiredIsos);
-      if (pollsData) {
-        const { data: latestRsvps } = await supabase.from("rsvps").select("*").in("poll_id", pollsData.map(p => p.id));
-        // Skip if another vote or refetch started meanwhile; it brings its own, newer read.
-        if (latestRsvps && seq === rsvpSeqRef.current) {
-          setPollsAggregated((p) =>
-            p ? { ...p, rsvps: overlayPendingVotes(latestRsvps as Rsvp[], pendingVotesRef.current) } : p,
-          );
-        }
-      }
-    } catch (err) {
-      console.warn("[polls] rsvp refetch failed:", err);
-    }
-
+    // Others may have voted too.
+    await rereadVotes();
     return { option, toggleOff, previousResponse };
   };
 
@@ -456,6 +465,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   ) => {
     const { option, toggleOff, previousResponse } = applied;
     const message = voteSavedMessage(toggleOff ? null : response, option.game_date);
+    // They've agreed with what a host put, so there's nothing to undo.
+    if (!toggleOff && previousResponse === response) {
+      toast.success(message);
+      return;
+    }
     // Undo sets the vote back to exactly what it was before this tap (a different answer, or no
     // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
     toast.success(message, {
@@ -493,7 +507,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       return;
     }
     const mine = current.rsvps.find((r) => r.user_id === me?.id && r.poll_option_id === option.id);
-    if (mine?.response === vote.response) {
+    if (mine?.response === vote.response && !mine.added_by) {
       toast.success(`You were already a ${describeSignedOutVote(vote)}`);
       return;
     }
@@ -667,10 +681,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   }, []);
 
   // Make the poster in the background once the admin has the page, then again (after a short pause, so
-  // a run of taps makes one poster) whenever the vote counts or confirmed dates change.
+  // a run of taps makes one poster) whenever the vote counts or confirmed dates change. It waits while
+  // they're adding people's answers, or it would be made again after nearly every one.
   const hasPollData = pollsAggregated != null;
+  const addingAnswers = answerNights !== null;
   useEffect(() => {
-    if (!iAmAdmin || !hasPollData) return;
+    if (!iAmAdmin || !hasPollData || addingAnswers) return;
     if (posterMetaRef.current?.sig === posterSig || posterLoadingSigRef.current === posterSig) return;
     const first = posterMetaRef.current == null;
     const id = window.setTimeout(() => {
@@ -679,7 +695,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       loadPoster(posterSig).catch(() => {});
     }, first ? 0 : POSTER_REGEN_DEBOUNCE_MS);
     return () => window.clearTimeout(id);
-  }, [iAmAdmin, hasPollData, posterSig, loadPoster]);
+  }, [iAmAdmin, hasPollData, addingAnswers, posterSig, loadPoster]);
 
   const saveAndCopy = async (file: File, caption: string) => {
     const href = URL.createObjectURL(file);
@@ -794,6 +810,25 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     finishLockIn(iso);
     setFreshLocks(pendingLockIns());
   }, []);
+
+  /** Put answers a host has just saved for someone straight into the calendar. */
+  const takeSavedAnswers = useCallback((saved: SavedAnswers) => {
+    rsvpSeqRef.current++; // any refetch already on its way is now out of date
+    setPollsAggregated((p) => p && {
+      ...p,
+      rsvps: [...p.rsvps.filter((r) => r.user_id !== saved.userId || !saved.optionIds.includes(r.poll_option_id)), ...saved.rsvps],
+    });
+    setUsers((all) => ({ [saved.userId]: { player_name: saved.playerName, avatar_url: saved.photo }, ...all }));
+  }, []);
+  const hostId = iAmAdmin && me ? me.id : null;
+  const answers = useHostAnswers({ hostId, rsvps: pollsAggregated?.rsvps ?? NO_VOTES, onSaved: takeSavedAnswers, reread: rereadVotes });
+  const openAnswers = (option: PollOption) => {
+    setVoteSheet(null);
+    setAnswerNights(nightsTogether(pollsRef.current?.options ?? [option], option.game_date, todayUkIso()));
+    // Someone may have voted, or joined, since the page opened.
+    void rereadVotes();
+    void answers.load();
+  };
 
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
 
@@ -990,6 +1025,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             confirmedDates={confirmedDates}
             quorum={quorum}
             onOpenNight={(option) => setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") })}
+            onAddAnswers={hostId ? openAnswers : undefined}
+            stillToAnswer={(nights) => (answers.people ? stillToAnswer(answers.rowsFor(nights)) : null)}
           />
 
           <h2 className="flex items-center gap-1.5 mb-3 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14]">
@@ -1059,9 +1096,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         state={voteSheet ? { ...voteSheet, isConfirmed: confirmedDates.has(voteSheet.option.game_date) } : null}
         tally={voteSheet ? tallies.get(voteSheet.option.id) : undefined}
         myVote={voteSheet && me ? pollsAggregated?.rsvps.find((r) => r.poll_option_id === voteSheet.option.id && r.user_id === me.id)?.response ?? null : null}
+        myUserId={me?.id}
+        addedBy={Object.fromEntries(
+          (pollsAggregated?.rsvps ?? []).flatMap((r) => (r.added_by && r.poll_option_id === voteSheet?.option.id ? [[r.user_id, r.added_by]] : [])),
+        )}
         users={users}
         isSignedIn={me !== null}
         isAdmin={iAmAdmin}
+        onAddAnswer={hostId && voteSheet ? () => openAnswers(voteSheet.option) : undefined}
         onVote={(response) => {
           if (!me) {
             if (voteSheet) logInToVote(voteSheet.option, response);
@@ -1083,6 +1125,19 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         }}
         onClose={() => setVoteSheet(null)}
       />
+      <AnimatePresence>
+        {answerNights && hostId && (
+          <AnswersSheet
+            key="answers"
+            nights={answerNights}
+            rsvps={pollsAggregated?.rsvps ?? NO_VOTES}
+            answers={answers}
+            hostId={hostId}
+            users={users}
+            onClose={() => setAnswerNights(null)}
+          />
+        )}
+      </AnimatePresence>
     </motion.main>
   );
 }

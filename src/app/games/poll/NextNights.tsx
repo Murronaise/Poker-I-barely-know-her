@@ -1,10 +1,11 @@
 // "Next nights": the next few weekends the group would really play (first or
 // last of a month), so nobody has to hunt through the full calendar's small
 // squares on a phone. Display only: a tap hands the night back to
-// PollsCalendarClient, which opens the same vote sheet the calendar does.
+// PollsCalendarClient, which opens the same vote sheet the calendar does, or
+// for a host's "Add answers", the sheet of who's said what.
 
 import { useMemo, type CSSProperties } from "react";
-import { CalendarClock, Lock, Star } from "lucide-react";
+import { CalendarClock, ChevronRight, Lock, MessageCirclePlus, Star } from "lucide-react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { todayUk } from "@/lib/format";
 import { frontRunners, playableWeekends, type PlayableWeekend } from "@/lib/playable-weekends";
@@ -112,7 +113,7 @@ function Faces({ voters, users }: { voters: string[]; users: UserMap }) {
 }
 
 export function NextNights({
-  poll, tallies, users, myUserId, confirmedDates, quorum, onOpenNight,
+  poll, tallies, users, myUserId, confirmedDates, quorum, onOpenNight, onAddAnswers, stillToAnswer,
 }: {
   poll: PollWithDetails;
   tallies: ReadonlyMap<string, OptionTally>;
@@ -121,6 +122,10 @@ export function NextNights({
   confirmedDates: ReadonlySet<string>;
   quorum: number;
   onOpenNight: (option: PollOption) => void;
+  /** Hosts only: add what people have told them about this weekend. */
+  onAddAnswers?: (option: PollOption) => void;
+  /** How many haven't said anything about these nights. Null while that's not known. */
+  stillToAnswer: (nights: PollOption[]) => number | null;
 }) {
   const weekends = useMemo(() => playableWeekends(poll.options, todayUk()), [poll.options]);
   if (weekends.length === 0) return null;
@@ -147,6 +152,7 @@ export function NextNights({
           const subject = confirmed ? [confirmed] : leaders;
           const voters = [...new Set(subject.flatMap((n) => tallies.get(n.id)?.voters.yes ?? []))];
           const lit = w.fridayIso === highlighted;
+          const left = onAddAnswers ? stillToAnswer(w.nights) : null;
           const month = w.monthLabel.split(" ")[0];
 
           return (
@@ -187,6 +193,21 @@ export function NextNights({
                   {weekendLine(confirmed, leaders, tallies.get(leaders[0]?.id)?.yes ?? 0, quorum)}
                 </p>
               </div>
+
+              {onAddAnswers && (
+                <button
+                  type="button"
+                  onClick={() => onAddAnswers(w.nights[0])}
+                  className="mt-2.5 flex min-h-11 w-full items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/[0.08] px-3 text-left text-sm font-extrabold text-cyan-200 transition-colors hover:border-cyan-400/50 hover:bg-cyan-400/15"
+                >
+                  <MessageCirclePlus size={17} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-cyan-400" />
+                  Add answers
+                  <span className="ml-auto text-[13px] font-semibold text-white/65">
+                    {left === 0 ? "Everyone's answered" : left !== null && <>{left} <span className="max-[359px]:hidden">still </span>to answer</>}
+                  </span>
+                  <ChevronRight size={15} strokeWidth={3} aria-hidden="true" className="shrink-0 text-white/50" />
+                </button>
+              )}
             </div>
           );
         })}

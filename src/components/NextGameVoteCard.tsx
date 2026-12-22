@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
+import AddedForYou from "@/components/AddedForYou";
 import { Skeleton } from "@/components/Skeleton";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PollOption, Rsvp, RsvpResponse } from "@/lib/polls";
@@ -109,7 +110,10 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
 
   const tone = next?.kind === "confirmed" ? "green" : "cyan";
   const saved = next?.kind === "confirmed" ? next.myVote : (leader?.myVote ?? null);
-  const mine = night && tapped?.optionId === night.id ? tapped.response : saved;
+  const answeredHere = !!night && tapped?.optionId === night.id;
+  const mine = answeredHere ? tapped.response : saved;
+  // The host who answered for them, until they answer here themselves.
+  const addedBy = answeredHere || !saved ? null : next?.kind === "confirmed" ? next.addedBy : (leader?.addedBy ?? null);
 
   const vote = async (response: RsvpResponse) => {
     if (!night || busy) return;
@@ -120,7 +124,8 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       return;
     }
     // Tapping the answer you already gave takes it back, as on the calendar.
-    const after = mine === response ? null : response;
+    // If a host gave it, that makes it yours instead.
+    const after = mine === response && !addedBy ? null : response;
     setTapped({ optionId: night.id, response: after });
     setBusy(true);
     try {
@@ -133,16 +138,9 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         .eq("user_id", user.id)
         .limit(1);
       if (error) throw error;
-      const existing = (data as Rsvp[])[0];
-      if ((existing?.response ?? null) !== after) {
-        await saveRsvp(sb, {
-          existing,
-          pollId: night.poll_id,
-          optionId: night.id,
-          userId: user.id,
-          // saveRsvp takes the same answer again as "take it back".
-          response: after ?? existing.response,
-        });
+      const existing: Rsvp | undefined = (data as Rsvp[])[0];
+      if ((existing?.response ?? null) !== after || existing?.added_by) {
+        await saveRsvp(sb, { existing, pollId: night.poll_id, optionId: night.id, userId: user.id, response: after });
       }
       toast.success(voteSavedMessage(after, night.game_date));
       reload();
@@ -223,7 +221,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
           <p className="mb-2 text-base font-bold text-white" aria-live="polite">
             {mine ? (
               <>
-                {MY_ANSWER[mine]}. <span className="font-medium text-white/65">Changed your mind?</span>
+                {MY_ANSWER[mine]}. {!addedBy && <span className="font-medium text-white/65">Changed your mind?</span>}
               </>
             ) : next?.kind === "confirmed" ? (
               "Are you in?"
@@ -253,6 +251,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
             })}
           </div>
           {signedOut && <p className="mt-2 text-sm text-white/65">Tap your answer, then log in to save it.</p>}
+          {addedBy && <AddedForYou host={addedBy} className="mt-2.5" />}
         </div>
       ) : null}
 

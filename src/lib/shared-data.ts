@@ -16,7 +16,8 @@
 //
 // Personal data (who is signed in, admin status, RSVPs) is never read here:
 // this uses the anonymous key with no cookies, so it only ever sees what RLS
-// shows to everyone.
+// shows to everyone. The one thing it asks the server for is which logins have
+// never been used, to leave them out of `directory`.
 
 import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -26,6 +27,8 @@ import { getEffectiveHistoricalGamesWith } from "./game-store";
 import { SHARED_DATA_TAG } from "./shared-data-tag";
 import { aliasMapFromRows, applyAliasesToGames } from "./player-aliases";
 import { taglineMapFromRows } from "./player-tagline";
+import { createSupabaseServiceClient } from "./supabase/service";
+import { unusedLogins } from "./unused-logins";
 
 export { SHARED_DATA_TAG };
 
@@ -53,7 +56,8 @@ export type SharedData = {
   /** False until players.tagline exists in the database; the tagline editor
    *  stays hidden until then. */
   taglinesAvailable: boolean;
-  /** Registered accounts (user_directory), newest first, capped at 500. */
+  /** Everyone who's on the app, newest first, capped at 500. A login nobody's
+   *  got into yet doesn't count (see unused-logins.ts). */
   directory: DirectoryEntry[];
   /** [game_id, player_key, signed pence covered] per paid tick (see
    *  settlementsByGame in ledger.ts). */
@@ -72,10 +76,19 @@ function anonClient(): SupabaseClient {
   );
 }
 
+/** Never fails: a build without the server key just counts every login as used. */
+async function neverUsed(): Promise<ReadonlySet<string>> {
+  try {
+    return await unusedLogins(createSupabaseServiceClient());
+  } catch {
+    return new Set();
+  }
+}
+
 // Throws on any read error so a failed read is never cached.
 async function loadSharedData(): Promise<SharedData> {
   const sb = anonClient();
-  const [saved, deleted, players, directory, settlements, aliasRows, taglines] = await Promise.all([
+  const [saved, deleted, players, directory, settlements, aliasRows, taglines, unused] = await Promise.all([
     fetchSavedGamesOrThrow(sb),
     sb.from("deleted_games").select("game_id"),
     sb.from("players").select("name, avatar_url"),
@@ -89,6 +102,7 @@ async function loadSharedData(): Promise<SharedData> {
     // Taglines are read on their own so a missing column (migration not yet
     // applied) can never fail the rest of the shared data. Errors are ignored.
     sb.from("players").select("name, tagline"),
+    neverUsed(),
   ]);
   // A failed merges read must fail the whole load (and so never be cached):
   // caching "no merges" would split merged players apart for five minutes.
@@ -114,7 +128,7 @@ async function loadSharedData(): Promise<SharedData> {
   );
   const statGames = applyAliasesToGames(games, aliases);
   const directoryEntries: DirectoryEntry[] = (directory.data ?? [])
-    .filter((r: { user_id: string | null; player_name: string | null }) => r.user_id && r.player_name)
+    .filter((r: { user_id: string | null; player_name: string | null }) => r.user_id && r.player_name && !unused.has(r.user_id))
     .map((r: { user_id: string; player_name: string }) => ({
       userId: r.user_id,
       playerName: r.player_name,

@@ -1,4 +1,4 @@
-# Handoff — 22 December 2026, about 16:50 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 18:00 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -10,8 +10,30 @@
 - The `player_invites` table was added to the live database just before the push. Checked: signed
   out and logged-in visitors have no access to it, the server does, and it started empty. The
   security report's "RLS enabled, no policy" note about it is on purpose.
-- Last full check: 965 tests, types, lint (15 old warnings, no errors), the production build, and
-  62 page views at 412px. The live game played to the end was last checked for 2.12.197.
+- The live game played to the end was last checked for 2.12.197.
+
+## Built, not live: 2.12.199, adding people's answers (5.10)
+
+Committed locally after Toby's "Build it" on 22 December. **Not pushed, and the live database
+hasn't been changed.** A host can mark anyone in, maybe or out on Polls, on the app or not. What
+it does, where the code is and what was decided: `docs/handoff/answers/README.md`.
+
+**To put it live, in this order, each with Toby's yes:**
+
+1. Apply `supabase/migrations/20261222_rsvps_added_by.sql` to the live database. It adds one empty
+   column, `rsvps.added_by`, and a small trigger. It changes no votes.
+2. Push. The other way round, the Yes and No buttons on people's alerts stop saving, because
+   `/api/rsvp/quick` writes to the new column.
+3. Look at it live, signed out. Don't add a pretend answer to the live calendar.
+
+**Checked:** 1,031 tests, types, lint (15 old warnings, no errors), the production build (see
+"Watch out" about building in this folder), and 62 page views at 412px with nothing worse than
+2.12.198. On the private copy: who's allowed, someone voting while a host is answering for them
+(an out-of-date screen is refused), no signal, quick taps, Undo, an invite opened with answers
+waiting, animations off, and 1280, 412, 375 and 320 wide.
+
+**Not checked:** a real phone, two hosts adding answers at the same moment, or the trigger on the
+real database (the private copy has a stand-in for it).
 
 ## What went live
 
@@ -53,9 +75,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- **The design for saying who's in for people (5.10)**, in `docs/handoff/answers/README.md`. The
-  pictures were sent on 22 December. Nothing's built. It needs one new column on `rsvps`, which
-  is a separate yes when it's ready to go live.
+- **Two yeses for 2.12.199:** add the new column to the live votes table, then push.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
 - Six names on the live players list have never played (Another, Player A, Player F, Player G,
@@ -76,16 +96,29 @@ on the live site.
 
 ## Next steps
 
-1. When the first invite has been used, ask Toby how it went. If it failed, start with
+1. Put 2.12.199 live once Toby says so, in the order above.
+2. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
+3. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
-3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: say who's in for them
-   (5.10), drop-out alert (5.13), smooth moves between pages (5.14), table looks (5.11). Each needs a design shown first.
+4. Then the to-do list in `docs/site-review-2026-12.md`, section 5: drop-out alert (5.13),
+   smooth moves between pages (5.14), table looks (5.11). Each needs a design shown first.
 
 ## Watch out
 
+- **Answers a host adds** give someone who isn't on the app a login nobody's used yet. Anything
+  that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
+  The drop-out alert (5.13) should ignore changes a host makes.
+- **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
+  host opens the page. Don't redraw it on every change.
+- A second pop-up covers the first one's Undo. Give pop-ups about the same thing one `id`, and set
+  `action` every time, or the old button stays.
+- **`npx next build --webpack` crashes in this folder** ("reading 'length'", in `WasmHash`). It's
+  not the app's code. Three old worktrees (`fix-omaha-guide-pacing-150cc0`,
+  `hand-helper-ux-polish-6469a3` and `stattile-games-sessions-icon-803d90`) hold a link to
+  `node_modules` that the build tool can't follow on Windows. The live site isn't affected, as
+  worktrees aren't in git. Build a copy of the folder without them.
 - **The night dated 31 December 2020 is right**, even though the next one is 1 March 2026. Toby
   confirmed it on 22 December. Don't change it or ask again. Its recap pages work, and nothing
   links to the empty years between.

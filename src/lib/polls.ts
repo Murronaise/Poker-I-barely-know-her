@@ -19,6 +19,8 @@ export type Rsvp = {
   poll_option_id: string;
   user_id: string;
   response: RsvpResponse;
+  /** The host who added this for them, or empty if it's their own vote. */
+  added_by?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -94,7 +96,7 @@ export function overlayPendingVotes(
   return out;
 }
 
-/** What a vote tap (or an Undo) should do: "tap" toggles/switches, "set" forces an exact vote (null = no vote). */
+/** What a vote tap (or an Undo) should do: "tap" toggles/switches, "set" forces an exact vote (null = no vote). Voting for yourself only. */
 export type VoteIntent = { kind: "tap"; response: RsvpResponse } | { kind: "set"; response: RsvpResponse | null };
 
 export type VotePlan = {
@@ -111,6 +113,7 @@ export type VotePlan = {
  * Decide what a vote change means, looking at the user's CURRENT vote on the option.
  * Always pass the live list of rsvps: planning against an old copy (e.g. the one captured
  * when the "Undo" toast appeared) makes an undo insert a duplicate row instead of removing one.
+ * If a host added the answer, giving the same one again makes it the player's own instead of clearing it.
  */
 export function planVoteChange(
   rsvps: readonly Rsvp[],
@@ -120,8 +123,9 @@ export function planVoteChange(
 ): VotePlan {
   const existing = rsvps.find((r) => r.user_id === userId && r.poll_option_id === optionId) ?? null;
   const previous = existing?.response ?? null;
-  const next = intent.kind === "tap" ? (previous === intent.response ? null : intent.response) : intent.response;
-  if (next === previous) return { action: "none", rowId: existing?.id ?? null, next, previous };
+  const claims = !!existing?.added_by && intent.response === previous;
+  const next = intent.kind === "tap" && !claims ? (previous === intent.response ? null : intent.response) : intent.response;
+  if (next === previous && !claims) return { action: "none", rowId: existing?.id ?? null, next, previous };
   if (next === null) return { action: "delete", rowId: existing!.id, next, previous };
   if (existing) return { action: "update", rowId: existing.id, next, previous };
   return { action: "insert", rowId: null, next, previous };

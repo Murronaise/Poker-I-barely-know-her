@@ -1,6 +1,7 @@
 # Say who's in for them (5.10): design
 
-Drawn 22 December 2026, waiting for Toby's yes. How far it's got is in `docs/handoff/CURRENT.md`.
+Drawn on 22 December 2026, approved and built the same day (2.12.199). Whether it's live is in
+`docs/handoff/CURRENT.md`.
 `kit.css` and `kit.js` draw the host's sheet from whatever names and answers they're given.
 They're a reference for the look, not something to ship.
 
@@ -46,7 +47,28 @@ They're a reference for the look, not something to ship.
   (it only asks about nights with no answer) and the welcome (it starts with the nights picked).
 - The drop-out alert (5.13) should ignore a change a host made: they already know.
 
-## Checked in the drawings
+## Where it is in the code
 
-412, and 320 wide with three nights: nothing cut off, nothing under 12px, buttons at least 44px.
-Not drawn: four nights in one weekend, which happens at Easter. At 320 that needs checking.
+- `src/app/games/poll/AnswersSheet.tsx` is the sheet and `use-host-answers.ts` saves the taps.
+  The rules are in `answers.ts` and `answer-queue.ts` beside them, with tests.
+- `src/app/api/admin/answers/route.ts` is the hosts-only route, and `src/lib/host-answers.ts` does
+  the saving. The screen says what it was looking at, so a vote that's just come in is never
+  written over.
+- `src/lib/unused-logins.ts` knows which logins nobody's got into. Those people still show as not
+  on the app on Invites, Players, profiles, Co-hosts and the alerts count.
+- The database change is `supabase/migrations/20261222_rsvps_added_by.sql`.
+
+## Decided while building
+
+- Someone a host has answered for can't sign up by themselves with that name any more: it says
+  the name's taken and to ask Toby for their link.
+- Undo puts back exactly what was there, including whose answer it was.
+- One pop-up at a time. A second one covered the first one's Undo.
+- The WhatsApp poster isn't redrawn until the sheet's shut. It's several seconds' work each time.
+- With four nights the headings lose their dates, or they'd touch. That's Easter 2027 (25 to 28
+  March) and Christmas 2027 (24 to 27 December).
+
+## Checked in the app
+
+1280, 412, 375 and 320 wide, with four nights, New Year (31 December to 2 January) and a
+17-letter name: nothing cut off that matters, nothing under 12px, buttons at least 44px.

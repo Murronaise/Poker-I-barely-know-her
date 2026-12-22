@@ -19,11 +19,13 @@
 // to find later — later calls (e.g. every subsequent login) short-circuit
 // on the duplicate claim without re-querying game history.
 
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { alertAdmins } from "@/lib/admin-alert";
 import { claimPushSend } from "@/lib/push-sends";
+import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { escapeIlike } from "@/lib/sql-escape";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +53,8 @@ export async function POST(_req: NextRequest) {
   if (claim.status !== "claimed") {
     return NextResponse.json({ ok: true, alerted: false });
   }
+  // Their first time in: they count as being on the app from now on.
+  revalidateTag(SHARED_DATA_TAG, { expire: 0 });
 
   // A one-night guest isn't an existing player: someone signing up with a
   // guest's name hasn't claimed any history. (Before the is_guest column

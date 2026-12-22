@@ -37,6 +37,7 @@
 //     - games.created_by, live_games.created_by
 //     - game_settlements.settled_by, payment_claims.resolved_by
 //     - polls.created_by (see the NOT NULL note below)
+//     - rsvps.added_by (answers a host added, 20261222_rsvps_added_by.sql)
 //     - site_visits.user_id
 //     - the phase_c_admin.sql / phase_a_settlement.sql / phase_e_media.sql
 //       audit columns (deleted_by, actor_id, created_by, updated_by,

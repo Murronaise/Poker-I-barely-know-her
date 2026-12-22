@@ -10,11 +10,13 @@
 // these across the app (e.g. FoilEdge in src/app/account/page.tsx,
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
-import { Check, HelpCircle, Lock, Star, Users, X } from "lucide-react";
+import { Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Star, Users, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import AddedForYou from "@/components/AddedForYou";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { todayUk } from "@/lib/format";
 import type { OptionTally, PollOption, RsvpResponse } from "@/lib/polls";
+import { hostTold } from "./answers";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -47,10 +49,13 @@ export function VoteSheet({
   state,
   tally,
   myVote,
+  myUserId,
+  addedBy,
   users,
   isSignedIn,
   isAdmin,
   onVote,
+  onAddAnswer,
   onConfirmDate,
   onCancelNight,
   onClose,
@@ -58,10 +63,15 @@ export function VoteSheet({
   state: { option: PollOption; date: Date; isConfirmed: boolean } | null;
   tally: OptionTally | undefined;
   myVote: RsvpResponse | null;
+  myUserId: string | undefined;
+  /** The host who added each answer that isn't someone's own vote, by the player's user id. */
+  addedBy: Readonly<Record<string, string>>;
   users: UserMap;
   isSignedIn: boolean;
   isAdmin: boolean;
   onVote: (response: RsvpResponse) => void;
+  /** Hosts only: add what someone's told them. */
+  onAddAnswer?: () => void;
   onConfirmDate: () => void;
   onCancelNight: () => void;
   onClose: () => void;
@@ -72,6 +82,7 @@ export function VoteSheet({
   const isPastDay = date < todayUk();
   const canConfirm = isAdmin && !isConfirmed && !isPastDay;
   const canCancel = isAdmin && isConfirmed;
+  const addedForMe = myUserId && myVote ? addedBy[myUserId] : undefined;
 
   const groups: { key: RsvpResponse; label: string; icon: typeof Check; color: string }[] = [
     { key: "yes", label: "In", icon: Check, color: "text-[#39FF14]" },
@@ -184,6 +195,7 @@ export function VoteSheet({
           {!isSignedIn && (
             <p className="text-sm text-white/70 mt-2.5">Tap your answer, then log in to save it.</p>
           )}
+          {addedForMe && <AddedForYou host={hostTold(addedForMe, myUserId, users)} className="mt-2.5" />}
         </div>
 
         {answered > 0 && (
@@ -204,9 +216,11 @@ export function VoteSheet({
 
         <div className="mt-4 flex flex-col gap-4 max-h-56 overflow-y-auto pr-1">
           {groups.map((g) => {
-            const voters = (tally?.voters[g.key] ?? []).map(
-              (uid) => users[uid] || { player_name: "Unknown", avatar_url: null },
-            );
+            const voters = (tally?.voters[g.key] ?? []).map((uid) => ({
+              ...(users[uid] ?? { player_name: "Unknown", avatar_url: null }),
+              uid,
+              told: addedBy[uid] && hostTold(addedBy[uid], myUserId, users),
+            }));
             if (voters.length === 0) return null;
             return (
               <div key={g.key}>
@@ -215,9 +229,9 @@ export function VoteSheet({
                   {g.label} ({voters.length})
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {voters.map((u, i) => (
+                  {voters.map((u) => (
                     <div
-                      key={i}
+                      key={u.uid}
                       className={`flex items-center gap-2 rounded-full border pl-0.5 pr-3 py-0.5 ${
                         g.key === "yes"
                           ? "bg-[#39FF14]/[0.07] border-[#39FF14]/25"
@@ -234,7 +248,10 @@ export function VoteSheet({
                           <span className="text-xs font-black text-white/60">{u.player_name.charAt(0).toUpperCase()}</span>
                         </div>
                       )}
-                      <span className="text-sm font-bold">{u.player_name}</span>
+                      <span className="text-sm font-bold">
+                        {u.player_name}
+                        {u.told && <span className="ml-0.5 text-[12.5px] font-semibold text-white/60"> told {u.told}</span>}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -250,6 +267,17 @@ export function VoteSheet({
           )}
         </div>
 
+        {onAddAnswer && !isPastDay && (
+          <button
+            type="button"
+            onClick={onAddAnswer}
+            className="mt-4 flex min-h-11 w-full items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/[0.08] px-3 py-2 text-left text-sm font-extrabold text-cyan-200 transition-colors hover:border-cyan-400/50 hover:bg-cyan-400/15"
+          >
+            <MessageCirclePlus size={17} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-cyan-400" />
+            Someone told you? Add their answer
+            <ChevronRight size={15} strokeWidth={3} aria-hidden="true" className="ml-auto shrink-0 text-white/50" />
+          </button>
+        )}
         {canConfirm && (
           <button
             type="button"

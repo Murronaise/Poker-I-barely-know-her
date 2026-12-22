@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { inviteMessage, inviteNote } from "./invite-words";
-import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, inviteState, playInvite, unusedInvites } from "./invites";
+import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, inviteState, loginToAnswerFor, playInvite, unusedInvites } from "./invites";
 import { hasNoRealEmail } from "./no-email";
 
 type Row = Record<string, unknown>;
@@ -38,8 +38,10 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
   const admin = {
     getUserById: async (id: string) => ({ data: { user: users.find((u) => u.user_id === id) ?? null }, error: null }),
     createUser: async (u: { email: string; user_metadata: { player_name: string } }) => {
-      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: u.user_metadata.player_name, is_admin: false });
-      return { data: {}, error: null };
+      const name = u.user_metadata.player_name;
+      if (users.some((x) => String(x.player_name).toLowerCase() === name.toLowerCase())) return { data: { user: null }, error: { message: "taken" } };
+      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: name, is_admin: false });
+      return { data: { user: { id: `u${users.length}` } }, error: null };
     },
     generateLink: async ({ email }: { email: string }) =>
       opts.signInFails ? { data: null, error: { message: "down" } } : { data: { properties: { hashed_token: `login:${email}` } }, error: null },
@@ -70,6 +72,29 @@ describe("sending a link", () => {
     const { sb, tables } = makeDb([{ user_id: "t", player_name: "Toby", is_admin: true, email: "t@x.y" }]);
     expect(await createInvite(sb, { playerName: "toby", createdBy: "t", now: NOW })).toMatchObject({ ok: false, error: ADMIN_NEEDS_PASSWORD });
     expect(tables.player_invites).toHaveLength(0);
+  });
+});
+
+describe("a login made so a host could answer for them", () => {
+  it("is made once, even by two hosts at the same moment", async () => {
+    const { sb, tables } = makeDb();
+    const both = await Promise.all([loginToAnswerFor(sb, "Jake"), loginToAnswerFor(sb, "jake")]);
+    expect(both).toEqual([{ userId: "u1", playerName: "Jake" }, { userId: "u1", playerName: "Jake" }]);
+    expect(tables.users).toHaveLength(1);
+    expect(hasNoRealEmail(String(tables.users[0].email))).toBe(true);
+  });
+  it("still counts as their first time in when they use their link", async () => {
+    const { sb } = makeDb();
+    await loginToAnswerFor(sb, "Jake");
+    const made = await send(sb);
+    expect(made.hasAccount).toBe(false);
+    expect(await playInvite(sb, made.code, NOW)).toMatchObject({ ok: true, playerName: "Jake", isNew: true });
+  });
+  it("is the one they already have, if they're on the app", async () => {
+    const { sb, tables } = makeDb([{ user_id: "k", player_name: "Kai", is_admin: false, email: "kai@x.y", last_sign_in_at: "2026-01-01" }]);
+    expect(await loginToAnswerFor(sb, "kai")).toEqual({ userId: "k", playerName: "Kai" });
+    expect((await send(sb, "Kai")).hasAccount).toBe(true);
+    expect(tables.users).toHaveLength(1);
   });
 });
 

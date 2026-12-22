@@ -28,6 +28,10 @@ import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { findNearMissName } from "@/lib/name-similarity";
 import { safeNext } from "@/lib/safe-next";
 
+// Whoever has the name may never have been in: a host can answer for someone who
+// hasn't joined yet, and that keeps their name for them.
+const NAME_TAKEN = "That name's already taken. If it's you, ask Toby to send you your link. If not, pick a different name.";
+
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -180,9 +184,7 @@ export default function SignupPage() {
         .maybeSingle();
 
       if (existingPlayer) {
-        setError(
-          "That name's already registered. If that's really you from an earlier game, ask Toby to sort it out — otherwise pick a different name.",
-        );
+        setError(NAME_TAKEN);
         setLoading(false);
         return;
       }
@@ -212,7 +214,7 @@ export default function SignupPage() {
           raw.toLowerCase().includes("player_name");
         setError(
           isDuplicateName
-            ? "That name's already registered. If that's really you from an earlier game, ask Toby to sort it out — otherwise pick a different name."
+            ? NAME_TAKEN
             : raw || "That didn't work. Please try again.",
         );
         setLoading(false);

@@ -75,6 +75,8 @@ export async function POST(req: NextRequest) {
       poll_option_id: o.id,
       user_id: userId,
       response,
+      // The server's saving this for them, so say it's their own vote.
+      added_by: null,
     })),
     { onConflict: "poll_option_id,user_id" },
   );

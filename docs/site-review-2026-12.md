@@ -94,11 +94,11 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   approved design (`docs/handoff/invite/README.md`). Links are made at `/admin/invites` or on a
   player's page, and open at `/in/<code>`. The rules are in `src/lib/invites.ts`. The
   `player_invites` table was added to the live database on 22 December.
-- [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
-  mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other
-  vote and shows that the host added it; if the player then votes, theirs replaces it. Drawn on
-  22 December (`docs/handoff/answers/README.md`), waiting for a yes. It needs one new column on
-  the votes table (ask first).
+- [x] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** Built in 2.12.199 from the
+  approved design (`docs/handoff/answers/README.md`). On Polls, a host can mark anyone in, maybe
+  or out, on the app or not. It counts like any other vote and says "told Toby"; if the player
+  then votes, theirs replaces it. It needs one new column on the votes table, which goes in
+  before the code does.
 - [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
   backs on the live table. The festive look (5.8) could be the first, then Halloween and
   birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.

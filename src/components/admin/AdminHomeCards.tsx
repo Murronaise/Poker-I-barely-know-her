@@ -26,7 +26,6 @@ import {
   fetchPushSendRefs,
   formatIsoDateShort,
   formatStartTime,
-  reachablePushUserIds,
   todayIsoLondon,
 } from "@/lib/push-sends";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
@@ -378,18 +377,9 @@ export async function PollCard() {
 // (src/lib/local-store.ts's getVenue/setVenue, set at Create Game time), and
 // this is a server component — it genuinely cannot know it ahead of time.
 //
-// reachablePushUserIds needs the service-role client for the same reason
-// AlertsSection above does: web_push_subscriptions only grants SELECT on a
-// user's own row, so the cookie-bound admin `sb` would only ever see the
-// admin's own subscription. push_sends/poll_options/rsvps/user_directory are
-// all fine to read with the ordinary `sb`.
-//
-// Note inherited from selectGameDayGroups: `inCount` is every "yes" RSVP,
-// but the `in` user-id list (and therefore the avatar row / the "Start game
-// with these players" link below) is narrowed to players reachable by push —
-// a "yes" voter with no push token/subscription wouldn't show up as an
-// avatar even though they count toward the "In" number. Same trade-off the
-// reminder sender already makes; not something this read-only card changes.
+// Unlike the reminder, this goes by everyone with a login, not just people with
+// alerts on: someone who's in still needs a seat, and most people a host
+// answers for won't have alerts.
 
 type TonightSummary = {
   date: string;
@@ -415,29 +405,15 @@ async function loadTonight(sb: SupabaseClient): Promise<TonightSummary | null | 
     if (options.length === 0) return null;
     const optionIds = options.map((o) => o.id);
 
-    const { data: rsvpRows, error: rsvpErr } = await sb
-      .from("rsvps")
-      .select("user_id, response")
-      .in("poll_option_id", optionIds);
-    if (rsvpErr) return "error";
-    const rsvps = (rsvpRows ?? []) as { user_id: string; response: string }[];
-
-    const service = createSupabaseServiceClient();
-    const reachable = await reachablePushUserIds(service);
-    const groups = selectGameDayGroups({ reachableUserIds: reachable, rsvps });
-
-    let inNames: string[] = [];
-    if (groups.in.length > 0) {
-      const { data: userRows, error: usersErr } = await sb
-        .from("user_directory")
-        .select("user_id, player_name")
-        .in("user_id", groups.in);
-      if (usersErr) return "error";
-      inNames = ((userRows ?? []) as { user_id: string; player_name: string }[])
-        .map((u) => u.player_name)
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b));
-    }
+    const [votes, directory] = await Promise.all([
+      sb.from("rsvps").select("user_id, response").in("poll_option_id", optionIds),
+      sb.from("user_directory").select("user_id, player_name"),
+    ]);
+    if (votes.error || directory.error) return "error";
+    const rsvps = votes.data as { user_id: string; response: string }[];
+    const names = new Map((directory.data as { user_id: string; player_name: string }[]).map((u) => [u.user_id, u.player_name]));
+    const groups = selectGameDayGroups({ reachableUserIds: [...names.keys()], rsvps });
+    const inNames = groups.in.map((id) => names.get(id) ?? "").filter(Boolean).sort((a, b) => a.localeCompare(b));
 
     return {
       date,

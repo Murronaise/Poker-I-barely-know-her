@@ -29,6 +29,16 @@ const MONTHS_SHORT = [
 const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const GAME_TIME_ZONE = "Europe/London";
 
+/** Today's date in the UK, YYYY-MM-DD, whatever the device's own timezone. */
+export function todayUkIso(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: GAME_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 /**
  * "Today" as a local-midnight Date whose year/month/day match the UK's
  * calendar date, not the runtime's own timezone. A server process running in
@@ -41,13 +51,7 @@ const GAME_TIME_ZONE = "Europe/London";
  * safe to import from both client components and server code.
  */
 export function todayUk(): Date {
-  const iso = new Intl.DateTimeFormat("en-CA", {
-    timeZone: GAME_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  const [y, m, d] = todayUkIso().split("-").map((n) => parseInt(n, 10));
   return new Date(y, m - 1, d);
 }
 

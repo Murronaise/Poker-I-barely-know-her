@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.199",
+    date: "December 22, 2026",
+    summary: "Told Toby you're in? That counts now",
+    items: [
+      { type: "feature", category: "Game Polls", text: "If you've told Toby you're coming but haven't voted, Toby can add your answer for you. It says \"told Toby\" next to your name, and there's a note under your own buttons so you can change it if it's not right." },
+      { type: "feature", category: "Admin", adminOnly: true, text: "Add answers, under each weekend on Polls. It shows who's said what, with anyone still to answer at the top. Tap a name, then In, Maybe or Out. It saves as you tap, and you can undo it." },
+      { type: "feature", category: "Admin", adminOnly: true, text: "You can answer for people who aren't on the app yet as well. Their answers are there when they join, and you can send their invite from the same place." },
+      { type: "fix", category: "Admin", adminOnly: true, text: "On a game night, the Tonight card on Admin now lists everyone who's in, and starts the game with all of them. It used to leave out anyone without alerts turned on." },
+    ],
+  },
+  {
     version: "2.12.198",
     date: "December 22, 2026",
     summary: "Your own way in, no password needed",

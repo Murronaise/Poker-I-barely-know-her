@@ -8,12 +8,13 @@
 // push_tokens (the native/Expo app) OR web_push_subscriptions (a browser or
 // home-screen install) — see reachablePushUserIds() in push-sends.ts, the
 // same "reachable" definition the real reminder senders use.
-// Y = total row count of `users` (an account, not the player roster — only
-// someone with an actual account can hold a push subscription).
+// Y = how many people are on the app: every account that's been used at least
+// once (only someone who's been in can turn alerts on).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { reachablePushUserIds } from "@/lib/push-sends";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { unusedLogins } from "@/lib/unused-logins";
 
 export type AdminAlertsUser = {
   userId: string;
@@ -41,10 +42,11 @@ export async function loadAdminAlertsStatus(sb: SupabaseClient): Promise<AdminAl
       .select("user_id, player_name")
       .order("player_name", { ascending: true });
     if (usersErr) return null;
-    const rows = (users ?? []) as { user_id: string; player_name: string }[];
 
     const service = createSupabaseServiceClient();
-    const onIds = new Set(await reachablePushUserIds(service));
+    const [reachable, unused] = await Promise.all([reachablePushUserIds(service), unusedLogins(service)]);
+    const onIds = new Set(reachable);
+    const rows = ((users ?? []) as { user_id: string; player_name: string }[]).filter((u) => onIds.has(u.user_id) || !unused.has(u.user_id));
 
     const usersOut: AdminAlertsUser[] = rows.map((u) => ({
       userId: u.user_id,

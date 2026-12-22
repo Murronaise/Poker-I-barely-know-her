@@ -36,6 +36,33 @@ export function inviteState(row: Pick<InviteRow, "used_at" | "cancelled_at" | "e
   return Date.parse(row.expires_at) <= now.getTime() ? "expired" : "ready";
 }
 
+async function login(sb: SupabaseClient, userId: string): Promise<{ email: string; used: boolean }> {
+  const { data, error } = await sb.auth.admin.getUserById(userId);
+  if (error || !data.user?.email) throw new Error(`no sign-in address: ${error?.message ?? "missing"}`);
+  return { email: data.user.email, used: !!data.user.last_sign_in_at };
+}
+
+async function makeLogin(sb: SupabaseClient, name: string): Promise<{ email: string; userId: string | null; problem: string | null }> {
+  const email = `${randomUUID()}@${NO_EMAIL_DOMAIN}`;
+  const { data, error } = await sb.auth.admin.createUser({ email, email_confirm: true, user_metadata: { player_name: name } });
+  return { email, userId: data?.user?.id ?? null, problem: error?.message ?? null };
+}
+
+/**
+ * The login a player's votes go under, making one if they haven't got one, so a
+ * host can answer for them. Nobody's in it until they use a link of their own.
+ */
+export async function loginToAnswerFor(sb: SupabaseClient, name: string): Promise<{ userId: string; playerName: string }> {
+  const account = await findAccount(sb, name);
+  if (account) return { userId: account.user_id, playerName: account.player_name };
+  const made = await makeLogin(sb, name);
+  if (made.userId && !made.problem) return { userId: made.userId, playerName: name };
+  // Names are only used once, so someone else may have made it a moment ago.
+  const theirs = await findAccount(sb, name);
+  if (theirs) return { userId: theirs.user_id, playerName: theirs.player_name };
+  throw new Error(`making the account failed: ${made.problem ?? "nothing came back"}`);
+}
+
 async function findAccount(sb: SupabaseClient, name: string): Promise<Account | null> {
   const { data, error } = await sb.from("users").select("user_id, player_name, is_admin").ilike("player_name", escapeIlike(name.trim())).maybeSingle();
   if (error) throw new Error(`looking up the account failed: ${error.message}`);
@@ -50,6 +77,8 @@ export async function createInvite(
   const account = await findAccount(sb, playerName);
   if (account?.is_admin) return { ok: false, status: 400, error: ADMIN_NEEDS_PASSWORD };
   const name = account?.player_name ?? playerName.trim();
+  // A login nobody's used yet is as good as none: this is still their first way in.
+  const hasAccount = !!account && (await login(sb, account.user_id)).used;
 
   const cancelled = await sb.from("player_invites").update({ cancelled_at: now.toISOString() })
     .ilike("player_name", escapeIlike(name)).is("used_at", null).is("cancelled_at", null);
@@ -61,7 +90,7 @@ export async function createInvite(
     token_hash: hashInviteCode(code), player_name: name, created_by: createdBy, created_at: now.toISOString(), expires_at: expiresAt,
   });
   if (error) throw new Error(`saving the link failed: ${error.message}`);
-  return { ok: true, code, playerName: name, hasAccount: !!account, expiresAt };
+  return { ok: true, code, playerName: name, hasAccount, expiresAt };
 }
 
 /** Look at a link without using it up. WhatsApp opens links to draw a preview. */
@@ -94,13 +123,11 @@ async function signInEmail(sb: SupabaseClient, name: string): Promise<{ email: s
   const account = await findAccount(sb, name);
   if (account?.is_admin) return "admin";
   if (account) {
-    const { data, error } = await sb.auth.admin.getUserById(account.user_id);
-    if (error || !data.user?.email) throw new Error(`no sign-in address: ${error?.message ?? "missing"}`);
-    return { email: data.user.email, isNew: !data.user.last_sign_in_at };
+    const { email, used } = await login(sb, account.user_id);
+    return { email, isNew: !used };
   }
-  const email = `${randomUUID()}@${NO_EMAIL_DOMAIN}`;
-  const { error } = await sb.auth.admin.createUser({ email, email_confirm: true, user_metadata: { player_name: name } });
-  if (error) throw new Error(`making the account failed: ${error.message}`);
+  const { email, problem } = await makeLogin(sb, name);
+  if (problem) throw new Error(`making the account failed: ${problem}`);
   return { email, isNew: true };
 }
 

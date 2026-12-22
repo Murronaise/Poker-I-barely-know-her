@@ -20,6 +20,8 @@ export type NextGame =
       yes: number;
       signedIn: boolean;
       myVote: RsvpResponse | null;
+      /** The host who added my answer for me, or null if it's my own. */
+      addedBy: string | null;
       /** Yes-voters for this date, resolved to name + avatar for a face stack. */
       voters: VoterAvatar[];
     }
@@ -35,6 +37,8 @@ export type NextGame =
         voters: VoterAvatar[];
         /** My answer, when one night is out in front on its own. */
         myVote: RsvpResponse | null;
+        /** The host who added it for me, or null if it's my own. */
+        addedBy: string | null;
       } | null;
     }
   | null;
@@ -123,8 +127,12 @@ export function useNextGame(playedThrough = ""): NextGameState {
           todayIso,
         );
         const signedIn = !!me?.id;
-        const myVoteOn = (option: PollOption) =>
-          me ? (poll.rsvps.find((r) => r.user_id === me.id && r.poll_option_id === option.id)?.response ?? null) : null;
+        const myVoteOn = async (option: PollOption): Promise<{ myVote: RsvpResponse | null; addedBy: string | null }> => {
+          const vote = poll.rsvps.find((r) => !!me && r.user_id === me.id && r.poll_option_id === option.id);
+          if (!vote?.added_by) return { myVote: vote?.response ?? null, addedBy: null };
+          const [host] = await fetchVotersWithAvatars(sb, [vote.added_by]).catch(() => []);
+          return { myVote: vote.response, addedBy: host?.name ?? "the host" };
+        };
         // The faces are a nice extra: without them the count still shows.
         const votersFor = async (options: PollOption[]): Promise<VoterAvatar[]> => {
           try {
@@ -137,7 +145,7 @@ export function useNextGame(playedThrough = ""): NextGameState {
         };
 
         if (confirmed) {
-          const voters = await votersFor([confirmed]);
+          const [voters, mine] = await Promise.all([votersFor([confirmed]), myVoteOn(confirmed)]);
           if (cancelled) return;
           setState({
             loading: false,
@@ -149,7 +157,7 @@ export function useNextGame(playedThrough = ""): NextGameState {
               startTime: confirmed.start_time,
               yes: tallies.get(confirmed.id)?.yes ?? 0,
               signedIn,
-              myVote: myVoteOn(confirmed),
+              ...mine,
               voters,
             },
           });
@@ -158,7 +166,10 @@ export function useNextGame(playedThrough = ""): NextGameState {
         if (upcoming.length > 0) {
           const weekends = playableWeekends(poll.options, todayUk());
           const leaders = frontRunners(leadingWeekend(weekends, tallies)?.nights ?? [], tallies);
-          const voters = await votersFor(leaders);
+          const [voters, mine] = await Promise.all([
+            votersFor(leaders),
+            leaders.length === 1 ? myVoteOn(leaders[0]) : { myVote: null, addedBy: null },
+          ]);
           if (cancelled) return;
           const nightIds = new Set(weekends.flatMap((w) => w.nights).map((n) => n.id));
           setState({
@@ -173,7 +184,7 @@ export function useNextGame(playedThrough = ""): NextGameState {
                       nights: leaders,
                       yes: tallies.get(leaders[0].id)?.yes ?? 0,
                       voters,
-                      myVote: leaders.length === 1 ? myVoteOn(leaders[0]) : null,
+                      ...mine,
                     }
                   : null,
             },

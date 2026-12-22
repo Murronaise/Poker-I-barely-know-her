@@ -10,6 +10,7 @@ import { PLAYER_NAME_MAX, validatePlayerName } from "@/lib/validation";
 export type Invitee = {
   name: string;
   photo: string | null;
+  nights: number;
   /** "4 nights waiting for them", or "Sent yesterday · 6 days left". */
   note: string;
   /** They've been sent a link they haven't used yet. */
