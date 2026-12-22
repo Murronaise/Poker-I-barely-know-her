@@ -16,6 +16,8 @@ export interface HandHelperState {
   /** One space per card, so any card can be changed or taken out without moving the rest. */
   hole: Row;
   board: Row;
+  /** Your third and fourth cards while Hold'em is showing, so tapping the switch by mistake loses nothing. */
+  aside: Row;
   /** Spaces in the order they were filled, for Undo. */
   order: Space[];
   /** Other players in the hand. Null means everyone still at the table. */
@@ -30,12 +32,20 @@ const emptyRow = (size: number): Row => Array.from({ length: size }, () => null)
 
 /** The group plays Omaha, so that's where it starts. */
 export function createHandHelperDraft(): HandHelperState {
-  return { variant: "omaha", hole: emptyRow(4), board: emptyRow(5), order: [], opponents: null, covered: false };
+  return {
+    variant: "omaha",
+    hole: emptyRow(4),
+    board: emptyRow(5),
+    aside: [],
+    order: [],
+    opponents: null,
+    covered: false,
+  };
 }
 
 /** Clears the cards and deals everyone back in. Keeps the game being played, and the cover. */
 export function nextHand(s: HandHelperState): HandHelperState {
-  return { ...s, hole: emptyRow(HOLE_CARDS[s.variant]), board: emptyRow(5), order: [], opponents: null };
+  return { ...createHandHelperDraft(), variant: s.variant, hole: emptyRow(HOLE_CARDS[s.variant]), covered: s.covered };
 }
 
 export const cardsIn = (row: Row): Card[] => row.filter((c) => c !== null);
@@ -75,15 +85,26 @@ export function undoLast(s: HandHelperState): HandHelperState {
   return last ? removeCard(s, last) : s;
 }
 
-/** Omaha to Hold'em or back. The table and your first two cards stay put. */
+/** Omaha to Hold'em or back. The table and your first two cards stay put, and the other two come back with Omaha. */
 export function switchVariant(s: HandHelperState): HandHelperState {
-  const variant = s.variant === "omaha" ? "holdem" : "omaha";
-  const size = HOLE_CARDS[variant];
+  const own = s.order.filter((o) => o.row === "hole" && o.index < 2);
+  const table = s.order.filter((o) => o.row === "board");
+  if (s.variant === "omaha") {
+    return { ...s, variant: "holdem", hole: s.hole.slice(0, 2), aside: s.hole.slice(2), order: [...own, ...table] };
+  }
+  // Unless one of them has been put somewhere else since.
+  const taken = takenKeys(s, null);
+  const back = emptyRow(2).map((_, i) => {
+    const card = s.aside[i];
+    return card && !taken.has(cardKey(card)) ? card : null;
+  });
+  const returned = back.flatMap((card, i): Space[] => (card ? [{ row: "hole", index: i + 2 }] : []));
   return {
     ...s,
-    variant,
-    hole: emptyRow(size).map((_, i) => s.hole[i] ?? null),
-    order: s.order.filter((o) => o.row === "board" || o.index < size),
+    variant: "omaha",
+    hole: [...s.hole, ...back],
+    aside: [],
+    order: [...own, ...returned, ...table],
   };
 }
 

@@ -7,7 +7,7 @@
 // but too slow for the couple of million needed here. `scoreFive` is the same
 // ranking done with bits, and the tests hold the two together.
 
-import { combinations, unseenCards, type Card, type HandCategory, type Suit, type Variant } from "./poker-hand";
+import { cardKey, combinations, unseenCards, type Card, type HandCategory, type Suit, type Variant } from "./poker-hand";
 
 /** A card as two bit masks: its rank (bit 0 is a two, bit 12 an ace) and its suit. */
 type Quick = { rank: number; suit: number };
@@ -111,15 +111,36 @@ export type Odds = {
 
 export type OddsInput = { variant: Variant; hole: Card[]; board: Card[]; opponents: number };
 
+/** Random numbers that come out in the same order every time for the same seed (mulberry32). */
+export function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** One number for a set of cards, whatever order they went in. */
+function seedFor({ hole, board }: OddsInput): number {
+  const text = [hole, board].map((row) => row.map(cardKey).sort().join()).join("/");
+  let seed = 0;
+  for (const letter of text) seed = (Math.imul(seed, 31) + letter.charCodeAt(0)) | 0;
+  return seed;
+}
+
 /**
  * Starts a run. Call `deal` as often as you like: each call adds more deals and
  * returns the answer so far, so a slow phone can do a few hundred at a time and
- * stop as soon as the cards change.
+ * stop as soon as the cards change. The same cards always get the same answer:
+ * a number that shifted each time you looked would seem broken.
  */
 export function startOdds(
-  { variant, hole, board, opponents }: OddsInput,
-  random: () => number = Math.random,
+  input: OddsInput,
+  random: () => number = seeded(seedFor(input)),
 ): { deal: (count: number) => Odds } {
+  const { variant, hole, board, opponents } = input;
   const size = hole.length;
   const mine = hole.map(quick);
   const table = board.map(quick);

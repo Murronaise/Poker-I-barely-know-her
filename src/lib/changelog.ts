@@ -27,6 +27,20 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.191",
+    date: "December 22, 2026",
+    summary: "The Hand Helper, now for everyone at the table",
+    items: [
+      { type: "feature", category: "Hand Helper", text: "Players can now use the Hand Helper too. Open the live game on your own phone and tap Hand Helper near the top. Your cards stay on your phone: they're never saved or sent." },
+      { type: "feature", category: "Hand Helper", text: "It gives you a real chance of winning against everyone still in, and you can lower the number of players as people fold." },
+      { type: "feature", category: "Hand Helper", text: "It warns you when a hand looks better than it is. In Omaha you always use exactly two of your own cards, so four hearts on the table and one in your hand isn't a flush." },
+      { type: "feature", category: "Hand Helper", text: "Tap Cover to turn your cards and the answer face down, then press and hold to peek." },
+      { type: "improvement", category: "Hand Helper", text: "Putting cards in takes fewer taps. Got one wrong? Tap it to change it or take it out, or use Undo." },
+      { type: "improvement", category: "Hand Helper", text: "Your hand is now in plain words, like \"Full house, tens over fours\", with your own cards outlined in green." },
+      { type: "fix", category: "Hand Helper", text: "The big card shown beside your finger no longer goes blank while you slide." },
+    ],
+  },
+  {
     version: "2.12.190",
     date: "December 22, 2026",
     summary: "Vote first, log in after",

@@ -10,7 +10,7 @@ import {
   type Card,
   type Variant,
 } from "./poker-hand";
-import { MAX_OPPONENTS, scoreHand, scoreType, startOdds } from "./poker-odds";
+import { MAX_OPPONENTS, scoreHand, scoreType, seeded, startOdds } from "./poker-odds";
 
 const cards = (specs: string): Card[] =>
   specs.split(" ").map((spec) => {
@@ -18,16 +18,6 @@ const cards = (specs: string): Card[] =>
     return { rank: { A: 14, K: 13, Q: 12, J: 11 }[rank] ?? Number(rank), suit: spec.slice(-1) as Card["suit"] };
   });
 
-/** The same "random" numbers every time, so a test can't pass or fail by luck. */
-function seeded(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function draw(deck: Card[], count: number, random: () => number): Card[] {
   const left = [...deck];
@@ -111,6 +101,15 @@ describe("the chance to win", () => {
     ).deal(3000);
     expect(odds.win).toBe(1);
     expect(odds.ahead).toEqual([]);
+  });
+
+  it("doesn't change when you look again, or put the same cards in another way round", () => {
+    const input = { variant: "omaha" as const, hole: cards("10d 10s 4c 6h"), board: cards("10c 4h 2d"), opponents: 6 };
+    const first = startOdds(input).deal(400);
+    expect(startOdds(input).deal(400)).toEqual(first);
+    const shuffled = { ...input, hole: cards("6h 4c 10s 10d"), board: cards("2d 10c 4h") };
+    expect(startOdds(shuffled).deal(400)).toEqual(first);
+    expect(startOdds({ ...input, hole: cards("10d 10s 4c 7h") }).deal(400)).not.toEqual(first);
   });
 
   it("counts a split pot as your share of it", () => {

@@ -67,15 +67,27 @@ describe("putting cards in", () => {
 });
 
 describe("switching game and starting again", () => {
-  it("keeps the table and your first two cards when switching to Hold'em and back", () => {
-    const holdem = switchVariant(deal(createHandHelperDraft(), ...own, ...flop));
+  it("loses nothing if you tap over to Hold'em by mistake and back again", () => {
+    const before = deal(createHandHelperDraft(), ...own, ...flop);
+    const holdem = switchVariant(before);
     expect(ranks(holdem.hole)).toEqual([14, 13]);
     expect(ranks(holdem.board)).toEqual([2, 3, 4, null, null]);
     expect(holdem.order).toHaveLength(5);
+    expect(switchVariant(holdem)).toEqual(before);
+  });
 
-    const omaha = switchVariant(holdem);
-    expect(ranks(omaha.hole)).toEqual([14, 13, null, null]);
+  it("doesn't bring a card back twice if it's been used on the table since", () => {
+    const holdem = switchVariant(deal(createHandHelperDraft(), ...own));
+    const omaha = switchVariant(deal(holdem, card(12)));
+    expect(ranks(omaha.hole)).toEqual([14, 13, null, 11]);
+    expect(ranks(omaha.board)).toEqual([12, null, null, null, null]);
     expect(nextEmpty(omaha)).toEqual({ row: "hole", index: 2 });
+    expect(omaha.order).toHaveLength(4);
+  });
+
+  it("starts with two empty spaces when Omaha follows a hand of Hold'em", () => {
+    const omaha = switchVariant(deal(nextHand(switchVariant(createHandHelperDraft())), card(9), card(8)));
+    expect(ranks(omaha.hole)).toEqual([9, 8, null, null]);
   });
 
   it("clears the cards for the next hand but keeps the game and the cover", () => {
@@ -84,6 +96,7 @@ describe("switching game and starting again", () => {
       variant: "holdem",
       hole: [null, null],
       board: [null, null, null, null, null],
+      aside: [],
       order: [],
       opponents: null,
       covered: true,
