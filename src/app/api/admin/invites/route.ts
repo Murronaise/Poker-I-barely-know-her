@@ -3,12 +3,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordAuditServer } from "@/lib/audit-log-server";
 import { isAdminDb } from "@/lib/auth";
-import { fetchEffectiveGames } from "@/lib/game-store";
-import { createInvite, inviteMessage } from "@/lib/invites";
+import { inviteMessage } from "@/lib/invite-words";
+import { createInvite } from "@/lib/invites";
 import { SITE_URL } from "@/lib/og";
+import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
+import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { validatePlayerName } from "@/lib/validation";
+import { nightsPlayed } from "@/lib/welcome-story";
 
 export const dynamic = "force-dynamic";
 
@@ -26,11 +29,11 @@ export async function POST(req: NextRequest) {
   if (problem) return reply(400, { ok: false, error: problem });
 
   try {
-    const games = await fetchEffectiveGames(sb);
-    const same = (name: string) => name.trim().toLowerCase() === asked.toLowerCase();
-    const theirs = games.filter((g) => g.players.some((p) => same(p.name)));
-    // Spell it the way the results do, so their nights match up.
-    const playerName = theirs[0]?.players.find((p) => same(p.name))?.name ?? asked;
+    // Use the name their results are under, so their nights match up.
+    const { statGames, aliasPairs } = await getSharedData();
+    const known = canonicalisePlayerName(asked, aliasMapFromPairs(aliasPairs));
+    const nights = nightsPlayed(statGames, known);
+    const playerName = nights.at(-1)?.name ?? known;
 
     const made = await createInvite(createSupabaseServiceClient(), { playerName, createdBy: auth.user.id, now: new Date() });
     if (!made.ok) return reply(made.status, { ok: false, error: made.error });
@@ -39,7 +42,7 @@ export async function POST(req: NextRequest) {
     const url = `${SITE_URL}/in/${made.code}`;
     return reply(200, {
       ok: true, playerName: made.playerName, url, expiresAt: made.expiresAt,
-      message: inviteMessage(made.playerName, theirs.length, made.hasAccount, url),
+      message: inviteMessage(made.playerName, nights.length, made.hasAccount, url),
     });
   } catch (err) {
     console.error("[admin/invites] failed", err);

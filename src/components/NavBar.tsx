@@ -19,7 +19,8 @@ import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import FeedbackSheet from "@/components/FeedbackSheet";
-import { askToConfirm, LOG_OUT_QUESTION } from "@/components/ConfirmDialog";
+import { askToConfirm, logOutQuestion } from "@/components/ConfirmDialog";
+import { hasNoRealEmail } from "@/lib/no-email";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
 import { escapeIlike } from "@/lib/sql-escape";
@@ -161,7 +162,7 @@ export default function NavBar() {
   }, [showUserMenu]);
 
   const handleLogout = async () => {
-    if (!(await askToConfirm(LOG_OUT_QUESTION))) return;
+    if (!(await askToConfirm(logOutQuestion(user?.email)))) return;
     await unregisterThisBrowser();
     await supabase.auth.signOut();
     setUser(null);
@@ -214,7 +215,8 @@ export default function NavBar() {
     );
   };
 
-  const displayName = playerName || user?.email?.split("@")[0] || "Account";
+  const email = hasNoRealEmail(user?.email) ? undefined : user?.email;
+  const displayName = playerName || email?.split("@")[0] || "Account";
 
   // Phone menu: tapping anywhere outside it closes it (and that tap doesn't
   // also press whatever was underneath). Escape closes it too.
@@ -397,7 +399,7 @@ export default function NavBar() {
                           />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-black text-white truncate">{displayName}</p>
-                            <p className="text-xs text-white/55 truncate">{user.email}</p>
+                            {email && <p className="text-xs text-white/55 truncate">{email}</p>}
                           </div>
                         </div>
                         <Link

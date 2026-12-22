@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, hasNoRealEmail, inviteMessage, inviteState, playInvite } from "./invites";
+import { inviteMessage, inviteNote } from "./invite-words";
+import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, inviteState, playInvite, unusedInvites } from "./invites";
+import { hasNoRealEmail } from "./no-email";
 
 type Row = Record<string, unknown>;
 const NOW = new Date("2026-12-22T12:00:00Z");
@@ -9,7 +11,7 @@ const later = (days: number, ms = 0) => new Date(NOW.getTime() + days * 86_400_0
 // Just enough of Supabase for invites.ts: filters, one update at a time, and the
 // account calls. `users` rows stand in for both accounts and profiles.
 function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
-  const tables: Record<string, Row[]> = { users, player_invites: [] };
+  const tables: Record<string, Row[]> = { users, player_invites: [], players: [{ name: "Jake" }] };
   const from = (table: string) => {
     const tests: ((r: Row) => boolean)[] = [];
     let patch: Row | null = null;
@@ -26,6 +28,8 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
       gt: (k: string, v: string) => (tests.push((r) => String(r[k]) > v), q),
       ilike: (k: string, v: string) => (tests.push((r) => String(r[k]).toLowerCase() === v.replace(/\\(.)/g, "$1").toLowerCase()), q),
       insert: async (r: Row) => (tables[table].push({ id: `i${tables[table].length + 1}`, used_at: null, cancelled_at: null, ...r }), { error: null }),
+      order: () => q,
+      limit: () => q,
       maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
       then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: run(), error: null }).then(ok),
     };
@@ -78,11 +82,26 @@ describe("turning the card over", () => {
     expect(tables.users[0]).toMatchObject({ player_name: "Jake", is_admin: false });
     expect(hasNoRealEmail(String(tables.users[0].email))).toBe(true);
   });
+  it("puts someone new on the roster, once", async () => {
+    const { sb, tables } = makeDb();
+    for (const name of ["Sam", "jake"]) await playInvite(sb, (await send(sb, name)).code, NOW);
+    expect(tables.players.map((p) => p.name)).toEqual(["Jake", "Sam"]);
+  });
   it("uses the account they already have", async () => {
-    const { sb, tables } = makeDb([{ user_id: "k", player_name: "Kai", is_admin: false, email: "kai@x.y" }]);
+    const { sb, tables } = makeDb([{ user_id: "k", player_name: "Kai", is_admin: false, email: "kai@x.y", last_sign_in_at: "2026-01-01" }]);
     const { code } = await send(sb, "kai");
     expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: true, playerName: "Kai", isNew: false, tokenHash: "login:kai@x.y" });
     expect(tables.users).toHaveLength(1);
+  });
+  it("still welcomes them if the first try made the account but couldn't sign them in", async () => {
+    const users: Row[] = [];
+    const down = makeDb(users, { signInFails: true });
+    const { code } = await send(down.sb);
+    await expect(playInvite(down.sb, code, NOW)).rejects.toThrow();
+    const up = makeDb(users);
+    up.tables.player_invites = down.tables.player_invites;
+    expect(await playInvite(up.sb, code, NOW)).toMatchObject({ ok: true, isNew: true });
+    expect(users).toHaveLength(1);
   });
   it("only works once, even with two taps at the same moment", async () => {
     const { sb } = makeDb();
@@ -127,6 +146,25 @@ it("says what's happened to a link", () => {
   expect(inviteState(row, later(7))).toBe("expired");
   expect(inviteState({ ...row, cancelled_at: "x" }, NOW)).toBe("cancelled");
   expect(inviteState({ ...row, used_at: "x", cancelled_at: "x" }, later(9))).toBe("used");
+});
+
+it("lists only the links that are still waiting", async () => {
+  const { sb } = makeDb();
+  await send(sb, "Jake");
+  await send(sb, "Jake");
+  const { code } = await send(sb, "Harry");
+  await playInvite(sb, code, NOW);
+  expect([...(await unusedInvites(sb)).keys()]).toEqual(["jake"]);
+});
+
+it("counts the days the way people do", () => {
+  const note = (sent: string, now: string) => inviteNote(sent, new Date(Date.parse(sent) + 7 * 86_400_000).toISOString(), new Date(now));
+  expect(note("2026-12-22T09:00:00Z", "2026-12-22T21:00:00Z")).toBe("Sent today · 7 days left");
+  expect(note("2026-12-21T22:00:00Z", "2026-12-22T08:00:00Z")).toBe("Sent yesterday · 6 days left");
+  expect(note("2026-12-22T09:00:00Z", "2026-12-28T09:00:00Z")).toBe("Sent 6 days ago · 1 day left");
+  expect(note("2026-12-22T09:00:00Z", "2026-12-29T08:00:00Z")).toBe("Sent 7 days ago · runs out today");
+  // 23:30 in London is still the same day there in summer, when UTC says otherwise.
+  expect(note("2026-07-01T22:30:00Z", "2026-07-01T22:45:00Z")).toBe("Sent today · 7 days left");
 });
 
 it("writes the message to suit the player", () => {

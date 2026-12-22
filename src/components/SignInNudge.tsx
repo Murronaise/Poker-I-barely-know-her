@@ -36,6 +36,7 @@ const QUIET_PREFIXES = [
   "/reset-password",
   "/offline",
   "/install",
+  "/in", // an invite logs them in itself
 ];
 
 function isQuietRoute(pathname: string): boolean {

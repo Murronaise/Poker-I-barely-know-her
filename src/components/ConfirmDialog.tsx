@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, HelpCircle } from "lucide-react";
+import { hasNoRealEmail } from "@/lib/no-email";
 
 export type ConfirmOptions = {
   title: string;
@@ -24,13 +25,17 @@ export type ConfirmOptions = {
 };
 
 /** Logging out is one tap from the menu, so it's always asked. */
-export const LOG_OUT_QUESTION: ConfirmOptions = {
+export const logOutQuestion = (email: string | null | undefined): ConfirmOptions => ({
   title: "Log out?",
-  body: "You’ll need your password to get back in. If this phone gets alerts, they’ll be switched off too.",
+  body: `${
+    hasNoRealEmail(email)
+      ? "You came in with a link, so you’ll need a new one from Toby to get back in."
+      : "You’ll need your password to get back in."
+  } If this phone gets alerts, they’ll be switched off too.`,
   confirmLabel: "Log out",
   cancelLabel: "Stay logged in",
   tone: "danger",
-};
+});
 
 const TONES = {
   danger: {

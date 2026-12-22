@@ -30,9 +30,9 @@ const at = (i: number) => css({ "--i": i });
 const money = (n: number) => formatCurrency(n, true);
 /** Whole pounds without the ".00", for the big totals. */
 const pounds = (n: number) => formatCurrency(n).replace(/\.00$/, "");
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** "six nights", "12 nights". */
-const spelled = (n: number, one: string) => `${WORDS[n] ?? n} ${one}${n === 1 ? "" : "s"}`;
+export const spelled = (n: number, one: string) => `${WORDS[n] ?? n} ${one}${n === 1 ? "" : "s"}`;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const netClass = (n: number) => (n > 0 ? styles.up : n < 0 ? styles.down : undefined);
 
@@ -44,7 +44,7 @@ export function photoSrc(photos: Photos, name: string, width: number): string | 
 }
 
 /** A player's picture filling its parent; their initial when there isn't one. */
-function Picture({ name, photos, width }: { name: string; photos: Photos; width: number }) {
+export function Picture({ name, photos, width }: { name: string; photos: Photos; width: number }) {
   const src = photoSrc(photos, name, width);
   if (!src) {
     return (

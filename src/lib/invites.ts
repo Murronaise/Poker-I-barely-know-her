@@ -4,14 +4,12 @@
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { deadInvite, type InviteState } from "@/lib/invite-words";
+import { NO_EMAIL_DOMAIN } from "@/lib/no-email";
 import { escapeIlike } from "@/lib/sql-escape";
 
 export const INVITE_DAYS = 7;
 const CODE = /^[A-Za-z0-9_-]{22}$/;
-
-// Accounts made from a link have no email of their own, but Supabase needs one.
-// Nothing is ever sent here, and nobody can own an address on it.
-const NO_EMAIL_DOMAIN = "players.poker-i-barely-know-her.vercel.app";
 
 export type InviteRow = {
   id: string;
@@ -21,22 +19,12 @@ export type InviteRow = {
   used_at: string | null;
   cancelled_at: string | null;
 };
-export type InviteState = "ready" | "used" | "expired" | "cancelled";
 type Account = { user_id: string; player_name: string; is_admin: boolean };
 type Failure = { ok: false; status: number; error: string };
 
 const COLUMNS = "id, player_name, created_at, expires_at, used_at, cancelled_at";
-export const ADMIN_NEEDS_PASSWORD = "Admins log in with their password, so they can't have a link.";
-const GONE: Record<Exclude<InviteState, "ready">, string> = {
-  used: "This card's already been played. Ask Toby for a new one.",
-  expired: "This card's run out. Ask Toby for a new one.",
-  cancelled: "There's a newer card with your name on it. Look for the latest message.",
-};
-
-/** True for an account that came from a link and has no email of its own yet. */
-export function hasNoRealEmail(email: string | null | undefined): boolean {
-  return !!email && email.toLowerCase().endsWith(`@${NO_EMAIL_DOMAIN}`);
-}
+export const ADMIN_NEEDS_PASSWORD =
+  "They can run the game, so a link can't log them in. If they're stuck, take co-host away, send the link, then give it back.";
 
 export function hashInviteCode(code: string): string {
   return createHash("sha256").update(code).digest("hex");
@@ -46,13 +34,6 @@ export function inviteState(row: Pick<InviteRow, "used_at" | "cancelled_at" | "e
   if (row.used_at) return "used";
   if (row.cancelled_at) return "cancelled";
   return Date.parse(row.expires_at) <= now.getTime() ? "expired" : "ready";
-}
-
-/** The WhatsApp message, ready to send. */
-export function inviteMessage(name: string, nights: number, hasAccount: boolean, url: string): string {
-  const already = hasAccount ? "" : nights === 1 ? " Your first night's already on it." : nights > 1 ? ` Your ${nights} nights are already on it.` : "";
-  const intro = hasAccount ? "here's a new way into Poker Tracker." : "this is your way into Poker Tracker.";
-  return `${name}, ${intro}${already} It's just for you, so don't pass it on.\n\n${url}`;
 }
 
 async function findAccount(sb: SupabaseClient, name: string): Promise<Account | null> {
@@ -91,25 +72,44 @@ export async function findInvite(sb: SupabaseClient, code: string): Promise<Invi
   return data as InviteRow | null;
 }
 
+/** The latest link each player's been sent that they haven't used, by lower-case name. */
+export async function unusedInvites(sb: SupabaseClient): Promise<Map<string, InviteRow>> {
+  const { data, error } = await sb.from("player_invites").select(COLUMNS).is("used_at", null).is("cancelled_at", null)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`reading the links failed: ${error.message}`);
+  return new Map((data as InviteRow[]).map((row) => [row.player_name.toLowerCase(), row]));
+}
+
 /** Put a link back if signing in failed after it was used up. */
 export async function returnInvite(sb: SupabaseClient, id: string): Promise<void> {
   const { error } = await sb.from("player_invites").update({ used_at: null }).eq("id", id);
   if (error) console.error("[invites] couldn't put a link back", error.message);
 }
 
-/** The sign-in address for a player, making their account if they haven't one. */
+/**
+ * The sign-in address for a player, making their account if they haven't one.
+ * `isNew` = they've never been in before, so they get the welcome.
+ */
 async function signInEmail(sb: SupabaseClient, name: string): Promise<{ email: string; isNew: boolean } | "admin"> {
   const account = await findAccount(sb, name);
   if (account?.is_admin) return "admin";
   if (account) {
     const { data, error } = await sb.auth.admin.getUserById(account.user_id);
     if (error || !data.user?.email) throw new Error(`no sign-in address: ${error?.message ?? "missing"}`);
-    return { email: data.user.email, isNew: false };
+    return { email: data.user.email, isNew: !data.user.last_sign_in_at };
   }
   const email = `${randomUUID()}@${NO_EMAIL_DOMAIN}`;
   const { error } = await sb.auth.admin.createUser({ email, email_confirm: true, user_metadata: { player_name: name } });
   if (error) throw new Error(`making the account failed: ${error.message}`);
   return { email, isNew: true };
+}
+
+/** Put a new player on the roster, so the host can pick them for a game. */
+async function addToRoster(sb: SupabaseClient, name: string): Promise<void> {
+  const known = await sb.from("players").select("name").ilike("name", escapeIlike(name)).limit(1);
+  const added = known.error || known.data.length > 0 ? known : await sb.from("players").insert({ name });
+  // They're still in without it: the host can add them by hand.
+  if (added.error) console.error("[invites] couldn't add to the roster", added.error.message);
 }
 
 /**
@@ -121,7 +121,7 @@ export async function playInvite(
   code: string,
   now: Date,
 ): Promise<{ ok: true; id: string; playerName: string; isNew: boolean; tokenHash: string } | Failure> {
-  const notFound: Failure = { ok: false, status: 404, error: "We don't know this link. Ask Toby for a new one." };
+  const notFound: Failure = { ok: false, status: 404, error: deadInvite(null).text };
   if (!CODE.test(code)) return notFound;
   const at = now.toISOString();
   const { data, error } = await sb.from("player_invites").update({ used_at: at }).eq("token_hash", hashInviteCode(code))
@@ -129,8 +129,8 @@ export async function playInvite(
   if (error) throw new Error(`using the link failed: ${error.message}`);
   if (!data) {
     const row = await findInvite(sb, code);
-    const state = row && inviteState(row, now);
-    return state && state !== "ready" ? { ok: false, status: 410, error: GONE[state] } : notFound;
+    const state = row ? inviteState(row, now) : null;
+    return state === null || state === "ready" ? notFound : { ok: false, status: 410, error: deadInvite(state).text };
   }
 
   const invite = data as { id: string; player_name: string };
@@ -140,13 +140,10 @@ export async function playInvite(
     const link = await sb.auth.admin.generateLink({ type: "magiclink", email: who.email });
     const tokenHash = link.data?.properties?.hashed_token;
     if (link.error || !tokenHash) throw new Error(`no sign-in code: ${link.error?.message ?? "missing"}`);
+    if (who.isNew) await addToRoster(sb, invite.player_name);
     return { ok: true, id: invite.id, playerName: invite.player_name, isNew: who.isNew, tokenHash };
   } catch (err) {
     await returnInvite(sb, invite.id);
     throw err;
   }
-}
-
-export function inviteGoneMessage(state: Exclude<InviteState, "ready">): string {
-  return GONE[state];
 }

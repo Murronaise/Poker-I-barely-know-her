@@ -21,6 +21,7 @@ import { useId, useSyncExternalStore, type ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isInvitePath } from "@/lib/invite-words";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -149,6 +150,7 @@ export async function runInstallPrompt() {
 
 function isQuietRoute(pathname: string) {
   if (pathname === "/install") return true; // the page already says it all
+  if (isInvitePath(pathname)) return true; // one thing at a time
   return isLiveGameRoute(pathname);
 }
 

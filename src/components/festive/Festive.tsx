@@ -7,7 +7,7 @@
 
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { isLiveTablePath, shouldSnow, SNOW_SECONDS } from "@/lib/festive";
+import { isSnowFree, shouldSnow, SNOW_SECONDS } from "@/lib/festive";
 import { useFestive } from "@/lib/use-festive";
 import styles from "./festive.module.css";
 
@@ -94,7 +94,7 @@ export function FestiveSnow() {
     let begin: ReturnType<typeof setTimeout> | undefined;
     let end: ReturnType<typeof setTimeout> | undefined;
     const open = () => {
-      if (document.visibilityState !== "visible" || isLiveTablePath(window.location.pathname)) return;
+      if (document.visibilityState !== "visible" || isSnowFree(window.location.pathname)) return;
       if (!shouldSnow(lastSnowAt(), Date.now())) return;
       clearTimeout(begin);
       clearTimeout(end);
@@ -122,7 +122,7 @@ export function FestiveSnow() {
     };
   }, [festive]);
 
-  if (!snowing || isLiveTablePath(pathname)) return null;
+  if (!snowing || isSnowFree(pathname)) return null;
   return (
     <div aria-hidden="true" className={styles.snow}>
       {FLAKES.map(({ suit, drop, shape }, i) => (

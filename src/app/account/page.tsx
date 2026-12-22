@@ -17,7 +17,8 @@ import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/paym
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
-import { askToConfirm, LOG_OUT_QUESTION } from "@/components/ConfirmDialog";
+import { askToConfirm, logOutQuestion } from "@/components/ConfirmDialog";
+import { hasNoRealEmail } from "@/lib/no-email";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { useMyBalance } from "@/lib/use-my-balance";
 import CollapsibleSection from "@/components/CollapsibleSection";
@@ -329,7 +330,7 @@ export default function AccountPage() {
   };
 
   const handleLogout = async () => {
-    if (!(await askToConfirm(LOG_OUT_QUESTION))) return;
+    if (!(await askToConfirm(logOutQuestion(user?.email)))) return;
     await unregisterThisBrowser();
     await supabase.auth.signOut();
     emitProfileUpdated();
@@ -350,6 +351,8 @@ export default function AccountPage() {
   const firstRun = gamesLoaded && rosterRow !== null && !unlinked && sessionCount === 0;
 
   const displayName = originalName || playerName;
+  // Came in with an invite: no email or password of their own.
+  const linkOnly = hasNoRealEmail(user.email);
   const memberSince = user.created_at
     ? new Date(user.created_at).toLocaleDateString("en-GB", {
         year: "numeric", month: "long", day: "numeric",
@@ -414,9 +417,9 @@ export default function AccountPage() {
         </div>
 
         <CollapsibleSection
-          title="Profile & Password"
+          title={linkOnly ? "Profile & Logging in" : "Profile & Password"}
           icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">Your name, email and password</span>}
+          subtitle={<span className="text-xs text-white/60">{linkOnly ? "Your name and how you get in" : "Your name, email and password"}</span>}
           defaultOpen={unlinked}
           className="mb-4"
         >
@@ -449,6 +452,7 @@ export default function AccountPage() {
                 <p id="player-name-hint" className={HINT}>{RENAME_HINT}</p>
               </div>
 
+              {!linkOnly && (
               <div>
                 <label htmlFor="account-email" className={LABEL}>
                   Email
@@ -466,10 +470,25 @@ export default function AccountPage() {
                 </div>
                 <p id="account-email-hint" className={HINT}>Email cannot be changed</p>
               </div>
+              )}
             </div>
           </div>
 
-          {/* Password */}
+          {linkOnly ? (
+          <div className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5">
+            <FoilEdge tone="cyan" />
+            <PanelHeading icon={<KeyRound size={15} className="text-cyan-300" aria-hidden="true" />} tone="cyan">
+              How you get in
+            </PanelHeading>
+            <p className="text-base text-white/80">
+              Toby sent you a link, so there&apos;s no email or password to remember. This phone stays logged in.
+            </p>
+            <p className="mt-3 text-base text-white/60">
+              Changed phone, or logged out by mistake? Ask Toby to send you a new link.
+            </p>
+          </div>
+          ) : (
+          /* Password */
           <form
             onSubmit={handleChangePassword}
             className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5 flex flex-col"
@@ -546,6 +565,7 @@ export default function AccountPage() {
               {pwSaving ? "Updating..." : "Update Password"}
             </button>
           </form>
+          )}
         </div>
         </CollapsibleSection>
 

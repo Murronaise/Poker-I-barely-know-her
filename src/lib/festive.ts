@@ -1,6 +1,8 @@
 // When the festive look is on, and when it snows. The look itself is in
 // src/components/festive.
 
+import { isInvitePath } from "./invite-words";
+
 /**
  * On from 1 December to the end of 1 January. UTC is UK time here: the clocks
  * don't change between October and March.
@@ -20,7 +22,12 @@ export function shouldSnow(lastSnowAt: number | null, now: number): boolean {
   return lastSnowAt === null || now - lastSnowAt >= SNOW_GAP_MS || lastSnowAt > now;
 }
 
-/** The live table, and its watch and TV screens. It never snows on those. */
+/** It never snows over a live table, or behind an invite, where it would be missed. */
+export function isSnowFree(pathname: string): boolean {
+  return isLiveTablePath(pathname) || isInvitePath(pathname);
+}
+
+/** The live table, and its watch and TV screens. */
 export function isLiveTablePath(pathname: string): boolean {
   return /^\/games\/(?!(?:poll|create|history)(?:\/|$))[^/]+/.test(pathname);
 }

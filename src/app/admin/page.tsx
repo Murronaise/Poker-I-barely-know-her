@@ -13,6 +13,7 @@ import {
   GitMerge,
   MessageSquareText,
   Plus,
+  Send,
   Shield,
   Undo2,
   UserCog,
@@ -68,6 +69,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "Go through everyone you owe and pay them via PayPal.",
         icon: Banknote,
         tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
+      },
+      {
+        href: "/admin/invites",
+        title: "Invites",
+        blurb: "Send a player their own link into the app.",
+        icon: Send,
+        tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
       {
         href: "/players/new",

@@ -47,6 +47,7 @@ import StatTile from "@/components/StatTile";
 import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
+import { InviteButton } from "@/components/invite/SendInvite";
 import ProfileRivals from "@/components/ProfileRivals";
 import { compareNets } from "@/lib/rivalries";
 import { formatMoney } from "@/lib/money";
@@ -501,6 +502,13 @@ export default function ProfileClient({
                 >
                   <Shield size={14} aria-hidden="true" /> Admin Tools
                 </Link>
+              )}
+              {!isMine && iAmAdmin && (
+                <InviteButton
+                  playerName={playerName}
+                  hasAccount={ownerUserId !== null}
+                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] transition-colors disabled:opacity-60"
+                />
               )}
             </div>
           )}

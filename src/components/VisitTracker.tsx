@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { isInvitePath } from "@/lib/invite-words";
 
 const RATE_LIMIT_MS = 60_000; // one visit row per path per 60s per browser
 
@@ -17,7 +18,7 @@ export default function VisitTracker() {
   const lastSentRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || isInvitePath(pathname)) return;
     const now = Date.now();
     const last = lastSentRef.current.get(pathname) ?? 0;
     if (now - last < RATE_LIMIT_MS) return;

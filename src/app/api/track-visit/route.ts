@@ -17,7 +17,8 @@ const SKIP_PATH_PREFIXES = [
 // `src/app/<name>/` folder with a page.tsx), plus the root. A submitted path
 // whose first segment isn't in this list isn't a real destination in the
 // app — fabricated, not just mistyped. Add a new entry here whenever a new
-// top-level route ships (src/app/<name>/page.tsx).
+// top-level route ships (src/app/<name>/page.tsx). All but /in/<code>, a
+// player's invite: its address lets someone in, so it must never be stored.
 const KNOWN_TOP_LEVEL_ROUTES = [
   "account",
   "admin",
