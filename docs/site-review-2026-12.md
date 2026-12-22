@@ -96,9 +96,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   `player_invites` table was added to the live database on 22 December.
 - [ ] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** On Polls, an admin can
   mark any player in, maybe or out when they've replied on WhatsApp. It counts like any other
-  vote and shows that the host added it; if the player then votes, theirs replaces it. Show a
-  design first. Votes are stored against an account today, so players without one need a
-  database change (ask first).
+  vote and shows that the host added it; if the player then votes, theirs replaces it. Drawn on
+  22 December (`docs/handoff/answers/README.md`), waiting for a yes. It needs one new column on
+  the votes table (ask first).
 - [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
   backs on the live table. The festive look (5.8) could be the first, then Halloween and
   birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.

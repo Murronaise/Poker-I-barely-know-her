@@ -1,0 +1,33 @@
+/* "Who's said what": the host's sheet for adding answers. Reference for the look, not shipped as it is. */
+.an-veil{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+.an-sheet{position:relative;width:100%;max-width:448px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;background:#0e1117;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -10px 60px rgba(0,0,0,.6);padding:24px 14px 0;color:#fafafa}
+.an-sheet::before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(57,255,20,.7),transparent)}
+.an-grab{position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:rgba(255,255,255,.2)}
+.an-head{display:flex;gap:13px;align-items:center}
+.an-stub{flex:none;min-width:66px;padding:8px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);text-align:center;font-weight:900}
+.an-stub small{display:block;font-size:12px;letter-spacing:.06em;color:rgba(103,232,249,.85)}.an-stub b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.02em}
+.an-title{font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.15}.an-sub{font-size:14px;font-weight:600;color:rgba(255,255,255,.65);margin-top:3px;line-height:1.3}
+.an-x{margin-left:auto;align-self:flex-start;flex:none;width:44px;height:44px;margin-top:-6px;margin-right:-4px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);display:grid;place-items:center}
+.an-perf{height:1px;margin:13px 0 9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 4px,transparent 4px 8px)}
+.an-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),44px);column-gap:6px;align-items:center}
+.an-cols{padding:0 11px 8px}.an-cols span{text-align:center;font-size:12px;font-weight:900;letter-spacing:.02em;color:rgba(255,255,255,.75);line-height:1.3;white-space:nowrap}.an-cols u{text-decoration:none}.an-cols em{display:block;font-style:normal;color:#39ff14}
+.an-list{overflow:hidden;padding-bottom:18px}
+.an-lab{display:flex;gap:7px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:9px 2px 6px}.an-lab i{font-style:normal;letter-spacing:0;color:#fafafa;background:rgba(255,255,255,.1);border-radius:9px;padding:1px 7px}
+.an-row{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);border-radius:15px;padding:6px 10px;margin-bottom:5px;color:inherit}
+.an-row.an-grid{display:grid}
+.an-who{display:flex;gap:10px;align-items:center;min-width:0}.an-face{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:#1b212c center/cover;display:grid;place-items:center;font-weight:900;font-size:15px;color:rgba(255,255,255,.75)}
+.an-name{display:block;font-size:16px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.an-how{display:block;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);line-height:1.25}
+.an-tile{height:36px;border-radius:10px;border:1px dashed rgba(255,255,255,.16);display:grid;place-items:center;font-weight:900;font-size:17px;color:rgba(255,255,255,.3)}
+.an-tile svg{width:17px;height:17px}.an-tile.an-yes,.an-b.an-yes{background:#39ff14;border:1px solid #39ff14;color:#07130a;box-shadow:0 0 12px rgba(57,255,20,.28)}.an-tile.an-maybe,.an-b.an-maybe{background:rgba(250,204,21,.18);border:1px solid rgba(250,204,21,.65);color:#fde047}.an-tile.an-no,.an-b.an-no{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.6);color:#f87171}
+.an-open{border-color:rgba(34,211,238,.55);background:linear-gradient(rgba(34,211,238,.09),rgba(255,255,255,.03));box-shadow:0 0 26px rgba(34,211,238,.13);padding:10px 11px 12px}
+.an-open .an-face{width:42px;height:42px}.an-open .an-name{font-size:18px}.an-chev{margin-left:auto;width:44px;height:44px;margin:-4px -6px -4px auto;display:grid;place-items:center;color:rgba(255,255,255,.65)}
+.an-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0 10px}.an-q{min-height:44px;border-radius:12px;display:flex;gap:7px;align-items:center;justify-content:center;font-size:14px;font-weight:800;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.an-q svg{width:15px;height:15px}.an-q.g svg{color:#39ff14}.an-q.r svg{color:#f87171}
+.an-night{display:grid;grid-template-columns:56px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:6px}.an-night>b{font-size:15px;font-weight:800;line-height:1.1}.an-night>b small{display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.02em}
+.an-b{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);display:flex;gap:6px;align-items:center;justify-content:center;font-size:14.5px;font-weight:800;color:rgba(255,255,255,.8)}.an-b svg{width:15px;height:15px}
+.an-foot{margin-top:11px;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.65);display:flex;gap:10px;align-items:center;justify-content:space-between}.an-send{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.12);color:#67e8f9;font-size:14px;font-weight:800;display:flex;gap:7px;align-items:center}.an-send svg{width:15px;height:15px}
+/* The way in, on each weekend card (hosts only). */
+.an-add{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:11px;padding:0 12px;border-radius:12px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.08);color:#a5f3fc;font-size:14px;font-weight:800}.an-add svg{width:17px;height:17px;color:#22d3ee}.an-add em{margin-left:auto;font-style:normal;font-weight:600;font-size:13px;color:rgba(255,255,255,.65)}.an-add .c{width:15px;height:15px;color:rgba(255,255,255,.5)}
+/* Where an answer came from, beside a name; and the line the player gets. */
+.an-told{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);margin-left:-3px}
+.an-note{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.75)}.an-note svg{flex:none;width:16px;height:16px;margin-top:1px;color:#22d3ee}
+@media(max-width:359px){.an-cols u{display:none}.an-grid{grid-template-columns:minmax(0,1fr) repeat(var(--n),36px);column-gap:4px}.an-night{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:5px}.an-b{font-size:13px;gap:4px}.an-b svg{width:13px;height:13px}.an-q{font-size:13px}}

@@ -53,6 +53,9 @@ on the live site.
 
 ## Waiting on Toby
 
+- **The design for saying who's in for people (5.10)**, in `docs/handoff/answers/README.md`. The
+  pictures were sent on 22 December. Nothing's built. It needs one new column on `rsvps`, which
+  is a separate yes when it's ready to go live.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
 - Six names on the live players list have never played (Another, Player A, Player F, Player G,
