@@ -15,11 +15,16 @@
   Helper, and an End Game count-up.
 - He then said "Carry on, use the limit" (it resets at 02:20 on 22 December), so the main
   session built two of them itself, straight onto `visual-round-2`:
-  - **Voting when signed out: built** (`245bdbf`). Types, lint and tests pass.
-  - **End Game count-up: built** (`884332b`). Types, lint and tests pass.
-  - Neither had been tried in a browser when this was written. If the commits after them
-    don't say they were, do that first.
-  - **Hand Helper: not started**, unless a later commit says otherwise.
+  - **Voting when signed out: done.** Tried at 375px on a private copy: tap Yes, log in, the
+    vote lands, Undo takes it back, and a reload doesn't cast it again.
+  - **End Game count-up: done.** Tried the same way with seven players: typing, busts, a
+    player's sent count with the host's recount, too much, missing, the even split and its
+    Cancel, and a balanced finish up to "End the game?".
+  - **Hand Helper: only the sums are done** (`04cf326`), with tests. Nothing on screen uses
+    them yet. In `src/lib/poker-odds.ts`: `startOdds(...).deal(400)` in slices. In
+    `src/lib/poker-hand.ts`: `omahaTrap`, `layOut`, and `describeHand` in plain words.
+- **New request from Toby on 22 December:** "Improve the how it works page, expand on it and
+  improve the animations". Not started. Show him a design before building it.
 - The plan for all three is in `docs/handoff/build-next.md`. The approved design
   is `docs/handoff/ui-review-mockups.html`; only its first, second and fourth sections
   (Hand Helper, ending a game, voting) are approved.
@@ -37,14 +42,16 @@
 
 ## Next steps
 
-1. Check the plan usage. Try voting and the End Game list on a private copy at phone size,
-   and fix anything found.
-2. Build the Hand Helper from section 2 of `build-next.md`, then review and try it too.
-3. Run `npm run check`, add changelog 2.12.190 (the End Game entry is `adminOnly`), show
-   Toby screenshots, and ask to push all three versions together.
+1. Check the plan usage, then build the rest of the Hand Helper from section 2 of
+   `build-next.md` (point 9 and the sums are done). Try it on a private copy at phone size.
+2. Run `npm run check`, add its changelog entry, and ask Toby to push everything together.
+3. Design a better How It Works page (more in it, better animations) and show him first.
 
 ## Watch out
 
+- The page's `<main>` is its own layer, under the site's top bar. A tall sheet inside it
+  gets its title and Close button covered, so attach sheets to `<body>` with
+  `createPortal`, as `CountUpSheet` does. The Hand Helper sheet still needs this.
 - Start new branches from `visual-round-2`, not `main`.
 - The mock-up's "Use their £41.00" button breaks Toby's 14 December rule that he always
   recounts a player's chips. `build-next.md` says what to build in its place.
