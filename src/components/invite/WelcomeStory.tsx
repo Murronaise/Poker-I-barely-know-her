@@ -76,7 +76,7 @@ function NightsPage({ story }: { story: Story }) {
         </ul>
       }
     >
-      <p className={styles.count} style={{ color: "#fff" }}>{nights.length}</p>
+      <p className={styles.count}>{nights.length}</p>
       <h2>{nights.length === 1 ? "night" : "nights"} at the table</h2>
       <p>{nights.length === 1 ? `It was ${first}, ${how}.` : `Your first was ${first}. ${how}.`}</p>
     </Page>

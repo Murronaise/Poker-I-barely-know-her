@@ -316,28 +316,31 @@
 .say li b {
   color: #fff;
 }
-.count {
+.say .count {
   margin: 0 0 16px -4px;
   font-size: 150px;
   font-weight: 900;
   line-height: 0.78;
   letter-spacing: -0.07em;
 }
-.amount {
-  margin-bottom: 12px;
+.say .amount {
+  margin: 0 0 12px;
   font-size: calc(82px * var(--fit, 1));
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.06em;
   white-space: nowrap;
 }
-.win {
+.win,
+.say .win {
   color: #39ff14;
 }
-.loss {
+.loss,
+.say .loss {
   color: #ff8089;
 }
-.level {
+.level,
+.say .level {
   color: #ffffffc7;
 }
 .chips {
@@ -496,11 +499,15 @@
 }
 .faces {
   display: flex;
-  height: 24px;
+  height: 28px;
   margin-top: 9px;
 }
+.faces > * {
+  border: 2px solid #11241b;
+  border-radius: 50%;
+}
 .faces > * + * {
-  margin-left: -8px;
+  margin-left: -9px;
 }
 .waiting {
   opacity: 0.5;
@@ -514,11 +521,11 @@
   .say h2 {
     font-size: 33px;
   }
-  .count {
+  .say .count {
     font-size: 112px;
     margin-bottom: 12px;
   }
-  .amount {
+  .say .amount {
     font-size: calc(66px * var(--fit, 1));
   }
   .button {

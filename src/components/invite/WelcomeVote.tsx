@@ -118,7 +118,7 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
                     {part(iso, { month: "short" })}
                     <span className={styles.faces}>
                       {n.going.slice(0, MAX_FACES).map((p) => (
-                        <PlayerAvatar key={p.userId} name={p.name} avatarUrl={p.avatarUrl} size={24} />
+                        <PlayerAvatar key={p.userId} name={p.name} avatarUrl={p.avatarUrl} size={27} />
                       ))}
                     </span>
                     {shown(n) && <span className={styles.tick}><Check size={18} strokeWidth={4} aria-hidden="true" /></span>}

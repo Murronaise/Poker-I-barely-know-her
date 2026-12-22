@@ -49,16 +49,16 @@ export default async function AdminInvitesPage() {
   for (const name of [...allPlayerNames.map((n) => canonicalisePlayerName(n, aliases)), ...[...(links?.values() ?? [])].map((l) => l.player_name)]) {
     if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   }
-  const waiting: Invitee[] = [...names.entries()]
+  const waiting: Invitee[] = [];
+  const others: Invitee[] = [];
+  [...names.entries()]
     .filter(([key]) => !hasAccount.has(key))
     .map(([key, name]) => ({ name, nights: nightsPlayed(statGames, name).length, link: links?.get(key) }))
     .sort((a, b) => b.nights - a.nights || a.name.localeCompare(b.name))
-    .map(({ name, nights, link }) => ({
-      name,
-      photo: photo(name),
-      note: noteFor(nights, link, now),
-      sent: !!link && inviteState(link, now) === "ready",
-    }));
+    .forEach(({ name, nights, link }) => {
+      const sent = !!link && inviteState(link, now) === "ready";
+      (nights > 0 || link ? waiting : others).push({ name, photo: photo(name), note: noteFor(nights, link, now), sent });
+    });
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
   const members: Member[] = people.filter((p) => !p.is_admin).map((p) => ({ name: p.player_name, photo: photo(p.player_name) })).sort(byName);
@@ -84,7 +84,7 @@ export default async function AdminInvitesPage() {
         {accounts.error || !links ? (
           <p className="text-base text-red-300">Couldn&apos;t load the list. Try refreshing the page.</p>
         ) : (
-          <InviteList waiting={waiting} members={members} hosts={hosts} />
+          <InviteList waiting={waiting} others={others} members={members} hosts={hosts} />
         )}
       </div>
     </main>

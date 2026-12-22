@@ -104,6 +104,14 @@ async function signInEmail(sb: SupabaseClient, name: string): Promise<{ email: s
   return { email, isNew: true };
 }
 
+/** A one-time code that logs this address in, for the server to use. Nothing's emailed. */
+export async function signInCode(sb: SupabaseClient, email: string): Promise<string> {
+  const { data, error } = await sb.auth.admin.generateLink({ type: "magiclink", email });
+  const code = data?.properties?.hashed_token;
+  if (error || !code) throw new Error(`no sign-in code: ${error?.message ?? "missing"}`);
+  return code;
+}
+
 /** Put a new player on the roster, so the host can pick them for a game. */
 async function addToRoster(sb: SupabaseClient, name: string): Promise<void> {
   const known = await sb.from("players").select("name").ilike("name", escapeIlike(name)).limit(1);
@@ -137,9 +145,7 @@ export async function playInvite(
   try {
     const who = await signInEmail(sb, invite.player_name);
     if (who === "admin") return { ok: false, status: 403, error: ADMIN_NEEDS_PASSWORD };
-    const link = await sb.auth.admin.generateLink({ type: "magiclink", email: who.email });
-    const tokenHash = link.data?.properties?.hashed_token;
-    if (link.error || !tokenHash) throw new Error(`no sign-in code: ${link.error?.message ?? "missing"}`);
+    const tokenHash = await signInCode(sb, who.email);
     if (who.isNew) await addToRoster(sb, invite.player_name);
     return { ok: true, id: invite.id, playerName: invite.player_name, isNew: who.isNew, tokenHash };
   } catch (err) {

@@ -10,6 +10,9 @@ export const isInvitePath = (pathname: string) => pathname.startsWith("/in/");
 /** The same text with any invite's code taken out, for logs and alerts. */
 export const hideInviteCodes = (text: string) => text.replace(/\/in\/[\w-]+/g, "/in/(hidden)");
 
+/** The code in a pasted link, or in the whole message it came in. */
+export const inviteCodeIn = (text: string): string | null => /\/in\/([\w-]{22})(?![\w-])/.exec(text)?.[1] ?? null;
+
 /** The WhatsApp message, ready to send. */
 export function inviteMessage(name: string, nights: number, hasAccount: boolean, url: string): string {
   const already = hasAccount ? "" : nights === 1 ? " Your first night's already on it." : nights > 1 ? ` Your ${nights} nights are already on it.` : "";

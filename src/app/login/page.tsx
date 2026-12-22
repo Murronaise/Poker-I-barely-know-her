@@ -15,6 +15,7 @@ import {
   doorPrimaryClass,
   doorRevealButtonClass,
 } from "@/app/(auth)/_components/ClubDoor";
+import PasteLink from "@/components/invite/PasteLink";
 import { loginMessageFor } from "@/lib/login-messages";
 import { markFreshLogin } from "@/components/PollLoginPrompt";
 import {
@@ -216,6 +217,7 @@ export default function LoginPage() {
           {loading ? "Logging in..." : vote ? "Log in and vote" : "Log in"}
         </button>
       </form>
+      <PasteLink />
     </ClubDoor>
   );
 }

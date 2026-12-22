@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Photos } from "@/components/recap-story/slides";
+import { openInSafari, useInstallEnvironment } from "@/lib/install-platform";
 import type { HouseFacts, WelcomeStory as Story } from "@/lib/welcome-story";
 import { CARD_BACK } from "./card-back";
 import CourtCard from "./CourtCard";
@@ -37,9 +38,19 @@ export default function InviteFlow({
   const [phase, setPhase] = useState<"down" | "turning" | "up" | "story">(alreadyIn ? "up" : "down");
   const [isNew, setIsNew] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
+  const device = useInstallEnvironment();
+  // WhatsApp and others can open links in a browser of their own, which Safari
+  // and the home-screen app know nothing about. The link would be wasted there.
+  const [stay, setStay] = useState(false);
+  const wrongPlace = device === "ios-in-app" && !stay;
 
   const turnOver = async () => {
     if (phase !== "down") return;
+    if (wrongPlace) {
+      const opened = await openInSafari(`/in/${code}`);
+      setProblem(opened ? null : "That didn't open. Tap the dots in the corner, then pick Safari.");
+      return;
+    }
     setPhase("turning");
     setProblem(null);
     try {
@@ -92,7 +103,7 @@ export default function InviteFlow({
           <h1 style={{ "--fit": Math.min(1, 9 / longest) } as React.CSSProperties}>
             {isNew ? `You're in, ${name}` : `Welcome back, ${name}`}
           </h1>
-          <p>This phone will remember you.</p>
+          <p>This {device === "desktop" ? "computer" : "phone"} will remember you.</p>
           {isNew ? (
             <button type="button" className={styles.button} onClick={() => setPhase("story")}>
               {story ? "See how you've done" : "Carry on"}
@@ -105,13 +116,16 @@ export default function InviteFlow({
       ) : (
         <div key="down">
           <h1 style={{ "--fit": Math.min(1, 10 / longest) } as React.CSSProperties}>{name}, you&apos;ve been dealt in</h1>
-          <p>{teaser} Turn your card over to come in.</p>
+          <p>
+            {teaser} {wrongPlace ? "Open this in Safari first, or your phone won't remember you." : "Turn your card over to come in."}
+          </p>
           <button type="button" className={styles.button} onClick={turnOver} aria-disabled={phase === "turning"}>
-            {phase === "turning" ? "Turning it over…" : "Turn it over"}
+            {wrongPlace ? "Open in Safari" : phase === "turning" ? "Turning it over…" : "Turn it over"}
           </button>
-          {problem ? (
-            <p className={`${styles.small} ${styles.problem}`} role="alert">{problem}</p>
-          ) : (
+          {problem && <p className={`${styles.small} ${styles.problem}`} role="alert">{problem}</p>}
+          {wrongPlace ? (
+            <button type="button" className={styles.quiet} onClick={() => { setStay(true); setProblem(null); }}>Carry on here anyway</button>
+          ) : !problem && (
             <p className={styles.small}>
               Just for you, and it only works once.
               <br />
