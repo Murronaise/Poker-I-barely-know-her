@@ -27,6 +27,67 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.196",
+    date: "December 22, 2026",
+    summary: "The bank holiday nights that were missing",
+    items: [
+      { type: "fix", category: "Game Polls", text: "You can now vote for Sunday 3 January. Monday the 4th is a bank holiday, but the calendar was going by England's list. It uses Scotland's now." },
+      { type: "improvement", category: "Game Polls", text: "The calendar checks itself every morning and adds any night before a bank holiday that it's missing. It never takes a night away." },
+    ],
+  },
+  {
+    version: "2.12.195",
+    date: "December 22, 2026",
+    summary: "Bigger text, and one name for every page",
+    items: [
+      { type: "improvement", category: "Design", text: "The smallest words in the app are bigger on every page, so there's less squinting at a dim poker table." },
+      { type: "improvement", category: "Design", text: "Explanations are a size up too, and no longer in capitals." },
+      { type: "improvement", category: "Design", text: "Rank numbers now fill their gold, silver and bronze medals." },
+      { type: "improvement", category: "Navigation", text: "Every page has one name. It's always Home, Polls and Players now, never Dashboard, Rolling Poll or Roster, and it's always Log in and Log out." },
+      { type: "fix", category: "Recap", text: "The yearly story no longer trips up on phones that are set to reduce motion." },
+    ],
+  },
+  {
+    version: "2.12.194",
+    date: "December 22, 2026",
+    summary: "Hand of the Night",
+    items: [
+      { type: "feature", category: "Live Game", text: "The best hand of the night can now be saved. It gets a gold card on the results page with all five cards, and a gold star on the watch page and the TV." },
+      { type: "feature", category: "Live Game", adminOnly: true, text: "Who wins? Tap in the cards people turned over and it names the winner and why, by Omaha rules. It tells you when something only looks like a flush. It's under the three dots on the live table, and it's where you save the Hand of the Night." },
+      { type: "improvement", category: "Live Game", adminOnly: true, text: "On a phone, each player is now one slim row with the usual rebuy and Bust, so far more of the table fits on the screen. Tap a name for the buy-in, food, cash out and other rebuy amounts." },
+      { type: "improvement", category: "Live Game", adminOnly: true, text: "After a rebuy or a bust, Undo sits at the bottom of the screen for nine seconds." },
+      { type: "fix", category: "Live Game", text: "The watch page and the TV now show the latest thing that happened. They'd been showing the start of the night as the newest." },
+      { type: "fix", category: "Games", text: "A finished game's log now says exactly what was undone, and long lines wrap instead of being cut short." },
+      { type: "fix", category: "Live Game", adminOnly: true, text: "Tall pop-ups on the live table no longer slide under the top bar, and on a laptop Profit and Bust are no longer pushed off the side." },
+    ],
+  },
+  {
+    version: "2.12.193",
+    date: "December 22, 2026",
+    summary: "How It Works, from the first vote to the final payment",
+    items: [
+      { type: "feature", category: "How It Works", text: "The How It Works page is all new. It follows one made-up poker night in order, and you can tap the pictures: what happens at the table shows up on \"your phone\"." },
+      { type: "feature", category: "How It Works", text: "New to Omaha? There are a few yes or no questions to try, and a guide to what beats what." },
+      { type: "fix", category: "How It Works", text: "It no longer says you have to log in before you can vote. You can tap your answer first." },
+    ],
+  },
+  {
+    version: "2.12.192",
+    date: "December 22, 2026",
+    summary: "Find the live game, and your next one",
+    items: [
+      { type: "feature", category: "Live Game", text: "When a game's on, a strip at the bottom of the screen takes you straight to it, whichever page you're on." },
+      { type: "feature", category: "Game Polls", text: "Every results page now ends with the next game night, and you can vote right there. It's on the Me tab too." },
+      { type: "improvement", category: "Design", text: "Questions like \"Log out?\" now look like the rest of the app and say what will happen. Logging out always asks first." },
+      { type: "improvement", category: "Navigation", text: "On phones, the Players page has buttons for Leaderboards, Rivals and Stats." },
+      { type: "fix", category: "Money", text: "What you owe, or are owed, is always shown in full." },
+      { type: "fix", category: "Design", text: "The log-in card no longer covers the end of a page." },
+      { type: "improvement", category: "Create Game", adminOnly: true, text: "Same as last time now has Start right beside it, and anyone who said yes to a locked-in night is ticked for you." },
+      { type: "improvement", category: "Create Game", adminOnly: true, text: "A new game starts from your usual 10p/20p blinds, not the level the last night finished on." },
+      { type: "fix", category: "Games", adminOnly: true, text: "Deleting a game no longer says it can't be undone. You can bring it back from Restore Games in Admin Tools." },
+    ],
+  },
+  {
     version: "2.12.191",
     date: "December 22, 2026",
     summary: "The Hand Helper, now for everyone at the table",
