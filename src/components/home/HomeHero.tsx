@@ -12,6 +12,7 @@ import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame } from "./use-next-game";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
+import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
 
 // Literal class strings so Tailwind picks them up. The wash fades out across
 // the card: this is the one card on Home that's lit all the way across.
@@ -68,6 +69,7 @@ function HeroCard({
   return (
     <section aria-label={tag} className={`${CONSOLE_PANEL} ${SHELL[tone]}`}>
       <ConsoleRail tone={tone} />
+      <SnowCap />
       <Link
         href={href}
         className="group block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
@@ -80,8 +82,9 @@ function HeroCard({
           <span className="flex min-w-0 flex-1 items-center gap-3.5">
             <span
               aria-hidden="true"
-              className={`flex h-[76px] w-16 shrink-0 flex-col items-center justify-center rounded-xl border ${STUB[tone]}`}
+              className={`relative isolate flex h-[76px] w-16 shrink-0 flex-col items-center justify-center rounded-xl border ${STUB[tone]}`}
             >
+              {tone !== "red" && <PresentRibbon />}
               {stub}
             </span>
             <span className="min-w-0">

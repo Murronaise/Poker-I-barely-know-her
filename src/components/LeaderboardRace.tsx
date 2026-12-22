@@ -9,6 +9,8 @@ import CountUpNumber from "@/components/CountUpNumber";
 import RankMedal, { medalFor } from "@/components/RankMedal";
 import type { LeaderboardRow } from "@/lib/leaderboard-data";
 import { isNegativeFormatted } from "@/lib/money";
+import { useFestive } from "@/lib/use-festive";
+import { SnowCap } from "@/components/festive/Festive";
 
 /** "−£10.00" → -10, "75%" → 75, "3 nights" → 3. */
 function amount(value: string): number {
@@ -198,6 +200,7 @@ function Podium({
   avatarMap: Record<string, string | null | undefined>;
   reduceMotion: boolean;
 }) {
+  const festive = useFestive();
   const top = rows.slice(0, 3);
   if (top.length === 0) return null;
   // Classic podium order: 2nd, 1st, 3rd. Missing places leave an empty spot.
@@ -224,12 +227,13 @@ function Podium({
                 transition={{ duration: 0.45, delay: 0.25 + (2 - slot) * 0.1, ease: "easeOut" }}
                 className="flex flex-col items-center min-w-0 w-full"
               >
-                {first && <Crown size={18} className="text-yellow-400 fill-yellow-400 mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]" />}
+                {/* In December the leader wears a gold Santa hat, in the crown's place. */}
+                {first && <Crown size={18} className={`text-yellow-400 fill-yellow-400 mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)] ${festive ? "invisible" : ""}`} />}
                 <div
                   className="rounded-full p-[2px]"
                   style={{ background: `conic-gradient(from 210deg, ${medal.rim}, ${medal.fill}, ${medal.rim}, ${medal.fill}, ${medal.rim})`, boxShadow: `0 0 18px ${medal.glow}` }}
                 >
-                  <PlayerAvatar name={row.player} avatarUrl={avatarMap[row.player]} size={avatar} className="rounded-full border-2 border-[#0E1117]" />
+                  <PlayerAvatar name={row.player} avatarUrl={avatarMap[row.player]} size={avatar} className="rounded-full border-2 border-[#0E1117]" festiveHat={first ? "gold" : "red"} />
                 </div>
                 <p className={`mt-1.5 w-full text-center truncate font-black ${first ? "text-sm md:text-base text-white" : "text-xs md:text-sm text-white/80"}`}>
                   {row.player}
@@ -250,6 +254,7 @@ function Podium({
                 }}
                 className={`relative w-full ${STEP[slot]} rounded-t-lg border border-b-0 flex items-start justify-center pt-1.5`}
               >
+                <SnowCap kind="step" />
                 <span
                   className="text-lg md:text-2xl font-black tabular-nums leading-none"
                   style={{ color: medal.fill, textShadow: `0 0 12px ${medal.glow}` }}

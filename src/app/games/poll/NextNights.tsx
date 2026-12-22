@@ -11,6 +11,7 @@ import { frontRunners, playableWeekends, type PlayableWeekend } from "@/lib/play
 import type { OptionTally, PollOption, PollWithDetails, RsvpResponse } from "@/lib/polls";
 import { dayCellColorClasses } from "./PollCalendarGrid";
 import { weekendLine } from "./next-nights-wording";
+import { SnowCap } from "@/components/festive/Festive";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
 
@@ -156,6 +157,7 @@ export function NextNights({
               }`}
               style={{ "--rise-delay": `${i * 80}ms` } as CSSProperties}
             >
+              {i === 0 && <SnowCap />}
               {lit && (
                 <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
               )}

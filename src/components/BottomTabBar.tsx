@@ -16,6 +16,7 @@
 //   everyone else gets "Watch".
 
 import Link from "next/link";
+import { SnowCap } from "@/components/festive/Festive";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
@@ -144,6 +145,7 @@ export default function BottomTabBar() {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60"
         />
+        <SnowCap kind="bar" />
 
         {strip && (
           <Link

@@ -11,6 +11,7 @@ import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import BottomTabBar from "@/components/BottomTabBar";
+import { FestiveSnow } from "@/components/festive/Festive";
 import SignInNudge from "@/components/SignInNudge";
 import ConfirmHost from "@/components/ConfirmDialog";
 import PullToRefresh from "@/components/PullToRefresh";
@@ -100,6 +101,7 @@ export default function RootLayout({
           {/* Phones only: fixed tab bar plus an in-flow spacer of the same
               height, so the page and footer always scroll clear of it. */}
           <BottomTabBar />
+          <FestiveSnow />
           {/* Installed iPhone app: the status bar is translucent, so keep
               toasts below it. */}
           <Toaster

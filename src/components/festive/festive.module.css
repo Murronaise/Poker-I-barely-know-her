@@ -1,0 +1,42 @@
+/* The festive look (dates in src/lib/festive.ts). Nothing here takes taps. */
+.lights, .snow, .hat, .cap, .ribbon, .bow { pointer-events: none; }
+
+/* Fairy lights along the bottom of the top bar: the wire and dark bulbs, then
+   three sets of lit bulbs that fade in turn. They settle after a minute or so,
+   because the live table stays open all night. */
+.lights { position: absolute; left: 0; right: 0; bottom: -22px; height: 44px; z-index: 1; }
+.lights i { position: absolute; inset: 0; background: url(/festive/lights.svg) 50% 0 / 416px 44px repeat-x; }
+.lights i:nth-child(2) { background-image: url(/festive/lights-a.svg); animation: twinkle 3.6s ease-in-out 20; }
+.lights i:nth-child(3) { background-image: url(/festive/lights-b.svg); animation: twinkle 4.3s ease-in-out -1.5s 18; }
+.lights i:nth-child(4) { background-image: url(/festive/lights-c.svg); animation: twinkle 5s ease-in-out -3.1s 16; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+
+/* Falling snow: over the page, under both bars. */
+.snow { position: fixed; inset: 0; z-index: 45; overflow: hidden; contain: strict; }
+.snow b { position: absolute; top: 0; animation: fall var(--fall) linear var(--wait) both; will-change: transform; }
+.snow i { display: block; animation: sway var(--sway) ease-in-out infinite alternate; }
+.dot { border-radius: 50%; background: radial-gradient(circle, #fff 30%, rgba(214, 234, 255, 0.55) 58%, transparent 74%); }
+.flake { background: center / contain no-repeat; }
+@keyframes fall { from { transform: translate3d(0, -60px, 0); } to { transform: translate3d(0, calc(100vh + 60px), 0); } }
+@keyframes sway { from { transform: translateX(-10px) rotate(-28deg); } to { transform: translateX(10px) rotate(28deg); } }
+
+/* Settled snow. It builds up while it's snowing, and is just there otherwise. */
+.cap { position: absolute; left: -1px; right: -1px; top: -13px; height: 26px; z-index: 2; background: url(/festive/snow-card.svg) 0 0 / 100% 100% no-repeat; transform-origin: 50% 46%; }
+.step { background-image: url(/festive/snow-step.svg); }
+.bar { left: 0; right: 0; background-image: url(/festive/snow-bar.svg); }
+:global(html[data-snowing]) .cap { animation: settle 7s ease-out 1.2s both; }
+@keyframes settle { 0% { transform: scaleY(0.1); opacity: 0; } 14% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (min-width: 768px) { .card { background-image: url(/festive/snow-card-wide.svg); } }
+
+/* Santa hat: sized off whatever it sits on. */
+.hat { position: absolute; left: 3%; top: -42%; width: 80%; aspect-ratio: 64 / 52; z-index: 3; transform: rotate(-13deg); background: url(/festive/hat.svg) center / contain no-repeat; }
+.gold { background-image: url(/festive/hat-gold.svg); }
+
+/* Home's date, wrapped like a present. The ribbon fades out behind the date. */
+.ribbon { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, transparent calc(50% - 6px), #b3182c 0, #d92c40 50%, #b3182c calc(50% + 6px), transparent 0); -webkit-mask-image: linear-gradient(#000 0 18%, transparent 30% 80%, #000 92%); mask-image: linear-gradient(#000 0 18%, transparent 30% 80%, #000 92%); }
+.bow { position: absolute; left: 50%; top: -16px; width: 36px; height: 23px; margin-left: -18px; z-index: 2; background: url(/festive/bow.svg) center / contain no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  .cap, .lights i { animation: none !important; }
+}

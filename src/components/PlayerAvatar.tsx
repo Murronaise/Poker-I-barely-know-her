@@ -4,6 +4,8 @@ import React, { useMemo } from "react";
 import Image, { getImageProps } from "next/image";
 import { getAvatarPosition, type AvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
+import { useFestive } from "@/lib/use-festive";
+import { SantaHat } from "@/components/festive/Festive";
 
 // Uploaded avatars are full-size originals (~1-2 MB, 1024px PNGs) but render
 // at 20-128px. Route Supabase-hosted ones through the Next image optimizer so
@@ -23,6 +25,9 @@ export function optimizedAvatarSrc(
   return { src: props.src, srcSet: props.srcSet };
 }
 
+// Below this a Santa hat is just a red smudge.
+const HAT_MIN_SIZE = 28;
+
 type PlayerAvatarProps = {
   name: string;
   avatarUrl?: string | null;
@@ -31,6 +36,8 @@ type PlayerAvatarProps = {
   isSelected?: boolean;
   /** Override stored position. If omitted, looks up by name in localStorage. */
   position?: AvatarPosition;
+  /** The Santa hat it wears in December. Whoever's in the lead gets gold. */
+  festiveHat?: "red" | "gold";
 };
 
 export default function PlayerAvatar({
@@ -40,7 +47,12 @@ export default function PlayerAvatar({
   className = "",
   isSelected = false,
   position,
+  festiveHat = "red",
 }: PlayerAvatarProps) {
+  // The hat hangs over the edge, so the photo is clipped by the span inside.
+  const hat = useFestive() && size >= HAT_MIN_SIZE;
+  const clip = hat ? "" : "overflow-hidden ";
+
   // Avatar framing comes from localStorage and varies between SSR (none) and
   // the client (saved value). To stop the avatar from visibly jumping during
   // hydration we keep opacity at 0 until the stored position is resolved.
@@ -59,22 +71,25 @@ export default function PlayerAvatar({
   if (avatarUrl) {
     return (
       <div
-        className={`relative overflow-hidden flex-shrink-0 rounded-full ${className}`}
+        className={`relative ${clip}flex-shrink-0 rounded-full ${className}`}
         style={{ width: size, height: size }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          {...optimizedAvatarSrc(avatarUrl, size)}
-          alt={name}
-          className="w-full h-full object-cover transition-opacity"
-          style={{
-            objectPosition: `${drawPos.x}% ${drawPos.y}%`,
-            transform: `scale(${drawPos.scale})`,
-            transformOrigin: `${drawPos.x}% ${drawPos.y}%`,
-            opacity: positionReady ? 1 : 0,
-          }}
-          draggable={false}
-        />
+        <span className="relative block h-full w-full overflow-hidden rounded-[inherit]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            {...optimizedAvatarSrc(avatarUrl, size)}
+            alt={name}
+            className="w-full h-full object-cover transition-opacity"
+            style={{
+              objectPosition: `${drawPos.x}% ${drawPos.y}%`,
+              transform: `scale(${drawPos.scale})`,
+              transformOrigin: `${drawPos.x}% ${drawPos.y}%`,
+              opacity: positionReady ? 1 : 0,
+            }}
+            draggable={false}
+          />
+        </span>
+        {hat && <SantaHat gold={festiveHat === "gold"} />}
       </div>
     );
   }
@@ -87,17 +102,20 @@ export default function PlayerAvatar({
 
   return (
     <div
-      className={`relative overflow-hidden flex-shrink-0 ${className}`}
+      className={`relative ${clip}flex-shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
-      <Image
-        src={fallbackUrl}
-        alt={name}
-        fill
-        sizes={`${size}px`}
-        className="object-cover"
-        unoptimized
-      />
+      <span className="relative block h-full w-full overflow-hidden rounded-[inherit]">
+        <Image
+          src={fallbackUrl}
+          alt={name}
+          fill
+          sizes={`${size}px`}
+          className="object-cover"
+          unoptimized
+        />
+      </span>
+      {hat && <SantaHat gold={festiveHat === "gold"} />}
     </div>
   );
 }

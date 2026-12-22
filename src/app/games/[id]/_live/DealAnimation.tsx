@@ -21,6 +21,7 @@ import {
   cardDelay,
   dealDurationMs,
 } from "@/lib/deal-animation";
+import { useFestive } from "@/lib/use-festive";
 
 const CARD_W = 30;
 const CARD_H = 42;
@@ -54,19 +55,27 @@ function measureTargets(names: string[], origin: Point): Point[] {
   });
 }
 
+const PLAIN_BACK = {
+  background:
+    "repeating-linear-gradient(45deg, rgba(57,255,20,0.14) 0 3px, transparent 3px 6px), linear-gradient(145deg, #12301f 0%, #0b1a14 100%)",
+  border: "1.5px solid rgba(57,255,20,0.75)",
+  boxShadow:
+    "0 3px 10px rgba(0,0,0,0.55), 0 0 12px rgba(57,255,20,0.25), inset 0 0 0 2px rgba(14,17,23,0.85)",
+};
+
+// December's Christmas jumper. The red shows while the pattern loads.
+const JUMPER_BACK = {
+  background: "#b31b30 url(/festive/jumper.svg) center / 100% 100% no-repeat",
+  border: "1.5px solid #f3efe6",
+  boxShadow: "0 4px 12px rgba(0,0,0,0.6)",
+};
+
 function CardBack({ className = "" }: { className?: string }) {
+  const festive = useFestive();
   return (
     <span
       className={`block rounded-[5px] ${className}`}
-      style={{
-        width: CARD_W,
-        height: CARD_H,
-        background:
-          "repeating-linear-gradient(45deg, rgba(57,255,20,0.14) 0 3px, transparent 3px 6px), linear-gradient(145deg, #12301f 0%, #0b1a14 100%)",
-        border: "1.5px solid rgba(57,255,20,0.75)",
-        boxShadow:
-          "0 3px 10px rgba(0,0,0,0.55), 0 0 12px rgba(57,255,20,0.25), inset 0 0 0 2px rgba(14,17,23,0.85)",
-      }}
+      style={{ width: CARD_W, height: CARD_H, ...(festive ? JUMPER_BACK : PLAIN_BACK) }}
     />
   );
 }

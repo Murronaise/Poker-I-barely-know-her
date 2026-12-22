@@ -12,6 +12,7 @@ import {
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
 import { shouldNoteTable } from "@/lib/live-game-link";
+import { FestiveLights, SantaHat } from "@/components/festive/Festive";
 import { useLiveGameLink, useLiveGameViewer } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
@@ -271,7 +272,10 @@ export default function NavBar() {
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
         <Link href="/" className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
-          <PokerChip />
+          <span className="relative shrink-0">
+            <PokerChip />
+            <SantaHat />
+          </span>
           <motion.span
             // Tablets: just the chip, or the wordmark pushes Log in off the edge.
             className="md:max-lg:hidden text-xl md:text-2xl font-black tracking-widest text-transparent bg-clip-text bg-[length:200%_100%]"
@@ -585,6 +589,7 @@ export default function NavBar() {
         )}
       </AnimatePresence>
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
+      <FestiveLights />
     </motion.nav>
   );
 }
