@@ -13,9 +13,8 @@
 // face/ellipse): a bird's-eye view reads fine for a stack growing up but wrong
 // for one hanging below a zero line (UI-1). The pieces that make up that look
 // (ChipGradientDefs, SideChip, ChipShade, ChipContactShadow, and LoneChip for
-// a chip on its own) are exported so the blind-level timer, the how-it-works
-// demos and the celebration animations, which are plain SVGs, draw the same
-// chips.
+// a chip on its own) are exported so the blind-level timer and the celebration
+// animations, which are plain SVGs, draw the same chips.
 
 export type ChipPalette = {
   /** Top face of each chip. */
