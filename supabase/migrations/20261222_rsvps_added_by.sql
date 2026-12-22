@@ -1,5 +1,5 @@
--- STATUS: NOT APPLIED. Needs Toby's yes, and has to go in BEFORE the code that
--- uses it is pushed: the buttons on alerts write this column (api/rsvp/quick).
+-- STATUS: APPLIED to the live database on 22 December 2026, before the code that
+-- uses it was pushed: the buttons on alerts write this column (api/rsvp/quick).
 -- Saying who's in for people (5.10): remembers when a host added an answer.
 -- Adds one empty column and one trigger. Every vote already there stays as it is.
 
