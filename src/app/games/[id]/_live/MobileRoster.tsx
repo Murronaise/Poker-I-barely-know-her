@@ -160,10 +160,11 @@ function PlayingRow({
               <ChevronDown
                 size={16}
                 aria-hidden="true"
-                className={`shrink-0 text-white/55 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                className={`shrink-0 text-white/55 transition-transform duration-200 max-[339px]:hidden ${open ? "rotate-180" : ""}`}
               />
             </span>
-            <span className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-[13px] font-bold leading-snug tabular-nums text-[#39FF14]/85">
+            {/* One line high, so whatever doesn't fit drops out whole instead of being cut in half. */}
+            <span className="flex h-5 flex-wrap items-center gap-x-2 overflow-hidden whitespace-nowrap text-[13px] font-bold leading-snug tabular-nums text-[#39FF14]/85">
               {/* Drops in when it changes, so a rebuy is seen to land. */}
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
@@ -274,7 +275,6 @@ function SettledRow({
         className="shrink-0 rounded-full border border-white/10 opacity-70 grayscale-[40%]"
       />
       <span className="truncate text-[15px] font-bold text-white/65">{p.name}</span>
-      {p.guest && <GuestBadge />}
       <span className={`shrink-0 text-[13px] font-bold ${status === "busted" ? "text-red-400/80" : "text-white/60"}`}>
         {status === "busted" ? "Bust" : "Out"}
       </span>

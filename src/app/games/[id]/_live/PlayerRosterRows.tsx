@@ -101,10 +101,10 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
     >
       {/* Player — opaque felt-dark background because the cell is sticky */}
       <td
-        className={`px-3 md:px-4 py-3.5 sticky left-0 bg-[#0b1510] group-hover:bg-[#102018] z-10 transition-colors ${SEAT_INSET[status]}`}
+        className={`px-3 2xl:px-4 py-3.5 sticky left-0 bg-[#0b1510] group-hover:bg-[#102018] z-10 transition-colors ${SEAT_INSET[status]}`}
       >
         {/* The avatar MUST stay this wrapper's first child (DealAnimation targets it). */}
-        <div className="flex items-center gap-3 min-w-0" {...{ [DEAL_TARGET_ATTR]: p.name }}>
+        <div className="flex items-center gap-2.5 min-w-0" {...{ [DEAL_TARGET_ATTR]: p.name }}>
           <PlayerAvatar
             name={p.name}
             avatarUrl={p.avatar_url}
@@ -132,8 +132,8 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Buy-in */}
-      <td className="px-2 py-3.5">
-        <div className="relative w-28 ml-auto">
+      <td className="px-1.5 py-3.5">
+        <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
@@ -152,7 +152,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Rebuy chips */}
-      <td className="px-2 py-3.5">
+      <td className="px-1.5 py-3.5">
         {!cashedOut && (
           <div className="flex gap-1.5 justify-center">
             {rebuyPresets.map((amt) => (
@@ -160,10 +160,10 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
                 key={amt}
                 onClick={() => handlers.rebuyPlayer(p.name, amt)}
                 title={`Add £${amt} to buy-in`}
-                className={`${CHIP_BTN} text-sm px-2.5 min-h-9 min-w-9`}
+                className={`${CHIP_BTN} text-sm px-2 min-h-9 min-w-9`}
               >
                 <Plus size={9} />
-                {formatMoney(amt)}
+                {formatMoney(amt, { short: true })}
               </button>
             ))}
           </div>
@@ -171,8 +171,8 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Food */}
-      <td className="px-2 py-3.5">
-        <div className="relative w-28 ml-auto">
+      <td className="px-1.5 py-3.5">
+        <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
@@ -191,8 +191,8 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Cash Out */}
-      <td className="px-2 py-3.5">
-        <div className="relative w-28 ml-auto">
+      <td className="px-1.5 py-3.5">
+        <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
             £
           </span>
@@ -211,10 +211,10 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Net */}
-      <td className="px-2 py-3.5 text-right">
+      <td className="px-1.5 py-3.5 text-right">
         {cashedOut ? (
           <span
-            className={`text-lg font-black tabular-nums ${
+            className={`text-lg font-black tabular-nums whitespace-nowrap ${
               net >= 0 ? "text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.45)]" : "text-red-400"
             }`}
           >
@@ -226,7 +226,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       </td>
 
       {/* Action */}
-      <td className="px-2 py-3.5 pr-3 md:pr-4">
+      <td className="px-1.5 py-3.5 pr-3 2xl:pr-4">
         <div className="flex justify-end">
           {cashedOut ? (
             <button

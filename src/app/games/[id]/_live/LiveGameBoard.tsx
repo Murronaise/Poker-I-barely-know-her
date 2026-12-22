@@ -1544,26 +1544,26 @@ export default function LiveGameBoard({
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
             <thead className="sticky top-0 z-20 bg-[#070b08]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
-              <tr className="border-b border-black/70 text-xs font-bold uppercase tracking-[0.18em] text-white/60">
-                <th className="text-left px-3 md:px-4 py-2.5 sticky left-0 bg-[#070b08] z-30">
+              <tr className="border-b border-black/70 text-xs font-bold uppercase whitespace-nowrap tracking-[0.1em] 2xl:tracking-[0.18em] text-white/60">
+                <th className="text-left px-3 2xl:px-4 py-2.5 sticky left-0 bg-[#070b08] z-30">
                   <div className="flex items-center gap-2">
                     <CircleDollarSign size={11} className="text-white/50" /> Player
                   </div>
                 </th>
-                <th className="text-right px-2 py-2.5">Buy-in</th>
-                <th className="text-center px-2 py-2.5">Rebuy</th>
-                <th className="text-right px-2 py-2.5">
+                <th className="text-right px-1.5 py-2.5">Buy-in</th>
+                <th className="text-center px-1.5 py-2.5">Rebuy</th>
+                <th className="text-right px-1.5 py-2.5">
                   <span className="inline-flex items-center gap-1">
                     <Pizza size={11} className="text-pink-400/70" /> Food
                   </span>
                 </th>
-                <th className="text-right px-2 py-2.5">
+                <th className="text-right px-1.5 py-2.5">
                   <span className="inline-flex items-center gap-1">
                     <ArrowRightSquare size={11} className="text-red-400/70" /> Cash Out
                   </span>
                 </th>
-                <th className="text-right px-2 py-2.5">Profit</th>
-                <th className="text-right px-2 py-2.5 pr-3 md:pr-4">Action</th>
+                <th className="text-right px-1.5 py-2.5">Profit</th>
+                <th className="text-right px-1.5 py-2.5 pr-3 2xl:pr-4">Action</th>
               </tr>
             </thead>
             <tbody>{tableBody}</tbody>

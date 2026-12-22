@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Pencil, Trash2, Undo2, X } from "lucide-react";
 import type { GameEvent, PlayerState } from "./types";
@@ -56,7 +57,7 @@ export default function EventCorrectionSheet({
   const stateStripe =
     state === "removed" ? "before:bg-red-400/80" : state === "active" ? "before:bg-white/20" : "before:bg-yellow-400/80";
 
-  return (
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
@@ -187,6 +188,7 @@ export default function EventCorrectionSheet({
           </div>
         )}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

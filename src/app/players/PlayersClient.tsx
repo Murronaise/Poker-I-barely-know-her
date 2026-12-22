@@ -265,7 +265,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         <PageTitle
           icon={<Users size={24} />}
           eyebrow="The regulars"
-          title="Player Roster"
+          title="Players"
           subtitle="Everyone's lifetime stats."
         />
 

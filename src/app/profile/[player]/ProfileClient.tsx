@@ -282,7 +282,7 @@ export default function ProfileClient({
       className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
-        <BackLink fallbackHref="/players" fallbackLabel="Roster" />
+        <BackLink fallbackHref="/players" fallbackLabel="Players" />
 
         {/* Card front. The foil border is a gradient behind the card; no
             overflow-hidden on the card itself, so the photo menu can drop

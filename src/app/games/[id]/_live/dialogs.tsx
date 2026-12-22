@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { CheckCircle, Keyboard, UserPlus, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -7,7 +8,10 @@ import type { KnownPlayer } from "./types";
 import { formatMoney } from "@/lib/money";
 import { GUEST_NAME_MAX } from "@/lib/guests";
 
-/** Dimmed full-screen overlay with a centred card and a close button. */
+/**
+ * Dimmed full-screen overlay with a centred card and a close button. Drawn on
+ * <body>, so a tall card doesn't slide under the app's header.
+ */
 function LiveGameDialog({
   titleId,
   onClose,
@@ -17,21 +21,21 @@ function LiveGameDialog({
   onClose: () => void;
   children: ReactNode;
 }) {
-  return (
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-6"
+      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-3 min-[360px]:p-6"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.95 }}
         animate={{ scale: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-[#14100c] rounded-[1.75rem] max-w-sm w-full p-6 md:p-7 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
+        className="isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-[#14100c] rounded-[1.75rem] max-w-sm w-full p-6 md:p-7 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.6)] max-h-full overflow-y-auto"
       >
         {/* Look: the same dark padded rail round a felt face as the rest of
             the live table, with a stitched seam just inside the rail. */}
@@ -49,7 +53,8 @@ function LiveGameDialog({
         </button>
         {children}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 

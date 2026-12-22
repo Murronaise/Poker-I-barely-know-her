@@ -100,7 +100,7 @@ export function labelForPath(path: string): string {
       if (seg[1] === "create") return "New Game";
       return "Live Table";
     case "players":
-      return seg[1] === "new" ? "New Player" : "Roster";
+      return seg[1] === "new" ? "New Player" : "Players";
     case "profile":
       return seg[1] ? titleCase(seg[1]) : "Profile";
     case "leaderboards":
