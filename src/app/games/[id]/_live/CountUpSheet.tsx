@@ -12,6 +12,7 @@
 // (ChipRequestsPanel). Toby's rule: their number doesn't count until his matches.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, ChevronRight, Coins, Undo2, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -94,7 +95,9 @@ export default function CountUpSheet({
     if (el instanceof HTMLInputElement && listRef.current?.contains(el)) el.scrollIntoView({ block: "nearest" });
   }, [area]);
 
-  return (
+  // On <body>: the page's own layer sits under the site's top bar, which would
+  // cover the title and Close button with eight or more players.
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
@@ -308,6 +311,7 @@ export default function CountUpSheet({
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

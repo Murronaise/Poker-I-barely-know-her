@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Scale, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -168,7 +169,8 @@ export default function ChipMismatchSheet({
   const rowBase =
     "relative overflow-hidden flex items-center gap-2 pl-3.5 pr-2 py-2 rounded-xl border border-white/[0.07] bg-black/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full";
 
-  return (
+  // On <body>, so it opens above the count-up (CountUpSheet does the same).
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
@@ -374,6 +376,7 @@ export default function ChipMismatchSheet({
           </>
         )}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
