@@ -7,6 +7,7 @@
 //   formatMoney(-25)                   -> "−£25.00"   (U+2212 minus)
 //   formatMoney(75, { signed: true })  -> "+£75.00"
 //   formatMoney(0, { signed: true })   -> "£0.00"
+//   formatMoney(25, { short: true })   -> "£25"       (pence only when there are some)
 //
 // Intl with a fixed "en-GB" locale keeps server and client output identical
 // (no hydration mismatches).
@@ -21,6 +22,8 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 export type FormatMoneyOptions = {
   /** Prefix positive amounts with "+" (zero stays unsigned). */
   signed?: boolean;
+  /** Leave off ".00", for buttons and other tight spots. */
+  short?: boolean;
 };
 
 /** Format an amount in pounds. */
@@ -28,7 +31,8 @@ export function formatMoney(pounds: number, options: FormatMoneyOptions = {}): s
   const value = Number.isFinite(pounds) ? pounds : 0;
   // Round to pennies first so -0.001 shows as "£0.00", not "−£0.00".
   const cents = Math.round(Math.abs(value) * 100);
-  const body = `£${numberFormat.format(cents / 100)}`;
+  const amount = numberFormat.format(cents / 100);
+  const body = `£${options.short && cents % 100 === 0 ? amount.slice(0, -3) : amount}`;
   if (cents === 0) return body;
   if (value < 0) return `${MINUS}${body}`;
   return options.signed ? `+${body}` : body;

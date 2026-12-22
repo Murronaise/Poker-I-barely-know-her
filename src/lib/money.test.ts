@@ -23,6 +23,13 @@ describe("formatMoney", () => {
     expect(formatMoney(-75, { signed: true })).toBe(`${M}£75.00`);
     expect(formatMoney(0, { signed: true })).toBe("£0.00");
   });
+  it("short leaves off .00, but keeps real pence", () => {
+    expect(formatMoney(25, { short: true })).toBe("£25");
+    expect(formatMoney(12.5, { short: true })).toBe("£12.50");
+    expect(formatMoney(1200, { short: true, signed: true })).toBe("+£1,200");
+    expect(formatMoney(-25, { short: true })).toBe(`${M}£25`);
+    expect(formatMoney(0, { short: true })).toBe("£0");
+  });
   it("tiny values round to £0.00 with no sign", () => {
     expect(formatMoney(-0.001)).toBe("£0.00");
     expect(formatMoney(0.004, { signed: true })).toBe("£0.00");

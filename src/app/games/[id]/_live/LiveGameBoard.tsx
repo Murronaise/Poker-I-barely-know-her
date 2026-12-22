@@ -61,7 +61,8 @@ import {
 } from "./types";
 import TableAudit from "./TableAudit";
 import EventLog from "./EventLog";
-import { MobilePlayerCard, PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
+import MobileRoster from "./MobileRoster";
+import { PlayerTableRow, type PlayerRowHandlers } from "./PlayerRosterRows";
 import EventCorrectionSheet from "./EventCorrectionSheet";
 import ChipMismatchSheet from "./ChipMismatchSheet";
 import CountUpSheet from "./CountUpSheet";
@@ -72,7 +73,7 @@ import ChipRequestsPanel from "./ChipRequestsPanel";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
-import UndoBanner, { type UndoBannerState } from "./UndoBanner";
+import UndoBanner, { UndoStrip, type UndoBannerState } from "./UndoBanner";
 import { undoCashOutLabel } from "./rowStatus";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen, type ResultsSaveState } from "./ResultsScreen";
@@ -146,7 +147,7 @@ export default function LiveGameBoard({
     return id;
   };
 
-  // E3: bottom-anchored Undo banner (thumb zone) shared by bust, rebuy and
+  // E3: bottom-anchored Undo (thumb zone) shared by bust, rebuy and
   // timer-reset — see UndoBanner.tsx. A new action replaces whatever banner
   // is already showing (same correction pattern as a rapid double bust/
   // rebuy already used) rather than stacking a second one. Defined before
@@ -157,6 +158,7 @@ export default function LiveGameBoard({
     undoBannerKeyRef.current += 1;
     setUndoBanner({ key: undoBannerKeyRef.current, message, onUndo });
   };
+  const dismissUndo = () => setUndoBanner(null);
 
   // Blind schedule + timer (src/lib/blind-schedule.ts, useBlindScheduleTimer.ts) —
   // see that file for the full behavior; this component only owns the
@@ -658,7 +660,7 @@ export default function LiveGameBoard({
     playSound("bust");
     navigator.vibrate?.(10);
     const id = addEvent({ type: "bust", player: name, label: `${name} busted out` });
-    showUndoBanner(`${name} busted out — cash-out set to £0.`, () => applyCorrection(id, "unbust"));
+    showUndoBanner(`${name} busted out`, () => applyCorrection(id, "unbust"));
   };
 
   /** The Undo button on a cashed-out player. */
@@ -698,7 +700,7 @@ export default function LiveGameBoard({
       ...s,
       [name]: Number(((s[name] ?? 0) + amount).toFixed(2)),
     }));
-    showUndoBanner(`${name} rebought +${formatMoney(amount)}`, () => applyCorrection(id, "remove"));
+    showUndoBanner(`${name} rebought ${formatMoney(amount, { short: true })}`, () => applyCorrection(id, "remove"));
   };
 
   /**
@@ -1118,15 +1120,13 @@ export default function LiveGameBoard({
     undoBust,
   };
 
-  // ===================== Mobile Cards (memo) =====================
-  // A per-player card view used on portrait phones. Same handlers as the
+  // ===================== Phone roster (memo) =====================
+  // A slim row per player, used on portrait phones. Same handlers as the
   // table below — inputs, rebuy chips, bust/undo button — laid out for
   // touch instead of a 7-column scrollable spreadsheet. Tablet+ keeps the
   // table because it's the right shape on a wide screen.
-  const mobileCards = useMemo(() => {
-    return players.map((p) => (
-      <MobilePlayerCard key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
-    ));
+  const mobileRoster = useMemo(() => {
+    return <MobileRoster players={players} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />;
     // `inputDrafts` matters: the inputs render via displayMoney(), which reads
     // the draft buffer. A keystroke that changes the draft but not the parsed
     // number (the "." in "6.", the trailing "0" in "6.30") leaves `players`
@@ -1141,7 +1141,7 @@ export default function LiveGameBoard({
     return players.map((p) => (
       <PlayerTableRow key={p.name} player={p} rebuyPresets={rebuyPresets} handlers={playerRowHandlers} />
     ));
-    // Same reasoning as mobileCards above.
+    // Same reasoning as mobileRoster above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players, inputDrafts, rebuyPresets]);
 
@@ -1376,9 +1376,8 @@ export default function LiveGameBoard({
       </aside>
 
       {/* RIGHT — Player roster
-          Mobile (< md): stacked cards, one per player. Inputs sit in a
-          3-column grid so Buy-in / Food / Cash Out line up the way you'd
-          read them on a sheet of paper.
+          Mobile (< md): a slim row per player; tapping a name opens the
+          Buy-in / Food / Cash out boxes under it.
           Tablet+ (md:): original spreadsheet table with sticky player col. */}
       {/* Same rail-around-felt build as the timer card: a dark padded rail
           border, a felt face, and a chip-tray header bar across the top. */}
@@ -1517,10 +1516,7 @@ export default function LiveGameBoard({
           </span>
         </button>
 
-        {/* Mobile cards */}
-        <div className="md:hidden p-2.5 flex flex-col gap-2.5 overflow-y-auto">
-          {mobileCards}
-        </div>
+        <div className="md:hidden p-2">{mobileRoster}</div>
 
         {/* Desktop table */}
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
@@ -1694,7 +1690,7 @@ export default function LiveGameBoard({
         )}
       </AnimatePresence>
 
-      <UndoBanner banner={undoBanner} onDismiss={() => setUndoBanner(null)} />
+      <UndoBanner banner={undoBanner} onDismiss={dismissUndo} />
 
       {/* Below xl (the tab bar is already hidden on this route): one sticky
           footer holding both new rows — In/Out totals + End Game (E9), and
@@ -1710,21 +1706,23 @@ export default function LiveGameBoard({
       <div className="xl:hidden order-3 sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#090c0a]/92 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
         <div aria-hidden className="h-px bg-[linear-gradient(90deg,transparent,rgba(57,255,20,0.45),transparent)]" />
         <div className="flex items-center gap-2.5 px-3 py-2">
-          <span className="flex-1 min-w-0 flex items-center gap-2 tabular-nums">
-            <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-0.5">In</span>
-              <span className="text-sm font-black text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
+          <UndoStrip banner={undoBanner} onDismiss={dismissUndo}>
+            <span className="flex items-center gap-2 tabular-nums">
+              <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
+                <span className="text-xs font-bold text-white/60 mb-0.5">In</span>
+                <span className="text-sm font-black text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
+              </span>
+              <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
+                <span className="text-xs font-bold text-white/60 mb-0.5">Out</span>
+                <span className="text-sm font-black text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
+              </span>
             </span>
-            <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-0.5">Out</span>
-              <span className="text-sm font-black text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
-            </span>
-          </span>
+          </UndoStrip>
           <button
             type="button"
             onClick={calculateResults}
             disabled={finalizing}
-            className="shrink-0 px-4 min-h-10 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
+            className="shrink-0 px-4 min-h-11 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
             End Game
           </button>

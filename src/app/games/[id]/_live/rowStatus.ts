@@ -17,6 +17,12 @@ export function rowStatus(p: Pick<PlayerState, "cashOut">, editingCashOut: boole
   return p.cashOut === 0 ? "busted" : "cashed-out";
 }
 
+/** The next player still in after `name`, in table order. Null at the end. */
+export function nextPlaying(players: Pick<PlayerState, "name" | "cashOut">[], name: string): string | null {
+  const after = players.slice(players.findIndex((p) => p.name === name) + 1);
+  return after.find((p) => p.cashOut === null)?.name ?? null;
+}
+
 /** Event-log wording for the Undo button on a settled row: a "bust" only if it really was one. */
 export function undoCashOutLabel(name: string, cashOutBeforeUndo: number | null): string {
   return cashOutBeforeUndo === 0 ? `${name} bust undone` : `${name} cash-out undone`;
