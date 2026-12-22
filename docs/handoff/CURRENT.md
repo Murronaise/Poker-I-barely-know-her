@@ -107,6 +107,11 @@ on the live site.
 - **Answers a host adds** give someone who isn't on the app a login nobody's used yet. Anything
   that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
   The drop-out alert (5.13) should ignore changes a host makes.
+- **Answers a host adds count towards locking a night in.** The live setting is 4 in, up to 14 days
+  ahead, checked by the 08:00 (UTC) job, which then sends "Game on" to everyone with alerts on who
+  hasn't said no. If nights in a weekend are level, the later one wins. On the evening of
+  22 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
+  Never add a pretend answer to the live calendar.
 - **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
   host opens the page. Don't redraw it on every change.
 - A second pop-up covers the first one's Undo. Give pop-ups about the same thing one `id`, and set
