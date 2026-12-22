@@ -116,11 +116,11 @@ on the live site.
   host opens the page. Don't redraw it on every change.
 - A second pop-up covers the first one's Undo. Give pop-ups about the same thing one `id`, and set
   `action` every time, or the old button stays.
-- **`npx next build --webpack` crashes in this folder** ("reading 'length'", in `WasmHash`). It's
-  not the app's code. Three old worktrees (`fix-omaha-guide-pacing-150cc0`,
-  `hand-helper-ux-polish-6469a3` and `stattile-games-sessions-icon-803d90`) hold a link to
-  `node_modules` that the build tool can't follow on Windows. The live site isn't affected, as
-  worktrees aren't in git. Build a copy of the folder without them.
+- **A linked `node_modules` inside this folder breaks the build** ("reading 'length'", in
+  `WasmHash`): the build tool can't follow the link on Windows. Make worktrees beside the folder
+  (`../wt-<name>`, as `docs/HANDOFF.md` says), or remove the link when you're done with one. Three
+  old links caused this. They were removed on 22 December, and a from-scratch
+  `npx next build --webpack` here passed.
 - **The night dated 31 December 2020 is right**, even though the next one is 1 March 2026. Toby
   confirmed it on 22 December. Don't change it or ask again. Its recap pages work, and nothing
   links to the empty years between.
@@ -159,6 +159,8 @@ on the live site.
 
 ## Leftover worktrees/branches
 
-- `december-improvements` and local `main` are level. `visual-round-2` is merged.
-- Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
-  inside and ask Toby before removing any.
+- Work is on `december-improvements`; move local `main` up to it before pushing.
+  `visual-round-2` is merged.
+- The eight older worktrees under `.claude/worktrees/` were removed on 22 December with Toby's
+  yes, and `node_modules` is intact. Their `claude/...` branches are kept, and all their commits
+  are in `main`.
