@@ -57,9 +57,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 
 - [x] **4.1 Run the money checks on every upload (S).** Have GitHub run the 71 tests
   (plus type check and lint) before Vercel deploys, so a broken change never goes live.
-- [ ] **4.2 Weekly automatic backup (M).** Export all games, players, payments and polls
+- [x] **4.2 Weekly automatic backup (M).** Export all games, players, payments and polls
   to a file each week (e.g. emailed or stored in Supabase storage).
-- [ ] **4.3 Error alerts (S–M).** Get told when a page crashes for a player (like the
+- [x] **4.3 Error alerts (S–M).** Get told when a page crashes for a player (like the
   Admin page crash) instead of finding out by accident.
 - [ ] **4.4 Keep test runs off the live database (M).** Local copies of the app write to
   production. A separate test database (Supabase branch) would stop test data leaking in.
@@ -71,8 +71,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   like the game results one. Timely: the season ends this month.
 - [x] **5.2 Payment reminders as phone notifications (S–M).** A weekly reminder job already
   exists; make it a push notification to people who still owe, with a one-tap "I've paid".
-- [ ] **5.3 Head-to-head on profiles (M).** "You vs Kai: 5 games, +£23", using the Rivals data.
-- [ ] **5.4 RSVP from the notification (M).** "Game confirmed Friday — In / Out" buttons
+- [x] **5.3 Head-to-head on profiles (M).** "You vs Kai: 5 games, +£23", using the Rivals data.
+- [x] **5.4 RSVP from the notification (M).** "Game confirmed Friday — In / Out" buttons
   directly on the push notification.
 - [ ] **5.5 Host "tonight" mode (M).** One screen before a game: who's in, seats, float,
   buy-ins collected, then straight into the live table.
@@ -87,6 +87,10 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   Instead, start with two big choices, **iPhone** and **Android**, then show only that
   phone's steps. Pre-select the one matching the visitor's device (with a way to switch),
   and keep the one-tap install button where the browser supports it.
+- [ ] **5.8 Festive look (S, Toby's pick, 22 December).** Snow and a few Christmas touches
+  across the app until New Year. Show him a design first. It should switch itself on and off
+  by date (test with the date moved on, so it's sure to go), keep still for people who have
+  animations turned off, and never get in the way of the live table.
 
 ---
 
