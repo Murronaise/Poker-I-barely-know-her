@@ -13,10 +13,14 @@
 - Toby asked for a review of the UI and the Hand Helper. It's done and was given to him in
   chat with mock-ups. He then said **"Build all three"**: voting when signed out, the Hand
   Helper, and an End Game count-up.
-- **None of the three is built yet.** Work stopped because the 5-hour limit was close to
-  90% (it resets at 02:20 on 22 December). No helpers were started, so there's nothing
-  half-finished.
-- Everything needed to build them is in `docs/handoff/build-next.md`. The approved design
+- He then said "Carry on, use the limit" (it resets at 02:20 on 22 December), so the main
+  session built two of them itself, straight onto `visual-round-2`:
+  - **Voting when signed out: built** (`245bdbf`). Types, lint and tests pass.
+  - **End Game count-up: built** (`884332b`). Types, lint and tests pass.
+  - Neither had been tried in a browser when this was written. If the commits after them
+    don't say they were, do that first.
+  - **Hand Helper: not started**, unless a later commit says otherwise.
+- The plan for all three is in `docs/handoff/build-next.md`. The approved design
   is `docs/handoff/ui-review-mockups.html`; only its first, second and fourth sections
   (Hand Helper, ending a game, voting) are approved.
 - The review's other suggestions are in that chat only. He hasn't approved them, so don't
@@ -33,11 +37,11 @@
 
 ## Next steps
 
-1. Check the plan usage, then build the three pieces from `build-next.md`, one or two
-   Sonnet helpers at a time.
-2. Review each one, merge into `visual-round-2`, run `npm run check`, then try them on a
-   private copy at phone size.
-3. Add changelog 2.12.190, show Toby, and ask to push all three versions together.
+1. Check the plan usage. Try voting and the End Game list on a private copy at phone size,
+   and fix anything found.
+2. Build the Hand Helper from section 2 of `build-next.md`, then review and try it too.
+3. Run `npm run check`, add changelog 2.12.190 (the End Game entry is `adminOnly`), show
+   Toby screenshots, and ask to push all three versions together.
 
 ## Watch out
 
