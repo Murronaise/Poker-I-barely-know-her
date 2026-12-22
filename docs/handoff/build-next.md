@@ -1,6 +1,7 @@
-# Build next: three changes Toby approved on 22 Dec 2026
+# Built: three changes Toby approved on 22 Dec 2026
 
-Toby's words: "Build all three", after seeing the mock-ups. Nothing here is built yet.
+Toby's words: "Build all three", after seeing the mock-ups. All three are live: voting and the
+End Game list in 2.12.190, the Hand Helper in 2.12.191. Kept as a record of the plan.
 
 - **Approved design:** `docs/handoff/ui-review-mockups.html` (made-up names). Sections:
   "Hand Helper", "Ending a game", "Voting". Its other sections are NOT approved.

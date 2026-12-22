@@ -1,63 +1,53 @@
-# Handoff — 22 December 2026, just after midnight (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 02:45 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.187 (`main` at `937ad21`), pushed and deployed.
-- Finished and tested but NOT pushed: 2.12.188 (visual tidy-ups), 2.12.189 (visual
-  round 2) and 2.12.190 (voting before log-in, the End Game list). They're on branch
-  `visual-round-2`, which is checked out in this folder. The last full check on
-  `9d184a7` passed: build, 808 tests, lint and types. Only the changelog and
-  `docs/handoff` have changed since.
+- Live site: version 2.12.191, pushed to `main` early on 22 December. Four releases went out
+  together: 2.12.188 (visual tidy-ups), 2.12.189 (visual round 2), 2.12.190 (voting before
+  log-in, the End Game list) and 2.12.191 (the Hand Helper). No database changes.
+- Last full check: 822 tests, types, lint (16 old warnings, no errors) and the build.
 
 ## In progress
 
-- Toby asked for a review of the UI and the Hand Helper. It's done and was given to him in
-  chat with mock-ups. He then said **"Build all three"**: voting when signed out, the Hand
-  Helper, and an End Game count-up.
-- He then said "Carry on, use the limit" (it resets at 02:20 on 22 December), so the main
-  session built two of them itself, straight onto `visual-round-2`:
-  - **Voting when signed out: done.** Tried at 375px on a private copy: tap Yes, log in, the
-    vote lands, Undo takes it back, and a reload doesn't cast it again.
-  - **End Game count-up: done.** Tried the same way with seven players: typing, busts, a
-    player's sent count with the host's recount, too much, missing, the even split and its
-    Cancel, and a balanced finish up to "End the game?".
-  - **Hand Helper: only the sums are done** (`04cf326`), with tests. Nothing on screen uses
-    them yet. In `src/lib/poker-odds.ts`: `startOdds(...).deal(400)` in slices. In
-    `src/lib/poker-hand.ts`: `omahaTrap`, `layOut`, and `describeHand` in plain words.
-- **New request from Toby on 22 December:** "Improve the how it works page, expand on it and
+- Nothing is half-built. All three pieces of **"Build all three"** are live.
+- **Next, asked for on 22 December:** "Improve the how it works page, expand on it and
   improve the animations". Not started. Show him a design before building it.
-- The plan for all three is in `docs/handoff/build-next.md`. The approved design
-  is `docs/handoff/ui-review-mockups.html`; only its first, second and fourth sections
-  (Hand Helper, ending a game, voting) are approved.
-- The review's other suggestions are in that chat only. He hasn't approved them, so don't
-  build them or add them to the roadmap docs.
+- He also asked for other improvements to think about. They were pitched in chat. Don't
+  build them, or add them to the roadmap docs, until he picks some.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.188, 2.12.189 and 2.12.190 together. He was asked on 22 December
-  once 190 was finished; before that he said "Not yet".
-- Not tested for voting: signing up with a new account (the link back is carried through,
-  but only logging in was tried), and either new screen on a real phone.
-- A practice game on two phones, and trying the recap on his own phone, before Friday
-  25 December.
+- Which improvement comes next.
+- A practice game on two phones before Friday 25 December. As well as the recap on his own
+  phone, it should now cover the End Game list, a player opening the Hand Helper, and
+  hold-and-slide with a real finger. None of those have been tried on a real phone.
 - Whether the "Tonight" host screen needs a real "not live yet" state, or should be a step
   in creating a game.
 
+## Known gaps
+
+- Voting before log-in was tried by logging in, not by signing up for a new account.
+- A signed-in player who opens the host's own link (`/games/<id>`, say one copied from
+  Toby's screen) is sent to the watch screen as they should be, but `NavBar.tsx` has already
+  marked their phone as the host's, so Home tells them "Your game's running". Older than
+  this work. Don't fix it by calling `clearLiveGameId()` in `SpectatorRedirect`: that also
+  wipes the phone's saved copy of the game, and would do it to Toby if the admin check
+  failed on a bad signal.
+
 ## Next steps
 
-1. Check the plan usage, then build the rest of the Hand Helper from section 2 of
-   `build-next.md` (point 9 and the sums are done). Try it on a private copy at phone size.
-2. Run `npm run check`, add its changelog entry, and ask Toby to push everything together.
-3. Design a better How It Works page (more in it, better animations) and show him first.
+1. Design a better How It Works page (more in it, better animations) and show him first.
+2. Build whichever improvements he picks. Start new branches from `main`.
 
 ## Watch out
 
+- The Hand Helper's cards are only ever held in memory, by `LiveGameBoard` for the host and
+  `LiveSpectatorBoard` for players. Never save or send them.
 - The page's `<main>` is its own layer, under the site's top bar. A tall sheet inside it
   gets its title and Close button covered, so attach sheets to `<body>` with
-  `createPortal`, as `CountUpSheet` does. The Hand Helper sheet still needs this.
-- Start new branches from `visual-round-2`, not `main`.
+  `createPortal`, as `CountUpSheet` and `HandHelperSheet` do.
 - The mock-up's "Use their £41.00" button breaks Toby's 14 December rule that he always
-  recounts a player's chips. `build-next.md` says what to build in its place.
+  recounts a player's chips. It was built as "Check it", which opens his own recount.
 - `AGENTS.md` shows as changed because `next dev` rewrites it, and `.claude/launch.json` is
   untracked. Leave both out of commits.
 - Port 3200 (`poker-tracker-prod`) runs a production build, so rebuild and restart it to
@@ -67,5 +57,6 @@
 
 ## Leftover worktrees/branches
 
-- Eight older ones under `.claude/worktrees/`, not from this work. Not checked, so look
+- `visual-round-2` is merged into `main`.
+- Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
   inside and ask Toby before removing any.
