@@ -22,7 +22,7 @@ export function VoterStack({ voters }: { voters: VoterAvatar[] }) {
         />
       ))}
       {overflow > 0 && (
-        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#0E1117] flex items-center justify-center text-[10px] font-bold text-white/70">
+        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#0E1117] flex items-center justify-center text-xs tracking-tight font-bold text-white/70">
           +{overflow}
         </span>
       )}
@@ -42,7 +42,7 @@ export function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?
         <span className="whitespace-nowrap text-[19px] font-black tracking-tight tabular-nums leading-none text-white">
           {nightPart(iso, { day: "numeric" })}–{nightPart(untilIso, { day: "numeric" })}
         </span>
-        <span className={`mt-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
+        <span className={`mt-1.5 font-mono text-xs font-bold uppercase tracking-widest leading-none ${text}`}>
           {nightPart(untilIso, { month: "short" })}
         </span>
       </>
@@ -50,11 +50,11 @@ export function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?
   }
   return (
     <>
-      <span className={`font-mono text-[11px] font-bold uppercase tracking-[0.18em] leading-none ${text}`}>
+      <span className={`font-mono text-xs font-bold uppercase tracking-widest leading-none ${text}`}>
         {nightPart(iso, { weekday: "short" })}
       </span>
       <span className="my-1 text-[30px] font-black tabular-nums leading-none text-white">{nightPart(iso, { day: "numeric" })}</span>
-      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] leading-none text-white/65">
+      <span className="font-mono text-xs font-bold uppercase tracking-wider leading-none text-white/65">
         {nightPart(iso, { month: "short" })}
       </span>
     </>

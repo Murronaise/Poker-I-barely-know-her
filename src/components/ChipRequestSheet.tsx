@@ -202,7 +202,7 @@ export default function ChipRequestSheet({
 
         {identity === undefined && <p className="mt-4 text-sm text-white/60">Loading…</p>}
 
-        {identity === null && <p className="mt-4 text-sm text-white/60">Sign in to send a chip count.</p>}
+        {identity === null && <p className="mt-4 text-sm text-white/60">Log in to send a chip count.</p>}
 
         {identity && !identity.playerName && (
           <p className="mt-4 text-sm text-white/60">
@@ -308,7 +308,7 @@ export default function ChipRequestSheet({
 
             {mode === "final" ? (
               <div className="flex flex-col gap-3">
-                <p className="text-xs text-white/60">
+                <p className="text-sm text-white/60">
                   Count every chip you&apos;re cashing out. The host will independently re-count before it&apos;s applied.
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -325,7 +325,7 @@ export default function ChipRequestSheet({
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                <p className="text-xs text-white/60">
+                <p className="text-sm text-white/60">
                   Count what you&apos;re giving and what you want back. Both sides must balance in £ before you can send —
                   consolidation only happens through the host now, never player-to-player.
                 </p>

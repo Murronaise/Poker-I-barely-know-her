@@ -62,7 +62,7 @@ export default function OfflinePage() {
             className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white/70 font-black tracking-widest uppercase rounded-2xl hover:text-white hover:bg-white/10 transition-all"
           >
             <ChevronLeft size={18} aria-hidden="true" />
-            Dashboard
+            Home
           </Link>
         </div>
       </div>

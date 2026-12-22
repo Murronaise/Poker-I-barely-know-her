@@ -122,7 +122,7 @@ export default async function RsvpTokenPage({
         serial={first.date}
         top={
           <>
-            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-white/60">You&apos;re invited to</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">You&apos;re invited to</p>
             <h1 className="mt-1.5 text-3xl font-black uppercase tracking-tight leading-none bg-gradient-to-r from-[#39FF14] via-[#7CFF5B] to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]">
               Poker Night
             </h1>
@@ -137,11 +137,11 @@ export default async function RsvpTokenPage({
 
                 <dl className="mt-5 grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/25">
                   <div className="px-3 py-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">Doors</dt>
+                    <dt className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">Doors</dt>
                     <dd className="mt-1 text-lg font-black tabular-nums text-white">{first.startTime ?? "TBC"}</dd>
                   </div>
                   <div className="px-3 py-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">Seats taken</dt>
+                    <dt className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">Seats taken</dt>
                     <dd className="mt-1 text-lg font-black tabular-nums text-[#39FF14]">
                       {first.inCount !== null ? first.inCount : "–"}
                     </dd>
@@ -171,7 +171,7 @@ export default async function RsvpTokenPage({
           )
         }
       />
-      <p className="rise-in mt-5 text-center text-xs text-white/60" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
+      <p className="rise-in mt-5 text-center text-sm text-white/60" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
         No account needed — this link is just for you.
       </p>
     </TicketShell>
@@ -268,7 +268,7 @@ function AdmissionTicket({
           className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[repeating-linear-gradient(135deg,_#fff_0_1px,_transparent_1px_9px)]"
         />
 
-        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-[11px] font-bold uppercase tracking-[0.3em]">
+        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-xs font-bold uppercase tracking-[0.2em]">
           <span className={live ? "text-[#39FF14]" : "text-white/55"}>Admit one</span>
           <span className="flex items-center gap-1.5 text-white/50">
             <Spade size={11} aria-hidden="true" className={live ? "text-[#39FF14]/70" : "text-white/50"} fill="currentColor" />
@@ -326,7 +326,7 @@ function ExpiredCard() {
             {/* "Void" stamp across the ticket */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 -top-1 rotate-12 rounded-md border-2 border-red-400/50 px-2 py-0.5 font-mono text-[11px] font-black uppercase tracking-[0.3em] text-red-400/60"
+              className="pointer-events-none absolute right-0 -top-1 rotate-12 rounded-md border-2 border-red-400/50 px-2 py-0.5 font-mono text-xs font-black uppercase tracking-[0.2em] text-red-400/60"
             >
               Void
             </span>

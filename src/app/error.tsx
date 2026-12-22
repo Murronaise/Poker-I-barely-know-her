@@ -47,7 +47,7 @@ export default function GlobalError({
             className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white/70 hover:text-white font-black tracking-widest uppercase rounded-2xl hover:bg-white/10 transition-all"
           >
             <ChevronLeft size={18} />
-            Dashboard
+            Home
           </Link>
         </div>
       </div>

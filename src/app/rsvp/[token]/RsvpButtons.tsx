@@ -100,7 +100,7 @@ export function NightRsvp({
   return (
     <div>
       <p className="text-base font-black leading-tight text-white">{dateLabel}</p>
-      <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">
+      <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-white/55">
         Doors {startTime || "TBC"} · Seats taken{" "}
         <span className="text-[#39FF14] tabular-nums">{inCount ?? "–"}</span>
       </p>
@@ -167,7 +167,7 @@ export default function RsvpButtons({
 
   return (
     <div>
-      <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.35em] text-white/65">
+      <p className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-white/65">
         Are you in?
       </p>
 

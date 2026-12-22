@@ -170,10 +170,10 @@ export default async function AdminHubPage() {
         className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-5xl mx-auto">
-        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
             <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)] animate-pulse" aria-hidden="true" />
             Restricted · Admin clearance
           </span>
@@ -190,7 +190,7 @@ export default async function AdminHubPage() {
           </p>
         </header>
 
-        <h2 className="mb-3 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/70">
+        <h2 className="mb-3 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
           <span>Status</span>
           <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
         </h2>
@@ -216,7 +216,7 @@ export default async function AdminHubPage() {
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
-            <h2 className="mb-3 flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/70">
+            <h2 className="mb-3 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
               <span>{section.title}</span>
               <span className="text-white/25">[{section.tools.length}]</span>
               <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
@@ -242,7 +242,7 @@ export default async function AdminHubPage() {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block font-mono text-[10px] font-bold tracking-[0.2em] text-white/50 group-hover:text-cyan-300/80 transition-colors">
+                      <span className="block font-mono text-xs font-bold tracking-wider text-white/50 group-hover:text-cyan-300/80 transition-colors">
                         {tool.download ? `${code} · DOWNLOAD` : code}
                       </span>
                       <span className="block text-base font-black tracking-wide uppercase group-hover:text-cyan-300 transition-colors">
@@ -294,7 +294,7 @@ export default async function AdminHubPage() {
           </section>
         ))}
 
-        <p className="mt-2 mb-4 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-white/20">
+        <p className="mt-2 mb-4 text-center font-mono text-xs uppercase tracking-widest text-white/20">
           Session verified · admin only
         </p>
       </div>

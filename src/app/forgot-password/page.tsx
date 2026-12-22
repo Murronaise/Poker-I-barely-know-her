@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
   return (
     <ClubDoor
       backHref="/login"
-      backLabel="Back to Login"
+      backLabel="Back to log in"
       plaque={sent ? "Spare key on its way" : "Lost your key?"}
       title={sent ? "Check your email" : "Reset Password"}
       subtitle={sent ? "We sent you a reset link" : "Enter your email to receive a reset link"}
@@ -68,12 +68,12 @@ export default function ForgotPasswordPage() {
             If an account exists for <span className="font-bold text-white break-all">{email}</span>, we&apos;ve sent a password reset link. Check your inbox.
           </p>
           <Link href="/login" className={`${doorPrimaryClass} !mt-5`}>
-            Back to Login
+            Back to log in
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <p className="text-xs text-white/60 leading-relaxed">
+          <p className="text-sm text-white/60 leading-relaxed">
             Happens to the best of us. We&apos;ll post a fresh key to your inbox so you can cut a new password.
           </p>
           <div>

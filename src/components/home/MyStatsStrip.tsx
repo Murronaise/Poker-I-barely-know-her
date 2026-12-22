@@ -21,14 +21,14 @@ const RED = "248,113,113";
  *  round a solid inlay, W/L in the middle. Empty sockets pad a short history. */
 function FormChip({ net, latest }: { net: number | null; latest: boolean }) {
   if (net === null) {
-    return <span aria-hidden className="w-[22px] h-[22px] rounded-full border border-dashed border-white/15 shrink-0" />;
+    return <span aria-hidden className="w-[26px] h-[26px] rounded-full border border-dashed border-white/15 shrink-0" />;
   }
   const rgb = isWin(net) ? GREEN : isLoss(net) ? RED : "255,255,255";
   const letter = isWin(net) ? "W" : isLoss(net) ? "L" : "–";
   return (
     <span
       title={formatMoney(net, { signed: true })}
-      className={`relative w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${latest ? "scale-110" : ""}`}
+      className={`relative w-[26px] h-[26px] rounded-full shrink-0 flex items-center justify-center ${latest ? "scale-110" : ""}`}
       style={{
         background: `radial-gradient(circle, rgba(${rgb},0.28) 0 52%, rgba(${rgb},0.85) 53% 100%)`,
         boxShadow: latest ? `0 0 10px rgba(${rgb},0.7)` : `0 0 4px rgba(${rgb},0.25)`,
@@ -36,7 +36,7 @@ function FormChip({ net, latest }: { net: number | null; latest: boolean }) {
     >
       {/* Edge spots, like the stripes on a real chip */}
       <span aria-hidden className="absolute inset-[1.5px] rounded-full border-2 border-dashed border-[#0E1117]/70" />
-      <span className="relative text-[10px] font-black leading-none text-white">{letter}</span>
+      <span className="relative text-xs font-black leading-none text-white">{letter}</span>
     </span>
   );
 }
@@ -115,7 +115,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       {/* Hero: lifetime net with the running-net line beside it */}
       <div className="relative mt-3 flex items-end gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/55">Lifetime</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/55">Lifetime</p>
           <p
             className={`text-3xl md:text-4xl font-black tabular-nums leading-none mt-1 truncate ${tone(me.netLifetime)}`}
             style={{ textShadow: `0 0 18px rgba(${rgb},0.45)` }}
@@ -132,13 +132,13 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       <div aria-hidden className="relative my-3 border-t border-dashed border-white/10" />
       <div className="relative flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Last night</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Last night</p>
           <p className={`text-base font-black tabular-nums leading-tight truncate ${last ? tone(last.net) : "text-white/55"}`}>
             {last ? formatMoney(last.net, { signed: true }) : "—"}
           </p>
         </div>
         <div className="ml-auto flex flex-col items-end shrink-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
             Form{results.length ? ` · ${wins}/${results.length}` : ""}
           </p>
           <div className="flex items-center gap-1.5 mt-1">

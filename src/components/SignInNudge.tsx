@@ -46,12 +46,12 @@ function isQuietRoute(pathname: string): boolean {
 
 function copyFor(pathname: string): { text: string; priority: boolean } {
   if (/^\/games\/history\/[^/]+/.test(pathname)) {
-    return { text: "Sign in to see your stats for this game", priority: true };
+    return { text: "Log in to see your stats for this game", priority: true };
   }
   if (pathname === "/games/poll" || pathname.startsWith("/games/poll/")) {
-    return { text: "Sign in to vote", priority: true };
+    return { text: "Log in to vote", priority: true };
   }
-  return { text: "Sign in to RSVP, see what you owe and track your stats", priority: false };
+  return { text: "Log in to vote, see what you owe and track your stats", priority: false };
 }
 
 function dismissedRecently(): boolean {
@@ -149,7 +149,7 @@ export default function SignInNudge() {
         {show && (
           <motion.div
             role="region"
-            aria-label="Sign in"
+            aria-label="Log in"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
@@ -173,7 +173,7 @@ export default function SignInNudge() {
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-xs font-black uppercase tracking-widest text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
                 >
                   <LogIn size={14} />
-                  Sign in
+                  Log in
                 </Link>
                 <button
                   type="button"

@@ -7,7 +7,7 @@
 import { Lock } from "lucide-react";
 
 // --- Shared field styles ---------------------------------------------------
-export const LABEL = "block text-[11px] font-black text-white/65 uppercase mb-2 tracking-widest";
+export const LABEL = "block text-xs font-black text-white/65 uppercase mb-2 tracking-wider";
 export const HINT = "text-xs text-white/65 mt-2";
 export const LOCKED_INPUT =
   "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/65 cursor-not-allowed truncate";
@@ -69,7 +69,7 @@ export function PanelHeading({
 /** "Locked" chip inside a read-only field so it can't be mistaken for editable. */
 export function LockedTag() {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase text-white/60 bg-white/5 border border-white/10">
+    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black tracking-wide uppercase text-white/60 bg-white/5 border border-white/10">
       <Lock size={9} />
       Locked
     </span>

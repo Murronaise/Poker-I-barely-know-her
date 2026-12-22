@@ -95,7 +95,7 @@ export default function PlayerPickerStep({
               >
                 <span
                   aria-hidden
-                  className={`absolute top-1.5 left-1.5 font-mono text-[11px] font-black tabular-nums tracking-wider px-1 rounded ${
+                  className={`absolute top-1.5 left-1.5 font-mono text-xs font-black tabular-nums tracking-wide px-1 rounded ${
                     isSelected ? "bg-[#39FF14] text-black" : "text-white/25"
                   }`}
                 >

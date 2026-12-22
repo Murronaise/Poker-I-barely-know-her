@@ -213,7 +213,7 @@ export default function SignupPage() {
         setError(
           isDuplicateName
             ? "That name's already registered. If that's really you from an earlier game, ask Toby to sort it out — otherwise pick a different name."
-            : raw || "Signup failed. Please try again.",
+            : raw || "That didn't work. Please try again.",
         );
         setLoading(false);
         return;
@@ -258,7 +258,7 @@ export default function SignupPage() {
   return (
     <ClubDoor
       backHref="/"
-      backLabel="Back to Dashboard"
+      backLabel="Back to Home"
       plaque={confirmationSent ? "Your key's in the post" : "New member"}
       title={confirmationSent ? "Check your email" : "Create Account"}
       subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and track your sessions"}
@@ -280,7 +280,7 @@ export default function SignupPage() {
             We&apos;ve sent a confirmation link to <span className="font-bold text-white break-all">{email}</span>. Click the link to activate your account, then log in.
           </p>
           <Link href="/login" className={`${doorPrimaryClass} !mt-5`}>
-            Go to Login
+            Log in
           </Link>
         </div>
       ) : (
@@ -372,7 +372,7 @@ export default function SignupPage() {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <p className="text-xs text-white/60 mt-2">Min 8 characters with at least one letter and number</p>
+            <p className="text-sm text-white/60 mt-2">Min 8 characters with at least one letter and number</p>
           </div>
 
           {error && (

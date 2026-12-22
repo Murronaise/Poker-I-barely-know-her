@@ -426,7 +426,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
                             )}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-[11px] font-bold uppercase tracking-wider text-white/60 tabular-nums">
+                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-xs font-bold uppercase tracking-wide text-white/60 tabular-nums">
                             <span className="whitespace-nowrap">
                               {player.sessions} {player.sessions === 1 ? "game" : "games"}
                             </span>
@@ -482,7 +482,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
 
                         <div className="mt-4 flex items-end justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 whitespace-nowrap">
+                            <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/55 whitespace-nowrap">
                               Lifetime
                               {medal && (
                                 <span className="font-black" style={{ color: `rgb(${medal.rgb})` }}>
@@ -513,7 +513,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                         <div className="pt-3 flex items-end justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline justify-between gap-2">
-                              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Win %</p>
+                              <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Win %</p>
                               <p className="text-sm font-black tabular-nums text-cyan-300">{player.winRate}%</p>
                             </div>
                             <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
@@ -524,7 +524,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </div>
                           </div>
                           <div className="text-right shrink-0 pl-3 border-l border-white/10">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Sessions</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Sessions</p>
                             <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
                           </div>
                         </div>
@@ -600,7 +600,7 @@ function WinRateRing({
       <span
         aria-hidden
         className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#0E1117]/95 font-black tabular-nums text-cyan-300 leading-none ${
-          size >= 70 ? "text-[11px] px-1.5 py-[3px]" : "text-[10px] px-1 py-[2px]"
+          size >= 70 ? "text-xs px-1.5 py-[3px]" : "text-xs px-1 py-px"
         }`}
       >
         {sessions === 0 ? "–" : `${winRate}%`}

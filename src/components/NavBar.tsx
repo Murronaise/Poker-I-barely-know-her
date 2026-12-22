@@ -23,7 +23,7 @@ import { useTrackNavigation } from "@/lib/nav-history";
 import { escapeIlike } from "@/lib/sql-escape";
 
 const links = [
-  { href: "/", label: "Dashboard" },
+  { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
   { href: "/games/poll", label: "Polls" },
   { href: "/players", label: "Players" },
@@ -439,7 +439,7 @@ export default function NavBar() {
                           className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors text-left"
                         >
                           <LogOut size={14} />
-                          Logout
+                          Log out
                         </button>
                       </motion.div>
                     )}
@@ -450,7 +450,7 @@ export default function NavBar() {
                   href="/login"
                   className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-black text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:bg-[#39FF14]/5 uppercase tracking-widest transition-colors"
                 >
-                  Login
+                  Log in
                 </Link>
               )}
             </>
@@ -506,7 +506,7 @@ export default function NavBar() {
                       handleLogout();
                     }}
                     className="inline-flex items-center justify-center w-11 h-11 rounded-md text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
-                    aria-label="Logout"
+                    aria-label="Log out"
                   >
                     <LogOut size={18} />
                   </button>
@@ -518,7 +518,7 @@ export default function NavBar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="min-h-11 flex items-center text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 mb-1 text-[#39FF14] bg-[#39FF14]/5 border border-[#39FF14]/20"
                 >
-                  Login / Sign up
+                  Log in / Sign up
                 </Link>
               )}
 

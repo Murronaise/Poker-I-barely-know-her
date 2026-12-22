@@ -124,7 +124,7 @@ export default async function YearlyRecapPage({
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
-        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         {/* Title slide: the year, presented back */}
         <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-8 md:py-9 mb-4">
@@ -135,8 +135,8 @@ export default async function YearlyRecapPage({
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
               <Trophy className="text-yellow-400" size={14} />
-              <span className="text-[11px] font-black tracking-[0.3em] uppercase text-white/70">
-                Wrapped · your year at the table
+              <span className="text-xs font-black tracking-[0.2em] uppercase text-white/70">
+                Your year at the table
               </span>
             </div>
 
@@ -288,7 +288,7 @@ export default async function YearlyRecapPage({
             plain list for scannability; only the podium gets a tint. */}
         <ChapterHeading kicker="The final word" title="Year-end standings" icon={<Trophy className="text-yellow-400" size={18} />} />
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-[11px] font-black tracking-widest uppercase text-white/50">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-xs font-black tracking-wider uppercase text-white/50">
             <div className="col-span-1 text-center">#</div>
             <div className="col-span-6 sm:col-span-5">Player</div>
             <div className="col-span-2 text-right">Nights</div>
@@ -354,7 +354,7 @@ export default async function YearlyRecapPage({
           </div>
         </section>
 
-        <p className="text-center text-[11px] font-black tracking-[0.35em] uppercase text-white/50 pb-4">
+        <p className="text-center text-xs font-black tracking-[0.25em] uppercase text-white/50 pb-4">
           That&rsquo;s a wrap on {year}
         </p>
       </div>
@@ -373,7 +373,7 @@ function ChapterHeading({
     <div className="flex items-center gap-3 mb-4">
       <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0">{icon}</div>
       <div className="min-w-0">
-        <p className="text-[11px] font-black tracking-[0.3em] uppercase text-white/60">{kicker}</p>
+        <p className="text-xs font-black tracking-[0.2em] uppercase text-white/60">{kicker}</p>
         <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">{title}</h2>
       </div>
     </div>
@@ -445,7 +445,7 @@ function RecapCard({
       <p className={`mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
         {value}
       </p>
-      <p className="text-xs text-white/65 mt-1.5">{caption}</p>
+      <p className="text-sm text-white/65 mt-1.5">{caption}</p>
       <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-3 min-w-0">
         <PlayerAvatar
           name={playerName}

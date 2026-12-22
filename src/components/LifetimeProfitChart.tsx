@@ -165,7 +165,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
 
   // ---- Layout -----------------------------------------------------------
   // Compact (phone) mode kicks in when a horizontal 12px name no longer fits
-  // its category slot: names rotate -45°, drop to 10px, and the y-axis
+  // its category slot: names rotate -45° and the y-axis
   // narrows to just fit its labels, so all players fit the card width.
   const count = Math.max(1, chartData.length);
   const {
@@ -181,7 +181,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
   const compact =
     boxWidth > 0 && (boxWidth - DEFAULT_Y_AXIS_WIDTH) / count < flatLabelPx;
 
-  const xTickFont = compact ? 12 : 12;
+  const xTickFont = 12;
   const shownNameChars = compact ? Math.min(longestName, COMPACT_NAME_MAX) : longestName;
   // Rotated label footprint: (length + font height) × sin 45°, plus the tick
   // offset. The desktop height matches Recharts' default (30).
@@ -256,7 +256,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
           />
           <YAxis
             stroke="#ffffff40"
-            tick={{ fill: "#ffffff80", fontSize: compact ? 11 : 13 }}
+            tick={{ fill: "#ffffff80", fontSize: compact ? 12 : 13 }}
             tickFormatter={formatPoundTick}
             axisLine={false}
             tickLine={false}

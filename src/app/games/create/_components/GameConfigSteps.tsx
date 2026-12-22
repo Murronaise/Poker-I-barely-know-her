@@ -21,10 +21,10 @@ import { formatMoney } from "@/lib/money";
 import MoneySlider from "@/components/MoneySlider";
 import SetupStep from "./SetupStep";
 
-const LABEL = "block font-mono text-[11px] md:text-xs font-bold text-white/60 uppercase tracking-widest mb-1";
+const LABEL = "block font-mono text-xs font-bold text-white/60 uppercase tracking-wider mb-1";
 const FIELD =
   "w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
-const HINT = "text-xs text-white/55 mt-2 font-bold tracking-widest uppercase";
+const HINT = "text-sm text-white/60 mt-2";
 const CHIP =
   "text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center";
 

@@ -90,7 +90,7 @@ const titleCase = (slug: string) =>
 /** Human label for a path, used as "Back to <label>". */
 export function labelForPath(path: string): string {
   const p = pathOnly(path);
-  if (p === "/") return "Dashboard";
+  if (p === "/") return "Home";
   const seg = p.split("/").filter(Boolean);
   switch (seg[0]) {
     case "games":

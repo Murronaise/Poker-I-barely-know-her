@@ -94,7 +94,7 @@ function ColourBars({ className = "" }: { className?: string }) {
 function OnAirBug({ live }: { live: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-[11px] font-black uppercase tracking-[0.2em] leading-none ${
+      className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-xs font-black uppercase tracking-[0.12em] leading-none ${
         live
           ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_16px_rgba(239,68,68,0.45)]"
           : "border-white/15 bg-white/5 text-white/60"
@@ -126,7 +126,7 @@ function Crawl({ items, reduceMotion }: { items: { key: string; text: string; to
       aria-hidden
       className="flex items-stretch h-8 rounded-lg overflow-hidden border border-white/10 bg-black/40 backdrop-blur-xl text-xs"
     >
-      <span className="shrink-0 flex items-center px-2.5 bg-[#39FF14] text-[#0E1117] text-[11px] font-black uppercase tracking-[0.2em]">
+      <span className="shrink-0 flex items-center px-2.5 bg-[#39FF14] text-[#0E1117] text-xs font-black uppercase tracking-[0.12em]">
         Wire
       </span>
       <div className="relative flex-1 min-w-0 overflow-hidden flex items-center [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
@@ -183,7 +183,7 @@ function Notice({
         <div className="relative p-6">
           <div className="flex items-center justify-center gap-2 mb-3">
             <OnAirBug live={false} />
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/50">Please stand by</span>
+            <span className="text-xs font-black uppercase tracking-[0.16em] text-white/50">Please stand by</span>
           </div>
           <h1 className="text-xl font-black tracking-widest uppercase mb-2">{title}</h1>
           <p className="text-white/60 text-base mb-5">{body}</p>
@@ -292,10 +292,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   if (feed.status === "signed-out") {
     return (
       <Notice
-        title="Sign in to watch"
-        body="Live games are only visible to signed-in players."
+        title="Log in to watch"
+        body="Live games are only visible to players who are logged in."
         href="/login"
-        cta="Sign in"
+        cta="Log in"
       />
     );
   }
@@ -315,7 +315,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         title="No live game"
         body="This game isn't running right now. It may not have started yet, or the host discarded it."
         href="/"
-        cta="Dashboard"
+        cta="Home"
       />
     );
   }
@@ -517,7 +517,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     key={b.label}
                     className={`flex flex-col items-center px-4 py-1.5 min-w-[5.5rem] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
                   >
-                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-cyan-300/60">{b.label}</span>
+                    <span className="text-xs font-black uppercase tracking-widest text-cyan-300/60">{b.label}</span>
                     <span className="text-lg md:text-xl font-black text-cyan-300 tracking-wider tabular-nums leading-tight">
                       {money(b.value)}
                     </span>
@@ -587,7 +587,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
                     <p className={`flex-1 min-w-0 text-sm line-clamp-2 ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
                     {newest && (
-                      <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
+                      <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-xs font-black uppercase tracking-wide text-white">
                         Just in
                       </span>
                     )}

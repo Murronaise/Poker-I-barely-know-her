@@ -306,7 +306,7 @@ export default function CountUpSheet({
             </button>
           ) : (
             totals.state !== "balanced" && (
-              <p className="text-center text-xs text-white/60">Close this any time. What you&apos;ve typed is kept.</p>
+              <p className="text-center text-sm text-white/60">Close this any time. What you&apos;ve typed is kept.</p>
             )
           )}
         </div>

@@ -63,7 +63,7 @@ export default async function AdminFeedbackPage() {
       <div className="relative max-w-2xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
             <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
             Admin · Feedback inbox
           </span>
@@ -80,7 +80,7 @@ export default async function AdminFeedbackPage() {
 
         {missing ? (
           <div className="rounded-2xl bg-amber-400/5 border border-amber-400/30 p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Offline · Setup needed</p>
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-amber-300">Offline · Setup needed</p>
             <p className="mt-2 text-sm text-white/60">
               The feedback inbox isn&apos;t switched on yet. It needs a one-off database update, which hasn&apos;t been
               applied. Until it is, players will see that feedback isn&apos;t available.

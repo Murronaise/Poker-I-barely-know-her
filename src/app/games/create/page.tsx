@@ -429,7 +429,7 @@ export default function CreateGamePage() {
               <ClipboardList className="text-[#39FF14]" size={22} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#39FF14]/70">
+              <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#39FF14]/70">
                 TD Setup Sheet
               </p>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">

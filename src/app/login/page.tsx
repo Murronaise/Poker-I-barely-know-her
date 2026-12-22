@@ -89,7 +89,7 @@ export default function LoginPage() {
       });
 
       if (authError) {
-        setError(friendlyAuthError(authError.message || "Login failed."));
+        setError(friendlyAuthError(authError.message || "That didn't work. Please try again."));
         setLoading(false);
         return;
       }
@@ -130,10 +130,10 @@ export default function LoginPage() {
   return (
     <ClubDoor
       backHref="/"
-      backLabel="Back to Dashboard"
+      backLabel="Back to Home"
       plaque="Members' entrance"
       title="Let yourself in"
-      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Sign in to RSVP and track your sessions"}
+      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Log in to vote and track your sessions"}
       emblem="keyhole"
       slot="Members only"
       footer={
@@ -213,7 +213,7 @@ export default function LoginPage() {
 
         <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
           <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-          {loading ? "Logging in..." : vote ? "Log in and vote" : "Login"}
+          {loading ? "Logging in..." : vote ? "Log in and vote" : "Log in"}
         </button>
       </form>
     </ClubDoor>

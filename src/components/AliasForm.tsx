@@ -45,12 +45,12 @@ export default function AliasForm({
       className="bg-white/5 backdrop-blur-xl border border-white/10 focus-within:border-purple-400/40 rounded-2xl overflow-hidden transition-colors"
     >
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">New alias</span>
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-purple-300/70">Alias → Canonical</span>
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">New alias</span>
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-purple-300/70">Alias → Canonical</span>
       </div>
       <div className="p-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
       <div>
-        <label htmlFor="alias-form-alias" className="block font-mono text-[11px] font-bold text-white/60 uppercase mb-1.5 tracking-[0.2em]">
+        <label htmlFor="alias-form-alias" className="block font-mono text-xs font-bold text-white/60 uppercase mb-1.5 tracking-[0.12em]">
           Alias (typed variant)
         </label>
         <input
@@ -65,7 +65,7 @@ export default function AliasForm({
         />
       </div>
       <div>
-        <label htmlFor="alias-form-canonical" className="block font-mono text-[11px] font-bold text-white/60 uppercase mb-1.5 tracking-[0.2em]">
+        <label htmlFor="alias-form-canonical" className="block font-mono text-xs font-bold text-white/60 uppercase mb-1.5 tracking-[0.12em]">
           Canonical display name
         </label>
         <input

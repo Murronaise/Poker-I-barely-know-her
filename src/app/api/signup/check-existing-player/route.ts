@@ -33,7 +33,7 @@ export async function POST(_req: NextRequest) {
   const { data: authData } = await sb.auth.getUser();
   const user = authData.user;
   if (!user) {
-    return NextResponse.json({ ok: false, error: "Sign in required." }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Please log in first." }, { status: 401 });
   }
 
   const { data: me } = await sb

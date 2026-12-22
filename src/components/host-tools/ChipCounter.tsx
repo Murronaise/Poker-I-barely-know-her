@@ -464,7 +464,7 @@ export default function ChipCounter({
         </div>
 
         <div className="px-4 md:px-6 py-3 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
-          <p className="text-xs md:text-sm text-white/55">
+          <p className="text-sm text-white/60">
             Counts fill in each player&apos;s cash-out. Players you don&apos;t count keep what&apos;s typed on the table.
           </p>
           <button

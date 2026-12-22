@@ -58,7 +58,7 @@ export default async function AdminRestorePage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
             <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
             Admin · Deleted games
           </span>
@@ -77,8 +77,8 @@ export default async function AdminRestorePage() {
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Bin</span>
-            <span className="font-mono text-[11px] font-bold tabular-nums text-cyan-300/70">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Bin</span>
+            <span className="font-mono text-xs font-bold tabular-nums text-cyan-300/70">
               {decorated.length} deleted
             </span>
           </div>
@@ -124,7 +124,7 @@ export default async function AdminRestorePage() {
                     <p className="text-xs text-white/55 tabular-nums">
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
-                    <p className="font-mono text-[10px] font-bold text-white/55 mt-1.5 tracking-[0.2em] uppercase tabular-nums">
+                    <p className="font-mono text-xs font-bold text-white/55 mt-1.5 tracking-wider uppercase tabular-nums">
                       Deleted {new Date(r.deletedAt).toLocaleString()}
                       {actor ? ` · by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}

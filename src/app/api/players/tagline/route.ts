@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   const sb = await createSupabaseServerClient();
   const { data: authData } = await sb.auth.getUser();
   const user = authData.user;
-  if (!user) return fail(401, "Sign in to set a tagline.");
+  if (!user) return fail(401, "Log in to set a tagline.");
 
   const body = (await req.json().catch(() => null)) as { name?: unknown; tagline?: unknown } | null;
   const name = typeof body?.name === "string" ? body.name.trim() : "";

@@ -179,7 +179,7 @@ export default function NewPlayerPage() {
             </div>
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-black tracking-[0.22em] uppercase text-[#39FF14]/70">
+            <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-[#39FF14]/70">
               <Spade size={11} aria-hidden="true" />
               Card press · new issue
             </p>
@@ -215,11 +215,11 @@ export default function NewPlayerPage() {
 
                 {/* Card strip */}
                 <div className="relative flex items-center justify-between gap-2 mb-4 pl-2 pr-1">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/55">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55">
                     <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
                     Player card
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
                     <Sparkles size={10} aria-hidden="true" />
                     Rookie
                   </span>
@@ -271,7 +271,7 @@ export default function NewPlayerPage() {
                       <Camera size={15} />
                     </span>
                   </div>
-                  <p className="text-[11px] text-white/55 mt-3 font-bold tracking-widest uppercase">
+                  <p className="text-xs text-white/55 mt-3 font-bold tracking-wider uppercase">
                     Tap to {avatarUrl ? "replace" : "upload"} photo
                   </p>
 
@@ -284,7 +284,7 @@ export default function NewPlayerPage() {
                     >
                       {name.trim() ? name.trim() : "Your name here"}
                     </p>
-                    <p className="mt-1 text-[11px] font-black tracking-[0.22em] uppercase text-[#39FF14]/60">
+                    <p className="mt-1 text-xs font-black tracking-[0.14em] uppercase text-[#39FF14]/60">
                       {name.trim() ? "Ready to print" : "Awaiting name"}
                     </p>
                   </div>
@@ -367,7 +367,7 @@ export default function NewPlayerPage() {
                 <span className="text-sm font-black tracking-widest uppercase text-white/60 group-hover:text-white transition-colors">
                   Choose a photo
                 </span>
-                <span className="text-xs text-white/50 px-6">
+                <span className="text-sm text-white/60 px-6">
                   Then drag and zoom it into the circle here.
                 </span>
               </button>

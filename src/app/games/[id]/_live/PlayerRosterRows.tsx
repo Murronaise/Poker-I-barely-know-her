@@ -30,7 +30,7 @@ export function GuestBadge() {
   return (
     <span
       title="One-night guest: counted in tonight's money, not in lifetime stats"
-      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-[10px] font-black uppercase tracking-widest text-cyan-300"
+      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-black uppercase tracking-wide text-cyan-300"
     >
       Guest
     </span>
@@ -120,7 +120,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             </div>
             {cashedOut && (
               <span
-                className={`text-[10px] font-black uppercase tracking-widest ${
+                className={`text-xs font-black uppercase tracking-wide ${
                   status === "busted" ? "text-red-400/80" : "text-white/55"
                 }`}
               >

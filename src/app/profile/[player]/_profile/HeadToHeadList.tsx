@@ -41,7 +41,7 @@ export default function HeadToHeadList({
               <PlayerAvatar name={opponent} size={52} className="rounded-full border-2 border-white/10 group-hover:border-cyan-400/50 transition-colors" />
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-[10px] font-black italic tracking-widest text-cyan-400 leading-tight"
+                className="absolute -bottom-1 -left-1 rounded-md bg-[#0E1117] border border-cyan-400/40 px-1 text-xs font-black italic tracking-wide text-cyan-400 leading-tight"
               >
                 VS
               </span>
@@ -60,7 +60,7 @@ export default function HeadToHeadList({
             </div>
             <div className="text-right shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
               <p className={`text-lg font-black tabular-nums leading-none ${isAhead ? "text-[#39FF14]" : "text-red-400"}`}>{winPct}%</p>
-              <p className="mt-1 text-[11px] text-white/60 uppercase tracking-widest font-bold">win rate</p>
+              <p className="mt-1 text-xs text-white/60 uppercase tracking-wider font-bold">win rate</p>
             </div>
           </Link>
         );

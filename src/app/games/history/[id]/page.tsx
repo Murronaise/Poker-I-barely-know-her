@@ -319,7 +319,7 @@ export default async function HistoricalGamePage({
               <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#0E1117] border-b border-white/10" />
             </div>
             <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
-              <p className="font-mono text-[11px] md:text-xs tracking-[0.22em] uppercase text-[#39FF14]/80 truncate">
+              <p className="font-mono text-xs tracking-[0.14em] uppercase text-[#39FF14]/80 truncate">
                 Post-game report<span className="max-[374px]:hidden"> · #{game.id}</span>
               </p>
               <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none truncate">
@@ -338,7 +338,7 @@ export default async function HistoricalGamePage({
               .filter((f) => f.label !== "Date")
               .map((f) => (
                 <div key={f.label} className="min-w-0 px-2.5 py-2.5 md:px-4 md:py-3">
-                  <dt className="flex items-center gap-1 text-[11px] md:text-xs font-black tracking-widest uppercase text-white/55">
+                  <dt className="flex items-center gap-1 text-xs font-black tracking-wider uppercase text-white/55">
                     <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
                     {f.label}
                   </dt>

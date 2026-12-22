@@ -117,8 +117,8 @@ export default function LeftoverLiveGamesManager() {
   return (
     <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">Abandoned tables</span>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-red-300">
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Abandoned tables</span>
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-red-300">
           {rows.length} found
         </span>
       </div>
@@ -142,7 +142,7 @@ export default function LeftoverLiveGamesManager() {
                   <MapPin size={14} className="text-white/55 shrink-0" aria-hidden="true" />
                   {r.venue || "Unknown location"}
                 </p>
-                <p className="font-mono text-[11px] text-white/55 mt-1 tabular-nums">
+                <p className="font-mono text-xs text-white/55 mt-1 tabular-nums">
                   <span className="uppercase tracking-widest text-white/50">Idle since</span> {fmtSince(r.updatedAt)}
                 </p>
               </div>

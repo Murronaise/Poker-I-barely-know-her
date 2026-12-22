@@ -206,7 +206,7 @@ export default function HomeHero({ playedThrough }: { playedThrough?: string }) 
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
               <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-red-500" />
             </span>
-            <span className="mt-2 font-mono text-[11px] font-bold tracking-[0.2em] text-red-300">LIVE</span>
+            <span className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-red-300">LIVE</span>
           </>
         }
         title={isHost ? "Your game's running" : "Game on now"}

@@ -26,7 +26,7 @@ export default function NotFound() {
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-black tracking-widest uppercase rounded-2xl hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] transition-all"
         >
           <ChevronLeft size={18} />
-          Back to Dashboard
+          Back to Home
         </Link>
       </div>
     </div>

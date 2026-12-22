@@ -212,7 +212,7 @@ export default function ChipMismatchSheet({
             )}
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/60">
               <Scale size={11} className="text-cyan-400/80" /> Chip count audit
             </p>
             <h2 id="chip-mismatch-title" className="text-base font-black uppercase tracking-widest">
@@ -224,13 +224,13 @@ export default function ChipMismatchSheet({
         {/* The ledger: buy-ins vs cash-outs, and the gap between them. */}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Buy-ins</span>
+            <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Buy-ins</span>
             <span className="text-sm font-black tabular-nums text-white/90 truncate">
               {formatMoney(totalBuyInPence / 100)}
             </span>
           </div>
           <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none min-w-0`}>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Cash-outs</span>
+            <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Cash-outs</span>
             <span className="text-sm font-black tabular-nums text-white/90 truncate">
               {formatMoney(totalCashOutPence / 100)}
             </span>
@@ -314,7 +314,7 @@ export default function ChipMismatchSheet({
           </>
         ) : (
           <>
-            <p className="mt-4 pt-3 border-t border-dashed border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-white/55">
+            <p className="mt-4 pt-3 border-t border-dashed border-white/10 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-white/55">
               <span>Player</span>
               <span>In · Cash-out</span>
             </p>

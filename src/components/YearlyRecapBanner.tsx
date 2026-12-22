@@ -48,7 +48,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
       <span className="flex-1 min-w-0 text-sm font-bold truncate">
         <span className="text-yellow-400/90">{target.year}</span> {target.subtitle}
       </span>
-      <span className="inline-flex items-center gap-1 text-[11px] font-black tracking-widest uppercase text-yellow-400 shrink-0">
+      <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
         Play
         <Play size={11} fill="currentColor" aria-hidden="true" />
       </span>

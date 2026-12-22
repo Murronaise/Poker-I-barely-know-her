@@ -21,14 +21,14 @@ export default function SessionCard({
           <h2 className="text-base md:text-lg font-black uppercase tracking-tight mb-4">Session</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-[#39FF14]/[0.06] border border-[#39FF14]/20 px-3 py-2.5">
-              <p className="text-[11px] font-black text-white/60 uppercase tracking-widest mb-1">Status</p>
+              <p className="text-xs font-black text-white/60 uppercase tracking-wider mb-1">Status</p>
               <p className="inline-flex items-center gap-1.5 text-sm text-[#39FF14] font-bold">
                 <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" />
                 Active
               </p>
             </div>
             <div className="rounded-xl bg-black/30 border border-white/5 px-3 py-2.5">
-              <p className="text-[11px] font-black text-white/60 uppercase tracking-widest mb-1">Member Since</p>
+              <p className="text-xs font-black text-white/60 uppercase tracking-wider mb-1">Member Since</p>
               <p className="text-sm text-white/80 font-semibold">{memberSince}</p>
             </div>
           </div>
@@ -42,7 +42,7 @@ export default function SessionCard({
             className="w-full min-h-11 bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-400 font-black uppercase tracking-widest text-sm py-3 rounded-xl hover:shadow-[0_0_18px_rgba(239,68,68,0.3)] transition-[background-color,box-shadow] flex items-center justify-center gap-2"
           >
             <LogOut size={16} aria-hidden="true" />
-            Logout
+            Log out
           </button>
         </div>
       </div>

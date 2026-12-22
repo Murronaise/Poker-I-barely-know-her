@@ -92,7 +92,7 @@ function NotificationTypeSwitches() {
   return (
     <div className="mt-6 pt-5 border-t border-white/10">
       <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-1">What to notify me about</h3>
-      <p className="text-xs text-white/55 mb-4">Applies to all your devices.</p>
+      <p className="text-sm text-white/60 mb-4">Applies to all your devices.</p>
       {state.status === "loading" ? (
         <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
       ) : (
@@ -116,7 +116,7 @@ function NotificationTypeSwitches() {
                 >
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-white">{label}</span>
-                    <span className="block text-xs text-white/55">{description}</span>
+                    <span className="block text-sm text-white/60">{description}</span>
                   </span>
                   <span
                     aria-hidden
@@ -247,7 +247,7 @@ export default function NotificationSettings() {
           </span>
         )}
       </div>
-      <p className="text-xs text-white/55 mb-5">
+      <p className="text-sm text-white/60 mb-5">
         Game-weekend reminders, game confirmations and results. On Android you can answer &quot;I&apos;m in&quot; /
         &quot;I&apos;m out&quot; straight from the notification. Nothing during a game.
       </p>

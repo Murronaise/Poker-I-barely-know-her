@@ -68,7 +68,7 @@ export default function EventLog({
           <ScrollText size={11} className="text-cyan-400/80" />
           Events
         </h3>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-white/60">
+        <span className="text-xs font-bold uppercase tracking-wider text-white/60">
           {onSelect ? "tap to fix · " : ""}
           <span className="font-mono text-white/70 tabular-nums">{events.length}</span>
         </span>
@@ -103,7 +103,7 @@ export default function EventLog({
               </div>
               {state !== "active" && (
                 <span
-                  className={`text-[10px] font-black uppercase tracking-widest shrink-0 rounded-full px-1.5 py-px border ${
+                  className={`text-xs font-black uppercase tracking-wide shrink-0 rounded-full px-1.5 py-px border ${
                     state === "removed"
                       ? "border-dashed border-white/20 text-white/60"
                       : "border-yellow-400/40 bg-yellow-400/10 text-yellow-400/90"

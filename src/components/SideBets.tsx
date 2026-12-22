@@ -161,7 +161,7 @@ export default function SideBets({
           Side bets
         </h2>
       </div>
-      <p className="text-xs text-white/55 mb-3">
+      <p className="text-sm text-white/60 mb-3">
         Just for fun, bragging rights only. No money involved.
       </p>
 
@@ -319,7 +319,7 @@ export default function SideBets({
         ) : viewerLoaded ? (
           <p className="text-sm text-white/60">
             <Link href="/login" className="text-yellow-400 font-bold hover:underline">
-              Sign in
+              Log in
             </Link>{" "}
             to add a side bet.
           </p>

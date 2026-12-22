@@ -56,7 +56,7 @@ export default function GameSummaryFooter({
       className="relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
     >
       <div className="px-4 pt-3 pb-3">
-        <p className="font-mono text-[11px] md:text-xs font-bold tracking-[0.3em] uppercase text-white/55 mb-2">
+        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55 mb-2">
           Tonight&apos;s table
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -107,7 +107,7 @@ export default function GameSummaryFooter({
               <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
                 Test game
               </span>
-              <span className="text-xs text-white/60">
+              <span className="text-sm text-white/60">
                 Try features out. Never counts towards stats, history or settlements, and sends no notifications.
               </span>
             </span>

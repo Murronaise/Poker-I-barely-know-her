@@ -22,7 +22,7 @@ export default function PageTitle({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-black tracking-[0.25em] uppercase text-cyan-300/80 mb-1">{eyebrow}</p>
+        <p className="text-xs font-black tracking-[0.16em] uppercase text-cyan-300/80 mb-1">{eyebrow}</p>
         <h1 className="text-[1.7rem] md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
           {title}
         </h1>

@@ -11,6 +11,7 @@ import { useMyIdentity } from "@/lib/my-identity";
 import { usePreviousPath } from "@/lib/nav-history";
 import type { RecapStory } from "@/lib/recap-story";
 import { shareImage } from "@/lib/share-image";
+import { useIsMounted } from "@/lib/use-hydration";
 import { AwardSlide, CoverSlide, MoneySlide, PodiumSlide, YourYearSlide, photoSrc, type Photos } from "./slides";
 import styles from "./story.module.css";
 
@@ -34,7 +35,9 @@ const HOLD_MS = 350;
 export default function RecapStoryPlayer({ story, photos }: { story: RecapStory; photos: Photos }) {
   const router = useRouter();
   const previous = usePreviousPath();
-  const reduceMotion = useReducedMotion();
+  // The server can't know this setting, so the first draw has to match without it.
+  const mounted = useIsMounted();
+  const reduceMotion = useReducedMotion() && mounted;
   const me = useMyIdentity()?.playerName?.trim().toLowerCase();
   const myYear = me ? story.players.find((p) => p.name.toLowerCase() === me) : undefined;
 

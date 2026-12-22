@@ -122,7 +122,7 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
         />
       </span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-black uppercase tracking-[0.22em] text-yellow-300">
+        <span className="block text-xs font-black uppercase tracking-[0.14em] text-yellow-300">
           {shared ? "Joint winners" : "Tonight's winner"}
         </span>
         <h1 className="mt-1 text-2xl md:text-3xl font-black tracking-tight leading-tight [overflow-wrap:anywhere]">
@@ -220,7 +220,7 @@ export default function ResultsScreen({
                 </div>
               </div>
               <div className="min-w-0" role="status">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">{headline.eyebrow}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-white/60">{headline.eyebrow}</p>
                 <h1
                   className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
                     alarm ? "text-yellow-400" : ""
@@ -238,7 +238,7 @@ export default function ResultsScreen({
           <div className={`${NOTE} mt-0 mb-5 flex-wrap items-center before:bg-yellow-400/80`} role="alert">
             <p className="text-sm text-white/70 flex-1 min-w-[12rem]">
               The save didn&apos;t go through. Your numbers are still on this phone, so don&apos;t close the app:
-              check your signal (and that you&apos;re still signed in), then save again.
+              check your signal (and that you&apos;re still logged in), then save again.
             </p>
             <button
               type="button"
@@ -274,7 +274,7 @@ export default function ResultsScreen({
             { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#39FF14]" },
           ].map((s) => (
             <div key={s.label} className="min-w-0 px-2 py-2.5 text-center">
-              <dt className="text-[11px] font-bold uppercase tracking-widest text-white/60">{s.label}</dt>
+              <dt className="text-xs font-bold uppercase tracking-wider text-white/60">{s.label}</dt>
               <dd className={`mt-0.5 text-lg font-black tabular-nums truncate ${s.tone}`}>{s.value}</dd>
             </div>
           ))}
@@ -358,7 +358,7 @@ export default function ResultsScreen({
                 clear here, otherwise the user loses the in-memory data
                 they could otherwise recover via "Resume Live Session". */}
             <Link href="/" className={`${BTN} ${QUIET} px-2 sm:px-5 max-sm:text-xs max-sm:tracking-wider whitespace-nowrap inline-flex items-center justify-center`}>
-              Dashboard
+              Home
             </Link>
           </div>
         </div>

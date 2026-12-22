@@ -358,14 +358,14 @@ export default function AccountPage() {
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+      <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
       <div className="max-w-3xl">
         {/* Header: a glowing badge + gradient title, same family as Polls/Games. */}
         <header className="flex items-center gap-4 mb-7 animate-fade-up">
           <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
             <UserCircle className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} aria-hidden="true" />
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border border-[#39FF14]/40 text-[11px] leading-none text-[#39FF14] flex items-center justify-center">
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border border-[#39FF14]/40 text-xs leading-none text-[#39FF14] flex items-center justify-center">
               ♠
             </span>
           </div>
@@ -416,7 +416,7 @@ export default function AccountPage() {
         <CollapsibleSection
           title="Profile & Password"
           icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">Your name, email and sign-in</span>}
+          subtitle={<span className="text-xs text-white/60">Your name, email and password</span>}
           defaultOpen={unlinked}
           className="mb-4"
         >

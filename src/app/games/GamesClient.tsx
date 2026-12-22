@@ -184,7 +184,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-base md:text-lg font-black tracking-widest uppercase text-red-400">
+            <p className="text-[15px] md:text-lg font-black tracking-normal md:tracking-widest uppercase text-red-400">
               {hosting ? "Your game's running" : "Game on now"}
             </p>
             <p className="text-xs md:text-sm text-white/60">
@@ -313,13 +313,13 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
                 : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
             const unsettledPill = unsettled && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-[10px] font-black uppercase tracking-wider text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black uppercase text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
                 Unsettled
               </span>
             );
             const storyPill = story && (
-              <span className={`shrink-0 rounded-full border px-1.5 py-px text-[10px] font-black uppercase tracking-wider ${story.className}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-px text-xs font-black uppercase ${story.className}`}>
                 {story.label}
               </span>
             );
@@ -365,7 +365,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                         </div>
                         <p className="flex items-baseline gap-2 leading-tight">
                           <span className="text-lg font-black tabular-nums text-white">{formatCurrency(winner.cashOut)}</span>
-                          <span className={`whitespace-nowrap text-[11px] font-bold tabular-nums ${winner.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+                          <span className={`whitespace-nowrap text-xs font-bold tabular-nums ${winner.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
                             {formatCurrency(winner.net, true)}
                             <span className="max-[359px]:hidden"> profit</span>
                           </span>
@@ -389,14 +389,14 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                             style={{ width: `${sharePct}%` }}
                           />
                         </div>
-                        <span className="shrink-0 text-[11px] font-bold tabular-nums text-white/60">{sharePct}% of pot</span>
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-white/60">{sharePct}% of pot</span>
                         <span className="hidden shrink-0 items-center gap-1.5 md:flex">
                           {storyPill}
                           {unsettledPill}
                         </span>
                       </div>
                     )}
-                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-white/60 md:flex-nowrap md:text-xs">
+                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/60 md:flex-nowrap">
                       <span className="inline-flex shrink-0 items-center gap-1">
                         <Clock size={10} className="text-white/50" />
                         <span className="font-mono">{game.duration}</span>

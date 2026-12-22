@@ -43,7 +43,7 @@ export default async function QuarterWrapPage({
             here from the banner, a push tap, or a direct link. */}
         <MarkWrapOpened seasonId={season.id} />
 
-        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         {/* Title slide */}
         <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-8 md:py-8 mb-8">
@@ -53,7 +53,7 @@ export default async function QuarterWrapPage({
             <div className="min-w-0">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
                 <Sparkles className="text-[#39FF14]" size={13} />
-                <span className="text-[11px] font-black tracking-[0.3em] uppercase text-white/70">
+                <span className="text-xs font-black tracking-[0.2em] uppercase text-white/70">
                   Season Wrap
                 </span>
               </div>
@@ -68,7 +68,7 @@ export default async function QuarterWrapPage({
               <p className="text-5xl md:text-6xl font-black tabular-nums leading-none text-[#39FF14]">
                 {wrap.gameCount}
               </p>
-              <p className="text-[11px] font-black tracking-widest uppercase text-white/60 mt-1">
+              <p className="text-xs font-black tracking-wider uppercase text-white/60 mt-1">
                 session{wrap.gameCount === 1 ? "" : "s"}
               </p>
               {season.months && (
@@ -98,7 +98,7 @@ export default async function QuarterWrapPage({
           className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl px-4 py-4 mb-4 transition-all hover:-translate-y-0.5 hover:border-[#39FF14]/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
         >
           <div className="min-w-0">
-            <p className="text-[11px] font-black tracking-[0.3em] uppercase text-white/60">Up next</p>
+            <p className="text-xs font-black tracking-[0.2em] uppercase text-white/60">Up next</p>
             <p className="text-lg md:text-xl font-black uppercase tracking-tight truncate">
               See the full {season.year} recap
             </p>

@@ -41,7 +41,7 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
             </div>
             <Link
               href="/leaderboards"
-              className="inline-flex shrink-0 items-center gap-1 min-h-11 font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 min-h-11 font-mono text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
             >
               <span className="hidden sm:inline">Full&nbsp;</span>Leaderboard
               <ChevronRight size={12} />

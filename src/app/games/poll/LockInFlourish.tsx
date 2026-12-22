@@ -93,7 +93,7 @@ export default function LockInFlourish({ onDone }: { onDone: () => void }) {
 
           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1">
             <motion.span
-              className="block whitespace-nowrap rounded-full px-2 py-1 text-[11px] leading-none font-black uppercase tracking-wider text-[#0E1117] shadow-[0_0_14px_rgba(57,255,20,0.6)]"
+              className="block whitespace-nowrap rounded-full px-2 py-1 text-xs leading-none font-black uppercase tracking-wide text-[#0E1117] shadow-[0_0_14px_rgba(57,255,20,0.6)]"
               style={{ backgroundColor: NEON }}
               initial={{ scale: 0.4, y: 8, opacity: 0 }}
               animate={{ scale: [0.4, 1.12, 1, 1], y: [8, 0, 0, 0], opacity: [0, 1, 1, 0] }}

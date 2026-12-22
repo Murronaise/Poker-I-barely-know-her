@@ -20,7 +20,7 @@ export function medalFor(rank: number): MedalTone | null {
  */
 export default function RankMedal({ rank, size = 22 }: { rank: number; size?: number }) {
   const m = medalFor(rank);
-  const fontSize = Math.round(size * (rank >= 10 ? 0.4 : 0.48));
+  const fontSize = Math.round(size * (rank >= 10 ? 0.5 : 0.6));
   if (!m) {
     return (
       <span

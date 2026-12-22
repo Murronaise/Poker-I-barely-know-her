@@ -121,7 +121,7 @@ export default function BlindScheduleEditor({
         </div>
       }
     >
-      <p className="text-xs text-white/55 font-bold tracking-widest uppercase">
+      <p className="text-sm text-white/60">
         {MODES.find((m) => m.id === mode)?.hint}
       </p>
 
@@ -137,7 +137,7 @@ export default function BlindScheduleEditor({
           >
             {mode === "double" && (
               <div className="mt-3 max-w-xs">
-                <label htmlFor="schedule-cap" className="block font-mono text-[11px] md:text-xs font-bold text-white/60 uppercase tracking-widest mb-1">
+                <label htmlFor="schedule-cap" className="block font-mono text-xs font-bold text-white/60 uppercase tracking-wider mb-1">
                   Cap big blind at (£)
                 </label>
                 <input
@@ -154,7 +154,7 @@ export default function BlindScheduleEditor({
 
             {mode === "custom" && (
               <div className="mt-3 space-y-1.5">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 font-mono text-[11px] md:text-xs font-bold tracking-widest uppercase text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 font-mono text-xs font-bold tracking-wider uppercase text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
                   <span>#</span>
                   <span>SB (£)</span>
                   <span>BB (£)</span>
@@ -255,7 +255,7 @@ export default function BlindScheduleEditor({
 
             {/* Compact preview of what the live clock will step through. */}
             <div className="mt-4 pt-3 border-t border-dashed border-white/10">
-              <p className="font-mono text-[11px] md:text-xs font-bold text-white/55 uppercase mb-2 tracking-widest">
+              <p className="font-mono text-xs font-bold text-white/55 uppercase mb-2 tracking-wider">
                 {preview
                   ? `Preview · ${preview.length} step${preview.length === 1 ? "" : "s"} · ${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m, then the last level repeats`
                   : "Preview"}

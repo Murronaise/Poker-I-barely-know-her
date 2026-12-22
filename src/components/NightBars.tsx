@@ -69,17 +69,22 @@ export default function NightBars({ nights }: { nights: Night[] }) {
                       style={{ height, top: up ? zero - height : zero, originY: up ? 1 : 0 }}
                     />
                     <span
-                      className={`absolute -inset-x-1 text-center text-[11px] font-black tabular-nums ${up ? "text-[#39FF14]" : "text-red-400"}`}
+                      className={`absolute -inset-x-1 text-center text-xs font-black tabular-nums ${up ? "text-[#39FF14]" : "text-red-400"}`}
                       style={{ top: up ? zero - height - LABEL : zero + height + 1 }}
                     >
                       {figure === 0 ? "0" : `${up ? "+" : "−"}${figure}`}
                     </span>
                   </div>
-                  <span className="block text-center text-[11px] min-[360px]:text-[11px] leading-tight text-white/60 whitespace-nowrap">
+                  <span className="block text-center text-xs leading-tight text-white/60 whitespace-nowrap">
                     {day}
                     <br />
                     {month}
-                    {year !== latestYear && ` ’${year?.slice(-2)}`}
+                    {year !== latestYear && (
+                      <>
+                        <br />
+                        {`’${year?.slice(-2)}`}
+                      </>
+                    )}
                   </span>
                 </Link>
               </li>

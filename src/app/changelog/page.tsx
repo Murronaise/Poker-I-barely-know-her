@@ -128,7 +128,7 @@ export default function ChangelogPage() {
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-3xl mx-auto">
-        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         {/* Title: a build-manifest header — a terminal prompt line, the big
             title, and a readout of the current build. */}
@@ -178,14 +178,14 @@ export default function ChangelogPage() {
             {visibleEntries.length > 0 && (
               <dl className="mt-4 grid grid-cols-2 gap-2 font-mono">
                 <div className="rounded-lg border border-[#39FF14]/25 bg-[#39FF14]/[0.06] px-3 py-2 min-w-0">
-                  <dt className="text-[11px] uppercase tracking-widest text-white/55">Current build</dt>
+                  <dt className="text-xs uppercase tracking-wider text-white/55">Current build</dt>
                   <dd className="mt-0.5 flex items-center gap-1.5 text-sm md:text-base font-bold text-[#39FF14] truncate">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)] animate-pulse shrink-0" aria-hidden="true" />
                     v{visibleEntries[0].version}
                   </dd>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 min-w-0">
-                  <dt className="text-[11px] uppercase tracking-widest text-white/55">Releases logged</dt>
+                  <dt className="text-xs uppercase tracking-wider text-white/55">Releases logged</dt>
                   <dd className="mt-0.5 text-sm md:text-base font-bold text-white/85 truncate">
                     {visibleEntries.length}
                   </dd>
@@ -199,7 +199,7 @@ export default function ChangelogPage() {
                 const config = typeConfig[type];
                 return (
                   <li key={type} className="inline-flex items-center gap-1.5 text-xs text-white/60">
-                    <span className={`inline-flex items-center justify-center w-4 h-4 rounded font-mono text-[11px] font-black ${config.color} ${config.gutter}`} aria-hidden="true">
+                    <span className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded font-mono text-xs font-black ${config.color} ${config.gutter}`} aria-hidden="true">
                       {config.glyph}
                     </span>
                     {typeLabel(type)}
@@ -293,7 +293,7 @@ function ComingUp({ items }: { items: ComingUpItem[] }) {
       <h2 id="coming-up-heading" className="mt-1 text-base md:text-lg font-black tracking-widest uppercase text-white">
         Coming up
       </h2>
-      <p className="text-xs text-white/60 mt-1">What the host is working on, from your feedback. Not released yet.</p>
+      <p className="text-sm text-white/60 mt-1">What the host is working on, from your feedback. Not released yet.</p>
       <div className="mt-4 space-y-4">
         {groups.map(({ status, label, marker, icon: Icon, tone, chip, gutter }) => {
           const list = items.filter((i) => i.status === status);
@@ -312,7 +312,7 @@ function ComingUp({ items }: { items: ComingUpItem[] }) {
                     className={`flex items-stretch rounded-md border border-dashed overflow-hidden ${chip}`}
                   >
                     <span
-                      className={`shrink-0 w-11 flex justify-center pt-2.5 font-mono text-[11px] font-bold uppercase tracking-wider ${tone} ${gutter}`}
+                      className={`shrink-0 w-11 flex justify-center pt-2.5 font-mono text-xs font-bold uppercase tracking-wide ${tone} ${gutter}`}
                       aria-hidden="true"
                     >
                       {marker}

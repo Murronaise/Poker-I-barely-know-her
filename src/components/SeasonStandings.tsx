@@ -64,7 +64,7 @@ export default function SeasonStandings({
             <p className="text-xs text-white/60 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {gameCount} night{gameCount === 1 ? "" : "s"}
             </p>
-            <p className="hidden sm:block text-[11px] font-bold tracking-widest uppercase text-white/50 mt-0.5">
+            <p className="hidden sm:block text-xs font-bold tracking-wider uppercase text-white/50 mt-0.5">
               Net profit · min {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"}
             </p>
           </div>
@@ -79,10 +79,10 @@ export default function SeasonStandings({
           <span className="text-xl md:text-2xl font-black leading-none text-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">
             {season.quarter ? `Q${season.quarter}` : season.year}
           </span>
-          <span className="mt-1 text-[11px] font-black tracking-[0.2em] uppercase text-white/60">
+          <span className="mt-1 text-xs font-black tracking-[0.12em] uppercase text-white/60">
             {season.quarter ? season.year : "Season"}
           </span>
-          <span className={`mt-1 text-[10px] font-black tracking-widest uppercase ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
+          <span className={`mt-1 text-xs font-black tracking-wide uppercase ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
             {finished ? "Final" : "Live"}
           </span>
         </div>
@@ -234,7 +234,7 @@ function TitlePlate({
         <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] md:text-xs font-black tracking-[0.25em] uppercase text-yellow-300/80">
+        <p className="text-xs font-black tracking-[0.16em] uppercase text-yellow-300/80">
           {badge === "Champion" ? "Season champion" : "Leading the season"}
         </p>
         <p className="text-lg md:text-xl font-black uppercase tracking-tight truncate">{champion.player}</p>

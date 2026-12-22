@@ -48,7 +48,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
             {alias.canonicalName}
           </span>
         </div>
-        <span className="font-mono text-[11px] font-bold text-white/50 tracking-[0.2em] uppercase tabular-nums">
+        <span className="font-mono text-xs font-bold text-white/50 tracking-[0.12em] uppercase tabular-nums">
           {new Date(alias.createdAt).toLocaleDateString()}
           {alias.createdByName ? ` · ${alias.createdByName}` : ""}
         </span>

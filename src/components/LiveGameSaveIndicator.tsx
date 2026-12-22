@@ -55,7 +55,7 @@ function describe(status: LiveSyncStatus): View {
         dot: "bg-white/20",
         title:
           status.reason === "signed-out"
-            ? "Sign in as the admin to back this game up to the cloud. It's saved on this device."
+            ? "Log in as the admin to back this game up to the cloud. It's saved on this device."
             : status.reason === "forbidden"
               ? "Only the admin can back up live games. It's saved on this device."
               : "Cloud backup isn't available right now. It's saved on this device.",

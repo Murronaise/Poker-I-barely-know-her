@@ -44,7 +44,7 @@ export default function TableAudit({
         {showMostIn && mostIn && (
           <span
             title="Still in, with the biggest total buy-in"
-            className="min-w-0 flex items-center gap-1 text-[11px] font-bold tracking-widest uppercase text-white/60"
+            className="min-w-0 flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-white/60"
           >
             <span
               aria-hidden
@@ -57,11 +57,11 @@ export default function TableAudit({
 
       <div className="grid grid-cols-2 gap-2">
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Buy-ins</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Buy-ins</span>
           <span className="text-sm font-black tabular-nums text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
         </div>
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Cashed Out</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Cashed Out</span>
           <span className="text-sm font-black tabular-nums text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
         </div>
       </div>

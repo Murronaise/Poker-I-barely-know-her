@@ -427,7 +427,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       <AwardSeal Icon={metric.icon} rgb={metric.themeRgb} iconClass={metric.themeColor} />
                       <div className="min-w-0">
                         <p
-                          className="text-[11px] font-bold uppercase tracking-[0.28em] leading-none"
+                          className="text-xs font-bold uppercase tracking-[0.2em] leading-none"
                           style={{ color: `rgba(${metric.themeRgb},0.8)` }}
                         >
                           Award №{String((idx % metrics.length) + 1).padStart(2, "0")}
@@ -440,7 +440,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                         </h3>
                       </div>
                     </div>
-                    <p className="relative z-10 mt-2 text-xs md:text-sm italic text-white/60 leading-snug line-clamp-2">
+                    <p className="relative z-10 mt-2 text-[13px] md:text-sm italic text-white/60 leading-snug line-clamp-2">
                       “{metric.subtext}”
                     </p>
 
@@ -472,7 +472,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                           </span>
                           <span
                             aria-hidden
-                            className="absolute -bottom-1 -right-1 grid place-items-center h-[18px] min-w-[18px] px-1 rounded-full text-[10px] font-black text-[#0E1117] ring-2 ring-[#0E1117]"
+                            className="absolute -bottom-1 -right-1 grid place-items-center h-5 min-w-5 px-1 rounded-full text-xs font-black text-[#0E1117] ring-2 ring-[#0E1117]"
                             style={{ background: `rgb(${metric.themeRgb})` }}
                           >
                             1
@@ -498,13 +498,13 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                     <div className="mt-auto pt-3 relative z-10 flex items-end justify-between gap-3">
                       <div className="min-w-0">
                         <p
-                          className="text-[11px] font-bold tracking-widest uppercase truncate"
+                          className="text-xs font-bold tracking-wider uppercase truncate"
                           style={{ color: `rgba(${metric.themeRgb},0.9)` }}
                         >
                           {metric.lead}
                         </p>
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-white/65 min-w-0">
-                          <span className="shrink-0 rounded px-1 py-px text-[10px] font-black tracking-wider text-[#0E1117] bg-gradient-to-b from-slate-200 to-slate-400">
+                          <span className="shrink-0 rounded px-1 py-px text-xs leading-tight font-black text-[#0E1117] bg-gradient-to-b from-slate-200 to-slate-400">
                             2ND
                           </span>
                           <span className="truncate">

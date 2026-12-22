@@ -304,7 +304,7 @@ export default function ProfileClient({
 
           {/* Card strip: series label on the left, credentials on the right */}
           <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
-            <span className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-black tracking-[0.22em] uppercase text-white/55">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55">
               <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
               Player card
             </span>
@@ -312,7 +312,7 @@ export default function ProfileClient({
               <div className="flex items-center gap-1.5">
                 {isVerified && (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] md:text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
+                    className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
                     title="Linked to a registered account"
                   >
                     <BadgeCheck size={11} />
@@ -320,7 +320,7 @@ export default function ProfileClient({
                   </span>
                 )}
                 {isMine && (
-                  <span className="inline-flex items-center text-[11px] md:text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center text-xs font-black tracking-wider uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
                     You
                   </span>
                 )}
@@ -435,7 +435,7 @@ export default function ProfileClient({
               )
             )}
             {!showWelcome && loaded && (
-              <p aria-hidden="true" className="mt-0.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/50">
+              <p aria-hidden="true" className="mt-0.5 text-xs font-black tracking-[0.14em] uppercase text-white/50">
                 Lifetime
               </p>
             )}
@@ -443,7 +443,7 @@ export default function ProfileClient({
         </div>
 
             {(allTimeRank || showWinStreak || attendance) && (
-              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-[11px] md:text-xs font-black uppercase tracking-wide">
+              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-xs font-black uppercase">
                 {allTimeRank && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-1 text-yellow-400">
                     <Crown size={12} aria-hidden="true" />
@@ -504,7 +504,7 @@ export default function ProfileClient({
             {/* Stat-sheet divider */}
             <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
-              <span className="text-[11px] font-black tracking-[0.22em] uppercase text-white/50">Career stats</span>
+              <span className="text-xs font-black tracking-[0.14em] uppercase text-white/50">Career stats</span>
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
@@ -632,12 +632,12 @@ export default function ProfileClient({
                       <div className="flex w-14 md:w-16 shrink-0 flex-col items-center justify-center rounded-l-xl bg-black/25 py-2">
                         {day && month ? (
                           <>
-                            <span className="text-[10px] font-black tracking-[0.18em] uppercase text-white/60">{month}</span>
+                            <span className="text-xs font-black tracking-wider uppercase text-white/60">{month}</span>
                             <span className="text-xl leading-none font-black tabular-nums text-white my-0.5">{day}</span>
-                            <span className="text-[10px] font-bold tracking-[0.14em] text-white/50 tabular-nums">{year}</span>
+                            <span className="text-xs font-bold tracking-wide text-white/50 tabular-nums">{year}</span>
                           </>
                         ) : (
-                          <span className="px-1 text-center text-[11px] font-bold leading-tight text-white/70">{s.date}</span>
+                          <span className="px-1 text-center text-xs font-bold leading-tight text-white/70">{s.date}</span>
                         )}
                       </div>
                       {/* Perforation with punched notches */}
@@ -651,11 +651,11 @@ export default function ProfileClient({
                           <p className="sr-only">{s.date}</p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs md:text-sm tabular-nums">
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-[11px] font-black tracking-widest uppercase text-white/50">In</span>
+                              <span className="text-xs font-black tracking-wider uppercase text-white/50">In</span>
                               <span className="font-bold text-white/75">{formatMoney(s.buyIn)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-[11px] font-black tracking-widest uppercase text-white/50">Out</span>
+                              <span className="text-xs font-black tracking-wider uppercase text-white/50">Out</span>
                               <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -730,7 +730,7 @@ export default function ProfileClient({
             >
               <X size={20} />
             </button>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.22em] uppercase text-white/55 mb-1">
+            <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55 mb-1">
               <Spade size={10} className="text-[#39FF14]/70" aria-hidden="true" /> Card portrait
             </p>
             <h3 className="text-xl font-black tracking-tight uppercase mb-1 pr-10">

@@ -95,7 +95,7 @@ export async function addGameReaction(
 ): Promise<GameReaction> {
   const sb = createSupabaseBrowserClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user) throw new Error("Sign in to react.");
+  if (!user) throw new Error("Log in to react.");
   const { data, error } = await sb
     .from(TABLE)
     .insert({ game_id: gameId, user_id: user.id, player_name: playerName, emoji })
@@ -109,7 +109,7 @@ export async function addGameReaction(
 export async function removeGameReaction(gameId: string, emoji: ReactionEmoji): Promise<void> {
   const sb = createSupabaseBrowserClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user) throw new Error("Sign in to react.");
+  if (!user) throw new Error("Log in to react.");
   const { error } = await sb
     .from(TABLE)
     .delete()

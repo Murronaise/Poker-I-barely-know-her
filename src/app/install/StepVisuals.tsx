@@ -51,7 +51,7 @@ export function SafariAppVisual() {
             <Compass size={22} className="text-white" />
           </span>
         </Tap>
-        <span className="text-[11px] font-semibold text-white/70">Safari</span>
+        <span className="text-xs font-semibold text-white/70">Safari</span>
       </div>
     </Frame>
   );
@@ -67,21 +67,21 @@ export function MenuShareVisual() {
             <Menu size={15} />
           </span>
         </Tap>
-        <span className="flex-1 min-w-0 flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-[10px] text-white/60 truncate">
+        <span className="flex-1 min-w-0 flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-xs text-white/60 truncate">
           <Lock size={9} className="shrink-0" />
           <span className="truncate">poker-i-barely-know-her…</span>
         </span>
       </div>
       <div className="mt-2.5 flex items-center gap-2 pl-1">
-        <span className="text-[10px] text-white/35">then</span>
+        <span className="text-xs text-white/60">then</span>
         <Tap>
-          <span className="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white">
+          <span className="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold text-white">
             <Share size={12} />
             Share
           </span>
         </Tap>
       </div>
-      <p className="mt-2 text-[9px] text-white/35 leading-snug">
+      <p className="mt-2 text-xs text-white/60 leading-snug">
         iOS 26 shows <MoreHorizontal size={10} className="inline -mt-px" /> instead of ☰
       </p>
     </Frame>
@@ -96,7 +96,7 @@ export function ViewMoreVisual() {
         {["Copy", "Bookmark", "Find"].map((label) => (
           <span key={label} className="flex flex-col items-center gap-1">
             <span className="w-8 h-8 rounded-full bg-white/10" />
-            <span className="text-[8px] text-white/35">{label}</span>
+            <span className="text-xs text-white/60">{label}</span>
           </span>
         ))}
         <span className="flex flex-col items-center gap-1">
@@ -105,7 +105,7 @@ export function ViewMoreVisual() {
               <ChevronDown size={16} />
             </span>
           </Tap>
-          <span className="text-[8px] font-semibold text-[#39FF14]">View More</span>
+          <span className="text-xs font-semibold text-[#39FF14]">View More</span>
         </span>
       </div>
     </Frame>
@@ -117,13 +117,13 @@ export function AddToHomeVisual() {
   return (
     <Frame>
       <Tap>
-        <span className="flex w-[220px] items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white">
+        <span className="flex w-[220px] items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white">
           Add to Home Screen
           <SquarePlus size={14} />
         </span>
       </Tap>
       <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-1.5">
-        <span className="text-[10px] text-white/70">Open as Web App</span>
+        <span className="text-xs text-white/70">Open as Web App</span>
         {/* Toggle, switched on */}
         <span className="relative inline-block w-7 h-4 rounded-full bg-[#34C759]">
           <span className="absolute right-0.5 top-0.5 w-3 h-3 rounded-full bg-white" />
@@ -131,7 +131,7 @@ export function AddToHomeVisual() {
       </div>
       <div className="mt-2 flex justify-end">
         <Tap>
-          <span className="rounded-lg bg-[#0A84FF] px-3 py-1 text-[11px] font-bold text-white">
+          <span className="rounded-lg bg-[#0A84FF] px-3 py-1 text-xs font-bold text-white">
             Add
           </span>
         </Tap>
@@ -155,9 +155,9 @@ export function HomeIconVisual() {
               className="rounded-lg"
             />
           </Tap>
-          <span className="text-[8px] text-white/60">Poker</span>
+          <span className="text-xs text-white/60">Poker</span>
         </span>
-        <span className="text-[10px] text-white/40 leading-snug">
+        <span className="text-xs text-white/60 leading-snug">
           Opens full-screen, no address bar
         </span>
       </div>
@@ -170,7 +170,7 @@ export function ChromeShareVisual() {
   return (
     <Frame>
       <div className="flex items-center gap-2">
-        <span className="flex-1 min-w-0 flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-[10px] text-white/60 truncate">
+        <span className="flex-1 min-w-0 flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-xs text-white/60 truncate">
           <Lock size={9} className="shrink-0" />
           <span className="truncate">poker-i-barely-know-her…</span>
         </span>
@@ -180,7 +180,7 @@ export function ChromeShareVisual() {
           </span>
         </Tap>
       </div>
-      <p className="mt-2 text-[9px] text-white/35 leading-snug">
+      <p className="mt-2 text-xs text-white/60 leading-snug">
         Edge and Firefox: open the menu (••• or ☰), then Share
       </p>
     </Frame>
@@ -192,7 +192,7 @@ export function PinActionVisual() {
   return (
     <Frame>
       <div className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-1.5">
-        <span className="text-[10px] text-white/70">Edit Actions…</span>
+        <span className="text-xs text-white/70">Edit Actions…</span>
       </div>
       <div className="mt-2 flex items-center gap-2 rounded-lg bg-white/10 px-2.5 py-1.5">
         <Tap round>
@@ -200,7 +200,7 @@ export function PinActionVisual() {
             <Plus size={11} strokeWidth={3} />
           </span>
         </Tap>
-        <span className="text-[11px] font-semibold text-white">Add to Home Screen</span>
+        <span className="text-xs font-semibold text-white">Add to Home Screen</span>
       </div>
     </Frame>
   );

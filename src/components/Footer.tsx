@@ -6,7 +6,7 @@ import { X, Keyboard } from "lucide-react";
 
 const shortcuts: { keys: string[]; label: string }[] = [
   { keys: ["?"], label: "Show keyboard shortcuts" },
-  { keys: ["g", "d"], label: "Go to Dashboard" },
+  { keys: ["g", "h"], label: "Go to Home" },
   { keys: ["g", "g"], label: "Go to Games" },
   { keys: ["g", "p"], label: "Go to Players" },
   { keys: ["g", "l"], label: "Go to Leaderboards" },
@@ -42,14 +42,14 @@ export default function Footer() {
         return;
       }
 
-      // Two-key chord: g then d/g/p/l
+      // Two-key chord: g then h/g/p/l (d, for its old name "Dashboard", still works)
       if (e.key === "g" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         lastG = Date.now();
         return;
       }
       if (Date.now() - lastG < 800) {
         const dest =
-          e.key === "d"
+          e.key === "h" || e.key === "d"
             ? "/"
             : e.key === "g"
               ? "/games"

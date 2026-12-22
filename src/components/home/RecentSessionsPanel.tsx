@@ -134,7 +134,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           <p className="text-[13px] font-bold text-white/90 truncate">{s.winner.name}</p>
                           {s.story && (
                             <span
-                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-[10px] font-black uppercase tracking-wider ${s.story.className}`}
+                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-xs font-black uppercase ${s.story.className}`}
                             >
                               {s.story.label}
                             </span>
@@ -144,7 +144,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           {formatMoney(s.winner.cashOut)}
                         </p>
                         <p
-                          className={`text-[11px] font-bold tabular-nums ${
+                          className={`text-xs font-bold tabular-nums ${
                             positive ? "text-[#39FF14]" : "text-red-400"
                           }`}
                         >
@@ -162,12 +162,12 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           style={{ width: `${sharePct}%` }}
                         />
                       </div>
-                      <span className="shrink-0 text-[11px] font-bold tabular-nums text-white/60">
+                      <span className="shrink-0 text-xs font-bold tabular-nums text-white/60">
                         {sharePct}% of pot
                       </span>
                     </div>
 
-                    <div className="mt-1.5 flex items-center gap-x-2 gap-y-1 text-[11px] text-white/60 min-w-0">
+                    <div className="mt-1.5 flex items-center gap-x-2 gap-y-1 text-xs text-white/60 min-w-0">
                       <span className="inline-flex items-center gap-1 shrink-0">
                         <Clock size={10} className="text-white/50" />
                         <span className="font-mono">{s.duration}</span>

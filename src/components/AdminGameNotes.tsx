@@ -69,12 +69,12 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           <div className="p-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
             <NotebookPen size={14} className="text-cyan-400" />
           </div>
-          <h2 className="text-sm md:text-base font-black tracking-widest uppercase text-cyan-400">
+          <h2 className="text-sm md:text-base font-black tracking-wide md:tracking-widest uppercase whitespace-nowrap text-cyan-400">
             Admin Notes
           </h2>
-          <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-cyan-400/70 bg-cyan-400/10 border border-cyan-400/20 rounded px-1.5 py-0.5">
-            <Lock size={9} />
-            Private
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold tracking-wide uppercase text-cyan-400/80 bg-cyan-400/10 border border-cyan-400/20 rounded px-1.5 py-0.5">
+            <Lock size={11} aria-hidden="true" />
+            <span className="sr-only min-[390px]:not-sr-only">Private</span>
           </span>
         </div>
         {/* Style matches the Edit / Delete buttons in HistoryActions so the
@@ -84,7 +84,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase tracking-widest transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap min-h-11 md:min-h-0 px-3 md:px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase tracking-wide transition-colors"
         >
           {open ? (
             <>
@@ -96,7 +96,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             </>
           ) : (
             <>
-              <Plus size={11} /> Add notes
+              <Plus size={13} /> Add
             </>
           )}
         </button>
@@ -111,8 +111,8 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             {note.trim()}
           </p>
         ) : (
-          <p className="text-xs text-white/60 italic">
-            No notes yet. Click <span className="font-bold">Add notes</span> to record context, disputes, or anything worth remembering.
+          <p className="text-sm text-white/60 italic">
+            No notes yet. Tap <span className="font-bold">Add</span> to record context, disputes, or anything worth remembering.
           </p>
         )
       ) : (

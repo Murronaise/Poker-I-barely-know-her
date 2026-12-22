@@ -73,7 +73,7 @@ export function winnerShare(cashOut: number | undefined, pot: number): number {
 /**
  * The ticket's date stub. `foot` picks the small line under the day: the
  * weekday (Home, where every game is recent) or the year (the full history,
- * which spans years). `latest` swaps the foot for a neon LATEST tag.
+ * which spans years). `latest` swaps the foot for a neon NEW tag.
  */
 export function TicketDateStub({
   date,
@@ -95,22 +95,22 @@ export function TicketDateStub({
     >
       {stub ? (
         <>
-          <span className={`text-[10px] font-black tracking-[0.18em] ${latest ? "text-[#39FF14]" : "text-white/60"}`}>
+          <span className={`text-xs font-black tracking-wider ${latest ? "text-[#39FF14]" : "text-white/60"}`}>
             {stub.month}
           </span>
           <span className="text-[22px] leading-none font-black tabular-nums text-white my-0.5">{stub.day}</span>
           {latest ? (
-            <span className="mt-0.5 rounded-full bg-[#39FF14] px-1 py-px text-[7px] font-black tracking-widest text-black shadow-[0_0_8px_rgba(57,255,20,0.6)]">
-              LATEST
+            <span className="mt-0.5 rounded-full bg-[#39FF14] px-2 py-px text-xs leading-tight font-black tracking-wide text-black shadow-[0_0_8px_rgba(57,255,20,0.6)]">
+              NEW
             </span>
           ) : (
-            <span className="text-[10px] font-bold tracking-[0.14em] text-white/50">
+            <span className="text-xs font-bold tracking-wide text-white/50">
               {foot === "year" ? stub.year : stub.weekday}
             </span>
           )}
         </>
       ) : (
-        <span className="px-1 text-center text-[11px] font-bold leading-tight text-white/70">{date}</span>
+        <span className="px-1 text-center text-xs font-bold leading-tight text-white/70">{date}</span>
       )}
     </div>
   );
@@ -183,10 +183,10 @@ export function PotGauge({
     <div className={`flex shrink-0 flex-col items-center justify-end gap-1 ${className}`}>
       <PotStack id={id} chips={chips} />
       <div className="flex flex-col items-center">
-        <span className="text-[11px] font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
+        <span className="text-xs font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
           {potLabel}
         </span>
-        <span className="text-[10px] font-bold tracking-[0.2em] text-white/50">POT</span>
+        <span className="text-xs font-bold tracking-wider text-white/50">POT</span>
       </div>
     </div>
   );

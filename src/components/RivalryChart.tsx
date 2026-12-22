@@ -73,20 +73,20 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
         <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="2 6" vertical={false} />
         <XAxis
           dataKey="n"
-          tick={{ fill: "#ffffff70", fontSize: 11, fontWeight: 700 }}
+          tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
           tickFormatter={(n: number) => (n === 0 ? "" : formatGameDate(data[n]?.date, { year: false }))}
           axisLine={false}
           tickLine={false}
           minTickGap={24}
         />
         <YAxis
-          tick={{ fill: "#ffffff70", fontSize: 11, fontWeight: 700 }}
+          tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
           tickFormatter={poundTick}
           axisLine={false}
           tickLine={false}
           width={52}
         />
-        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" label={{ value: "EVEN", position: "insideTopLeft", fill: "#ffffff55", fontSize: 9, fontWeight: 900, letterSpacing: 2 }} />
+        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" label={{ value: "EVEN", position: "insideTopLeft", fill: "#ffffff55", fontSize: 12, fontWeight: 900, letterSpacing: 1 }} />
         <Tooltip
           cursor={{ stroke: "rgba(255,255,255,0.3)", strokeWidth: 1, strokeDasharray: "3 3" }}
           content={({ active, payload }) => {

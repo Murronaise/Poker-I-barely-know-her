@@ -62,7 +62,7 @@ function UnlockCard({
         <p className="text-sm md:text-base font-black tracking-wider uppercase text-white/90 leading-tight break-words">
           {a.name}
         </p>
-        <p className="text-xs text-white/60 leading-snug line-clamp-2">{a.description}</p>
+        <p className="text-[13px] text-white/65 leading-snug line-clamp-2">{a.description}</p>
       </div>
       <motion.div
         className={`p-2 rounded-xl shrink-0 ${tokens.bg}`}

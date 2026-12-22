@@ -98,7 +98,7 @@ export async function addSideBet(
   if (!cleaned.ok) throw new Error(cleaned.error);
   const sb = createSupabaseBrowserClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user) throw new Error("Sign in to add a bet.");
+  if (!user) throw new Error("Log in to add a bet.");
   const { data, error } = await sb
     .from(TABLE)
     .insert({

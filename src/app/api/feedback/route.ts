@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   const sb = await createSupabaseServerClient();
   const { data: authData } = await sb.auth.getUser();
   const user = authData.user;
-  if (!user) return fail(401, "Sign in to send feedback.");
+  if (!user) return fail(401, "Log in to send feedback.");
 
   const input = validateFeedback(await req.json().catch(() => null));
   if (!input) return fail(400, "Write a message first (up to 2,000 characters).");

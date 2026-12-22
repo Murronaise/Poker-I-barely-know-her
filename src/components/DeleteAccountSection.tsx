@@ -71,7 +71,7 @@ export default function DeleteAccountSection() {
       </div>
 
       <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-white/60 max-w-md">
+        <p className="text-sm text-white/60 max-w-md">
           Permanently delete your account — your login and saved payment details go with it.
           Your game history stays, listed under your name.
         </p>

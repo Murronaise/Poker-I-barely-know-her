@@ -79,7 +79,7 @@ export default async function AdminAttendancePage({
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" direct className="mb-6" />
 
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
             <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
             Admin · Attendance analytics
           </span>
@@ -128,7 +128,7 @@ export default async function AdminAttendancePage({
         {/* ---- Who hasn't played in N weeks ---- */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="px-4 py-2.5 border-b border-white/10 bg-black/30 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
               Hasn&apos;t played in {weeks}+ weeks
               {away.length > 0 && (
                 <span className="ml-2 inline-flex items-center rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 tabular-nums tracking-normal text-amber-300">
@@ -172,7 +172,7 @@ export default async function AdminAttendancePage({
                   <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-amber-400/70" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-white truncate">{a.name}</p>
-                    <p className="font-mono text-[11px] tabular-nums text-white/55">
+                    <p className="font-mono text-xs tabular-nums text-white/55">
                       <span className="uppercase tracking-widest text-white/50">Last played</span>{" "}
                       {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "game" : "games"} total
                     </p>
@@ -186,7 +186,7 @@ export default async function AdminAttendancePage({
           )}
           {neverPlayed.length > 0 && (
             <p className="text-xs text-white/60 px-4 py-3 border-t border-white/10 bg-black/20">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Never played</span>{" "}
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-white/50">Never played</span>{" "}
               {neverPlayed.map((p) => p.name).join(", ")}
             </p>
           )}
@@ -195,11 +195,11 @@ export default async function AdminAttendancePage({
         {/* ---- Turnout by weekday ---- */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
               Turnout by day of the week
             </h2>
             {busiest && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-cyan-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
                 Peak · {busiest.short}
               </span>
             )}
@@ -227,7 +227,7 @@ export default async function AdminAttendancePage({
                       style={{ width: `${(d.games / maxDayGames) * 100}%` }}
                     />
                   </div>
-                  <span className="w-24 text-right font-mono text-[11px] tabular-nums text-white/60 shrink-0">
+                  <span className="w-24 text-right font-mono text-xs tabular-nums text-white/60 shrink-0">
                     <span className="font-black text-white">{d.games}</span> {d.games === 1 ? "game" : "games"}
                     {d.games > 0 && <span className="block text-white/55">{d.avgPlayers.toFixed(1)} avg</span>}
                   </span>
@@ -241,7 +241,7 @@ export default async function AdminAttendancePage({
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center gap-2 border-b border-white/10 bg-black/30 px-4 py-2.5">
             <TrendingUp size={13} className="text-cyan-400" aria-hidden="true" />
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
               Players per game, by month
             </h2>
           </div>
@@ -255,7 +255,7 @@ export default async function AdminAttendancePage({
                 <div className="flex items-end gap-1.5 h-36 border-b border-cyan-400/20">
                   {trend.map((t) => (
                     <div key={t.key} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1">
-                      <span className="font-mono text-[10px] font-bold tabular-nums text-white/70">
+                      <span className="font-mono text-xs font-bold tabular-nums text-white/70">
                         {t.avgPlayers !== null ? t.avgPlayers.toFixed(1) : ""}
                       </span>
                       {t.avgPlayers !== null ? (
@@ -272,8 +272,8 @@ export default async function AdminAttendancePage({
                 <div className="flex gap-1.5 mt-2">
                   {trend.map((t) => (
                     <div key={t.key} className="flex-1 min-w-0 text-center">
-                      <p className="font-mono text-[10px] uppercase text-white/60 truncate">{t.label.split(" ")[0]}</p>
-                      <p className="font-mono text-[10px] tabular-nums text-cyan-300/70">
+                      <p className="font-mono text-xs uppercase tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
+                      <p className="font-mono text-xs tabular-nums text-cyan-300/70">
                         {t.games > 0 ? `${t.games}×` : "–"}
                       </p>
                     </div>
@@ -307,7 +307,7 @@ function Stat({
 }) {
   return (
     <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+      <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white/55">
         <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
         <span className="truncate">{label}</span>
       </p>

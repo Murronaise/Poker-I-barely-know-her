@@ -65,7 +65,7 @@ export default async function LeaderboardsPage({
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
-      <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-4 shrink-0" />
+      <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-4 shrink-0" />
 
       {/* Header plaque: trophy medallion, engraved title, gold-into-green foil */}
       <div className="relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
@@ -136,7 +136,7 @@ export default async function LeaderboardsPage({
               {awardsYear} Awards
             </span>
             {/* Ticket stub */}
-            <span aria-hidden="true" className="inline-flex items-center px-2 border-l border-dashed border-yellow-400/40 bg-yellow-400/10 text-[11px] text-yellow-300/80">
+            <span aria-hidden="true" className="inline-flex items-center px-2 border-l border-dashed border-yellow-400/40 bg-yellow-400/10 text-xs text-yellow-300/80">
               ★
             </span>
           </Link>
@@ -206,7 +206,7 @@ export default async function LeaderboardsPage({
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded text-[11px] font-black tabular-nums ${
+                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded text-xs font-black tabular-nums ${
                     active ? "bg-[#39FF14] text-black" : "bg-black/40 text-white/50 group-hover:text-[#39FF14]/80"
                   }`}
                 >
@@ -275,7 +275,7 @@ export default async function LeaderboardsPage({
                 </p>
               </div>
             </div>
-            <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-[11px] font-black tracking-[0.2em] uppercase text-yellow-300/90">
+            <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-black tracking-[0.12em] uppercase text-yellow-300/90">
               <Trophy size={11} />
               Chip count
             </span>

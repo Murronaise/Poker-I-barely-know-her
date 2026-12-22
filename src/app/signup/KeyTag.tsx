@@ -15,7 +15,7 @@ export default function KeyTag({ name }: { name: string }) {
           {/* Punched hole */}
           <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20 bg-[#0E1117] shadow-[inset_0_1px_3px_rgba(0,0,0,0.9)]" />
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-[#39FF14]/70">Member</div>
+            <div className="text-xs font-black uppercase tracking-[0.14em] text-[#39FF14]/70">Member</div>
             <div
               className={`truncate font-black uppercase tracking-wide leading-tight ${
                 hasName ? "text-white text-base" : "text-white/50 text-sm"

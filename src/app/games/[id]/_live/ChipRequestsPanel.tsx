@@ -62,13 +62,13 @@ function RequestRow({
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold truncate">{row.playerName}</p>
         <p className="text-xs text-white/60 truncate">
-          <span className="font-bold uppercase tracking-widest text-[10px] text-cyan-300/80">
+          <span className="font-bold uppercase tracking-wide text-xs text-cyan-300/80">
             {row.kind === "final_count" ? "Final count" : "Exchange"}
           </span>{" "}
           · <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
-      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-[11px] font-mono text-white/65 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-xs font-mono text-white/65 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
         {ago(row.createdAt)}
       </span>
     </button>
@@ -235,7 +235,7 @@ export default function ChipRequestsPanel({
           <Coins size={14} />
           {requests.length} chip request{requests.length === 1 ? "" : "s"} waiting
         </span>
-        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-black uppercase tracking-wide shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           Review
         </span>
       </button>
@@ -327,7 +327,7 @@ export default function ChipRequestsPanel({
                 )}
 
                 <div className="mt-3 rounded-xl bg-black/50 border border-white/[0.08] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] p-3 text-sm text-white/70">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1">Their claim</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Their claim</p>
                   {selected.kind === "final_count" && claimedCounts ? (
                     <>
                       Claims{" "}

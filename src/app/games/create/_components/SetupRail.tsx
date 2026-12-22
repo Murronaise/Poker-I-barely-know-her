@@ -22,7 +22,7 @@ export default function SetupRail({
         {steps.map((s, i) => (
           <li key={s.label} className="flex flex-col gap-1 min-w-0">
             <span
-              className={`font-mono text-[11px] font-bold tracking-widest uppercase truncate ${
+              className={`font-mono text-xs font-bold tracking-wider uppercase truncate ${
                 s.ready ? STEP_ACCENTS[s.accent].text : "text-white/50"
               }`}
             >

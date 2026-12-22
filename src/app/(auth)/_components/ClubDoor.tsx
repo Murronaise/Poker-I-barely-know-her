@@ -150,7 +150,7 @@ export function ClubDoor({
           className="mb-6 text-center"
         >
           <DoorMedallion emblem={emblem} tone={tone} />
-          <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-[0.3em] text-white/55">
+          <div className="mt-4 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-white/55">
             <span className="h-px w-6 bg-gradient-to-r from-transparent to-white/25" />
             <span style={{ color: `${color}CC` }}>{plaque}</span>
             <span className="h-px w-6 bg-gradient-to-l from-transparent to-white/25" />
@@ -183,7 +183,7 @@ export function ClubDoor({
             className="relative mb-5 flex items-center justify-center gap-2 overflow-hidden rounded-full border border-white/10 bg-black/60 py-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]"
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">{slot}</span>
+            <span className="text-xs font-black uppercase tracking-[0.16em] text-white/60">{slot}</span>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
           </div>
 
@@ -216,7 +216,7 @@ export function DoorLoading() {
 }
 
 export const doorLabelClass =
-  "block text-[11px] font-black text-white/60 uppercase mb-2 tracking-[0.2em]";
+  "block text-xs font-black text-white/60 uppercase mb-2 tracking-[0.12em]";
 
 export const doorInputClass =
   "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none focus:border-[#39FF14]/70 focus:ring-2 focus:ring-[#39FF14]/25 transition-colors";

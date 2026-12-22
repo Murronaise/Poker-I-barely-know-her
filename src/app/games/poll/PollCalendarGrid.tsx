@@ -158,7 +158,7 @@ function DayCell({
       {tally && tally.yes > 0 && (
         <span
           aria-hidden="true"
-          className={`absolute bottom-1 left-1/2 -translate-x-1/2 min-w-4 px-1 rounded-full text-[10px] leading-[14px] font-black text-center ${
+          className={`absolute bottom-1 left-1/2 -translate-x-1/2 min-w-4 px-1 rounded-full text-xs leading-[15px] font-black text-center ${
             iAmIn
               ? "bg-black/20 text-black/75"
               : isPast
@@ -237,20 +237,20 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
             aria-hidden="true"
             className={`shrink-0 w-9 h-11 rounded-md bg-[#0E1117] border border-white/15 flex flex-col items-center justify-center leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${suit.className}`}
           >
-            <span className="text-[9px] font-black text-white/70">{String(month + 1).padStart(2, "0")}</span>
+            <span className="text-xs font-black text-white/70">{String(month + 1).padStart(2, "0")}</span>
             <span className="text-lg">{suit.glyph}</span>
           </span>
           <div className="min-w-0">
             <h3 className="text-xl font-black uppercase tracking-[0.12em] leading-none bg-gradient-to-r from-[#39FF14] to-cyan-300 bg-clip-text text-transparent">
               {monthName}
             </h3>
-            <p className="mt-1 text-[10px] font-black tracking-[0.25em] text-white/35 tabular-nums">
+            <p className="mt-1 text-xs font-black tracking-wide text-white/50 tabular-nums">
               {year}
-              {isCurrentMonth && <span className="ml-2 text-cyan-300/80">· THIS MONTH</span>}
+              {isCurrentMonth && <span className="ml-1.5 inline-block tracking-normal text-cyan-300/80">· THIS MONTH</span>}
             </p>
           </div>
         </div>
-        <div className="shrink-0 flex flex-col items-end gap-1 text-[10px] font-black uppercase tracking-widest tabular-nums">
+        <div className="shrink-0 flex flex-col items-end gap-1 text-xs font-black uppercase tracking-wide tabular-nums">
           <span className="text-white/45">{nights} {nights === 1 ? "night" : "nights"}</span>
           {myIns > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
@@ -270,7 +270,7 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
           <div
             key={i}
-            className={`text-[10px] font-black uppercase tracking-widest ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
+            className={`text-xs font-black uppercase tracking-wide ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
           >
             {d}
           </div>

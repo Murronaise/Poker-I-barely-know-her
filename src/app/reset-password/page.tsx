@@ -139,7 +139,7 @@ export default function ResetPasswordPage() {
   return (
     <ClubDoor
       backHref="/login"
-      backLabel="Back to Login"
+      backLabel="Back to log in"
       plaque={door.plaque}
       title="New Password"
       subtitle="Choose a strong new password"

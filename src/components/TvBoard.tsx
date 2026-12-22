@@ -279,8 +279,8 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   if (feed.status === "signed-out")
     return (
       <Message
-        title="Sign in or use the TV link"
-        body="This screen needs a signed-in player, or the host's TV link (it ends in ?k=…)."
+        title="Log in or use the TV link"
+        body="This screen needs a player who's logged in, or the host's TV link (it ends in ?k=…)."
       />
     );
   if (feed.status === "ended")
@@ -349,7 +349,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {stale && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-amber-300/90 mr-1">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-xs font-bold tracking-wide uppercase text-amber-300/90 mr-1">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-300" />
               No update for {Math.round((now - feed.row.updatedAtMs) / 60_000)} min
             </span>

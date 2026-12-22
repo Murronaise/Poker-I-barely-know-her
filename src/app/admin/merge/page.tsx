@@ -57,7 +57,7 @@ export default async function AdminMergePage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-purple-400/30 bg-purple-400/10 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-purple-300">
+          <span className="inline-flex items-center gap-2 rounded-md border border-purple-400/30 bg-purple-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-purple-300">
             <span className="size-1.5 rounded-full bg-purple-400 shadow-[0_0_6px_rgba(192,132,252,0.9)]" aria-hidden="true" />
             Admin · Record correction
           </span>
@@ -77,10 +77,10 @@ export default async function AdminMergePage() {
         {variantSuggestions.length > 0 && (
           <section className="bg-yellow-400/5 border border-yellow-400/30 rounded-2xl overflow-hidden mb-4">
             <div className="flex items-center justify-between gap-3 border-b border-yellow-400/20 bg-black/30 px-4 py-2.5">
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-yellow-400">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-yellow-400">
                 Detected variants
               </h2>
-              <span className="font-mono text-[11px] font-bold tabular-nums text-yellow-400/60">
+              <span className="font-mono text-xs font-bold tabular-nums text-yellow-400/60">
                 {variantSuggestions.length}
               </span>
             </div>
@@ -111,10 +111,10 @@ export default async function AdminMergePage() {
 
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mt-4">
           <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
               Existing aliases
             </h2>
-            <span className="font-mono text-[11px] font-bold tabular-nums text-purple-300/70">
+            <span className="font-mono text-xs font-bold tabular-nums text-purple-300/70">
               {aliases.length} active
             </span>
           </header>

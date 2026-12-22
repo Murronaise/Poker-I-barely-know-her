@@ -141,7 +141,7 @@ export default function AchievementsGrid({ playerName, games }: { playerName: st
                 </h3>
               </div>
               <p
-                className={`text-xs leading-snug line-clamp-3 ${
+                className={`text-[13px] leading-snug line-clamp-4 ${
                   b.unlocked ? "text-white/60" : "text-white/50"
                 }`}
               >

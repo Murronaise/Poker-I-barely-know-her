@@ -231,7 +231,7 @@ export default function InstallGuide() {
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 safe-pb">
       <div className="max-w-3xl mx-auto pb-8">
-        <BackLink fallbackHref="/" fallbackLabel="Dashboard" className="mb-6" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
         {/* Hero */}
         <motion.header
           initial={{ opacity: 0, y: 12 }}
@@ -393,7 +393,7 @@ export default function InstallGuide() {
                 Go to Account
                 <ArrowRight size={14} />
               </Link>
-              <p className="text-xs text-white/55 leading-relaxed">
+              <p className="text-sm text-white/60 leading-relaxed">
                 On iPhone this only works in the home-screen app, not in a Safari tab, and needs
                 iOS 16.4 or newer.
               </p>

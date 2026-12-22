@@ -813,11 +813,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <CalendarIcon className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-black tracking-[0.3em] uppercase text-cyan-300/80 mb-1">
+            <p className="text-xs font-black tracking-[0.2em] uppercase text-cyan-300/80 mb-1">
               Game night planner
             </p>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
-              Rolling Poll
+              Polls
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-1.5">
               Plan and vote on upcoming games
@@ -855,7 +855,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Confirm push reminder"
           >
             <FoilEdge />
-            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-[0.25em] uppercase text-[#39FF14] mb-2">
+            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14] mb-2">
               <Send size={11} aria-hidden="true" />
               Push reminder
             </p>
@@ -894,7 +894,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Cancel this game night"
           >
             <FoilEdge tone="red" />
-            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-[0.25em] uppercase text-red-400 mb-2">
+            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-red-400 mb-2">
               <X size={11} aria-hidden="true" />
               Call it off
             </p>
@@ -992,7 +992,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             onOpenNight={(option) => setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") })}
           />
 
-          <h2 className="flex items-center gap-1.5 mb-3 text-[11px] font-black tracking-[0.25em] uppercase text-[#39FF14]">
+          <h2 className="flex items-center gap-1.5 mb-3 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14]">
             <CalendarIcon size={12} aria-hidden="true" />
             Full calendar
           </h2>
@@ -1140,7 +1140,7 @@ function VoteLegend() {
           Bank holiday
         </span>
       </div>
-      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-xs font-semibold text-white/60">
+      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-sm text-white/65">
         <Info size={12} className="text-cyan-300/70 shrink-0" aria-hidden="true" />
         Tap a day to vote and see who&apos;s in. The green number is how many are in.
       </p>

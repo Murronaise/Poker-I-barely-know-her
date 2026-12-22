@@ -362,7 +362,7 @@ export default function GameHistoryDetails({
             {/* Box-score header */}
             <div className="hidden md:flex items-end justify-between gap-4 border-b border-white/10 pb-4 mb-1">
               <div>
-                <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[#39FF14]/70">Final · Box score</p>
+                <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#39FF14]/70">Final · Box score</p>
                 <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <Crown className="text-yellow-400" size={20} />
                   Game Standings
@@ -395,17 +395,17 @@ export default function GameHistoryDetails({
             {/* Totals: a scoreboard strip under the box score */}
             <div className="grid grid-cols-3 rounded-xl border border-white/10 bg-black/35 divide-x divide-white/10 overflow-hidden">
               <div className="px-2 py-2.5 text-center min-w-0">
-                <p className="text-[11px] md:text-xs font-black text-white/55 uppercase tracking-widest mb-0.5">Buy-ins</p>
+                <p className="text-xs font-black text-white/55 uppercase tracking-wider mb-0.5">Buy-ins</p>
                 <p className="font-mono text-sm md:text-base font-black text-white/85 tabular-nums truncate">{formatCurrency(totalBuyIn)}</p>
               </div>
               <div className="px-2 py-2.5 text-center min-w-0">
-                <p className="text-[11px] md:text-xs font-black text-white/55 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1">
+                <p className="text-xs font-black text-white/55 uppercase tracking-wider mb-0.5 flex items-center justify-center gap-1">
                   <Pizza size={10} className="text-pink-400 shrink-0" /> Food
                 </p>
                 <p className="font-mono text-sm md:text-base font-black text-pink-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
               </div>
               <div className="px-2 py-2.5 text-center min-w-0 bg-[#39FF14]/[0.06]">
-                <p className="text-[11px] md:text-xs font-black text-cyan-400/70 uppercase tracking-widest mb-0.5">Total Pot</p>
+                <p className="text-xs font-black text-cyan-400/70 uppercase tracking-wider mb-0.5">Total Pot</p>
                 <p className="font-mono text-sm md:text-base font-black text-cyan-400 tabular-nums truncate drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
@@ -442,7 +442,7 @@ export default function GameHistoryDetails({
             {/* Payments Header */}
             <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-4 mb-1 flex-wrap gap-2">
               <div>
-                <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-cyan-300/70">Settlement · Till slip</p>
+                <p className="font-mono text-xs tracking-[0.16em] uppercase text-cyan-300/70">Settlement · Till slip</p>
                 <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <ArrowRightSquare className="text-cyan-400" size={20} />
                   Ledger
@@ -475,7 +475,7 @@ export default function GameHistoryDetails({
                     <LogIn className="text-[#39FF14]" size={18} aria-hidden="true" />
                   </div>
                   <p className="text-sm md:text-base font-black text-white leading-snug">
-                    Sign in to jump straight to your own row
+                    Log in to jump straight to your own row
                   </p>
                 </div>
                 <Link
@@ -483,7 +483,7 @@ export default function GameHistoryDetails({
                   className="relative inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 rounded-xl bg-[#39FF14] text-[#0E1117] text-xs md:text-sm font-black tracking-widest uppercase shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_28px_rgba(57,255,20,0.6)] transition-shadow shrink-0"
                 >
                   <LogIn size={15} aria-hidden="true" />
-                  Sign in
+                  Log in
                 </Link>
               </div>
             )}
@@ -544,7 +544,7 @@ export default function GameHistoryDetails({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-black text-white truncate">{s.from}</p>
-                                  <p className="font-mono text-[11px] text-white/55 uppercase tracking-widest">
+                                  <p className="font-mono text-xs text-white/55 uppercase tracking-wider">
                                     owes {s.to}
                                   </p>
                                 </div>
@@ -673,7 +673,7 @@ export default function GameHistoryDetails({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-black text-white truncate">{p.to}</p>
-                                  <p className="font-mono text-[11px] text-[#39FF14]/70 uppercase tracking-widest truncate">
+                                  <p className="font-mono text-xs text-[#39FF14]/70 uppercase tracking-wider truncate">
                                     receives from {p.from}
                                   </p>
                                 </div>
@@ -784,7 +784,7 @@ function ReceiptHead({
   const color = tone === "red" ? "text-red-400" : "text-[#39FF14]";
   return (
     <div className="px-3.5 pt-3 pb-2.5 border-b-2 border-double border-white/15">
-      <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-white/50 text-center">
+      <p className="font-mono text-xs tracking-[0.2em] uppercase text-white/50 text-center">
         ** Poker night receipt **
       </p>
       <h3 className={`mt-1.5 flex items-center justify-between gap-2 font-mono text-xs font-black tracking-wider uppercase ${color}`}>

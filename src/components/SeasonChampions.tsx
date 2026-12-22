@@ -39,7 +39,7 @@ export default function SeasonChampions({
           <Trophy size={18} className="text-yellow-400" />
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-black tracking-[0.3em] uppercase text-yellow-400/80">The crowning</p>
+          <p className="text-xs font-black tracking-[0.2em] uppercase text-yellow-400/80">The crowning</p>
           <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">
             Season champions
           </h2>
@@ -128,7 +128,7 @@ export default function SeasonChampions({
                     <p className="relative text-lg font-black tabular-nums text-[#39FF14] leading-none mt-2.5">
                       {formatMoney(q.champion.net, { signed: true })}
                     </p>
-                    <p className="relative text-[11px] font-bold tracking-widest uppercase text-white/55 mt-1">
+                    <p className="relative text-xs font-bold tracking-wider uppercase text-white/55 mt-1">
                       {q.finished ? "champion" : "leading"}
                     </p>
                   </Link>

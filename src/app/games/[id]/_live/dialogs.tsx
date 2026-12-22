@@ -53,7 +53,7 @@ function LiveGameDialog({
   );
 }
 
-const fieldLabel = "block text-[10px] font-bold text-white/60 uppercase tracking-widest mb-1.5";
+const fieldLabel = "block text-xs font-bold text-white/60 uppercase tracking-wide mb-1.5";
 const fieldInput =
   "w-full bg-black/55 border border-white/10 rounded-xl px-3 py-2.5 font-bold shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:ring-1 transition-all";
 /** Tactile primary button: lit face, bottom shadow that presses in. */
@@ -61,7 +61,7 @@ const pressable =
   "shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] active:translate-y-px transition-all";
 /** Pill tag for the dialog's kicker line, like the Table Audit header. */
 const kicker =
-  "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 mb-3 text-white/60 font-bold tracking-widest uppercase text-[10px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]";
+  "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 mb-3 text-white/60 font-bold tracking-wide uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]";
 
 /** "B": set the next level's blinds and timer, then advance. */
 export function AdvanceLevelDialog({
