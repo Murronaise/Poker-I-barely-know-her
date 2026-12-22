@@ -97,8 +97,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **5.10 Say who's in for them (S-M, Toby's pick, 22 December).** Built in 2.12.199 from the
   approved design (`docs/handoff/answers/README.md`). On Polls, a host can mark anyone in, maybe
   or out, on the app or not. It counts like any other vote and says "told Toby"; if the player
-  then votes, theirs replaces it. It needs one new column on the votes table, which goes in
-  before the code does.
+  then votes, theirs replaces it. Its one new column on the votes table went in just
+  before the code.
 - [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
   backs on the live table. The festive look (5.8) could be the first, then Halloween and
   birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.

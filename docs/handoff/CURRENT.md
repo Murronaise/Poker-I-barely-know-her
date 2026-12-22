@@ -1,39 +1,35 @@
-# Handoff — 22 December 2026, about 18:00 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 18:30 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.198, personal invites and the welcome, pushed to `main` on 22 December
-  at 16:44 (`25401ef`), after Toby's "Do both steps". Checked live, signed out: the main pages
-  answer, a made-up link gets "We don't know this card" (so the site can read the new table), the
-  paste box works, strangers can't make links, and `/admin/invites` sends them Home. No link has
-  been made on the live site yet.
-- The `player_invites` table was added to the live database just before the push. Checked: signed
-  out and logged-in visitors have no access to it, the server does, and it started empty. The
-  security report's "RLS enabled, no policy" note about it is on purpose.
+- Live site: version 2.12.199, adding people's answers on Polls, pushed to `main` on 22 December
+  at 18:25 (`cb36254`), after Toby's "Do both steps". Checked live, signed out: every fixed page
+  answers, Polls shows all its nights, and strangers can't read or use `/api/admin/answers`.
+- The votes table got its new column, `rsvps.added_by`, just before the push. All 155 votes were
+  compared before and after, and none changed. The security report shows nothing new.
+- At 18:27 on 22 December nobody had added an answer for anyone or made an invite link on the
+  live site yet.
+- `player_invites` can only be read or written by the server. The security report's "RLS enabled,
+  no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
 
-## Built, not live: 2.12.199, adding people's answers (5.10)
+## Adding people's answers (5.10)
 
-Committed locally after Toby's "Build it" on 22 December. **Not pushed, and the live database
-hasn't been changed.** A host can mark anyone in, maybe or out on Polls, on the app or not. What
-it does, where the code is and what was decided: `docs/handoff/answers/README.md`.
+A host can mark anyone in, maybe or out on Polls, on the app or not. What it does, where the code
+is and what was decided: `docs/handoff/answers/README.md`.
 
-**To put it live, in this order, each with Toby's yes:**
+**Checked:** 1,031 tests, types, lint (15 old warnings, no errors), a build from a clean copy of
+the commit, and 62 page views at 412px with nothing worse than 2.12.198. On the private copy:
+who's allowed, someone voting while a host is answering for them (an out-of-date screen is
+refused), no signal, quick taps, Undo, an invite opened with answers waiting, animations off, and
+1280, 412, 375 and 320 wide. The database change was also run on a throwaway real Postgres: a
+player can't fake "told Toby", voting makes the answer their own, and the undo works.
 
-1. Apply `supabase/migrations/20261222_rsvps_added_by.sql` to the live database. It adds one empty
-   column, `rsvps.added_by`, and a small trigger. It changes no votes.
-2. Push. The other way round, the Yes and No buttons on people's alerts stop saving, because
-   `/api/rsvp/quick` writes to the new column.
-3. Look at it live, signed out. Don't add a pretend answer to the live calendar.
+**Not checked:** a real phone, two hosts adding answers at the same moment, or a real answer added
+on the live site.
 
-**Checked:** 1,031 tests, types, lint (15 old warnings, no errors), the production build (see
-"Watch out" about building in this folder), and 62 page views at 412px with nothing worse than
-2.12.198. On the private copy: who's allowed, someone voting while a host is answering for them
-(an out-of-date screen is refused), no signal, quick taps, Undo, an invite opened with answers
-waiting, animations off, and 1280, 412, 375 and 320 wide.
-
-**Not checked:** a real phone, two hosts adding answers at the same moment, or the trigger on the
-real database (the private copy has a stand-in for it).
+If the column ever has to come out, put the site back to 2.12.198 first. The Yes and No buttons on
+people's alerts write to it (`/api/rsvp/quick`).
 
 ## What went live
 
@@ -49,6 +45,8 @@ real database (the private copy has a stand-in for it).
   animations off, and a game from the deal to the winner. Not tried on a real phone.
 - **2.12.198** Personal invites and a proper welcome, from the approved design
   (`docs/handoff/invite/README.md`). More below.
+- **2.12.199** Adding people's answers on Polls, from the approved design. The Tonight card on
+  Admin now counts everyone who's in, not only people with alerts on.
 
 ## How invites fit together (5.9 and 5.12)
 
@@ -75,7 +73,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- **Two yeses for 2.12.199:** add the new column to the live votes table, then push.
+- Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
 - Six names on the live players list have never played (Another, Player A, Player F, Player G,
@@ -96,13 +94,12 @@ on the live site.
 
 ## Next steps
 
-1. Put 2.12.199 live once Toby says so, in the order above.
-2. When the first invite has been used, ask Toby how it went. If it failed, start with
+1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-3. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
+2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
-4. Then the to-do list in `docs/site-review-2026-12.md`, section 5: drop-out alert (5.13),
+3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: drop-out alert (5.13),
    smooth moves between pages (5.14), table looks (5.11). Each needs a design shown first.
 
 ## Watch out
@@ -157,7 +154,6 @@ on the live site.
 
 ## Leftover worktrees/branches
 
-- 2.12.199 is on `december-improvements`. Local `main` doesn't have it yet, so move it forward
-  before pushing. `visual-round-2` is merged.
+- `december-improvements` and local `main` are level. `visual-round-2` is merged.
 - Eight older worktrees under `.claude/worktrees/`, not from this work. Not checked, so look
   inside and ask Toby before removing any.

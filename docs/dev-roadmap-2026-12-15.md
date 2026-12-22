@@ -102,8 +102,8 @@ confirmed the open questions directly with Toby on 15 Dec:
 
 | Question | Answer |
 |---|---|
-| Camera model | Mains-powered, pan-tilt (C200/C210/C225 class) — local RTSP/ONVIF should be available. |
-| Home bridge | **Already exists** — Toby already has the camera hooked into Home Assistant. Removes the single biggest unknown. |
+| Camera model | Mains-powered, pan-tilt (C200/C210/C225 class) — local RTSP/ONVIF should be available. That camera has since broken (December 2026), so this waits for its replacement. |
+| Home bridge | **Already exists** — Toby already runs Home Assistant with Tapo Control. The new camera will need adding to it. Removes the single biggest unknown. |
 | Remote access to that Home Assistant instance | No (none known) — so the app can't push a webhook to it. Design uses polling instead. |
 | What counts as a "big win" | Both: clip **every bust automatically** (so nothing is missed), and separately **flag/highlight** personal-best or standout moments so they're easy to find later. |
 

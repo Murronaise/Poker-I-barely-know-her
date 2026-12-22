@@ -127,6 +127,9 @@ output small.
   `hasNoRealEmail()` before showing anyone an email.
 - `/api/keep-login` keeps iPhones logged in. It only ever renews the login the phone already
   has. Why it's needed is explained in `src/lib/keep-login.ts`.
+- `rsvps.added_by` (2.12.199) says which host added an answer. Only the server can set it: a
+  trigger blanks it whenever someone saves their own vote, so it can't be faked. Hosts go through
+  `/api/admin/answers`, which never takes away a player's own vote.
 - Admin checks happen on the server (`isAdminDb`) for every admin page and API route.
   Share images (`/api/share/*`) are public and show only names, nets and vote counts.
 - Payment and vote status are readable without login on purpose (the public pages
