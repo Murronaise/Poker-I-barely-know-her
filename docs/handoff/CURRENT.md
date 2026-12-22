@@ -3,7 +3,10 @@
 ## Live state
 
 - Live site: version 2.12.198, personal invites and the welcome, pushed to `main` on 22 December
-  at about 16:50, after Toby's "Do both steps".
+  at 16:44 (`25401ef`), after Toby's "Do both steps". Checked live, signed out: the main pages
+  answer, a made-up link gets "We don't know this card" (so the site can read the new table), the
+  paste box works, strangers can't make links, and `/admin/invites` sends them Home. No link has
+  been made on the live site yet.
 - The `player_invites` table was added to the live database just before the push. Checked: signed
   out and logged-in visitors have no access to it, the server does, and it started empty. The
   security report's "RLS enabled, no policy" note about it is on purpose.
