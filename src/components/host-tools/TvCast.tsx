@@ -14,6 +14,7 @@
 // camera pick it up without typing. If generation fails, the copy link stays.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { Cast, Check, Copy, ExternalLink, Loader2, MonitorPlay, X } from "lucide-react";
@@ -215,7 +216,8 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
   const primary = `${btn} border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]`;
   const secondary = `${btn} border-white/10 bg-white/5 text-white/80 hover:bg-white/10`;
 
-  return (
+  // On <body>, so the live table's own layer doesn't leave the header on top.
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
@@ -232,7 +234,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
         exit={{ y: 24, opacity: 0 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0E1117] border border-white/10 rounded-3xl max-w-md w-full p-6 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] max-h-[90vh] overflow-y-auto"
+        className="bg-[#0E1117] border border-white/10 rounded-3xl max-w-md w-full p-6 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] max-h-full overflow-y-auto"
       >
         <button
           type="button"
@@ -329,6 +331,7 @@ export function TvCastSheet({ gameId, onClose }: { gameId: string; onClose: () =
           </p>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

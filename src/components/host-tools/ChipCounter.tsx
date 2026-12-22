@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Coins, Minus, Plus, RotateCcw, Settings2, Trash2, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -66,21 +67,22 @@ function BalanceBar({ players }: { players: CounterPlayer[] }) {
       ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-300"
       : "border-red-500/60 bg-red-500/10 text-red-400";
   return (
-    <div className="grid grid-cols-3 gap-2 md:gap-3">
+    // Phones: the difference gets a line of its own, so the amount never breaks in two.
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Pot (buy-ins)</p>
+        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Buy-ins</p>
         <p className="text-xl md:text-3xl font-black tabular-nums text-[#39FF14]">{formatPence(potPence)}</p>
       </div>
       <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
         <p className="text-xs font-bold tracking-widest uppercase text-white/55">Counted</p>
         <p className="text-xl md:text-3xl font-black tabular-nums">{formatPence(cashedPence)}</p>
       </div>
-      <div className={`rounded-2xl border px-3 py-2 md:px-4 md:py-3 ${tone}`} role="status" aria-live="polite">
+      <div className={`col-span-2 md:col-span-1 flex items-center justify-between gap-2 md:block rounded-2xl border px-3 py-2 md:px-4 md:py-3 ${tone}`} role="status" aria-live="polite">
         <p className="text-xs font-bold tracking-widest uppercase opacity-80 flex items-center gap-1">
           {balanced ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
           {balanced ? "Balanced" : uncounted > 0 ? `${uncounted} to count` : diffPence > 0 ? "Over" : "Short"}
         </p>
-        <p className="text-xl md:text-3xl font-black tabular-nums">
+        <p className="text-xl md:text-3xl font-black tabular-nums whitespace-nowrap">
           {formatMoneyPence(diffPence, { signed: true })}
         </p>
       </div>
@@ -344,7 +346,9 @@ export default function ChipCounter({
     onChange({ set: state.set, counts }, { [name]: null });
   };
 
-  return (
+  // On <body>, or the live table's own layer puts the title and Close button
+  // under the app's header.
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
@@ -358,27 +362,28 @@ export default function ChipCounter({
         initial={{ scale: 0.96, y: 10 }}
         animate={{ scale: 1, y: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0E1117] border border-white/10 rounded-3xl w-full max-w-6xl max-h-[94vh] flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.6)] text-[#FAFAFA]"
+        className="bg-[#0E1117] border border-white/10 rounded-3xl w-full max-w-6xl max-h-full flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.6)] text-[#FAFAFA]"
       >
         <div className="px-4 md:px-6 pt-4 md:pt-6 pb-3 flex flex-col gap-3 border-b border-white/10 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <h2
               id="chip-counter-title"
-              className="text-2xl md:text-4xl font-black tracking-tight uppercase flex items-center gap-3"
+              className="text-xl md:text-4xl font-black tracking-tight uppercase whitespace-nowrap flex items-center gap-2 md:gap-3"
             >
-              <Coins className="text-[#39FF14]" size={30} /> Chip Count
+              <Coins className="text-[#39FF14] w-5 h-5 md:w-[30px] md:h-[30px]" aria-hidden="true" /> Chip Count
             </h2>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setEditingSet((v) => !v)}
                 aria-pressed={editingSet}
-                className={`inline-flex items-center gap-1.5 px-3 min-h-10 rounded-xl border font-bold text-xs md:text-sm uppercase tracking-widest transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 min-h-10 rounded-xl border font-bold text-xs md:text-sm uppercase tracking-wide md:tracking-widest whitespace-nowrap transition-colors ${
                   editingSet
                     ? "bg-[#39FF14]/15 border-[#39FF14]/50 text-[#39FF14]"
                     : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
                 }`}
               >
-                <Settings2 size={14} /> Chip values
+                <Settings2 size={14} aria-hidden="true" />
+                <span className="max-[399px]:sr-only">Chip values</span>
               </button>
               <button
                 onClick={onClose}
@@ -475,6 +480,7 @@ export default function ChipCounter({
           </button>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

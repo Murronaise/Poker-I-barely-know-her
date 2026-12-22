@@ -117,7 +117,8 @@ export default function EventLog({
           );
           const stripe =
             state === "removed" ? "before:bg-white/15" : (STRIPE[ev.type] ?? "before:bg-white/20");
-          const row = `relative flex items-center gap-2 pl-3 pr-2 py-2 min-h-11 md:min-h-0 md:py-1.5 rounded-lg border border-white/[0.04] bg-white/[0.025] transition-colors before:absolute before:left-0 before:inset-y-1.5 before:w-[3px] before:rounded-r-full ${stripe}`;
+          // shrink-0: a full log would otherwise squash its rows to fit.
+          const row = `relative shrink-0 flex items-center gap-2 pl-3 pr-2 py-2 min-h-11 md:min-h-0 md:py-1.5 rounded-lg border border-white/[0.04] bg-white/[0.025] transition-colors before:absolute before:left-0 before:inset-y-1.5 before:w-[3px] before:rounded-r-full ${stripe}`;
           return onSelect ? (
             <button
               key={ev.id}
