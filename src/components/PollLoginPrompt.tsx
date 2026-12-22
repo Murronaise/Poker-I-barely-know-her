@@ -237,16 +237,15 @@ export default function PollLoginPrompt() {
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-white truncate">
-                          {opt.label}
-                        </p>
-                        <p className="text-xs text-white/55">
                           {formatDateLong(opt.game_date)}
+                        </p>
+                        <p className="text-xs text-white/60">
+                          {opt.start_time.slice(0, 5)}
+                          {opt.is_bank_holiday && " · Bank holiday weekend"}
                         </p>
                       </div>
                       {tally && (
-                        <p className="text-xs font-bold tracking-widest uppercase text-white/55 shrink-0">
-                          {tally.yes} Yes
-                        </p>
+                        <p className="text-sm font-bold text-white/60 shrink-0">{tally.yes} in</p>
                       )}
                     </div>
                     <div className="mt-2">
@@ -262,16 +261,16 @@ export default function PollLoginPrompt() {
             <div className="flex items-center gap-2 mt-5">
               <button
                 onClick={dismiss}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white font-bold uppercase text-xs tracking-widest transition-colors"
+                className="flex-1 min-h-11 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white font-bold uppercase text-xs tracking-widest transition-colors"
               >
                 Done
               </button>
               <Link
                 href={`/games/poll`}
                 onClick={() => setOpen(false)}
-                className="flex-1 inline-flex items-center justify-center gap-1 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors"
+                className="flex-1 min-h-11 whitespace-nowrap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors"
               >
-                Open Calendar
+                All dates
                 <ArrowRight size={12} />
               </Link>
             </div>
@@ -297,7 +296,7 @@ function QuickVote({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full inline-flex items-center justify-center gap-1 px-2 py-2 rounded-md border font-bold uppercase text-xs tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-9 ${color} ${
+      className={`w-full inline-flex items-center justify-center gap-1 px-2 py-2 rounded-md border font-bold uppercase text-xs tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-11 ${color} ${
         active ? activeBg : "bg-black/30 hover:bg-white/5"
       }`}
     >

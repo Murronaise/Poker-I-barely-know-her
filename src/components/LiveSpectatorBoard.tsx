@@ -585,7 +585,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                       <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]" />
                     )}
                     <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
-                    <p className={`flex-1 min-w-0 text-sm line-clamp-2 ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
+                    <p className={`flex-1 min-w-0 text-sm ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
                     {newest && (
                       <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-xs font-black uppercase tracking-wide text-white">
                         Just in

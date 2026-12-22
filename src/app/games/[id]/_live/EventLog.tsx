@@ -90,9 +90,9 @@ export default function EventLog({
               </span>
               <div className="flex-1 min-w-0">
                 <p
-                  className={`text-sm leading-snug line-clamp-2 ${
+                  className={`text-sm leading-snug ${
                     state === "removed"
-                      ? "text-white/50 line-through decoration-white/40"
+                      ? "line-clamp-2 text-white/50 line-through decoration-white/40"
                       : state === "adjusted"
                         ? "text-white/80 italic"
                         : "text-white/80"
