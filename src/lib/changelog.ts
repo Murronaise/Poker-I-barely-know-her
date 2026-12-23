@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.209",
+    date: "December 23, 2026",
+    summary: "Tidier pop-ups",
+    items: [
+      { type: "fix", category: "Design", text: "Opening a pop-up with a keyboard no longer draws a square green box round all of it." },
+    ],
+  },
+  {
     version: "2.12.208",
     date: "December 23, 2026",
     summary: "Badges and awards to show off",

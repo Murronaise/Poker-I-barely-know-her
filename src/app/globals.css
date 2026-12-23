@@ -448,8 +448,12 @@ body {
 .safe-pt { padding-top: env(safe-area-inset-top, 0px); }
 .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-/* Keyboard focus ring */
-:focus-visible {
+/* Keyboard focus ring. A keyboard can't reach tabindex="-1": code moves the
+   focus there, to a pop-up as it opens, and a ring round all of it (with its
+   corners squared off) looks like a mistake. `:where` adds no weight, so a
+   component's own focus style still wins. */
+[tabindex="-1"]:focus { outline: none; }
+:focus-visible:where(:not([tabindex="-1"])) {
   outline: 2px solid rgba(57, 255, 20, 0.6);
   outline-offset: 2px;
   border-radius: 4px;
