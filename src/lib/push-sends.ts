@@ -32,7 +32,8 @@ export type PushSendKind =
   | "payment-reminder"
   | "whatsapp-reminder-nudge"
   | "player-claim-alert"
-  | "quarterly-wrap";
+  | "quarterly-wrap"
+  | "tv-try";
 
 export type ClaimResult =
   | { status: "claimed" }
