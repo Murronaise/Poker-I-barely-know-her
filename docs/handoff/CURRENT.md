@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 00:05 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 00:25 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -12,6 +12,14 @@
 - `player_invites` can only be read or written by the server. The security report's "RLS enabled,
   no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
+
+## Saved, not live yet
+
+- **2.12.201** (`b628140`): players and Leaderboards open at the top of their page. On some phones
+  they opened partway down, where the list had been. Seen on the live site with a pretend phone
+  (412x785), and fixed and checked on the private copy at four sizes, with 1,128 tests, types and
+  lint. It has no database change. Needs Toby's "push it".
+- The smooth page moves are only a demo so far: `docs/handoff/page-moves/README.md`.
 
 ## Drop-out alert (5.13, 2.12.200)
 
@@ -90,6 +98,8 @@ on the live site.
 
 ## Waiting on Toby
 
+- Picking a style for the smooth page moves, after trying the demo on a phone.
+- A yes to push 2.12.201.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
@@ -117,7 +127,8 @@ on the live site.
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
 3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: smooth moves between pages
-   (5.14, demo being made for Toby to try), then table looks (5.11). Each needs a design shown first.
+   (5.14, demo with Toby, see `docs/handoff/page-moves/README.md`), then table looks (5.11, design
+   first).
 
 ## Watch out
 
