@@ -122,10 +122,11 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   Cards slide into any order (`_live/SlideRow.tsx`). The chance never says 0% or 100% unless that's
   certain (`chanceText` in `src/lib/poker-odds.ts`): 0% only ever meant that none of the 4,000 pretend
   deals was won.
-- [ ] **5.16 Better corner icons (S-M, Toby's list, 23 December).** The big faint icons in the corners
+- [x] **5.16 Better corner icons (S-M, Toby's list, 23 December).** The big faint icons in the corners
   of tiles are "very basic". Toby then asked for the titles and descriptions to be improved first, and
   for better subjects rather than tidier versions of the old ones. New words and thirty pictures were
-  sent on 23 December; building waits for a yes. `docs/handoff/corner-icons/README.md`.
+  sent on 23 December. Toby asked for a proper picture generator, then left the choice of look to Claude.
+  Built and checked on `december-improvements` as 2.12.206, not live yet. `docs/handoff/corner-icons/README.md`.
 
 ---
 

@@ -299,7 +299,7 @@ export default function CreateGamePage() {
       ? `Ticked the ${selectedPlayers.length} who said they're in`
       : null;
 
-  // Once last time's setup is loaded, Start Session shows right beside it.
+  // Once last time's setup is loaded, Start Game shows right beside it.
   const [lastLoaded, setLastLoaded] = useState(false);
   const applyLastSetup = () => {
     if (!lastSetup) return;

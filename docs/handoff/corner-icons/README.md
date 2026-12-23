@@ -1,6 +1,7 @@
 # Better corner icons (5.16): new words first, then new pictures
 
-Sent to Toby on 23 December 2026. **Nothing is in the app yet. It needs Toby's yes first.**
+**Built on 23 December 2026 as 2.12.206** (on `december-improvements` until Toby says "push it"). Toby left the choice of
+look to Claude: glossy 3D, tied to the app's neon. The hand drawings below were an earlier try and aren't used.
 
 **Toby's answer, the same day:** "Images aren't quite as good as I was hoping for. Can you setup comfy UI on my
 computer or something that will let you generate better images". Nothing was said against the words. So the
@@ -168,14 +169,25 @@ So it's **glossy 3D, tied to the app's neon**, and that answer covers how it loo
 - `make.py neon 1024 1,2 <names>` makes them in one house style: a stylised 3D render, like a hero item in a good
   mobile game. The gremlin and the heart were redone because one was too gritty and the other looked like an emoji.
 - `finish.py neon name=neon-<seed>` then lights every one the same way: a neon edge along the right and top in the tile's
-  own colour, a hint of it in the shadows, and a soft glow behind. That's what makes them belong to the app.
+  own colour, a hint of it in the shadows, and a soft glow behind. That's what makes them belong to the app. Add `!` if
+  the picture runs off the right-hand edge (`sleeve`) or `_` if it runs off the bottom (`shades`).
+- `parts.py seats`, `stamps`, `chip 1` and `moth` put separately made parts together: exactly 2 to 10 chairs round a
+  table, 0 to 10 chips on a loyalty card, one clean chip for the "Usual night" stacks, and a wallet with the paper
+  taken out.
+- `export.py neon <project folder>` saves them all as small WebP files and writes their sizes down.
 - The full-size originals are in `E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.
 
-**Measured** again with the glossy pictures on Home, Stats and Past Sessions, at the same seven sizes: every word passes.
+**Picked, by seed (all in the `neon` look):** safe 2, lamp 2, shades 3_, summit 2, moth 2 (then `parts.py moth`), pizza 1,
+hourglass 1, sleeve 2!, house 1, gremlin 2, heap 1, aces 2, notes 2, printer 2, pit 2, chair 1, jolt 2, flag 2, belt 2,
+slots 2, hedge 2, loaf 2, heater 2, patch 1, lazarus 4, iced 1, ladder 2. Parts: table 2, seatfront 2, seatback 2, chip 1,
+chipface 2, card 2.
 
-**Putting them in the app:** save as WebP about 400px wide, roughly 20 to 40 KB each. The full-size pictures are 250 to 400 KB
-each, far too heavy for a phone. The three with real numbers (`chairs`, `rack`, `stamps`) need their parts made
-separately (one chair, one stack, one stamp) and put together by the component.
+**Measured** on the finished pages: 1,582 words at seven widths, 320 to 1440, with the longest text likely. All pass. Wait
+until the page has stopped moving before measuring, or the photo is of the wrong card.
+
+**In the app:** `src/components/Picture.tsx` shows one, `src/lib/pictures.ts` knows their names, and the layouts and fades
+are in `src/app/globals.css` (`.tile-picture`, `.award-picture`, `.plaque-picture`, `.belt-picture`, `.chip-rack`). A test
+checks that every file exists at its stated size. A changed picture needs a new name, or phones keep the old one for a week.
 
 ## Drawing rules
 
@@ -183,20 +195,6 @@ separately (one chair, one stack, one stamp) and put together by the component.
   the object needs it: red hearts, pizza, green felt. Gold is for winners.
 - Nothing may stick out of the picture's own box, because the fade cuts it off.
 - They may move once as they come into view, and not at all with animations turned off. Never animate a blur.
-
-## Building it
-
-1. **Keep the award words in one list.** Today they're in `src/lib/leaderboard-data.ts`,
-   `src/components/home/lifetime-stats.ts` and `src/app/recap/[year]/page.tsx`, which is how they drifted apart.
-2. **Make the pictures into files** with a script, as `scripts/draw-festive.mjs` does. The award row draws every
-   card twice, so drawings inside the page would add thousands of parts to it.
-3. **Three show real numbers**, so they have to be components: `chairs`, `rack` and `stamps`. Their gradients
-   need ids of their own on every copy (`useId`), or two tiles will share one.
-4. **A picture file can't use the app's font.** Lettering inside the pictures (£, 777, JACKPOT, SOLD, R.I.P., the
-   cards) has to be turned into shapes.
-5. From 640px up, the Leaderboards picture takes the medallion's place on the left, because the Head-to-head
-   button is on the right.
-6. Leave the award row's drag wiring alone (`AGENTS.md`).
 
 ## Where the code is
 

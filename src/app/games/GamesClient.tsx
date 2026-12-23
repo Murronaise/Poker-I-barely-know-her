@@ -7,7 +7,6 @@ import {
   History,
   Users,
   Clock,
-  CalendarDays,
   ChevronRight,
   Crown,
   Search,
@@ -26,11 +25,11 @@ import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
 import StatTile from "@/components/StatTile";
 import OverlappingCards from "@/components/icons/OverlappingCards";
-import PotBucket from "@/components/icons/PotBucket";
+import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
 import { formatCurrency } from "@/lib/format";
-import { averageDuration, busiestWeekday } from "@/lib/session-habits";
+import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
 import {
@@ -109,17 +108,39 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   }, [selectId]);
 
   const summary = useMemo(() => {
+    const total = games.length;
+    const since = firstYear(games);
+    const pot = games.reduce((sum, g) => sum + g.totalPot, 0);
     const busiest = busiestWeekday(games);
     return [
-    { label: "Total Sessions", value: String(games.length), icon: OverlappingCards, hue: "blue" as const },
-    {
-      label: "Lifetime Pot",
-      value: formatCurrency(games.reduce((sum, g) => sum + g.totalPot, 0)),
-      icon: PotBucket,
-      hue: "cyan" as const,
-    },
-    { label: "Avg Duration", value: averageDuration(games) ?? "–", icon: Clock, hue: "blue" as const },
-    { label: "Most Active Day", value: busiest?.day ?? "–", icon: CalendarDays, hue: "blue" as const },
+      {
+        label: "Game nights",
+        value: String(total),
+        caption: since ? `since ${since}` : "none yet",
+        picture: "lamp" as const,
+        hue: "blue" as const,
+      },
+      {
+        label: "Total pot",
+        value: formatCurrency(pot),
+        caption: total > 0 ? `${formatCurrency(pot / total)} a night` : "none yet",
+        picture: "safe" as const,
+        hue: "cyan" as const,
+      },
+      {
+        label: "A night lasts",
+        value: averageDuration(games) ?? "–",
+        caption: "on average",
+        picture: "hourglass" as const,
+        hue: "blue" as const,
+      },
+      {
+        label: "Usual night",
+        value: busiest?.day ?? "–",
+        caption: busiest ? `${busiest.nights} of ${total} night${total === 1 ? "" : "s"}` : "none yet",
+        picture: <ChipRack nights={nightsByWeekday(games)} lit={busiest ? weekdayIndex(busiest.day) : -1} />,
+        hue: "blue" as const,
+      },
     ];
   }, [games]);
 
@@ -175,7 +196,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
         <PageTitle
           icon={<OverlappingCards size={24} />}
           eyebrow="The card room"
-          title="Game Sessions"
+          title="Game Nights"
           subtitle="Every night we've played, newest first."
         />
 
@@ -235,7 +256,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 shrink-0">
         {summary.map((s) => (
-          <StatTile key={s.label} label={s.label} value={s.value} icon={s.icon} hue={s.hue} ready={loaded} />
+          <StatTile key={s.label} label={s.label} value={s.value} caption={s.caption} picture={s.picture} hue={s.hue} ready={loaded} />
         ))}
       </div>
 
@@ -257,7 +278,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
               />
             </div>
             <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">
-              {filteredGames.length} sessions
+              {filteredGames.length} night{filteredGames.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -413,7 +434,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           })) : (
             <div className="flex flex-col items-center justify-center py-12 text-white/55">
               <Search size={48} className="mb-4 opacity-20" />
-              <p className="text-sm font-bold tracking-widest uppercase">No sessions found</p>
+              <p className="text-sm font-bold tracking-widest uppercase">No nights found</p>
               <p className="text-xs text-white/60 mt-1">Try adjusting your search filters.</p>
             </div>
           )}

@@ -63,7 +63,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
   return (
     <aside
       style={{ "--rise-delay": `${riseDelayMs}ms` } as CSSProperties}
-      aria-label="Recent sessions"
+      aria-label="Recent nights"
       className="rise-in flex flex-col bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 min-h-0 max-h-[420px] max-md:max-h-none lg:max-h-none"
     >
       <div className="flex items-center justify-between mb-3 shrink-0">

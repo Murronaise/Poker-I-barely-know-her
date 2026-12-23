@@ -63,7 +63,7 @@ export default function PersonalBests({
           <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
             {longestWinStreak}{" "}
             <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
-              session{longestWinStreak === 1 ? "" : "s"}
+              night{longestWinStreak === 1 ? "" : "s"}
             </span>
           </p>
         </Plaque>
@@ -71,7 +71,7 @@ export default function PersonalBests({
           <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
             {longestLossStreak}{" "}
             <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
-              session{longestLossStreak === 1 ? "" : "s"}
+              night{longestLossStreak === 1 ? "" : "s"}
             </span>
           </p>
         </Plaque>

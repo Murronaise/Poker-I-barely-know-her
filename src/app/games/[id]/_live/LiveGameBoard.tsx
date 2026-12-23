@@ -144,7 +144,7 @@ export default function LiveGameBoard({
     if (restored) {
       return restored.events.map((e) => ({ ...e, ts: new Date(e.ts) }));
     }
-    return [{ id: 0, type: "start", label: "Session started", ts: new Date() }];
+    return [{ id: 0, type: "start", label: "Game started", ts: new Date() }];
   });
   const nextEventId = useRef(
     restored ? Math.max(0, ...restored.events.map((e) => e.id)) + 1 : 1,

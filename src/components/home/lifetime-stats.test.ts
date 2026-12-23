@@ -33,7 +33,7 @@ describe("dashboard award cards agree with the leaderboards", () => {
     expect(card.player).toBe("Bob");
     expect(card.player).toBe(computeLeaderboardCategories(games)["the-shark"].rows[0].player);
     expect(card.runnerUp).toEqual({ name: "Ann", value: "63%" });
-    expect(card.lead).toBe("+<1% over runner-up");
+    expect(card.lead).toBe("<1% ahead");
   });
 
   it("breaks a real tie the same way as the board", () => {
@@ -42,6 +42,6 @@ describe("dashboard award cards agree with the leaderboards", () => {
     for (const card of computeMetrics(computeLifetimeStats(games), games)) {
       expect(card.player).toBe(boards[card.categorySlug].rows[0].player);
     }
-    expect(sharkCard(games).lead).toBe("tied — Amy biggest profit");
+    expect(sharkCard(games).lead).toBe("tied, but Amy's won more");
   });
 });

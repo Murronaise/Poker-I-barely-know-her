@@ -1,18 +1,15 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { Users } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
-import OverlappingCards from "@/components/icons/OverlappingCards";
-import PotBucket from "@/components/icons/PotBucket";
-import PotBucketFull from "@/components/icons/PotBucketFull";
 import { formatCurrency } from "@/lib/format";
+import { firstYear } from "@/lib/session-habits";
 import { ConsoleHeader } from "./console-kit";
 
 type Props = {
   games: HistoricalGame[];
-  /** Games have been fetched (sessions, volume, biggest pot are real). */
+  /** Games have been fetched (nights, total and biggest pot are real). */
   loaded: boolean;
   /** The Players count has been resolved (seed roster + registered extras). */
   playersLoaded: boolean;
@@ -32,30 +29,31 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
   }, [games]);
 
   // Each tile has its own `ready` flag. Until it is true the tile shows a
-  // skeleton and a "loading" aria-label, so no 0 / £0.00 / "No sessions"
+  // skeleton and a "loading" aria-label, so no 0 / £0.00 / "none yet"
   // is ever rendered or announced for data that simply hasn't arrived yet.
   // A zero only appears once the data has loaded and is genuinely empty.
   const headlineStats = useMemo(() => {
     const biggest = biggestGame;
+    const since = firstYear(games);
     return [
       {
-        label: "Sessions",
-        caption: "game nights",
+        label: "Game nights",
+        caption: since ? `since ${since}` : "none yet",
         ready: loaded,
         value: String(games.length),
-        icon: OverlappingCards,
+        picture: "lamp" as const,
         hue: "blue" as const,
         href: "/games",
         ariaLabel: loaded
-          ? `${games.length} sessions tracked. Open games list.`
-          : "Sessions loading. Open games list.",
+          ? `${games.length} game nights${since ? ` since ${since}` : ""}. Open the list.`
+          : "Game nights loading. Open the list.",
       },
       {
-        label: "Total Pot",
-        caption: "all time",
+        label: "Total pot",
+        caption: games.length > 0 ? `${formatCurrency(totalVolume / games.length)} a night` : "none yet",
         ready: loaded,
         value: formatCurrency(totalVolume),
-        icon: PotBucket,
+        picture: "safe" as const,
         hue: "cyan" as const,
         href: "/stats",
         ariaLabel: loaded
@@ -64,10 +62,10 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
       },
       {
         label: "Players",
-        caption: "on the roster",
+        caption: "on the books",
         ready: playersLoaded,
         value: String(totalPlayerCount),
-        icon: Users,
+        picture: "shades" as const,
         hue: "violet" as const,
         href: "/players",
         ariaLabel: playersLoaded
@@ -75,18 +73,18 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
           : "Players loading. Open roster.",
       },
       {
-        label: "Biggest Pot",
-        caption: biggest ? biggest.date : "no sessions yet",
+        label: "Biggest pot",
+        caption: biggest ? biggest.date : "none yet",
         ready: loaded,
         value: biggest ? formatCurrency(biggest.totalPot) : "£0.00",
-        icon: PotBucketFull,
+        picture: "summit" as const,
         hue: "orange" as const,
         href: biggest ? `/games/history/${biggest.id}` : "/games",
         ariaLabel: !loaded
-          ? "Biggest pot loading. Open games list."
+          ? "Biggest pot loading. Open the list."
           : biggest
-            ? `Biggest pot ${formatCurrency(biggest.totalPot)} on ${biggest.date}. Open that session.`
-            : "No sessions",
+            ? `Biggest pot ${formatCurrency(biggest.totalPot)} on ${biggest.date}. Open that night.`
+            : "No nights yet",
       },
     ];
   }, [games, loaded, playersLoaded, totalVolume, totalPlayerCount, biggestGame]);
@@ -119,7 +117,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
               label={s.label}
               value={s.value}
               caption={s.caption}
-              icon={s.icon}
+              picture={s.picture}
               hue={s.hue}
               href={s.href}
               ariaLabel={s.ariaLabel}

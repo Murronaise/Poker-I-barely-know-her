@@ -32,7 +32,7 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
         </h2>
       </div>
       <p className="text-sm md:text-base text-white/60 max-w-xl">
-        This is the home game&apos;s tracker. It keeps every session, buy-in, cash-out and
+        This is the home game&apos;s tracker. It keeps every night, buy-in, cash-out and
         settlement in one place, so you can see your results, who owes who, and how you stack
         up on the leaderboards. Your stats and charts appear here after your first session.
       </p>

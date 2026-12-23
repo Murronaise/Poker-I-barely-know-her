@@ -29,7 +29,7 @@ export function noActionsReason(ev: GameEvent): string {
     case "level":
       return "Blind levels can't be reversed from the log, because the clock has already moved on. Use the gear on the timer to set the blinds you want.";
     case "start":
-      return "The start of the session can't be changed.";
+      return "The start of the night can't be changed.";
     case "seats":
       return "A seat draw can't be undone. Draw again from the Seats button instead.";
     case "undo":

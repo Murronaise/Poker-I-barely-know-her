@@ -69,7 +69,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
   ];
 
   const ariaParts = [
-    `Your stats: lifetime ${formatMoney(me.netLifetime, { signed: true })} over ${me.sessions} session${me.sessions === 1 ? "" : "s"}`,
+    `Your stats: lifetime ${formatMoney(me.netLifetime, { signed: true })} over ${me.sessions} night${me.sessions === 1 ? "" : "s"}`,
     last ? `last result ${formatMoney(last.net, { signed: true })}` : null,
     results.length ? `won ${wins} of last ${results.length}` : null,
   ].filter(Boolean);

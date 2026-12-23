@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.206",
+    date: "December 23, 2026",
+    summary: "New pictures, clearer words",
+    items: [
+      { type: "feature", category: "Design", text: "The plain corner icons are gone. Every tile, award and leaderboard has its own 3D picture instead, from an open safe for the total pot to the Food Gremlin himself." },
+      { type: "feature", category: "Design", text: "Some pictures show real numbers: a chair for every seat we usually fill, a stack of chips for each day we play, and a stamp on your card for every night you turn up." },
+      { type: "improvement", category: "Awards", text: "Three awards have better names. Bread Winner is now Breadwinner, Mortgage Material is Second Mortgage, and The Pit is Rock Bottom. Some of the others have better jokes." },
+      { type: "improvement", category: "Stats", text: "The tiles say what they mean. \"7p\" is now \"7 players\", and the small print tells you something new, like what an average night comes to." },
+      { type: "improvement", category: "Design", text: "A game night is now called a night everywhere, not a session on some pages and a game on others." },
+    ],
+  },
+  {
     version: "2.12.205",
     date: "December 23, 2026",
     summary: "Your hand, laid out in order",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageDuration, busiestWeekday } from "./session-habits";
+import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "./session-habits";
 
 describe("averageDuration", () => {
   it("averages the recorded lengths", () => {
@@ -9,6 +9,28 @@ describe("averageDuration", () => {
     expect(averageDuration([{ duration: "3h 00m" }, { duration: "" }, { duration: "0h 00m" }])).toBe("3h 00m");
     expect(averageDuration([{ duration: "unknown" }])).toBeNull();
     expect(averageDuration([])).toBeNull();
+  });
+});
+
+describe("firstYear", () => {
+  it("is the year of the earliest night, whatever order they come in", () => {
+    expect(firstYear([{ date: "4 Dec 2026" }, { date: "31 Dec 2020" }, { date: "1 May 2026" }])).toBe(2020);
+  });
+  it("is null when there are no nights, or no readable dates", () => {
+    expect(firstYear([])).toBeNull();
+    expect(firstYear([{ date: "soon" }])).toBeNull();
+  });
+});
+
+describe("nightsByWeekday", () => {
+  it("counts Monday first and Sunday last", () => {
+    // Friday, Saturday, Friday, Sunday.
+    const games = [{ date: "4 Dec 2026" }, { date: "29 Aug 2026" }, { date: "1 May 2026" }, { date: "1 Mar 2026" }];
+    expect(nightsByWeekday(games)).toEqual([0, 0, 0, 0, 2, 1, 1]);
+    expect(nightsByWeekday(games)[weekdayIndex("Friday")]).toBe(2);
+  });
+  it("puts each day in its place", () => {
+    expect(["Monday", "Friday", "Sunday"].map(weekdayIndex)).toEqual([0, 4, 6]);
   });
 });
 

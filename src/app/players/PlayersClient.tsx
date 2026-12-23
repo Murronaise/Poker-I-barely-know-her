@@ -101,7 +101,7 @@ const sortOptions: { key: SortKey; label: string }[] = [
   { key: "name", label: "A → Z" },
   { key: "profit", label: "Profit" },
   { key: "winRate", label: "Win %" },
-  { key: "sessions", label: "Sessions" },
+  { key: "sessions", label: "Nights" },
 ];
 
 const formatProfit = (p: number) => formatCurrency(p, true);
@@ -510,7 +510,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </div>
                           </div>
                           <div className="text-right shrink-0 pl-3 border-l border-white/10">
-                            <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Sessions</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Nights</p>
                             <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
                           </div>
                         </div>

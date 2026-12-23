@@ -60,7 +60,7 @@ export function FormCard({
           <Skeleton className="h-8" />
         </div>
       ) : !last ? (
-        <p className="text-sm text-white/60 mt-2">No sessions yet.</p>
+        <p className="text-sm text-white/60 mt-2">No nights yet.</p>
       ) : (
         <>
           <Link
@@ -80,7 +80,7 @@ export function FormCard({
           <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black tracking-widest uppercase text-white/55 mb-1.5">
-                Last {recent.length} session{recent.length === 1 ? "" : "s"}
+                Last {recent.length} night{recent.length === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-1.5">
                 {chrono.map((s, i) => (

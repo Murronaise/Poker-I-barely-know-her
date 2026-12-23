@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 15:10 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 15:25 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -20,8 +20,8 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: 2.12.204 (table looks) and 2.12.205 (Hand Helper). Both need
-Toby's "push it". There's no database change.
+On `december-improvements`, **not pushed**: 2.12.204 (table looks), 2.12.205 (Hand Helper) and 2.12.206 (new
+pictures and words). All need Toby's "push it". There's no database change.
 
 ## Table looks (5.11, 2.12.204)
 
@@ -53,14 +53,22 @@ The chance counts everyone still at the table, so it reads low until you tap −
 Undo after moving cards; covered cards; Hold'em; a player's own phone; 320, 360 and 412 wide; and
 animations off. **Not checked:** a real finger on a real phone.
 
-## Corner icons (5.16): waiting for Toby to pick a look
+## New pictures and words (5.16, 2.12.206)
 
-Toby liked "real things" best of three styles, then asked for better subjects, and for the titles and
-descriptions to be improved before the pictures. Both went over together on 23 December: new words for
-the tiles and awards, and thirty hand-drawn pictures. Toby had nothing against the words but hoped for better
-pictures, and asked for ComfyUI. It's installed in `E:\ComfyUI`, works well, and made ten of the pictures in two
-looks, glossy 3D and realistic photo. **Nothing is built.** Every word, how to make the pictures, the
-measurements and a build plan: `docs/handoff/corner-icons/README.md`.
+Toby handed over the choice: "Go with whatever you think looks best. If it doesn't quite fit the design language of
+the app redo it". So: **glossy 3D pictures with a neon edge in each tile's own colour**, made with ComfyUI on Toby's
+computer, and the new words agreed on 23 December. Built and saved on `december-improvements`, shown to Toby, not pushed.
+How to make or change a picture, and every word: `docs/handoff/corner-icons/README.md`.
+
+- **48 small files** in `public/pictures` (34 KB each on average). Three kinds show real numbers: chairs at the table (2 to
+  10), stamps on a loyalty card (0 to 10), and stacks of chips for each day (`src/components/ChipRack.tsx`).
+- **Every award's words are in one list,** `src/lib/award-list.ts`. (`src/lib/awards.ts` is the yearly awards night, a
+  different thing.)
+- **"Session" is now "night"** everywhere people read it, except the page name "Past Sessions" and being logged in.
+
+**Checked on the private copy:** 1,582 words on Home, Stats, Past Sessions, a player, all 15 boards and the champions card,
+at seven widths from 320 to 1440 with the longest text likely: all easy to read, none cut short. Looked at by eye at 320,
+412, 768 and 1280. Tests, types, lint and the build pass. **Not checked:** a real phone, or an iPhone.
 
 ## Page slides (5.14, 2.12.202 and 2.12.203)
 
@@ -148,7 +156,6 @@ on the live site.
 ## Waiting on Toby
 
 - "Push it" for 2.12.204 and 2.12.205.
-- Which look for the tile pictures (5.16): glossy 3D or realistic photo.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -174,7 +181,7 @@ on the live site.
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
 2. Once Toby says "push it", push 2.12.204 and 2.12.205 together, then check the live site signed out.
-3. Once Toby picks a look, make the rest of the set, show it, then build it from `docs/handoff/corner-icons/README.md` as
+3. After a "push it", check the new pictures and words on the live site. Built from `docs/handoff/corner-icons/README.md` as
    2.12.206. Ask before pushing.
 4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 

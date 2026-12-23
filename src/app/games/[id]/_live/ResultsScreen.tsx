@@ -46,13 +46,13 @@ export function NoPlayersScreen() {
           <Users className="text-[#39FF14]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
-        <p className="text-white/85 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
+        <p className="text-white/85 mb-6 text-base">This game has no players yet. Set up a new one to start tracking.</p>
         <Link
           href="/games/create"
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
-          Configure Session
+          Set Up a Game
         </Link>
       </div>
     </main>

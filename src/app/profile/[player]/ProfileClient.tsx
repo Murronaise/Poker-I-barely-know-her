@@ -11,7 +11,6 @@ import RankMedal from "@/components/RankMedal";
 import {
   Camera,
   Calendar,
-  PoundSterling,
   Pizza,
   ChevronRight,
   X,
@@ -24,7 +23,6 @@ import {
   Flame,
   CalendarCheck,
   Spade,
-  Target,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
@@ -58,6 +56,7 @@ import { useAvatarUpload } from "./_profile/useAvatarUpload";
 import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
 import { HatRoom, NightHat } from "@/components/festive/Festive";
+import { stampsPicture } from "@/lib/pictures";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -523,10 +522,10 @@ export default function ProfileClient({
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
               <StatTile
-                label={playerSessions.length === 1 ? "Night" : "Nights"}
+                label="Turned up"
                 value={String(playerSessions.length)}
-                caption="played"
-                icon={Spade}
+                caption={`out of ${games.length} night${games.length === 1 ? "" : "s"}`}
+                picture={stampsPicture(playerSessions.length)}
                 hue="blue"
                 ready={loaded}
               />
@@ -534,23 +533,23 @@ export default function ProfileClient({
                 label="Win rate"
                 value={`${winRatePct}%`}
                 caption={`${winsCount} of ${playerSessions.length} won`}
-                icon={Target}
+                picture="aces"
                 hue="green"
                 ready={loaded}
               />
               <StatTile
-                label="Avg buy-in"
+                label="Buy-in"
                 value={formatMoney(avgBuyIn)}
-                caption="per night"
-                icon={PoundSterling}
+                caption="on average"
+                picture="notes"
                 hue="cyan"
                 ready={loaded}
               />
               <StatTile
-                label="Food"
+                label="Food bill"
                 value={formatMoney(totalFoodSpend)}
                 caption="all nights"
-                icon={Pizza}
+                picture="pizza"
                 hue="pink"
                 ready={loaded}
               />
@@ -610,7 +609,7 @@ export default function ProfileClient({
             ticket stub: the date on a torn-off stub, the money on the body. */}
         <Reveal i={4}>
         <CollapsibleSection
-          title="Recent Sessions"
+          title="Recent Nights"
           icon={<Calendar className="text-[#39FF14]" size={18} />}
           rightSlot={
             <Link
@@ -625,7 +624,7 @@ export default function ProfileClient({
         >
           {playerSessions.length === 0 ? (
             <div className="py-8 text-center text-white/60 text-xs font-bold tracking-widest uppercase">
-              No tracked sessions yet
+              No nights yet
             </div>
           ) : (
             <ul className="flex flex-col gap-2">

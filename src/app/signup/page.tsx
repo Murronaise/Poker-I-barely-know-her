@@ -263,7 +263,7 @@ export default function SignupPage() {
       backLabel="Back to Home"
       plaque={confirmationSent ? "Your key's in the post" : "New member"}
       title={confirmationSent ? "Check your email" : "Create Account"}
-      subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and track your sessions"}
+      subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and see your nights"}
       emblem={confirmationSent ? "mail" : "key"}
       slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
       footer={
@@ -308,12 +308,12 @@ export default function SignupPage() {
               nameHasHistory ? (
                 <p className="mt-2 text-xs text-[#39FF14] flex items-start gap-1.5">
                   <BadgeCheck size={12} className="mt-0.5 shrink-0" />
-                  <span>Found {historicalSessions} session{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
+                  <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-white/55 flex items-start gap-1.5">
                   <Info size={12} className="mt-0.5 shrink-0" />
-                  <span>No history found for this name yet. Your stats will appear after your first session.</span>
+                  <span>No history found for this name yet. Your stats will appear after your first night.</span>
                 </p>
               )
             )}

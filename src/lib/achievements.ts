@@ -310,7 +310,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "first-blood",
     name: "First Blood",
-    description: "Win your first ever session.",
+    description: "Win your first ever night.",
     iconKey: "Trophy",
     theme: "yellow",
     evaluate: evalFirstBlood,
@@ -318,7 +318,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "hat-trick",
     name: "Hat Trick",
-    description: "Win three sessions in a row.",
+    description: "Win three nights in a row.",
     iconKey: "Flame",
     theme: "orange",
     evaluate: evalHatTrick,
@@ -326,7 +326,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "five-timer",
     name: "Five-Timer",
-    description: "Win five sessions in a row.",
+    description: "Win five nights in a row.",
     iconKey: "Sparkles",
     theme: "purple",
     evaluate: evalFiveTimer,
@@ -334,7 +334,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "big-spender",
     name: "Big Spender",
-    description: "Buy in for £50 or more in a single session.",
+    description: "Buy in for £50 or more in a single night.",
     iconKey: "Coins",
     theme: "cyan",
     evaluate: evalBigSpender,
@@ -350,7 +350,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "iron-stomach",
     name: "Iron Stomach",
-    description: "Play 10 tracked sessions.",
+    description: "Play 10 nights.",
     iconKey: "Timer",
     theme: "blue",
     evaluate: evalIronStomach,
@@ -358,7 +358,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "centurion",
     name: "Centurion",
-    description: "Play 25 tracked sessions.",
+    description: "Play 25 nights.",
     iconKey: "Crown",
     theme: "yellow",
     evaluate: evalCenturion,
@@ -366,7 +366,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "in-the-black",
     name: "In The Black",
-    description: "Get your lifetime total above £0 after 5+ sessions.",
+    description: "Get your lifetime total above £0 after 5+ nights.",
     iconKey: "TrendingUp",
     theme: "green",
     evaluate: evalInTheBlack,
@@ -374,7 +374,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "comeback-kid",
     name: "Comeback Kid",
-    description: "Lose your first session, then climb above £0 after 5+ sessions.",
+    description: "Lose your first night, then climb above £0 after 5+ nights.",
     iconKey: "Award",
     theme: "purple",
     evaluate: evalComebackKid,
@@ -390,7 +390,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "the-tank",
     name: "The Tank",
-    description: "Lose three sessions in a row.",
+    description: "Lose three nights in a row.",
     iconKey: "Skull",
     theme: "red",
     evaluate: evalTank,
@@ -398,7 +398,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "grand-slam",
     name: "Grand Slam",
-    description: "Net £100 or more in a single session.",
+    description: "Net £100 or more in a single night.",
     iconKey: "Zap",
     theme: "yellow",
     evaluate: evalGrandSlam,
@@ -406,7 +406,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "bad-beat",
     name: "Bad Beat",
-    description: "Net £50 or worse in a single session.",
+    description: "Net £50 or worse in a single night.",
     iconKey: "TrendingDown",
     theme: "red",
     evaluate: evalBadBeat,
@@ -414,7 +414,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "death-march",
     name: "Death March",
-    description: "Lose five sessions in a row.",
+    description: "Lose five nights in a row.",
     iconKey: "Skull",
     theme: "purple",
     evaluate: evalDeathMarch,
@@ -422,7 +422,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "the-regular",
     name: "The Regular",
-    description: "Play 50 tracked sessions.",
+    description: "Play 50 nights.",
     iconKey: "Swords",
     theme: "blue",
     evaluate: evalTheRegular,
@@ -430,7 +430,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "dinners-on-me",
     name: "Dinner's On Me",
-    description: "Spend more on food than you bought in for, in a single session.",
+    description: "Spend more on food than you bought in for, in a single night.",
     iconKey: "Pizza",
     theme: "yellow",
     evaluate: evalDinnersOnMe,
@@ -438,7 +438,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "steady-hand",
     name: "Steady Hand",
-    description: "Finish within £1 of break-even in three separate sessions.",
+    description: "Finish within £1 of break-even on three different nights.",
     iconKey: "Target",
     theme: "cyan",
     evaluate: evalSteadyHand,
@@ -454,7 +454,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "marathon-man",
     name: "Marathon Man",
-    description: "Play 100 tracked sessions.",
+    description: "Play 100 nights.",
     iconKey: "Crown",
     theme: "orange",
     evaluate: evalMarathonMan,
@@ -462,7 +462,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "clean-sweep",
     name: "Clean Sweep",
-    description: "Win every session you played in a calendar year (3+ sessions).",
+    description: "Win every night you played in a calendar year (3+ nights).",
     iconKey: "Medal",
     theme: "green",
     evaluate: evalCleanSweep,

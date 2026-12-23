@@ -10,8 +10,9 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Trophy, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import RankMedal from "@/components/RankMedal";
+import Picture from "@/components/Picture";
 import { SkeletonCard } from "@/components/Skeleton";
 import { formatMoney } from "@/lib/money";
 import { currentSeasonIds, computeSeason, parseSeasonId, MIN_NIGHTS_FOR_CHAMPION } from "@/lib/seasons";
@@ -66,22 +67,15 @@ export default function SeasonRace({
           className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
           style={{ background: "linear-gradient(90deg, transparent, rgba(250,204,21,0.9) 30%, rgba(255,255,255,0.85) 50%, rgba(250,204,21,0.9) 70%, transparent)" }}
         />
-        {/* Oversized trophy watermark */}
-        <Trophy
-          aria-hidden
-          size={120}
-          strokeWidth={1}
-          className="absolute -right-6 -bottom-8 -rotate-12 pointer-events-none text-yellow-400/[0.06] transition-transform duration-700 group-hover:-rotate-6"
-        />
         <div className="relative flex items-center gap-2 mb-2">
-          <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/35 shrink-0">
-            <Trophy size={14} className="text-yellow-400" aria-hidden />
-          </div>
+          <span aria-hidden className="-my-2 -ml-1.5 w-14 min-[400px]:w-[68px] shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+            <Picture name="flag" eager className="w-full h-auto" />
+          </span>
           <div className="min-w-0">
             <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
             <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate">
               {season.label}
-              {season.months && <span className="max-[374px]:hidden"> · {season.months}</span>} · {left} day{left === 1 ? "" : "s"} left
+              {season.months && <span className="max-[383px]:hidden"> · {season.months}</span>} · {left} day{left === 1 ? "" : "s"} left
             </p>
           </div>
           <ArrowRight size={14} className="ml-auto text-white/55 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -117,7 +111,7 @@ export default function SeasonRace({
         </ol>
         {top.length > 1 && (
           <p className="relative text-xs text-white/60 mt-2 tabular-nums">
-            {formatMoney(leaderNet - top[1].net)} clear of 2nd · min {MIN_NIGHTS_FOR_CHAMPION} nights to lead
+            {formatMoney(leaderNet - top[1].net)} clear of 2nd · play {MIN_NIGHTS_FOR_CHAMPION} nights to qualify
           </p>
         )}
       </Link>

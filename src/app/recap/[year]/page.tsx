@@ -12,6 +12,7 @@ import SeasonChampions from "@/components/SeasonChampions";
 import { yearChampions } from "@/lib/seasons";
 import AwardsNight from "@/components/AwardsNight";
 import { computeAwards } from "@/lib/awards";
+import { AWARDS } from "@/lib/award-list";
 
 
 // Public data from the shared cache (src/lib/shared-data.ts); keep equal to
@@ -148,7 +149,7 @@ export default async function YearlyRecapPage({
             </h1>
 
             <p className="mt-4 text-sm md:text-base text-white/60 max-w-md">
-              <span className="text-white font-bold">{totalGames}</span> session{totalGames === 1 ? "" : "s"},{" "}
+              <span className="text-white font-bold">{totalGames}</span> night{totalGames === 1 ? "" : "s"},{" "}
               <span className="text-white font-bold">{uniquePlayers}</span> players and{" "}
               <span className="text-[#39FF14] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
               Here&rsquo;s how it went.
@@ -176,7 +177,7 @@ export default async function YearlyRecapPage({
             big
           />
           <NumberSlide
-            label="Sessions"
+            label="Nights"
             value={String(totalGames)}
             icon={<Activity className="text-[#39FF14]" size={16} />}
             tone="text-[#39FF14]"
@@ -206,7 +207,7 @@ export default async function YearlyRecapPage({
         <ChapterHeading kicker="The superlatives" title="Players of the year" icon={<Crown className="text-[#39FF14]" size={18} />} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
           <RecapCard
-            title="Money Printer"
+            title={AWARDS["overall-leader"].title}
             value={formatPence(moneyPrinter.netLifetime)}
             caption="net for the year"
             playerName={moneyPrinter.name}
@@ -224,16 +225,16 @@ export default async function YearlyRecapPage({
             icon={<TrendingUp className="rotate-180" size={16} />}
           />
           <RecapCard
-            title="Part of the Furniture"
+            title={AWARDS["the-grinder"].title}
             value={String(ironStomach.sessions)}
-            caption={`session${ironStomach.sessions === 1 ? "" : "s"} played`}
+            caption={`night${ironStomach.sessions === 1 ? "" : "s"} played`}
             playerName={ironStomach.name}
             avatarUrl={avatarMap[ironStomach.name]}
             tone="blue"
             icon={<Calendar size={16} />}
           />
           <RecapCard
-            title="Food Gremlin"
+            title={AWARDS["the-vacuum"].title}
             value={formatCurrency(foodie.food)}
             caption="eaten"
             playerName={foodie.name}

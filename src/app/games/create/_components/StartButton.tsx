@@ -1,6 +1,6 @@
 "use client";
 
-// "Start Session", used at the foot of the setup sheet and again right beside
+// "Start Game", used at the foot of the setup sheet and again right beside
 // "Same as last time", so a repeat of last game's setup is two taps.
 
 import { FlaskConical, Play } from "lucide-react";
@@ -29,7 +29,7 @@ export default function StartButton({
       }`}
     >
       {test ? <FlaskConical size={18} aria-hidden="true" /> : <Play fill="currentColor" size={18} aria-hidden="true" />}
-      {test ? "Start Test Session" : "Start Session"}
+      {test ? "Start Test Game" : "Start Game"}
     </button>
   );
 }

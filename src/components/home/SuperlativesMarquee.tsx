@@ -6,41 +6,8 @@ import Link from "next/link";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 import Sparkline from "@/components/Sparkline";
+import Picture from "@/components/Picture";
 import type { MetricCard } from "./lifetime-stats";
-
-// Scalloped rosette outline for the award seal: 16 bumps around a 48×48 box.
-const SEAL_PATH = (() => {
-  const points = 32;
-  const cx = 24;
-  const cy = 24;
-  const pts: string[] = [];
-  for (let i = 0; i < points; i++) {
-    const r = i % 2 === 0 ? 23 : 20.4;
-    const a = (Math.PI * 2 * i) / points - Math.PI / 2;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return `M${pts.join("L")}Z`;
-})();
-
-/** Rosette "seal" badge carrying the award's icon in its theme colour. */
-function AwardSeal({ Icon, rgb, iconClass }: { Icon: MetricCard["icon"]; rgb: string; iconClass: string }) {
-  return (
-    <div className="relative shrink-0 w-12 h-12" aria-hidden>
-      <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full overflow-visible transition-transform duration-700 group-hover:rotate-[22.5deg]">
-        <path
-          d={SEAL_PATH}
-          fill={`rgba(${rgb},0.14)`}
-          stroke={`rgba(${rgb},0.75)`}
-          strokeWidth={1}
-          strokeLinejoin="round"
-          style={{ filter: `drop-shadow(0 0 6px rgba(${rgb},0.45))` }}
-        />
-        <circle cx={24} cy={24} r={15.5} fill="#0E1117" fillOpacity={0.55} stroke={`rgba(${rgb},0.4)`} strokeWidth={0.75} strokeDasharray="1.5 2" />
-      </svg>
-      <Icon size={18} strokeWidth={2.25} className={`absolute inset-0 m-auto ${iconClass}`} />
-    </div>
-  );
-}
 
 type Props = {
   metrics: MetricCard[];
@@ -407,14 +374,10 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
                       style={{ background: `linear-gradient(90deg, transparent, rgba(${metric.themeRgb},0.9) 30%, rgba(255,255,255,0.85) 50%, rgba(${metric.themeRgb},0.9) 70%, transparent)` }}
                     />
-                    {/* Oversized engraved icon watermark — gives each award its own silhouette */}
-                    <metric.icon
-                      aria-hidden
-                      size={140}
-                      strokeWidth={1}
-                      className="absolute -right-9 -top-8 rotate-12 pointer-events-none transition-transform duration-700 group-hover:rotate-6 group-hover:scale-105"
-                      style={{ color: `rgba(${metric.themeRgb},0.07)` }}
-                    />
+                    {/* The award's own picture, behind the words */}
+                    <span aria-hidden className="award-picture">
+                      <Picture name={metric.picture} />
+                    </span>
                     {/* Foil shine that sweeps across on hover */}
                     <div
                       aria-hidden
@@ -422,27 +385,24 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent)" }}
                     />
 
-                    {/* Header: rosette seal + award number + title */}
-                    <div className="relative z-10 flex items-center gap-3">
-                      <AwardSeal Icon={metric.icon} rgb={metric.themeRgb} iconClass={metric.themeColor} />
-                      <div className="min-w-0">
-                        <p
-                          className="text-xs font-bold uppercase tracking-[0.2em] leading-none"
-                          style={{ color: `rgba(${metric.themeRgb},0.8)` }}
-                        >
-                          Award №{String((idx % metrics.length) + 1).padStart(2, "0")}
-                        </p>
-                        <h3
-                          className="mt-1 text-[15px] md:text-lg font-black uppercase tracking-wide leading-[1.1] text-white"
-                          style={{ textShadow: `0 0 18px rgba(${metric.themeRgb},0.45)` }}
-                        >
-                          {metric.title}
-                        </h3>
-                      </div>
+                    {/* Award number, title and what it's for, kept clear of the picture's middle */}
+                    <div className="over-picture relative z-10 min-h-[6.75rem] md:min-h-[7.25rem]">
+                      <p
+                        className="text-xs font-bold uppercase tracking-[0.2em] leading-none"
+                        style={{ color: `rgb(${metric.themeRgb})` }}
+                      >
+                        Award №{String((idx % metrics.length) + 1).padStart(2, "0")}
+                      </p>
+                      <h3
+                        className="mt-1 max-w-[64%] text-[15px] md:text-lg font-black uppercase tracking-wide leading-[1.1] text-white"
+                        style={{ textShadow: `0 1px 2px rgb(9 14 20 / 0.85), 0 0 18px rgba(${metric.themeRgb},0.45)` }}
+                      >
+                        {metric.title}
+                      </h3>
+                      <p className="mt-2 max-w-[61%] text-[13px] md:text-sm italic text-white/72 leading-snug text-pretty line-clamp-4">
+                        “{metric.subtext}”
+                      </p>
                     </div>
-                    <p className="relative z-10 mt-2 text-[13px] md:text-sm italic text-white/60 leading-snug line-clamp-2">
-                      “{metric.subtext}”
-                    </p>
 
                     {/* Winner's plinth: avatar + name + value */}
                     <div className="relative z-10 mt-3 flex items-center gap-3 rounded-xl bg-black/25 border border-white/[0.06] px-2.5 py-2">
@@ -498,7 +458,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                     <div className="mt-auto pt-3 relative z-10 flex items-end justify-between gap-3">
                       <div className="min-w-0">
                         <p
-                          className="text-xs font-bold tracking-wider uppercase truncate"
+                          className="text-xs font-bold tracking-wider uppercase truncate max-[359px]:whitespace-normal"
                           style={{ color: `rgba(${metric.themeRgb},0.9)` }}
                         >
                           {metric.lead}

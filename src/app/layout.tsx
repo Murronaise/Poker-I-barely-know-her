@@ -33,13 +33,13 @@ export const metadata: Metadata = {
   // Makes og:image / twitter:image URLs absolute, which WhatsApp needs.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Poker Tracker — Live Session Tracking",
+    default: "Poker Tracker — Live Game Nights",
     template: "%s | Poker Tracker",
   },
   description:
-    "A premium live session tracker for home poker games — buy-ins, blinds, payouts, and player superlatives.",
+    "A premium live tracker for home poker games — buy-ins, blinds, payouts, and player superlatives.",
   applicationName: "Poker Tracker",
-  keywords: ["poker", "tracker", "session", "buy-in", "leaderboard", "home game"],
+  keywords: ["poker", "tracker", "game night", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",
   // Private club site: keep it out of search engines. Link previews (share
   // images / Open Graph tags) are unaffected.

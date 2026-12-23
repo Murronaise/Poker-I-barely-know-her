@@ -123,7 +123,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
               if (e.target.value.length <= MAX_LENGTH) setNote(e.target.value);
             }}
             onBlur={persist}
-            placeholder="Private context for this session — who arrived late, what the table dynamic was, why a settlement got disputed…"
+            placeholder="Private context for this night — who arrived late, what the table dynamic was, why a settlement got disputed…"
             rows={5}
             className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
           />

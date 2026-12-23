@@ -267,7 +267,7 @@ export default function ChangelogPage() {
         <div className="mt-10 pt-6 border-t border-dashed border-white/10 text-center">
           <p className="font-mono text-xs text-white/50 tracking-widest uppercase">— end of log —</p>
           <p className="text-sm text-white/55 mt-2">
-            Built with precision for your poker sessions. Updates released regularly.
+            Built with precision for your poker nights. Updates released regularly.
           </p>
         </div>
       </div>

@@ -213,9 +213,9 @@ export default function LifetimeProfitChart({ players, games }: Props) {
           <Coins size={64} className="text-white" />
           <TrendingUp size={24} className="absolute -bottom-2 -right-2 text-[#39FF14]" />
         </div>
-        <p className="text-sm font-bold tracking-widest uppercase">No Session Data Yet</p>
+        <p className="text-sm font-bold tracking-widest uppercase">No Nights Yet</p>
         <p className="text-xs text-white/60 mt-2 text-center max-w-[250px]">
-          Play your first session to see player profit rankings here.
+          Play your first night to see player profit rankings here.
         </p>
       </div>
     );
@@ -341,7 +341,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
   // roughly how much) at a glance, but there's nothing for a screen reader to
   // announce. One sentence stands in for that at-a-glance read.
   const chartSummary = useMemo(() => {
-    if (chartData.length === 0) return "No session data yet.";
+    if (chartData.length === 0) return "No nights yet.";
     const sorted = [...chartData].sort((a, b) => b.profit - a.profit);
     const top = sorted[0];
     const bottom = sorted[sorted.length - 1];

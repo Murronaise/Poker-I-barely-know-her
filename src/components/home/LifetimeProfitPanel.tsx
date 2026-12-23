@@ -28,7 +28,7 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
                 Lifetime Profit
               </h2>
               <div className="text-sm text-white/55 mt-1 flex items-center gap-1">
-                <span>All sessions ·</span>
+                <span>All nights ·</span>
                 {loaded ? (
                   <span>{players.length} players</span>
                 ) : (

@@ -96,7 +96,7 @@ export default function TableAudit({
           />
         </div>
         <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
-          <span>Session</span>
+          <span>Night so far</span>
           <span className="font-mono text-white/70">{formatSessionTime(sessionSeconds)}</span>
         </div>
       </div>

@@ -483,7 +483,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   </div>
                 ))}
                 {editPlayers.length === 0 && (
-                  <p className="text-center text-xs text-white/55 py-4">No players in this session.</p>
+                  <p className="text-center text-xs text-white/55 py-4">No players on this night.</p>
                 )}
               </div>
             </div>

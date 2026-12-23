@@ -1,6 +1,7 @@
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency } from "./format";
 import { isWin, isLoss } from "./win-rule";
+import { AWARDS, FORM_WINDOW, type AwardSlug } from "./award-list";
 
 export type LeaderboardRow = {
   rank: number;
@@ -33,10 +34,7 @@ export type LeaderboardCategory = {
  */
 export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 
-/** "Purple Patch" looks at each player's last this-many sessions. */
-export const FORM_WINDOW = 5;
-
-export const leaderboardCategoryOrder: string[] = [
+export const leaderboardCategoryOrder: AwardSlug[] = [
   "overall-leader",
   "the-shark",
   "the-jackpot",
@@ -202,10 +200,10 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     winRateLabel,
   );
 
-  // 3. Mortgage Material (the-whale)
+  // 3. Second Mortgage (the-whale)
   const whaleRows = rankBy(playerStats, desc((p) => p.totalBuyIn), (p) => formatCurrency(p.totalBuyIn));
 
-  // 4. The Pit (the-tank) — lowest single-session net first
+  // 4. Rock Bottom (the-tank) — lowest single-session net first
   const tankRows = rankBy(playerStats, asc((p) => p.worstSingleNet), (p) => formatCurrency(p.worstSingleNet, true));
 
   // 5. Food Gremlin (the-vacuum)
@@ -223,7 +221,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   // 9. Hedge Fund — lifetime return on money bought in
   const hedgeRows = rankBy(rated, desc((p) => p.roi), (p) => pct(p.roi));
 
-  // 10. Bread Winner — average net per session
+  // 10. Breadwinner — average net per session
   const breadRows = rankBy(rated, desc((p) => p.avgNet), (p) => formatCurrency(p.avgNet, true));
 
   // 11. On a Heater — longest run of winning sessions (ties → more profit)
@@ -249,23 +247,40 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     (p) => plural(p.lossStreak, "night"),
   );
 
-  const minNote = `Minimum ${MIN_SESSIONS_FOR_RATE_AWARDS} sessions.`;
+  // The words come from the shared award list; only profit's board has its own.
+  const board = (
+    slug: AwardSlug,
+    metricLabel: string,
+    rows: LeaderboardRow[],
+    { signed, rated: needsNights }: { signed?: boolean; rated?: boolean } = {},
+  ): LeaderboardCategory => ({
+    slug,
+    title: AWARDS[slug].title,
+    subtitle: AWARDS[slug].line + (needsNights ? ` Minimum ${MIN_SESSIONS_FOR_RATE_AWARDS} nights.` : ""),
+    metricLabel,
+    ...(signed ? { signed } : {}),
+    rows,
+  });
   const cats: LeaderboardCategory[] = [
-    { slug: "overall-leader", title: "The Rich List", subtitle: "Total profit, top to bottom. Whoever's number one is the Money Printer.", metricLabel: "Profit", signed: true, rows: overallLeaderRows },
-    { slug: "the-shark", title: "Probably Cheating", subtitle: `Highest share of nights finished up. Statistically suspicious. ${minNote}`, metricLabel: "Win Rate", rows: sharkRows },
-    { slug: "the-jackpot", title: "Jackpot Night", subtitle: "Biggest profit in a single night. Still hasn't bought a round.", metricLabel: "Best Night", signed: true, rows: jackpotRows },
-    { slug: "the-hedge-fund", title: "Hedge Fund", subtitle: `Best return on every pound bought in. Should be running our pensions. ${minNote}`, metricLabel: "ROI", signed: true, rows: hedgeRows },
-    { slug: "the-bread-winner", title: "Bread Winner", subtitle: `Highest average profit per night. Puts food on the table — usually ours. ${minNote}`, metricLabel: "Avg / Night", signed: true, rows: breadRows },
-    { slug: "the-heater", title: "On a Heater", subtitle: "Longest run of winning nights in a row. Someone check the deck.", metricLabel: "Win Streak", rows: heaterRows },
-    { slug: "the-in-form", title: "Purple Patch", subtitle: `Profit over each player's last ${FORM_WINDOW} sessions. Past glories don't count here.`, metricLabel: `Last ${FORM_WINDOW}`, signed: true, rows: formRows },
-    { slug: "the-lazarus", title: "Lazarus", subtitle: "Biggest climb back from their lowest point. Rose from the dead, wallet first.", metricLabel: "Comeback", signed: true, rows: lazarusRows },
-    { slug: "the-rock", title: "Ice in the Veins", subtitle: `Smallest swings night to night. Results flatter than a pint left out overnight. ${minNote}`, metricLabel: "Spread", rows: rockRows },
-    { slug: "the-whale", title: "Mortgage Material", subtitle: "Most money bought in, all time. The bank manager is sweating.", metricLabel: "Total Invested", rows: whaleRows },
-    { slug: "the-tank", title: "The Pit", subtitle: "Worst loss in a single night. We don't talk about that night.", metricLabel: "Worst Loss", signed: true, rows: tankRows },
-    { slug: "the-cursed", title: "Walked Under a Ladder", subtitle: "Longest run of losing nights in a row. Has tried turning their chair round.", metricLabel: "Loss Streak", rows: cursedRows },
-    { slug: "the-vacuum", title: "Food Gremlin", subtitle: "Most spent on food, all time. Here for the pizza, stayed for the pizza.", metricLabel: "Food Spend", rows: vacuumRows },
-    { slug: "the-grinder", title: "Part of the Furniture", subtitle: "Most nights played. We've started forwarding their post here.", metricLabel: "Sessions", rows: grinderRows },
-    { slug: "the-maniac", title: "Cardiac Episode", subtitle: "Biggest gap between best and worst night. Someone fetch the defibrillator.", metricLabel: "Max Swing", rows: maniacRows },
+    {
+      ...board("overall-leader", "Profit", overallLeaderRows, { signed: true }),
+      title: "The Rich List",
+      subtitle: `Total profit, top to bottom. Whoever's number one is the ${AWARDS["overall-leader"].title}.`,
+    },
+    board("the-shark", "Win Rate", sharkRows, { rated: true }),
+    board("the-jackpot", "Best Night", jackpotRows, { signed: true }),
+    board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),
+    board("the-bread-winner", "Avg / Night", breadRows, { signed: true, rated: true }),
+    board("the-heater", "Win Streak", heaterRows),
+    board("the-in-form", `Last ${FORM_WINDOW}`, formRows, { signed: true }),
+    board("the-lazarus", "Comeback", lazarusRows, { signed: true }),
+    board("the-rock", "Spread", rockRows, { rated: true }),
+    board("the-whale", "Bought In", whaleRows),
+    board("the-tank", "Worst Loss", tankRows, { signed: true }),
+    board("the-cursed", "Loss Streak", cursedRows),
+    board("the-vacuum", "Food Spend", vacuumRows),
+    board("the-grinder", "Nights", grinderRows),
+    board("the-maniac", "Swing", maniacRows),
   ];
   return Object.fromEntries(cats.map((c) => [c.slug, c]));
 }

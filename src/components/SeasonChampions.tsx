@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Trophy, Crown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import Picture from "@/components/Picture";
 import { formatMoney } from "@/lib/money";
 import type { SeasonChampionEntry } from "@/lib/seasons";
 import { HatRoom } from "@/components/festive/Festive";
@@ -53,20 +54,17 @@ export default function SeasonChampions({
           className="group relative mb-4 block overflow-hidden rounded-3xl p-[1.5px] bg-gradient-to-br from-yellow-300 via-yellow-500/40 to-[#39FF14]/60 transition-all hover:-translate-y-0.5 hover:shadow-[0_0_36px_rgba(250,204,21,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
         >
           <div className="relative overflow-hidden rounded-[calc(1.5rem-1.5px)] bg-[#0E1117]/90 bg-gradient-to-br from-yellow-400/20 via-transparent to-[#39FF14]/10 backdrop-blur-xl p-5 md:p-7">
-            {/* Oversized watermark crown */}
-            <Crown
-              aria-hidden
-              className="pointer-events-none absolute -right-6 -bottom-8 text-yellow-400/10 rotate-12"
-              size={180}
-            />
-            <div className="relative flex items-center gap-2 mb-4">
+            <span aria-hidden className="belt-picture">
+              <Picture name="belt" />
+            </span>
+            <div className="over-picture relative flex items-center gap-2 mb-4">
               <Crown size={16} className="text-yellow-400" />
               <p className="text-xs font-black tracking-widest uppercase text-yellow-400 truncate">
                 {year.label} {year.finished ? "champion" : "leader"}
               </p>
             </div>
             <HatRoom className="h-3" />
-            <div className="relative flex items-center gap-4 min-w-0">
+            <div className="over-picture relative flex items-center gap-4 min-w-0">
               <PlayerAvatar
                 festiveHat="gold"
                 name={year.champion.player}
@@ -114,7 +112,7 @@ export default function SeasonChampions({
                       aria-hidden
                       className="pointer-events-none absolute -right-1 -top-3 text-5xl font-black text-white/[0.06] tabular-nums select-none"
                     >
-                      {q.label}
+                      {q.label.split(" ")[0]}
                     </span>
                     <p className="relative text-xs font-black tracking-widest uppercase text-white/60 truncate">
                       {q.label}{q.months ? ` · ${q.months}` : ""}

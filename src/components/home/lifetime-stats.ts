@@ -1,17 +1,10 @@
-import {
-  Trophy,
-  Swords,
-  CircleDollarSign,
-  Anchor,
-  Pizza,
-  Timer,
-  Zap,
-} from "lucide-react";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { formatCurrency } from "@/lib/format";
 import { padSparklineTrend } from "@/lib/sparkline";
 import { isWin } from "@/lib/win-rule";
 import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
+import { AWARDS, type AwardSlug } from "@/lib/award-list";
+import type { PictureName } from "@/lib/pictures";
 
 export type MetricCard = {
   id: number;
@@ -22,9 +15,8 @@ export type MetricCard = {
   categorySlug: string;
   player: string;
   value: string;
-  icon: typeof Trophy;
+  picture: PictureName;
   valColor: string;
-  themeColor: string;
   themeRgb: string;
   runnerUp: { name: string; value: string };
   lead: string;
@@ -164,7 +156,7 @@ export function computeMetrics(
 
   // Money Printer — biggest lifetime net.
   const overall = top("overall-leader");
-  // The Shark — highest win rate. The board is empty until someone has played
+  // Probably Cheating — highest win rate. The board is empty until someone has played
   // enough sessions, and then the card is dropped.
   const shark = boards["the-shark"].rows.length > 0 ? top("the-shark") : null;
   // Level on the exact win rate, not the rounded one shown.
@@ -172,111 +164,106 @@ export function computeMetrics(
     shark?.runnerUp &&
       shark.leader.wins * shark.runnerUp.sessions === shark.runnerUp.wins * shark.leader.sessions,
   );
-  // The Whale — most chips pushed across the table (sum of buy-ins).
+  // Second Mortgage — most chips pushed across the table (sum of buy-ins).
   const whale = top("the-whale");
-  // The Tank — worst single-night beating.
+  // Rock Bottom — worst single-night beating.
   const tank = top("the-tank");
-  // The Vacuum — most food eaten.
+  // Food Gremlin — most food eaten.
   const vacuum = top("the-vacuum");
-  // The Grinder — most sessions played.
+  // Part of the Furniture — most nights played.
   const grinder = top("the-grinder");
   const grinderTied = grinder.runnerUp?.sessions === grinder.leader.sessions;
-  // The Maniac — biggest swing between best and worst nights.
+  // Cardiac Episode — biggest swing between best and worst nights.
   const maniac = top("the-maniac");
 
-  const overUnderText = (delta: number, suffix: string) =>
-    `${formatSigned(delta)} ${suffix}`;
+  const nights = (n: number) => `${n} night${n === 1 ? "" : "s"}`;
+  /** An award's name, words, picture and colour, from the shared list. */
+  const award = (slug: AwardSlug) => ({
+    title: AWARDS[slug].title,
+    subtext: AWARDS[slug].line,
+    categorySlug: slug,
+    picture: AWARDS[slug].picture,
+    themeRgb: AWARDS[slug].rgb,
+  });
 
   return [
     {
-      id: 1, title: "Money Printer", subtext: "Biggest lifetime profit. The Bank of England would like a word.",
-      categorySlug: "overall-leader",
+      id: 1, ...award("overall-leader"),
       player: overall.leader.name,
       value: formatSigned(overall.leader.netLifetime),
-      icon: Trophy, valColor: "text-[#39FF14]",
-      themeColor: "text-yellow-400", themeRgb: "250,204,21",
+      valColor: "text-[#39FF14]",
       runnerUp: overall.runnerUp
         ? { name: overall.runnerUp.name, value: formatSigned(overall.runnerUp.netLifetime) }
         : { name: "—", value: "—" },
       lead: overall.runnerUp
-        ? overUnderText(overall.leader.netLifetime - overall.runnerUp.netLifetime, "ahead")
+        ? `${formatCurrency(overall.leader.netLifetime - overall.runnerUp.netLifetime)} ahead`
         : "no challengers",
       trend: overall.leader.netTrend,
       trendPositive: overall.leader.netLifetime >= 0,
     },
     ...(shark
       ? [{
-          id: 2, title: "Probably Cheating", subtext: "Highest share of nights finished up. Statistically suspicious.",
-          categorySlug: "the-shark",
+          id: 2, ...award("the-shark"),
           player: shark.leader.name,
           value: `${shark.leader.winRate}%`,
-          icon: Swords, valColor: "text-[#39FF14]",
-          themeColor: "text-[#39FF14]", themeRgb: "57,255,20",
+          valColor: "text-[#39FF14]",
           runnerUp: shark.runnerUp
             ? { name: shark.runnerUp.name, value: `${shark.runnerUp.winRate}%` }
             : { name: "—", value: "—" },
           lead: sharkTied
-            ? `tied — ${shark.leader.name} biggest profit`
+            ? `tied, but ${shark.leader.name}'s won more`
             : shark.runnerUp
-              ? `+${shark.leader.winRate - shark.runnerUp.winRate || "<1"}% over runner-up`
+              ? `${shark.leader.winRate - shark.runnerUp.winRate || "<1"}% ahead`
               : "no challengers",
           trend: shark.leader.winRateTrend,
           trendPositive: true,
         } satisfies MetricCard]
       : []),
     {
-      id: 3, title: "Mortgage Material", subtext: "Most money bought in, all time. The bank manager is sweating.",
-      categorySlug: "the-whale",
+      id: 3, ...award("the-whale"),
       player: whale.leader.name,
       value: formatCurrency(whale.leader.totalBuyIn),
-      icon: CircleDollarSign, valColor: "text-cyan-400",
-      themeColor: "text-cyan-400", themeRgb: "34,211,238",
+      valColor: "text-cyan-400",
       runnerUp: whale.runnerUp
         ? { name: whale.runnerUp.name, value: formatCurrency(whale.runnerUp.totalBuyIn) }
         : { name: "—", value: "—" },
       lead: whale.runnerUp
-        ? `+${formatCurrency(whale.leader.totalBuyIn - whale.runnerUp.totalBuyIn)} over runner-up`
+        ? `${formatCurrency(whale.leader.totalBuyIn - whale.runnerUp.totalBuyIn)} ahead`
         : "no challengers",
       trend: whale.leader.volumeTrend,
       trendPositive: true,
     },
     {
-      id: 4, title: "The Pit", subtext: "Worst loss in a single night. We don't talk about that night.",
-      categorySlug: "the-tank",
+      id: 4, ...award("the-tank"),
       player: tank.leader.name,
       value: formatSigned(tank.leader.worstSingleNet),
-      icon: Anchor, valColor: "text-red-400",
-      themeColor: "text-red-400", themeRgb: "248,113,113",
+      valColor: "text-red-400",
       runnerUp: tank.runnerUp
         ? { name: tank.runnerUp.name, value: formatSigned(tank.runnerUp.worstSingleNet) }
         : { name: "—", value: "—" },
-      lead: `${tank.leader.worstSingleDate} session`,
+      lead: `on ${tank.leader.worstSingleDate}`,
       trend: tank.leader.worstTrend,
       trendPositive: false,
     },
     {
-      id: 5, title: "Food Gremlin", subtext: "Most spent on food, all time. Here for the pizza, stayed for the pizza.",
-      categorySlug: "the-vacuum",
+      id: 5, ...award("the-vacuum"),
       player: vacuum.leader.name,
       value: formatCurrency(vacuum.leader.totalFood),
-      icon: Pizza, valColor: "text-orange-400",
-      themeColor: "text-orange-400", themeRgb: "251,146,60",
+      valColor: "text-orange-400",
       runnerUp: vacuum.runnerUp
         ? { name: vacuum.runnerUp.name, value: formatCurrency(vacuum.runnerUp.totalFood) }
         : { name: "—", value: "—" },
       lead: vacuum.runnerUp
-        ? `+${formatCurrency(vacuum.leader.totalFood - vacuum.runnerUp.totalFood)} over runner-up`
+        ? `${formatCurrency(vacuum.leader.totalFood - vacuum.runnerUp.totalFood)} ahead`
         : "no challengers",
       trend: vacuum.leader.foodTrend,
       trendPositive: true,
     },
     {
-      id: 6, title: "Part of the Furniture", subtext: "Most nights played. We've started forwarding their post here.",
-      categorySlug: "the-grinder",
+      id: 6, ...award("the-grinder"),
       player: grinder.leader.name,
-      value: `${grinder.leader.sessions} Session${grinder.leader.sessions === 1 ? "" : "s"}`,
-      icon: Timer, valColor: "text-blue-400",
-      themeColor: "text-blue-400", themeRgb: "96,165,250",
+      value: `${grinder.leader.sessions} Night${grinder.leader.sessions === 1 ? "" : "s"}`,
+      valColor: "text-blue-400",
       runnerUp: grinder.runnerUp
         ? { name: grinder.runnerUp.name, value: String(grinder.runnerUp.sessions) }
         : { name: "—", value: "—" },
@@ -287,18 +274,16 @@ export function computeMetrics(
             .slice(0, 2)
             .join(" & ") || "—"}`
         : grinder.runnerUp
-          ? `+${grinder.leader.sessions - grinder.runnerUp.sessions} over runner-up`
+          ? `${nights(grinder.leader.sessions - grinder.runnerUp.sessions)} ahead`
           : "no challengers",
       trend: grinder.leader.sessionCountTrend,
       trendPositive: true,
     },
     {
-      id: 7, title: "Cardiac Episode", subtext: "Biggest gap between best and worst night. Someone fetch the defibrillator.",
-      categorySlug: "the-maniac",
+      id: 7, ...award("the-maniac"),
       player: maniac.leader.name,
       value: `${formatCurrency(maniac.leader.swing)} Swing`,
-      icon: Zap, valColor: "text-purple-400",
-      themeColor: "text-purple-400", themeRgb: "192,132,252",
+      valColor: "text-purple-400",
       runnerUp: maniac.runnerUp
         ? { name: maniac.runnerUp.name, value: formatCurrency(maniac.runnerUp.swing) }
         : { name: "—", value: "—" },

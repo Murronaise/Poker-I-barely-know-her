@@ -1,17 +1,18 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import type { LucideIcon } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
 import CountUpNumber from "@/components/CountUpNumber";
+import Picture from "@/components/Picture";
+import type { PictureName } from "@/lib/pictures";
 
 /**
  * The one stat tile used on Home, Stats and Profile: a tinted glass tile with
- * a label in its colour, a big number, a small caption and a faded icon
- * bleeding off the bottom-right corner (small, and fading towards the number,
- * so the two never clash).
+ * a label in its colour, a big number, a small caption and a 3D picture in
+ * the bottom-right corner. The picture sits behind the words and fades out
+ * under them (`.tile-picture` in globals.css), so they're always easy to read.
  *
  * Each colour has one job on every page, so it starts to mean something:
  *   green   up, winning          cyan    pots and money on the table
@@ -32,6 +33,13 @@ const HUES: Record<StatHue, string> = {
   slate: "#94a3b8",
 };
 
+/** Most pictures share one box in the corner. These need their own. */
+const FIT: Partial<Record<PictureName, Record<`--${string}`, string>>> = {
+  // Taller than the tile, so the lamp hangs from its top edge.
+  lamp: { "--ratio": "120 / 110" },
+  hourglass: { "--low": "0px", "--wide": "min(53%, 116px)" },
+};
+
 type Props = {
   label: string;
   /** Final text, already formatted (formatCurrency, String(n), …). */
@@ -40,7 +48,8 @@ type Props = {
   caption?: ReactNode;
   /** Small unit shown beside the number ("/ game"). */
   suffix?: string;
-  icon: LucideIcon;
+  /** The picture in the corner: one of the made ones, or one drawn from real numbers. */
+  picture: PictureName | ReactElement;
   hue: StatHue;
   /** Makes the tile a link with the hover lift and glow. */
   href?: string;
@@ -55,7 +64,7 @@ export default function StatTile({
   value,
   caption,
   suffix,
-  icon: Icon,
+  picture,
   hue,
   href,
   ariaLabel,
@@ -69,12 +78,21 @@ export default function StatTile({
 
   const inner = (
     <>
-      <Icon
+      <span
         aria-hidden="true"
-        strokeWidth={1.5}
-        className="pointer-events-none absolute -right-1.5 -bottom-2 h-13 w-13 text-[var(--tile)] opacity-[0.38] [mask-image:linear-gradient(to_top_left,black_45%,rgba(0,0,0,0.25)_80%)] transition-transform duration-300 group-hover:scale-110 group-hover:opacity-50"
-      />
-      <div className="relative">
+        className="tile-picture"
+        style={
+          {
+            "--label-length": label.length,
+            "--value-length": value.length + (suffix?.length ?? 0) * 0.5,
+            "--caption-length": typeof caption === "string" ? caption.length : caption ? 14 : 0,
+            ...(typeof picture === "string" ? FIT[picture] : undefined),
+          } as CSSProperties
+        }
+      >
+        <span>{typeof picture === "string" ? <Picture name={picture} eager /> : picture}</span>
+      </span>
+      <div className="over-picture relative">
         <p className="text-xs font-bold tracking-wider uppercase text-[var(--tile)] truncate">{label}</p>
         {ready ? (
           <p className="mt-1 text-[clamp(1.25rem,6vw,1.75rem)] font-black leading-tight text-white tabular-nums whitespace-nowrap animate-count-pop">
@@ -86,7 +104,7 @@ export default function StatTile({
         ) : (
           <Skeleton className="mt-1.5 h-7 w-20" />
         )}
-        {caption ? <p className="mt-0.5 text-xs text-white/60 truncate">{caption}</p> : null}
+        {caption ? <p className="mt-0.5 text-xs text-white/78 max-[359px]:whitespace-normal truncate">{caption}</p> : null}
       </div>
     </>
   );

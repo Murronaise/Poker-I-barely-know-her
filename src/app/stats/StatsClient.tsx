@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   TrendingUp,
-  TrendingDown,
   ChevronRight,
-  Pizza,
   Users,
   ArrowRight,
   Trophy,
@@ -37,6 +35,7 @@ import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
 import { withGuests } from "@/lib/guests";
+import { seatsPicture } from "@/lib/pictures";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
 // and falls back to a horizontal scroller with a visible swipe hint.
@@ -225,32 +224,32 @@ export default function StatsClient({
 
   const headline = useMemo(() => [
     {
-      label: "Total Pot",
+      label: "Total pot",
       value: formatCurrency(totalVolume),
-      caption: `across ${sessionCount} sessions`,
-      icon: PotBucket,
+      caption: `across ${sessionCount} night${sessionCount === 1 ? "" : "s"}`,
+      picture: "safe" as const,
       hue: "cyan" as const,
     },
     {
-      label: "Avg Pot",
+      label: "Average pot",
       value: formatCurrency(avgPot),
-      caption: "per session",
-      icon: PotBucket,
+      caption: "per night",
+      picture: "heap" as const,
       hue: "cyan" as const,
     },
     {
       // Replaces "Total Buy-ins", which always equalled Total Volume.
-      label: "Avg Players",
+      label: "Seats filled",
       value: avgPlayers.toFixed(1),
-      caption: "per game",
-      icon: Users,
+      caption: "on average",
+      picture: seatsPicture(avgPlayers),
       hue: "violet" as const,
     },
     {
-      label: "Food Spend",
+      label: "Food bill",
       value: formatCurrency(totalFood),
-      caption: "all sessions",
-      icon: Pizza,
+      caption: sessionCount > 0 ? `${formatCurrency(totalFood / sessionCount)} a night` : "none yet",
+      picture: "pizza" as const,
       hue: "pink" as const,
     },
   ], [totalVolume, avgPot, avgPlayers, totalFood, sessionCount]);
@@ -282,7 +281,7 @@ export default function StatsClient({
               Pot Breakdown
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-1.5">
-              How much money has flowed across {sessionCount} sessions.
+              How much money has changed hands over {sessionCount} night{sessionCount === 1 ? "" : "s"}.
             </p>
           </div>
         </header>
@@ -306,13 +305,13 @@ export default function StatsClient({
         {/* Headline metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {headline.map((m) => (
-            <StatTile key={m.label} label={m.label} value={m.value} caption={m.caption} icon={m.icon} hue={m.hue} />
+            <StatTile key={m.label} label={m.label} value={m.value} caption={m.caption} picture={m.picture} hue={m.hue} />
           ))}
         </div>
 
         {/* Pot per session bar chart — the "till roll" */}
         <section
-          aria-label="Pot size per session"
+          aria-label="Pot size per night"
           className={`${LEDGER_CARD} rise-in p-4 md:p-5`}
           style={{ "--rise-delay": "80ms" } as CSSProperties}
         >
@@ -320,13 +319,13 @@ export default function StatsClient({
           <div className="relative flex items-end justify-between mb-3 gap-3">
             <LedgerHeading
               entry="01"
-              title="Pot Size Per Session"
+              title="Pot Size Per Night"
               icon={<PotBucket size={15} className="text-cyan-300" aria-hidden="true" />}
               subtitle={
                 <>
                   <span className="pointer-coarse:hidden">Click</span>
                   <span className="hidden pointer-coarse:inline">Tap</span>
-                  {" "}a stack to open that session.
+                  {" "}a stack to open that night.
                 </>
               }
             />
@@ -334,7 +333,7 @@ export default function StatsClient({
               href="/games"
               className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold tracking-wider uppercase text-white/65 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
             >
-              All sessions
+              All nights
               <ChevronRight size={12} aria-hidden="true" />
             </Link>
           </div>
@@ -342,7 +341,7 @@ export default function StatsClient({
               scans at a glance (the `aria-label` on the <section> above only
               names the region, it doesn't describe the data). */}
           <p className="sr-only">
-            {`Bar chart of the pot size for each of ${sessionCount} session${sessionCount === 1 ? "" : "s"}, oldest to newest, from ${formatCurrency(smallestGame.totalPot)} to ${formatCurrency(biggestGame.totalPot)}, averaging ${formatCurrency(avgPot)} per session.`}
+            {`Bar chart of the pot size for each of ${sessionCount} night${sessionCount === 1 ? "" : "s"}, oldest to newest, from ${formatCurrency(smallestGame.totalPot)} to ${formatCurrency(biggestGame.totalPot)}, averaging ${formatCurrency(avgPot)} per night.`}
           </p>
           {/* Fits the card width (oldest → newest). Only when there are too
               many sessions for ~22px bars does it scroll, and then it shows
@@ -504,18 +503,18 @@ export default function StatsClient({
         {/* Highlights row */}
         <div className="grid grid-cols-2 gap-2 md:gap-3">
           <StatTile
-            label="Biggest Pot"
+            label="Biggest pot"
             value={formatCurrency(biggestGame.totalPot)}
-            caption={`${biggestGame.date} · ${withGuests(biggestGame).players.length}p`}
-            icon={PotBucketFull}
+            caption={`${biggestGame.date}, ${withGuests(biggestGame).players.length} players`}
+            picture="summit"
             hue="orange"
             href={`/games/history/${biggestGame.id}`}
           />
           <StatTile
-            label="Smallest Pot"
+            label="Smallest pot"
             value={formatCurrency(smallestGame.totalPot)}
-            caption={`${smallestGame.date} · ${withGuests(smallestGame).players.length}p`}
-            icon={TrendingDown}
+            caption={`${smallestGame.date}, ${withGuests(smallestGame).players.length} players`}
+            picture="moth"
             hue="slate"
             href={`/games/history/${smallestGame.id}`}
           />

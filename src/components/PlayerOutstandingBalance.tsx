@@ -121,8 +121,8 @@ export default function PlayerOutstandingBalance({
       </div>
       <p className="text-xs text-white/60 mt-2">
         {owesAdmin
-          ? `${entry.displayName} still owes ${ADMIN_PLAYER} this amount across ${entry.unsettled.length} session${entry.unsettled.length === 1 ? "" : "s"}.`
-          : `${ADMIN_PLAYER} still owes ${entry.displayName} this amount across ${entry.unsettled.length} session${entry.unsettled.length === 1 ? "" : "s"}.`}
+          ? `${entry.displayName} still owes ${ADMIN_PLAYER} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`
+          : `${ADMIN_PLAYER} still owes ${entry.displayName} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`}
       </p>
 
       {entry.unsettled.length > 0 && (
@@ -145,7 +145,7 @@ export default function PlayerOutstandingBalance({
           ))}
           {entry.unsettled.length > 6 && (
             <li className="text-xs text-white/60 px-2 py-1 col-span-full">
-              + {entry.unsettled.length - 6} more session
+              + {entry.unsettled.length - 6} more night
               {entry.unsettled.length - 6 === 1 ? "" : "s"} unsettled.
             </li>
           )}

@@ -69,7 +69,7 @@ export default async function QuarterWrapPage({
                 {wrap.gameCount}
               </p>
               <p className="text-xs font-black tracking-wider uppercase text-white/60 mt-1">
-                session{wrap.gameCount === 1 ? "" : "s"}
+                night{wrap.gameCount === 1 ? "" : "s"}
               </p>
               {season.months && (
                 <p className="text-xs text-white/60 mt-2">{season.months}</p>
@@ -80,7 +80,7 @@ export default async function QuarterWrapPage({
 
         <AwardsNight
           heading={`${season.label} Season Wrap`}
-          subtitle={`${season.months} · ${wrap.gameCount} session${wrap.gameCount === 1 ? "" : "s"} played`}
+          subtitle={`${season.months} · ${wrap.gameCount} night${wrap.gameCount === 1 ? "" : "s"} played`}
           awards={wrap.awards}
           avatarMap={avatarMap}
           shareButton={<ShareWrapButton season={season} />}

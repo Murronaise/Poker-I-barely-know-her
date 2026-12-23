@@ -7,8 +7,10 @@ import {
   computeLeaderboardCategories,
   leaderboardCategoryOrder,
 } from "@/lib/leaderboard-data";
+import { AWARDS, type AwardSlug } from "@/lib/award-list";
 import BackLink from "@/components/BackLink";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
+import Picture from "@/components/Picture";
 import SeasonStandings from "@/components/SeasonStandings";
 import {
   computeSeason,
@@ -57,6 +59,7 @@ export default async function LeaderboardsPage({
   const requested = (Array.isArray(rawCategory) ? rawCategory[0] : rawCategory) ?? RICH_LIST;
   const category = Object.hasOwn(leaderboardCategories, requested) ? leaderboardCategories[requested] : leaderboardCategories[RICH_LIST];
   const isRichList = category.slug === RICH_LIST;
+  const award = AWARDS[category.slug as AwardSlug];
 
   const categoryRows = category.rows;
   // A season's standings table already ranks everyone by profit, so the race
@@ -67,7 +70,7 @@ export default async function LeaderboardsPage({
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-4 shrink-0" />
 
-      {/* Header plaque: trophy medallion, engraved title, gold-into-green foil */}
+      {/* Header plaque: the award's own picture, engraved title, gold-into-green foil */}
       <div className="relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
         <span
           aria-hidden="true"
@@ -75,34 +78,26 @@ export default async function LeaderboardsPage({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_0%,rgba(250,204,21,0.10),transparent_55%),radial-gradient(ellipse_at_100%_100%,rgba(57,255,20,0.07),transparent_55%)]"
-        />
-        <Trophy
-          aria-hidden="true"
-          size={140}
-          strokeWidth={1}
-          className="pointer-events-none absolute -right-6 -bottom-8 text-yellow-300/[0.06] rotate-12"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse at 100% 40%, rgba(${award.rgb},0.16), transparent 60%), radial-gradient(ellipse at 0% 0%, rgba(250,204,21,0.08), transparent 55%)`,
+          }}
         />
         <div className="relative flex items-center gap-3 md:gap-4 p-4 md:p-5">
-          <div
-            className="relative w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shrink-0"
-            style={{
-              background: "radial-gradient(circle at 35% 30%, rgba(253,230,138,0.35), rgba(250,204,21,0.10) 60%, rgba(0,0,0,0.3))",
-              boxShadow: "inset 0 0 0 1.5px rgba(250,204,21,0.55), inset 0 0 0 5px rgba(0,0,0,0.25), inset 0 0 0 6px rgba(250,204,21,0.25), 0 0 22px rgba(250,204,21,0.25)",
-            }}
-          >
-            <Trophy className="text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]" size={22} />
-          </div>
-          <div className="min-w-0">
+          {/* On phones it sits behind the words on the right; from sm up it leads on the left. */}
+          <span aria-hidden="true" className="plaque-picture" data-off-edge={award.picture === "sleeve" || undefined} key={award.picture}>
+            <Picture name={award.picture} eager />
+          </span>
+          <div className="over-picture relative min-w-0">
             <p className="flex items-center gap-2 text-xs font-black tracking-widest uppercase mb-1">
               <span className="text-[#39FF14]">Leaderboards</span>
               <span aria-hidden="true" className="w-1 h-1 rounded-full bg-white/30" />
               <span className="text-yellow-300/80 truncate">{activeSeason ? activeSeason.label : "All time"}</span>
             </p>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
+            <h1 className="max-w-[69%] sm:max-w-none text-2xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent [text-shadow:none]">
               {category.title}
             </h1>
-            <p className="text-white/60 text-base mt-2">
+            <p className="max-w-[67%] sm:max-w-none text-white/72 text-base text-pretty mt-2">
               {category.subtitle}
               {activeSeason ? ` ${activeSeason.label} only.` : ""}
             </p>
@@ -270,8 +265,8 @@ export default async function LeaderboardsPage({
                 </h2>
                 <p className="text-sm text-white/55 mt-0.5">
                   {activeSeason
-                    ? "Net per player across this season's sessions."
-                    : "Net per player across every recorded session."}
+                    ? "Net per player across this season's nights."
+                    : "Net per player across every night we've played."}
                 </p>
               </div>
             </div>

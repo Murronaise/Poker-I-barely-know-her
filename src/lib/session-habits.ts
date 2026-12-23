@@ -11,6 +11,25 @@ export function averageDuration(games: { duration: string }[]): string | null {
   return formatDuration(minutes.reduce((sum, m) => sum + m, 0) / minutes.length);
 }
 
+/** The year of the first night played, or null if there are none. */
+export function firstYear(games: { date: string }[]): number | null {
+  const years = games.map((g) => parseGameDate(g.date)?.year).filter((y): y is number => y !== undefined);
+  return years.length === 0 ? null : Math.min(...years);
+}
+
+/** How many nights fell on each day, Monday first. */
+export function nightsByWeekday(games: { date: string }[]): number[] {
+  const nights = [0, 0, 0, 0, 0, 0, 0];
+  for (const game of games) {
+    const d = parseGameDate(game.date);
+    if (d) nights[(new Date(Date.UTC(d.year, d.month - 1, d.day)).getUTCDay() + 6) % 7]++;
+  }
+  return nights;
+}
+
+/** Where a day's name comes in a week that starts on Monday. */
+export const weekdayIndex = (day: string) => (WEEKDAYS.indexOf(day) + 6) % 7;
+
 /**
  * The weekday played most often, with how many nights fell on it. A tie goes
  * to the day played most recently, so `games` must be newest first.

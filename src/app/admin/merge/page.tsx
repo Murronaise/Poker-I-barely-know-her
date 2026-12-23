@@ -87,7 +87,7 @@ export default async function AdminMergePage() {
             <div className="p-4">
             <p className="text-xs text-white/60 mb-3">
               These names show up with multiple capitalisations across the
-              session log. Capitalisation differences already count as the same
+              game log. Capitalisation differences already count as the same
               player in the stats; add a merge below for real spelling
               differences (typos, nicknames).
             </p>

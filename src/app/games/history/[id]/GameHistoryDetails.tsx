@@ -490,7 +490,7 @@ export default function GameHistoryDetails({
 
             {settlements.length === 0 && payouts.length === 0 ? (
               <p className="font-mono text-sm text-white/55 py-8 text-center bg-black/10 border border-dashed border-white/15 rounded-xl">
-                No payments required for this session
+                No payments needed for this night
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

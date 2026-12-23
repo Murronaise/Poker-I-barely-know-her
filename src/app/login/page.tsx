@@ -134,7 +134,7 @@ export default function LoginPage() {
       backLabel="Back to Home"
       plaque="Members' entrance"
       title="Let yourself in"
-      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Log in to vote and track your sessions"}
+      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Log in to vote and see your nights"}
       emblem="keyhole"
       slot="Members only"
       footer={

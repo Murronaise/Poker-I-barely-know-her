@@ -1,4 +1,4 @@
-# python finish.py <folder> name=look-seed[+room to leave on the right, in %] ...   Cleans the edges, trims, shrinks and saves pictures ready for a tile.
+# python finish.py <folder> name=look-seed[+room to leave on the right, in %][! if it runs off the right-hand edge, _ if it runs off the bottom] ...   Cleans the edges, trims, shrinks and saves pictures ready for a tile.
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -21,9 +21,11 @@ def neon(im, tone, rim=0.95, glow=0.42, tint=0.16):
 
 
 for pair in sys.argv[2:]:
-    name, pick = pair.split("="); pick, _, room = pick.partition("+"); look, seed = pick.rsplit("-", 1); im = Image.open(os.path.join(HERE, "out", look, f"{name}-{seed}.png")).convert("RGBA")
+    name, pick = pair.split("="); off, low = "!" in pick, "_" in pick; pick, _, room = pick.rstrip("!_").partition("+"); look, seed = pick.rsplit("-", 1); im = Image.open(os.path.join(HERE, "out", look, f"{name}-{seed}.png")).convert("RGBA")
     r, g, b, a = im.split(); a = a.point(lambda v: max(0, min(255, round((v - 20) * 255 / 215)))); im = Image.merge("RGBA", (r, g, b, a)).crop(a.getbbox())
     if room: wide = Image.new("RGBA", (round(im.size[0] * (1 + int(room) / 100)), im.size[1]), (0, 0, 0, 0)); wide.paste(im, (0, 0)); im = wide
     k = min(1, 560 / max(im.size)); im = im.convert("RGBa").resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).convert("RGBA")
     if sys.argv[1].startswith("neon"): im = neon(im, TONE[name])
+    if low: im = im.crop((0, 0, im.size[0], round(im.size[1] * 0.935)))
+    if off: im = im.crop((0, 0, round(im.size[0] * 0.93), im.size[1]))
     p = os.path.join(out, name + ".png"); im.save(p, optimize=True); print(name, im.size, round(os.path.getsize(p) / 1024), "KB")
