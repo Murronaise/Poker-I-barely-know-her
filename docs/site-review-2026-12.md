@@ -145,7 +145,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   page-not-found screens (tiny icons today), and backdrops that change with the season. Not for buttons, the menu or small icons:
   code draws those sharper and faster. Best after 5.20, so pictures aren't made twice. Show Toby drafts first.
   How to make them: `docs/handoff/corner-icons/README.md`.
-  **Built in 2.12.215** and waiting for "Push it". How it works, and the speed figures: `docs/handoff/scenes/README.md`.
+  **Live since 23 December as 2.12.215.** How it works, and the speed figures: `docs/handoff/scenes/README.md`.
 
 ---
 
