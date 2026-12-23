@@ -46,8 +46,14 @@ into the project. `A/rig/HOW.md` explains it. **Start the pretend database (`nod
 it. Then `node run.mjs "<worktree>" build`, then `start 3311`. `node C/play.mjs` plays a pretend night in 144 seconds at
 http://127.0.0.1:4545/tv.
 
-**Tournament nights** is being built in another session (`../wt-table-tools`). The TV doesn't know about them, so whichever goes
-live second has to teach it.
+## Also in progress: tournament nights, in another session
+
+- About half built, on branch `table-tools` in `../wt-table-tools`, from drawings Toby approved ("Build it"). It's all committed, and
+  nothing's live. What's done and what's left: `docs/handoff/tournament/README.md` on that branch.
+- **That session carries on by itself just after midnight on 24 December**, on the account it was started in. Ask Toby before
+  picking it up anywhere else, or two sessions will be changing the same files.
+- The TV doesn't know about tournaments, so whichever goes live second has to teach it. Both change the live table, and both
+  will want the next version number.
 
 ## Live state
 
@@ -380,7 +386,7 @@ on the live site.
 ## Leftover worktrees/branches
 
 - `../wt-share-to-tv` (branch `share-to-tv`) is the TV work, still going. Keep it.
-- `../wt-table-tools` (branch `table-tools`) is another session's, for tournament nights. Leave it alone.
+- `../wt-table-tools` (branch `table-tools`) is another session's, for tournament nights. Leave it alone unless Toby says to pick it up.
 - `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
   it points at this folder's own. It shows one changed file, but only the line endings differ.
 - `../wt-results-poster` (branch `quick-results-poster`) is merged and live, so it can go too, once its session is archived.
