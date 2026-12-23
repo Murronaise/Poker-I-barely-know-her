@@ -120,6 +120,8 @@ output small.
   created_at, plus payment handles for admins. It is **read-only**: only SELECT is
   granted to anon and authenticated (fixed 11 Dec 2026).
 - `site_visits`: inserted only by the service role (via /api/track-visit).
+- `tv_screens` (Share to TV, 2.12.213): only the service role can read or write it. A TV's key and address are stored as
+  hashes, and nothing is shown until a host connects it. `docs/handoff/share-to-tv/README.md`.
 - `player_invites` (personal links, 2.12.198): only the service role can read or write it, and
   it holds a fingerprint of each link's code, never the code. A link works once, for a week, and
   never for an admin: they log in with a password. Opening one changes nothing, because WhatsApp

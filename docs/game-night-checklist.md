@@ -50,11 +50,11 @@ still working.
 
 ## TV
 
-10. [ ] **Open the TV link.** On the live table, tap the **TV** button. Try **Open on this screen**, then **Copy link**. Then try **Cast** (Chrome on a laptop) or **AirPlay** screen mirroring (iPhone).
-    Expected: **Open on this screen** opens the TV page. **Copy link** shows **Copied**. Cast lists the TV on the same Wi-Fi. On iPhone, AirPlay mirrors the screen. If a cast option is not available, the **TV link** still works.
+10. [ ] **Connect the TV.** On the live table, open **More** and tap **Show on TV**. Open the address it gives in the TV's web browser, then tap the TV's five cards on your phone. Forget the TV and connect it again by pointing your phone's camera at the big card.
+    Expected: The phone says **It's on the TV** on the fifth tap, with a small picture of the TV, and the TV changes within a couple of seconds. Five wrong cards shake and clear.
 
-11. [ ] **TV page looks right.** Look at the TV page for the test game. Leave it open for a few minutes. Then open a broken link, for example the same address with the game ID changed to `x`.
-    Expected: You see a big clock, the current blinds, the next level and who is still in. The screen stays awake. The broken link shows a friendly message, not a crash.
+11. [ ] **The TV follows along.** A test game never shows on a TV, so it shows the next night. Leave it for 15 minutes, then turn the TV off and on and open the page again. On a real night, bust somebody and let the blinds go up.
+    Expected: The TV's screensaver stays away. It's still connected after being off, with no cards to tap. On the night, whoever's out gets their moment, and so do the blinds and the winner.
 
 ---
 
