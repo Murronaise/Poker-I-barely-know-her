@@ -48,6 +48,11 @@ export type PushMessage = {
    * open `webUrl` on tap.
    */
   rsvp?: { optionIds: string[]; lastDate: string };
+  /**
+   * A later alert with the same tag takes this one's place on the phone
+   * instead of piling up (web push only). `rsvp` alerts already do that by date.
+   */
+  tag?: string;
 };
 
 export type PushResult = {

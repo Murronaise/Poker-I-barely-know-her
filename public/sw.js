@@ -177,7 +177,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Push: the server (src/lib/web-push.ts) sends JSON
-//   { title, body, url, type?, rsvpToken?, rsvpDate? }.
+//   { title, body, url, type?, tag?, rsvpToken?, rsvpDate? }.
 // iOS revokes a subscription if a push arrives and no notification is shown,
 // so we ALWAYS show one, falling back to a generic message if the payload is
 // missing or malformed.
@@ -225,6 +225,9 @@ self.addEventListener("push", (event) => {
     const kind = typeof payload.type === "string" ? payload.type : "rsvp";
     const date = typeof payload.rsvpDate === "string" ? payload.rsvpDate.slice(0, 10) : "";
     options.tag = "rsvp:" + kind + (date ? ":" + date : "");
+    options.renotify = true;
+  } else if (typeof payload.tag === "string" && payload.tag) {
+    options.tag = payload.tag.slice(0, 100);
     options.renotify = true;
   }
   event.waitUntil(self.registration.showNotification(title, options));
@@ -281,7 +284,7 @@ async function quickRsvp(token, response, url) {
           : "Tap to see the calendar.";
     } else {
       title = "You're out";
-      body = "Thanks for letting everyone know. Tap to change your mind.";
+      body = `${typeof json.told === "string" ? json.told : "Thanks for letting everyone know."} Tap to change your mind.`;
     }
   } catch {
     title = "Couldn't save your answer";

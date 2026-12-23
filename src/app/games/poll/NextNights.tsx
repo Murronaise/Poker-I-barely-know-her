@@ -151,6 +151,8 @@ export function NextNights({
           // Everyone who's in for the night(s) the line below talks about.
           const subject = confirmed ? [confirmed] : leaders;
           const voters = [...new Set(subject.flatMap((n) => tallies.get(n.id)?.voters.yes ?? []))];
+          const yes = tallies.get(subject[0]?.id)?.yes ?? 0;
+          const lineColour = !confirmed ? (subject.length > 0 ? "text-white/75" : "text-white/60") : yes < quorum ? "text-amber-300" : "text-[#39FF14]";
           const lit = w.fridayIso === highlighted;
           const left = onAddAnswers ? stillToAnswer(w.nights) : null;
           const month = w.monthLabel.split(" ")[0];
@@ -188,9 +190,9 @@ export function NextNights({
               {/* mt-auto keeps the lines level across cards of different heights in the desktop row. */}
               <div className="mt-auto pt-2.5 flex items-center gap-2 min-w-0">
                 {voters.length > 0 && <Faces voters={voters} users={users} />}
-                {confirmed && <Lock size={12} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-[#39FF14]" />}
-                <p className={`min-w-0 text-[13px] font-semibold leading-snug ${confirmed ? "text-[#39FF14]" : subject.length > 0 ? "text-white/75" : "text-white/60"}`}>
-                  {weekendLine(confirmed, leaders, tallies.get(leaders[0]?.id)?.yes ?? 0, quorum)}
+                {confirmed && <Lock size={12} strokeWidth={2.5} aria-hidden="true" className={`shrink-0 ${lineColour}`} />}
+                <p className={`min-w-0 text-[13px] font-semibold leading-snug ${lineColour}`}>
+                  {weekendLine(confirmed, leaders, yes, quorum)}
                 </p>
               </div>
 

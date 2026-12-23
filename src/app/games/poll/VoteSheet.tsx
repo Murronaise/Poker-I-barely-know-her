@@ -10,10 +10,13 @@
 // these across the app (e.g. FoilEdge in src/app/account/page.tsx,
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
-import { Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Star, Users, X } from "lucide-react";
+import { Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, Users, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import AddedForYou from "@/components/AddedForYou";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
+import { Skeleton } from "@/components/Skeleton";
+import { whatsappShareUrl } from "@/lib/calendar-share";
+import { groupMessage, shortBox, type DropOuts, type NightNow } from "@/lib/drop-out-words";
 import { todayUk } from "@/lib/format";
 import type { OptionTally, PollOption, RsvpResponse } from "@/lib/polls";
 import { hostTold } from "./answers";
@@ -44,6 +47,36 @@ function formatDateLong(iso: string): string {
   });
 }
 
+/** A locked-in night without enough people. `dropOuts` is undefined while it's being read, and null if it can't be. */
+export type ShortNight = { night: NightNow; dropOuts: DropOuts | null | undefined };
+
+// --- Hosts only: how many more a locked-in night needs, who's pulled out, who's been asked, and a way to ask everyone else ---
+function ShortBox({ night, text }: { night: NightNow; text: string | null }) {
+  const link = `${window.location.origin}/games/poll?date=${night.date}`;
+  return (
+    <div className="mb-4 rounded-2xl border border-amber-400/35 bg-amber-400/[0.08] p-3.5">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-amber-400/30 bg-amber-400/15 text-amber-300">
+          <UserMinus size={19} strokeWidth={2.5} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-black leading-tight text-amber-300">{night.quorum - night.inCount} more needed</p>
+          {text === null ? <Skeleton className="mt-2 h-8" /> : <p className="mt-1 text-sm font-semibold leading-snug text-white/80">{text}</p>}
+        </div>
+      </div>
+      <a
+        href={whatsappShareUrl(groupMessage(night, link))}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-400/45 bg-amber-400/15 px-3 text-sm font-extrabold text-amber-200 transition-colors hover:border-amber-400/70 hover:bg-amber-400/25"
+      >
+        <Send size={15} strokeWidth={2.5} aria-hidden="true" />
+        Ask the group on WhatsApp
+      </a>
+    </div>
+  );
+}
+
 // --- Vote sheet: tap a day to choose Yes/Maybe/No, see who's voted, and (admin) confirm/cancel the night ---
 export function VoteSheet({
   state,
@@ -54,6 +87,7 @@ export function VoteSheet({
   users,
   isSignedIn,
   isAdmin,
+  short,
   onVote,
   onAddAnswer,
   onConfirmDate,
@@ -69,6 +103,8 @@ export function VoteSheet({
   users: UserMap;
   isSignedIn: boolean;
   isAdmin: boolean;
+  /** Hosts only, while the night's locked in and short. */
+  short: ShortNight | null;
   onVote: (response: RsvpResponse) => void;
   /** Hosts only: add what someone's told them. */
   onAddAnswer?: () => void;
@@ -83,6 +119,8 @@ export function VoteSheet({
   const canConfirm = isAdmin && !isConfirmed && !isPastDay;
   const canCancel = isAdmin && isConfirmed;
   const addedForMe = myUserId && myVote ? addedBy[myUserId] : undefined;
+  const says = { yes: tally?.voters.yes ?? [], maybe: tally?.voters.maybe ?? [] };
+  const box = short && short.dropOuts !== undefined ? shortBox(short.dropOuts, says, (id) => users[id]?.player_name, new Date()) : null;
 
   const groups: { key: RsvpResponse; label: string; icon: typeof Check; color: string }[] = [
     { key: "yes", label: "In", icon: Check, color: "text-[#39FF14]" },
@@ -171,6 +209,8 @@ export function VoteSheet({
         {/* Perforation between the stub header and the body. */}
         <div aria-hidden="true" className="my-4 h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
 
+        {short && <ShortBox night={short.night} text={box?.text ?? null} />}
+
         <div>
           <p className="text-xs font-black tracking-[0.16em] uppercase text-white/55 mb-2">Your RSVP</p>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your RSVP">
@@ -219,7 +259,8 @@ export function VoteSheet({
             const voters = (tally?.voters[g.key] ?? []).map((uid) => ({
               ...(users[uid] ?? { player_name: "Unknown", avatar_url: null }),
               uid,
-              told: addedBy[uid] && hostTold(addedBy[uid], myUserId, users),
+              // "told Toby", and for hosts "asked 18:44".
+              note: [addedBy[uid] && `told ${hostTold(addedBy[uid], myUserId, users)}`, box?.notes[uid]].filter(Boolean).join(", "),
             }));
             if (voters.length === 0) return null;
             return (
@@ -250,7 +291,7 @@ export function VoteSheet({
                       )}
                       <span className="text-sm font-bold">
                         {u.player_name}
-                        {u.told && <span className="ml-0.5 text-[12.5px] font-semibold text-white/60"> told {u.told}</span>}
+                        {u.note && <span className="ml-0.5 text-[12.5px] font-semibold text-white/60"> {u.note}</span>}
                       </span>
                     </div>
                   ))}

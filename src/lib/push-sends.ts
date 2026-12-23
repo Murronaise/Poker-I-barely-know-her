@@ -25,6 +25,8 @@ export type PushSendKind =
   | "client-error"
   | "settlement-reminder"
   | "game-day"
+  | "drop-out"
+  | "drop-out-ask"
   | "vote-reminder"
   | "weekend-reminder"
   | "payment-reminder"
@@ -238,28 +240,7 @@ export function formatGameDateShort(
   });
 }
 
-/** "2026-12-05" → "Sat 5 Dec". TZ-independent. */
-export function formatIsoDateShort(iso: string): string {
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-}
-
-/** "19:30:00" → "7:30pm", "19:00:00" → "7pm". Returns "" for junk input. */
-export function formatStartTime(time: string | null | undefined): string {
-  if (!time) return "";
-  const [hhRaw, mmRaw] = time.split(":");
-  const hh = parseInt(hhRaw, 10);
-  const mm = parseInt(mmRaw ?? "0", 10);
-  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return "";
-  const suffix = hh >= 12 ? "pm" : "am";
-  const h12 = hh % 12 === 0 ? 12 : hh % 12;
-  return mm === 0 ? `${h12}${suffix}` : `${h12}:${String(mm).padStart(2, "0")}${suffix}`;
-}
+export { formatIsoDateShort, formatStartTime } from "./format";
 
 /** Today's calendar date in the UK, as YYYY-MM-DD. */
 export function todayIsoLondon(now: Date = new Date()): string {

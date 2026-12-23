@@ -26,6 +26,14 @@ describe("housekeepingOutcome", () => {
     });
   });
 
+  it("fails when the drop-out alert's own timer has stopped", () => {
+    expect(housekeepingOutcome({ ...quiet, dropOuts: {} })).toEqual({ ok: true });
+    expect(housekeepingOutcome({ ...quiet, dropOuts: { error: "the timer isn't getting through" } })).toEqual({
+      ok: false,
+      error: "drop-outs: the timer isn't getting through",
+    });
+  });
+
   it("fails on auto-confirm errors and a reminder step that threw", () => {
     expect(
       housekeepingOutcome({

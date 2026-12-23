@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loginToAnswerFor } from "@/lib/invites";
+import { noteChanges } from "@/lib/night-changes";
 import type { Rsvp, RsvpResponse } from "@/lib/polls";
 
 /** One person's answer for one night. `addedBy` is the host who added it, or null if it's their own vote. */
@@ -93,5 +94,7 @@ export async function saveAnswers(
     const gone = await sb.from("rsvps").delete().eq("user_id", userId).in("poll_option_id", drop);
     if (gone.error) throw new Error(`taking the answer away failed: ${gone.error.message}`);
   }
+  // A host pulling out themselves counts, so the other hosts are told. Answering for someone else doesn't.
+  if (mine) await noteChanges(sb, userId, changes.map((c) => ({ optionId: c.optionId, before: there.get(c.optionId)?.response, after: c.response })));
   return { ok: true, userId, playerName: name, rsvps, dates: Object.fromEntries([...nights].map(([id, n]) => [id, n.game_date])) };
 }

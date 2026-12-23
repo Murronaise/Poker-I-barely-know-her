@@ -12,11 +12,14 @@
 //
 // Writes the same rsvps rows the calendar page does (one per option, upsert
 // on (poll_option_id, user_id)). Options whose date has passed are skipped.
-// Replies { ok, response, dates, inCount } so the worker can confirm.
+// Replies { ok, response, dates, inCount, told } so the worker can confirm. `told` is "Toby will be
+// told." when they've just pulled out of a locked-in night, or null.
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { noteChanges } from "@/lib/night-changes";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
+import { whoWillBeTold } from "@/lib/rsvp-client";
 import { todayIsoLondon } from "@/lib/push-sends";
 
 export const dynamic = "force-dynamic";
@@ -57,17 +60,26 @@ export async function POST(req: NextRequest) {
 
   const { data: optionRows, error: optionsErr } = await sb
     .from("poll_options")
-    .select("id, poll_id, game_date")
+    .select("id, poll_id, game_date, start_time")
     .in("id", optionIds);
   if (optionsErr) return fail(500, `options fetch: ${optionsErr.message}`);
   const today = todayIsoLondon();
-  let tokenOptions = (optionRows ?? []) as { id: string; poll_id: string; game_date: string }[];
+  let tokenOptions = (optionRows ?? []) as { id: string; poll_id: string; game_date: string; start_time: string }[];
   if (date !== undefined) {
     tokenOptions = tokenOptions.filter((o) => o.game_date === date);
     if (tokenOptions.length === 0) return fail(400, "that date isn't part of this link");
   }
   const options = tokenOptions.filter((o) => o.game_date >= today);
   if (options.length === 0) return fail(410, "those dates have passed");
+
+  const { data: beforeRows, error: beforeErr } = await sb
+    .from("rsvps")
+    .select("poll_option_id, response")
+    .eq("user_id", userId)
+    .in(
+      "poll_option_id",
+      options.map((o) => o.id),
+    );
 
   const { error: upsertErr } = await sb.from("rsvps").upsert(
     options.map((o) => ({
@@ -81,6 +93,14 @@ export async function POST(req: NextRequest) {
     { onConflict: "poll_option_id,user_id" },
   );
   if (upsertErr) return fail(500, `rsvp save: ${upsertErr.message}`);
+
+  let told: string | null = null;
+  if (!beforeErr) {
+    const before = new Map(((beforeRows ?? []) as { poll_option_id: string; response: string }[]).map((r) => [r.poll_option_id, r.response]));
+    await noteChanges(sb, userId, options.map((o) => ({ optionId: o.id, before: before.get(o.id), after: response })));
+    const pulledOutOf = response === "no" ? options.filter((o) => before.get(o.id) === "yes") : [];
+    told = await whoWillBeTold(sb, userId, pulledOutOf);
+  }
 
   // Head count for the confirmation: distinct users in on any of the dates answered.
   const dates = Array.from(new Set(options.map((o) => o.game_date))).sort();
@@ -97,5 +117,5 @@ export async function POST(req: NextRequest) {
     inCount = new Set(((yesRows ?? []) as { user_id: string }[]).map((r) => r.user_id)).size;
   }
 
-  return NextResponse.json({ ok: true, response, dates, inCount });
+  return NextResponse.json({ ok: true, response, dates, inCount, told });
 }

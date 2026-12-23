@@ -26,6 +26,7 @@
 // Pass a service-role client (createSupabaseServiceClient).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { namesPreview } from "@/lib/names";
 import { sendPushToUsers, type PushResult } from "@/lib/push";
 import {
   claimPushSend,
@@ -66,18 +67,6 @@ export type ConfirmDateResult =
       others: { recipients: number; sent: number };
       errors?: string[];
     };
-
-/** "Toby, Harry and Sam" / "Toby, Harry, Sam and 3 others". */
-export function namesPreview(names: string[], max = 3): string {
-  if (names.length === 0) return "";
-  if (names.length <= max) {
-    return names.length === 1
-      ? names[0]
-      : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  }
-  const rest = names.length - max;
-  return `${names.slice(0, max).join(", ")} and ${rest} other${rest === 1 ? "" : "s"}`;
-}
 
 export async function confirmDate(
   sb: SupabaseClient,

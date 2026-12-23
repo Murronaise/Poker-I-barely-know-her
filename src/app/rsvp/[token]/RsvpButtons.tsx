@@ -8,11 +8,12 @@ import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 
 type Response = "yes" | "no";
-type QuickRsvpReply = { ok: true; response: Response; dates: string[]; inCount: number | null };
+type QuickRsvpReply = { ok: true; response: Response; dates: string[]; inCount: number | null; told: string | null };
 type Status =
   | { kind: "idle" }
   | { kind: "submitting"; response: Response }
-  | { kind: "done"; response: Response; inCount: number | null }
+  /** `told` is "Toby will be told.", when they've just pulled out of a locked-in night. */
+  | { kind: "done"; response: Response; inCount: number | null; told: string | null }
   | { kind: "error"; message: string };
 
 /** One answer (and its saving state). `date` limits it to that night. */
@@ -43,7 +44,7 @@ function useQuickRsvp(token: string, date?: string) {
         });
         return;
       }
-      setStatus({ kind: "done", response: body.response, inCount: body.inCount });
+      setStatus({ kind: "done", response: body.response, inCount: body.inCount, told: body.told });
     } catch {
       setStatus({ kind: "error", message: "Couldn't reach the server — check your connection and try again." });
     }
@@ -108,6 +109,11 @@ export function NightRsvp({
         {choice("yes", "In", "border-[#39FF14] bg-[#39FF14] text-black shadow-[0_0_24px_rgba(57,255,20,0.3)]")}
         {choice("no", "Can't", "border-white/50 bg-white/15 text-white")}
       </div>
+      {status.kind === "done" && status.told && (
+        <p role="status" className="mt-3 text-sm text-white/60">
+          {status.told}
+        </p>
+      )}
       {status.kind === "error" && (
         <p role="alert" className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
           {status.message}
@@ -151,6 +157,7 @@ export default function RsvpButtons({
         <p className="text-sm text-white/60 mb-6">
           {dateLabel}
           {status.inCount !== null ? ` · ${status.inCount} in so far` : ""}
+          {status.told && <span className="mt-1 block">{status.told}</span>}
         </p>
         <button
           type="button"

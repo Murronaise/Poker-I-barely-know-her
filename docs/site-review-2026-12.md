@@ -105,12 +105,11 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **5.12 A proper welcome (M, Toby's pick, 22 December).** Built in 2.12.198 with 5.9. After
   their card's turned over, a new player sees their own story, then votes for the next nights.
   It's `src/components/invite/WelcomeStory.tsx`, played by the same `StoryPlayer` as the recap.
-- [ ] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** If someone pulls out of a
-  locked-in night, Toby's told straight away, and anyone who said maybe gets asked if they can
-  make it. Votes are saved in two places, so cover both: the Polls page writes them itself,
-  and the buttons on an alert go through `src/app/api/rsvp/quick`. Send each alert once only
-  (`claimPushSend`), and don't fire on a slip that's put right within a minute or so. Never
-  send real alerts while testing.
+- [x] **5.13 Drop-out alert (S-M, Toby's pick, 22 December).** Built in 2.12.200 from the approved
+  design (`docs/handoff/drop-out/README.md`). If someone pulls out of a locked-in night, Toby's told
+  within a minute or two, and anyone who said maybe is asked if they can make it. The database
+  notices and has its own once-a-minute timer, so its change goes in before the code. Whether
+  it's live is in `docs/handoff/CURRENT.md`.
 - [ ] **5.14 Smooth moves between pages (S-M, Toby's pick, 22 December).** Pages slide across
   like they do in a phone app, instead of just swapping. Read
   `node_modules/next/dist/docs/app/guides/view-transitions.md` first. The top and bottom bars

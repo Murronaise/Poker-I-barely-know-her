@@ -1,4 +1,4 @@
-# Handoff — 22 December 2026, about 18:30 (Claude Desktop, Opus 5.6)
+# Handoff — 22 December 2026, about 23:00 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -12,6 +12,36 @@
 - `player_invites` can only be read or written by the server. The security report's "RLS enabled,
   no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
+
+## Drop-out alert (5.13, 2.12.200): built, database ready, not pushed
+
+If someone pulls out of a locked-in night, Toby's told within a minute or two, and anyone who said
+maybe is asked. Rules, wording and how it works: `docs/handoff/drop-out/README.md`. The changelog
+entry is written.
+
+**To put it live:**
+
+1. Done: the database change, `supabase/migrations/20261222_drop_out_alerts.sql`, made on 22 December
+   at 23:32 after Toby's "Yes, make it". The votes, calendar, players and every other table, function
+   and rule were compared before and after, and none changed. Voting still works, the timer runs every
+   minute, the database can reach the site, and signed out nobody can get at any of it. The security
+   report's new "RLS enabled, no policy" note about `night_changes` is on purpose.
+2. Still needs Toby's yes: committing it and pushing to `main`. If that's after 22 December, change
+   the date on 2.12.200 in `src/lib/changelog.ts` first. After the push, `POST /api/cron/drop-outs`
+   without a key should say 401.
+
+Until the push, a pull-out just waits in the table. The timer tries every minute, and it's dealt with
+once the code's there.
+
+**Checked:** `npm run check` (1,128 tests, lint, build). The database change on a throwaway Postgres,
+with stopping it in a hurry and undoing it. The whole thing on a private copy with pretend players,
+phones and clock: votes, the timer, who's told and when, a phone that can't be reached, and the timer
+stopping. Every new screen at 360, 375 and 412. A second pair of eyes went over it, and what they
+found is fixed.
+
+**Not checked:** a real phone, a real alert, and the real timer calling the site with its key, which
+it can't do until the code's there. On 22 December only Toby's login had alerts on, so no maybe can
+be asked until players turn theirs on.
 
 ## Adding people's answers (5.10)
 
@@ -99,14 +129,14 @@ on the live site.
 2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
-3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: drop-out alert (5.13),
-   smooth moves between pages (5.14), table looks (5.11). Each needs a design shown first.
+3. Put the drop-out alert live (above).
+4. Then the to-do list in `docs/site-review-2026-12.md`, section 5: smooth moves between pages
+   (5.14), then table looks (5.11). Each needs a design shown first.
 
 ## Watch out
 
 - **Answers a host adds** give someone who isn't on the app a login nobody's used yet. Anything
   that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
-  The drop-out alert (5.13) should ignore changes a host makes.
 - **Answers a host adds count towards locking a night in.** The live setting is 4 in, up to 14 days
   ahead, checked by the 08:00 (UTC) job, which then sends "Game on" to everyone with alerts on who
   hasn't said no. If nights in a weekend are level, the later one wins. On the evening of

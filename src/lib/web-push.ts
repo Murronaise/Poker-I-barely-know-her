@@ -73,6 +73,7 @@ export async function sendWebPushToUsers(
     // The date these buttons answer for, so the service worker can give each
     // date its own notification (a second "Game on" must not replace the first).
     ...(message.rsvp ? { rsvpDate: message.rsvp.lastDate } : {}),
+    ...(message.tag ? { tag: message.tag } : {}),
   };
   // One-tap RSVP: each user gets their own signed token (the service worker
   // has no session cookie). Payloads stay well under the 4 KB web push cap.

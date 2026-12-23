@@ -11,6 +11,11 @@ describe("weekendLine", () => {
   it("says when a night is locked, whoever leads", () => {
     expect(weekendLine(sat, [fri], 5, 4)).toBe("Saturday's locked in");
   });
+  it("says when a locked night has fallen short", () => {
+    expect(weekendLine(sat, [fri], 4, 4)).toBe("Saturday's locked in");
+    expect(weekendLine(sat, [fri], 3, 4)).toBe("Saturday's locked in, needs 1 more");
+    expect(weekendLine(sat, [], 0, 4)).toBe("Saturday's locked in, needs 4 more");
+  });
   it("invites the first vote", () => {
     expect(weekendLine(null, [], 0, 4)).toBe("No one's in yet. Be the first.");
   });

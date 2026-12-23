@@ -99,6 +99,7 @@ export default function HowItWorksPage() {
                   "Green means yes, yellow maybe and red no. An empty circle hasn’t answered.",
                   "Fridays and Saturdays are on offer, plus the night before a bank holiday. Vote on as many as you like.",
                   "Changed your mind? Tap another answer, or tap the same one again to clear it.",
+                  "Can’t make a night that’s locked in? Change your answer and the host gets a message. Anyone who said maybe is asked if they can come.",
                   "Only one night a weekend gets locked in: the one with the most Yeses, or the later one if they’re level.",
                   "The host can also lock a night in or call it off. You’ll get a message either way if alerts are on.",
                 ]}

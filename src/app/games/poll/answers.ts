@@ -4,6 +4,7 @@
 
 import type { ConfirmOptions } from "@/components/ConfirmDialog";
 import type { Answer, AnswerChange } from "@/lib/host-answers";
+import { nameWith } from "@/lib/names";
 import type { PollOption, Rsvp, RsvpResponse } from "@/lib/polls";
 import { voteSavedMessage } from "@/lib/rsvp-client";
 
@@ -139,7 +140,7 @@ export function savedMessage(name: string, nights: readonly PollOption[], respon
   const [night] = nights;
   if (nights.length === 1 && mine) return voteSavedMessage(response, night.game_date);
   if (response === null) return `Cleared ${name}'s answer for ${nightName(night)}`;
-  const who = mine ? "You're" : /s$/i.test(name) ? `${name} is` : `${name}'s`;
+  const who = mine ? "You're" : nameWith(name, "is");
   return `${who} ${SAYS[response]} for ${nights.length === 1 ? nightName(night) : allOf(nights)}`;
 }
 

@@ -171,6 +171,29 @@ export function formatGameDate(
   return out;
 }
 
+/** "2026-12-05" → "Sat 5 Dec". TZ-independent. */
+export function formatIsoDateShort(iso: string): string {
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
+/** "19:30:00" → "7:30pm", "19:00:00" → "7pm". Returns "" for junk input. */
+export function formatStartTime(time: string | null | undefined): string {
+  if (!time) return "";
+  const [hhRaw, mmRaw] = time.split(":");
+  const hh = parseInt(hhRaw, 10);
+  const mm = parseInt(mmRaw ?? "0", 10);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return "";
+  const suffix = hh >= 12 ? "pm" : "am";
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return mm === 0 ? `${h12}${suffix}` : `${h12}:${String(mm).padStart(2, "0")}${suffix}`;
+}
+
 let londonClockFormatter: Intl.DateTimeFormat | null = null;
 
 /** Milliseconds London is ahead of UTC at this instant (0 in GMT, 3600000 in BST). */
@@ -218,6 +241,12 @@ export function londonWallTimeToDate(
   // re-read it at the corrected instant.
   instant = wallAsUtc - londonOffsetMs(instant);
   return new Date(instant);
+}
+
+/** When a night in the calendar starts: "2027-01-29" and "19:30:00", by the UK clock. */
+export function nightStarts(date: string, startTime: string): Date {
+  const [hour, minute] = startTime.split(":").map(Number);
+  return londonWallTimeToDate(parseGameDate(date)!, hour, minute);
 }
 
 // ---------------------------------------------------------------------------

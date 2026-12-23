@@ -5,7 +5,7 @@ import type { PushResult } from "@/lib/push";
 vi.mock("@/lib/push", () => ({ sendPushToUsers: vi.fn() }));
 
 import { sendPushToUsers } from "@/lib/push";
-import { namesPreview, confirmDate, cancelDate } from "./game-confirm";
+import { confirmDate, cancelDate } from "./game-confirm";
 
 const mockedSend = vi.mocked(sendPushToUsers);
 
@@ -63,26 +63,6 @@ const pushResult = (sent: number): PushResult => ({ sent, errors: [] });
 beforeEach(() => {
   mockedSend.mockReset();
   mockedSend.mockResolvedValue(pushResult(0));
-});
-
-describe("namesPreview", () => {
-  it("formats 0, 1, 2 and 3 names", () => {
-    expect(namesPreview([])).toBe("");
-    expect(namesPreview(["Ann"])).toBe("Ann");
-    expect(namesPreview(["Ann", "Bob"])).toBe("Ann and Bob");
-    expect(namesPreview(["Ann", "Bob", "Cat"])).toBe("Ann, Bob and Cat");
-  });
-
-  it("past the max, shows a singular/plural '+N others'", () => {
-    expect(namesPreview(["Ann", "Bob", "Cat", "Dan"])).toBe("Ann, Bob, Cat and 1 other");
-    expect(namesPreview(["Ann", "Bob", "Cat", "Dan", "Eve", "Fay"])).toBe(
-      "Ann, Bob, Cat and 3 others",
-    );
-  });
-
-  it("honours a custom max", () => {
-    expect(namesPreview(["A", "B", "C", "D"], 2)).toBe("A, B and 2 others");
-  });
 });
 
 describe("confirmDate", () => {

@@ -24,6 +24,9 @@
 // Then, on the day of a confirmed game, the "Poker tonight" push
 // (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //
+// Last, it checks the drop-out alert's own once-a-minute timer (in the database, see
+// src/lib/drop-outs.ts) is getting through, reported as `summary.dropOuts`.
+//
 // What it no longer does (removed G1, 14 Dec 2026 — the weekend-by-weekend
 // poll system is gone, only the Yearly Calendar is used now):
 //   The old per-weekend "verdict pass" that confirmed/cancelled individual
@@ -48,6 +51,7 @@ import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
+import { catchUpDropOuts } from "@/lib/drop-outs";
 import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
 import { topUpCalendars, type TopUpResult } from "@/lib/calendar-top-up";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
@@ -178,6 +182,11 @@ async function runCalendarTopUp(): Promise<TopUpResult> {
   return topUpCalendars(sb, todayIsoLondon());
 }
 
+async function runDropOuts(): Promise<{ error?: string }> {
+  const sb = tryCreateServiceClient();
+  return sb ? catchUpDropOuts(sb) : { error: "no database access" };
+}
+
 async function runAll() {
   const calendar = await runCalendarTopUp();
   // Before the reminders, so a freshly confirmed date doesn't also get a
@@ -185,7 +194,9 @@ async function runAll() {
   const autoConfirm = await runAutoConfirm(false);
   const reminders = await runReminders();
   const gameDay = await runGameDay();
-  return { calendar, autoConfirm, reminders, gameDay };
+  // After "Poker tonight", which asks the maybes as well, so nobody's asked twice.
+  const dropOuts = await runDropOuts();
+  return { calendar, autoConfirm, reminders, gameDay, dropOuts };
 }
 
 function isDryRun(req: NextRequest): boolean {

@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { useStoryNav } from "@/components/recap-story/StoryPlayer";
+import { whoWillBeTold } from "@/lib/rsvp-client";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { WelcomeNight, WelcomeNights } from "./use-welcome-nights";
 import styles from "./invite.module.css";
@@ -34,6 +35,8 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
   const picked = touched ?? new Set(nights.filter((n) => n.mine?.response === "yes").map((n) => n.option.id));
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState<"in" | "out" | null>(null);
+  /** "Toby will be told.", if they've just pulled out of a locked-in night. */
+  const [told, setTold] = useState<string | null>(null);
 
   if (state.status === "failed" || (state.status === "ready" && nights.length === 0)) {
     const failed = state.status === "failed";
@@ -78,12 +81,13 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
         { onConflict: "poll_option_id,user_id" },
       );
       if (error) throw error;
-      // Nights they'd said yes to before and have now unticked.
-      const undone = answer === "in" ? nights.filter((n) => n.mine?.response === "yes" && !picked.has(n.option.id)) : [];
-      if (undone.length > 0) {
+      // Nights they'd said yes to before, and aren't in for now.
+      const undone = nights.filter((n) => n.mine?.response === "yes" && (answer === "out" || !picked.has(n.option.id)));
+      if (answer === "in" && undone.length > 0) {
         const gone = await sb.from("rsvps").delete().eq("user_id", state.userId).in("poll_option_id", undone.map((n) => n.option.id));
         if (gone.error) throw gone.error;
       }
+      setTold(await whoWillBeTold(sb, state.userId, undone.map((n) => n.option)));
       setDone(answer);
     } catch (err) {
       console.error("[welcome] couldn't save the vote", err);
@@ -134,6 +138,7 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
             {done === "in"
               ? "Home will say which night it's going to be. You can change your mind under Polls."
               : "You're down as out for these. You can change your mind under Polls."}
+            {told && ` ${told}`}
           </p>
           <button type="button" className={styles.button} onClick={close}>Go to Home</button>
         </div>

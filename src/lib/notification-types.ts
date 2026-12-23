@@ -36,7 +36,7 @@ export const NOTIFICATION_TYPES: readonly {
     type: "game-confirmed",
     column: "game_confirmed",
     label: "Game confirmed",
-    description: "When a date is locked in",
+    description: "When a date is locked in, or you said maybe and someone drops out",
   },
   {
     type: "game-day",

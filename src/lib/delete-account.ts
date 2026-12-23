@@ -33,6 +33,10 @@
 //     - payment_claims.claimed_by (create_payment_claims.sql) — a deleted
 //       account's own payment claims vanish with it (same judgment call).
 //
+//   KEPT FOR UP TO A WEEK after the night, name included, then tidied away:
+//     - night_changes (20261222_drop_out_alerts.sql) — going in or out of a
+//       locked-in night, so the hosts can still be told who's pulled out.
+//
 //   SET NULL (the account reference is cleared, the row itself stays):
 //     - games.created_by, live_games.created_by
 //     - game_settlements.settled_by, payment_claims.resolved_by
@@ -61,6 +65,8 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdminDb } from "@/lib/auth";
+import { noteAccountGoing } from "@/lib/night-changes";
+import { todayUkIso } from "@/lib/format";
 
 export type DeleteOwnAccountResult =
   | { ok: true }
@@ -99,6 +105,10 @@ export async function deleteOwnAccount(
   if (admin) {
     return { ok: false, status: 403, error: DELETE_ACCOUNT_ADMIN_BLOCKED };
   }
+
+  // If they're in for a locked-in night, the hosts need to know. Noted first, while there's still a
+  // name to give them. If the deletion fails they're still in, so nothing's sent.
+  await noteAccountGoing(serviceClient, user.id, todayUkIso());
 
   const { error } = await serviceClient.auth.admin.deleteUser(user.id);
   if (error) {

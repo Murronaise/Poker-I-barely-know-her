@@ -56,10 +56,12 @@ function makeDb(votes: Row[] = []) {
       return { data: { user: { id } }, error: null };
     },
   };
-  const sb = { from, auth: { admin } } as unknown as SupabaseClient;
+  const noted: unknown[] = [];
+  const rpc = async (_: string, args: unknown) => (noted.push(args), { error: null });
+  const sb = { from, rpc, auth: { admin } } as unknown as SupabaseClient;
   const says = () => tables.rsvps.map((r) => [r.poll_option_id, r.user_id, r.response, r.added_by]);
   const save = (playerName: string, changes: AnswerChange[]) => saveAnswers(sb, { playerName, hostId: HOST, changes, today: TODAY });
-  return { tables, says, save };
+  return { tables, says, save, noted };
 }
 const benSaid = (night: string, response: string, added_by: string | null = null) => ({ poll_option_id: night, user_id: BEN, response, added_by });
 
@@ -143,4 +145,12 @@ it("treats the host's own answers as their own vote", async () => {
   expect(says()).toEqual([[FRI, HOST, "yes", null]]);
   expect(await save("Toby", [{ optionId: FRI, seen: own, response: null }])).toMatchObject({ ok: true });
   expect(says()).toEqual([]);
+});
+
+it("notes the host pulling out themselves, so other hosts are told, but never someone they answer for", async () => {
+  const { save, noted } = makeDb([{ poll_option_id: FRI, user_id: HOST, response: "yes" }, benSaid(FRI, "yes"), benSaid(SAT, "yes", HOST)]);
+  await save("Ben", [{ optionId: FRI, seen: own, response: "no" }, { optionId: SAT, seen: told, response: null }]);
+  expect(noted).toEqual([]);
+  await save("Toby", [{ optionId: FRI, seen: own, response: "maybe" }, { optionId: SAT, seen: null, response: "no" }]);
+  expect(noted).toEqual([{ p_user_id: HOST, p_option_id: FRI, p_came_in: false }]);
 });

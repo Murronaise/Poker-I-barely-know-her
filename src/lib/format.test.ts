@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatGameDate, gameDateKey, londonWallTimeToDate, parseGameDate, todayUk } from "./format";
+import { formatGameDate, gameDateKey, londonWallTimeToDate, nightStarts, parseGameDate, todayUk } from "./format";
 
 const day = (s: string) => parseGameDate(s)!;
+
+describe("nightStarts", () => {
+  it("goes by the UK clock, winter and summer", () => {
+    expect(nightStarts("2027-01-29", "19:30:00").toISOString()).toBe("2027-01-29T19:30:00.000Z");
+    expect(nightStarts("2027-07-02", "19:30:00").toISOString()).toBe("2027-07-02T18:30:00.000Z");
+  });
+});
 
 describe("londonWallTimeToDate: BST/GMT changeovers", () => {
   it("20:00 London is 20:00Z in winter and 19:00Z in summer", () => {

@@ -38,6 +38,7 @@ export function housekeepingOutcome(summary: {
   autoConfirm: { errors: string[]; results: ConfirmResult[] };
   reminders: SendStep;
   gameDay: SendStep;
+  dropOuts?: { error?: string };
 }): CronRunResult {
   const failures = summary.autoConfirm.errors.map((e) => `auto-confirm: ${e}`);
   for (const r of summary.autoConfirm.results) {
@@ -49,6 +50,7 @@ export function housekeepingOutcome(summary: {
   if (summary.calendar?.error) failures.push(`calendar: ${summary.calendar.error}`);
   failures.push(...sendStepFailures("weekend reminder", summary.reminders));
   failures.push(...sendStepFailures("game day", summary.gameDay));
+  if (summary.dropOuts?.error) failures.push(`drop-outs: ${summary.dropOuts.error}`);
   return outcome(failures);
 }
 

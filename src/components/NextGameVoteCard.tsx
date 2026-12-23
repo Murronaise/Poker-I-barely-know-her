@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PollOption, Rsvp, RsvpResponse } from "@/lib/polls";
 import { nameNights } from "@/lib/playable-weekends";
-import { saveRsvp, voteSavedMessage } from "@/lib/rsvp-client";
+import { saveRsvp, voteSavedMessage, whoWillBeTold } from "@/lib/rsvp-client";
 import { saveSignedOutVote, signedOutVotePath } from "@/lib/signed-out-vote";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "@/components/home/console-kit";
 import { DateStub, nightPart, VoterStack } from "@/components/home/night-bits";
@@ -142,7 +142,9 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       if ((existing?.response ?? null) !== after || existing?.added_by) {
         await saveRsvp(sb, { existing, pollId: night.poll_id, optionId: night.id, userId: user.id, response: after });
       }
-      toast.success(voteSavedMessage(after, night.game_date));
+      const pulledOut = existing?.response === "yes" && after !== "yes";
+      const description = await whoWillBeTold(sb, user.id, pulledOut ? [night] : []);
+      toast.success(voteSavedMessage(after, night.game_date), { description });
       reload();
     } catch {
       toast.error("Couldn't save your answer. Try again.");

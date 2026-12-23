@@ -6,8 +6,8 @@ import type { PollOption } from "@/lib/polls";
 
 /**
  * The one line under a weekend's nights. `leaders` are the nights level at the
- * top with `yes` people in each. A locked night beats the vote count: once
- * it's on, who leads no longer matters.
+ * top, and `yes` is how many are in for each, or for the locked night if there
+ * is one. That beats the vote count: once it's on, who leads no longer matters.
  */
 export function weekendLine(
   confirmed: PollOption | null,
@@ -15,10 +15,10 @@ export function weekendLine(
   yes: number,
   quorum: number,
 ): string {
-  if (confirmed) return `${nameNights([confirmed])}'s locked in`;
+  const short = quorum - yes;
+  if (confirmed) return `${nameNights([confirmed])}'s locked in${short > 0 ? `, needs ${short} more` : ""}`;
   if (leaders.length === 0) return "No one's in yet. Be the first.";
   const names = nameNights(leaders);
-  const short = quorum - yes;
   if (leaders.length === 1) return short <= 0 ? `${names} has enough players` : `${names} leads, needs ${short} more`;
   return short <= 0 ? `${names} have enough players` : `${names} are level, ${short} more needed`;
 }

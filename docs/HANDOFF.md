@@ -32,6 +32,8 @@ its limit, run `scripts/handoff-snapshot.ps1` in a terminal instead (see the end
   `.env.local` points at the PRODUCTION database.
 - **Crons** (`vercel.json`): poll-housekeeping daily at 08:00 UTC (auto-confirms dates
   with 4+ yes votes in the next 7 days); settlement-reminders on Mondays at 10:00 UTC.
+  The drop-out alert (2.12.200) needs a look every minute, which Vercel's free plan can't do, so its
+  timer is in the database: `docs/handoff/drop-out/README.md`.
 
 ## Rules (from Toby, all still in force)
 
@@ -130,6 +132,9 @@ output small.
 - `rsvps.added_by` (2.12.199) says which host added an answer. Only the server can set it: a
   trigger blanks it whenever someone saves their own vote, so it can't be faked. Hosts go through
   `/api/admin/answers`, which never takes away a player's own vote.
+- `night_changes` (2.12.200) notes who's gone in or out of a locked-in night. Only the server can read
+  or write it, and it's emptied a week after the night. The database calls `/api/cron/drop-outs` with a
+  key it made itself and keeps in Supabase's Vault. Nobody needs to see that key, so never print it.
 - Admin checks happen on the server (`isAdminDb`) for every admin page and API route.
   Share images (`/api/share/*`) are public and show only names, nets and vote counts.
 - Payment and vote status are readable without login on purpose (the public pages

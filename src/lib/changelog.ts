@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.200",
+    date: "December 23, 2026",
+    summary: "Can't make it after all? Just change your answer",
+    items: [
+      { type: "feature", category: "Game Polls", text: "If you pull out of a night that's locked in, Toby gets a message. Just change your answer on Polls. If it was a slip, put it back within a minute and nothing's sent." },
+      { type: "feature", category: "Game Polls", text: "If you said maybe and someone drops out, you'll get an alert asking if you can make it. Tap it to answer. You'll need alerts turned on, and it won't come between 10pm and 8am." },
+      { type: "improvement", category: "Game Polls", text: "If a locked-in night needs more people, Polls says so: \"Friday's locked in, needs 1 more\"." },
+      { type: "feature", category: "Admin", adminOnly: true, text: "When someone pulls out of a locked-in night you get an alert, day or night: who it was, how many are left and who's been asked instead. You'll hear when someone fills the gap too." },
+      { type: "feature", category: "Admin", adminOnly: true, text: "Tap that alert to see the night on Polls. If it's short, there's a button that writes a message to the WhatsApp group for you to send." },
+    ],
+  },
+  {
     version: "2.12.199",
     date: "December 22, 2026",
     summary: "Told Toby you're in? That counts now",

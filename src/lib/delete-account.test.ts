@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+vi.mock("@/lib/night-changes", () => ({ noteAccountGoing: vi.fn() }));
+
+import { noteAccountGoing } from "@/lib/night-changes";
 import {
   deleteOwnAccount,
   DELETE_ACCOUNT_ADMIN_BLOCKED,
@@ -65,6 +69,14 @@ describe("deleteOwnAccount", () => {
     expect(result).toEqual({ ok: true });
     expect(deleteUser).toHaveBeenCalledTimes(1);
     expect(deleteUser).toHaveBeenCalledWith("player-42");
+  });
+
+  it("notes them out of any locked-in night first, while there's still a name to give the host", async () => {
+    const { client, deleteUser } = makeClient({ isAdminRow: null });
+    vi.mocked(noteAccountGoing).mockClear();
+    await deleteOwnAccount(client, { id: "player-42", email: "player@example.com" });
+    expect(noteAccountGoing).toHaveBeenCalledWith(client, "player-42", expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(vi.mocked(noteAccountGoing).mock.invocationCallOrder[0]).toBeLessThan(deleteUser.mock.invocationCallOrder[0]);
   });
 
   it("never uses any id other than the one passed in — not the email, not a guess", async () => {

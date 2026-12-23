@@ -18,9 +18,10 @@ import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tal
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
+import { hostsWillBeTold } from "@/lib/drop-out-words";
 import { voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
-import { todayUk, todayUkIso } from "@/lib/format";
+import { formatIsoDateShort, nightStarts, todayUk, todayUkIso } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 import {
   clearSignedOutVote,
@@ -35,6 +36,7 @@ import { MonthGrid } from "./PollCalendarGrid";
 import { NextNights } from "./NextNights";
 import { nightsTogether, stillToAnswer } from "./answers";
 import { AnswersSheet } from "./AnswersSheet";
+import { useDropOuts } from "./use-drop-outs";
 import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
@@ -51,7 +53,7 @@ const POSTER_REGEN_DEBOUNCE_MS = 2000;
 const POSTER_MAX_AGE_MS = 60_000;
 const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
 
-type UserMap = Record<string, { player_name: string; avatar_url: string | null }>;
+type UserMap = Record<string, { player_name: string; avatar_url: string | null; is_host?: boolean }>;
 
 const NO_DATES: ReadonlySet<string> = new Set();
 const NO_VOTES: Rsvp[] = [];
@@ -152,6 +154,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     scrolledToFocusRef.current = true;
     const el = document.getElementById(`day-${focusIso}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // A host's alert that someone's pulled out (&open=1) goes straight to who's in.
+    const option = pollsAggregated.options.find((o) => o.game_date === focusIso);
+    if (option && new URLSearchParams(window.location.search).get("open") === "1") {
+      window.setTimeout(() => setVoteSheet({ option, date: new Date(focusIso + "T00:00:00") }), 0);
+    }
   }, [focusIso, loading, pollsAggregated]);
 
   // A linked date (?date=) can fall in a month beyond the default 2-3 shown —
@@ -181,14 +188,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   /** Everyone with a login, by user id. Whatever can't be read is left out. */
   const readUsers = useCallback(async (): Promise<UserMap> => {
     const [{ data: logins }, { data: players }] = await Promise.all([
-      supabase.from("user_directory").select("user_id, player_name"),
+      supabase.from("user_directory").select("user_id, player_name, is_admin"),
       fetchPlayerAvatars(supabase),
     ]);
     const photos = new Map((players ?? []).map((p: { name: string; avatar_url: string | null }) => [p.name, p.avatar_url]));
     return Object.fromEntries(
-      (logins ?? []).map((u: { user_id: string; player_name: string }) => [
+      (logins ?? []).map((u: { user_id: string; player_name: string; is_admin: boolean }) => [
         u.user_id,
-        { player_name: u.player_name, avatar_url: photos.get(u.player_name) || null },
+        { player_name: u.player_name, avatar_url: photos.get(u.player_name) || null, is_host: u.is_admin },
       ]),
     );
   }, [supabase]);
@@ -470,9 +477,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       toast.success(message);
       return;
     }
+    const pulledOut = previousResponse === "yes" && confirmedDates.has(option.game_date) && new Date() < nightStarts(option.game_date, option.start_time);
+    const otherHosts = Object.entries(users).filter(([id, u]) => u.is_host && id !== me?.id).map(([, u]) => u.player_name);
     // Undo sets the vote back to exactly what it was before this tap (a different answer, or no
     // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
     toast.success(message, {
+      description: pulledOut ? hostsWillBeTold(otherHosts) : null,
       duration: 6000,
       action: { label: "Undo", onClick: () => { void applyVote(option.id, { kind: "set", response: previousResponse }); } },
     });
@@ -832,6 +842,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
   const tallies = useMemo(() => pollsAggregated ? tallyPoll(pollsAggregated) : new Map<string, OptionTally>(), [pollsAggregated]);
 
+  // A host looking at a locked-in night that hasn't enough people.
+  const open = voteSheet?.option;
+  const openTally = open && tallies.get(open.id);
+  const inCount = openTally?.yes ?? 0;
+  const today = todayUkIso();
+  const isShort = hostId !== null && open !== undefined && confirmedDates.has(open.game_date) && open.game_date >= today && inCount < quorum;
+  const dropOuts = useDropOuts(isShort ? open.game_date : null, openTally ? [openTally.voters.yes, openTally.voters.maybe].join("|") : "");
+
   return (
     <motion.main
       initial={{ opacity: 0 }}
@@ -1103,6 +1121,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         users={users}
         isSignedIn={me !== null}
         isAdmin={iAmAdmin}
+        short={isShort ? { night: { date: open.game_date, startTime: open.start_time, today, inCount, quorum }, dropOuts } : null}
         onAddAnswer={hostId && voteSheet ? () => openAnswers(voteSheet.option) : undefined}
         onVote={(response) => {
           if (!me) {
@@ -1211,22 +1230,5 @@ function VoteLegend() {
 function formatDateLong(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
-  });
-}
-
-/**
- * "2026-12-05" -> "Sat 5 Dec". Same format as src/lib/push-sends.ts's
- * formatIsoDateShort (used in the "Game's off" push copy), kept as a local
- * copy because that module is server-only and isn't imported into this
- * client component (todayUk(), by contrast, is isomorphic and now lives in
- * src/lib/format.ts — see the import above).
- */
-function formatIsoDateShort(iso: string): string {
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
   });
 }
