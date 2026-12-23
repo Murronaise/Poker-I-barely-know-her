@@ -3,16 +3,17 @@
 Toby asked on 23 December 2026 whether the new picture tools were worth using on the rest of the site. The answer was
 yes, in two places: the 21 achievement badges and the yearly awards. Toby picked "Badges and awards".
 
-**State: designs made and sent to Toby on 23 December, about 16:45 UTC. Waiting for a yes before building.**
+**State: built on 23 December as 2.12.208, from the designs Toby approved ("Build it").** `docs/handoff/CURRENT.md` says
+whether it's live yet.
 
-**Order of work:** words first, then pictures, then designs to Toby. **Nothing goes into the app until Toby says yes.**
 The look is the same as the tiles: glossy 3D with a neon edge (`docs/handoff/corner-icons/README.md` says how to make them).
+`mock-up-pages.js` and `mock-up-poster.js` are the approved layouts, kept for the record.
 
 ## The 21 badges
 
-Ids in the code stay as they are. Only names, descriptions and pictures change.
+Ids in the code stayed as they were. Only names, descriptions and pictures changed.
 
-| Id | Name now | New name | New description | Picture | Colour |
+| Id | Name before | New name | New description | Picture | Colour |
 |---|---|---|---|---|---|
 | first-blood | First Blood | same | Win the very first night you play. | `duel`: a sword through the ace of hearts | yellow |
 | hat-trick | Hat Trick | same | Win three nights in a row. | `rabbit`: out of a top hat, holding three cards | orange |
@@ -39,7 +40,7 @@ Ids in the code stay as they are. Only names, descriptions and pictures change.
 The descriptions were checked against the rules in `src/lib/achievements.ts` on 23 December. First Blood only counts a win
 on a player's very first night, so its old line ("Win your first ever night") could be read the wrong way.
 
-**Why the names change:** Iron Stomach is about turning up, not food. A centurion led about a hundred, not 25. Comeback Kid is
+**Why the names changed:** Iron Stomach is about turning up, not food. A centurion led about a hundred, not 25. Comeback Kid is
 also a yearly award, for something else. £100 is a ton, not a grand. The Philanthropist buys takeaway, not other people
 dinner. Death March is a grim name for a run of bad luck. Four pairs of badges also shared one icon.
 
@@ -54,9 +55,12 @@ dinner. Death March is a grim name for a run of bad luck. Four pairs of badges a
 | most-rebuys | Rebuy Royalty | `crown`: chips for jewels | orange |
 | comeback-kid | Comeback Kid | `kid`: a baby goat in boxing gloves | purple |
 | felt-collector | Felt Collector, now **Bust of the Year** | `bust`: a cracked marble one in sunglasses | red |
-| season-champion, quarter-champion | same | `belt`, already made | yellow |
+| season-champion, quarter-champion | same | `belt`, already made | green |
 
-Jokes to add, to go with the pictures (each award picks one):
+The champions were going to be yellow, but stayed green: the gold belt stands out on it, and they don't get mistaken for
+Biggest Winner.
+
+Jokes added to go with the pictures (each award picks one):
 
 - Most Improved: Started the year a caterpillar. Look at them now.
 - Iron Man: Never misses a night, and never creases under pressure.
@@ -65,33 +69,70 @@ Jokes to add, to go with the pictures (each award picks one):
 - Bust of the Year: Set in stone, unlike their chip stack.
 - Season Champion: the line about a crown needs a belt instead, now that the crown belongs to Rebuy Royalty.
 
-Iron Man's small line becomes "out of 6", not "out of 6 nights", since "6 nights" is right above it.
+Iron Man's small line is now "out of 6", not "out of 6 nights", since "6 nights" is right above it.
 
-## The designs
+## As built
 
-`mock-up-pages.js` and `mock-up-poster.js` hold the layouts (sizes, colours, glows). They were laid over the real pages of
-a private copy, at 320, 375, 412 and 1280 wide.
+- **A player's page** (`AchievementsGrid.tsx`): a cabinet, three to a row on a phone, five from 640 wide, seven from 768. An
+  earned badge is lit in its colour on a glowing shelf, with its date. One not earned yet is grey with a padlock; its shelf is
+  the progress bar, with the real figure under it, or "Not yet". Earned ones come first, newest first, then the closest. A
+  phone starts with those and at least three more, in full rows, and "Show all 21" opens the rest.
+- **Tap a badge** (`BadgePopup.tsx`): the picture large, how to earn it, the date or the progress, and who else has it.
+- **A night's page:** "Earned that night", small cards with the picture, the face and the badge. Tapping one opens the same
+  pop-up. The same cards, bigger, go on the screen at the end of a live game (both in `UnlockedAchievements.tsx`).
+- **Trophy Cabinet:** a belt on a gold shelf for each quarter won, and a cup for each year (`Shelf.tsx` draws both cabinets).
+- **Award cards** (`AwardsNight.tsx`, `.prize-picture` in `globals.css`): the picture on the right behind the words, and the
+  unit of a long number on its own line. Which picture and colour goes with which award is in `src/lib/award-looks.ts`.
+- **The picture for WhatsApp** (`src/lib/awards-poster.tsx`), for a year and for a quarter.
 
-- **A player's page:** a cabinet, three to a row on a phone. An earned badge is lit in its colour on a glowing shelf, with
-  its date. One not earned yet is grey with a padlock; its shelf is the progress bar, with the real figure under it
-  ("7 of 10 nights", "£34 of £50") or "Not yet".
-- **Tap a badge:** the picture large, how to earn it, the date or the progress, and who else has it.
-- **A night's page:** "Earned that night", small cards with the picture, the face and the badge. The same cards, bigger, go on
-  the screen at the end of a live game.
-- **Trophy Cabinet:** a belt on a gold shelf for each quarter won.
-- **Award cards:** the picture on the right behind the words, and the unit of a long number on its own line.
-- **The picture for WhatsApp:** cards instead of rows. The quarter's one gets the same look.
+**Beyond the designs**, all told to Toby:
 
-**To sort out in the build:**
+- First Blood and Late Bloomer say "Missed it" once someone's first night has ruled them out, and go to the end.
+- In The Black counts nights up to five, then says what's left to win back ("£78 to go").
+- Dinner's On Me shows the night that came closest ("£14 food, £25 poker").
+- Clean Sweep only counts this year's nights, so it starts again each January.
+- Amounts are rounded down, so a badge that's 1p short never says "£50 of £50". Sums are kept to the penny.
 
-- At 320 wide the "Earned that night" cards are too narrow for two across, and the big cup touches the winner's number.
-- Seven or so badges to a row on a computer. The mock-up only suits a phone.
-- Clean Sweep counts progress from past years, which can't be completed any more, so it can sort as the closest to being
-  earned. It should only look at the latest year.
-- The pictures for WhatsApp are drawn by the server. Check it can show WebP; if not, keep PNG copies for it.
-- Don't touch ids or rules. Earned badges depend on them. A few names are quoted in `achievements.test.ts`,
-  `awards.test.ts` and comments.
-- Leave old lines in What's new as they are.
+**Ids and rules are the same as before.** Old rules against new, on 168,000 made-up players' badges: no differences. So nobody
+loses one. Never change an id: alerts and celebrations already sent are remembered by it.
+
+## Drawing pictures on the server
+
+Phones only open the share sheet within a few seconds of a tap, so the picture has to be quick. The first version took 3.9
+seconds on this computer. It takes 0.75 now, the same as the plain list it replaced. The live site is about three times slower.
+
+- **Slow, measured:** blurs (text and box shadows), `overflow: hidden`, CSS gradients, masks and clip paths. Each one repaints
+  the whole picture.
+- **Quick:** one hand-written `<svg>` with the background, the glows and the empty cards in it, then pictures and words on top.
+  `WebkitTextStroke` puts a dark edge behind the letters, with no blur.
+- **WebP comes out blank**, so the eight award pictures have PNG copies in `src/lib/share-pictures`. `export.py` makes both.
+- One award goes right across, then pairs. It's 1080 wide and never taller than 1350, the tallest WhatsApp shows whole.
+- **The results poster** (`/api/share/game-poster`) takes 12 to 13 seconds on the live site, for the same reasons. It's made in
+  the background, and hasn't been changed. The same treatment would work on it.
+
+## The share buttons
+
+All four (a year's awards, a quarter's, one night's results, two rivals) use `src/components/use-share-picture.ts`.
+
+- If the phone won't open its share sheet because the picture took too long, it's kept, and one more tap shares it.
+- The address has a `?v=` made from the numbers on the page. The live site keeps a copy of each picture for up to a day, and
+  without that, a result that had been corrected would still go out with the old numbers.
+
+## Checked
+
+On a private copy with pretend logins:
+
+- Every word fits at 320, 360, 375, 412, 768 and 1280 wide: all 21 badges, the pop-ups, both kinds of night card, seven yearly
+  and four quarter awards. 1,140 words measured for how easy they are to read, at five widths. One was too faint, and is fixed.
+- All 15 players' pages, including one with a single night and some with none (no cabinet).
+- A game played to its end, with the badges and confetti. Tapping, tapping quickly, a keyboard, animations on and off, and the
+  page behind staying still.
+- The clock set to 1 January 2027: the year's winner gets the cup, and the last quarter's results open and can be shared.
+- Both WhatsApp pictures with real photos, and with one to eight awards, long names and big numbers. The winner poster is the
+  same file as on the live site, byte for byte.
+- The share buttons with a pretend share sheet: it works, it's refused, it's closed, there's no picture, and on a computer.
+
+**Not checked:** a real phone, an iPhone, or WhatsApp itself.
 
 ## The pictures
 

@@ -17,7 +17,7 @@ import { isWin } from "./win-rule";
 //   (ties go to the smaller amount);
 // - a player's rebuys that night = ceil((buyIn - standard) / standard) when
 //   buyIn is more than the standard (a partial top-up counts as one);
-// - a "bust" (for Felt Collector) is a night finished with nothing left
+// - a "bust" (for Bust of the Year) is a night finished with nothing left
 //   (cash-out under 1p).
 //
 // Tie-breaks are documented on computeAwards; the final fallback is always
@@ -138,7 +138,7 @@ const QUIPS: Record<AwardId, string[]> = {
     "Suspiciously good, and we are keeping an eye on them.",
   ],
   "season-champion": [
-    "Wears the crown, and has promised not to let it go to their head.",
+    "Wears the belt, even to bed.",
     "Q4 belongs to them. The rest of us are just visiting.",
   ],
   "luckiest-night": [
@@ -146,30 +146,34 @@ const QUIPS: Record<AwardId, string[]> = {
     "One night, one very kind deck.",
   ],
   "most-improved": [
+    "Started the year a caterpillar. Look at them now.",
     "Learned from the early losses, which is more than can be said for some.",
     "A glow-up worthy of a film montage.",
   ],
   "iron-man": [
     "Never misses a night. The chair has taken their shape.",
     "Attendance record intact, snacks presumably also.",
+    "Never misses a night, and never creases under pressure.",
   ],
   "most-rebuys": [
     "Believes in the product enough to keep investing in it.",
     "Generous to the prize pot, bless them.",
+    "Heavy is the head that keeps reaching for its wallet.",
   ],
   "comeback-kid": [
     "Dug a hole, then climbed out of it with style.",
-    "Proof that the night is never over until the last chip.",
+    "Was on the ropes. Now won't stop going on about it.",
   ],
   "felt-collector": [
     "Has seen the bottom of the stack more often than anyone, and keeps coming back.",
     "Gave the felt a lot of attention this year.",
+    "Set in stone, unlike their chip stack.",
   ],
   // Separate from "season-champion" (the yearly night's Q4-specific award)
   // so its quip pool never references "Q4" for a champion of some other
   // quarter — see computeQuarterAwards.
   "quarter-champion": [
-    "Wears the crown, and has promised not to let it go to their head.",
+    "Wears the belt, even to bed.",
     "This quarter belongs to them. The rest of us are just visiting.",
   ],
 };
@@ -338,7 +342,7 @@ function rebuyRoyaltyAward(all: Player[]): Award | null {
  * Tie-breaks (then name A-Z): Biggest Winner - fewer nights; Luckiest Night -
  * earlier game, then more nights; Most Improved - more nights; Iron Man -
  * higher net; Rebuy Royalty - more money topped up; Comeback Kid - bigger
- * final net; Felt Collector - fewer nights (higher bust rate).
+ * final net; Bust of the Year - fewer nights (higher bust rate).
  */
 export function computeAwards(games: HistoricalGame[], year: number, now: Date): AwardsNight {
   const yearGames = yearGamesOf(games, year);
@@ -388,7 +392,7 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
     const w = best(cands) as (Candidate & { first: number; second: number }) | null;
     if (w) {
       add("most-improved", "Most Improved", w.p.name, `${formatCurrency(w.value, true)} a night`,
-        `from ${formatCurrency(w.first, true)} to ${formatCurrency(w.second, true)} per night`, w.value,
+        `from ${formatCurrency(w.first, true)} to ${formatCurrency(w.second, true)}`, w.value,
         { kind: "halves", first: w.first, second: w.second });
     }
   }
@@ -396,7 +400,7 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
   // 5. Iron Man
   {
     const w = best(all.map((p) => ({ p, value: p.nights.length, tie: [netOf(p)] })));
-    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} nights`, w.value,
+    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length}`, w.value,
       { kind: "count", on: w.value, of: yearGames.length });
   }
 
@@ -428,14 +432,14 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
     }
   }
 
-  // 8. Felt Collector
+  // 8. Bust of the Year
   {
     const cands = all
       .map((p) => ({ p, value: p.nights.filter((n) => n.cashOut < 0.01).length, tie: [-p.nights.length] }))
       .filter((c) => c.value >= 1);
     const w = best(cands);
     if (w) {
-      add("felt-collector", "Felt Collector", w.p.name, plural(w.value, "bust", "busts"),
+      add("felt-collector", "Bust of the Year", w.p.name, plural(w.value, "bust", "busts"),
         `out of ${plural(w.p.nights.length, "night", "nights")}`, w.value,
         { kind: "count", on: w.value, of: w.p.nights.length });
     }
@@ -474,7 +478,7 @@ export type QuarterAwardsNight = {
  *   comparable halves) and **Iron Man** (attendance is a much less
  *   interesting signal over 3 months than a full year — see the backlog's
  *   own note) are dropped as not meaningful over a quarter's sample size.
- * - **Comeback Kid** and **Felt Collector** are dropped to keep a Nice-tier
+ * - **Comeback Kid** and **Bust of the Year** are dropped to keep a Nice-tier
  *   feature's category count tight, matching the approved mockup (hero +
  *   3 — Biggest Winner, Luckiest Night, Rebuy Royalty).
  * - **Season Champion** becomes the hero **Quarter Champion** award,

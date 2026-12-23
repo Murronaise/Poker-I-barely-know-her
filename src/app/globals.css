@@ -217,9 +217,32 @@ a.stat-tile:focus-visible {
 @media (min-width: 768px) {
   .belt-picture { right: 10px; bottom: -6px; width: 250px; mask-image: none; }
 }
+/* The yearly awards: beside the big number, behind all the words. */
+.prize-picture {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 42%;
+  max-width: 164px;
+  height: 146px;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3), #000 36%);
+  transform-origin: 70% 60%;
+  transition: scale 0.5s ease-out, rotate 0.5s ease-out;
+}
+/* The winner's number is a big one, so on a narrow phone this shrinks and drops clear of it. */
+.prize-picture[data-hero] {
+  top: clamp(62px, 268px - 50vw, 108px);
+  right: 4px;
+  width: 50%;
+  max-width: 240px;
+  height: min(182px, 44vw);
+}
+.group:hover > .prize-picture { scale: 1.05; rotate: 1.5deg; }
 .award-picture img,
 .plaque-picture img,
-.belt-picture img {
+.belt-picture img,
+.prize-picture img {
   width: 100%;
   height: 100%;
   object-fit: contain;

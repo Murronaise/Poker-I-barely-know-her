@@ -174,7 +174,8 @@ So it's **glossy 3D, tied to the app's neon**, and that answer covers how it loo
 - `parts.py seats`, `stamps`, `chip 1` and `moth` put separately made parts together: exactly 2 to 10 chairs round a
   table, 0 to 10 chips on a loyalty card, one clean chip for the "Usual night" stacks, and a wallet with the paper
   taken out.
-- `export.py neon <project folder>` saves them all as small WebP files and writes their sizes down.
+- `export.py neon <project folder>` saves them all as small WebP files and writes their sizes down. It also saves PNG copies of
+  the eight award pictures, because the pictures people share to WhatsApp are drawn by the server, which can't show WebP.
 - The full-size originals are in `E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.
 
 **Picked, by seed (all in the `neon` look):** safe 2, lamp 2, shades 3_, summit 2, moth 2 (then `parts.py moth`), pizza 1,
@@ -186,7 +187,8 @@ chipface 2, card 2.
 until the page has stopped moving before measuring, or the photo is of the wrong card.
 
 **In the app:** `src/components/Picture.tsx` shows one, `src/lib/pictures.ts` knows their names, and the layouts and fades
-are in `src/app/globals.css` (`.tile-picture`, `.award-picture`, `.plaque-picture`, `.belt-picture`, `.chip-rack`). A test
+are in `src/app/globals.css` (`.tile-picture`, `.award-picture`, `.plaque-picture`, `.belt-picture`, `.prize-picture`, `.chip-rack`). The
+badges and yearly awards came later, in the same look: `docs/handoff/badges-awards/README.md`. A test
 checks that every file exists at its stated size. A changed picture needs a new name, or phones can show the old one for an hour or more.
 
 ## Drawing rules

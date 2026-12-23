@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 16:45 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 17:40 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -25,21 +25,27 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: 2.12.207. Players, Rivals, Stats, Attendance and the shared pictures still
+On `december-improvements`, **not pushed**: 2.12.207 and 2.12.208. Both need Toby's "push it". Neither changes the database.
+
+**2.12.208** is the badges and awards, below. **2.12.207:** Players, Rivals, Stats, Attendance and the shared pictures still
 counted games or sessions; they count nights now. "Game" stays for the thing you start, settle or delete.
 
-It also carries a fix with no line in What's new. The rule telling phones to keep a
+There's also a fix with no line in What's new. The rule telling phones to keep a
 picture for a week also covers a picture that isn't there (on the live site only, not on the private copy). So one asked
 for in the few seconds while a new version goes live could have stayed missing for a week. Phones now check again after
-an hour, for `/pictures` and `/looks` (`next.config.ts`). Both need Toby's "push it".
+an hour, for `/pictures` and `/looks` (`next.config.ts`).
 
-## Badges and awards (5.17), designs sent, waiting for Toby
+## Badges and awards (5.17, 2.12.208)
 
-Toby asked whether the new picture tools were worth using on the rest of the site and picked "Badges and awards". Words
-first, then 28 new pictures: the 21 achievement badges (eight with a better name) and the seven yearly awards (Felt
-Collector becomes Bust of the Year), plus a new awards picture for WhatsApp. **Nothing is in the app yet.** Build it only
-after Toby's yes. Words, layouts, what to watch for and how the pictures were made: `docs/handoff/badges-awards/README.md`.
-Worth having live before the new year, when the 2026 awards and the last quarter's results get shared.
+From the designs Toby approved ("Build it"). 28 new pictures: the 21 achievement badges (eight with a better name) and the
+seven yearly awards (Felt Collector is now Bust of the Year). A cabinet on each player's page, a pop-up for each badge,
+belts and cups for the quarters and years won, and a proper awards poster for WhatsApp. Everything about it, with what was
+checked: `docs/handoff/badges-awards/README.md`.
+
+**Worth having live before the new year,** when the 2026 awards and the last quarter's results get shared.
+
+It also fixes the share buttons. A result that had been corrected could still go out with the old numbers for up to a day,
+and a slow signal made sharing fail.
 
 ## Table looks (5.11, 2.12.204)
 
@@ -174,7 +180,9 @@ on the live site.
 
 ## Waiting on Toby
 
-- Trying the new pictures, the table looks and sliding cards in the Hand Helper on a real phone.
+- "Push it" for 2.12.207 and 2.12.208.
+- Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
+  phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -199,7 +207,8 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Send 2.12.207 out with the next update.
+2. Send 2.12.207 and 2.12.208 out when Toby says so, before the new year if possible. Then check the live site: a player's
+   cabinet, `/recap/2026#awards`, and both pictures (`/api/share/awards/2026`, `/api/share/wrap/2026/q2`).
 3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
@@ -216,7 +225,10 @@ on the live site.
   23 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
   Never add a pretend answer to the live calendar.
 - **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
-  host opens the page. Don't redraw it on every change.
+  host opens the page. Don't redraw it on every change. The results poster takes 12 to 13 seconds on the live site.
+  `docs/handoff/badges-awards/README.md` says what makes them slow, and how the awards one was made quick.
+- **Badge ids don't always match their names** (`centurion` is Silver Jubilee, `marathon-man` is Centurion). Never change
+  an id: alerts and celebrations already sent are remembered by it.
 - A second pop-up covers the first one's Undo. Give pop-ups about the same thing one `id`, and set
   `action` every time, or the old button stays.
 - **A linked `node_modules` inside this folder breaks the build** ("reading 'length'", in

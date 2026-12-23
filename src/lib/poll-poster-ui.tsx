@@ -71,6 +71,11 @@ function f(n: number) {
   return Math.round(n * 100) / 100;
 }
 
+/** Font size that fits `text` in `maxW` (Geist 800-900 caps-ish width). */
+export function fit(text: string, maxW: number, base: number, k = 0.6): number {
+  return Math.max(20, Math.min(base, Math.floor(maxW / Math.max(1, text.length * k))));
+}
+
 // ---------------------------------------------------------------------------
 // Playing cards
 // ---------------------------------------------------------------------------
@@ -144,11 +149,11 @@ function Card({ rank, suit, red, w, rotate, left, top }: { rank: string; suit: s
 // ---------------------------------------------------------------------------
 
 /** The NavBar logo: dark chip, neon→cyan rim, 8 edge dashes, spade pip. */
-function Logo({ size }: { size: number }) {
+function Logo({ size, glow }: { size: number; glow: boolean }) {
   const navSpade =
     "M20 12 C 16 16, 14 18, 14 21 C 14 23, 16 24, 18 23 C 17.5 25, 17 26, 16 27 H 24 C 23 26, 22.5 25, 22 23 C 24 24, 26 23, 26 21 C 26 18, 24 16, 20 12 Z";
   return (
-    <div style={{ display: "flex", width: size, height: size, borderRadius: size, boxShadow: "0 0 28px rgba(57,255,20,0.55)" }}>
+    <div style={{ display: "flex", width: size, height: size, ...(glow ? { borderRadius: size, boxShadow: "0 0 28px rgba(57,255,20,0.55)" } : {}) }}>
       <svg width={size} height={size} viewBox="0 0 40 40">
         <defs>
           <linearGradient id="lr" x1="0" y1="0" x2="1" y2="1">
@@ -171,11 +176,12 @@ function Logo({ size }: { size: number }) {
   );
 }
 
-export function BrandBar({ right }: { right: string }) {
+/** `glow={false}` leaves out the blur round the logo, which is slow, for a poster that draws its own. */
+export function BrandBar({ right, glow = true }: { right: string; glow?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <Logo size={58} />
+        <Logo size={58} glow={glow} />
         <div
           style={{
             display: "flex",

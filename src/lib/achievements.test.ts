@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePlayerAchievements, newlyEarned } from "./achievements";
+import { achievementHolders, cabinetOrder, evaluatePlayerAchievements, newlyEarned, whoElseHasIt } from "./achievements";
 import type { HistoricalGame } from "./historical-games";
 
 // Builds a single-game fixture. Players are [name, buyIn, cashOut, food?].
@@ -20,8 +20,8 @@ const g = (
   players: players.map(([name, buyIn, cashOut, food = 0]) => ({ name, buyIn, cashOut, food })),
 });
 
-const find = (games: HistoricalGame[], player: string, id: string) => {
-  const a = evaluatePlayerAchievements(player, games).find((x) => x.id === id);
+const find = (games: HistoricalGame[], player: string, id: string, now = new Date(2026, 5, 15)) => {
+  const a = evaluatePlayerAchievements(player, games, now).find((x) => x.id === id);
   if (!a) throw new Error(`no achievement with id ${id}`);
   return a;
 };
@@ -33,7 +33,7 @@ function dateAt(i: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-describe("Grand Slam", () => {
+describe("Ton Up", () => {
   it("unlocks on a +£100 session, not before", () => {
     const warmup = g("1", dateAt(0), [["Alice", 50, 90]]); // net +40
     const big = g("2", dateAt(1), [["Alice", 50, 150]]); // net +100
@@ -55,7 +55,7 @@ describe("Bad Beat", () => {
   });
 });
 
-describe("Death March", () => {
+describe("Long Walk Home", () => {
   it("requires 5 losses in a row, not 4", () => {
     const loss = (i: number) => g(`l${i}`, dateAt(i), [["Cara", 20, 10]]); // net -10
     const fourLosses = [0, 1, 2, 3].map(loss);
@@ -76,7 +76,7 @@ describe("session-count thresholds", () => {
     expect(find(sessions(50), "Dee", "the-regular").unlocked).toBe(true);
   });
 
-  it("Marathon Man needs 100 tracked sessions", () => {
+  it("Centurion needs 100 tracked sessions", () => {
     expect(find(sessions(99), "Dee", "marathon-man").unlocked).toBe(false);
     expect(find(sessions(100), "Dee", "marathon-man").unlocked).toBe(true);
   });
@@ -118,7 +118,7 @@ describe("cumulative thresholds", () => {
     expect(find(over, "Gus", "the-whale").unlocked).toBe(true);
   });
 
-  it("The Philanthropist needs £200 of cumulative food spend", () => {
+  it("Frequent Fryer needs £200 of cumulative food spend", () => {
     const under = [g("1", dateAt(0), [["Gus", 10, 10, 199]])];
     expect(find(under, "Gus", "the-philanthropist").unlocked).toBe(false);
     const over = [...under, g("2", dateAt(1), [["Gus", 10, 10, 1]])];
@@ -249,7 +249,7 @@ describe("In The Black", () => {
   });
 });
 
-describe("Comeback Kid", () => {
+describe("Late Bloomer", () => {
   it("needs a LOST first session; a break-even start doesn't count", () => {
     const games = [
       g("1", dateAt(0), [["Rae", 20, 20]]), // break-even first night
@@ -283,5 +283,122 @@ describe("newlyEarned", () => {
     const after = [recover, dip, ...base];
     const earned = newlyEarned(before, after);
     expect(earned.some((e) => e.achievement.id === "in-the-black")).toBe(false);
+  });
+});
+
+describe("how close a badge is", () => {
+  const nights = (nets: number[], name = "Una") => nets.map((net, i) => g(`n${i}`, dateAt(i), [[name, 50, 50 + net]]));
+  const soFar = (games: HistoricalGame[], id: string) => find(games, "Una", id).soFar;
+
+  it("says nothing for someone who hasn't played", () => {
+    for (const badge of evaluatePlayerAchievements("Nobody", [])) {
+      expect([badge.id, badge.unlocked, badge.progress, badge.soFar]).toEqual([badge.id, false, 0, null]);
+    }
+  });
+
+  it("counts nights", () => {
+    const seven = nights([1, -1, 1, -1, 1, -1, 1]);
+    expect(soFar(seven, "iron-stomach")).toBe("7 of 10 nights");
+    expect(find(seven, "Una", "iron-stomach").progress).toBeCloseTo(0.7);
+    expect(soFar(seven, "marathon-man")).toBe("7 of 100 nights");
+  });
+
+  it("counts the best run, not the latest one", () => {
+    expect(soFar(nights([5, 5, -5, 5]), "hat-trick")).toBe("2 of 3 in a row");
+    expect(soFar(nights([-5, -5]), "hat-trick")).toBe(null);
+  });
+
+  it("rounds money down, so a badge that's 1p short never looks earned", () => {
+    const food = (...amounts: number[]) => amounts.map((f, i) => g(`f${i}`, dateAt(i), [["Una", 20, 20, f]]));
+    expect(find(food(49.99), "Una", "foodie")).toMatchObject({ unlocked: false, soFar: "£49 of £50" });
+    // 16.7 + 16.65 + 16.65 comes to 49.99999999999999 if it isn't kept to the penny.
+    expect(find(food(16.7, 16.65, 16.65), "Una", "foodie").unlocked).toBe(true);
+    expect(soFar(food(0.4), "foodie")).toBe(null);
+  });
+
+  it("puts a comma in thousands", () => {
+    const games = [g("1", dateAt(0), [["Una", 999.5, 0]])];
+    expect(soFar(games, "the-whale")).toBe("£999 of £1,000");
+  });
+
+  it("counts nights towards In The Black, then what's left to win back", () => {
+    expect(soFar(nights([-20, -20]), "in-the-black")).toBe("2 of 5 nights");
+    expect(soFar(nights([-20, -20, -20, -20, 1.5]), "in-the-black")).toBe("£79 to go");
+    expect(soFar(nights([0, 0, 0, 0, 0]), "in-the-black")).toBe("£1 to go");
+  });
+
+  it("owns up when a first night means a badge can't be earned", () => {
+    expect(soFar(nights([-5]), "first-blood")).toBe("Missed it");
+    expect(soFar(nights([5]), "comeback-kid")).toBe("Missed it");
+    expect(soFar(nights([-5]), "comeback-kid")).toBe("1 of 5 nights");
+  });
+
+  it("only counts this year towards a Clean Sweep", () => {
+    const games = [
+      g("1", "2025-01-01", [["Una", 20, 30]]),
+      g("2", "2025-02-01", [["Una", 20, 30]]),
+      g("3", "2026-01-01", [["Una", 20, 30]]),
+    ];
+    expect(soFar(games, "clean-sweep")).toBe("1 of 3 nights");
+    expect(soFar([...games, g("4", "2026-02-01", [["Una", 20, 0]])], "clean-sweep")).toBe(null);
+    // Come January, last year's nights are no help.
+    expect(find(games, "Una", "clean-sweep", new Date(2027, 0, 1)).soFar).toBe(null);
+  });
+
+  it("shows the night that came closest to Dinner's On Me", () => {
+    const games = [
+      g("1", dateAt(0), [["Una", 25, 0, 14.5]]),
+      g("2", dateAt(1), [["Una", 60, 0, 20]]),
+    ];
+    expect(soFar(games, "dinners-on-me")).toBe("£14 food, £25 poker");
+  });
+});
+
+describe("the badge cabinet", () => {
+  // Wins the first night, then loses twice: First Blood earned, a run of two towards The Tank.
+  const games = [
+    g("3", dateAt(2), [["Vic", 20, 10]]),
+    g("2", dateAt(1), [["Vic", 20, 10], ["Wes", 20, 30]]),
+    g("1", dateAt(0), [["Vic", 20, 30], ["Wes", 20, 10], ["Xan", 20, 40]]),
+  ];
+
+  it("puts earned badges first, then the closest, and the ones out of reach last", () => {
+    const order = cabinetOrder(evaluatePlayerAchievements("Vic", games));
+    expect(order).toHaveLength(21);
+    expect(order[0].id).toBe("first-blood");
+    expect(order[1].id).toBe("the-tank");
+    expect(order.at(-1)!.id).toBe("comeback-kid");
+    const locked = order.slice(1, -1).map((b) => b.progress);
+    expect(locked).toEqual([...locked].sort((a, b) => b - a));
+  });
+
+  it("puts the newest earned badge first", () => {
+    const five = [0, 1, 2, 3, 4].map((i) => g(`w${i}`, dateAt(i), [["Yas", 20, 30]])).reverse();
+    const earned = cabinetOrder(evaluatePlayerAchievements("Yas", five)).filter((b) => b.unlocked);
+    const dates = earned.map((b) => b.unlockedAtKey!);
+    expect(dates.length).toBeGreaterThan(3);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(earned.at(-1)!.id).toBe("first-blood");
+  });
+
+  it("lists who has a badge, first to earn it first", () => {
+    expect(achievementHolders("first-blood", games)).toEqual(["Vic", "Xan"]);
+    const later = [g("4", dateAt(3), [["Abe", 20, 40]]), ...games];
+    expect(achievementHolders("first-blood", later)).toEqual(["Vic", "Xan", "Abe"]);
+    expect(achievementHolders("the-whale", games)).toEqual([]);
+  });
+
+  it("counts one person once, however their name was typed", () => {
+    const typed = [g("5", dateAt(4), [["vic", 20, 30]]), ...games];
+    expect(achievementHolders("first-blood", typed)).toEqual(["vic", "Xan"]);
+  });
+
+  it("says who else has it", () => {
+    expect(whoElseHasIt([], true)).toBe("Nobody else has it yet");
+    expect(whoElseHasIt([], false)).toBe("Nobody has it yet");
+    expect(whoElseHasIt(["Abe"], true)).toBe("Abe has it too");
+    expect(whoElseHasIt(["Abe"], false)).toBe("Abe has it");
+    expect(whoElseHasIt(["Abe", "Vic", "Wes"], false)).toBe("Abe, Vic and Wes have it");
+    expect(whoElseHasIt(["Abe", "Vic", "Wes", "Xan"], true)).toBe("Abe, Vic and 2 others have it too");
   });
 });

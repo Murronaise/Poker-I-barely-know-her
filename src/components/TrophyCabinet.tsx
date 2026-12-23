@@ -1,11 +1,13 @@
 "use client";
 
-// Profile row listing the seasons (quarters and years) a player has won.
-// Renders nothing when they have none.
+// What a player has won, on their page: a belt for each quarter and a cup for
+// each year. Tapping one opens that season's leaderboard. Shows nothing when
+// they haven't won any.
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Trophy } from "lucide-react";
+import { OnShelf, Shelves } from "@/components/Shelf";
 import { formatMoney } from "@/lib/money";
 import type { SeasonTrophy } from "@/lib/seasons";
 
@@ -30,46 +32,27 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
           {quarters > 0 && `${quarters} quarter${quarters === 1 ? "" : "s"}`}
         </span>
       </div>
-      <div className="flex gap-2 overflow-x-auto md:flex-wrap pb-2 border-b-2 border-yellow-400/20 shadow-[0_6px_12px_-8px_rgba(250,204,21,0.35)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <Shelves>
         {trophies.map((t, i) => {
           const isYear = t.season.kind === "year";
+          const net = formatMoney(t.net, { signed: true });
           return (
-            <div
+            <li
               key={t.season.id}
-              className="rise-in shrink-0"
+              className="rise-in"
               style={{ "--rise-delay": `${Math.min(i, 8) * 50}ms` } as CSSProperties}
             >
               <Link
                 href={`/leaderboards?season=${t.season.id}`}
-                aria-label={`${t.season.label} ${isYear ? "year" : "quarter"} champion, ${formatMoney(t.net, { signed: true })}`}
-                className={`flex items-center gap-2.5 min-h-11 rounded-xl border px-3 py-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] hover:border-[#39FF14]/60 ${
-                  isYear
-                    ? "border-yellow-400/40 bg-yellow-400/10 shadow-[0_0_16px_rgba(250,204,21,0.15)]"
-                    : "border-[#39FF14]/25 bg-[#39FF14]/[0.06]"
-                }`}
+                aria-label={`${t.season.label} ${isYear ? "year" : "quarter"} champion, ${net}`}
+                className="block h-full rounded-xl transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
-                <Trophy
-                  size={isYear ? 20 : 16}
-                  className={
-                    isYear
-                      ? "text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.6)]"
-                      : "text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]"
-                  }
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs font-black tracking-widest uppercase text-white leading-tight whitespace-nowrap">
-                    {t.season.label}
-                  </p>
-                  <p className="text-xs font-bold tracking-widest uppercase text-white/55 leading-tight whitespace-nowrap tabular-nums">
-                    {isYear ? "Year" : t.season.label.split(" ")[0]} · {formatMoney(t.net, { signed: true })}
-                  </p>
-                </div>
+                <OnShelf picture={isYear ? "cup" : "belt"} colour="yellow" name={t.season.label} line={net} />
               </Link>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </Shelves>
     </section>
   );
 }

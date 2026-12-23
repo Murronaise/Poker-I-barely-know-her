@@ -579,7 +579,7 @@ export default function ProfileClient({
             new accounts to keep playing. */}
         {playerSessions.length > 0 && (
           <Reveal i={2}>
-            <AchievementsGrid playerName={playerName} games={games} />
+            <AchievementsGrid playerName={playerName} games={games} now={now} avatarMap={avatarMap} />
           </Reveal>
         )}
 

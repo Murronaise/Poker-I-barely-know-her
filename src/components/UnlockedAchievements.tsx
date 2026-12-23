@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Award, Sparkles } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AchievementBurst from "@/components/AchievementBurst";
+import BadgePopup from "@/components/BadgePopup";
+import Picture from "@/components/Picture";
 import { markCelebrated, uncelebrated, unlockKey } from "@/lib/achievement-celebrated";
-import {
-  ACHIEVEMENT_ICONS,
-  ACHIEVEMENT_THEME_TOKENS,
-} from "@/components/AchievementsGrid";
 import type { HistoricalGame } from "@/lib/historical-games";
-import { newlyEarned, type NewlyEarned } from "@/lib/achievements";
+import { newlyEarned, type Achievement, type NewlyEarned } from "@/lib/achievements";
+import { NEON } from "@/lib/neon";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
@@ -28,6 +27,11 @@ type FinishedPlayer = {
   foodSpend: number;
 };
 
+/** Every card here glows in its badge's colour, strongest behind the picture. */
+const GLOW =
+  "border border-[rgba(var(--c),0.42)] bg-black/30 bg-[radial-gradient(ellipse_60%_90%_at_14%_70%,rgba(var(--c),0.24),transparent_75%)]";
+const colourOf = (badge: Achievement) => ({ "--c": NEON[badge.colour] }) as CSSProperties;
+
 function UnlockCard({
   unlock,
   avatarUrl,
@@ -39,44 +43,36 @@ function UnlockCard({
   index: number;
   reduceMotion: boolean;
 }) {
-  const { achievement: a } = unlock;
-  const Icon = ACHIEVEMENT_ICONS[a.iconKey];
-  const tokens = ACHIEVEMENT_THEME_TOKENS[a.theme];
+  const { achievement: badge, player } = unlock;
   return (
     <motion.li
       initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: reduceMotion ? 0 : 0.25 + index * 0.18, type: "spring", stiffness: 260, damping: 22 }}
-      className={`flex items-center gap-3 rounded-2xl border bg-black/30 backdrop-blur-xl p-3 ${tokens.ring}`}
+      style={colourOf(badge)}
+      className={`flex items-center gap-4 rounded-2xl p-3 pr-4 shadow-[0_0_20px_rgba(var(--c),0.18)] backdrop-blur-xl ${GLOW}`}
     >
-      <PlayerAvatar
-        name={unlock.player}
-        avatarUrl={avatarUrl}
-        size={40}
-        className="rounded-full border-2 border-white/20"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/60 truncate">
-          {unlock.player}
-        </p>
-        <p className="text-sm md:text-base font-black tracking-wider uppercase text-white/90 leading-tight break-words">
-          {a.name}
-        </p>
-        <p className="text-[13px] text-white/65 leading-snug line-clamp-2">{a.description}</p>
-      </div>
       <motion.div
-        className={`p-2 rounded-xl shrink-0 ${tokens.bg}`}
+        className="w-24 shrink-0"
         initial={reduceMotion ? false : { rotate: -25, scale: 0.4 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ delay: reduceMotion ? 0 : 0.4 + index * 0.18, type: "spring", stiffness: 300, damping: 14 }}
       >
-        <Icon size={20} className={tokens.iconColor} />
+        <Picture name={badge.picture} eager className="h-24 w-full object-contain" />
       </motion.div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 text-sm font-semibold text-white/75">
+          <PlayerAvatar name={player} avatarUrl={avatarUrl} size={26} className="shrink-0 rounded-full" />
+          <span className="truncate">{player}</span>
+        </div>
+        <p className="mt-1.5 text-lg leading-tight font-black uppercase break-words">{badge.name}</p>
+        <p className="mt-1 text-sm leading-snug text-pretty text-white/70">{badge.description}</p>
+      </div>
     </motion.li>
   );
 }
 
-/** Live end-screen "Unlocked tonight" section. Renders nothing if no unlocks. */
+/** The badges earned tonight, on the screen at the end of a game. Shows nothing if there were none. */
 export default function UnlockedAchievements({
   gameId,
   players,
@@ -156,7 +152,7 @@ export default function UnlockedAchievements({
   );
 
   return (
-    <section className="mt-8" aria-labelledby="unlocked-tonight-title">
+    <section className="mt-8" aria-labelledby="earned-tonight">
       {burst && <AchievementBurst onDone={() => setBurst(false)} />}
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30 shrink-0 shadow-[0_0_20px_rgba(250,204,21,0.2)]">
@@ -164,12 +160,12 @@ export default function UnlockedAchievements({
         </div>
         <div>
           <h2
-            id="unlocked-tonight-title"
+            id="earned-tonight"
             className="text-xl md:text-2xl font-black tracking-tight uppercase leading-none"
           >
-            Unlocked Tonight
+            Earned Tonight
           </h2>
-          <p className="text-white/60 mt-1 text-sm md:text-base">New achievements earned this game.</p>
+          <p className="text-white/60 mt-1 text-sm md:text-base">New achievements from this game.</p>
         </div>
       </div>
       <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -187,48 +183,66 @@ export default function UnlockedAchievements({
   );
 }
 
-/** Compact row for the game history page (unlocks computed server-side). */
-export function UnlockedThisGameRow({
+/** The badges earned on one night, for that night's page. Tapping one says what it's for. */
+export function EarnedThatNight({
   unlocks,
   avatarMap,
 }: {
   unlocks: NewlyEarned[];
   avatarMap: Record<string, string>;
 }) {
+  const [open, setOpen] = useState<NewlyEarned | null>(null);
   if (unlocks.length === 0) return null;
   return (
     <section
-      aria-label="Unlocked this game"
+      aria-labelledby="earned-that-night"
       className="mb-4 shrink-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3"
     >
-      <div className="flex items-center gap-2 mb-2">
-        <Award size={14} className="text-yellow-400" />
-        <h2 className="text-xs font-black tracking-widest uppercase text-white/60">Unlocked this game</h2>
+      <div className="flex items-center gap-2 mb-2.5">
+        <Award size={14} className="text-yellow-400" aria-hidden="true" />
+        <h2 id="earned-that-night" className="text-xs font-black tracking-widest uppercase text-white/60">
+          Earned that night
+        </h2>
       </div>
-      <ul className="flex flex-wrap gap-2">
-        {unlocks.map((u) => {
-          const Icon = ACHIEVEMENT_ICONS[u.achievement.iconKey];
-          const tokens = ACHIEVEMENT_THEME_TOKENS[u.achievement.theme];
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2 md:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
+        {unlocks.map((unlock) => {
+          const { achievement: badge, player } = unlock;
           return (
-            <li
-              key={`${u.player}-${u.achievement.id}`}
-              title={u.achievement.description}
-              className={`flex items-center gap-2 rounded-full border bg-black/30 pl-1 pr-3 py-1 ${tokens.ring}`}
-            >
-              <PlayerAvatar
-                name={u.player}
-                avatarUrl={avatarMap[u.player]}
-                size={24}
-                className="rounded-full"
-              />
-              <Icon size={13} className={tokens.iconColor} />
-              <span className="text-xs font-bold tracking-wider uppercase text-white/80">
-                {u.player} · {u.achievement.name}
-              </span>
+            <li key={`${player}-${badge.id}`} className="@container">
+              <button
+                type="button"
+                onClick={() => setOpen(unlock)}
+                style={colourOf(badge)}
+                className={`flex h-full min-h-[74px] w-full items-center gap-2 rounded-2xl p-1.5 pr-2 text-left transition-all hover:shadow-[0_0_20px_rgba(var(--c),0.3)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${GLOW}`}
+              >
+                {/* The picture gives way to a long word ("Centurion"), and a long player name is cut short. */}
+                <Picture
+                  name={badge.picture}
+                  className="h-[62px] w-[clamp(2.75rem,33cqw,3.875rem)] min-w-0 object-contain"
+                />
+                <span className="min-w-min flex-1">
+                  <span className="mb-1 flex w-0 min-w-full items-center gap-1.5 text-[13px] leading-tight text-white/75">
+                    <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={20} className="shrink-0 rounded-full" />
+                    <span className="truncate">{player}</span>
+                  </span>
+                  <span className="block text-[13px] leading-[1.15] font-black tracking-[0.02em] uppercase">
+                    {badge.name}
+                  </span>
+                </span>
+              </button>
             </li>
           );
         })}
       </ul>
+      <AnimatePresence>
+        {open && (
+          <BadgePopup
+            badge={open.achievement}
+            status={`${open.player} earned it that night`}
+            onClose={() => setOpen(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

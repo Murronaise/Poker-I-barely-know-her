@@ -27,6 +27,22 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.208",
+    date: "December 23, 2026",
+    summary: "Badges and awards to show off",
+    items: [
+      { type: "feature", category: "Badges", text: "Every badge has its own 3D picture, in a cabinet on each player's page. The ones you've earned stand lit up on a shelf. The rest show how close you are, like \"7 of 10 nights\"." },
+      { type: "feature", category: "Badges", text: "Tap a badge to see it up close: how to earn it, when you did, and who else has it." },
+      { type: "improvement", category: "Badges", text: "Eight badges have better names: Iron Stomach is now Double Figures, Centurion is Silver Jubilee, Marathon Man is Centurion, Five-Timer is High Five, Comeback Kid is Late Bloomer, The Philanthropist is Frequent Fryer, Death March is Long Walk Home, and Grand Slam is Ton Up. You earn them the same way, so nobody has lost one." },
+      { type: "improvement", category: "Badges", text: "Badges you earn on a night show up with their pictures at the end of the game, and on that night's page." },
+      { type: "feature", category: "Awards", text: "The yearly awards have pictures and some new jokes. Felt Collector is now Bust of the Year." },
+      { type: "feature", category: "Awards", text: "Sharing a year's or a quarter's awards now sends a proper poster, with each winner's photo and prize." },
+      { type: "improvement", category: "Awards", text: "Your Trophy Cabinet has a gold belt for each quarter you've won, and a cup for each year." },
+      { type: "fix", category: "Sharing", text: "If you correct a result after sharing it, sharing it again now sends the new numbers. Before, it could send the old picture for up to a day." },
+      { type: "improvement", category: "Sharing", text: "If your signal is slow, the share buttons get the picture ready and ask for one more tap, instead of giving up." },
+    ],
+  },
+  {
     version: "2.12.207",
     date: "December 23, 2026",
     summary: "A few stray words",

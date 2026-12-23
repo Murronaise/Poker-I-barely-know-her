@@ -10,7 +10,7 @@ import {
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
-import { UnlockedThisGameRow } from "@/components/UnlockedAchievements";
+import { EarnedThatNight } from "@/components/UnlockedAchievements";
 import NextGameVoteCard from "@/components/NextGameVoteCard";
 import GameHistoryDetails from "./GameHistoryDetails";
 import { TicketDateStub } from "@/components/SessionTicket";
@@ -27,6 +27,7 @@ import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { fetchSideBets } from "@/lib/side-bets-db";
 import { fetchGameReactions } from "@/lib/game-reactions-db";
+import { posterVersion } from "@/lib/poster-version";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
 import { computeStackTimeline } from "@/lib/stack-timeline";
 import { getHistoricalGame } from "@/lib/historical-games";
@@ -151,7 +152,7 @@ export default async function HistoricalGamePage({
   );
   const upToHere = [statGame, ...allGames.filter((g) => compareGamesNewestFirst(g, statGame) > 0)];
   const unlocked = newlyEarned(upToHere.slice(1), upToHere);
-  // The unlock chips look the picture up by the merged name.
+  // The cards for them look the picture up by the merged name.
   for (const p of registeredPlayers) {
     const canonical = canonicalisePlayerName(p.name, aliases);
     const url = shared.avatarMap[canonical] ?? shared.avatarMap[p.name];
@@ -280,7 +281,7 @@ export default async function HistoricalGamePage({
       <div className="flex items-center justify-between flex-wrap gap-y-2 mb-4 shrink-0">
         <BackLink fallbackHref="/games" fallbackLabel="Games" />
         <div className="flex items-center flex-wrap gap-2 md:gap-4">
-          <ShareResultsButton gameId={game.id} />
+          <ShareResultsButton gameId={game.id} version={posterVersion(JSON.stringify(rawGame))} />
           <HistoryActions
             gameId={game.id}
             isAdmin={userIsAdmin}
@@ -388,7 +389,7 @@ export default async function HistoricalGamePage({
                 className="mb-6 shrink-0"
               />
             )}
-            <UnlockedThisGameRow unlocks={unlocked} avatarMap={avatarMap} />
+            <EarnedThatNight unlocks={unlocked} avatarMap={avatarMap} />
           </>
         }
       />

@@ -11,3 +11,12 @@ for f in sorted(os.listdir(src), key=lambda f: [int(t) if t.isdigit() else t for
 with open(os.path.join(sys.argv[2], "src", "lib", "picture-sizes.json"), "w", encoding="utf-8", newline="\n") as j:
     j.write("{\n" + ",\n".join(f'  "{n}": [{w}, {h}]' for n, (w, h) in sizes.items()) + "\n}\n")
 print(len(sizes), "pictures,", round(total / 1024), "KB in all,", round(total / 1024 / len(sizes), 1), "KB each")
+
+# The awards go on the pictures people share to WhatsApp too. The server can't draw WebP there, so those need PNG copies.
+SHARE = {"cup": 420, "belt": 420, "horseshoe": 320, "butterfly": 320, "ironman": 320, "crown": 320, "kid": 320, "bust": 320}
+out = os.path.join(sys.argv[2], "src", "lib", "share-pictures"); os.makedirs(out, exist_ok=True); total = 0
+for n, big in SHARE.items():
+    im = Image.open(os.path.join(src, n + ".png")).convert("RGBA"); k = min(1, big / max(im.size))
+    im = im.convert("RGBa").resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).convert("RGBA")
+    p = os.path.join(out, n + ".png"); im.save(p, optimize=True); total += os.path.getsize(p)
+print(len(SHARE), "PNG copies for sharing,", round(total / 1024), "KB in all")

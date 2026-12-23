@@ -14,6 +14,7 @@ import StandingsTable, { type RankedPlayer } from "./StandingsTable";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { gamePaymentsPath } from "@/lib/game-share";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
+import { posterVersion } from "@/lib/poster-version";
 import { isWin } from "@/lib/win-rule";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
 import { OffSeason } from "@/components/festive/Festive";
@@ -345,6 +346,7 @@ export default function ResultsScreen({
             {canSettle && (
               <ShareResultsButton
                 gameId={gameId}
+                version={posterVersion(JSON.stringify(ranked.map((p) => [p.name, p.buyIn, p.cashOut])))}
                 className={`${BTN} ${QUIET} col-span-2 disabled:opacity-60 inline-flex items-center justify-center gap-2`}
               />
             )}

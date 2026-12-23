@@ -20,6 +20,7 @@ import RivalryChart from "@/components/LazyRivalryChart";
 import ShareRivalryButton from "@/components/ShareRivalryButton";
 import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
 import { formatCurrency } from "@/lib/format";
+import { posterVersion } from "@/lib/poster-version";
 import { rivalsHref, MIN_SHARED_GAMES_FOR_RIVAL, type HeadToHead, type RivalryPair } from "@/lib/rivalries";
 import { profileSlug } from "@/lib/registered-players";
 import { HatRoom } from "@/components/festive/Festive";
@@ -326,7 +327,9 @@ export default function RivalsView({
               <span className="text-xs font-black tracking-[0.16em] uppercase text-white/55">
                 {shared} round{shared === 1 ? "" : "s"} on the card
               </span>
-              {shared >= MIN_SHARED_GAMES_FOR_RIVAL && <ShareRivalryButton a={a} b={b} />}
+              {shared >= MIN_SHARED_GAMES_FOR_RIVAL && (
+                <ShareRivalryButton a={a} b={b} version={posterVersion(JSON.stringify(h2h))} />
+              )}
             </div>
             <div className="relative flex items-start gap-1.5 md:gap-6">
               <Fighter name={a} avatarUrl={avatarMap[a]} net={h2h.aNet} color={RIVAL_A_COLOR} corner="Green corner" leads={aLeads} />

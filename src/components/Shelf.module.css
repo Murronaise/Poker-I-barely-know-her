@@ -1,0 +1,97 @@
+/* Things on show: badges on a player's page, and belts for the quarters they've
+   won. `--c` is the colour as "r,g,b". What's been won stands lit on a glowing
+   shelf. The rest is grey, and its shelf fills up as they get closer. */
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.125rem 0.5rem;
+}
+@media (min-width: 640px) {
+  .shelves { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem 0.75rem; }
+}
+@media (min-width: 768px) {
+  .shelves { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+.item {
+  display: block;
+  position: relative;
+  text-align: center;
+}
+.picture {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 6rem;
+  background: radial-gradient(ellipse 62% 70% at 50% 100%, rgba(var(--c), 0.34), transparent 72%);
+}
+.picture img {
+  max-width: 94%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 100%;
+  transition: scale 0.3s ease-out;
+}
+.shelf {
+  display: block;
+  height: 5px;
+  margin: 0 2px 0.5rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(var(--c), 0.12), rgb(var(--c)) 30% 70%, rgba(var(--c), 0.12));
+  box-shadow: 0 0 14px rgba(var(--c), 0.55), 0 6px 14px rgba(var(--c), 0.18);
+  transition: box-shadow 0.3s ease-out;
+}
+.name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: rgb(255 255 255 / 0.95);
+}
+.line {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+  color: rgb(var(--c));
+}
+
+.locked .picture { background: none; }
+.locked img {
+  filter: grayscale(1) brightness(1.15) contrast(0.62);
+  opacity: 0.42;
+  transition: opacity 0.3s ease-out, scale 0.3s ease-out;
+}
+.locked .shelf {
+  background: linear-gradient(rgba(var(--c), 0.85) 0 0) no-repeat 0 / calc(var(--progress) * 100%), rgb(255 255 255 / 0.12);
+  box-shadow: none;
+}
+.locked .name { color: rgb(255 255 255 / 0.78); }
+.locked .line { color: rgb(255 255 255 / 0.66); }
+.lock {
+  position: absolute;
+  right: 8%;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: #151a22;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Inside a button or a link. */
+@media (hover: hover) {
+  :is(a, button):hover > .item img { scale: 1.07; }
+  :is(a, button):hover > .item:not(.locked) .shelf { box-shadow: 0 0 22px rgba(var(--c), 0.9), 0 6px 18px rgba(var(--c), 0.4); }
+  :is(a, button):hover > .locked img { opacity: 0.62; }
+}

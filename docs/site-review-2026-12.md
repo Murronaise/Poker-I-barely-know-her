@@ -127,9 +127,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   for better subjects rather than tidier versions of the old ones. New words and thirty pictures were
   sent on 23 December. Toby asked for a proper picture generator, then left the choice of look to Claude.
   Live in 2.12.206. `docs/handoff/corner-icons/README.md`.
-- [ ] **5.17 Badges and awards (M, Toby's pick, 23 December).** New words and glossy 3D pictures for the 21
-  achievement badges and the seven yearly awards, a trophy cabinet to show the badges in, and a proper awards
-  picture for WhatsApp. Designs sent on 23 December; build after Toby's yes. Details:
+- [x] **5.17 Badges and awards (M, Toby's pick, 23 December).** Built in 2.12.208 from the approved designs. New
+  words and glossy 3D pictures for the 21 achievement badges and the seven yearly awards, a cabinet to show the
+  badges in, a belt or a cup for each quarter or year won, and a proper awards picture for WhatsApp. Details:
   `docs/handoff/badges-awards/README.md`.
 
 ---

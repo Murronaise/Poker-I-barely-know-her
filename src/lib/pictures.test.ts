@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { evaluatePlayerAchievements } from "./achievements";
 import { AWARDS } from "./award-list";
+import { AWARD_LOOKS } from "./award-looks";
 import { leaderboardCategoryOrder } from "./leaderboard-data";
 import { picture, seatsPicture, stampsPicture, type PictureName } from "./pictures";
 import sizes from "./picture-sizes.json";
@@ -47,5 +49,37 @@ describe("the award list", () => {
     expect(Object.keys(AWARDS).sort()).toEqual([...leaderboardCategoryOrder].sort());
     const pictures = Object.values(AWARDS).map((a) => a.picture);
     expect(new Set(pictures).size).toBe(pictures.length);
+  });
+});
+
+describe("the badges", () => {
+  const badges = evaluatePlayerAchievements("Nobody", []);
+  it("each have a picture and a name of their own", () => {
+    expect(badges).toHaveLength(21);
+    expect(new Set(badges.map((b) => b.picture)).size).toBe(21);
+    expect(new Set(badges.map((b) => b.name)).size).toBe(21);
+  });
+  it("each say how to earn them, in one short sentence", () => {
+    for (const { name, description } of badges) {
+      expect(description, name).toMatch(/^[A-Z].*[^.]\.$/);
+      expect(description.length, name).toBeLessThanOrEqual(60);
+    }
+  });
+});
+
+describe("the yearly and quarterly awards", () => {
+  it("each have a picture of their own, except that both champions wear the belt", () => {
+    const pictures = Object.values(AWARD_LOOKS).map((look) => look.picture);
+    expect(new Set(pictures).size).toBe(pictures.length - 1);
+    expect(AWARD_LOOKS["season-champion"].picture).toBe(AWARD_LOOKS["quarter-champion"].picture);
+  });
+  // The picture people share is drawn on the server, which can't use WebP.
+  it("have a PNG copy for the picture people share, the same shape as the original", () => {
+    for (const { picture: name } of Object.values(AWARD_LOOKS)) {
+      const png = readFileSync(path.join(process.cwd(), "src", "lib", "share-pictures", `${name}.png`));
+      expect(png.toString("latin1", 1, 4), name).toBe("PNG");
+      const { width, height } = picture(name);
+      expect(png.readUInt32BE(16) / png.readUInt32BE(20), name).toBeCloseTo(width / height, 1);
+    }
   });
 });

@@ -108,7 +108,7 @@ describe("computeAwards", () => {
     expect(a.player).toBe("Ann");
     expect(a.value).toBeCloseTo(11.6667 + 10, 3);
     expect(a.stat).toBe("+£21.67 a night");
-    expect(a.detail).toBe("from −£10.00 to +£11.67 per night");
+    expect(a.detail).toBe("from −£10.00 to +£11.67");
     expect(get(games.slice(0, 3), "most-improved")).toBeUndefined();
     // Getting worse is not improved.
     const worse = [10, 10, -10, -10].map((n, i) => g(String(i), `2026-03-0${i + 1}`, [["Ann", 20, 20 + n]]));
@@ -124,7 +124,7 @@ describe("computeAwards", () => {
     const a = get(games, "iron-man")!;
     expect(a.player).toBe("B");
     expect(a.stat).toBe("2 nights");
-    expect(a.detail).toBe("out of 3 nights");
+    expect(a.detail).toBe("out of 3");
   });
 
   it("rebuy royalty: totals, tie on money topped up, singular", () => {
@@ -157,7 +157,7 @@ describe("computeAwards", () => {
     expect(get([g("1", "2026-04-01", [["A", 20, 0]])], "comeback-kid")).toBeUndefined();
   });
 
-  it("felt collector counts nights with nothing left", () => {
+  it("bust of the year counts nights with nothing left", () => {
     const games = [
       g("1", "2026-01-01", [["A", 20, 0], ["B", 20, 0], ["C", 20, 40]]),
       g("2", "2026-01-08", [["A", 20, 5], ["B", 20, 0.005], ["C", 20, 40]]),
@@ -216,10 +216,10 @@ describe("computeQuarterAwards", () => {
     expect(night.awards[0].detail).toBe("2 nights in Oct–Dec");
   });
 
-  it("only includes Quarter Champion, Biggest Winner, Luckiest Night and Rebuy Royalty — never Most Improved, Iron Man, Comeback Kid or Felt Collector", () => {
+  it("only includes Quarter Champion, Biggest Winner, Luckiest Night and Rebuy Royalty — never Most Improved, Iron Man, Comeback Kid or Bust of the Year", () => {
     // A's buy-in rises (two rebuys) across enough nights that, if the
     // yearly categories leaked in here, Most Improved/Iron Man/Comeback
-    // Kid/Felt Collector would all have a real candidate to pick.
+    // Kid/Bust of the Year would all have a real candidate to pick.
     const games = [
       g("1", "2026-10-01", [["A", 25, 0], ["B", 25, 60]]),
       g("2", "2026-10-08", [["A", 25, 0], ["B", 25, 10]]),

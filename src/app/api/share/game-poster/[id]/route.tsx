@@ -4,7 +4,7 @@ import { loadAvatars, initials, money } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
 import { computePosterResult, demoGame, type PosterPlayer } from "@/lib/game-poster-data";
-import { BrandBar, Headline, POSTER_COLORS, PosterShell, loadPosterFonts } from "@/lib/poll-poster-ui";
+import { BrandBar, Headline, POSTER_COLORS, PosterShell, fit, loadPosterFonts } from "@/lib/poll-poster-ui";
 import { supabase } from "@/lib/supabase";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { computeStoryOfTheNight, hasStory, type StoryOfTheNight as StoryData } from "@/lib/story-of-night";
@@ -48,11 +48,6 @@ type Avatars = Record<string, string | null>;
 // ---------------------------------------------------------------------------
 // Small pieces
 // ---------------------------------------------------------------------------
-
-/** Font size that fits `text` in `maxW` (Geist 800-900 caps-ish width). */
-function fit(text: string, maxW: number, base: number, k = 0.6): number {
-  return Math.max(20, Math.min(base, Math.floor(maxW / Math.max(1, text.length * k))));
-}
 
 function Txt({ children, size, weight = 800, color = C.text, maxW, style }: { children: string; size: number; weight?: number; color?: string; maxW?: number; style?: CSSProperties }) {
   return (

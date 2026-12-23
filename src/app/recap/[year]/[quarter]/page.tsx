@@ -7,6 +7,7 @@ import AwardsNight from "@/components/AwardsNight";
 import MarkWrapOpened from "@/components/MarkWrapOpened";
 import ShareWrapButton from "@/components/ShareWrapButton";
 import { computeQuarterAwards } from "@/lib/awards";
+import { posterVersion } from "@/lib/poster-version";
 import { gamesInSeason, isSeasonFinished, parseQuarterRouteParams } from "@/lib/seasons";
 
 // Condensed quarterly "Season Wrap" (backlog F10) — same public data source
@@ -83,7 +84,7 @@ export default async function QuarterWrapPage({
           subtitle={`${season.months} · ${wrap.gameCount} night${wrap.gameCount === 1 ? "" : "s"} played`}
           awards={wrap.awards}
           avatarMap={avatarMap}
-          shareButton={<ShareWrapButton season={season} />}
+          shareButton={<ShareWrapButton season={season} version={posterVersion(JSON.stringify(wrap))} />}
         />
 
         {wrap.awards.length === 0 && (
