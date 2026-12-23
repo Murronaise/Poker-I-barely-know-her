@@ -46,6 +46,20 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // The second copy of the cards (for the loop) is added once the page has been
+  // drawn: it's off to the side, so nothing on screen moves.
+  const [looped, setLooped] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => setLooped(true));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, []);
+
   const marqueeScrollerRef = useRef<HTMLDivElement>(null);
   const marqueeRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | undefined>(undefined);
@@ -72,7 +86,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
   // is in the second copy we jump back one full copy, which looks identical.
   useEffect(() => {
     const scroller = marqueeScrollerRef.current;
-    if (!isCoarsePointer || !loaded || prefersReducedMotion || !scroller) return;
+    if (!isCoarsePointer || !loaded || !looped || prefersReducedMotion || !scroller) return;
     const timer = setInterval(() => {
       if (isPausedRef.current || isOffscreenRef.current || document.hidden) return;
       const cards = scroller.querySelectorAll<HTMLElement>("[data-marquee-card]");
@@ -86,7 +100,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
       scroller.scrollBy({ left: step, behavior: "smooth" });
     }, 4500);
     return () => clearInterval(timer);
-  }, [isCoarsePointer, loaded, prefersReducedMotion]);
+  }, [isCoarsePointer, loaded, looped, prefersReducedMotion]);
 
   // Desktop / fine-pointer: continuous auto-scroll driven by RAF, shifting the
   // inner row with a CSS transform (so click-and-drag can swap in mid-stream).
@@ -94,7 +108,8 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
   // so the loop is seamless.
   useEffect(() => {
     const inner = marqueeRef.current;
-    if (!inner || isCoarsePointer) return;
+    // Half the width is one copy of the list only once both are in.
+    if (!inner || isCoarsePointer || !looped) return;
 
     const measure = () => {
       halfWidthRef.current = inner.scrollWidth / 2;
@@ -135,7 +150,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
     // `loaded` is a dep so the width re-measures once the marquee mounts with
     // real metric cards — on a cold load the row is skeleton-only at first
     // mount, so measuring then would capture a stale (zero) width.
-  }, [isCoarsePointer, loaded, prefersReducedMotion]);
+  }, [isCoarsePointer, loaded, looped, prefersReducedMotion]);
 
   // Touch interaction on mobile: pause auto-scroll while the user is panning
   // with their finger and for a short grace period afterwards (so the marquee
@@ -316,7 +331,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
               onPointerUp={handleMarqueePointerUp}
               onPointerCancel={handleMarqueePointerUp}
             >
-              {/* Always render the doubled list so the auto-scroll wrap point
+              {/* The list is doubled so the auto-scroll wrap point
                   (subtract halfWidth) lands on a duplicate and the loop is
                   visually seamless on both desktop transform and mobile
                   scrollLeft. */}
@@ -327,7 +342,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       className="w-[320px] sm:w-[340px] md:w-[400px] shrink-0 h-[188px] rounded-2xl border border-white/10"
                     />
                   ))
-                : [...metrics, ...metrics].map((metric, idx) => {
+                : (looped ? [...metrics, ...metrics] : metrics).map((metric, idx) => {
                 // The second copy exists only so the scroll loop wraps
                 // seamlessly. Hide it from screen readers (otherwise every
                 // award is announced twice) and from the tab order, but leave
