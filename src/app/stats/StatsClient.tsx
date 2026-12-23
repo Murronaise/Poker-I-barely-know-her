@@ -1,28 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   TrendingUp,
   ChevronRight,
   Users,
-  ArrowRight,
   Trophy,
   Clock,
   Flame,
   Lock,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import { useState, useEffect, useMemo, useCallback, type CSSProperties, type ComponentType, type ReactNode } from "react";
-import { useIsMounted } from "@/lib/use-hydration";
+import { useEffect, useMemo, type CSSProperties, type ComponentType, type ReactNode } from "react";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
@@ -31,36 +20,20 @@ import CountUpNumber from "@/components/CountUpNumber";
 import StatTile from "@/components/StatTile";
 import PotBucket from "@/components/icons/PotBucket";
 import PotBucketFull from "@/components/icons/PotBucketFull";
-import { niceAxis } from "@/components/LifetimeProfitChart";
-import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
 import BackLink from "@/components/BackLink";
 import { withGuests } from "@/lib/guests";
 import { seatsPicture } from "@/lib/pictures";
 
-// Narrowest slot (px per session) before the pot chart stops squeezing bars
-// and falls back to a horizontal scroller with a visible swipe hint.
-const MIN_SESSION_SLOT = 22;
-
-// Pot-size chips: cyan like the old flat bars, with the biggest pot in neon
-// green. Defined once so the chart doesn't rebuild them on every render.
-const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
-const BIGGEST_POT_CHIPS: ChipPalette = { base: "#39FF14", dark: "#14532d" };
-
-/** Track an element's width from a ResizeObserver callback (not an effect
- *  body); React 19 runs the returned cleanup when the node detaches. */
-function useElementWidth<T extends HTMLElement>() {
-  const [width, setWidth] = useState(0);
-  const ref = useCallback((node: T | null) => {
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver((entries) => {
-      const w = Math.round(entries[0]?.contentRect.width ?? 0);
-      setWidth((prev) => (prev === w ? prev : w));
-    });
-    ro.observe(node);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
+// Loaded after the page, so the chart library isn't in the way of the numbers.
+// The placeholder is what the chart's own box shows before it's measured.
+const PotChart = dynamic(() => import("./PotChart"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[260px] w-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
+      Counting the till…
+    </div>
+  ),
+});
 
 // Rendered by the server page (./page.tsx) with the games from the shared
 // server cache, so the numbers are in the HTML and the phone makes no
@@ -73,11 +46,6 @@ export default function StatsClient({
   /** Admin name merges as [alias, canonical] pairs. */
   aliasPairs: [string, string][];
 }) {
-  const isMounted = useIsMounted();
-  const router = useRouter();
-  const [chartBoxRef, chartBoxWidth] = useElementWidth<HTMLDivElement>();
-  const [chartScrolledToEnd, setChartScrolledToEnd] = useState(false);
-
   // Stats use the games with name merges applied; the cache below keeps the
   // names as written on the night because money screens read it.
   const gamesList = useMemo(
@@ -200,27 +168,6 @@ export default function StatsClient({
       multiYear: years.size > 1,
     };
   }, [games]);
-
-  const chartCompact = chartBoxWidth > 0 && chartBoxWidth < 520;
-  const chartTickFont = chartCompact ? 12 : 13;
-  const chartYAxisWidth = chartCompact ? 44 : 60;
-  const { max: potAxisMax, ticks: potAxisTicks } = useMemo(
-    () => niceAxis(Math.max(0, ...chartData.map((d) => d.pot)), 4, 1.1),
-    [chartData],
-  );
-  // Fit the card width; only a long history on a narrow phone scrolls.
-  const chartMinWidth = chartYAxisWidth + 16 + chartData.length * MIN_SESSION_SLOT;
-  const chartNeedsScroll = chartBoxWidth > 0 && chartMinWidth > chartBoxWidth;
-  // Width each session gets on the axis. When a one-line date ("31 Dec") won't
-  // fit in that width with a small gap, the date is stacked over two lines
-  // (day, then month) so no chip stack is left without its label.
-  const chartSlotWidth = chartNeedsScroll
-    ? MIN_SESSION_SLOT
-    : chartBoxWidth > 0 && chartData.length > 0
-      ? Math.max(0, chartBoxWidth - chartYAxisWidth - (chartCompact ? 8 : 16)) / chartData.length
-      : 0;
-  // Widest one-line date is about 3.2em; 3.4em plus a 6px gap is the cutoff.
-  const chartStackedLabels = chartSlotWidth < chartTickFont * 3.4 + 6;
 
   const headline = useMemo(() => [
     {
@@ -346,147 +293,7 @@ export default function StatsClient({
           {/* Fits the card width (oldest → newest). Only when there are too
               many sessions for ~22px bars does it scroll, and then it shows
               an edge fade plus a "Swipe →" pill until the end is reached. */}
-          <div ref={chartBoxRef} className="relative h-[260px]">
-            {isMounted && (chartBoxWidth > 0 || typeof ResizeObserver === "undefined") ? (
-              <div
-                className={
-                  chartNeedsScroll
-                    ? "h-full overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    : "h-full"
-                }
-                onScroll={
-                  chartNeedsScroll
-                    ? (e) => {
-                        const el = e.currentTarget;
-                        setChartScrolledToEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
-                      }
-                    : undefined
-                }
-              >
-                <div className="h-full" style={chartNeedsScroll ? { width: chartMinWidth } : undefined}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      // Chips drop in from above the plot; don't clip them.
-                      style={{ overflow: "visible" }}
-                      margin={{ top: 12, right: chartCompact ? 8 : 16, bottom: 0, left: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
-                      <XAxis
-                        dataKey="id"
-                        stroke="#ffffff40"
-                        fontSize={chartTickFont}
-                        // Every session gets its label: Recharts' own
-                        // thinning (preserveStartEnd) silently dropped some,
-                        // so the custom tick below draws all of them, stacked
-                        // over two lines when a one-line date won't fit.
-                        interval={0}
-                        tick={(props: { x: number | string; y: number | string; payload: { value: unknown } }) => {
-                          const row = chartMeta.get(String(props.payload.value));
-                          const lines =
-                            chartStackedLabels && row?.monthLabel
-                              ? [row.dayLabel, row.monthLabel]
-                              : [row?.short ?? ""];
-                          return (
-                            <g transform={`translate(${props.x},${props.y})`}>
-                              {lines.map((text, i) => (
-                                <text
-                                  key={i}
-                                  dy={12 + 13 * i}
-                                  textAnchor="middle"
-                                  fill="#ffffff80"
-                                  fontSize={chartTickFont}
-                                >
-                                  {text}
-                                </text>
-                              ))}
-                              {multiYear && row?.year ? (
-                                <text dy={12 + 13 * lines.length} textAnchor="middle" fill="#ffffff80" fontSize={12}>
-                                  {row.year}
-                                </text>
-                              ) : null}
-                            </g>
-                          );
-                        }}
-                        height={chartStackedLabels ? (multiYear ? 48 : 34) : multiYear ? 38 : 30}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        stroke="#ffffff40"
-                        tick={{ fill: "#ffffff80", fontSize: chartTickFont }}
-                        tickFormatter={(val: number) => `£${val}`}
-                        axisLine={false}
-                        tickLine={false}
-                        dx={chartCompact ? -2 : -6}
-                        width={chartYAxisWidth}
-                        domain={[0, potAxisMax]}
-                        ticks={potAxisTicks}
-                        interval={0}
-                      />
-                      <Tooltip
-                        cursor={{ fill: "rgba(34,211,238,0.08)" }}
-                        contentStyle={{
-                          backgroundColor: "rgba(10,14,20,0.95)",
-                          border: "1px solid rgba(34,211,238,0.35)",
-                          borderRadius: "12px",
-                          backdropFilter: "blur(8px)",
-                          boxShadow: "0 0 18px rgba(34,211,238,0.18)",
-                          color: "#FAFAFA",
-                        }}
-                        labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
-                        labelFormatter={(id) => chartMeta.get(String(id))?.full ?? String(id)}
-                        formatter={(value) => [formatCurrency(Number(value)), "Pot"]}
-                      />
-                      <Bar
-                        dataKey="pot"
-                        shape={
-                          <ChipStackShape
-                            valueKey="pot"
-                            idKey="id"
-                            // A long history means lots of chips; thicker ones
-                            // keep the drawing light on a phone.
-                            chipThickness={chartData.length > 40 ? 9 : 7}
-                            palette={(row) => (row.id === biggestGame?.id ? BIGGEST_POT_CHIPS : POT_CHIPS)}
-                          />
-                        }
-                        isAnimationActive={false}
-                        className="cursor-pointer"
-                        onClick={(bar) => {
-                          const id = (bar?.payload as { id?: string } | undefined)?.id;
-                          if (id) router.push(`/games/history/${id}`);
-                        }}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
-                Counting the till…
-              </div>
-            )}
-            {chartNeedsScroll ? (
-              <>
-                <div
-                  aria-hidden
-                  className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
-                    chartScrolledToEnd ? "opacity-0" : "opacity-100"
-                  }`}
-                />
-                <div
-                  aria-hidden
-                  className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 font-mono text-xs font-bold tracking-[0.12em] uppercase text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
-                    chartScrolledToEnd ? "opacity-0" : "opacity-100"
-                  }`}
-                >
-                  <span className="pointer-fine:hidden">Swipe</span>
-                  <span className="hidden pointer-fine:inline">Scroll</span>
-                  <ArrowRight size={10} />
-                </div>
-              </>
-            ) : null}
-          </div>
+          <PotChart data={chartData} meta={chartMeta} multiYear={multiYear} biggestId={biggestGame?.id} />
           {/* Legend: what the two chip colours mean */}
           <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs font-bold tracking-wider uppercase text-white/60">
             <span className="inline-flex items-center gap-1.5">

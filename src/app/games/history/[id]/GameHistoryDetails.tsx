@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/Skeleton";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
@@ -22,7 +24,6 @@ import SideBets from "@/components/SideBets";
 import GameReactions from "@/components/GameReactions";
 import type { GameReaction } from "@/lib/game-reactions-db";
 import type { SideBet } from "@/lib/side-bets-db";
-import StackTimelineChart from "@/components/StackTimelineChart";
 import type { StackTimeline } from "@/lib/stack-timeline";
 import StoryOfTheNightCard from "@/components/StoryOfTheNight";
 import HandOfTheNight from "@/components/HandOfTheNight";
@@ -46,6 +47,13 @@ import { computeTickStaleness } from "@/lib/settlement-amount";
 import { formatCurrency } from "@/lib/format";
 import { gamePaymentsLoginHref } from "@/lib/game-share";
 import { formatMoneyPence } from "@/lib/money";
+
+// Fetched only for a night that has a timeline: it brings the chart library with
+// it. The placeholder is the height of the closed card, so nothing jumps.
+const StackTimelineChart = dynamic(() => import("@/components/StackTimelineChart"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[46px] w-full rounded-2xl mb-4" />,
+});
 
 const getProviderStyle = (provider: PaymentProvider): string => {
   switch (provider) {
@@ -760,7 +768,7 @@ export default function GameHistoryDetails({
     <GameReactions gameId={game.id} initialReactions={reactions} />
     {nightHand && <HandOfTheNight hand={nightHand} avatarUrl={avatarMap[nightHand.player]} />}
     <StoryOfTheNightCard story={story} />
-    <StackTimelineChart timeline={stackTimeline} />
+    {stackTimeline && <StackTimelineChart timeline={stackTimeline} />}
     <SideBets
       gameId={game.id}
       mode="history"
