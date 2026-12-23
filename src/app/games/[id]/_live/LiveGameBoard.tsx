@@ -463,6 +463,7 @@ export default function LiveGameBoard({
     if (showResults || !gameId || noPlayers) return;
     const serializedEvents = events.map((e) => ({ ...e, ts: e.ts.toISOString() }));
     const blinds = { smallBlind, bigBlind, blindLevel };
+    const counting = showCountUp || showChipMismatchSheet || showEndGameConfirm;
     // avatar_url is display-only and arrives async after mount; leave it out
     // of the change key so fetching avatars isn't treated as an edit.
     const key = JSON.stringify([
@@ -476,6 +477,7 @@ export default function LiveGameBoard({
       chips ?? null,
       schedule ?? null,
       reopened,
+      counting,
       look,
     ]);
     const prev = lastContentRef.current;
@@ -494,6 +496,7 @@ export default function LiveGameBoard({
         ...(defaultBuyIn > 0 ? { defaultBuyIn } : {}),
         ...(isTest ? { test: true } : {}),
         ...(reopened ? { reopened: true } : {}),
+        ...(counting ? { counting: true } : {}),
       },
       players,
       events: serializedEvents,
@@ -519,7 +522,7 @@ export default function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule, reopened, look]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule, reopened, showCountUp, showChipMismatchSheet, showEndGameConfirm, look]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer

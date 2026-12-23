@@ -170,6 +170,12 @@ export type LiveGameSnapshot = {
      * leftover and never opened as a table again.
      */
     reopened?: boolean;
+    /**
+     * Set while the host has the End Game list open. Chips are saved as
+     * they're typed, so without it a TV would announce everyone leaving one
+     * by one. Never read back into the table.
+     */
+    counting?: boolean;
   };
   players: {
     name: string;

@@ -40,8 +40,12 @@ export type TvGame = {
     /** It's a scheduled break, not a level. */
     break: boolean;
   };
-  /** Goes up with each level, so "blinds up" can be told from the host correcting them. */
+  /** The host has the End Game list open, so chips are being typed in and nobody's really leaving. */
+  counting: boolean;
+  /** Goes up with each level, by several if the host's phone was asleep. A host correcting the blinds adds one too. */
   level: number;
+  /** In pence, to tell blinds going up from the host putting them right. */
+  bigBlind: number;
   /** ["30p", "60p"] */
   blinds: [string, string];
   /** What's after this: "50p / £1", "a 15 minute break", or null on the last level. */
