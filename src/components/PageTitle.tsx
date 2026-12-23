@@ -1,32 +1,29 @@
-import type { ReactNode } from "react";
+import Picture from "@/components/Picture";
+import type { PictureName } from "@/lib/pictures";
 
 /**
- * Page header used by Games and Players: a tinted glass badge, a small cyan
- * line, a white-into-green title and one line of explanation. Matches the
- * headers on Polls and Stats.
+ * The top of Players, Game nights, Polls and Stats: a small cyan line, the
+ * title, one line of explanation, and a picture running off the right-hand
+ * side. The picture hangs behind the words and takes no room of its own.
  */
 export default function PageTitle({
-  icon,
+  picture,
   eyebrow,
   title,
   subtitle,
 }: {
-  icon: ReactNode;
+  picture: PictureName;
   eyebrow: string;
   title: string;
   subtitle: string;
 }) {
   return (
-    <div className="flex items-center gap-3.5">
-      <div className="relative shrink-0 grid place-items-center w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] text-[#39FF14] [&_svg]:drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-black tracking-[0.16em] uppercase text-cyan-300/80 mb-1">{eyebrow}</p>
-        <h1 className="text-[1.7rem] md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
-          {title}
-        </h1>
-        <p className="text-white/60 text-sm md:text-base mt-1.5">{subtitle}</p>
+    <div className="page-top">
+      <Picture name={picture} eager />
+      <div className="over-picture relative max-w-[53%] md:max-w-none">
+        <p className="mb-1 whitespace-nowrap text-xs font-black uppercase tracking-[0.16em] text-cyan-300/90">{eyebrow}</p>
+        <h1 className="whitespace-nowrap text-[1.7rem] font-black uppercase leading-none tracking-tight text-white md:text-4xl">{title}</h1>
+        <p className="mt-1.5 text-sm text-white/70 text-pretty md:text-base">{subtitle}</p>
       </div>
     </div>
   );

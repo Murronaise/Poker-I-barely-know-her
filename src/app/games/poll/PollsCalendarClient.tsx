@@ -12,6 +12,7 @@ import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
   X, Star, ChevronDown, Info,
 } from "lucide-react";
+import PageTitle from "@/components/PageTitle";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote } from "@/lib/polls";
@@ -853,25 +854,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     >
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
-        <div className="flex items-center gap-3.5">
-          {/* A tiny desk-calendar block: neon binding rings on a glass page. */}
-          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
-            <span aria-hidden="true" className="absolute -top-1 left-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
-            <span aria-hidden="true" className="absolute -top-1 right-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
-            <CalendarIcon className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-black tracking-[0.2em] uppercase text-cyan-300/80 mb-1">
-              Game night planner
-            </p>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
-              Polls
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-1.5">
-              Plan and vote on upcoming games
-            </p>
-          </div>
-        </div>
+        <PageTitle picture="top-polls" eyebrow="Game night planner" title="Polls" subtitle="Plan and vote on upcoming games" />
         {iAmAdmin && pollsAggregated && (
           <div className="self-start md:self-auto flex flex-wrap gap-2">
             <button

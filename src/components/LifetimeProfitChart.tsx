@@ -15,7 +15,8 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
-import { ArrowRight, Coins, TrendingUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import EmptyNote from "@/components/EmptyNote";
 import { useIsMounted } from "@/lib/use-hydration";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
@@ -209,14 +210,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
   } else if (chartData.length === 0) {
     content = (
       <div className="w-full h-full flex flex-col items-center justify-center text-white/55">
-        <div className="relative mb-4 opacity-30">
-          <Coins size={64} className="text-white" />
-          <TrendingUp size={24} className="absolute -bottom-2 -right-2 text-[#39FF14]" />
-        </div>
-        <p className="text-sm font-bold tracking-widest uppercase">No Nights Yet</p>
-        <p className="text-xs text-white/60 mt-2 text-center max-w-[250px]">
-          Play your first night to see player profit rankings here.
-        </p>
+        <EmptyNote picture="deck" title="No nights played yet">Play one, and everyone&apos;s profit shows here.</EmptyNote>
       </div>
     );
   } else if (boxWidth > 0 || typeof ResizeObserver === "undefined") {

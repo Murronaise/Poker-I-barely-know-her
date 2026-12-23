@@ -14,6 +14,7 @@ import {
   FlaskConical,
   MapPin,
 } from "lucide-react";
+import EmptyNote from "@/components/EmptyNote";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds } from "@/lib/local-store";
@@ -23,7 +24,6 @@ import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
 import StatTile from "@/components/StatTile";
-import OverlappingCards from "@/components/icons/OverlappingCards";
 import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
@@ -190,7 +190,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <PageTitle
-          icon={<OverlappingCards size={24} />}
+          picture="top-nights"
           eyebrow="The card room"
           title="Game Nights"
           subtitle="Every night we've played, newest first."
@@ -428,11 +428,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
               </Link>
             );
           })) : (
-            <div className="flex flex-col items-center justify-center py-12 text-white/55">
-              <Search size={48} className="mb-4 opacity-20" />
-              <p className="text-sm font-bold tracking-widest uppercase">No nights found</p>
-              <p className="text-xs text-white/60 mt-1">Try adjusting your search filters.</p>
-            </div>
+            <EmptyNote picture="search" title="No nights match that" className="my-6">Try a player&apos;s name, or a month.</EmptyNote>
           )}
         </div>
       </div>

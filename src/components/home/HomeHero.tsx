@@ -11,6 +11,7 @@ import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame, type NextGameStart } from "./use-next-game";
 import KeepSpace from "./KeepSpace";
+import SeasonRoom from "./SeasonRoom";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
@@ -34,7 +35,7 @@ const STUB: Record<ConsoleTone, string> = {
 const CTA = {
   go: "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
   live: "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
-  quiet: "border border-white/20 bg-white/5 text-white/85 group-hover:border-white/40",
+  quiet: "border border-white/25 bg-[#141921]/90 text-white/90 group-hover:border-white/40",
 };
 
 /**
@@ -69,15 +70,17 @@ function HeroCard({
 }) {
   return (
     <section aria-label={tag} className={`${CONSOLE_PANEL} ${SHELL[tone]}`}>
+      {/* The basement, except behind a live game: that card stays red. */}
+      {tone !== "red" && <SeasonRoom />}
       <ConsoleRail tone={tone} />
       <SnowCap />
       <Link
         href={href}
-        className="group block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+        className="over-picture group relative block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
       >
         <span className="flex items-center justify-between gap-3">
           <ConsoleTag tone={tone}>{tag}</ConsoleTag>
-          {when && <span className="font-mono text-xs font-bold tracking-wide text-white/75">{when}</span>}
+          {when && <span className="rounded-lg bg-[#0E1117]/75 px-2 py-0.5 -mr-2 font-mono text-xs font-bold tracking-wide text-white/85">{when}</span>}
         </span>
         <span className="mt-3 flex flex-col gap-4 md:flex-row md:items-center">
           <span className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -90,21 +93,21 @@ function HeroCard({
             </span>
             <span className="min-w-0">
               <span className="block text-[22px] md:text-2xl font-black leading-tight text-white">{title}</span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/65">
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/80">
                 <VoterStack voters={voters} />
                 <span>{detail}</span>
               </span>
             </span>
           </span>
           <span
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black uppercase tracking-wider transition-shadow ${CTA[ctaStyle]}`}
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black uppercase tracking-wider [text-shadow:none] transition-shadow ${CTA[ctaStyle]}`}
           >
             {cta}
             <ChevronRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
           </span>
         </span>
       </Link>
-      {footer && <div className="ml-5 mr-4 border-t border-white/10 md:mx-6">{footer}</div>}
+      {footer && <div className="relative ml-5 mr-4 border-t border-white/10 md:mx-6">{footer}</div>}
     </section>
   );
 }

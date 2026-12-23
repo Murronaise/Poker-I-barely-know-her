@@ -245,7 +245,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <PageTitle
-          icon={<Users size={24} />}
+          picture="top-players"
           eyebrow="The regulars"
           title="Players"
           subtitle="Everyone's lifetime stats."

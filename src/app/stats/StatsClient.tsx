@@ -11,6 +11,7 @@ import {
   Flame,
   Lock,
 } from "lucide-react";
+import PageTitle from "@/components/PageTitle";
 import { useEffect, useMemo, type CSSProperties, type ComponentType, type ReactNode } from "react";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
@@ -209,28 +210,13 @@ export default function StatsClient({
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
         <BackLink fallbackHref="/" fallbackLabel="Home" />
 
-        {/* Header: a vault-dial badge over the ledger title */}
-        <header className="flex items-center gap-3.5">
-          <div className="relative shrink-0 grid place-items-center w-14 h-14 md:w-16 md:h-16 rounded-full border border-cyan-400/40 bg-[radial-gradient(circle_at_32%_28%,rgba(34,211,238,0.28),rgba(14,17,23,0.92)_72%)] shadow-[0_0_26px_rgba(34,211,238,0.22),inset_0_0_14px_rgba(34,211,238,0.14)]">
-            <span aria-hidden className="absolute inset-[5px] rounded-full border border-dashed border-cyan-300/30" />
-            {/* Dial notches at 12, 3, 6 and 9 o'clock */}
-            <span aria-hidden className="absolute top-[3px] left-1/2 -translate-x-1/2 w-0.5 h-1.5 rounded-full bg-cyan-300/70" />
-            <span aria-hidden className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-0.5 h-1.5 rounded-full bg-cyan-300/40" />
-            <span aria-hidden className="absolute left-[3px] top-1/2 -translate-y-1/2 h-0.5 w-1.5 rounded-full bg-cyan-300/40" />
-            <span aria-hidden className="absolute right-[3px] top-1/2 -translate-y-1/2 h-0.5 w-1.5 rounded-full bg-cyan-300/40" />
-            <PotBucket className="relative text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.6)]" size={24} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/70">
-              The Vault · Money Ledger
-            </p>
-            <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Pot Breakdown
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-1.5">
-              How much money has changed hands over {sessionCount} night{sessionCount === 1 ? "" : "s"}.
-            </p>
-          </div>
+        <header>
+          <PageTitle
+            picture="top-stats"
+            eyebrow="The money ledger"
+            title="Pot Breakdown"
+            subtitle={`How much money has changed hands over ${sessionCount} night${sessionCount === 1 ? "" : "s"}.`}
+          />
         </header>
 
         {!loaded ? (

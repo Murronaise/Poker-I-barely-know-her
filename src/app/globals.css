@@ -164,6 +164,37 @@ a.stat-tile:focus-visible {
   text-shadow: 0 1px 2px rgb(9 14 20 / 0.95), 0 0 4px rgb(9 14 20 / 0.8), 0 0 10px rgb(9 14 20 / 0.6);
 }
 
+/* The top of a page: its picture runs off the right-hand side, behind the words. */
+.page-top { position: relative; min-height: 104px; width: 100%; display: flex; align-items: center; }
+.page-top > img { position: absolute; right: -1rem; bottom: -14px; height: 138px; width: auto; max-width: none; pointer-events: none; }
+@media (max-width: 359px) {
+  .page-top > img { height: 112px; }
+}
+@media (min-width: 768px) {
+  .page-top { width: auto; padding-right: 250px; }
+  .page-top > img { right: 0; }
+}
+
+/* The basement behind Home's next game card, darkest where the words are. */
+.season-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #0E1117;
+  pointer-events: none;
+  animation: room-in 0.5s ease-out both;
+}
+.season-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(14 17 23 / 0.88) 18%, rgb(14 17 23 / 0.5) 48%, transparent 74%),
+    linear-gradient(0deg, rgb(14 17 23 / 0.8), transparent 50%);
+}
+@keyframes room-in { from { opacity: 0; } }
+
 /* The same idea on the bigger cards. The award cards on Home: top right. */
 .award-picture {
   position: absolute;

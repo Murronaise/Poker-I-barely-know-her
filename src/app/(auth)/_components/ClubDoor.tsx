@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, KeyRound, LockOpen, Mail, ShieldX, Loader2 } from "lucide-react";
+import Picture from "@/components/Picture";
 
 export type DoorTone = "green" | "amber" | "red";
 export type DoorEmblem = "keyhole" | "key" | "mail" | "open" | "void" | "checking";
@@ -135,7 +136,7 @@ export function ClubDoor({
 
       <Link
         href={backHref}
-        className="absolute top-5 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60 hover:text-[#39FF14] hover:border-[#39FF14]/40 font-semibold backdrop-blur-xl transition-colors"
+        className="absolute top-5 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60 hover:text-[#39FF14] hover:border-[#39FF14]/40 font-semibold backdrop-blur-xl transition-colors"
       >
         <ChevronLeft size={16} />
         <span>{backLabel}</span>
@@ -149,16 +150,23 @@ export function ClubDoor({
           transition={{ duration: 0.5, ease: EASE }}
           className="mb-6 text-center"
         >
-          <DoorMedallion emblem={emblem} tone={tone} />
-          <div className="mt-4 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-white/55">
+          {emblem === "keyhole" ? (
+            // The basement door itself, half open. The words sit over its foot.
+            <div className="relative -mt-2 h-[118px]">
+              <Picture name="door" eager className="pointer-events-none absolute -bottom-14 left-1/2 w-[210px] max-w-none -translate-x-1/2" />
+            </div>
+          ) : (
+            <DoorMedallion emblem={emblem} tone={tone} />
+          )}
+          <div className="over-picture relative mt-4 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-white/55">
             <span className="h-px w-6 bg-gradient-to-r from-transparent to-white/25" />
             <span style={{ color: `${color}CC` }}>{plaque}</span>
             <span className="h-px w-6 bg-gradient-to-l from-transparent to-white/25" />
           </div>
-          <h1 className="mt-2 text-3xl md:text-4xl font-black tracking-tight uppercase leading-none">
+          <h1 className="over-picture relative mt-2 text-3xl md:text-4xl font-black tracking-tight uppercase leading-none">
             {title}
           </h1>
-          <p className="mt-2 text-white/60 text-base">{subtitle}</p>
+          <p className="over-picture relative mt-2 text-white/70 text-base">{subtitle}</p>
         </motion.div>
 
         {/* The door */}

@@ -47,6 +47,11 @@ Live already: asking for a rebuy, side pots, chips to hand out, the forgotten-ga
 tournament nights. **Next, as suggested to Toby:** a code to scan at the table to join, splitting the food bill, a shot clock, winnings
 per hour, and replaying the standings night by night. Show Toby pictures before building anything with a new screen.
 
+## Built, waiting for "Push it": new pictures (2.12.215)
+
+On `december-improvements`, checked on a private copy, no database change. `docs/handoff/scenes/README.md` has the details.
+Tournament nights will need the version number after it.
+
 ## Live state
 
 - Live site: version 2.12.214, pushed on 23 December at about 23:40 UTC, after Toby said "Yes to all".

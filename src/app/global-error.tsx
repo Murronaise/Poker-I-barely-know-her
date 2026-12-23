@@ -57,10 +57,10 @@ export default function GlobalError({
               marginBottom: "0.5rem",
             }}
           >
-            Hand Misdealt
+            Well, that&apos;s broken
           </h1>
           <p style={{ color: "rgba(255,255,255,0.5)", marginBottom: "2rem" }}>
-            Something went wrong loading Poker Tracker. Tap below to retry.
+            Poker Tracker didn&apos;t load. Try it again, and if it keeps happening, tell the host.
           </p>
           <button
             onClick={() => reset()}

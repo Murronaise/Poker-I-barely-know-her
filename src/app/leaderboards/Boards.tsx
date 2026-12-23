@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { ChevronLeft, ChevronRight, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import EmptyNote from "@/components/EmptyNote";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
 import LeaderboardRace from "@/components/LeaderboardRace";
 import Picture from "@/components/Picture";
@@ -221,18 +222,9 @@ export default function Boards({
         {isRichList && standings}
 
         {season && !isRichList && board.rows.length === 0 && (
-          <div className="relative mb-4 shrink-0 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] backdrop-blur-xl px-4 py-8 flex flex-col items-center text-center">
-            {/* An empty podium */}
-            <div aria-hidden="true" className="flex items-end gap-1 mb-3 opacity-60">
-              <span className="w-8 h-5 rounded-t border border-b-0 border-dashed border-white/20" />
-              <span className="w-8 h-8 rounded-t border border-b-0 border-dashed border-yellow-300/30 flex items-start justify-center pt-1">
-                <Trophy size={12} className="text-yellow-300/40" />
-              </span>
-              <span className="w-8 h-3.5 rounded-t border border-b-0 border-dashed border-white/20" />
-            </div>
-            <p className="text-sm font-bold text-white/60">The podium&apos;s empty</p>
-            <p className="text-sm text-white/55 mt-1">Nobody qualifies for this board in {season.label} yet.</p>
-          </div>
+          <EmptyNote picture="podium" title="The podium's empty" className="mb-4 shrink-0">
+            {`Nobody qualifies for this board in ${season.label} yet.`}
+          </EmptyNote>
         )}
 
         {/* A season's table already ranks everyone by profit, so that view goes straight to the chips. */}

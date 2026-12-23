@@ -10,7 +10,8 @@
 // these across the app (e.g. FoilEdge in src/app/account/page.tsx,
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
-import { Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, Users, X } from "lucide-react";
+import { Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, X } from "lucide-react";
+import EmptyNote from "@/components/EmptyNote";
 import { createPortal } from "react-dom";
 import AddedForYou from "@/components/AddedForYou";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
@@ -310,11 +311,7 @@ export function VoteSheet({
             );
           })}
           {answered === 0 && (
-            <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-5 text-center">
-              <Users size={20} className="mx-auto mb-1.5 text-white/25" aria-hidden="true" />
-              <p className="text-white/60 text-sm font-semibold">No one&apos;s answered yet</p>
-              <p className="text-white/50 text-xs mt-0.5">Be the first to call it.</p>
-            </div>
+            <EmptyNote picture="phone" title="No one&apos;s answered yet">Be the first to call it.</EmptyNote>
           )}
         </div>
 

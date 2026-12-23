@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.215",
+    date: "December 23, 2026",
+    summary: "New pictures round the app",
+    items: [
+      { type: "feature", category: "Look and feel", text: "Home's next game card is set in the basement now. It's dressed for Christmas, and it changes for New Year, summer and Halloween." },
+      { type: "improvement", category: "Look and feel", text: "Players, Game nights, Polls and Stats each have a picture at the top, and there's a half-open door on the log-in page." },
+      { type: "improvement", category: "Look and feel", text: "No signal, a missing page or a page that won't load now gets a proper picture, and says plainly what to do." },
+      { type: "improvement", category: "Look and feel", text: "Empty lists have a picture too, and tell you what fills them." },
+    ],
+  },
+  {
     version: "2.12.214",
     date: "December 23, 2026",
     summary: "The game on your TV",

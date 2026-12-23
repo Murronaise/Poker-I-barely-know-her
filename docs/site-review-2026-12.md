@@ -141,13 +141,11 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   `docs/handoff/share-to-tv/README.md`.
 - [ ] **5.20 One clean, eye-catching look for the whole app (L, Toby's list, 23 December).** Toby put no limits on it. A demo was
   sent on 23 December and nothing gets built until Toby picks a direction. What's behind it is in `docs/handoff/CURRENT.md`.
-- [ ] **5.21 More pictures made with ComfyUI (M, Toby's list, 23 December).** Good for scenes and objects: the empty, offline and
+- [x] **5.21 More pictures made with ComfyUI (M, Toby's list, 23 December).** Good for scenes and objects: the empty, offline and
   page-not-found screens (tiny icons today), and backdrops that change with the season. Not for buttons, the menu or small icons:
   code draws those sharper and faster. Best after 5.20, so pictures aren't made twice. Show Toby drafts first.
   How to make them: `docs/handoff/corner-icons/README.md`.
-  **Drafts sent to Toby on 23 December, nothing built:** page tops (Players, Game nights, Polls, Stats), offline, page not found,
-  page didn't load, log in, four empty lists, and Home's next game card for each season. They're in `../ui-pictures` (real names in
-  the boards, so keep it out of the project): `web` is the small pictures, `gen.py` makes them, `mock.mjs` has the sizes and fades.
+  **Built in 2.12.215** and waiting for "Push it". How it works, and the speed figures: `docs/handoff/scenes/README.md`.
 
 ---
 
