@@ -55,6 +55,22 @@ http://127.0.0.1:4545/tv.
 - The TV doesn't know about tournaments, so whichever goes live second has to teach it. Both change the live table, and both
   will want the next version number.
 
+## What to build next
+
+Toby, 23 December: "let's just go ahead and build the missing features in the app we're currently making. Once I'm happy with
+that we can rebuild it knowing exactly what we're building towards".
+
+The lists are in `../poker-mobile` on this computer, because this project is public. They aren't committed there yet.
+
+- **`FEATURE-GAPS.md`: start with this one.** The 23 things other apps have that this one didn't: who has each, how big it is,
+  where it's got to, and which ones Toby has already passed on.
+- **`APP-STORE-COMPARISON.md`:** the other apps, with their prices, ratings and complaints, and where this app is ahead.
+- **`SEPARATE-GROUPS-PLAN.md`:** letting other poker groups in. On hold until the app is rebuilt for phones.
+
+Live already: asking for a rebuy, side pots, chips to hand out and the forgotten-game alert. Being built: tournament nights and
+Share to TV. **Next, as suggested to Toby:** a code to scan at the table to join, splitting the food bill, a shot clock, winnings
+per hour, and replaying the standings night by night. Show Toby pictures before building anything with a new screen.
+
 ## Live state
 
 - Live site: version 2.12.213, on `main` since 23 December at about 22:00 UTC (`dc56dff`), from another session: asking for a rebuy
@@ -310,12 +326,13 @@ on the live site.
 ## Next steps
 
 1. Finish Share to TV: "Left to do" at the top of this page.
-2. When the first invite has been used, ask Toby how it went. If it failed, start with
+2. Then the next missing feature: "What to build next", above.
+3. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-3. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
-4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
+4. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
+5. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
-5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+6. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
