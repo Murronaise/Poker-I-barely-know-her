@@ -24,6 +24,9 @@
 // Then, on the day of a confirmed game, the "Poker tonight" push
 // (src/lib/game-day-reminders.ts), reported as `summary.gameDay`.
 //
+// If last night's game was never ended, the hosts get a nudge
+// (src/lib/unfinished-games.ts), reported as `summary.unfinished`.
+//
 // Last, it checks the drop-out alert's own once-a-minute timer (in the database, see
 // src/lib/drop-outs.ts) is getting through, reported as `summary.dropOuts`.
 //
@@ -60,6 +63,7 @@ import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
 import { housekeepingOutcome } from "@/lib/cron-outcome";
+import { remindUnfinishedGames } from "@/lib/unfinished-games";
 
 export const dynamic = "force-dynamic";
 
@@ -178,6 +182,18 @@ async function runGameDay() {
   }
 }
 
+async function runUnfinished() {
+  try {
+    const sb = tryCreateServiceClient();
+    if (!sb) throw new Error("no database access");
+    return await remindUnfinishedGames(sb);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[poll-housekeeping] unfinished-game reminder failed", err);
+    return { skipped: true as const, reason: "error", error: message };
+  }
+}
+
 async function runCalendarTopUp(): Promise<TopUpResult> {
   const sb = tryCreateServiceClient();
   if (!sb) return { added: [], error: "no database access" };
@@ -196,9 +212,10 @@ async function runAll() {
   const autoConfirm = await runAutoConfirm(false);
   const reminders = await runReminders();
   const gameDay = await runGameDay();
+  const unfinished = await runUnfinished();
   // After "Poker tonight", which asks the maybes as well, so nobody's asked twice.
   const dropOuts = await runDropOuts();
-  return { calendar, autoConfirm, reminders, gameDay, dropOuts };
+  return { calendar, autoConfirm, reminders, gameDay, unfinished, dropOuts };
 }
 
 function isDryRun(req: NextRequest): boolean {

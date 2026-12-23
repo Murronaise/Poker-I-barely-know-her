@@ -1,0 +1,115 @@
+// Which chips to give each player for their buy-in. Pure, in whole pence.
+//
+// Enough small ones to pay the blinds and make change, and the rest in big ones,
+// so nobody starts with a tower. The sheet is ChipsToHandOutSheet.tsx.
+
+import type { ChipDenom } from "./chip-count";
+
+/** denom id -> number of chips. */
+export type ChipMap = Record<string, number>;
+
+export type HandOut = {
+  /** Smallest chip first; colours nobody gets are left out. */
+  chips: { denom: ChipDenom; count: number }[];
+  /** Part of the buy-in these chips can't make. */
+  shortPence: number;
+};
+
+const SMALL = 10;
+const MIDDLE = 8;
+
+/**
+ * The most of `pence` these chips can make with the fewest of them.
+ * Counts the money in the largest step every chip divides into.
+ */
+function fewest(denoms: ChipDenom[], left: number[], pence: number): number[] {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const step = denoms.reduce((g, d) => gcd(g, d.pence), 0);
+  const goal = Math.floor(pence / step);
+  const best = new Array<number>(goal + 1).fill(Infinity);
+  best[0] = 0;
+  // used[i][v]: how many of chip i the best way of making v uses.
+  const used = denoms.map((d, i) => {
+    const size = d.pence / step;
+    const from = best.slice();
+    const count = new Array<number>(goal + 1).fill(0);
+    for (let v = size; v <= goal; v++) {
+      const most = Math.min(left[i], Math.floor(v / size));
+      for (let n = 1; n <= most; n++) {
+        const total = from[v - n * size] + n;
+        if (total < best[v]) {
+          best[v] = total;
+          count[v] = n;
+        }
+      }
+    }
+    return count;
+  });
+  let v = goal;
+  while (best[v] === Infinity) v--;
+  const out = denoms.map(() => 0);
+  for (let i = denoms.length - 1; i >= 0; i--) {
+    out[i] = used[i][v];
+    v -= out[i] * (denoms[i].pence / step);
+  }
+  return out;
+}
+
+/**
+ * `owned` is how many of each chip there are altogether; a colour left out is
+ * taken as plenty. Everyone gets the same, so each can have an equal share.
+ */
+export function chipsToHandOut(set: ChipDenom[], buyInPence: number, players: number, owned: ChipMap = {}): HandOut {
+  const denoms = set.filter((d) => d.pence > 0 && d.pence <= buyInPence).sort((a, b) => a.pence - b.pence);
+  if (!Number.isFinite(buyInPence) || buyInPence <= 0 || denoms.length === 0) {
+    return { chips: [], shortPence: Math.max(0, buyInPence || 0) };
+  }
+  // Nobody hands out thousands of one chip, and it keeps the working-out quick.
+  const most = denoms.map((d) =>
+    Math.min(500, d.id in owned ? Math.floor(owned[d.id] / Math.max(1, players)) : 500),
+  );
+
+  // Small change first, never spending more than half of what's left on one colour.
+  let left = buyInPence;
+  const base = denoms.map((d, i) => {
+    if (i === denoms.length - 1) return 0;
+    const n = Math.min(most[i], i < 2 ? SMALL : MIDDLE, Math.floor(left / 2 / d.pence));
+    left -= n * d.pence;
+    return n;
+  });
+  const rest = fewest(denoms, most.map((m, i) => m - base[i]), left);
+  let counts = base.map((n, i) => n + rest[i]);
+  const worth = (c: number[]) => c.reduce((s, n, i) => s + n * denoms[i].pence, 0);
+  // The small change can get in the way of an exact total. If so, go without it.
+  if (worth(counts) < buyInPence) {
+    const plain = fewest(denoms, most, buyInPence);
+    if (worth(plain) > worth(counts)) counts = plain;
+  }
+  return {
+    chips: denoms.map((denom, i) => ({ denom, count: counts[i] })).filter((c) => c.count > 0),
+    shortPence: buyInPence - worth(counts),
+  };
+}
+
+const OWNED_KEY = "poker-tracker:chipsOwned";
+
+/** How many of each chip this device was told there are. */
+export function loadChipsOwned(): ChipMap {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(OWNED_KEY) ?? "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(
+      Object.entries(value).filter((e): e is [string, number] => Number.isInteger(e[1]) && (e[1] as number) >= 0),
+    );
+  } catch {
+    return {};
+  }
+}
+
+export function rememberChipsOwned(owned: ChipMap): void {
+  try {
+    localStorage.setItem(OWNED_KEY, JSON.stringify(owned));
+  } catch {
+    // Private mode: it still works until the sheet's closed.
+  }
+}

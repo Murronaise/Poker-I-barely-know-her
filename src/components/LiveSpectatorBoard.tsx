@@ -22,6 +22,9 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import SoundControl from "@/components/SoundControl";
 import ChipRequestSheet from "@/components/ChipRequestSheet";
+import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
+import { rebuyAskFor } from "@/lib/chip-requests";
+import { useMyIdentity } from "@/lib/my-identity";
 import SideBets from "@/components/SideBets";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
@@ -269,6 +272,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const now = useServerSyncedNow();
   const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
+  const [showRebuy, setShowRebuy] = useState(false);
+  const me = useMyIdentity();
   // Your own cards: held here only, so closing the helper mid-hand doesn't lose
   // them. They never leave this phone, so never save or send them.
   const [showHandHelper, setShowHandHelper] = useState(false);
@@ -342,6 +347,9 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const lastChange = feed.row.updatedAtMs;
   const events = newestFirst(snapshot.events).slice(0, 30);
   const venue = snapshot.meta?.venue;
+  // Only for someone who's playing tonight and hasn't cashed out.
+  const canRebuy =
+    !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
 
   const fade = (i: number) =>
     reduceMotion
@@ -418,8 +426,17 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           onClick={() => setShowChipRequest(true)}
           className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
         >
-          <Coins size={13} /> Count your chips
+          <Coins size={13} /> Count chips
         </button>
+        {canRebuy && (
+          <button
+            type="button"
+            onClick={() => setShowRebuy(true)}
+            className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+          >
+            <Repeat size={13} /> Ask for a rebuy
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setShowHandHelper(true)}
@@ -662,6 +679,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           gameId={gameId}
           chipSet={snapshot.chips?.set ?? DEFAULT_CHIP_SET}
           onClose={() => setShowChipRequest(false)}
+        />
+      )}
+      {showRebuy && (
+        <ChipRequestSheet
+          gameId={gameId}
+          chipSet={snapshot.chips?.set ?? DEFAULT_CHIP_SET}
+          rebuyAmounts={rebuyPresetsFor(snapshot.meta?.defaultBuyIn ?? 0)}
+          onClose={() => setShowRebuy(false)}
         />
       )}
 

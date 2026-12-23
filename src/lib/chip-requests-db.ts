@@ -121,6 +121,22 @@ export async function submitExchangeRequest(
   return { ok: true };
 }
 
+export async function submitRebuyRequest(
+  client: SupabaseClient,
+  args: { gameId: string; playerName: string; amountPence: number },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { error } = await client.from(TABLE).insert({
+    game_id: args.gameId,
+    player_name: args.playerName,
+    kind: "rebuy",
+    chip_set: [],
+    claimed: { amount: args.amountPence },
+    claimed_total_pence: args.amountPence,
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 /** Withdraw your own still-pending request. No-op (not an error) if it's already resolved. */
 export async function cancelChipCountRequest(client: SupabaseClient, id: string): Promise<void> {
   await client.from(TABLE).update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
@@ -197,7 +213,9 @@ export async function fetchDeclinedCount(client: SupabaseClient, userId: string)
       .from(TABLE)
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
-      .eq("status", "rejected");
+      .eq("status", "rejected")
+      // Being told "not now" to a rebuy isn't a miscount.
+      .neq("kind", "rebuy");
     if (error) return 0;
     return count ?? 0;
   } catch {
@@ -308,38 +326,37 @@ export function usePendingChipRequests(gameId: string): {
 export function useMyChipRequest(
   gameId: string,
   userId: string | null,
-): { request: ChipCountRequestRow | null; realtime: boolean } {
+): { request: ChipCountRequestRow | null; realtime: boolean; refresh: () => Promise<void> } {
   const [request, setRequest] = useState<ChipCountRequestRow | null>(null);
   const userIdRef = useRef(userId);
   useEffect(() => {
     userIdRef.current = userId;
   });
 
-  const refresh = () => {
+  const refresh = async () => {
     const uid = userIdRef.current;
     if (!uid) {
       setRequest(null);
       return;
     }
-    void (async () => {
-      const client = createSupabaseBrowserClient();
-      const { data, error } = await client
-        .from(TABLE)
-        .select(COLUMNS)
-        .eq("game_id", gameId)
-        .eq("user_id", uid)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) {
-        if (!isMissingRelation(error)) console.error("[chip-requests] fetch mine failed:", error.message);
-        setRequest(null);
-        return;
-      }
-      setRequest(data ? fromRaw(data as RawRow) : null);
-    })();
+    const client = createSupabaseBrowserClient();
+    const { data, error } = await client
+      .from(TABLE)
+      .select(COLUMNS)
+      .eq("game_id", gameId)
+      .eq("user_id", uid)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      if (!isMissingRelation(error)) console.error("[chip-requests] fetch mine failed:", error.message);
+      setRequest(null);
+      return;
+    }
+    setRequest(data ? fromRaw(data as RawRow) : null);
   };
 
-  const realtime = useGameRowsSubscription(gameId, refresh);
-  return { request, realtime };
+  // Not until we know who's asking: a look before then finds nothing, and the next could be a minute off.
+  const realtime = useGameRowsSubscription(userId ? gameId : "", () => void refresh());
+  return { request, realtime, refresh };
 }

@@ -27,6 +27,18 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.213",
+    date: "December 23, 2026",
+    summary: "Rebuys from your phone",
+    items: [
+      { type: "feature", category: "Live table", text: "Out of chips? Tap Ask for a rebuy on the page you watch the game on. It pops up on the host's phone, and goes on your buy-in once they say yes." },
+      { type: "feature", category: "Live table", text: "When a player asks for a rebuy, it shows at the top of the table with one button to give it. If they'd gone bust, that puts them back in.", adminOnly: true },
+      { type: "feature", category: "Live table", text: "Side pots, in the ••• menu: put in what each player has bet, tap who won, and it says how much to push to whom.", adminOnly: true },
+      { type: "feature", category: "Live table", text: "Chips to hand out says how many of each colour make a buy-in. It's in the ••• menu, and under the buy-in when you set up a new game.", adminOnly: true },
+      { type: "feature", category: "Alerts", text: "If you forget to end a game, you'll get a reminder the next morning.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.212",
     date: "December 23, 2026",
     summary: "A quicker app",

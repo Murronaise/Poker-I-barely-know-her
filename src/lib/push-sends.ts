@@ -25,6 +25,7 @@ export type PushSendKind =
   | "client-error"
   | "settlement-reminder"
   | "game-day"
+  | "unfinished-game"
   | "drop-out"
   | "drop-out-ask"
   | "vote-reminder"

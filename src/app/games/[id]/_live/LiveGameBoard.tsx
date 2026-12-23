@@ -22,6 +22,8 @@ import {
   Spade,
   BookOpen,
   Crown,
+  HandCoins,
+  Layers,
   Palette,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
@@ -48,10 +50,11 @@ import { addPlayerBuyInText, resolveDefaultBuyIn, startingRoster } from "@/lib/l
 import { checkGuestName } from "@/lib/guests";
 import TestGameBanner from "@/components/TestGameBanner";
 import ChipCounter, { ChipBalanceFlag } from "@/components/host-tools/ChipCounter";
+import ChipsToHandOutSheet from "@/components/host-tools/ChipsToHandOutSheet";
 import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
 import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
 import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
-import { loadRememberedChipSet, hasCounts, stackPence, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
+import { loadRememberedChipSet, rememberChipSet, repriceCounts, hasCounts, stackPence, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
 import { applyExchangeToRow, describeExchangeEvent, type ChipCountMap } from "@/lib/chip-requests";
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
@@ -73,9 +76,11 @@ import { countUp } from "./countUp";
 import HandHelperSheet from "./HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "./handHelper";
 import WhoWinsSheet from "./WhoWinsSheet";
+import SidePotsSheet, { createSidePotsDraft, type SidePotsDraft } from "./SidePotsSheet";
 import { createShowdown, type ShowdownState } from "./showdown";
 import { findNightHand, nightHandLabel, type NightHand } from "@/lib/hand-of-the-night";
 import ChipRequestsPanel from "./ChipRequestsPanel";
+import RebuyAsks from "./RebuyAsks";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
@@ -304,7 +309,10 @@ export default function LiveGameBoard({
   // Counts and swaps players have sent, waiting for the host's own recount.
   // Read once here for both the requests panel and the count-up, which can
   // open one of them directly (reviewRequestId).
-  const { requests: chipRequests } = usePendingChipRequests(gameId);
+  // Rebuys are answered at the top of the table instead (RebuyAsks).
+  const { requests: allRequests } = usePendingChipRequests(gameId);
+  const chipRequests = useMemo(() => allRequests.filter((r) => r.kind !== "rebuy"), [allRequests]);
+  const rebuyAsks = useMemo(() => allRequests.filter((r) => r.kind === "rebuy"), [allRequests]);
   const [reviewRequestId, setReviewRequestId] = useState<string | null>(null);
   const [showHandHelper, setShowHandHelper] = useState(false);
   // HH3: owned here (not inside the sheet) so closing/reopening the sheet
@@ -313,6 +321,9 @@ export default function LiveGameBoard({
   // Same for "Who wins?". The only part of it that's ever saved is a hand the
   // host picks as Hand of the Night, which goes in the log like anything else.
   const [showWhoWins, setShowWhoWins] = useState(false);
+  const [sidePots, setSidePots] = useState<SidePotsDraft>(createSidePotsDraft);
+  const [showSidePots, setShowSidePots] = useState(false);
+  const [showHandOut, setShowHandOut] = useState(false);
   const [showdown, setShowdown] = useState<ShowdownState>(createShowdown);
   const nightHand = useMemo(() => findNightHand(events.map((e) => ({ ...e, at: e.ts.getTime() }))), [events]);
   const [showHelp, setShowHelp] = useState(false);
@@ -625,7 +636,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showLook || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showSidePots || showHandOut || showLook || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -644,7 +655,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, showLook, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, showSidePots, showHandOut, showLook, hostTool]);
 
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
@@ -745,6 +756,14 @@ export default function LiveGameBoard({
       lastRebuy.current.at = 0;
       applyCorrection(id, "remove");
     });
+  };
+
+  /** A rebuy asked for from the player's own phone. If they'd gone bust, they're back in. */
+  const giveRebuy = (name: string, amount: number) => {
+    if (liveRef.current.players.find((p) => p.name === name)?.cashOut === 0) undoBust(name);
+    // It's already marked as given, so it can't be skipped as a double tap.
+    lastRebuy.current.at = 0;
+    rebuyPlayer(name, amount);
   };
 
   /**
@@ -1420,9 +1439,9 @@ export default function LiveGameBoard({
             </span>
             Live Table
           </h2>
-          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-1.5 min-w-0">
             <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tabular-nums tracking-widest uppercase text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] whitespace-nowrap">
+            <span className="inline-flex md:max-lg:hidden items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tabular-nums tracking-widest uppercase text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] whitespace-nowrap">
               <span aria-hidden className="w-2 h-2 rounded-full border border-dashed border-white/50" />
               {players.length} <span className="hidden xl:inline">players</span>
             </span>
@@ -1472,6 +1491,20 @@ export default function LiveGameBoard({
               <Crown size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Who wins?</span>
             </button>
             <button
+              onClick={() => setShowSidePots(true)}
+              title="Work out the side pots when people are all in for different amounts"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+            >
+              <Layers size={12} /> <span className="sr-only">Side pots</span>
+            </button>
+            <button
+              onClick={() => setShowHandOut(true)}
+              title="What chips to give each player for the buy-in"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+            >
+              <HandCoins size={12} /> <span className="sr-only">Chips to hand out</span>
+            </button>
+            <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
@@ -1498,9 +1531,13 @@ export default function LiveGameBoard({
               onLook={() => setShowLook(true)}
               onHandHelper={() => setShowHandHelper(true)}
               onWhoWins={() => setShowWhoWins(true)}
+              onSidePots={() => setShowSidePots(true)}
+              onHandOut={() => setShowHandOut(true)}
             />
           </div>
         </div>
+
+        <RebuyAsks asks={rebuyAsks} players={players} onGive={giveRebuy} />
 
         {/* Sticky-free compact blinds + time-left strip (E9): shown above the
             player list on phones and narrow tablets so the host sees the
@@ -1770,6 +1807,40 @@ export default function LiveGameBoard({
             onSaveBest={saveNightHand}
             onUndoBest={() => nightHand && applyCorrection(nightHand.id, "unhand")}
             onClose={() => setShowWhoWins(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showSidePots && (
+          <SidePotsSheet
+            draft={sidePots}
+            onDraftChange={setSidePots}
+            // Whoever just lost may already be marked bust. Anyone who's cashed out has gone.
+            players={[...players]
+              .filter((p) => !p.cashOut)
+              .sort((a, b) => Number(a.cashOut !== null) - Number(b.cashOut !== null))}
+            smallestChipPence={Math.min(
+              ...(chips?.set ?? loadRememberedChipSet()).map((d) => d.pence).filter((n) => n > 0),
+              smallBlind > 0 ? Math.round(smallBlind * 100) : 100,
+            )}
+            onClose={() => setShowSidePots(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showHandOut && (
+          <ChipsToHandOutSheet
+            chipSet={chips?.set ?? loadRememberedChipSet()}
+            onChipSetChange={(set) => {
+              rememberChipSet(set);
+              const next = repriceCounts(chips ?? { set, counts: {} }, set);
+              applyChipCounts(next.state, next.cashOuts);
+            }}
+            amounts={[rebuyPresets[1], rebuyPresets[0], rebuyPresets[2]]}
+            players={players.length}
+            onClose={() => setShowHandOut(false)}
           />
         )}
       </AnimatePresence>

@@ -11,6 +11,7 @@ import {
   hasAnyCount,
   parseChipCountMap,
   parseClaim,
+  rebuyAskFor,
   type ChipCountMap,
 } from "./chip-requests";
 import type { ChipDenom } from "./chip-count";
@@ -196,5 +197,25 @@ describe("countDeclinedRequests", () => {
   it("zero for a clean history or no history at all", () => {
     expect(countDeclinedRequests([])).toBe(0);
     expect(countDeclinedRequests([{ status: "confirmed" }])).toBe(0);
+  });
+});
+
+describe("rebuy requests", () => {
+  const players = [
+    { name: "Tom", cashOut: null },
+    { name: "Ann", cashOut: 0 },
+    { name: "Bob", cashOut: 31.5 },
+  ];
+
+  it("finds the asker however they spell it, and says if a rebuy makes sense", () => {
+    expect(rebuyAskFor(players, " tom")).toEqual({ name: "Tom", state: "playing" });
+    expect(rebuyAskFor(players, "Ann").state).toBe("bust");
+    expect(rebuyAskFor(players, "Bob").state).toBe("cashed-out");
+    expect(rebuyAskFor(players, "Zoe")).toEqual({ name: "Zoe", state: "missing" });
+  });
+
+  it("only reads a sensible amount", () => {
+    expect(parseClaim("rebuy", { amount: 2500 })).toEqual({ amount: 2500 });
+    for (const amount of [0, -5, 12.5, "25", undefined]) expect(parseClaim("rebuy", { amount })).toBeNull();
   });
 });

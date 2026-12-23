@@ -8,7 +8,7 @@ import { stackPence, type ChipDenom } from "./chip-count";
 // where this gets used. Kept dependency-free of React/Supabase so it's
 // trivially unit-testable.
 
-export type ChipCountRequestKind = "final_count" | "exchange";
+export type ChipCountRequestKind = "final_count" | "exchange" | "rebuy";
 export type ChipCountRequestStatus = "pending" | "confirmed" | "rejected" | "cancelled";
 
 /** denom id -> number of chips. Same shape chip-count.ts uses per player. */
@@ -16,7 +16,9 @@ export type ChipCountMap = Record<string, number>;
 
 export type FinalCountClaim = { counts: ChipCountMap };
 export type ExchangeClaim = { giving: ChipCountMap; receiving: ChipCountMap };
-export type ChipRequestClaim = FinalCountClaim | ExchangeClaim;
+/** What a rebuy request asks for, in pence. */
+export type RebuyClaim = { amount: number };
+export type ChipRequestClaim = FinalCountClaim | ExchangeClaim | RebuyClaim;
 
 /** True once at least one chip has a positive count. */
 export function hasAnyCount(map: ChipCountMap | undefined): boolean {
@@ -52,6 +54,9 @@ export function parseClaim(kind: ChipCountRequestKind, value: unknown): ChipRequ
   if (kind === "final_count") {
     const counts = parseChipCountMap(v.counts);
     return counts ? { counts } : null;
+  }
+  if (kind === "rebuy") {
+    return typeof v.amount === "number" && Number.isInteger(v.amount) && v.amount > 0 ? { amount: v.amount } : null;
   }
   const giving = parseChipCountMap(v.giving);
   const receiving = parseChipCountMap(v.receiving);
@@ -146,6 +151,22 @@ export function describeExchangeEvent(
   receiving: ChipCountMap,
 ): string {
   return `${playerName} exchanged ${describeChipBreakdown(set, giving)} for ${describeChipBreakdown(set, receiving)}`;
+}
+
+/**
+ * Whether the host can add the rebuy someone's asked for, and how the table spells
+ * their name. Losing everything and going bust is the usual reason to ask, so that's
+ * fine; a real cash-out has to be undone first, or their money would be counted twice.
+ */
+export function rebuyAskFor(
+  players: { name: string; cashOut: number | null }[],
+  asker: string,
+): { name: string; state: "playing" | "bust" | "cashed-out" | "missing" } {
+  const key = asker.trim().toLowerCase();
+  const player = players.find((p) => p.name.trim().toLowerCase() === key);
+  if (!player) return { name: asker, state: "missing" };
+  if (player.cashOut === null) return { name: player.name, state: "playing" };
+  return { name: player.name, state: player.cashOut === 0 ? "bust" : "cashed-out" };
 }
 
 /**

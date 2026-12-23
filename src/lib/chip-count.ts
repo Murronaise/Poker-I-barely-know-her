@@ -144,3 +144,24 @@ export function stackPence(set: ChipDenom[], row: Record<string, number> | undef
   if (!row) return 0;
   return set.reduce((sum, d) => sum + d.pence * (row[d.id] ?? 0), 0);
 }
+
+/** What a counted stack is worth in £, or null before anything's been counted. */
+export function cashOutFor(set: ChipDenom[], row: Record<string, number> | undefined): number | null {
+  return hasCounts(row) ? stackPence(set, row) / 100 : null;
+}
+
+/** New chip values: counts for a removed chip go with it, and everyone counted is re-priced. */
+export function repriceCounts(
+  state: ChipCountState,
+  set: ChipDenom[],
+): { state: ChipCountState; cashOuts: Record<string, number | null> } {
+  const ids = new Set(set.map((d) => d.id));
+  const counts: ChipCountState["counts"] = {};
+  const cashOuts: Record<string, number | null> = {};
+  for (const [name, row] of Object.entries(state.counts)) {
+    const kept = Object.fromEntries(Object.entries(row).filter(([id]) => ids.has(id)));
+    if (hasCounts(kept)) counts[name] = kept;
+    cashOuts[name] = cashOutFor(set, kept);
+  }
+  return { state: { set, counts }, cashOuts };
+}

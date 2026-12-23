@@ -250,9 +250,12 @@ export function TimerStep({
 export function BuyInStep({
   defaultBuyIn,
   setDefaultBuyIn,
+  onHandOut,
 }: {
   defaultBuyIn: number;
   setDefaultBuyIn: (v: number) => void;
+  /** Open "Chips to hand out" for this buy-in. */
+  onHandOut: () => void;
 }) {
   return (
     <SetupStep step={5} title="Buy-In" icon={Coins} accent="green" ready={defaultBuyIn >= 0}>
@@ -299,6 +302,15 @@ export function BuyInStep({
       <p className={HINT}>
         Leave at £0 to start blank — buy-ins can still be edited live.
       </p>
+      {defaultBuyIn > 0 && (
+        <button
+          type="button"
+          onClick={onHandOut}
+          className={`${CHIP} mt-3 inline-flex min-h-11 items-center gap-1.5 bg-black/30 border-white/10 text-white/75 hover:border-[#39FF14]/40 hover:text-[#39FF14]`}
+        >
+          <Coins size={14} /> Which chips is that?
+        </button>
+      )}
     </SetupStep>
   );
 }
