@@ -28,7 +28,7 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     version: "2.12.214",
-    date: "December 24, 2026",
+    date: "December 23, 2026",
     summary: "The game on your TV",
     items: [
       { type: "feature", category: "Share to TV", text: "Put the game on a TV. Open the site's address with /tv on the end in the TV's web browser and it deals five cards. Tap the same five in Show on TV, in the ••• menu, or point your camera at the big card.", adminOnly: true },

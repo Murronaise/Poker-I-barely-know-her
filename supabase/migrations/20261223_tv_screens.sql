@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED
+-- STATUS: APPLIED 23 Dec 2026.
 -- Share to TV (5.19): one row per five cards a TV has dealt. It's "connected"
 -- once a host taps the same five, until a host forgets it.
 -- Adds a table and changes nothing else.

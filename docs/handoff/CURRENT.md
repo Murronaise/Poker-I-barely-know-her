@@ -3,22 +3,18 @@
 Share to TV was brought up to date at 23:30, and the live version and the worktrees at 22:55. The rest is from 19:50: ask Toby whether
 a direction for the new look has been picked since.
 
-## Ready to go live: Share to TV (5.19, 2.12.214). Start here
+## Just gone live: Share to TV (5.19, 2.12.214). Start here
 
-Toby, 23 December: **"Build it"**. That covered building only. It's built and checked, on branch `share-to-tv` in
-`../wt-share-to-tv`, with `main` (2.12.213) merged in. **Nothing's pushed, the live database hasn't been touched, and no real TV has
-been tried.** How it works, and what was checked: `docs/handoff/share-to-tv/README.md`.
+Toby said "Yes to all" on 23 December, to the database change, the push, and letting an idle TV sleep. The database change
+(`20261223_tv_screens.sql`) went in at about 23:36 UTC and the push followed. How it works, and what was checked:
+`docs/handoff/share-to-tv/README.md`.
 
-**Waiting on Toby, three separate questions:**
-
-1. Should a connected TV let itself sleep after about two hours with no game on? Suggested: yes. Today it never does. It would go
-   in `pace()` and `stayAwake()` in `public/tv-art/tv.js`, and mustn't happen on a game night.
-2. The live database change, `supabase/migrations/20261223_tv_screens.sql`. It adds one table and changes nothing else. It has to
-   go in before the push, or the TV page can't deal cards. Mark it applied afterwards.
-3. The push. If tournament nights has gone live first, take the next version number and teach the TV about tournaments.
-
-Changed on the last pass: 0:00 is white on the red, Christmas and pink tables, where red couldn't be read; "No signal" sits clear of the
-cards; and the visit log is no longer sent a TV's five cards.
+- **No real TV has been tried yet.** Next is Toby opening the site's `/tv` address in BrowseHere on the TCL. Does it open, fill the
+  screen, stay awake past 15 minutes, and connect? If it's blank, the browser's too old or blocked: a laptop and an HDMI cable
+  shows the same page.
+- A connected TV lets itself sleep after two hours with no game on, but never on a game night.
+- To take it back out: put the site back to 2.12.213 first, then the undo at the end of that migration.
+- The old TV page can go in the release after this one (the README says which files).
 
 **The test kit** is in `C:\Users\rebel\AppData\Local\Temp\claude\a33364c10e9ce0ba\3ca598d3-1860-4af6-b683-2d64b9bbe955\scratchpad`,
 with a copy of the scripts in `../share-to-tv-design/testing` in case that gets cleared. It has real names in it, so never move it
@@ -32,8 +28,8 @@ http://127.0.0.1:4545/tv.
   nothing's live. What's done and what's left: `docs/handoff/tournament/README.md` on that branch.
 - **That session carries on by itself just after midnight on 24 December**, on the account it was started in. Ask Toby before
   picking it up anywhere else, or two sessions will be changing the same files.
-- The TV doesn't know about tournaments, so whichever goes live second has to teach it. Both change the live table, and both
-  will want the next version number.
+- The TV doesn't know about tournaments, and Share to TV went live first, so tournament nights has to teach it. Merge `main` first:
+  both change the live table. The next free version is 2.12.215.
 
 ## What to build next
 
@@ -47,13 +43,14 @@ The lists are in `../poker-mobile` on this computer, because this project is pub
 - **`APP-STORE-COMPARISON.md`:** the other apps, with their prices, ratings and complaints, and where this app is ahead.
 - **`SEPARATE-GROUPS-PLAN.md`:** letting other poker groups in. On hold until the app is rebuilt for phones.
 
-Live already: asking for a rebuy, side pots, chips to hand out and the forgotten-game alert. Being built: tournament nights and
-Share to TV. **Next, as suggested to Toby:** a code to scan at the table to join, splitting the food bill, a shot clock, winnings
+Live already: asking for a rebuy, side pots, chips to hand out, the forgotten-game alert and Share to TV. Being built:
+tournament nights. **Next, as suggested to Toby:** a code to scan at the table to join, splitting the food bill, a shot clock, winnings
 per hour, and replaying the standings night by night. Show Toby pictures before building anything with a new screen.
 
 ## Live state
 
-- Live site: version 2.12.213, on `main` since 23 December at about 22:00 UTC (`dc56dff`), from another session: asking for a rebuy
+- Live site: version 2.12.214, pushed on 23 December at about 23:40 UTC, after Toby said "Yes to all".
+- 2.12.213 has been on `main` since 23 December at about 22:00 UTC (`dc56dff`), from another session: asking for a rebuy
   from your own phone, side pots, chips to hand out, and an alert if a game was never ended. It comes with a database change,
   `20261224_rebuy_requests.sql`. Only the version number was checked from here.
 - 2.12.212 went live the same day at 19:42 UTC (`87f512c`), after Toby said "Push it".
@@ -305,7 +302,7 @@ on the live site.
 
 ## Next steps
 
-1. Put Share to TV live once Toby's said yes: the top of this page.
+1. Ask Toby how Share to TV went on the real TV: the top of this page.
 2. Then the next missing feature: "What to build next", above.
 3. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.

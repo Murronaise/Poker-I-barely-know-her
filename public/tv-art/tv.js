@@ -16,7 +16,7 @@
   var memory = changes.start(), key = "", hands = 0, asleep = false; // what we know
   var queue = [], playing = null, onScreen = null, clock = null, lastSecs = -1, brokeAt = -60000; // what's on
   var asking = null, askedAt = 0, next = 0, due = 0, notBefore = 0, fails = 0, failing = 0; // talking to the server
-  var lastHeard = "", quietSince = 0, newer = "", lookedAt = -60000; // what it's been saying
+  var lastHeard = "", quietSince = 0, lastOn = now(), newer = "", lookedAt = -60000; // what it's been saying
 
   /** For timing things: it never jumps, even if the TV corrects its own clock. */
   function now() { return window.performance && performance.now ? performance.now() : +new Date(); }
@@ -116,6 +116,7 @@
     if (same !== lastHeard || answer.show === "game") { lastHeard = same; quietSince = now(); }
     if (answer.show === "game" && !(onScreen && onScreen.show === "game")) setTimeout(moments.forLater, 5000);
     onScreen = memory.now;
+    if (answer.show === "game" || answer.show === "code" || answer.tonight) { lastOn = now(); if (video.paused) stayAwake(); }
     setClock(answer);
     list.forEach(function (m) {
       if (m.play === "winner") queue = [];
@@ -217,15 +218,20 @@
     clearTimeout(next);
     clock = null;
     draw();
-    // Nobody's there, so let the TV do whatever it does when it's left alone.
+    letGo();
+  }
+
+  var stay = null, IDLE = 7200000; // two hours
+  /** Nobody's there, so let the TV do whatever it does when it's left alone. */
+  function letGo() {
     video.pause();
     if (stay) stay.release();
   }
-
-  var stay = null;
   /** A TV's screensaver starts after a few minutes without a button. Two ways to stop it, as not every TV knows both. */
   function stayAwake() {
     if (asleep || document.hidden) return;
+    // No game for two hours, and none tonight. It still asks, so a new game wakes it up again.
+    if (now() - lastOn > IDLE) return letGo();
     var started = video.paused && video.play();
     if (started && started.then) started.then(null, function () { /* it'll be tried again */ });
     if (stay || !navigator.wakeLock) return;
@@ -242,6 +248,7 @@
     // After the first time only OK does it, so that the arrows don't get in the way of someone leaving.
     if (!pressed || e.type !== "keydown" || e.keyCode === 13) fullScreen();
     pressed = true;
+    lastOn = now();
     if (asleep) { asleep = false; hands = 0; memory = changes.start(); askIn(0); }
     stayAwake();
   }
@@ -297,7 +304,11 @@
 
     window.addEventListener("resize", function () { fit(); });
     ["keydown", "click", "touchend"].forEach(function (name) { document.addEventListener(name, press); });
-    document.addEventListener("visibilitychange", seen);
+    document.addEventListener("visibilitychange", function () {
+      // Somebody's just switched it back on.
+      if (!document.hidden) lastOn = now();
+      seen();
+    });
     window.addEventListener("pageshow", function (e) { if (e.persisted) seen(); });
     window.addEventListener("online", seen);
     window.onerror = function () { if (now() - brokeAt > 30000) { brokeAt = now(); setTimeout(startAgain, 0); } };

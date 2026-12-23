@@ -56,7 +56,9 @@ signal weren't in those pictures, and keep to the same style. The pictures, the 
   after half an hour of nothing, unless there's a game tonight. With no answer it backs off to every 30 seconds, keeps what's
   on screen, and says "No signal" after 20.
 - **Staying awake:** Google TV's screensaver comes on after a few minutes without a button. The page asks for a wake lock, and
-  also plays a tiny silent video right at the back, because not every TV has the first. A connected TV never lets itself sleep.
+  also plays a tiny silent video right at the back, because not every TV has the first. Toby, 23 December: after two hours with no game on it stops doing both, so the TV can sleep.
+  Never on a game night. A new game, a button, or switching the TV back on starts them again. If the TV has gone to sleep by
+  itself, the page can't wake it: someone has to press a button.
 - **Someone's out** once two answers in a row say so. Cashing out waits 6 seconds, while the amount's typed. Nothing plays when
   the page has only just opened, or after half a minute without an answer: it just shows how things are.
 - **The winner** stays up for two hours after the game's saved.
