@@ -1,6 +1,6 @@
 # Smooth moves between pages (to-do 5.14)
 
-**Status, 23 December 2026: built in 2.12.202, for hosts only.** Toby tried the demo and picked
+**Status, 23 December 2026: live in 2.12.202, for hosts only.** Toby tried the demo and picked
 "Slide over". Hosts get it first so Toby can try it on a real phone, because a jerky slide is worse than
 none. Nobody has tried it on a real phone yet.
 

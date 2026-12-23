@@ -1,29 +1,32 @@
-# Handoff — 23 December 2026, about 01:35 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 11:30 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.200, the drop-out alert, pushed to `main` on 23 December at 00:00
-  (`790fffa`), after Toby's "Push it and carry on". Checked live, signed out: all 30 fixed pages
-  answer, and strangers can't set off the timer or see who's dropped out.
+- Live site: version 2.12.202, pushed to `main` on 23 December at 11:18 UTC (`a9a8227`), after Toby's
+  "Push it". It has both 2.12.201 (players and Leaderboards open at the top of their page) and
+  2.12.202 (the page slides, **for hosts only**, and three small fixes for everyone). Checked live on
+  a pretend phone, signed out: every fixed page answers, a player opens at the top, Back and the menu
+  keep your place, the tab bar's marker moves at the tap, and nothing slides. The slides themselves
+  can't be checked there without a host's login, so they've only been seen on the private copy.
+- The 08:00 job ran on 23 December and added Thursday 25 March, Sunday 1 August and Monday
+  29 November 2027 to the calendar, as expected.
 - The database's timer was tried for real, with nothing waiting: the site took its key and answered
   "ok, 0 nights". No drop-out alert has been sent yet.
-- On the evening of 22 December nobody had added an answer for anyone or made an invite link on
-  the live site yet, and only Toby had alerts on.
+- On the morning of 23 December nobody had added an answer for anyone or made an invite link on
+  the live site yet.
 - `player_invites` can only be read or written by the server. The security report's "RLS enabled,
   no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
 
 ## Saved, not live yet
 
-- **2.12.201** (`b628140`): players and Leaderboards open at the top of their page. On some phones
-  they opened partway down, where the list had been. Seen on the live site with a pretend phone
-  (412x785), and fixed and checked on the private copy at four sizes, with 1,128 tests, types and
-  lint. It has no database change. Needs Toby's "push it".
-- **2.12.202**: pages slide on phones, in the "Slide over" style Toby picked. **Hosts only** until Toby
-  has tried it on a real phone. Everyone gets three small fixes with it: Back to Home finds your
-  place, the menu no longer moves you, and the green pill moves at the tap. 1,149 tests, types, lint and
-  the build passed. No database change. Needs Toby's "push it". Rules, traps, what was checked and how to
-  give it to everyone: `docs/handoff/page-moves/README.md`.
+- Only these notes.
+
+## Page slides (5.14, 2.12.202)
+
+Pages slide on phones, in the "Slide over" style Toby picked. **Hosts only** until Toby has tried it on a
+real phone. Rules, traps, what was checked and how to give it to everyone:
+`docs/handoff/page-moves/README.md`.
 
 ## Drop-out alert (5.13, 2.12.200)
 
@@ -76,6 +79,8 @@ people's alerts write to it (`/api/rsvp/quick`).
 - **2.12.199** Adding people's answers on Polls, from the approved design. The Tonight card on
   Admin now counts everyone who's in, not only people with alerts on.
 - **2.12.200** The drop-out alert, from the approved design. More above.
+- **2.12.201** Players and Leaderboards open at the top of their page on every phone.
+- **2.12.202** Page slides, for hosts only at first. More above.
 
 ## How invites fit together (5.9 and 5.12)
 
@@ -102,8 +107,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- A yes to push 2.12.201 and 2.12.202, then trying the page slides on a real phone and saying whether
-  everyone should have them.
+- Trying the page slides on a real phone, and saying whether everyone should have them.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
@@ -127,10 +131,7 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
-   OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
-   29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
-3. When Toby is happy with the slides on a real phone, give them to everyone (5.14, one line, see
+2. When Toby is happy with the slides on a real phone, give them to everyone (5.14, one line, see
    `docs/handoff/page-moves/README.md`). Then table looks (5.11, design first).
 
 ## Watch out
@@ -142,8 +143,8 @@ on the live site.
   that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
 - **Answers a host adds count towards locking a night in.** The live setting is 4 in, up to 14 days
   ahead, checked by the 08:00 (UTC) job, which then sends "Game on" to everyone with alerts on who
-  hasn't said no. If nights in a weekend are level, the later one wins. On the evening of
-  22 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
+  hasn't said no. If nights in a weekend are level, the later one wins. On the morning of
+  23 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
   Never add a pretend answer to the live calendar.
 - **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
   host opens the page. Don't redraw it on every change.
