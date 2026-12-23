@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.210",
+    date: "December 23, 2026",
+    summary: "Quicker results to share",
+    items: [
+      { type: "improvement", category: "Sharing", adminOnly: true, text: "The picture for \"Share results on WhatsApp\" looks the same but is ready much sooner. It used to take about 12 seconds." },
+    ],
+  },
+  {
     version: "2.12.209",
     date: "December 23, 2026",
     summary: "Two small tidy-ups",
