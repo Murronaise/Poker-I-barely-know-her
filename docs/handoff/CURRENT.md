@@ -67,7 +67,8 @@ How to make or change a picture, and every word: `docs/handoff/corner-icons/READ
 - **"Session" is now "night"** everywhere people read it, except the page name "Past Sessions" and being logged in.
 
 **Checked on the private copy:** 1,582 words on Home, Stats, Past Sessions, a player, all 15 boards and the champions card,
-at seven widths from 320 to 1440 with the longest text likely: all easy to read, none cut short. Looked at by eye at 320,
+at seven widths from 320 to 1440 with the longest text likely: all easy to read, none cut short. Also right with
+animations switched off, and for players with one night or none. Looked at by eye at 320,
 412, 768 and 1280. Tests, types, lint and the build pass. **Not checked:** a real phone, or an iPhone.
 
 ## Page slides (5.14, 2.12.202 and 2.12.203)

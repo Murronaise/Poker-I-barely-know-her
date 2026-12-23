@@ -57,7 +57,7 @@ repeated the title, and Past Sessions had none.
 | Past Sessions | Lifetime Pot | Total pot / £X a night | `safe` |
 | Past Sessions | Avg Duration | A night lasts / on average | `hourglass`: running chips, not sand |
 | Past Sessions | Most Active Day | Usual night / N of N nights | `rack`: chips for each day, the real counts, busiest one lit |
-| Player page | Nights / played | Turned up / out of N nights | `stamps`: a loyalty card, a stamp a night, full at ten |
+| Player page | Nights / played | Turned up / of N nights | `stamps`: a loyalty card, a stamp a night, full at ten |
 | Player page | Win rate / N of N won | no change | `aces`: A A K K, the best start in Omaha |
 | Player page | Avg buy-in / per night | Buy-in / on average | `notes`: notes in a money clip |
 | Player page | Food / all nights | Food bill / all nights | `pizza` |

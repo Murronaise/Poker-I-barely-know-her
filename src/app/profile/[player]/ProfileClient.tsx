@@ -524,7 +524,7 @@ export default function ProfileClient({
               <StatTile
                 label="Turned up"
                 value={String(playerSessions.length)}
-                caption={`out of ${games.length} night${games.length === 1 ? "" : "s"}`}
+                caption={`of ${games.length} night${games.length === 1 ? "" : "s"}`}
                 picture={stampsPicture(playerSessions.length)}
                 hue="blue"
                 ready={loaded}
