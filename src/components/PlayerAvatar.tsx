@@ -54,19 +54,14 @@ export default function PlayerAvatar({
   const hat = night !== null && size >= HAT_MIN_SIZE && festiveHat !== "none";
   const clip = hat ? "" : "overflow-hidden ";
 
-  // Avatar framing comes from localStorage and varies between SSR (none) and
-  // the client (saved value). To stop the avatar from visibly jumping during
-  // hydration we keep opacity at 0 until the stored position is resolved.
-  // For callers that pass an explicit `position` prop we already have the
-  // value at first paint, so there's nothing to wait for.
+  // Framing is saved in localStorage, so the server (and the first render) draws
+  // the default and the saved one follows. The photo shows meanwhile: hiding it
+  // until the code had run held every face back.
   const isMounted = useIsMounted();
-  const resolvedPos = useMemo<AvatarPosition | null>(() => {
+  const drawPos = useMemo<AvatarPosition>(() => {
     if (position) return position;
-    if (!isMounted) return null;
-    return avatarUrl ? getAvatarPosition(name) : defaultAvatarPosition;
+    return isMounted && avatarUrl ? getAvatarPosition(name) : defaultAvatarPosition;
   }, [isMounted, position, avatarUrl, name]);
-  const positionReady = resolvedPos !== null;
-  const drawPos = resolvedPos ?? defaultAvatarPosition;
 
   // Custom uploaded image — render plain img so objectPosition + transform compose correctly
   if (avatarUrl) {
@@ -80,12 +75,11 @@ export default function PlayerAvatar({
           <img
             {...optimizedAvatarSrc(avatarUrl, size)}
             alt={name}
-            className="w-full h-full object-cover transition-opacity"
+            className="w-full h-full object-cover"
             style={{
               objectPosition: `${drawPos.x}% ${drawPos.y}%`,
               transform: `scale(${drawPos.scale})`,
               transformOrigin: `${drawPos.x}% ${drawPos.y}%`,
-              opacity: positionReady ? 1 : 0,
             }}
             draggable={false}
           />

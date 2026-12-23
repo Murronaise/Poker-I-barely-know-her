@@ -3,7 +3,7 @@
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords, BookOpen, MessageSquarePlus,
@@ -79,7 +79,6 @@ export default function NavBar() {
   // this wordmark's shimmer: it animates `backgroundPosition`, which Framer
   // doesn't treat as a transform/layout property covered by that config. Read
   // the preference directly and skip the keyframes below when it's set.
-  const reduceMotion = useReducedMotion();
 
   // Feeds the smart "Back to …" links (<BackLink>) on every sub-page.
   useTrackNavigation();
@@ -275,12 +274,11 @@ export default function NavBar() {
   }, [mobileMenuOpen]);
 
   return (
-    <motion.nav
+    // No entrance fade: the server would send the bar hidden, and it would stay
+    // that way until the code arrived.
+    <nav
       ref={navRef}
       data-still="top-bar"
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
       // safe-pt: in the installed iPhone app the status bar is translucent
       // (appleWebApp black-translucent), so keep the bar's content below it.
       className="sticky top-0 border-b border-white/10 bg-[#0E1117]/95 md:bg-[#0E1117]/70 backdrop-blur-xl px-4 md:px-6 xl:px-12 z-50 select-none shrink-0 safe-pt"
@@ -295,19 +293,12 @@ export default function NavBar() {
             <PokerChip />
             <NightHat />
           </span>
-          <motion.span
-            // Tablets: just the chip, or the wordmark pushes Log in off the edge.
-            className="md:max-lg:hidden text-xl md:text-2xl font-black tracking-widest text-transparent bg-clip-text bg-[length:200%_100%]"
-            style={{
-              backgroundImage:
-                "linear-gradient(110deg, #39FF14 0%, #00e5ff 25%, #39FF14 50%, #00e5ff 75%, #39FF14 100%)",
-              filter: "drop-shadow(0 0 12px rgba(57,255,20,0.25))",
-            }}
-            animate={reduceMotion ? undefined : { backgroundPosition: ["0% 50%", "200% 50%"] }}
-            transition={reduceMotion ? undefined : { duration: 8, repeat: Infinity, ease: "linear" }}
-          >
+          {/* Tablets: just the chip, or the wordmark pushes Log in off the edge.
+              The second copy is the colour shimmer (see .wordmark in globals.css). */}
+          <span className="wordmark relative md:max-lg:hidden text-xl md:text-2xl font-black tracking-widest">
             POKER&nbsp;TRACKER
-          </motion.span>
+            <span aria-hidden="true">POKER&nbsp;TRACKER</span>
+          </span>
         </Link>
 
         {/* ---- Centre: nav links (desktop) ---- */}
@@ -609,7 +600,7 @@ export default function NavBar() {
       </AnimatePresence>
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
       <FestiveLights />
-    </motion.nav>
+    </nav>
   );
 }
 
@@ -627,11 +618,7 @@ function PokerChip() {
       aria-hidden="true"
     >
       {/* Soft glow halo behind the chip — subtle pulse so it draws the eye */}
-      <motion.span
-        className="absolute inset-0 rounded-full bg-[#39FF14]/40 blur-md"
-        animate={{ opacity: [0.35, 0.7, 0.35] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-      />
+      <span className="chip-halo absolute inset-0 rounded-full bg-[#39FF14]/40 blur-md" />
       <svg viewBox="0 0 40 40" className="relative w-full h-full">
         <defs>
           <linearGradient id="chipRim" x1="0" y1="0" x2="1" y2="1">

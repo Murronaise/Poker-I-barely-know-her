@@ -233,12 +233,7 @@ export default function InstallGuide() {
       <div className="max-w-3xl mx-auto pb-8">
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
         {/* Hero */}
-        <motion.header
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="flex items-center gap-4 mb-6"
-        >
+        <header className="flex items-center gap-4 mb-6">
           <motion.div
             initial={{ scale: 0.6, rotate: -90, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -265,7 +260,7 @@ export default function InstallGuide() {
               it&apos;s how you get game-weekend reminders.
             </p>
           </div>
-        </motion.header>
+        </header>
 
         <StatusBanner env={env} pushStatus={pushStatus} />
 

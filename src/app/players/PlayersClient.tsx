@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import PageTitle from "@/components/PageTitle";
 import { askToConfirm } from "@/components/ConfirmDialog";
-import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Sparkline from "@/components/Sparkline";
 import { padSparklineTrend } from "@/lib/sparkline";
@@ -241,10 +240,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   }, [allPlayers, query, sortKey]);
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+    <main
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
@@ -338,7 +334,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 md:gap-4">
-              {visiblePlayers.map((player, i) => {
+              {visiblePlayers.map((player) => {
                 const isPositive = player.profit >= 0;
                 // Card tint: green when up, red when down, neutral before a first game.
                 const rgb = player.sessions === 0 ? NEUTRAL_RGB : isPositive ? GREEN_RGB : RED_RGB;
@@ -352,12 +348,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                 const avatarUrl = avatarMap[player.name] ?? player.avatarUrl ?? undefined;
                 const lastPlayedText = player.sessions === 0 ? "Yet to play" : player.lastPlayed;
                 return (
-                  <motion.div
-                    key={player.name}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: Math.min(i * 0.035, 0.35), ease: "easeOut" }}
-                  >
+                  <div key={player.name}>
                   <Link
                     href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
                     className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
@@ -517,14 +508,14 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                       </div>
                     </div>
                   </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
           )}
         </div>
       </div>
-    </motion.main>
+    </main>
   );
 }
 

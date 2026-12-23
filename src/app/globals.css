@@ -509,3 +509,35 @@ a:focus-visible {
     --marquee-margin: 48px;
   }
 }
+
+/* The top bar's wordmark and the glow behind its chip. Plain CSS, not Framer
+   Motion: this is on every page, and code that redraws it for ever keeps a
+   phone busy. Both settle after about half a minute. The shimmer is a second
+   copy of the words, coloured the other way round, fading in and out over the
+   first; it ends faded out. */
+.wordmark,
+.wordmark > span {
+  background-image: linear-gradient(110deg, #39ff14 0%, #00e5ff 25%, #39ff14 50%, #00e5ff 75%, #39ff14 100%);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.wordmark { filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.25)); }
+.wordmark > span {
+  position: absolute;
+  inset: 0;
+  background-position: 50% 50%;
+  opacity: 0;
+  animation: wordmark-shimmer 4s ease-in-out 8 alternate;
+}
+@keyframes wordmark-shimmer { to { opacity: 1; } }
+.chip-halo { opacity: 0.5; animation: chip-halo 1.5s ease-in-out 20 alternate; }
+@keyframes chip-halo {
+  from { opacity: 0.35; }
+  to   { opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark > span,
+  .chip-halo { animation: none; }
+}

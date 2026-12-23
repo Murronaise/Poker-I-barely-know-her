@@ -846,9 +846,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const dropOuts = useDropOuts(isShort ? open.game_date : null, openTally ? [openTally.voters.yes, openTally.voters.maybe].join("|") : "");
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+    <main
       className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
 
@@ -1152,7 +1150,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
           />
         )}
       </AnimatePresence>
-    </motion.main>
+    </main>
   );
 }
 

@@ -14,7 +14,6 @@ import {
   FlaskConical,
   MapPin,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds } from "@/lib/local-store";
@@ -159,10 +158,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const potScale = useMemo(() => Math.max(0, ...games.map((g) => g.totalPot)), [games]);
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+    <main
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       {/* Resume banner for a game already live — same copy/styling as the
@@ -447,6 +443,6 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
           onClose={() => setStartNewGameConfirmOpen(false)}
         />
       )}
-    </motion.main>
+    </main>
   );
 }
