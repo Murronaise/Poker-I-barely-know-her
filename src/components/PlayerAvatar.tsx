@@ -4,8 +4,8 @@ import React, { useMemo } from "react";
 import Image, { getImageProps } from "next/image";
 import { getAvatarPosition, type AvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
-import { useFestive } from "@/lib/use-festive";
-import { SantaHat } from "@/components/festive/Festive";
+import { useHat } from "@/lib/use-festive";
+import { NightHat } from "@/components/festive/Festive";
 
 // Uploaded avatars are full-size originals (~1-2 MB, 1024px PNGs) but render
 // at 20-128px. Route Supabase-hosted ones through the Next image optimizer so
@@ -25,7 +25,7 @@ export function optimizedAvatarSrc(
   return { src: props.src, srcSet: props.srcSet };
 }
 
-// Below this a Santa hat is just a red smudge.
+// Below this a hat is just a smudge.
 const HAT_MIN_SIZE = 28;
 
 type PlayerAvatarProps = {
@@ -36,7 +36,7 @@ type PlayerAvatarProps = {
   isSelected?: boolean;
   /** Override stored position. If omitted, looks up by name in localStorage. */
   position?: AvatarPosition;
-  /** The Santa hat it wears in December: winners get gold. */
+  /** The hat it wears in December, or on a special night at the table. Winners' Santa hats are gold. */
   festiveHat?: "red" | "gold" | "none";
 };
 
@@ -50,7 +50,8 @@ export default function PlayerAvatar({
   festiveHat = "red",
 }: PlayerAvatarProps) {
   // The hat hangs over the edge, so the photo is clipped by the span inside.
-  const hat = useFestive() && size >= HAT_MIN_SIZE && festiveHat !== "none";
+  const night = useHat(name);
+  const hat = night !== null && size >= HAT_MIN_SIZE && festiveHat !== "none";
   const clip = hat ? "" : "overflow-hidden ";
 
   // Avatar framing comes from localStorage and varies between SSR (none) and
@@ -89,7 +90,7 @@ export default function PlayerAvatar({
             draggable={false}
           />
         </span>
-        {hat && <SantaHat gold={festiveHat === "gold"} />}
+        {hat && <NightHat name={name} gold={festiveHat === "gold"} />}
       </div>
     );
   }
@@ -115,7 +116,7 @@ export default function PlayerAvatar({
           unoptimized
         />
       </span>
-      {hat && <SantaHat gold={festiveHat === "gold"} />}
+      {hat && <NightHat name={name} gold={festiveHat === "gold"} />}
     </div>
   );
 }

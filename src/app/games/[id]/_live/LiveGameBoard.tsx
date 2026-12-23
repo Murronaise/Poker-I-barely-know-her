@@ -21,6 +21,7 @@ import {
   Spade,
   BookOpen,
   Crown,
+  Palette,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
@@ -77,6 +78,7 @@ import ChipRequestsPanel from "./ChipRequestsPanel";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu from "./MoreMenu";
+import TableLookSheet from "./TableLookSheet";
 import UndoBanner, { UndoStrip, type UndoBannerState } from "./UndoBanner";
 import { undoCashOutLabel } from "./rowStatus";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
@@ -88,6 +90,8 @@ import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 import { ChipStackTimer } from "@/components/ChipStackTimer";
 import DealAnimation from "./DealAnimation";
 import { markDealt, shouldDeal } from "@/lib/deal-animation";
+import { loadRememberedLook, rememberLook, startingLook, type TableLook } from "@/lib/table-looks";
+import { useWearLook } from "@/lib/use-festive";
 
 /** Give up waiting on a dead connection, so the host gets a retry button instead of a spinner. */
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
@@ -323,6 +327,18 @@ export default function LiveGameBoard({
   // Both results ride in the snapshot so a reload or spectator sees them.
   const [seating, setSeating] = useState<SeatDraw | undefined>(restored?.seating);
   const [chips, setChips] = useState<ChipCountState | undefined>(restored?.chips);
+  // The felt, card backs and special night (src/lib/table-looks.ts). Saved with
+  // the game, so players' phones and the TV wear it too, and remembered on this
+  // phone for the next one.
+  const [look, setLook] = useState<TableLook>(
+    () => restored?.look ?? startingLook(new Date(), loadRememberedLook()),
+  );
+  const [showLook, setShowLook] = useState(false);
+  useWearLook(look);
+  const pickLook = (next: TableLook) => {
+    setLook(next);
+    rememberLook(next);
+  };
   // Set by the Auto-Balance toast action when it last evened out a chip-count
   // mismatch (positive = chips counted over the pot, negative = short); reset
   // to null by every OTHER path that changes a cashOut, so a stale value from
@@ -367,9 +383,9 @@ export default function LiveGameBoard({
   // UI-14: the one-time "cards dealt" flourish on a brand-new game. Decided
   // once on mount (never for a restored game, and never twice for the same
   // game id on this device), and marked as dealt straight away so a reload
-  // mid-animation doesn't replay it. `dealNames` is who gets cards.
+  // mid-animation doesn't replay it. Picking new card backs deals a round too.
   const dealDecidedRef = useRef(false);
-  const [dealNames, setDealNames] = useState<string[] | null>(null);
+  const [deal, setDeal] = useState<{ names: string[]; clearTo?: number; round: number } | null>(null);
   useEffect(() => {
     if (dealDecidedRef.current) return;
     dealDecidedRef.current = true;
@@ -377,7 +393,7 @@ export default function LiveGameBoard({
     markDealt(gameId);
     // Start with the shuffle sound (250ms in) rather than before it.
     // No cleanup: dev Strict Mode runs this effect twice and would cancel it.
-    setTimeout(() => setDealNames(players.map((p) => p.name)), 250);
+    setTimeout(() => setDeal({ names: players.map((p) => p.name), round: 0 }), 250);
     // Mount-only on purpose: later roster changes must not re-deal.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -458,6 +474,7 @@ export default function LiveGameBoard({
       chips ?? null,
       schedule ?? null,
       reopened,
+      look,
     ]);
     const prev = lastContentRef.current;
     const changed = !prev || prev.key !== key;
@@ -492,6 +509,7 @@ export default function LiveGameBoard({
       ...(seating ? { seating } : {}),
       ...(chips ? { chips } : {}),
       ...(schedule ? { schedule } : {}),
+      look,
     };
     lastSnapshotRef.current = snapshot;
     if (changed) saveLiveGameState(gameId, snapshot);
@@ -499,7 +517,7 @@ export default function LiveGameBoard({
     // `timeLeft` is deliberately not a dependency: it moves every second
     // while running, but `endsAt` already pins the running clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule, reopened]);
+  }, [gameId, players, events, maxTime, smallBlind, bigBlind, blindLevel, showResults, endsAt, remainingMs, noPlayers, venue, defaultBuyIn, isTest, restored, sync, seating, chips, schedule, reopened, look]);
 
   // Flush to the cloud when the page is hidden (app switch, iOS backgrounding
   // the home-screen app, screen lock) or unloaded (tab close). The timer
@@ -595,13 +613,14 @@ export default function LiveGameBoard({
         if (showConfig) { setShowConfig(false); return; }
         if (showHelp) { setShowHelp(false); return; }
         if (showAddPlayer) { setShowAddPlayer(false); return; }
+        if (showLook) { setShowLook(false); return; }
       }
 
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showLook || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -620,7 +639,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, showLook, hostTool]);
 
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
@@ -1189,7 +1208,7 @@ export default function LiveGameBoard({
     <main className="relative isolate flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
       {/* UI-11: faint felt backdrop behind the cards (decorative only). */}
       <div aria-hidden="true" className="table-felt pointer-events-none absolute inset-0 -z-10" />
-      {dealNames && <DealAnimation names={dealNames} onDone={() => setDealNames(null)} />}
+      {deal && <DealAnimation key={deal.round} names={deal.names} clearTo={deal.clearTo} onDone={() => setDeal(null)} />}
       {isTest && <TestGameBanner />}
       {/* LEFT COLUMN — Timer + Audit + End.
           E9: below `xl`, this moves visually AFTER the player roster (order
@@ -1211,45 +1230,26 @@ export default function LiveGameBoard({
             stitched seam just inside the rail. The rail's edge takes the
             clock's colour when time is low or up. */}
         <div
-          className={`relative isolate rounded-[1.75rem] border-[5px] overflow-hidden shrink-0 transition-colors bg-[#0a0d0b] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] ${
-            expired
-              ? "border-red-500/50"
-              : lowTime
-                ? "border-yellow-400/45"
-                : "border-[#14100c]"
+          data-clock={expired ? "out" : lowTime ? "low" : undefined}
+          className={`relative isolate rounded-[1.75rem] border-[5px] table-rail overflow-hidden shrink-0 transition-colors ${
+            expired ? "border-red-500/50" : lowTime ? "border-yellow-400/45" : ""
           }`}
           style={{ minHeight: 240 }}
         >
-          {/* Gradient drain — anchored bottom, shrinks upward as time depletes */}
+          {/* Gradient drain — anchored bottom, shrinks as time runs out, then
+              fills the card with red once it's up. */}
           <div
             aria-hidden
-            className={`absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none ${
-              expired ? "bg-red-500/20" : lowTime ? "bg-yellow-400/[0.18]" : "bg-[#39FF14]/15"
-            }`}
-            style={{ height: `${fillPct}%` }}
+            className="clock-drain absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none"
+            style={{ height: `${expired ? 100 : fillPct}%` }}
           />
           {/* Subtle moving sheen on the drain edge */}
           <div
             aria-hidden
-            className="absolute inset-x-0 h-[2px] pointer-events-none transition-all duration-1000 ease-linear"
-            style={{
-              bottom: `${fillPct}%`,
-              background:
-                expired
-                  ? "linear-gradient(90deg, transparent, rgba(239,68,68,0.8), transparent)"
-                  : lowTime
-                    ? "linear-gradient(90deg, transparent, rgba(250,204,21,0.8), transparent)"
-                    : "linear-gradient(90deg, transparent, rgba(57,255,20,0.8), transparent)",
-              boxShadow: expired
-                ? "0 0 12px rgba(239,68,68,0.6)"
-                : lowTime
-                  ? "0 0 12px rgba(250,204,21,0.6)"
-                  : "0 0 12px rgba(57,255,20,0.6)",
-            }}
+            className="clock-edge absolute inset-x-0 h-[2px] pointer-events-none transition-all duration-1000 ease-linear"
+            style={{ bottom: `${fillPct}%` }}
           />
-          {/* Background base — the felt face: a lit centre falling off to
-              dark at the rail, like a lamp over the table. */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(22,101,52,0.42),rgba(8,36,20,0.55)_55%,rgba(0,0,0,0.7))] pointer-events-none -z-10" />
+          <div className="absolute inset-0 table-cloth pointer-events-none -z-10" />
           {/* Stitched seam just inside the rail */}
           <div
             aria-hidden
@@ -1261,7 +1261,7 @@ export default function LiveGameBoard({
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
               <button
                 onClick={() => setShowHelp(true)}
-                className="text-white/55 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/30 transition-colors"
+                className="text-white/85 hover:text-white inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/30 transition-colors"
                 title="Keyboard shortcuts (?)"
                 aria-label="Show keyboard shortcuts"
               >
@@ -1269,7 +1269,7 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={openConfig}
-                className="text-white/55 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
+                className="text-white/85 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
                 title="Edit configuration (B)"
                 aria-label="Edit configuration"
               >
@@ -1282,11 +1282,13 @@ export default function LiveGameBoard({
                 Break
               </p>
             ) : (
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-0.5 text-white/60 font-bold tracking-widest uppercase text-xs mb-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/65 px-3 py-0.5 text-white/75 font-bold tracking-widest uppercase text-xs mb-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
                 Level {blindLevel}
-                {schedule && <span className="text-cyan-400/70">· Auto</span>}
+                {schedule && <span className="text-cyan-300/90">· Auto</span>}
               </p>
             )}
+            {/* The clock sits on a dark plate, so it reads the same on every cloth. */}
+            <div className="clock-plate flex flex-col items-center self-stretch rounded-2xl px-3 pt-1.5 pb-2">
             <div className="flex items-end justify-center gap-4 mb-1">
               {/* UI-13: chips melt off the top as the level runs down. The
                   number stays: it's the exact time. */}
@@ -1309,20 +1311,21 @@ export default function LiveGameBoard({
             >
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
-            <p className="text-xs font-bold tracking-widest text-white/60 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
+            <p className="text-xs font-bold tracking-widest text-white/75 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
               Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
+            </div>
 
-            <div className="flex gap-2 w-full mt-4">
+            <div className="flex gap-2 w-full mt-3">
               <button
                 onClick={toggleTimer}
                 className={`flex-1 min-h-11 py-2.5 rounded-xl flex items-center justify-center gap-2 text-base font-black tracking-widest uppercase transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px ${
                   isRunning
-                    ? "bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30"
+                    ? "bg-[#1c090c]/90 text-red-400 border border-red-500/50 hover:bg-[#2c0d11]/90"
                     : expired
-                      ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-400/30 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)]"
-                      : "bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#39FF14]/30 hover:shadow-[0_0_24px_rgba(57,255,20,0.4)]"
+                      ? "bg-[#08222a]/90 text-cyan-300 border border-cyan-400/50 hover:bg-[#0c323d]/90 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)]"
+                      : "bg-[#0c220d]/90 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#123313]/90 hover:shadow-[0_0_24px_rgba(57,255,20,0.4)]"
                 }`}
                 title={
                   expired
@@ -1343,13 +1346,13 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={resetTimer}
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors"
                 title="Reset (R)"
                 aria-label="Reset timer"
               >
                 <RotateCcw size={20} />
               </button>
-              <SoundControl className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" />
+              <SoundControl className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors" />
             </div>
           </div>
         </div>
@@ -1396,8 +1399,8 @@ export default function LiveGameBoard({
           Tablet+ (md:): original spreadsheet table with sticky player col. */}
       {/* Same rail-around-felt build as the timer card: a dark padded rail
           border, a felt face, and a chip-tray header bar across the top. */}
-      <section className="order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.3),rgba(8,30,17,0.35)_45%,rgba(0,0,0,0.55))] border-[5px] border-[#14100c] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] rounded-[1.75rem] overflow-hidden flex flex-col">
-        <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.6),rgba(0,0,0,0.35))]">
+      <section className="live-table order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate table-cloth border-[5px] table-rail rounded-[1.75rem] overflow-hidden flex flex-col">
+        <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(rgba(5,7,9,0.84),rgba(5,7,9,0.72))]">
           <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-black tracking-widest uppercase text-white/80">
             <span aria-hidden className="relative flex w-2 h-2 shrink-0">
               <span className="absolute inset-0 rounded-full bg-[#39FF14] animate-ping opacity-60" />
@@ -1420,7 +1423,7 @@ export default function LiveGameBoard({
               title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Armchair size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Seats</span>
+              <Armchair size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Seats</span>
             </button>
             <button
               onClick={() =>
@@ -1429,24 +1432,32 @@ export default function LiveGameBoard({
               title="Count chips to fill in cash-outs"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Coins size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Chips</span>
+              <Coins size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Chips</span>
             </button>
             <span className="hidden md:inline-flex">
               <TvCastButton gameId={gameId} />
             </span>
             <button
+              onClick={() => setShowLook((open) => !open)}
+              aria-expanded={showLook}
+              title="Change the felt, the card backs or the special night"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+            >
+              <Palette size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Look</span>
+            </button>
+            <button
               onClick={() => setShowHandHelper(true)}
               title="Check your hand privately — your cards never leave this device"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Spade size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only whitespace-nowrap">Hand Helper</span>
+              <Spade size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Hand Helper</span>
             </button>
             <button
               onClick={() => setShowWhoWins(true)}
               title="Put in the cards people have turned over and see who has the best hand"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <Crown size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only whitespace-nowrap">Who wins?</span>
+              <Crown size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Who wins?</span>
             </button>
             <button
               onClick={openAddPlayer}
@@ -1460,7 +1471,7 @@ export default function LiveGameBoard({
               title="Settle an argument: how Omaha's rules actually work"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
-              <BookOpen size={12} /> <span className="sr-only lg:not-sr-only xl:max-[1399px]:sr-only">Rules</span>
+              <BookOpen size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Rules</span>
             </Link>
             {/* Phones only — Seats/Chips/TV/Add/Rules above are `hidden md:inline-flex`,
                 so below md they'd otherwise vanish with no replacement. */}
@@ -1471,6 +1482,7 @@ export default function LiveGameBoard({
               onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
               onAddPlayer={openAddPlayer}
               onTv={() => setShowTv(true)}
+              onLook={() => setShowLook(true)}
               onHandHelper={() => setShowHandHelper(true)}
               onWhoWins={() => setShowWhoWins(true)}
             />
@@ -1492,10 +1504,10 @@ export default function LiveGameBoard({
             showTimerDetails ? "ring-1 ring-inset ring-white/30 shadow-[inset_0_-2px_0_rgba(255,255,255,0.35)] " : ""
           }${
             expired
-              ? "border-red-500/30 bg-red-500/10"
+              ? "border-red-500/30 bg-[#26090d]/75"
               : lowTime
-                ? "border-yellow-400/30 bg-yellow-400/10"
-                : "border-[#39FF14]/20 bg-[#39FF14]/[0.07]"
+                ? "border-yellow-400/30 bg-[#221b06]/75"
+                : "border-black/60 bg-[#050709]/60"
           }`}
         >
           {/* Time-left fuse: the same level-progress the timer card drains, as a hairline along the strip's bottom edge. */}
@@ -1544,9 +1556,9 @@ export default function LiveGameBoard({
         {/* Desktop table */}
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
-            <thead className="sticky top-0 z-20 bg-[#070b08]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+            <thead className="sticky top-0 z-20 bg-[#07090b]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
               <tr className="border-b border-black/70 text-xs font-bold uppercase whitespace-nowrap tracking-[0.1em] 2xl:tracking-[0.18em] text-white/60">
-                <th className="text-left px-3 2xl:px-4 py-2.5 sticky left-0 bg-[#070b08] z-30">
+                <th className="text-left px-3 2xl:px-4 py-2.5 sticky left-0 bg-[#07090b] z-30">
                   <div className="flex items-center gap-2">
                     <CircleDollarSign size={11} className="text-white/50" /> Player
                   </div>
@@ -1703,6 +1715,25 @@ export default function LiveGameBoard({
       </AnimatePresence>
 
       <AnimatePresence>
+        {showLook && (
+          <TableLookSheet
+            look={look}
+            names={players.map((p) => p.name)}
+            onPick={pickLook}
+            onDeal={(clearTo) => {
+              const playing = players.filter((p) => p.cashOut === null);
+              setDeal((last) => ({
+                names: (playing.length > 0 ? playing : players).map((p) => p.name),
+                clearTo,
+                round: (last?.round ?? 0) + 1,
+              }));
+            }}
+            onClose={() => setShowLook(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showHandHelper && (
           <HandHelperSheet
             draft={handHelperDraft}
@@ -1742,7 +1773,7 @@ export default function LiveGameBoard({
           bank's chip tray. `order-3` keeps it after the roster (order-1) and
           the aside (order-2) in this flex column — without it, it sorted to
           the very top of the page and never actually stuck to the bottom. */}
-      <div className="xl:hidden order-3 sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#090c0a]/92 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
+      <div className="xl:hidden order-3 sticky bottom-0 z-40 -mx-3 md:-mx-6 -mb-3 mt-1 bg-[#090b0d]/92 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
         <div aria-hidden className="h-px bg-[linear-gradient(90deg,transparent,rgba(57,255,20,0.45),transparent)]" />
         <div className="flex items-center gap-2.5 px-3 py-2">
           <UndoStrip banner={undoBanner} onDismiss={dismissUndo}>
@@ -1782,6 +1813,8 @@ export default function LiveGameBoard({
           />
         </div>
       </div>
+      {/* Room to scroll the last of the table out from under the look picker. */}
+      {showLook && <div aria-hidden className="order-4 h-[22rem] shrink-0 md:hidden" />}
     </main>
   );
 }

@@ -1,0 +1,87 @@
+/* Table looks: the cloth, its colours, the clock and the card backs. What can be
+   picked is in src/lib/table-looks.ts. <html> carries data-table-look and
+   data-card-back while a table is on screen. Anything else with one of those shows
+   that look instead, which is how the picker draws its samples. */
+@layer components {
+  :root,
+  [data-table-look] {
+    --cloth: 19 104 52; /* under the lamp */
+    --cloth-deep: 5 34 18; /* in shadow */
+    --trim: 255 255 255 / 0.16; /* the line inside the rail */
+    --lamp: 22 101 52; /* the glow behind the table */
+    --drain: 57 255 20; /* what's left on the clock */
+    --drain-top: 0.35;
+    --print: url(/looks/suits.svg);
+    --print-size: 72px;
+  }
+  [data-table-look="blue"] { --cloth: 24 70 158; --cloth-deep: 6 20 54; --trim: 255 255 255 / 0.18; --lamp: 24 70 158; --drain: 90 160 255; --drain-top: 0.53; }
+  [data-table-look="red"] { --cloth: 138 22 44; --cloth-deep: 42 6 15; --trim: 255 255 255 / 0.18; --lamp: 138 22 44; --drain: 255 90 110; --drain-top: 0.46; }
+  [data-table-look="purple"] { --cloth: 84 42 160; --cloth-deep: 24 10 56; --trim: 255 255 255 / 0.18; --lamp: 84 42 160; --drain: 180 130 255; --drain-top: 0.49; }
+  [data-table-look="black"] { --cloth: 46 50 60; --cloth-deep: 12 13 17; --trim: 226 185 92 / 0.75; --lamp: 90 74 40; --drain: 226 185 92; --drain-top: 0.39; --print: url(/looks/suits-gold.svg); }
+  [data-table-look="pink"] { --cloth: 170 34 104; --cloth-deep: 54 9 33; --trim: 255 255 255 / 0.2; --lamp: 170 34 104; --drain: 255 130 190; --drain-top: 0.47; }
+  [data-table-look="christmas"] { --cloth: 142 20 36; --cloth-deep: 46 6 13; --trim: 255 255 255 / 0.5; --lamp: 142 20 36; --drain: 255 235 235; --drain-top: 0.3; }
+  [data-table-look="halloween"] { --cloth: 66 30 98; --cloth-deep: 17 8 27; --trim: 255 138 31 / 0.75; --lamp: 150 70 20; --drain: 255 138 31; --drain-top: 0.53; --print: url(/looks/bats.svg); --print-size: 120px; }
+  [data-table-look="birthday"] { --cloth: 26 66 132; --cloth-deep: 8 20 46; --trim: 255 210 63 / 0.7; --lamp: 26 66 132; --drain: 120 190 255; --drain-top: 0.46; --print: url(/looks/confetti.svg); --print-size: 200px; }
+
+  /* The cloth: lit from above, darker at the edges, woven, with a faint print.
+     --dim darkens it where words sit straight on it. */
+  .table-cloth {
+    background:
+      linear-gradient(rgb(5 7 9 / var(--dim, 0)), rgb(5 7 9 / var(--dim, 0))),
+      radial-gradient(90% 42% at 50% 0%, rgb(255 255 255 / 0.13), transparent 75%),
+      radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(0 0 0 / 0.45)),
+      url(/looks/weave.png) 0 0 / 128px,
+      var(--print) 50% 6px / var(--print-size),
+      linear-gradient(rgb(var(--cloth)), rgb(var(--cloth-deep)));
+  }
+  /* The padded rail round it. Set the border's width where it's used. */
+  .table-rail {
+    border-color: #17110c;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.07),
+      inset 0 0 0 1px rgb(var(--trim)),
+      inset 0 3px 12px rgb(0 0 0 / 0.6),
+      var(--rail-shadow, 0 18px 50px) rgb(0 0 0 / 0.6);
+  }
+  /* The glow behind the host's table, and behind the watch and TV screens. */
+  .table-felt { background-image: radial-gradient(ellipse 90% 60% at 50% 24%, rgb(var(--lamp) / 0.38), transparent 75%); }
+  .table-room { background-image: radial-gradient(circle at 50% 0%, rgb(var(--lamp) / 0.42), #0e1117 62%); }
+
+  /* The clock. What's left suits the cloth until the last minute (data-clock="low"),
+     then it's yellow, and red when time's up ("out"), whatever the cloth. */
+  [data-clock="low"] { --drain: 255 196 0; --drain-top: 0.6; --clock-ring: 0 0 0 2px rgb(255 214 60 / 0.85), 0 0 26px rgb(255 200 0 / 0.4); }
+  [data-clock="out"] { --drain: 255 30 50; --drain-top: 0.7; --clock-ring: 0 0 0 2px rgb(255 88 104 / 0.95), 0 0 30px rgb(255 40 66 / 0.65); }
+  .clock-drain { background: linear-gradient(rgb(var(--drain) / var(--drain-top)), rgb(var(--drain) / 0.1)); }
+  .clock-edge { background: linear-gradient(90deg, transparent, rgb(var(--drain) / 0.8), transparent); box-shadow: 0 0 12px rgb(var(--drain) / 0.6); }
+  .clock-plate {
+    background: rgb(5 7 9 / 0.63);
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.7), var(--clock-ring, 0 0 0 1px rgb(255 255 255 / 0.07));
+  }
+
+  /* Card backs. The plain colour shows while the picture loads. */
+  :root,
+  [data-card-back] { --card-back: url(/looks/back-neon.svg); --card-ink: #12301f; }
+  [data-card-back="red"] { --card-back: url(/looks/back-red.svg); --card-ink: #a81e2d; }
+  [data-card-back="blue"] { --card-back: url(/looks/back-blue.svg); --card-ink: #1f3f94; }
+  [data-card-back="gold"] { --card-back: url(/looks/back-gold.svg); --card-ink: #101014; }
+  [data-card-back="harlequin"] { --card-back: url(/looks/back-harlequin.svg); --card-ink: #2b1264; }
+  [data-card-back="flamingo"] { --card-back: url(/looks/back-flamingo.svg); --card-ink: #c21f6b; }
+  [data-card-back="christmas"] { --card-back: url(/looks/back-christmas.svg); --card-ink: #b31b30; }
+  [data-card-back="halloween"] { --card-back: url(/looks/back-halloween.svg); --card-ink: #d2500a; }
+  [data-card-back="birthday"] { --card-back: url(/looks/back-birthday.svg); --card-ink: #24509c; }
+  .card-back { background: var(--card-ink) var(--card-back) center / 100% 100% no-repeat; }
+
+  /* Christmas: a knitted band along the bottom of the table. */
+  html[data-table-look="christmas"] .live-table { padding-bottom: 27px; }
+  html[data-table-look="christmas"] .live-table::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 29px;
+    background: url(/looks/knit.svg) 50% 0 / 64px 29px repeat-x;
+  }
+  /* Halloween: cobwebs in the top corners, behind the players. */
+  html[data-table-look="halloween"] .live-table::before,
+  html[data-table-look="halloween"] .live-table::after {
+    content: ""; position: absolute; top: 90px; left: 0; width: 118px; height: 118px; z-index: -1; opacity: 0.85;
+    background: url(/looks/web.svg) 0 0 / 118px no-repeat;
+  }
+  html[data-table-look="halloween"] .live-table::after { left: auto; right: 0; transform: scaleX(-1); }
+}

@@ -27,6 +27,19 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.204",
+    date: "December 23, 2026",
+    summary: "Pick the table's look",
+    items: [
+      { type: "feature", category: "Live Game", text: "The live table now comes in six colours, with six card backs. The host picks, and your phone and the TV follow within a few seconds." },
+      { type: "feature", category: "Live Game", text: "Special nights get their own table: Christmas in December, Halloween in the last week of October, and birthdays, with a party hat and a gold seat for whoever's it is." },
+      { type: "improvement", category: "Live Game", text: "The clock gets a yellow ring in the last minute and a red one when time's up. Names and money now sit on dark panels, so they're easy to read on every colour." },
+      { type: "feature", category: "Live Game", adminOnly: true, text: "To change it, tap Table look in the table's ••• menu, or Look on a tablet or computer. The table changes as you tap. The next game starts with the last look you used, and you can turn Christmas or Halloween off." },
+      { type: "fix", category: "Live Game", adminOnly: true, text: "The table's ••• menu is no longer cut off when only a few people are playing." },
+      { type: "fix", category: "Navigation", text: "On small tablets, the bar along the top no longer runs off the side while a game is on." },
+    ],
+  },
+  {
     version: "2.12.203",
     date: "December 23, 2026",
     summary: "Pages slide on phones",

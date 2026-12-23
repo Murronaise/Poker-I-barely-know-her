@@ -9,6 +9,7 @@ import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot, useLiveGameFeed } from "@/lib/live-spectator";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
+import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
@@ -90,7 +91,7 @@ const SCANLINES =
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative h-full w-full flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.09)_0%,_rgba(14,17,23,1)_62%)] text-[#FAFAFA]">
+    <div className="table-room relative h-full w-full flex flex-col text-[#FAFAFA]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(34,211,238,0.07)_0%,_transparent_55%)]"
@@ -267,6 +268,8 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const snapshot = feed.status === "live" ? feed.row.state : null;
   const time = snapshot ? spectatorTimeLeft(snapshot, now) : null;
   useTvSounds(snapshot?.events, time?.seconds ?? null, time?.running ?? false);
+  // The felt the host picked.
+  useWearLook(snapshot ? snapshot.look : null);
 
   if (feed.status === "loading") return <Message title="Finding the table…" body="One moment." />;
   if (feed.status === "bad-link")
@@ -307,8 +310,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const stale = now - feed.row.updatedAtMs > 5 * 60_000;
 
   const clockColor = expired || lastMinute ? "text-red-500" : paused ? "text-white/60" : "text-white";
-  const borderColor = expired || lastMinute ? "border-red-500/70" : paused ? "border-amber-300/40" : "border-white/10";
-  const fillColor = expired || lastMinute ? "bg-red-500/20" : "bg-[#39FF14]/12";
+  const borderColor = expired || lastMinute ? "border-red-500/70" : paused ? "border-amber-300/40" : "";
 
   const eventColor = (type: string) =>
     type === "rebuy" || type === "buyin" || type === "join"
@@ -371,15 +373,17 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           aria-label="Blind clock"
-          className={`relative overflow-hidden rounded-[2.5vh] border-[0.5vh] bg-black/30 backdrop-blur-xl transition-colors duration-500 ${borderColor}`}
+          data-clock={expired || lastMinute ? "out" : undefined}
+          className={`table-cloth table-rail relative overflow-hidden rounded-[2.5vh] border-[0.5vh] transition-colors duration-500 ${borderColor}`}
         >
           <div
             aria-hidden
-            className={`absolute inset-x-0 bottom-0 pointer-events-none transition-[height] duration-1000 ease-linear ${fillColor}`}
-            style={{ height: `${fillPct}%` }}
+            className="clock-drain absolute inset-x-0 bottom-0 pointer-events-none transition-[height] duration-1000 ease-linear"
+            style={{ height: `${expired ? 100 : fillPct}%` }}
           />
           <div aria-hidden className={SCANLINES} />
-          <div className="relative z-10 h-full flex flex-col items-center justify-center text-center gap-[1.4vh] px-[2vw]">
+          <div className={`relative z-10 h-full flex flex-col items-center justify-center text-center px-[2vw] ${paused ? "gap-[0.9vh]" : "gap-[1.4vh]"}`}>
+            <div aria-hidden className="clock-plate absolute inset-[max(6px,0.9vh)] -z-10 rounded-[max(12px,1.7vh)]" />
             <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black tracking-[0.3em] uppercase text-white/65">
               {onBreak ? (
                 <span className="text-amber-300">Break</span>
@@ -408,7 +412,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
               </div>
             )}
             {/* Blinds scorebug: small | big, like the two sides of a scoreboard. */}
-            <div className="flex items-stretch rounded-[1.6vh] border border-cyan-300/25 bg-cyan-300/[0.06] shadow-[0_0_30px_rgba(34,211,238,0.12)] overflow-hidden">
+            <div className="flex items-stretch rounded-[1.6vh] border border-cyan-300/25 bg-[#050709]/66 shadow-[0_0_30px_rgba(34,211,238,0.12)] overflow-hidden">
               {[
                 { label: "Small", value: smallBlind },
                 { label: "Big", value: bigBlind },
@@ -417,7 +421,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                   key={b.label}
                   className={`flex flex-col items-center px-[2.4vw] py-[0.8vh] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
                 >
-                  <span className="font-black uppercase tracking-[0.3em] text-cyan-300/60 text-[min(1.5vw,2.4vh)]">
+                  <span className="font-black uppercase tracking-[0.3em] text-cyan-300/75 text-[min(1.5vw,2.4vh)]">
                     {b.label}
                   </span>
                   <span className="font-black text-cyan-300 tracking-wider tabular-nums leading-none text-[min(8vw,11vh)] landscape:text-[min(6.6vw,11vh)]">

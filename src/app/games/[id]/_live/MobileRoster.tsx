@@ -16,6 +16,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Pizza, Undo2 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { DEAL_TARGET_ATTR } from "@/lib/deal-animation";
+import { useHat } from "@/lib/use-festive";
 import { formatMoney } from "@/lib/money";
 import { CHIP_BTN, GuestBadge, SEAT_STRIPE, UNDO_TONE, WELL, type DraftField, type PlayerRowHandlers } from "./PlayerRosterRows";
 import { nextPlaying, rowStatus, type RowStatus } from "./rowStatus";
@@ -24,6 +25,10 @@ import type { PlayerState } from "./types";
 const short = (pounds: number) => formatMoney(pounds, { short: true });
 
 const ROW = "relative before:absolute before:left-0 before:w-[3px] before:rounded-r-full";
+
+const SEAT_SHADOW = "shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_6px_16px_rgba(0,0,0,0.3)]";
+/** Trimmed in gold for whoever's birthday it is. */
+const GOLD_SEAT = "border-[#FFD23F]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_22px_rgba(255,210,63,0.22)]";
 
 /** Which row is open, and which of its boxes to start typing in. */
 type Open = { name: string; field?: DraftField } | null;
@@ -94,6 +99,7 @@ function PlayingRow({
   const drawer = useId();
   const row = useRef<HTMLDivElement>(null);
   const [half, usual, double] = rebuyPresets;
+  const birthday = useHat(p.name) === "birthday";
 
   const box = (field: DraftField, label: string, value: number | null, tone: string, onBlur?: (name: string) => void) => (
     <label className="flex flex-col gap-1 text-[13px] font-bold text-white/65">
@@ -134,8 +140,8 @@ function PlayingRow({
   return (
     <div
       ref={row}
-      className={`${ROW} rounded-2xl border bg-[linear-gradient(160deg,rgba(22,101,52,0.24),rgba(0,0,0,0.4)_65%)] pl-3 pr-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_6px_16px_rgba(0,0,0,0.3)] transition-colors before:inset-y-3 scroll-mb-40 scroll-mt-20 ${
-        open ? "border-[#39FF14]/40" : "border-[#39FF14]/15"
+      className={`${ROW} rounded-2xl border bg-[linear-gradient(160deg,rgba(8,11,13,0.76),rgba(5,7,9,0.86))] pl-3 pr-2 transition-colors before:inset-y-3 scroll-mb-40 scroll-mt-20 ${
+        birthday ? GOLD_SEAT : `${open ? "border-[#39FF14]/40" : "border-white/[0.13]"} ${SEAT_SHADOW}`
       } ${SEAT_STRIPE.playing}`}
     >
       <div className="flex items-center gap-1.5 py-1.5">
@@ -267,7 +273,7 @@ function SettledRow({
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
   return (
     <div
-      className={`${ROW} overflow-hidden flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-black/40 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
+      className={`${ROW} overflow-hidden flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#050709]/75 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
     >
       <PlayerAvatar
         name={p.name}

@@ -105,7 +105,7 @@ export default function UndoBanner({ banner, onDismiss }: Props) {
           {/* Look: a sliver of the table's rail — dark padded border round a
               felt face, a green seat stripe down the left edge, and a
               tactile Undo button that presses down into the rail. */}
-          <div className="relative isolate overflow-hidden mx-auto max-w-sm rounded-2xl border-[3px] border-[#14100c] bg-[#0a0d0b] bg-[linear-gradient(160deg,rgba(22,101,52,0.32),rgba(0,0,0,0.55)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-12px_40px_rgba(0,0,0,0.55)] pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#39FF14] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]">
+          <div className="relative isolate overflow-hidden mx-auto max-w-sm rounded-2xl border-[3px] border-[#17110c] bg-[#0a0d0f] bg-[linear-gradient(160deg,rgb(var(--cloth)/0.45),rgba(0,0,0,0.55)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-12px_40px_rgba(0,0,0,0.55)] pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#39FF14] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]">
             <Contents banner={banner} onDismiss={onDismiss} />
           </div>
         </motion.div>

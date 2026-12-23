@@ -4,25 +4,36 @@
 // comes on by itself every December (src/lib/festive.ts) and draws nothing for
 // the rest of the year. The artwork is in public/festive, made by
 // scripts/draw-festive.mjs. None of it takes taps or gets read aloud.
+//
+// The live table can be dressed for Halloween or a birthday too (see
+// src/lib/table-looks.ts): then the lights and hats change to suit, on the
+// table, watch and TV screens only. That artwork is in public/looks.
 
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { isSnowFree, shouldSnow, SNOW_SECONDS } from "@/lib/festive";
-import { useFestive } from "@/lib/use-festive";
+import { useFestive, useHat, useNight } from "@/lib/use-festive";
 import styles from "./festive.module.css";
 
 /** Hangs along the bottom edge of the top bar. */
 export function FestiveLights() {
-  const festive = useFestive();
-  if (!festive) return null;
+  const night = useNight();
+  if (!night) return null;
+  // Pumpkins and bats, or bunting: one picture, nothing that twinkles.
+  if (night !== "christmas") return <div aria-hidden="true" className={`${styles.lights} ${styles[night]}`} />;
   return <div aria-hidden="true" className={styles.lights}><i /><i /><i /><i /></div>;
 }
 
-/** Put it inside a `relative` box and it sits on top, whatever the size. */
-export function SantaHat({ gold = false }: { gold?: boolean }) {
-  const festive = useFestive();
-  if (!festive) return null;
-  return <span aria-hidden="true" className={`${styles.hat} ${gold ? styles.gold : ""}`} />;
+/**
+ * Tonight's hat: Santa's, a witch's or a party hat. Put it inside a `relative`
+ * box and it sits on top, whatever the size. Give it a name when it's a
+ * player's, because on a birthday only one of them wears one.
+ */
+export function NightHat({ name, gold = false }: { name?: string; gold?: boolean }) {
+  const night = useHat(name);
+  if (!night) return null;
+  const kind = night !== "christmas" ? styles[night] : gold ? styles.gold : "";
+  return <span aria-hidden="true" className={`${styles.hat} ${kind}`} />;
 }
 
 /** Extra space above a photo whose hat would cover the words over it. */
@@ -32,10 +43,9 @@ export function HatRoom({ className }: { className: string }) {
   return <span aria-hidden="true" className={`block shrink-0 ${className}`} />;
 }
 
-/** Put away while the look is on: a winner's crown, where the gold hat goes. */
-export function OffSeason({ children }: { children: ReactNode }) {
-  const festive = useFestive();
-  return festive ? null : children;
+/** Put away when there's a hat in its place: a winner's crown. */
+export function OffSeason({ name, children }: { name?: string; children: ReactNode }) {
+  return useHat(name) ? null : children;
 }
 
 /** Settled snow along the top edge of a `relative` box that doesn't clip. */

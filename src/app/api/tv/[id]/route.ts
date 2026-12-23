@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { verifyTvToken } from "@/lib/tv-token";
 import { parseScheduleState } from "@/lib/blind-schedule";
+import { parseTableLook } from "@/lib/table-looks";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ type RawSnapshot = {
   timer?: unknown;
   blinds?: unknown;
   schedule?: unknown;
+  look?: unknown;
 };
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
@@ -75,6 +77,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
   const updatedAtMs = Number.isFinite(ms) ? ms : 0;
   const venue = typeof s.meta?.venue === "string" ? s.meta.venue : undefined;
   const schedule = parseScheduleState(s.schedule);
+  const look = parseTableLook(s.look);
   const state = {
     v: 3,
     updatedAt: updatedAtMs,
@@ -91,6 +94,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
     timer: s.timer,
     blinds: s.blinds,
     ...(schedule ? { schedule } : {}),
+    ...(look ? { look } : {}),
   };
   return json({ status: "live", row: { id: data.id, updatedAtMs, state } });
 }

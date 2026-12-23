@@ -1,4 +1,5 @@
-// Draws the festive artwork in public/festive (see src/components/festive). Run it again after
+// Draws the festive artwork in public/festive (see src/components/festive), and the Christmas
+// card backs for the table in public/looks. Run it again after
 // changing a colour or a shape:  node scripts/draw-festive.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -30,6 +31,8 @@ const SPADE = ["....#....", "...###...", "..#####..", ".#######.", "#########", 
 const knit = (cols, rows, colour, c = 4, bg = "#5E0D1A") => { const by = {}; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const k = colour(x, y); (by[k] ??= []).push(`M${x * c} ${y * c}l${c / 2} ${c * .45} ${c / 2}-${c * .45}v${c * .66}l-${c / 2} ${c * .45}-${c / 2}-${c * .45}z`); } return wrap(`0 0 ${cols * c} ${rows * c}`, `<rect width="100%" height="100%" fill="${bg}"/>` + Object.entries(by).map(([k, d]) => `<path fill="${k}" d="${d.join("")}"/>`).join(""), `width="${cols * c}" height="${rows * c}"`); };
 const RED = "#B31B30", CREAM = "#F3EFE6", PINE = "#1F8A4C";
 const back = knit(15, 21, (x, y) => { const z = [0, 1, 2, 1][x % 4]; if (y === 1 + z || y === 19 - z) return CREAM; if ((y === 5 || y === 15) && x % 2) return PINE; const p = SPADE[y - 6]?.[x - 3]; return p === "#" ? CREAM : RED; }, 4);
+// Framed like the other card backs in public/looks.
+const card = wrap("0 0 100 140", `<clipPath id="in"><rect x="5" y="5" width="90" height="130" rx="5"/></clipPath><rect width="100" height="140" rx="9" fill="${CREAM}"/><g clip-path="url(#in)">${back.replace(/^<svg[^>]*>/, '<svg x="5" y="5" width="90" height="130" viewBox="0 0 60 84" preserveAspectRatio="none">')}</g>`, `preserveAspectRatio="none"`);
 const gold = hat.replaceAll("fxh", "fxg").replace("#F0475A", "#FFE79A").replace("#C81E33", "#F2B62E").replace("#8E1021", "#A06F0A").replace("#7D0C1B", "#8A5E06");
 
 // ---- settled snow: stretched to fit, so wide screens get their own longer drawing
@@ -46,7 +49,7 @@ const cap = (w, seed, { up = 7, down = 6, step = 22, edge = 8 } = {}) => {
 const files = {
   "lights": base, "lights-a": lit(0), "lights-b": lit(1), "lights-c": lit(2),
   ...Object.fromEntries(ORDER.map((k) => [`flake-${k}`, flake(k)])),
-  "hat": hat, "hat-gold": gold, "bow": bow, "jumper": back,
+  "hat": hat, "hat-gold": gold, "bow": bow, "../looks/back-christmas": card,
   "snow-card": cap(380, 3), "snow-card-wide": cap(1000, 9), "snow-step": cap(112, 5, { up: 6, down: 5, step: 18, edge: 5 }), "snow-bar": cap(412, 5, { up: 9, down: 2, step: 34, edge: -14 }),
 };
 const dir = path.join(import.meta.dirname, "..", "public", "festive");

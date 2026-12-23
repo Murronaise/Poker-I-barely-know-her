@@ -1,0 +1,54 @@
+/* The "Table look" picker. Its samples get their colours from table-looks.css, by
+   carrying the same data-table-look and data-card-back as the page would. */
+.sheet { position: fixed; inset: auto 0 0; z-index: 70; max-height: max(60dvh, calc(100dvh - 156px)); overflow-y: auto; overscroll-behavior: contain; border-style: solid; border-width: 5px 5px 0; border-radius: 26px 26px 0 0; padding: 4px 9px calc(10px + env(safe-area-inset-bottom)); color: #fff; outline: none; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 0 7px; }
+.sheet header p { flex: 1; margin-top: 2px; font-size: 12.5px; line-height: 1.25; text-wrap: balance; color: rgb(255 255 255 / 0.9); text-shadow: 0 1px 3px rgb(0 0 0 / 0.85); }
+.sheet h2 { font-size: 16px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.done { min-height: 44px; padding: 0 4px; }
+.done span { display: block; padding: 7px 15px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #39ff14; font-size: 13px; font-weight: 700; line-height: 1.2; }
+
+/* One line of choices on a dark plate: its name, what's picked, then the samples. */
+.pick { margin-bottom: 6px; padding: 6px 9px 9px; border-radius: 16px; background: rgb(5 7 9 / 0.66); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06); }
+.pick > p { display: flex; justify-content: space-between; gap: 10px; margin: 0 1px 7px; font-size: 12.5px; line-height: 1.3; color: rgb(255 255 255 / 0.76); }
+.pick > p b { color: #fff; font-weight: 700; white-space: nowrap; }
+.pick > p span { text-align: right; }
+.row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.row button { position: relative; min-height: 44px; }
+.felt {
+  border: 3px solid #17110c; border-radius: 13px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(var(--trim)), inset 0 2px 6px rgb(0 0 0 / 0.5);
+  background: radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.2), transparent 75%), url(/looks/weave.png) 0 0 / 128px, var(--print) 50% 50% / var(--print-size), linear-gradient(rgb(var(--cloth)), rgb(var(--cloth-deep)));
+}
+.card { width: min(43px, 100%); aspect-ratio: 43 / 60; justify-self: center; border-radius: 5px; box-shadow: 0 3px 9px rgb(0 0 0 / 0.6); transition: transform 0.2s; }
+.card[aria-pressed="true"] { transform: translateY(-3px); }
+
+.nights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nights button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 46px; font-size: 12.5px; font-weight: 700; line-height: 1; }
+.nights i { flex: none; width: 25px; height: 27px; background: center / contain no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
+.nights span { padding: 4px 6px 5px; border-radius: 8px; background: rgb(5 7 9 / 0.72); }
+.christmas i { background-image: url(/festive/hat.svg); }
+.halloween i { background-image: url(/looks/pumpkin.svg); }
+.birthday i { background-image: url(/looks/partyhat.svg); }
+
+/* What's picked: a green ring and a tick. */
+.row [aria-pressed="true"] { outline: 2px solid #39ff14; outline-offset: 2px; }
+.row [aria-pressed="true"]::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #39ff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.7 2.6L13 6.4' fill='none' stroke='%23062a04' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); box-shadow: 0 0 0 2px #0a0d10; }
+
+.who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.who button { flex: 1 1 auto; min-width: 68px; max-width: 100%; min-height: 44px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 12px; background: rgb(255 255 255 / 0.06); font-size: 13px; font-weight: 600; }
+.who [aria-pressed="true"] { border-color: #ffd23f; background: rgb(255 210 63 / 0.18); color: #ffe48f; }
+.sheet button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 385px) {
+  .nights span { padding: 4px 3px 5px; font-size: 12px; }
+  .nights i { width: 21px; }
+  .row { gap: 6px; }
+  .seven { gap: 5px; }
+  .sheet header p { font-size: 12px; }
+}
+/* Tablets and computers: a panel in the corner. */
+@media (min-width: 768px) {
+  .sheet { inset: auto 24px 24px auto; width: 408px; max-height: calc(100dvh - 48px); border-width: 5px; border-radius: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

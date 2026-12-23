@@ -16,6 +16,7 @@ import { setSessionItem } from "./use-hydration";
 import { parseSeatDraw, type SeatDraw } from "./seat-draw";
 import { parseChipCountState, type ChipCountState } from "./chip-count";
 import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
+import { parseTableLook, type TableLook } from "./table-looks";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -245,6 +246,12 @@ export type LiveGameSnapshot = {
    * describe the current level, so readers that ignore it stay correct.
    */
   schedule?: BlindScheduleState;
+  /**
+   * The felt, card backs and special night the host picked
+   * (src/lib/table-looks.ts). Optional and additive within v3: absent for
+   * games from older builds, which get the look a new game would start with.
+   */
+  look?: TableLook;
 };
 
 /** The version this build writes. */
@@ -256,7 +263,7 @@ export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
  * v3 extras are dropped rather than crashing the board.
  */
 export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
-  const { seating, chips, schedule, ...rest } = s;
+  const { seating, chips, schedule, look, ...rest } = s;
   const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
   const seat = seating === undefined ? null : parseSeatDraw(seating);
   if (seat) out.seating = seat;
@@ -264,6 +271,8 @@ export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
   if (chipState) out.chips = chipState;
   const sched = schedule === undefined ? null : parseScheduleState(schedule);
   if (sched) out.schedule = sched;
+  const tableLook = parseTableLook(look);
+  if (tableLook) out.look = tableLook;
   return out;
 }
 

@@ -57,7 +57,7 @@ import { useViewerPermissions } from "./_profile/useViewerPermissions";
 import { useAvatarUpload } from "./_profile/useAvatarUpload";
 import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
-import { HatRoom, SantaHat } from "@/components/festive/Festive";
+import { HatRoom, NightHat } from "@/components/festive/Festive";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -383,7 +383,7 @@ export default function ProfileClient({
             </div>
             {/* Out here because the frame above cuts off anything past its edge. */}
             <span className="pointer-events-none absolute inset-[6px]">
-              <SantaHat gold={allTimeRank === 1} />
+              <NightHat gold={allTimeRank === 1} />
             </span>
             {allTimeRank && (
               <span className="absolute -bottom-1 -right-1 rounded-full ring-[3px] ring-[#121a17]">

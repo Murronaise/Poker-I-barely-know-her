@@ -30,21 +30,21 @@ export default function TableAudit({
   const stillInPct = players.length > 0 ? (stillIn.length / players.length) * 100 : 0;
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.34),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] p-4 shrink-0">
+    <div className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] table-rail table-cloth p-4 shrink-0">
       {/* Stitched seam just inside the rail */}
       <div
         aria-hidden
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-white/60 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <Coins size={11} className="text-cyan-400/80" />
           Table Audit
         </h3>
         {showMostIn && mostIn && (
           <span
             title="Still in, with the biggest total buy-in"
-            className="min-w-0 flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-white/60"
+            className="min-w-0 flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-white/85"
           >
             <span
               aria-hidden
@@ -80,7 +80,7 @@ export default function TableAudit({
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-dashed border-white/10 space-y-1.5">
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/60">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85">
           <span>Still In</span>
           <span className="tabular-nums">
             <span className="text-[#39FF14]/90">{stillIn.length}</span> / {players.length}
@@ -95,7 +95,7 @@ export default function TableAudit({
             style={{ width: `${stillInPct}%` }}
           />
         </div>
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/60 pt-1">
+        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
           <span>Session</span>
           <span className="font-mono text-white/70">{formatSessionTime(sessionSeconds)}</span>
         </div>

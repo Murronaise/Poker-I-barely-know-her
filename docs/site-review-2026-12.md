@@ -99,9 +99,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   or out, on the app or not. It counts like any other vote and says "told Toby"; if the player
   then votes, theirs replaces it. Its one new column on the votes table went in just
   before the code.
-- [ ] **5.11 Table looks (M, Toby's pick, 22 December).** Choose the felt colour and card
-  backs on the live table. The festive look (5.8) could be the first, then Halloween and
-  birthdays. Show designs first. Cards and amounts must be just as easy to read on every look.
+- [x] **5.11 Table looks (M, Toby's pick, 22 December).** Built in 2.12.204 from the approved design
+  (`docs/handoff/table-looks/README.md`): six felts, six card backs and three special nights, picked
+  from "Table look" in the table's ••• menu. Players' phones and the TV follow.
 - [x] **5.12 A proper welcome (M, Toby's pick, 22 December).** Built in 2.12.198 with 5.9. After
   their card's turned over, a new player sees their own story, then votes for the next nights.
   It's `src/components/invite/WelcomeStory.tsx`, played by the same `StoryPlayer` as the recap.

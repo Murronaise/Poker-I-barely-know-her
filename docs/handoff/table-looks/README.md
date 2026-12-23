@@ -1,64 +1,52 @@
-# Table looks (5.11): the design
+# Table looks (5.11), built in 2.12.204
 
-**Not built.** Drafts went to Toby on 23 December 2026: five pictures and a tappable demo (a private
-artifact called "Table looks"). Build only what Toby approves.
+The host picks how the live table looks. Players' phones and the TV follow within seconds. Toby
+approved all of it on 23 December 2026 ("Build it all"). The drafts are in commit `0aa778a`.
 
-## What it is
+## What it does
 
-The host picks how the live table looks. Players' phones and the TV follow within seconds.
-
-- **Six felts:** Classic green (a touch brighter than today's), Midnight blue, Burgundy, Royal purple,
-  High roller (black with gold), Flamingo (pink).
-- **Six card backs, picked separately:** Neon (today's), Vegas red, Vegas blue, High roller, Harlequin,
-  Flamingo. They show in the deal, on covered cards in the Hand Helper and in the results reveal.
-- **Three special nights**, each with its own cloth, cards and decorations:
-  - Christmas comes on by itself from 1 December to 1 January, as the festive look does now.
-  - Halloween comes on by itself from 25 to 31 October.
-  - Birthday is picked by hand, along with whose it is (party hat, gold seat). No birthdays are stored.
-- The picker is "Table look" in the table's "..." menu: a sheet over the bottom half, so the table
-  changes in view. Tapping a card back deals one quick round. A felt and any card back can be mixed,
-  also on a special night. The next game starts with the last look used on that phone.
+- **Six felts:** Classic green, Midnight blue, Burgundy, Royal purple, High roller, Flamingo.
+- **Six card backs, picked separately:** Neon, Vegas red, Vegas blue, High roller, Harlequin, Flamingo.
+  They show in the deal, on covered cards in the Hand Helper and in the results before each row turns.
+- **Three special nights**, each with its own cloth, cards and decorations. Christmas comes on by itself
+  from 1 December to 1 January and Halloween from 25 to 31 October. Birthday is picked by hand, with
+  whose it is (party hat, gold seat). No birthdays are stored.
+- The picker is "Table look" in the table's ••• menu, or the Look button on tablets and computers. The
+  table changes behind it. Tapping a card back deals one quick round.
+- The next game starts with the last look used on that phone. If the host turns Christmas or Halloween
+  off, it stays off for the rest of that season. A birthday never carries over.
 
 ## Rules
 
 - Names, money and buttons sit on dark plates, so they read the same on every colour.
-- On the results, each player still to come shows their four cards face down, in the chosen back.
 - Colours that mean something never change: green in, red bust, cyan blinds, yellow food.
-- What's left on the clock is tinted to suit the cloth. In the last minute that turns yellow, and at
-  time's up red, with a bright ring round the clock. "Next level" stays cyan.
-- Picking another felt in December changes the table only. The site's own lights and hats stay.
+- What's left on the clock suits the cloth, until the last minute: then yellow, and red at time's up.
+- A plain felt in December changes the table only. The site's own lights and hats stay. A special night
+  replaces them, on the table, watch and TV screens only.
 
-## Files here
+## Where it is
 
-- `makecss.py` paints the looks. The colours of every look are in `L`, the cloth in `cloth`, which card
-  goes with which look in `GOES`. `tag.js` names the parts of today's page that it paints.
-- `art/`: the card backs, garland, bunting, hats, cobweb, bats, confetti and knitted band. `backs.py`
-  draws the backs, `art.py` most of the rest. `garland-halloween.svg` and `knit.svg` were made by hand.
-- `picker/`: the picker's markup, styles and behaviour from the demo.
+- `src/lib/table-looks.ts`: what can be picked, what each tap does, the seasons, and what a game starts
+  with. No React, so the server uses it too. `parseTableLook` cleans anything saved.
+- `src/app/table-looks.css`: every colour, as variables set by `data-table-look` and `data-card-back`
+  on `<html>`. The classes `table-cloth`, `table-rail`, `table-felt`, `table-room`, `clock-*` and
+  `card-back` use them. `--dim` darkens a cloth for a pop-up.
+- `src/lib/use-festive.ts`: `useWearLook` dresses a screen while it's up. `useNight`, `useHat` and
+  `useFestive` say which decorations to draw.
+- `src/app/games/[id]/_live/TableLookSheet.tsx`: the picker.
+- The look is saved in the live game's own data as `look`. No database change. The TV gets its own
+  trimmed copy, so anything new for it has to be added in `src/app/api/tv/[id]/route.ts`.
+- `public/looks/`: the artwork. `weave.png` is the cloth's grain, a picture because working it out live
+  is too heavy for phones. `scripts/draw-festive.mjs` draws the Christmas card back.
 
-## Building it
+**A new felt** needs a line in `FELTS` and a line in `table-looks.css`. **A new card back** needs a line
+in `BACKS`, one in the CSS and `public/looks/back-<name>.svg`. The tests say if one is missing.
 
-1. No database change. Put the look in the live game's own data as an optional `look` on
-   `LiveGameSnapshot` (`src/lib/live-game-store.ts`); the watch and TV screens already read it.
-   Check whatever is saved before using it, and fall back to green.
-2. Turn the greens written into `src/app/games/[id]/_live/*` into CSS variables, then do the same in
-   `globals.css` (`.table-felt`), `HandOfTheNight.tsx`, `LiveSpectatorBoard.tsx` and `TvBoard.tsx`.
-   The sheets are attached to `<body>`, so the look has to be set on `<html>` or handed to each one.
-3. Card backs: `CardBack` in `DealAnimation.tsx`, `CardSpace` in `cardSheet.tsx`, and `HiddenRow` in
-   `StandingsTable.tsx`, whose rows also need a dark plate each. Leave the invites' own card alone.
-4. The "..." menu gets a ninth line. On a short phone it must scroll clear of the bottom bar.
-5. Tablets and computers have no "..." menu, so the picker needs a button beside Seats, Chips and TV.
-6. The drafts draw the cloth's grain with an SVG filter. Save it as a small picture instead, so older
-   phones don't have to work it out while scrolling.
+## Checked, on the private copy
 
-## Checked on the drafts
+Thirty screens in all nine looks, with every word measured (4.5 to 1, or 3 to 1 for big text). The
+picker from 320x568 to 1440 wide, with 2, 4, 6 and 12 players. A player's phone and the TV following,
+quick taps, a reload, the next game, leaving the table, animations off, an older game with no look,
+July, late October, November and December, and games ended in three looks.
 
-- Seven real screens (table, timer, Hand Helper, menu, results, watch, TV) in nine looks, on a phone
-  412 wide and a 1280 TV: every word
-  is at least 4.5 to 1 against what's behind it, or 3 to 1 for big text. The only fainter marks are the
-  "+" in the next empty card slot, as today, and words sliding off the TV's ticker.
-- The players' and TV clocks have small words today at 3.9 to 4.4 to 1. The new ones all pass.
-- The demo at 360x640, 412x720 and with animations off.
-
-**Not checked:** a real phone, an iPhone, or how smoothly the cloth scrolls on an older phone. The
-smaller pop-ups (buy-ins, counting chips, settling up) weren't drawn: they'd take the same cloth.
+**Not checked:** a real phone, an iPhone, or an older phone's smoothness.

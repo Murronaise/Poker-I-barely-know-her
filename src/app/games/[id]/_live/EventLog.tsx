@@ -57,20 +57,20 @@ export default function EventLog({
   // event a slim slip in a sunk tray, its type marked by a coloured stripe
   // and its icon sat in a little chip slot.
   return (
-    <div className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.3),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] md:flex-1 md:min-h-0 flex flex-col max-h-[280px] md:max-h-none">
+    <div className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] table-rail table-cloth md:flex-1 md:min-h-0 flex flex-col max-h-[280px] md:max-h-none">
       {/* Stitched seam just inside the rail */}
       <div
         aria-hidden
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 shrink-0">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-white/60 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <ScrollText size={11} className="text-cyan-400/80" />
           Events
         </h3>
-        <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+        <span className="text-xs font-bold uppercase tracking-wider text-white/85">
           {onSelect ? "tap to fix · " : ""}
-          <span className="font-mono text-white/70 tabular-nums">{events.length}</span>
+          <span className="font-mono text-white/85 tabular-nums">{events.length}</span>
         </span>
       </div>
       <div
@@ -84,7 +84,7 @@ export default function EventLog({
           const body = (
             <>
               <span
-                className={`text-xs font-black ${COLOR[ev.type] ?? "text-white/55"} shrink-0 w-5 h-5 rounded-full border border-dashed border-white/15 bg-black/40 flex items-center justify-center ${state === "removed" ? "opacity-40" : ""}`}
+                className={`text-xs font-black ${COLOR[ev.type] ?? "text-white/55"} shrink-0 w-5 h-5 rounded-full border border-dashed border-white/15 bg-black/40 flex items-center justify-center ${state === "removed" ? "opacity-60" : ""}`}
               >
                 {ICON[ev.type] ?? "·"}
               </span>
@@ -92,7 +92,7 @@ export default function EventLog({
                 <p
                   className={`text-sm leading-snug ${
                     state === "removed"
-                      ? "line-clamp-2 text-white/50 line-through decoration-white/40"
+                      ? "line-clamp-2 text-white/60 line-through decoration-white/40"
                       : state === "adjusted"
                         ? "text-white/80 italic"
                         : "text-white/80"
@@ -105,14 +105,14 @@ export default function EventLog({
                 <span
                   className={`text-xs font-black uppercase tracking-wide shrink-0 rounded-full px-1.5 py-px border ${
                     state === "removed"
-                      ? "border-dashed border-white/20 text-white/60"
+                      ? "border-dashed border-white/20 text-white/85"
                       : "border-yellow-400/40 bg-yellow-400/10 text-yellow-400/90"
                   }`}
                 >
                   {state === "removed" ? "undone" : "edited"}
                 </span>
               )}
-              <span className="text-xs font-mono text-white/60 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
+              <span className="text-xs font-mono text-white/85 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
             </>
           );
           const stripe =

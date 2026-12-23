@@ -45,19 +45,19 @@ export const PILL =
   "inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-bold transition-colors active:translate-y-px";
 export const PILL_OFF =
   "border-white/10 bg-black/40 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] hover:border-white/25 hover:text-white";
-export const PILL_ON = "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
+export const PILL_ON = "border-[#39FF14]/50 bg-[#0b2411]/90 text-[#39FF14] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
 
 /** The same dark padded rail round a felt face as the other live-table sheets. Width and height are the caller's. */
 export const SHEET =
-  "relative isolate flex w-full flex-col overflow-hidden bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-b-0 md:border-b-[5px] border-[#14100c] rounded-t-[1.75rem] md:rounded-[1.75rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-10px_50px_rgba(0,0,0,0.6)]";
+  "relative isolate flex w-full flex-col overflow-hidden table-cloth border-[5px] border-b-0 md:border-b-[5px] table-rail rounded-t-[1.75rem] md:rounded-[1.75rem] [--rail-shadow:0_-10px_50px]";
 
 /** Where the cards sit, sunk into the felt. */
 export const TRAY =
-  "shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-black/40 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] max-[359px]:mx-1 max-[359px]:px-1.5";
+  "shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-[#050709]/55 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] max-[359px]:mx-1 max-[359px]:px-1.5";
 
 /** The strip along the bottom with the suits on it. `relative`: SuitPicker's cards rise from its top edge. */
 export const DOCK =
-  "relative z-10 shrink-0 border-t border-dashed border-white/10 bg-[#08120c] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]";
+  "relative z-10 shrink-0 border-t border-dashed border-white/10 bg-[linear-gradient(rgba(5,7,9,0.82),rgba(5,7,9,0.92))] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]";
 
 export function DockButton({ onClick, danger, children }: { onClick: () => void; danger?: boolean; children: ReactNode }) {
   return (
@@ -111,7 +111,7 @@ export function CardSpace({
 }) {
   const reduceMotion = !!useReducedMotion();
   const ring = selected
-    ? `ring-2 ring-[#39FF14] ${card ? "ring-offset-2 ring-offset-[#0b1710]" : ""}`
+    ? `ring-2 ring-[#39FF14] ${card ? "ring-offset-2 ring-offset-[#0a0d10]" : ""}`
     : lit
       ? "ring-[2.5px] ring-[#39FF14]"
       : "";
@@ -140,7 +140,7 @@ export function CardSpace({
           initial={false}
           animate={reduceMotion ? { opacity: covered ? 1 : 0 } : { rotateY: covered ? 0 : 90 }}
           transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-0 rounded-[8px] border-[3px] border-[#e9efe9] bg-[repeating-linear-gradient(45deg,#14532d_0_5px,#0f3f22_5px_10px)] shadow-[0_2px_0_rgba(0,0,0,0.45)]"
+          className="pointer-events-none absolute inset-0 card-back rounded-[6px] shadow-[0_2px_0_rgba(0,0,0,0.45)]"
         />
       )}
     </motion.span>

@@ -10,7 +10,8 @@
 // straight away; this is a flourish, not a gate) and removes itself when it's
 // done. Skipped entirely for people who've asked their device for reduced
 // motion. Whether it plays at all (once per game, never on a reload) is
-// decided by the caller via lib/deal-animation.ts.
+// decided by the caller via lib/deal-animation.ts. Picking new card backs deals
+// a round too, to show them off.
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -21,10 +22,10 @@ import {
   cardDelay,
   dealDurationMs,
 } from "@/lib/deal-animation";
-import { useFestive } from "@/lib/use-festive";
 
 const CARD_W = 30;
 const CARD_H = 42;
+const NAV_H = 69;
 const EDGE = 28; // keep cards on screen when a player's row is scrolled off
 
 type Point = { x: number; y: number };
@@ -55,36 +56,19 @@ function measureTargets(names: string[], origin: Point): Point[] {
   });
 }
 
-const PLAIN_BACK = {
-  background:
-    "repeating-linear-gradient(45deg, rgba(57,255,20,0.14) 0 3px, transparent 3px 6px), linear-gradient(145deg, #12301f 0%, #0b1a14 100%)",
-  border: "1.5px solid rgba(57,255,20,0.75)",
-  boxShadow:
-    "0 3px 10px rgba(0,0,0,0.55), 0 0 12px rgba(57,255,20,0.25), inset 0 0 0 2px rgba(14,17,23,0.85)",
-};
-
-// December's Christmas jumper. The red shows while the pattern loads.
-const JUMPER_BACK = {
-  background: "#b31b30 url(/festive/jumper.svg) center / 100% 100% no-repeat",
-  border: "1.5px solid #f3efe6",
-  boxShadow: "0 4px 12px rgba(0,0,0,0.6)",
-};
-
-function CardBack({ className = "" }: { className?: string }) {
-  const festive = useFestive();
-  return (
-    <span
-      className={`block rounded-[5px] ${className}`}
-      style={{ width: CARD_W, height: CARD_H, ...(festive ? JUMPER_BACK : PLAIN_BACK) }}
-    />
-  );
+/** Whichever card backs the table is wearing. */
+function CardBack() {
+  return <span className="card-back block rounded-[4px] shadow-[0_3px_10px_rgba(0,0,0,0.55)]" style={{ width: CARD_W, height: CARD_H }} />;
 }
 
 export default function DealAnimation({
   names,
+  clearTo,
   onDone,
 }: {
   names: string[];
+  /** How far down the screen the table can be seen, when a sheet covers the rest. */
+  clearTo?: number;
   onDone?: () => void;
 }) {
   const reduceMotion = !!useReducedMotion();
@@ -93,6 +77,7 @@ export default function DealAnimation({
   const [show, setShow] = useState(true);
   // Freeze the roster: someone added mid-deal shouldn't restart the show.
   const [frozenNames] = useState(names);
+  const [bottom] = useState(clearTo);
   const count = frozenNames.length;
   const doneRef = useRef(onDone);
   useEffect(() => {
@@ -103,12 +88,12 @@ export default function DealAnimation({
   useEffect(() => {
     if (reduceMotion) return;
     const raf = requestAnimationFrame(() => {
-      const o = { x: window.innerWidth / 2, y: window.innerHeight * 0.42 };
+      const o = { x: window.innerWidth / 2, y: bottom ? NAV_H + (bottom - NAV_H) * 0.52 : window.innerHeight * 0.42 };
       setOrigin(o);
       setTargets(measureTargets(frozenNames, o));
     });
     return () => cancelAnimationFrame(raf);
-  }, [frozenNames, reduceMotion]);
+  }, [frozenNames, bottom, reduceMotion]);
 
   useEffect(() => {
     const t = setTimeout(

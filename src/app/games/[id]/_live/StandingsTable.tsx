@@ -24,6 +24,8 @@ export type RankedPlayer = PlayerState & { net: number };
 // the name) so nobody has to scroll sideways to see how they did.
 const COLUMNS = "grid grid-cols-[1fr_auto] sm:grid-cols-4 gap-4 px-5";
 const ROW = `${COLUMNS} py-3 items-center hover:bg-white/[0.04] transition-colors`;
+/** A dark plate under each player, so red and green read the same on every cloth. */
+const PLATE = "rounded-xl bg-[#050709]/76 ring-1 ring-inset ring-white/[0.08]";
 
 // Look: the last hand laid on the felt. Each seat carries a stripe down its
 // left edge — gold for the night's top spot, green for anyone up, red for
@@ -115,7 +117,7 @@ function RowCells({
   );
 }
 
-/** A row that hasn't landed yet: a faint face-down bar holding its place. */
+/** A row that hasn't landed yet: their four cards, face down. */
 function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean }) {
   return (
     <motion.div
@@ -140,8 +142,11 @@ function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean
           Drumroll…
         </motion.div>
       ) : (
-        // Face-down: a strip of card-back crosshatch waiting its turn.
-        <div className="h-2.5 flex-1 rounded-full border border-white/[0.06] bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.06)_0_4px,transparent_4px_8px)]" />
+        <span className="flex drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+          {[0, 1, 2, 3].map((n) => (
+            <span key={n} className="card-back h-[39px] w-7 rounded-[4px] not-first:-ml-2" />
+          ))}
+        </span>
       )}
     </motion.div>
   );
@@ -188,7 +193,7 @@ export default function StandingsTable({
         <AchievementBurst originTop={burstTop} amount={0.6} onDone={() => setBurstTop(null)} />
       )}
       <div
-        className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.34),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)] p-2"
+        className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] table-rail table-cloth p-2"
         onClick={revealing ? onRevealDone : undefined}
         data-revealing={revealing || undefined}
       >
@@ -205,11 +210,11 @@ export default function StandingsTable({
               <div className="hidden sm:block text-right">Cash Out</div>
               <div className="text-right text-[#39FF14]/90">Game Profit</div>
             </div>
-            <div className="divide-y divide-dashed divide-white/[0.08]">
+            <div className="grid gap-1.5">
               {ranked.map((p, i) => {
                 if (!revealing) {
                   return (
-                    <div key={p.name} className={rowClass(p, i < winners)}>
+                    <div key={p.name} className={`${PLATE} ${rowClass(p, i < winners)}`}>
                       <RowCells player={p} first={i < winners} />
                     </div>
                   );
@@ -217,11 +222,11 @@ export default function StandingsTable({
                 const at = delays[i];
                 const winner = i < winners;
                 return (
-                  <div key={p.name} ref={i === 0 ? topRowRef : undefined} className="relative">
+                  <div key={p.name} ref={i === 0 ? topRowRef : undefined} className={`relative ${PLATE}`}>
                     {winner && (
                       <motion.span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-[#39FF14]/15 to-transparent"
+                        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-r from-yellow-400/20 via-[#39FF14]/15 to-transparent"
                         style={{ boxShadow: "inset 0 0 26px rgba(250,204,21,0.55)" }}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: [0, 1, 0.7, 0] }}
@@ -231,7 +236,7 @@ export default function StandingsTable({
                     {/* Rows drop in from just above (never below or wider, so
                         the scroll container doesn't flash a scrollbar). */}
                     <motion.div
-                      className={rowClass(p, winner)}
+                      className={`rounded-[inherit] ${rowClass(p, winner)}`}
                       initial={{ opacity: 0, y: -10, scale: winner ? 0.85 : 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ delay: at, type: "spring", stiffness: 420, damping: 30 }}

@@ -5,12 +5,14 @@
 // (`hidden md:inline-flex` at the call site); below `md` those buttons are
 // hidden entirely, so this menu is where they — plus "Next Level" — live on
 // a phone instead of nowhere. A simple anchored dropdown, not a full sheet:
-// the mockup (E9) shows a short vertical list, not a bottom sheet.
+// the mockup (E9) shows a short vertical list, not a bottom sheet. It hangs off
+// <body>: inside the table, whose corners are clipped, a short table cut it off.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Spade, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Palette, Spade, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -19,6 +21,7 @@ export default function MoreMenu({
   onChips,
   onAddPlayer,
   onTv,
+  onLook,
   onHandHelper,
   onWhoWins,
 }: {
@@ -29,33 +32,53 @@ export default function MoreMenu({
   onChips: () => void;
   onAddPlayer: () => void;
   onTv: () => void;
+  onLook: () => void;
   onHandHelper: () => void;
   onWhoWins: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  // Where the menu goes on the page, just under the button; null = shut.
+  const [at, setAt] = useState<{ top: number; right: number; maxHeight: number } | null>(null);
+  const open = at !== null;
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    const button = rootRef.current?.querySelector("button");
     const onDocDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      const inside = [rootRef, menuRef].some((r) => r.current?.contains(e.target as Node));
+      if (!inside) setAt(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") setAt(null);
     };
     document.addEventListener("mousedown", onDocDown);
     window.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDocDown);
       window.removeEventListener("keydown", onKey);
+      // Keep a keyboard's place: what opens next hands it back to this button.
+      if (document.activeElement?.closest('[role="menu"]')) button?.focus({ preventScroll: true });
     };
   }, [open]);
 
   // Close the menu before running the action so a slow handler (e.g. a
   // dialog opening) never leaves a stale open menu behind it.
   const pick = (fn: () => void) => () => {
-    setOpen(false);
+    setAt(null);
     fn();
+  };
+
+  const toggle = (button: HTMLElement) => {
+    if (open) return setAt(null);
+    const r = button.getBoundingClientRect();
+    const top = r.bottom + 8;
+    setAt({
+      top: top + window.scrollY,
+      right: document.documentElement.clientWidth - r.right,
+      // On a very short phone it scrolls instead of running off the bottom.
+      maxHeight: Math.max(240, window.innerHeight - top - 8),
+    });
   };
 
   // Look: a small corner of the table — the same dark padded rail around a
@@ -75,7 +98,7 @@ export default function MoreMenu({
           // Nested inside the roster header's own click area — stop it from
           // bubbling the way other nested-clickable cases in this file do.
           e.stopPropagation();
-          setOpen((v) => !v);
+          toggle(e.currentTarget);
         }}
         aria-label="More table tools"
         aria-haspopup="menu"
@@ -88,61 +111,69 @@ export default function MoreMenu({
       >
         <MoreHorizontal size={15} />
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            aria-label="Table tools"
-            initial={{ opacity: 0, scale: 0.96, y: -4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -4 }}
-            transition={{ duration: 0.15 }}
-            onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 top-full mt-2 z-50 w-56 origin-top-right isolate rounded-[1.25rem] border-[4px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.38),rgba(8,30,17,0.5)_55%,rgba(0,0,0,0.7))] p-1.5 flex flex-col gap-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.65)]"
-          >
-            {/* Stitched seam just inside the rail */}
-            <div
-              aria-hidden
-              className="absolute inset-1 rounded-[0.9rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
-            />
-            {expired && (
-              <button type="button" role="menuitem" onClick={pick(onNextLevel)} className={item}>
-                <span className={`${wellBase} border-cyan-400/40 bg-cyan-400/10`}>
-                  <ArrowUp size={14} className="text-cyan-300" />
-                </span>
-                <span className="text-cyan-300">Next level</span>
-              </button>
-            )}
-            <button type="button" role="menuitem" onClick={pick(onSeats)} className={item}>
-              <span className={well}><Armchair size={14} className="text-white/60" /></span> Draw seats
-            </button>
-            <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
-              <span className={well}><Coins size={14} className="text-white/60" /></span> Count chips
-            </button>
-            <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
-              <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
-            </button>
-            <button type="button" role="menuitem" onClick={pick(onWhoWins)} className={item}>
-              <span className={well}><Crown size={14} className="text-amber-300" /></span> Who wins?
-            </button>
-            <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
-              <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player
-            </button>
-            <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
-              <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Cast to TV
-            </button>
-            <div aria-hidden className="mx-2 my-0.5 border-t border-dashed border-white/10" />
-            <Link
-              href="/how-it-works#omaha-rules"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className={item}
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {at && (
+            <motion.div
+              ref={menuRef}
+              role="menu"
+              aria-label="Table tools"
+              initial={{ opacity: 0, scale: 0.96, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -4 }}
+              transition={{ duration: 0.15 }}
+              onClick={(e) => e.stopPropagation()}
+              style={at}
+              className="absolute z-[55] w-56 overflow-y-auto overscroll-contain origin-top-right md:hidden isolate rounded-[1.25rem] border-[4px] table-rail table-cloth [--dim:0.62] p-1.5 flex flex-col gap-0.5"
             >
-              <span className={well}><BookOpen size={14} className="text-white/60" /></span> Rules
-            </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {/* Stitched seam just inside the rail */}
+              <div
+                aria-hidden
+                className="absolute inset-1 rounded-[0.9rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
+              />
+              {expired && (
+                <button type="button" role="menuitem" onClick={pick(onNextLevel)} className={item}>
+                  <span className={`${wellBase} border-cyan-400/40 bg-cyan-400/10`}>
+                    <ArrowUp size={14} className="text-cyan-300" />
+                  </span>
+                  <span className="text-cyan-300">Next level</span>
+                </button>
+              )}
+              <button type="button" role="menuitem" onClick={pick(onSeats)} className={item}>
+                <span className={well}><Armchair size={14} className="text-white/60" /></span> Draw seats
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
+                <span className={well}><Coins size={14} className="text-white/60" /></span> Count chips
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
+                <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onWhoWins)} className={item}>
+                <span className={well}><Crown size={14} className="text-amber-300" /></span> Who wins?
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
+                <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
+                <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Cast to TV
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onLook)} className={item}>
+                <span className={well}><Palette size={14} className="text-cyan-300" /></span> Table look
+              </button>
+              <div aria-hidden className="mx-2 my-0.5 border-t border-dashed border-white/10" />
+              <Link
+                href="/how-it-works#omaha-rules"
+                role="menuitem"
+                onClick={() => setAt(null)}
+                className={item}
+              >
+                <span className={well}><BookOpen size={14} className="text-white/60" /></span> Rules
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }

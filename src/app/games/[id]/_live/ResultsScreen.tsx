@@ -21,7 +21,7 @@ import { OffSeason } from "@/components/festive/Festive";
 // Felt-and-rail pieces shared with the live table (see TableAudit): a dark
 // padded rail round a green felt face, and a stitched seam just inside it.
 const RAIL =
-  "relative isolate overflow-hidden rounded-[1.5rem] border-[5px] border-[#14100c] bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.34),rgba(8,30,17,0.45)_55%,rgba(0,0,0,0.65))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.55)]";
+  "relative isolate overflow-hidden rounded-[1.5rem] border-[5px] table-rail table-cloth";
 const SEAM =
   "absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10";
 /** A note slipped onto the rail: sunk well with a coloured stripe down its left edge. */
@@ -46,7 +46,7 @@ export function NoPlayersScreen() {
           <Users className="text-[#39FF14]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
-        <p className="text-white/60 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
+        <p className="text-white/85 mb-6 text-base">This session has no players configured. Set up a new game to start tracking.</p>
         <Link
           href="/games/create"
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
@@ -116,7 +116,8 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
             </span>
           ))}
         </span>
-        <OffSeason>
+        {/* The crown sits over the last photo, unless that one is wearing a hat. */}
+        <OffSeason name={winners.slice(0, 3).at(-1)?.name}>
           <Crown
             size={24}
             aria-hidden="true"

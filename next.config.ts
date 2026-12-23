@@ -42,6 +42,11 @@ const nextConfig: NextConfig = {
         source: "/sounds/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
+      {
+        // The table's cloth and card backs. Christmas artwork is in /festive.
+        source: "/looks/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
     ];
   },
 };

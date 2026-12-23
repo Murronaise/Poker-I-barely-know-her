@@ -32,10 +32,10 @@ describe("isLiveTablePath", () => {
 it("has a drawing for every picture the festive look asks for", () => {
   const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
   const css = read("src/components/festive/festive.module.css");
-  const asked = [css, read("src/components/festive/Festive.tsx"), read("src/app/games/[id]/_live/DealAnimation.tsx")]
+  const asked = [css, read("src/components/festive/Festive.tsx")]
     .flatMap((text) => [...text.matchAll(/\/festive\/([a-z-]+)\.svg/g)].map((m) => m[1]));
   const suits = ["spade", "heart", "club", "diamond"].map((s) => `flake-${s}`);
   const names = new Set([...asked, ...suits]);
-  expect(names.size).toBeGreaterThanOrEqual(16);
+  expect(names.size).toBeGreaterThanOrEqual(15);
   for (const name of names) expect(fs.existsSync(path.join(process.cwd(), "public/festive", `${name}.svg`)), name).toBe(true);
 });

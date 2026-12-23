@@ -12,7 +12,7 @@ import {
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
 import { shouldNoteTable } from "@/lib/live-game-link";
-import { FestiveLights, SantaHat } from "@/components/festive/Festive";
+import { FestiveLights, NightHat } from "@/components/festive/Festive";
 import { useLiveGameLink, useLiveGameViewer } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { onProfileUpdated } from "@/lib/profile-events";
@@ -293,7 +293,7 @@ export default function NavBar() {
         <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
           <span className="relative shrink-0">
             <PokerChip />
-            <SantaHat />
+            <NightHat />
           </span>
           <motion.span
             // Tablets: just the chip, or the wordmark pushes Log in off the edge.
@@ -319,7 +319,7 @@ export default function NavBar() {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative px-3 py-1.5 rounded-md text-sm font-bold tracking-wide transition-colors ${
+                className={`relative px-3 md:max-xl:px-2 py-1.5 rounded-md text-sm font-bold tracking-wide transition-colors ${
                   active
                     ? "text-[#39FF14] bg-[#39FF14]/5"
                     : "text-white/60 hover:text-white hover:bg-white/5"
@@ -378,7 +378,7 @@ export default function NavBar() {
                       size={28}
                       className="rounded-full border border-white/20 shrink-0"
                     />
-                    <span className={`text-xs font-black tracking-widest uppercase max-w-[120px] truncate transition-colors ${
+                    <span className={`text-xs font-black tracking-widest uppercase max-w-[120px] md:max-xl:max-w-16 truncate transition-colors ${
                       showUserMenu ? "text-[#39FF14]" : "text-white/80 group-hover:text-[#39FF14]"
                     }`}>
                       {displayName}

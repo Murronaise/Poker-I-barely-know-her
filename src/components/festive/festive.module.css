@@ -11,6 +11,9 @@
 .lights i:nth-child(4) { background-image: url(/festive/lights-c.svg); animation: twinkle 5s ease-in-out -3.1s 16; }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
 
+.lights.halloween { height: 46px; background: url(/looks/garland.svg) 50% 0 / 416px 46px repeat-x; }
+.lights.birthday { height: 42px; background: url(/looks/bunting.svg) 50% 0 / 416px 42px repeat-x; }
+
 /* Falling snow: over the page, under both bars. */
 .snow { position: fixed; inset: 0; z-index: 45; overflow: hidden; contain: strict; }
 .snow b { position: absolute; top: 0; animation: fall var(--fall) linear var(--wait) both; will-change: transform; }
@@ -31,6 +34,8 @@
 /* Santa hat: sized off whatever it sits on. */
 .hat { position: absolute; left: 3%; top: -42%; width: 80%; aspect-ratio: 64 / 52; z-index: 3; transform: rotate(-13deg); background: url(/festive/hat.svg) center / contain no-repeat; }
 .gold { background-image: url(/festive/hat-gold.svg); }
+.hat.halloween { background-image: url(/looks/witchhat.svg); }
+.hat.birthday { background: url(/looks/partyhat.svg) center bottom / contain no-repeat; }
 
 /* Home's date, wrapped like a present. The ribbon fades out behind the date. */
 .ribbon { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, transparent calc(50% - 6px), #b3182c 0, #d92c40 50%, #b3182c calc(50% + 6px), transparent 0); -webkit-mask-image: linear-gradient(#000 0 18%, transparent 30% 80%, #000 92%); mask-image: linear-gradient(#000 0 18%, transparent 30% 80%, #000 92%); }

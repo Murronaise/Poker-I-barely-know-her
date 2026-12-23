@@ -37,6 +37,7 @@ import {
 import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
+import { useWearLook } from "@/lib/use-festive";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
@@ -149,7 +150,7 @@ function Crawl({ items, reduceMotion }: { items: { key: string; text: string; to
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-4 md:py-6">
+    <div className="table-room relative flex-1 text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-4 md:py-6">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(34,211,238,0.06)_0%,_transparent_55%)]"
@@ -276,6 +277,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const snapshot = feed.status === "live" ? feed.row.state : null;
   const summary = useMemo(() => (snapshot ? summarizeSnapshot(snapshot) : null), [snapshot]);
   useSpectatorSounds(snapshot?.events);
+  // The felt and card backs the host picked.
+  useWearLook(snapshot ? snapshot.look : null);
 
   if (feed.status === "loading") {
     return (
@@ -450,20 +453,20 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         <div className="flex flex-col gap-4 min-w-0">
           <motion.div
             {...fade(1)}
-            className={`relative overflow-hidden rounded-2xl border-2 bg-black/30 backdrop-blur-xl ${
-              expired ? "border-red-500/60" : lowTime ? "border-yellow-400/60" : "border-white/10"
+            data-clock={expired ? "out" : lowTime ? "low" : undefined}
+            className={`table-cloth table-rail relative overflow-hidden rounded-2xl border-[3px] ${
+              expired ? "border-red-500/60" : lowTime ? "border-yellow-400/60" : ""
             }`}
             style={{ minHeight: 220 }}
           >
             <div
               aria-hidden
-              className={`absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none ${
-                expired ? "bg-red-500/20" : lowTime ? "bg-yellow-400/[0.18]" : "bg-[#39FF14]/15"
-              }`}
-              style={{ height: `${fillPct}%` }}
+              className="clock-drain absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none"
+              style={{ height: `${expired ? 100 : fillPct}%` }}
             />
             <div aria-hidden className={SCANLINES} />
             <div className="relative z-10 px-5 pt-4 pb-5 flex flex-col items-center justify-center min-h-[220px]">
+              <div aria-hidden className="clock-plate absolute inset-[9px] -z-10 rounded-xl" />
               <div className="w-full flex items-center justify-between mb-3">
                 {onBreak ? (
                   <span className="text-xl font-black tracking-[0.3em] uppercase pl-[0.3em] text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
@@ -508,7 +511,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 </span>
               </div>
               {/* Blinds scorebug: small | big. */}
-              <div className="flex items-stretch rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] shadow-[0_0_20px_rgba(34,211,238,0.12)] overflow-hidden">
+              <div className="flex items-stretch rounded-xl border border-cyan-300/25 bg-[#050709]/66 shadow-[0_0_20px_rgba(34,211,238,0.12)] overflow-hidden">
                 {[
                   { label: "Small", value: smallBlind },
                   { label: "Big", value: bigBlind },
@@ -517,14 +520,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     key={b.label}
                     className={`flex flex-col items-center px-4 py-1.5 min-w-[5.5rem] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
                   >
-                    <span className="text-xs font-black uppercase tracking-widest text-cyan-300/60">{b.label}</span>
+                    <span className="text-xs font-black uppercase tracking-widest text-cyan-300/75">{b.label}</span>
                     <span className="text-lg md:text-xl font-black text-cyan-300 tracking-wider tabular-nums leading-tight">
                       {money(b.value)}
                     </span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs font-bold tracking-widest text-white/55 uppercase mt-2 flex items-center gap-1">
+              <p className="text-xs font-bold tracking-widest text-white/75 uppercase mt-2 flex items-center gap-1">
                 <ArrowUp size={9} className="text-cyan-400/70" />
                 Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
               </p>

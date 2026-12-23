@@ -216,7 +216,7 @@ export default function SuitPicker({
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             // gap-x-1 keeps all 7 "md" cards (44px) inside the rail at 375px.
-            className="absolute inset-x-0 bottom-full grid grid-cols-7 place-items-center gap-x-1 gap-y-2 border-t border-white/10 bg-[linear-gradient(180deg,rgba(10,24,15,0.97),#08120c)] px-3 pt-3 pb-2.5 shadow-[0_-16px_30px_rgba(0,0,0,0.55)]"
+            className="absolute inset-x-0 bottom-full grid grid-cols-7 place-items-center gap-x-1 gap-y-2 border-t border-white/10 bg-[linear-gradient(180deg,rgba(14,18,22,0.97),#080b0e)] px-3 pt-3 pb-2.5 shadow-[0_-16px_30px_rgba(0,0,0,0.55)]"
           >
             {RANKS.map((rank) => {
               const card: Card = { rank, suit: openSuit };

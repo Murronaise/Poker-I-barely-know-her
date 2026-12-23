@@ -31,7 +31,7 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
       animate={reduceMotion ? "dealt" : "hidden"}
       whileInView="dealt"
       viewport={{ once: true, amount: 0.5 }}
-      className="relative isolate my-5 overflow-hidden rounded-2xl border border-amber-300/35 bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(252,211,77,0.16),rgba(22,101,52,0.3)_45%,rgba(0,0,0,0.6))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_30px_rgba(252,211,77,0.1)] md:p-5"
+      className="relative isolate my-5 overflow-hidden rounded-2xl border border-amber-300/35 bg-[#0a0d0f] bg-[radial-gradient(ellipse_at_50%_0%,rgba(252,211,77,0.16),rgb(var(--cloth)/0.4)_45%,rgba(0,0,0,0.6))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_30px_rgba(252,211,77,0.1)] md:p-5"
     >
       <div aria-hidden className="pointer-events-none absolute inset-1.5 -z-10 rounded-xl border border-dashed border-white/[0.08]" />
       <h2

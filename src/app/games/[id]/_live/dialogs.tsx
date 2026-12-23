@@ -35,7 +35,7 @@ function LiveGameDialog({
         initial={{ scale: 0.95 }}
         animate={{ scale: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="isolate bg-[#0a0d0b] bg-[radial-gradient(ellipse_at_50%_0%,rgba(22,101,52,0.36),rgba(8,30,17,0.45)_50%,rgba(0,0,0,0.6))] border-[5px] border-[#14100c] rounded-[1.75rem] max-w-sm w-full p-6 md:p-7 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_18px_50px_rgba(0,0,0,0.6)] max-h-full overflow-y-auto"
+        className="isolate table-cloth [--dim:0.5] border-[5px] table-rail rounded-[1.75rem] max-w-sm w-full p-6 md:p-7 relative max-h-full overflow-y-auto"
       >
         {/* Look: the same dark padded rail round a felt face as the rest of
             the live table, with a stitched seam just inside the rail. */}

@@ -22,6 +22,7 @@ import { formatMoney } from "@/lib/money";
 import type { PlayerState } from "./types";
 import { rowStatus, type RowStatus } from "./rowStatus";
 import { DEAL_TARGET_ATTR } from "@/lib/deal-animation";
+import { useHat } from "@/lib/use-festive";
 
 export type DraftField = "buyIn" | "foodSpend" | "cashOut";
 
@@ -91,17 +92,18 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
   const status = rowStatus(p, handlers.isEditingCashOut(p.name));
   const cashedOut = status !== "playing";
   const undoTone = UNDO_TONE[status];
+  const birthday = useHat(p.name) === "birthday";
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
   return (
     <tr
       key={p.name}
-      className={`group border-b border-dashed border-white/[0.07] last:border-b-0 transition-colors ${
-        cashedOut ? "opacity-60 bg-black/25" : "hover:bg-[#39FF14]/[0.03]"
+      className={`group border-b border-dashed border-white/[0.07] last:border-b-0 bg-[#050709]/78 transition-colors ${
+        cashedOut ? "[&>td>*]:opacity-75" : "hover:bg-[#0c1114]/82"
       }`}
     >
       {/* Player — opaque felt-dark background because the cell is sticky */}
       <td
-        className={`px-3 2xl:px-4 py-3.5 sticky left-0 bg-[#0b1510] group-hover:bg-[#102018] z-10 transition-colors ${SEAT_INSET[status]}`}
+        className={`px-3 2xl:px-4 py-3.5 sticky left-0 bg-[#0a0d10] group-hover:bg-[#10161a] z-10 transition-colors ${birthday ? "shadow-[inset_4px_0_0_#ffd23f,inset_0_0_26px_rgba(255,210,63,0.22)]" : SEAT_INSET[status]}`}
       >
         {/* The avatar MUST stay this wrapper's first child (DealAnimation targets it). */}
         <div className="flex items-center gap-2.5 min-w-0" {...{ [DEAL_TARGET_ATTR]: p.name }}>
@@ -109,8 +111,8 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             name={p.name}
             avatarUrl={p.avatar_url}
             size={52}
-            className={`rounded-full border border-white/10 shrink-0 ring-2 ring-offset-2 ring-offset-[#0b1510] ${
-              cashedOut ? "ring-white/10" : "ring-[#39FF14]/25"
+            className={`rounded-full border border-white/10 shrink-0 ring-2 ring-offset-2 ring-offset-[#0a0d10] ${
+              birthday ? "ring-[#FFD23F]/80" : cashedOut ? "ring-white/10" : "ring-[#39FF14]/25"
             }`}
           />
           <div className="flex flex-col min-w-0">
@@ -121,7 +123,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             {cashedOut && (
               <span
                 className={`text-xs font-black uppercase tracking-wide ${
-                  status === "busted" ? "text-red-400/80" : "text-white/55"
+                  status === "busted" ? "text-red-300" : "text-white/75"
                 }`}
               >
                 {status === "busted" ? "Busted" : "Cashed out"}
@@ -134,7 +136,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Buy-in */}
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
             £
           </span>
           <input
@@ -173,7 +175,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Food */}
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
             £
           </span>
           <input
@@ -193,7 +195,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       {/* Cash Out */}
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm">
+          <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
             £
           </span>
           <input
