@@ -48,7 +48,11 @@ function RivalryCard({ data, avatars }: { data: RivalryCardData; avatars: Record
 
         <div style={{ display: "flex", gap: 22, marginTop: 56 }}>
           <StatTile label="Nights together" value={String(sharedGames)} />
-          <StatTile label={gamesLeader ? `${gamesLeader} leads` : "Dead even"} value={`${aAhead}–${bAhead}`} />
+          {/* The leader's number first, whichever side they're on: "Toby leads 4–3", never "3–4". */}
+          <StatTile
+            label={gamesLeader ? `${gamesLeader} leads` : "Dead even"}
+            value={`${Math.max(aAhead, bAhead)}–${Math.min(aAhead, bAhead)}`}
+          />
           <StatTile
             label={leader ? `${leader}'s net lead` : "Net lead"}
             value={money(netLeadPence / 100)}

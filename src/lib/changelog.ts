@@ -29,8 +29,9 @@ export const changelog: ChangelogEntry[] = [
   {
     version: "2.12.209",
     date: "December 23, 2026",
-    summary: "Tidier pop-ups",
+    summary: "Two small tidy-ups",
     items: [
+      { type: "fix", category: "Sharing", text: "The rivals picture you share puts the leader's number first. It could say \"Toby leads 3–4\"." },
       { type: "fix", category: "Design", text: "Opening a pop-up with a keyboard no longer draws a square green box round all of it." },
     ],
   },
