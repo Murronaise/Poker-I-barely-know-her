@@ -13,10 +13,10 @@
 // results, money owed) stored in public.notification_preferences. They apply
 // to every device of the account, phone app included; all on by default.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Bell, BellOff, BellRing, Send, Smartphone } from "lucide-react";
+import { Bell, BellOff, BellRing, ChevronDown, Send, Smartphone } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToPush, unregisterThisBrowser } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
@@ -154,6 +154,14 @@ export default function NotificationSettings() {
   const { status, resaveFailed, refresh, setStatus } = usePushStatus();
   const [busy, setBusy] = useState<"on" | "off" | "test" | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  // Links straight here (#notifications) arrive before it's drawn.
+  const landed = useRef(false);
+  useEffect(() => {
+    if (landed.current || status === "checking" || window.location.hash !== "#notifications") return;
+    landed.current = true;
+    document.getElementById("notifications")?.scrollIntoView();
+  }, [status]);
 
   // The browser holds a subscription the server failed to re-save on the
   // last status check — derived, not stored, so it clears itself the moment
@@ -326,7 +334,16 @@ export default function NotificationSettings() {
         </div>
       )}
 
-      {status !== "checking" && <NotificationTypeSwitches />}
+      {status === "on" && <NotificationTypeSwitches />}
+      {status !== "on" && status !== "checking" && (
+        <details className="group mt-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-white/75 hover:text-white [&::-webkit-details-marker]:hidden">
+            Choose which alerts you get
+            <ChevronDown size={16} aria-hidden="true" className="text-white/55 transition-transform group-open:rotate-180" />
+          </summary>
+          <NotificationTypeSwitches />
+        </details>
+      )}
     </motion.section>
   );
 }

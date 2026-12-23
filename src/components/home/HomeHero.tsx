@@ -121,14 +121,18 @@ const calendarLink = (
   </a>
 );
 
-const loginTo = (path: string) => `/login?next=${encodeURIComponent(path)}`;
+/** "Kai and Toby are in", or "Kai, Toby and 2 more" once there's a crowd. */
+function whosIn(voters: VoterAvatar[], yes: number): string {
+  const [a, b] = voters.map((v) => v.name);
+  if (!a || (!b && yes > 1)) return `${yes} in`;
+  if (yes === 1) return `${a}'s in`;
+  return yes === 2 ? `${a} and ${b} are in` : `${a}, ${b} and ${yes - 2} more`;
+}
 
 function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }> }) {
-  const path = `/games/poll?date=${next.dateIso}`;
   const time = next.startTime.slice(0, 5);
-  const cta = !next.signedIn
-    ? "Log in to reply"
-    : next.myVote === "yes"
+  const cta =
+    next.myVote === "yes"
       ? "You're in"
       : next.myVote === "maybe"
         ? "Still a maybe?"
@@ -148,9 +152,9 @@ function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }
           {time && <span className="tabular-nums text-[#39FF14]"> {time}</span>}
         </>
       }
-      detail={next.yes > 0 ? `${next.yes} in` : "Nobody's said yes yet"}
+      detail={next.yes > 0 ? whosIn(next.voters, next.yes) : "Nobody's said yes yet"}
       voters={next.voters}
-      href={next.signedIn ? path : loginTo(path)}
+      href={`/games/poll?date=${next.dateIso}`}
       cta={cta}
       ctaStyle={next.myVote === "yes" || next.myVote === "no" ? "quiet" : "go"}
       footer={calendarLink}
@@ -175,10 +179,10 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
             ? `${nameNights(nights, { weekday: "short", joiner: "or" })}?`
             : `${nameNights(nights)}'s in front`
       }
-      detail={!leader ? "No votes yet. Be the first." : tied ? `Level on ${leader.yes} each` : `${leader.yes} in so far`}
+      detail={!leader ? "No votes yet. Be the first." : tied ? `${leader.yes} in for each` : whosIn(leader.voters, leader.yes)}
       voters={leader?.voters}
-      href={next.signedIn ? "/games/poll" : loginTo("/games/poll")}
-      cta={!next.signedIn ? "Log in to vote" : next.voted ? "See the votes" : "Pick your nights"}
+      href="/games/poll"
+      cta={next.voted ? "See the votes" : "Pick your nights"}
       ctaStyle={next.voted ? "quiet" : "go"}
       footer={calendarLink}
     />
@@ -254,14 +258,14 @@ export default function HomeHero({ playedThrough }: { playedThrough?: string }) 
   return (
     <div className="flex flex-col gap-2">
       {body}
-      {/* Admin-only shortcut (md+), hidden while a game is live. */}
+      {/* Hosts only, hidden while a game is live. */}
       {isAdmin && !live && (
-        <div className="hidden md:flex justify-end">
-          <Link href="/games/create">
+        <div className="flex justify-end">
+          <Link href="/games/create" className="max-md:w-full">
             <motion.span
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
+              className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
             >
               <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
               Start New Game

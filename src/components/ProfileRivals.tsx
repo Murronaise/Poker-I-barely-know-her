@@ -124,7 +124,7 @@ export default function ProfileRivals({
         <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
         <Link
           href={rivalsHref(playerName)}
-          className="shrink-0 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-cyan-400 transition-colors"
+          className="shrink-0 inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-cyan-400 transition-colors"
         >
           Compare →
         </Link>

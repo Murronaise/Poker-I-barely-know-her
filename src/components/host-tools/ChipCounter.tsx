@@ -11,6 +11,7 @@ import {
   formatPence,
   hasCounts,
   newDenomId,
+  hasRememberedChipSet,
   rememberChipSet,
   stackPence,
   toPence,
@@ -304,7 +305,8 @@ export default function ChipCounter({
   onClose: () => void;
 }) {
   const state: ChipCountState = chips ?? { set: initialSet, counts: {} };
-  const [editingSet, setEditingSet] = useState(!chips);
+  // Chip values only need setting once; after that it opens on the players.
+  const [editingSet, setEditingSet] = useState(() => !chips && !hasRememberedChipSet());
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

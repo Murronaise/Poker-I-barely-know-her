@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
-import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote, type VoteIntent } from "@/lib/polls";
+import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote } from "@/lib/polls";
 import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
@@ -387,8 +387,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
    */
   const applyVote = async (
     optionId: string,
-    intent: VoteIntent,
-  ): Promise<{ option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null } | null> => {
+    response: RsvpResponse | null,
+  ): Promise<{ option: PollOption; previousResponse: RsvpResponse | null } | null> => {
     // The latest poll data, not this render's copy: an Undo tap arrives from an old render.
     const current = pollsRef.current;
     if (!me || !current) {
@@ -404,10 +404,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
     const existing = current.rsvps.find((r) => r.user_id === myId && r.poll_option_id === optionId) ?? null;
     if (existing?.id.startsWith("temp-")) return null;
-    const plan = planVoteChange(current.rsvps, myId, optionId, intent);
+    const plan = planVoteChange(current.rsvps, myId, optionId, response);
     if (plan.action === "none") return null;
-    const response = plan.next;
-    const toggleOff = plan.action === "delete";
     // Captured before the optimistic update below, so an "Undo" tap on the
     // toast can put back exactly what was there before this tap — whether
     // that's a different response, or no vote at all.
@@ -462,29 +460,28 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
     // Others may have voted too.
     await rereadVotes();
-    return { option, toggleOff, previousResponse };
+    return { option, previousResponse };
   };
 
   /** Say what was saved, with a real Undo. Shared by a tap and by a vote cast after logging in. */
   const announceVote = (
-    response: RsvpResponse,
-    applied: { option: PollOption; toggleOff: boolean; previousResponse: RsvpResponse | null },
+    response: RsvpResponse | null,
+    applied: { option: PollOption; previousResponse: RsvpResponse | null },
   ) => {
-    const { option, toggleOff, previousResponse } = applied;
-    const message = voteSavedMessage(toggleOff ? null : response, option.game_date);
+    const { option, previousResponse } = applied;
+    const message = voteSavedMessage(response, option.game_date);
     // They've agreed with what a host put, so there's nothing to undo.
-    if (!toggleOff && previousResponse === response) {
+    if (previousResponse === response) {
       toast.success(message);
       return;
     }
     const pulledOut = previousResponse === "yes" && confirmedDates.has(option.game_date) && new Date() < nightStarts(option.game_date, option.start_time);
     const otherHosts = Object.entries(users).filter(([id, u]) => u.is_host && id !== me?.id).map(([, u]) => u.player_name);
-    // Undo sets the vote back to exactly what it was before this tap (a different answer, or no
-    // vote at all). It is an explicit "set", not another tap, so it can't toggle the wrong way.
+    // Undo puts back exactly what was there before this tap: a different answer, or no vote at all.
     toast.success(message, {
       description: pulledOut ? hostsWillBeTold(otherHosts) : null,
       duration: 6000,
-      action: { label: "Undo", onClick: () => { void applyVote(option.id, { kind: "set", response: previousResponse }); } },
+      action: { label: "Undo", onClick: () => { void applyVote(option.id, previousResponse); } },
     });
   };
 
@@ -492,12 +489,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   // casting "yes" (see <VoteSheet />) — this is what that choice calls. A
   // visible confirmation plus a real "Undo" window follows the same 5-7s
   // undo-toast pattern already used elsewhere (PaymentClaimControl,
-  // LiveGameBoard's showUndoBanner). `silent` is used only by the Undo
-  // button itself, so undoing a vote doesn't chain another undo toast.
-  const handleVote = async (optionId: string, response: RsvpResponse, opts?: { silent?: boolean }) => {
-    const result = await applyVote(optionId, { kind: "tap", response });
-    if (!result || opts?.silent) return;
-    announceVote(response, result);
+  // LiveGameBoard's showUndoBanner).
+  const handleVote = async (optionId: string, response: RsvpResponse | null) => {
+    const result = await applyVote(optionId, response);
+    if (result) announceVote(response, result);
   };
 
   /** Signed out: keep the answer on this device and go and log in, so the tap isn't lost. */
@@ -521,7 +516,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       toast.success(`You were already a ${describeSignedOutVote(vote)}`);
       return;
     }
-    const applied = await applyVote(option.id, { kind: "set", response: vote.response });
+    const applied = await applyVote(option.id, vote.response);
     if (applied) announceVote(vote.response, applied);
     // It didn't save (applyVote has said so): open the night again so it's one tap to retry.
     else setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") });
@@ -1125,7 +1120,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         onAddAnswer={hostId && voteSheet ? () => openAnswers(voteSheet.option) : undefined}
         onVote={(response) => {
           if (!me) {
-            if (voteSheet) logInToVote(voteSheet.option, response);
+            if (voteSheet && response) logInToVote(voteSheet.option, response);
             return;
           }
           if (!voteSheet) return;

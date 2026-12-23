@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { ArrowRight, UserRound } from "lucide-react";
 import Sparkline from "@/components/Sparkline";
 import { formatMoney } from "@/lib/money";
+import { ordinal } from "@/lib/format";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { isWin, isLoss } from "@/lib/win-rule";
 import type { PlayerLifetimeStats } from "./lifetime-stats";
@@ -41,6 +42,21 @@ function FormChip({ net, latest }: { net: number | null; latest: boolean }) {
   );
 }
 
+const pence = (pounds: number) => Math.round(pounds * 100);
+
+/** "2nd of 9 · £15.61 behind Toby": where they stand all time, and who's next to catch (or who's chasing). */
+function standing(me: PlayerLifetimeStats, everyone: PlayerLifetimeStats[]): string | null {
+  const others = everyone.filter((s) => s !== me);
+  if (!others.length) return null;
+  const gap = (s: PlayerLifetimeStats) => pence(s.netLifetime) - pence(me.netLifetime);
+  const ahead = others.filter((s) => gap(s) > 0);
+  const place = `${ordinal(ahead.length + 1)} of ${everyone.length}`;
+  const level = others.find((s) => gap(s) === 0);
+  if (level) return `${place} · level with ${level.name}`;
+  const next = (ahead.length ? ahead : others).reduce((a, b) => (Math.abs(gap(b)) < Math.abs(gap(a)) ? b : a));
+  return `${place} · ${formatMoney(Math.abs(gap(next)) / 100)} ${ahead.length ? "behind" : "clear of"} ${next.name}`;
+}
+
 /** Signed-in player's own stat card: lifetime net with a running-net
  *  sparkline, last result, win rate and a five-chip form row. Renders
  *  nothing unless the account is linked to a player with sessions. */
@@ -50,13 +66,14 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
   const me = stats.find((s) => s.name.toLowerCase() === lower);
   if (!me) return null;
 
-  const results: { id: string; net: number }[] = [];
+  const results: { id: string; net: number; date: string }[] = [];
   for (const g of games) {
     const p = g.players.find((x) => x.name.toLowerCase() === lower);
-    if (p) results.push({ id: g.id, net: p.cashOut - p.buyIn });
+    if (p) results.push({ id: g.id, net: p.cashOut - p.buyIn, date: g.date });
     if (results.length >= FORM_LEN) break;
   }
   const last = results[0];
+  const place = standing(me, stats);
   const up = me.netLifetime >= 0;
   const rgb = up ? GREEN : RED;
   const tone = (n: number) => (n >= 0 ? "text-[#39FF14]" : "text-red-400");
@@ -70,6 +87,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
 
   const ariaParts = [
     `Your stats: lifetime ${formatMoney(me.netLifetime, { signed: true })} over ${me.sessions} night${me.sessions === 1 ? "" : "s"}`,
+    place,
     last ? `last result ${formatMoney(last.net, { signed: true })}` : null,
     results.length ? `won ${wins} of last ${results.length}` : null,
   ].filter(Boolean);
@@ -127,12 +145,16 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
           <Sparkline data={me.netTrend} positive={up} width={104} height={36} />
         </div>
       </div>
+      {place && <p className="relative mt-2 text-sm font-semibold text-white/75 tabular-nums">{place}</p>}
 
       {/* Perforated divider, then last result + form chips */}
       <div aria-hidden className="relative my-3 border-t border-dashed border-white/10" />
       <div className="relative flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Last night</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+            {/* "Last · 4 Dec" */}
+            Last{last ? ` · ${last.date.replace(/^(\d+ \w{3}).*/, "$1")}` : ""}
+          </p>
           <p className={`text-base font-black tabular-nums leading-tight truncate ${last ? tone(last.net) : "text-white/55"}`}>
             {last ? formatMoney(last.net, { signed: true }) : "—"}
           </p>

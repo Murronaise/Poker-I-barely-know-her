@@ -34,8 +34,8 @@ export const REBUY_PRESETS = [10, 25, 50];
 
 /**
  * Rebuy chip amounts for the night: half / full / double the buy-in,
- * rounded to the nearest 50p (or nearest £1 once we're past a fiver, so a
- * £25 buy-in offers 12.50 / 25 / 50 rather than oddly precise pence).
+ * rounded to the nearest 50p (or nearest £1 from £20 up), so a £25 buy-in
+ * offers 12.50 / 25 / 50 rather than oddly precise pence.
  * Falls back to `REBUY_PRESETS` when the game has no buy-in configured
  * (`buyIn` is 0 or missing) so a game created without one still gets
  * sensible rebuy chips instead of £0/£0/£0.
@@ -43,7 +43,7 @@ export const REBUY_PRESETS = [10, 25, 50];
 export function rebuyPresetsFor(buyIn: number): number[] {
   if (!Number.isFinite(buyIn) || buyIn <= 0) return REBUY_PRESETS;
   const round = (n: number) => {
-    const step = n <= 5 ? 0.5 : 1;
+    const step = n < 20 ? 0.5 : 1;
     return Math.max(step, Math.round(n / step) * step);
   };
   return [round(buyIn / 2), round(buyIn), round(buyIn * 2)];

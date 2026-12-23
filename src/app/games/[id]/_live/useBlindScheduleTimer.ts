@@ -343,7 +343,8 @@ export function useBlindScheduleTimer(params: {
 
     const newMax = tm * 60;
     setMaxTime(newMax);
-    loadLevel(newMax, false);
+    // Changing the blinds mid-level doesn't stop the clock.
+    loadLevel(newMax, isRunning || timeLeft === 0);
 
     setBlindLevel((prev) => prev + 1);
     if (schedule) {

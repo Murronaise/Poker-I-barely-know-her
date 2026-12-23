@@ -32,6 +32,7 @@ export default function MobileActionBar({
   clock,
   blinds,
   onToggle,
+  onClock,
   onAdd,
 }: {
   isRunning: boolean;
@@ -44,6 +45,8 @@ export default function MobileActionBar({
   /** "£0.10 / £0.20" */
   blinds: string;
   onToggle: () => void;
+  /** Tapping the clock: the big one, with the blinds and reset. */
+  onClock: () => void;
   onAdd: () => void;
 }) {
   const toggleStyle = isRunning
@@ -68,26 +71,32 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={onToggle}
-          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm uppercase tracking-widest transition-[background-color,transform,box-shadow] ${TACTILE} ${toggleStyle}`}
+          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 max-[359px]:min-w-0 max-[359px]:px-2 max-[359px]:tracking-normal rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm uppercase tracking-widest transition-[background-color,transform,box-shadow] ${TACTILE} ${toggleStyle}`}
         >
           {isRunning ? <Pause size={16} /> : expired ? <ArrowUp size={16} /> : <Play size={16} fill="currentColor" />}
           {isRunning ? "Pause" : expired ? "Next" : "Start"}
         </button>
-        <div
-          className={`flex-1 min-w-0 text-center leading-tight rounded-xl border bg-black/45 px-2 py-1 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] transition-colors ${wellEdge}`}
-          aria-live="off"
+        <button
+          type="button"
+          onClick={onClock}
+          aria-label={`${clock} left, ${onBreak ? "on a break" : `level ${blindLevel}, ${blinds}`}. Open the clock and blinds`}
+          className={`flex-1 min-w-0 min-h-12 text-center leading-tight rounded-xl border bg-black/45 px-1.5 py-1 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] active:bg-black/70 transition-colors ${wellEdge}`}
         >
-          <p className={`text-xl font-black tabular-nums ${clockColor} ${expired ? "animate-pulse" : ""}`}>
+          <span className={`block text-xl font-black tabular-nums ${clockColor} ${expired ? "animate-pulse" : ""}`}>
             {clock}
-          </p>
-          <p className="text-xs font-bold uppercase tracking-widest truncate">
-            <span className={onBreak ? "text-amber-300/80" : "text-white/65"}>
-              {onBreak ? "Break" : `L${blindLevel}`}
-            </span>
-            <span className="text-white/50"> · </span>
-            <span className="text-cyan-300/80">{blinds}</span>
-          </p>
-        </div>
+          </span>
+          {/* The blinds matter most, so the level goes first when it's tight. */}
+          <span className="block text-xs font-bold uppercase min-[412px]:tracking-widest whitespace-nowrap">
+            {onBreak ? (
+              <span className="text-amber-300/80">Break</span>
+            ) : (
+              <>
+                <span className="max-[389px]:hidden text-white/65">L{blindLevel} · </span>
+                <span className="text-cyan-300/80">{blinds}</span>
+              </>
+            )}
+          </span>
+        </button>
         <button
           type="button"
           onClick={onAdd}

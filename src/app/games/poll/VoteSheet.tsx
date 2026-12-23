@@ -105,7 +105,8 @@ export function VoteSheet({
   isAdmin: boolean;
   /** Hosts only, while the night's locked in and short. */
   short: ShortNight | null;
-  onVote: (response: RsvpResponse) => void;
+  /** null takes their answer back. */
+  onVote: (response: RsvpResponse | null) => void;
   /** Hosts only: add what someone's told them. */
   onAddAnswer?: () => void;
   onConfirmDate: () => void;
@@ -200,7 +201,7 @@ export function VoteSheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="self-start inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="self-start inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -236,6 +237,15 @@ export function VoteSheet({
             <p className="text-sm text-white/70 mt-2.5">Tap your answer, then log in to save it.</p>
           )}
           {addedForMe && <AddedForYou host={hostTold(addedForMe, myUserId, users)} className="mt-2.5" />}
+          {myVote && (
+            <button
+              type="button"
+              onClick={() => onVote(null)}
+              className="-mb-2 mt-1 min-h-11 text-sm font-semibold text-white/65 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+            >
+              Take back my answer
+            </button>
+          )}
         </div>
 
         {answered > 0 && (

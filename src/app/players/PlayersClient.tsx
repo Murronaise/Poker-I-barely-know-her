@@ -315,7 +315,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
               <button
                 key={opt.key}
                 onClick={() => setSortKey(opt.key)}
-                className={`whitespace-nowrap text-xs md:text-sm font-bold min-[360px]:tracking-widest uppercase px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
+                className={`whitespace-nowrap max-md:min-h-10 text-xs md:text-sm font-bold min-[360px]:tracking-widest uppercase px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
                   sortKey === opt.key
                     ? "bg-[#39FF14]/15 text-[#39FF14]"
                     : "text-white/60 hover:text-white"

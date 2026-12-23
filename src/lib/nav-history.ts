@@ -37,6 +37,8 @@ function write(stack: string[]) {
 
 const pathOnly = (path: string) => path.split("?")[0];
 
+const LOGGING_IN = /^\/(login|signup|forgot-password|reset-password|in)(\/|\?|$)/;
+
 /** The stack once `current` is on screen. */
 export function visit(stack: string[], current: string): string[] {
   const is = (path: string | undefined) => path !== undefined && pathOnly(path) === pathOnly(current);
@@ -73,7 +75,8 @@ export function isOwnLiveTable(previous: string, current: string): boolean {
 
 /**
  * The in-app page visited before this one, or null when this page was opened
- * directly (shared link, home-screen launch, refresh of a first page).
+ * directly (shared link, home-screen launch, refresh of a first page) or by
+ * logging in: nobody wants to go back to that.
  */
 export function usePreviousPath(): string | null {
   const pathname = usePathname();
@@ -85,7 +88,7 @@ export function usePreviousPath(): string | null {
   if (!snapshot || !pathname) return null;
   // A new page is drawn just before it's recorded, so count it as visited.
   const previous = visit(read(), pathname).at(-2);
-  return !previous || isOwnLiveTable(previous, pathname) ? null : previous;
+  return !previous || LOGGING_IN.test(previous) || isOwnLiveTable(previous, pathname) ? null : previous;
 }
 
 const titleCase = (slug: string) =>

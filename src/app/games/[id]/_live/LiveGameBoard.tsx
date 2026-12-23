@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -100,6 +101,14 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
     timer = setTimeout(() => reject(new Error("timed out")), ms);
   });
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** Whether this rebuy is the second half of a double tap. Nobody loses a second stack this fast. */
+function isDoubleTap(last: { name: string; at: number }, name: string): boolean {
+  const at = Date.now();
+  if (last.name === name && at - last.at < 1200) return true;
+  Object.assign(last, { name, at });
+  return false;
 }
 
 export default function LiveGameBoard({
@@ -222,22 +231,15 @@ export default function LiveGameBoard({
   // default so players are the first thing the host sees. Always expanded
   // at `xl` and up regardless of this (desktop/tablet is unchanged).
   const [showTimerDetails, setShowTimerDetails] = useState(false);
-  // BUG5: below `xl` the revealed panel sits under the whole player list, so
-  // opening it from the strip at the top changed nothing on screen. When it
-  // opens, scroll it into view (smoothly, unless reduced motion is on).
   const timerDetailsRef = useRef<HTMLDivElement>(null);
-  const timerDetailsMounted = useRef(false);
-  useEffect(() => {
-    if (!timerDetailsMounted.current) {
-      timerDetailsMounted.current = true;
-      return;
-    }
-    if (!showTimerDetails) return;
-    // Only when it's actually the collapsible layout (hidden at xl:+, always shown).
-    if (window.matchMedia("(min-width: 1280px)").matches) return;
+  const logRef = useRef<HTMLDivElement>(null);
+  // It sits under the whole player list, so opening it has to go there too, or
+  // nothing on screen changes.
+  const openDetails = (what: "clock" | "log") => {
+    flushSync(() => setShowTimerDetails(true));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timerDetailsRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }, [showTimerDetails]);
+    (what === "log" ? logRef : timerDetailsRef).current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
 
   // Player State — every player starts with the default buy-in supplied on
   // the create form (or 0 to leave blank). Players can still rebuy or edit.
@@ -718,7 +720,9 @@ export default function LiveGameBoard({
     addEvent({ type: "hand", player: hand.player, label: nightHandLabel(hand) });
   };
 
+  const lastRebuy = useRef({ name: "", at: 0 });
   const rebuyPlayer = (name: string, amount: number) => {
+    if (isDoubleTap(lastRebuy.current, name)) return;
     setPlayers((prev) =>
       prev.map((p) =>
         p.name === name ? { ...p, buyIn: Number((p.buyIn + amount).toFixed(2)) } : p
@@ -734,7 +738,10 @@ export default function LiveGameBoard({
       ...s,
       [name]: Number(((s[name] ?? 0) + amount).toFixed(2)),
     }));
-    showUndoBanner(`${name} rebought ${formatMoney(amount, { short: true })}`, () => applyCorrection(id, "remove"));
+    showUndoBanner(`${name} rebought ${formatMoney(amount, { short: true })}`, () => {
+      lastRebuy.current.at = 0;
+      applyCorrection(id, "remove");
+    });
   };
 
   /**
@@ -1223,7 +1230,7 @@ export default function LiveGameBoard({
         <div
           id="live-timer-details"
           ref={timerDetailsRef}
-          className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-3`}
+          className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-20`}
         >
         {/* Timer card, built like a corner of the table: a dark padded rail
             (the thick border + inner highlight) around a felt face, with a
@@ -1359,7 +1366,9 @@ export default function LiveGameBoard({
 
         <TableAudit players={players} sessionSeconds={sessionSeconds} />
 
-        <EventLog events={events} onSelect={(ev) => setFixingId(ev.id)} />
+        <div ref={logRef} className="scroll-mt-20 min-h-0 flex flex-col md:flex-1">
+          <EventLog events={events} onSelect={(ev) => setFixingId(ev.id)} />
+        </div>
         </div>
 
         {chips && (
@@ -1481,6 +1490,7 @@ export default function LiveGameBoard({
               onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
               onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
               onAddPlayer={openAddPlayer}
+              onFix={() => openDetails("log")}
               onTv={() => setShowTv(true)}
               onLook={() => setShowLook(true)}
               onHandHelper={() => setShowHandHelper(true)}
@@ -1497,7 +1507,7 @@ export default function LiveGameBoard({
             doesn't need this — that block is always visible there. */}
         <button
           type="button"
-          onClick={() => setShowTimerDetails((v) => !v)}
+          onClick={() => (showTimerDetails ? setShowTimerDetails(false) : openDetails("clock"))}
           aria-expanded={showTimerDetails}
           aria-controls="live-timer-details"
           className={`xl:hidden relative overflow-hidden w-full px-3 py-2 min-h-11 flex items-center justify-between gap-2 border-b shrink-0 transition-colors ${
@@ -1606,6 +1616,7 @@ export default function LiveGameBoard({
         <EndGameConfirmDialog
           playerCount={players.length}
           pot={totalBuyIns}
+          results={players.map((p) => ({ name: p.name, net: (p.cashOut ?? 0) - p.buyIn }))}
           onConfirm={() => {
             setShowEndGameConfirm(false);
             finalizeGame();
@@ -1809,6 +1820,7 @@ export default function LiveGameBoard({
             clock={formatTime(timeLeft)}
             blinds={`${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`}
             onToggle={toggleTimer}
+            onClock={() => openDetails("clock")}
             onAdd={openAddPlayer}
           />
         </div>

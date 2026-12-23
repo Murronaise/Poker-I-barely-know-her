@@ -74,6 +74,13 @@ export function useAvatarUpload(params: {
     setShowAvatarMenu((m) => !m);
   };
 
+  // "Change photo" on Me comes here with ?photo, so the choices are already open.
+  useEffect(() => {
+    if (!canEdit || !new URLSearchParams(window.location.search).has("photo")) return;
+    const id = window.setTimeout(() => setShowAvatarMenu(true), 0);
+    return () => window.clearTimeout(id);
+  }, [canEdit]);
+
   // Close avatar menu when clicking outside
   useEffect(() => {
     if (!showAvatarMenu) return;

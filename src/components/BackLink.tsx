@@ -52,9 +52,9 @@ export default function BackLink({ fallbackHref, fallbackLabel, className = "", 
       <ChevronLeft
         size={18}
         aria-hidden="true"
-        className="transition-transform group-hover:-translate-x-0.5"
+        className="shrink-0 transition-transform group-hover:-translate-x-0.5"
       />
-      <span>Back to {label}</span>
+      <span className="truncate">Back to {label}</span>
     </Link>
   );
 }

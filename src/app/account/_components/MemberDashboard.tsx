@@ -6,7 +6,7 @@
 // is laid out, same props in, same JSX out.
 
 import Link from "next/link";
-import { UserX, BadgeCheck, ChevronRight } from "lucide-react";
+import { UserX, BadgeCheck, Camera, ChevronRight } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import WelcomeCard from "@/components/WelcomeCard";
 import AccountBalance from "@/components/AccountBalance";
@@ -78,9 +78,10 @@ export default function MemberDashboard({
           ring, verified chip, session count stamped on, and a stub that
           leads to the full profile. */}
       {!unlinked && profileHref && (
+        <div className="relative mb-6">
         <Link
           href={profileHref}
-          className="group relative block overflow-hidden mb-6 rounded-2xl border border-[#39FF14]/30 hover:border-[#39FF14]/60 bg-[linear-gradient(135deg,rgba(57,255,20,0.10)_0%,rgba(255,255,255,0.04)_45%,rgba(34,211,238,0.08)_100%)] backdrop-blur-xl shadow-[0_0_30px_rgba(57,255,20,0.08)] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow] animate-fade-up"
+          className="group relative block overflow-hidden rounded-2xl border border-[#39FF14]/30 hover:border-[#39FF14]/60 bg-[linear-gradient(135deg,rgba(57,255,20,0.10)_0%,rgba(255,255,255,0.04)_45%,rgba(34,211,238,0.08)_100%)] backdrop-blur-xl shadow-[0_0_30px_rgba(57,255,20,0.08)] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow] animate-fade-up"
         >
           <FoilEdge />
           {/* Faint suit watermark — decoration only. */}
@@ -144,6 +145,17 @@ export default function MemberDashboard({
             </div>
           </div>
         </Link>
+        {/* Beside the card's own link, not inside it. It sits on the photo's corner. */}
+        <Link
+          href={`${profileHref}?photo=1`}
+          aria-label={avatarUrl ? "Change your photo" : "Add a photo"}
+          className="absolute left-[46px] md:left-[50px] top-1/2 flex h-11 w-11 items-center justify-center rounded-full"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0E1117] bg-[#39FF14] text-black">
+            <Camera size={14} strokeWidth={2.5} aria-hidden="true" />
+          </span>
+        </Link>
+        </div>
       )}
 
       {/* Dashboard: next game + RSVP, running balance, recent form. A

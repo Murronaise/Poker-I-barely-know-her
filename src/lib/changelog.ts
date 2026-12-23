@@ -27,6 +27,29 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.211",
+    date: "December 23, 2026",
+    summary: "Swipe through the leaderboards",
+    items: [
+      { type: "feature", category: "Leaderboards", text: "Pick a leaderboard and the list slides to put it in the middle, so the ones either side are always there to tap. You can also swipe the board itself, or use the buttons underneath." },
+      { type: "improvement", category: "Leaderboards", text: "Changing board is instant now, and Back takes you straight out instead of through every board you looked at." },
+      { type: "improvement", category: "Home", text: "Your card on Home shows where you stand, like \"2nd of 9 · £15.61 behind Toby\"." },
+      { type: "improvement", category: "Polls", text: "The next game on Home says who's in and goes straight to the calendar, even if you haven't logged in." },
+      { type: "fix", category: "Polls", text: "Tapping Yes a second time no longer takes your answer away. There's a separate button for that." },
+      { type: "improvement", category: "Me", text: "Tap the little camera on your photo to change it." },
+      { type: "improvement", category: "Design", text: "Small links and close buttons are easier to hit with a thumb." },
+      { type: "fix", category: "Design", text: "Links to your alerts settings go to your alerts, and Back makes sense after you've logged in." },
+      { type: "improvement", category: "Settling up", text: "Settling up says who pays who in plain words." },
+      { type: "fix", category: "Live table", text: "A double tap on Rebuy counts once, and Bust stands further away from it.", adminOnly: true },
+      { type: "feature", category: "Live table", text: "Fix a mistake, in the ••• menu, goes straight to the list of everything that's happened. Tap anything to change or remove it.", adminOnly: true },
+      { type: "improvement", category: "Live table", text: "Tap the clock at the bottom for the big clock and the blinds. Changing the blinds no longer stops it.", adminOnly: true },
+      { type: "improvement", category: "Live table", text: "The box that ends the game shows the winner and the biggest loser before you save.", adminOnly: true },
+      { type: "fix", category: "Live table", text: "Half a £25 rebuy is £12.50, not £13. The blinds fit on smaller phones, and Count chips opens on the players once your chip values are set.", adminOnly: true },
+      { type: "fix", category: "Live table", text: "Show on TV only lists the ways that work. The Cast button is gone, because a phone's browser can't cast this page.", adminOnly: true },
+      { type: "improvement", category: "Home", text: "You can start a new game from Home on your phone.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.209",
     date: "December 23, 2026",
     summary: "Two small tidy-ups",

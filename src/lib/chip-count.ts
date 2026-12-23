@@ -104,6 +104,15 @@ export function parseChipCountState(value: unknown): ChipCountState | null {
   return { set, counts };
 }
 
+/** Whether this device has a chip set of its own yet. */
+export function hasRememberedChipSet(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** The chip set this device used last, or the defaults. */
 export function loadRememberedChipSet(): ChipDenom[] {
   if (typeof window === "undefined") return DEFAULT_CHIP_SET;

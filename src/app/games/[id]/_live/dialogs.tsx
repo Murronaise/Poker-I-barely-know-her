@@ -337,14 +337,19 @@ const SHORTCUTS: [string, string][] = [
 export function EndGameConfirmDialog({
   playerCount,
   pot,
+  results,
   onConfirm,
   onClose,
 }: {
   playerCount: number;
   pot: number;
+  results: { name: string; net: number }[];
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const sorted = [...results].sort((a, b) => b.net - a.net);
+  // The two worth a last look before it's saved.
+  const ends = [sorted[0], sorted.at(-1)!].filter((r) => r && Math.abs(r.net) >= 0.005);
   return (
     <LiveGameDialog titleId="end-game-confirm-title" onClose={onClose}>
       <div className="w-11 h-11 rounded-full bg-[#39FF14]/10 border-2 border-[#39FF14]/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] flex items-center justify-center mb-4">
@@ -356,6 +361,17 @@ export function EndGameConfirmDialog({
       <p className="text-white/60 text-sm mb-5">
         This saves the final results to history and can&apos;t be undone from here.
       </p>
+      {ends.length === 2 && (
+        <div className="grid grid-cols-2 gap-2 mb-2">
+          {ends.map((r, i) => (
+            <div key={r.name} className="min-w-0 rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2">
+              <p className="text-xs font-bold text-white/60">{i ? "Biggest loser" : "Winner"}</p>
+              <p className="truncate text-base font-black">{r.name}</p>
+              <p className={`text-base font-black tabular-nums ${r.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>{formatMoney(r.net, { signed: true })}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2.5 mb-6 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/60">
           <span aria-hidden className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#39FF14]/70 bg-[#39FF14]/20" />

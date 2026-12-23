@@ -288,3 +288,9 @@ export function formatDuration(input: number | string | null | undefined): strin
   const m = mins % 60;
   return `${h}h ${m.toString().padStart(2, "0")}m`;
 }
+
+/** "1st", "2nd", "11th". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return n + (teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th"));
+}

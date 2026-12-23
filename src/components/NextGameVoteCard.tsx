@@ -97,6 +97,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
 
   // Have the log-in page ready, so it opens as soon as they answer.
   const signedOut = next !== null && !next.signedIn;
+  const voted = next?.kind === "open" && next.voted;
   useEffect(() => {
     if (signedOut) router.prefetch("/login");
   }, [signedOut, router]);
@@ -173,7 +174,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         ? "No votes yet. Be the first."
         : night
           ? `${yes} in so far`
-          : `Level on ${yes} each`;
+          : `${yes} in for each`;
 
   return (
     <section
@@ -261,12 +262,12 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         <Link
           href="/games/poll"
           className={
-            night || !next
+            night || !next || voted
               ? "inline-flex min-h-11 items-center gap-1 text-sm font-bold text-white/75 transition-colors hover:text-[#39FF14]"
               : "inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#39FF14] px-5 text-sm font-black text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]"
           }
         >
-          {night || !next ? "See all the dates" : "Pick your nights"}
+          {night || !next ? "See all the dates" : voted ? "See the votes" : "Pick your nights"}
           <ChevronRight size={16} aria-hidden="true" />
         </Link>
         {calendarFeed && (

@@ -615,7 +615,7 @@ export default function ProfileClient({
             <Link
               href="/games"
               onClick={(e) => e.stopPropagation()}
-              className="whitespace-nowrap text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
             >
               <span className="hidden sm:inline">View </span>All →
             </Link>

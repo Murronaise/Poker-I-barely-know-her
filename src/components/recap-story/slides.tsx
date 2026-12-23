@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import type { Award, AwardId } from "@/lib/awards";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, ordinal } from "@/lib/format";
 import type { RecapStory, StoryPlayer } from "@/lib/recap-story";
 import Figure from "./figures";
 import styles from "./story.module.css";
@@ -167,11 +167,6 @@ export function AwardSlide({ award, photos }: { award: Award; photos: Photos }) 
       </div>
     </div>
   );
-}
-
-function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13;
-  return n + (teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th"));
 }
 
 export function YourYearSlide({ player, of, photos }: { player: StoryPlayer; of: number; photos: Photos }) {

@@ -447,10 +447,14 @@ export default function GameHistoryDetails({
                   <ArrowRightSquare className="text-cyan-400" size={20} />
                   Ledger
                 </h2>
-                <p className="text-xs text-white/60 mt-0.5">Admin-collects-all settlements</p>
+                <p className="text-sm text-white/65 mt-0.5">
+                  {settlements.length > 0
+                    ? `Losers pay ${settlements[0].to}, then ${settlements[0].to} pays the winners.`
+                    : "Who owes what from the night."}
+                </p>
               </div>
               {userIsAdmin && (
-                <div className="shrink-0 flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {!isDeleted && unpaidCount > 0 && (
                     <button
                       type="button"
@@ -494,12 +498,11 @@ export default function GameHistoryDetails({
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Incoming (Owed to Admin) */}
                 <div className="receipt-slip flex flex-col">
                   <ReceiptHead
                     tone="red"
                     icon={<TrendingDown size={12} className="shrink-0" />}
-                    title="Incoming (Owed to Admin)"
+                    title="Paying in"
                     count={settlements.length}
                   />
                   {settlements.length === 0 ? (
@@ -624,7 +627,7 @@ export default function GameHistoryDetails({
                   <ReceiptHead
                     tone="green"
                     icon={<TrendingUp size={12} className="shrink-0" />}
-                    title="Outgoing (Admin Payouts)"
+                    title="Paying out"
                     count={payouts.length}
                   />
                   {userIsAdmin && payouts.length > 0 && (

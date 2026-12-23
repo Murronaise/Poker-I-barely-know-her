@@ -211,7 +211,8 @@ function PlayingRow({
           type="button"
           onClick={() => handlers.bustPlayer(p.name)}
           aria-label={`${p.name} is bust`}
-          className="min-h-11 shrink-0 rounded-xl border border-white/10 bg-black/30 px-3 text-sm font-bold text-white/65 transition-colors hover:border-red-500/30 hover:text-red-400 active:bg-red-500/25"
+          // Set apart from Rebuy, so a thumb doesn't catch it.
+          className="ml-1.5 min-h-11 shrink-0 rounded-xl border border-white/10 bg-black/30 px-3 text-sm font-bold text-white/65 transition-colors hover:border-red-500/30 hover:text-red-400 active:bg-red-500/25"
         >
           Bust
         </button>

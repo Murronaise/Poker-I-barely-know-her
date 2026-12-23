@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Palette, Spade, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Palette, Spade, Undo2, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -20,6 +20,7 @@ export default function MoreMenu({
   onSeats,
   onChips,
   onAddPlayer,
+  onFix,
   onTv,
   onLook,
   onHandHelper,
@@ -31,6 +32,8 @@ export default function MoreMenu({
   onSeats: () => void;
   onChips: () => void;
   onAddPlayer: () => void;
+  /** The log, where anything recorded tonight can be changed or removed. */
+  onFix: () => void;
   onTv: () => void;
   onLook: () => void;
   onHandHelper: () => void;
@@ -105,7 +108,7 @@ export default function MoreMenu({
         aria-label="More table tools"
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`w-8 h-8 rounded-lg border flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors ${
+        className={`relative before:absolute before:-inset-2 w-8 h-8 rounded-lg border flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors ${
           open
             ? "bg-white/10 border-white/25 text-white"
             : "bg-black/40 hover:bg-white/10 border-white/10 hover:border-white/25 text-white/70 hover:text-white"
@@ -163,8 +166,11 @@ export default function MoreMenu({
               <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
                 <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player
               </button>
+              <button type="button" role="menuitem" onClick={pick(onFix)} className={item}>
+                <span className={well}><Undo2 size={14} className="text-yellow-400" /></span> Fix a mistake
+              </button>
               <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
-                <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Cast to TV
+                <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Show on TV
               </button>
               <button type="button" role="menuitem" onClick={pick(onLook)} className={item}>
                 <span className={well}><Palette size={14} className="text-cyan-300" /></span> Table look
