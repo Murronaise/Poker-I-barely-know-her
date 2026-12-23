@@ -567,10 +567,12 @@
   function mmss(secs) { return Math.floor(secs / 60) + ":" + (secs % 60 < 10 ? "0" : "") + secs % 60; }
   function stillIn(g) { return g.players.filter(function (p) { return p.is === "in"; }).length; }
 
+  // Red figures can't be read on these, so there 0:00 is white. The light still goes red.
+  var WARM = ["red", "christmas", "pink"];
   /** A game, as it stands. `left` is what's on the clock now, in milliseconds. */
   function game(s, g, left, how) {
     var secs = Math.ceil(left / 1000), text = mmss(secs), size = text.length > 5 ? 304 : 372, short = text.length < 5;
-    var mood = secs >= 60 ? "" : secs ? "low" : "out", colour = mood === "low" ? "rgb(255,196,40)" : mood ? "rgb(255,70,84)" : "";
+    var mood = secs >= 60 ? "" : secs ? "low" : "out", colour = mood === "low" ? "rgb(255,196,40)" : mood ? (WARM.indexOf(g.look.cloth) < 0 ? "rgb(255,70,84)" : "#ffffff") : "";
     var held = !g.clock.running && secs > 0 && left < g.clock.of, name = g.clock.break ? "break" : held ? "paused" : "game", rows;
     var labels = [g.players.length ? stillIn(g) + " OF " + g.players.length + " LEFT" : "", g.pot + " IN PLAY", "BLINDS"];
     var blinds = [blind("small", g.blinds[0], 648), blind("big", g.blinds[1], 826)];

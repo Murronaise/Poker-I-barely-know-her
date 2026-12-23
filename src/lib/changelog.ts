@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.214",
+    date: "December 24, 2026",
+    summary: "The game on your TV",
+    items: [
+      { type: "feature", category: "Share to TV", text: "Put the game on a TV. Open the site's address with /tv on the end in the TV's web browser and it deals five cards. Tap the same five in Show on TV, in the ••• menu, or point your camera at the big card.", adminOnly: true },
+      { type: "feature", category: "Share to TV", text: "The TV shows the clock, the blinds, the pot and everyone's face. It makes a moment of the blinds going up, someone going out and the winner.", adminOnly: true },
+      { type: "feature", category: "Share to TV", text: "Between games it shows the next night and who's in. It stays connected until you press Forget this TV.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.213",
     date: "December 23, 2026",
     summary: "Rebuys from your phone",

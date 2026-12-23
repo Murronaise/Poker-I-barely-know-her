@@ -136,8 +136,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [x] **5.18 Leaderboards that slide, and ease of use (M, Toby's list, 23 December).** Built in 2.12.211. The chosen
   leaderboard stays in the middle of the strip and the boards can be swiped. The rest came from walking through the whole
   app as a player and as the host: Yes stays yes, one double tap is one rebuy, Fix a mistake, and more in What's new.
-- [ ] **5.19 Share to TV (M, Toby's list, 23 December).** It never worked from a phone, and most TVs can't open the page. Why, and
-  what would work: `docs/handoff/share-to-tv/README.md`. Needs Toby's yes and the make and year of the TV.
+- [x] **5.19 Share to TV (M, Toby's list, 23 December).** Built for 2.12.214. A TV opens `/tv` in its own browser and deals five
+  cards, a host taps the same five, and it follows every game from then on. Not tried on a real TV yet. Details:
+  `docs/handoff/share-to-tv/README.md`.
 - [ ] **5.20 One clean, eye-catching look for the whole app (L, Toby's list, 23 December).** Toby put no limits on it. A demo was
   sent on 23 December and nothing gets built until Toby picks a direction. What's behind it is in `docs/handoff/CURRENT.md`.
 - [ ] **5.21 More pictures made with ComfyUI (M, Toby's list, 23 December).** Good for scenes and objects: the empty, offline and

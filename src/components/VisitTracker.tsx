@@ -18,7 +18,8 @@ export default function VisitTracker() {
   const lastSentRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
-    if (!pathname || isInvitePath(pathname)) return;
+    // A TV's five cards (/tv/K742A) are for one use, like an invite's address.
+    if (!pathname || isInvitePath(pathname) || pathname.startsWith("/tv/")) return;
     const now = Date.now();
     const last = lastSentRef.current.get(pathname) ?? 0;
     if (now - last < RATE_LIMIT_MS) return;

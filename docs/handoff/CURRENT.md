@@ -1,44 +1,24 @@
-# Handoff — 23 December 2026, about 22:55 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 23:30 (Claude Desktop, Opus 5.6)
 
-Only Share to TV, the live version and the worktrees were brought up to date at 22:55. The rest is from 19:50: ask Toby whether
+Share to TV was brought up to date at 23:30, and the live version and the worktrees at 22:55. The rest is from 19:50: ask Toby whether
 a direction for the new look has been picked since.
 
-## In progress: Share to TV (5.19). Start here
+## Ready to go live: Share to TV (5.19, 2.12.214). Start here
 
-Toby, 23 December: "We need to think about how we can get share to tv working". Then, after seeing the new design: **"Build
-it"**. That covers building only. The live database change and the push each need their own yes.
+Toby, 23 December: **"Build it"**. That covered building only. It's built and checked, on branch `share-to-tv` in
+`../wt-share-to-tv`, with `main` (2.12.213) merged in. **Nothing's pushed, the live database hasn't been touched, and no real TV has
+been tried.** How it works, and what was checked: `docs/handoff/share-to-tv/README.md`.
 
-**All the code is written**, on branch `share-to-tv` in `../wt-share-to-tv`. Nothing's pushed, the live database hasn't been
-touched, and **no real TV has been tried**. On that branch, `docs/handoff/share-to-tv/README.md` says how it works and `BUILD.md`
-has the plan and rules.
+**Waiting on Toby, three separate questions:**
 
-- **Reviewed and committed:** connecting a TV, what a TV shows, and the phone's side. Tried together with a stand-in for the TV:
-  it switched 0.4 seconds after the fifth card, a bust reached it in 3.4 seconds, and it's told nothing about the group until a
-  host connects it.
-- **Built, but only half reviewed** (the `WIP:` commit): the TV's own page, in `src/app/tv/route.ts`, `src/lib/tv-page.ts` and
-  `public/tv-art/`. `tv.js`, `changes.js` and `moments.js` have been read, with one slip found and fixed: a connected TV would have
-  dropped what it was showing if it was told to slow down. **Not read yet:** `draw.js` and `tv-art.test.ts`. **Not looked at yet:**
-  its screens. The helper that built it says they match the approved pictures.
-- **Checks:** 1,432 tests, types and lint pass. The build passed before the TV page went in, and hasn't been run since.
+1. Should a connected TV let itself sleep after about two hours with no game on? Suggested: yes. Today it never does. It would go
+   in `pace()` and `stayAwake()` in `public/tv-art/tv.js`, and mustn't happen on a game night.
+2. The live database change, `supabase/migrations/20261223_tv_screens.sql`. It adds one table and changes nothing else. It has to
+   go in before the push, or the TV page can't deal cards. Mark it applied afterwards.
+3. The push. If tournament nights has gone live first, take the next version number and teach the TV about tournaments.
 
-**Left to do, in order**
-
-1. Merge `main` into `share-to-tv` for 2.12.213. Both change `LiveGameBoard.tsx` and `push-sends.ts`, but a trial merge had no
-   clashes. Run the tests again.
-2. Look at the TV's screens beside approved pictures 1 to 5 (`../share-to-tv-design`), and at the ones nobody has approved: paused,
-   a break, cashing out, one to fourteen players, counting up, no signal, nobody there. Start with the three `sheet-*.jpg` files
-   in the test kit's `C` folder.
-3. Decide with Toby: a connected TV never lets itself go to sleep, even with no game on for days. It could stop keeping itself
-   awake after, say, two hours with nothing on.
-4. Build it and play a whole night with the real TV page: `night.mjs`, then `tv-night.mjs all` (written, never run). Also the End
-   Game list (the TV says "counting up", announces nobody, then shows the winner), the QR code, logging in and coming back to
-   `/tv/<code>`, 1280x720, losing the signal, disconnecting, and a new version arriving. On the phone: whether the little live
-   picture blinks every 10 seconds, and the 320-wide fixes, which haven't been looked at since.
-5. Changelog, `adminOnly: true`, with the next free number: 2.12.214, unless tournament nights takes it. `docs/HANDOFF.md` on the
-   branch says 2.12.213, so change that too. Add to the README: `changes.js` and `moments.js`, how the TV stays awake, and that a new
-   cloth or card back needs TV artwork. Then fold `BUILD.md` into it, and tick 5.19 in `docs/site-review-2026-12.md`.
-6. All the checks once more. Then show Toby real screenshots, say plainly that no real TV has been tried, and ask two separate
-   questions: the live database change (`supabase/migrations/20261223_tv_screens.sql`), then the push.
+Changed on the last pass: 0:00 is white on the red, Christmas and pink tables, where red couldn't be read; "No signal" sits clear of the
+cards; and the visit log is no longer sent a TV's five cards.
 
 **The test kit** is in `C:\Users\rebel\AppData\Local\Temp\claude\a33364c10e9ce0ba\3ca598d3-1860-4af6-b683-2d64b9bbe955\scratchpad`,
 with a copy of the scripts in `../share-to-tv-design/testing` in case that gets cleared. It has real names in it, so never move it
@@ -325,7 +305,7 @@ on the live site.
 
 ## Next steps
 
-1. Finish Share to TV: "Left to do" at the top of this page.
+1. Put Share to TV live once Toby's said yes: the top of this page.
 2. Then the next missing feature: "What to build next", above.
 3. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.

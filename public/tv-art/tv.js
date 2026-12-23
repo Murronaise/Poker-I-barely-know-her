@@ -291,7 +291,7 @@
     video.innerHTML = '<source src="' + tv.art("awake.webm") + '" type="video/webm"><source src="' + tv.art("awake.mp4") + '" type="video/mp4">';
     stage.appendChild(video);
     layTable();
-    sign = tv.add(stage, tv.box(96, 54, 400, 50, "z-index:9;opacity:0;font-size:32px;line-height:50px;color:rgba(255,250,235,0.62);" +
+    sign = tv.add(stage, tv.box(96, 18, 400, 50, "z-index:9;opacity:0;font-size:32px;line-height:50px;color:rgba(255,250,235,0.62);" +
       "-webkit-transition:opacity .6s;transition:opacity .6s"), "No signal");
     fit();
 
