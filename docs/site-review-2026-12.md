@@ -144,6 +144,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   page-not-found screens (tiny icons today), and backdrops that change with the season. Not for buttons, the menu or small icons:
   code draws those sharper and faster. Best after 5.20, so pictures aren't made twice. Show Toby drafts first.
   How to make them: `docs/handoff/corner-icons/README.md`.
+  **Drafts sent to Toby on 23 December, nothing built:** page tops (Players, Game nights, Polls, Stats), offline, page not found,
+  page didn't load, log in, four empty lists, and Home's next game card for each season. They're in `../ui-pictures` (real names in
+  the boards, so keep it out of the project): `web` is the small pictures, `gen.py` makes them, `mock.mjs` has the sizes and fades.
 
 ---
 
