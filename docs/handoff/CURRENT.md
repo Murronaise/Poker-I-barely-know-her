@@ -2,7 +2,11 @@
 
 ## Live state
 
-- Live site: version 2.12.208, pushed to `main` on 23 December at 17:35 UTC (`93f4a46`), after Toby said "Push it".
+- Live site: version 2.12.209, pushed to `main` on 23 December at 17:44 UTC (`f680f2e`), after Toby said "Push it".
+  Two small fixes, no database change. A pop-up opened with a keyboard no longer gets a square green box round all of it
+  (`globals.css` leaves anything with `tabindex="-1"` out of the focus ring). The rivals picture for sharing puts the
+  leader's number first ("Toby leads 4–3", not "3–4"). Both checked live, signed out, and all 30 fixed pages answer.
+- 2.12.208 went live the same day at 17:35 UTC (`93f4a46`), after Toby said "Push it".
   It carries the badges and awards (2.12.208), nights counted as nights (2.12.207) and a fix for missing pictures
   (under "What went live"). No database change. Checked live, signed out: all 30 fixed pages answer and all 76 pictures
   load. On a pretend phone, a player's badges and a badge's pop-up, the 2026 and Q2 awards, the night of 4 December
@@ -28,12 +32,7 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: 2.12.209, two small fixes found while checking the live site. It needs
-Toby's "push it". No database change.
-
-- A pop-up opened with a keyboard no longer gets a square green box round all of it. `globals.css` leaves anything with
-  `tabindex="-1"` out of the focus ring. Buttons, links, badges and text boxes keep theirs.
-- The rivals picture for sharing puts the leader's number first ("Toby leads 4–3", not "3–4").
+Nothing on `december-improvements` but these notes.
 
 **In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It has its own
 branch and its own worktree beside this folder, and will be 2.12.210. Nothing from it is merged. Toby needs to approve its
@@ -163,6 +162,7 @@ people's alerts write to it (`/api/rsvp/quick`).
 - **2.12.207** Players, Rivals, Stats, Attendance and the shared pictures count nights, not games or sessions. "Game" stays
   for the thing you start, settle or delete.
 - **2.12.208** Badges and awards. More above.
+- **2.12.209** No green box round pop-ups, and the rivals picture's score the right way round.
 - With 2.12.208, but not in What's new: the rule telling phones to keep a picture for a week also covered a picture that
   isn't there (on the live site only, not on the private copy). So one asked for in the few seconds while a new version
   goes live could have stayed missing for a week. Phones now check again after an hour, for `/pictures` and `/looks`
@@ -193,7 +193,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.209.
+- Approving the quicker results picture, once its session shows the before and after.
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -220,7 +220,8 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Send 2.12.209 out when Toby says so. Then check a badge's pop-up and `/api/share/rivalry?a=Kai&b=Toby` on the live site.
+2. Once Toby approves the results picture: bring `quick-results-poster` into `december-improvements` (both add an entry at the
+   top of `src/lib/changelog.ts`, so keep both), run every check, and push when Toby says so.
 3. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
 4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
