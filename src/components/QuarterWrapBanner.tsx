@@ -18,7 +18,8 @@ import { Trophy, ArrowRight } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";
-import { isWrapOpened } from "@/lib/wrap-opened";
+import { hideIfWrapOpened, isWrapOpened } from "@/lib/wrap-opened";
+import InlineScript from "@/components/InlineScript";
 
 export default function QuarterWrapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
   const season = useMemo(() => mostRecentFinishedQuarter(games, new Date()), [games]);
@@ -32,20 +33,26 @@ export default function QuarterWrapBanner({ games = historicalGames }: { games?:
   if (!season || opened) return null;
 
   return (
-    <Link
-      href={`/recap/${season.year}/q${season.quarter}#awards`}
-      className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
-    >
-      <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
-      <span className="flex-1 min-w-0 text-sm font-bold truncate">
-        <span className="text-yellow-400/90">Season Wrap</span>
-        <span className="text-white/50"> · </span>
-        {season.label} in Poker
-      </span>
-      <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
-        Open
-        <ArrowRight size={11} />
-      </span>
-    </Link>
+    <>
+      <Link
+        id="wrap-banner"
+        suppressHydrationWarning
+        href={`/recap/${season.year}/q${season.quarter}#awards`}
+        className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
+      >
+        <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
+        <span className="flex-1 min-w-0 text-sm font-bold truncate">
+          <span className="text-yellow-400/90">Season Wrap</span>
+          <span className="text-white/50"> · </span>
+          {season.label} in Poker
+        </span>
+        <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
+          Open
+          <ArrowRight size={11} />
+        </span>
+      </Link>
+      {/* Opened on this phone: gone before the page is drawn, not a moment after. */}
+      <InlineScript code={hideIfWrapOpened(season.id, "wrap-banner")} />
+    </>
   );
 }

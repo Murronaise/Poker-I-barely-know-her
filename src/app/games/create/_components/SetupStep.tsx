@@ -5,9 +5,10 @@
 // ready tick that lights up once that step is good to go. Page-local — only
 // src/app/games/create/page.tsx and BlindScheduleEditor use it.
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Check, type LucideIcon } from "lucide-react";
+import { useIsMounted } from "@/lib/use-hydration";
 
 export type StepAccent = "green" | "pink" | "cyan" | "yellow";
 
@@ -50,10 +51,12 @@ export const stepNo = (n: number) => String(n).padStart(2, "0");
 
 /** Round tick in a step header: lit when ready, a dashed empty ring when not. */
 export function ReadyTick({ ready, accent }: { ready: boolean; accent: StepAccent }) {
+  // Pops when it changes, not when the page opens: the server would send it hidden.
+  const mounted = useIsMounted();
   return (
     <motion.span
       key={ready ? "ready" : "todo"}
-      initial={{ scale: 0.6, opacity: 0 }}
+      initial={mounted ? { scale: 0.6, opacity: 0 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 500, damping: 24 }}
       role="img"
@@ -94,12 +97,10 @@ export default function SetupStep({
 }) {
   const a = STEP_ACCENTS[accent];
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: 0.05 + step * 0.05, ease: "easeOut" }}
+    <section
+      style={{ "--rise-delay": `${50 + step * 50}ms` } as CSSProperties}
       aria-labelledby={`setup-step-${step}`}
-      className={`relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden ${className}`}
+      className={`rise-in relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden ${className}`}
     >
       {/* Accent edge down the left side — the step's colour thread. */}
       <div aria-hidden className={`pointer-events-none absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b ${a.edge} to-transparent`} />
@@ -128,6 +129,6 @@ export default function SetupStep({
         {actions && <div className="flex gap-2 shrink-0">{actions}</div>}
       </header>
       <div className={bodyClassName}>{children}</div>
-    </motion.section>
+    </section>
   );
 }

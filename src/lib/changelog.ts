@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.212",
+    date: "December 23, 2026",
+    summary: "A quicker app",
+    items: [
+      { type: "improvement", category: "Speed", text: "Pages show their words, faces and numbers as soon as they arrive, instead of staying blank while the rest of the app loads." },
+      { type: "improvement", category: "Home", text: "The next game is there straight away, and the page keeps still. Your own card used to turn up late and push everything down under your thumb." },
+      { type: "improvement", category: "Speed", text: "Scrolling is smoother, and your phone has much less to do while the app's just sitting open, so it should be kinder to your battery." },
+      { type: "fix", category: "Live table", text: "If players tie for first or last, the box that ends the game says how many, instead of naming one of them.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.211",
     date: "December 23, 2026",
     summary: "Swipe through the leaderboards",

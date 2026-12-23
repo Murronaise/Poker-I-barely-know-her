@@ -135,7 +135,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/55">Lifetime</p>
           <p
-            className={`text-3xl md:text-4xl font-black tabular-nums leading-none mt-1 truncate ${tone(me.netLifetime)}`}
+            className={`-mx-4 -mb-4 -mt-3 truncate p-4 text-3xl md:text-4xl font-black tabular-nums leading-none ${tone(me.netLifetime)}`}
             style={{ textShadow: `0 0 18px rgba(${rgb},0.45)` }}
           >
             {formatMoney(me.netLifetime, { signed: true })}

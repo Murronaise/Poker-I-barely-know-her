@@ -7,8 +7,7 @@
 // (the actual game-creation submission) unchanged; this file just renders
 // the summary chips and calls onTestModeChange / onStart, same as before.
 
-import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import type { CSSProperties, ReactNode } from "react";
 import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Users } from "lucide-react";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
@@ -49,11 +48,9 @@ export default function GameSummaryFooter({
   onStart: () => void;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: 0.4, ease: "easeOut" }}
-      className="relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
+    <div
+      style={{ "--rise-delay": "400ms" } as CSSProperties}
+      className="rise-in relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
     >
       <div className="px-4 pt-3 pb-3">
         <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55 mb-2">
@@ -120,6 +117,6 @@ export default function GameSummaryFooter({
           </p>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -542,6 +542,22 @@ a:focus-visible {
   .chip-halo { animation: none; }
 }
 
+/* Home: room for what only this phone knows about (KeepSpace.tsx). Empty, it's
+   a quiet panel. What arrives sits at the bottom, so anything still to come
+   fills in above it without moving it. */
+.keep-space {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.keep-space[data-kept]:empty::after {
+  content: "";
+  flex: 1;
+  margin-block: 0.25rem 0.5rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+
 /* No glass blur on cards in the page: it's redrawn on every frame of a scroll
    and, over the flat page behind them, looks the same without. Anything that
    lies over other content keeps it (bars, pop-ups, menus, floating labels). */

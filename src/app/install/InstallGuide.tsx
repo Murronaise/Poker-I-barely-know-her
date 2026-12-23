@@ -8,7 +8,7 @@
 // in the installed app, inside another app's built-in browser (WhatsApp,
 // Instagram…), or on a computer get a banner aimed at them.
 
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -234,12 +234,7 @@ export default function InstallGuide() {
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
         {/* Hero */}
         <header className="flex items-center gap-4 mb-6">
-          <motion.div
-            initial={{ scale: 0.6, rotate: -90, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.1 }}
-            className="shrink-0"
-          >
+          <div className="rise-in shrink-0">
             <Image
               src="/icons/icon-192.png"
               alt="Poker Tracker app icon"
@@ -247,7 +242,7 @@ export default function InstallGuide() {
               height={72}
               className="rounded-2xl border border-white/10 shadow-[0_0_30px_rgba(57,255,20,0.35)]"
             />
-          </motion.div>
+          </div>
           <div className="min-w-0">
             <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
               Install
@@ -414,12 +409,7 @@ function PlatformSwitch({
 }) {
   const compact = value !== null;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
-      className="mb-4"
-    >
+    <div className="rise-in mb-4" style={{ "--rise-delay": "100ms" } as CSSProperties}>
       {!compact && (
         <p className="mb-3 text-sm text-white/60">Which phone do you have?</p>
       )}
@@ -454,7 +444,7 @@ function PlatformSwitch({
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
 

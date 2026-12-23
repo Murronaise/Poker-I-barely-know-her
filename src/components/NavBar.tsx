@@ -75,10 +75,6 @@ export default function NavBar() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  // `MotionConfig reducedMotion="user"` (MotionProvider.tsx) doesn't suppress
-  // this wordmark's shimmer: it animates `backgroundPosition`, which Framer
-  // doesn't treat as a transform/layout property covered by that config. Read
-  // the preference directly and skip the keyframes below when it's set.
 
   // Feeds the smart "Back to …" links (<BackLink>) on every sub-page.
   useTrackNavigation();

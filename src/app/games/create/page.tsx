@@ -400,20 +400,14 @@ export default function CreateGamePage() {
   };
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+    <main
       className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4 shrink-0" />
 
       {/* Sheet header: the tournament director's clipboard for tonight. */}
-      <motion.header
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl overflow-hidden"
+      <header
+        className="rise-in relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl overflow-hidden"
       >
         <div
           aria-hidden
@@ -451,14 +445,11 @@ export default function CreateGamePage() {
             ]}
           />
         </div>
-      </motion.header>
+      </header>
 
       {shownSetup && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className={`mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
+        <div
+          className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
             lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#39FF14]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
           }`}
         >
@@ -497,7 +488,7 @@ export default function CreateGamePage() {
               <p className="mt-2 text-center text-sm text-white/65">Or change anything below first.</p>
             </motion.div>
           )}
-        </motion.div>
+        </div>
       )}
 
       {/* Step 1 — players. Single horizontal strip; drag-/swipe-scroll if
@@ -559,6 +550,6 @@ export default function CreateGamePage() {
         onTestModeChange={setTestMode}
         onStart={startGame}
       />
-    </motion.main>
+    </main>
   );
 }

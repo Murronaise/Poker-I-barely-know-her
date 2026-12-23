@@ -12,7 +12,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useTransition, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { Swords, ArrowLeftRight, Zap, Users, Trophy, ChevronRight, ChevronDown, Crown, Scale, LineChart } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -28,11 +28,8 @@ import { HatRoom } from "@/components/festive/Festive";
 const card = "relative overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
 const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/55";
 
-const reveal = (i: number) => ({
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.35, delay: 0.05 * i, ease: "easeOut" as const },
-});
+/** Staggered CSS entrance (`rise-in` in globals.css), so the page shows before its code arrives. */
+const after = (i: number) => ({ "--rise-delay": `${i * 50}ms` }) as CSSProperties;
 
 const netClass = (n: number) => (n > 0.005 ? "text-[#39FF14]" : n < -0.005 ? "text-red-400" : "text-white/70");
 
@@ -240,7 +237,7 @@ export default function RivalsView({
   return (
     <div className={`flex flex-col gap-4 md:gap-5 transition-opacity ${pending ? "opacity-60" : ""}`}>
       {/* Header: crossed-swords badge + split-colour title. */}
-      <motion.div {...reveal(0)} className="flex items-center gap-3.5">
+      <div style={after(0)} className="rise-in flex items-center gap-3.5">
         <div
           className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl border border-white/20 flex items-center justify-center"
           style={{
@@ -260,10 +257,10 @@ export default function RivalsView({
           </h1>
           <p className="text-white/60 text-sm md:text-base mt-1.5">Head-to-head over the nights you both played.</p>
         </div>
-      </motion.div>
+      </div>
 
       {/* Picker: two corners with the swap medallion between them. */}
-      <motion.section {...reveal(1)} className={`${card} p-3 md:p-4`}>
+      <section style={after(1)} className={`rise-in ${card} p-3 md:p-4`}>
         <SplitFoil />
         <div className="flex items-end gap-2 md:gap-3">
           <PlayerSelect label="Player" value={a} other={b} players={players} color={RIVAL_A_COLOR} onChange={(v) => go(v, b)} />
@@ -279,10 +276,10 @@ export default function RivalsView({
           </button>
           <PlayerSelect label="Opponent" value={b} other={a} players={players} color={RIVAL_B_COLOR} onChange={(v) => go(a, v)} />
         </div>
-      </motion.section>
+      </section>
 
       {!h2h || shared === 0 ? (
-        <motion.section {...reveal(2)} className={`${card} px-6 py-10 text-center`}>
+        <section style={after(2)} className={`rise-in ${card} px-6 py-10 text-center`}>
           <SplitFoil />
           {/* Unfilled fight poster: two empty corners either side of a dim VS. */}
           <div aria-hidden="true" className="flex items-center justify-center gap-4 mb-5">
@@ -305,14 +302,14 @@ export default function RivalsView({
             {h2h ? `${a} and ${b} haven't shared a table yet` : "Pick two players to compare"}
           </p>
           {h2h && <p className="text-sm text-white/50 mt-2">The bout&apos;s still to be booked.</p>}
-        </motion.section>
+        </section>
       ) : (
         <>
           {/* Face-off: split match poster. */}
-          <motion.section
-            {...reveal(2)}
-            className="relative overflow-hidden rounded-2xl border border-white/15 backdrop-blur-xl p-4 md:p-6"
+          <section
+            className="rise-in relative overflow-hidden rounded-2xl border border-white/15 p-4 md:p-6"
             style={{
+              ...after(2),
               background: `linear-gradient(115deg, ${tint(RIVAL_A_COLOR, 0.13)} 0%, rgba(255,255,255,0.03) 46%, rgba(255,255,255,0.03) 54%, ${tint(RIVAL_B_COLOR, 0.13)} 100%)`,
               boxShadow: `-10px 0 40px ${tint(RIVAL_A_COLOR, 0.06)}, 10px 0 40px ${tint(RIVAL_B_COLOR, 0.06)}`,
             }}
@@ -388,10 +385,10 @@ export default function RivalsView({
                 </>
               )}
             </p>
-          </motion.section>
+          </section>
 
           {/* Tale of the tape */}
-          <motion.section {...reveal(3)}>
+          <section style={after(3)} className="rise-in">
             <p className={`${tileLabel} mb-2 flex items-center gap-2`}>
               Tale of the tape
               <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-white/15 to-transparent" />
@@ -447,10 +444,10 @@ export default function RivalsView({
                 </Link>
               )}
             </div>
-          </motion.section>
+          </section>
 
           {/* Cumulative chart */}
-          <motion.section {...reveal(4)} className={`${card} p-3 md:p-5`}>
+          <section style={after(4)} className={`rise-in ${card} p-3 md:p-5`}>
             <SplitFoil />
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <SectionHeading
@@ -477,10 +474,10 @@ export default function RivalsView({
             <div className="h-[240px] md:h-[340px] rounded-xl bg-black/20 border border-white/5 pt-2 pr-1">
               <RivalryChart games={h2h.games} a={a} b={b} />
             </div>
-          </motion.section>
+          </section>
 
           {/* Shared games: the bout record. */}
-          <motion.section {...reveal(5)} className={`${card} p-3 md:p-5`}>
+          <section style={after(5)} className={`rise-in ${card} p-3 md:p-5`}>
             <SplitFoil />
             <div className="mb-3">
               <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Shared nights" sub="Every round, newest first." />
@@ -526,13 +523,13 @@ export default function RivalsView({
                 );
               })}
             </div>
-          </motion.section>
+          </section>
         </>
       )}
 
       {/* Suggestions: a strip of fight tickets. */}
       {pairs.length > 0 && (
-        <motion.section {...reveal(6)} className={`${card} p-3 md:p-5`}>
+        <section style={after(6)} className={`rise-in ${card} p-3 md:p-5`}>
           <SplitFoil />
           <div className="mb-3">
             <SectionHeading icon={<Trophy size={15} className="text-yellow-400" />} title="Most-played rivalries" />
@@ -572,7 +569,7 @@ export default function RivalsView({
               );
             })}
           </div>
-        </motion.section>
+        </section>
       )}
     </div>
   );

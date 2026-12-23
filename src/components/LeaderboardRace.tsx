@@ -10,6 +10,7 @@ import RankMedal, { medalFor } from "@/components/RankMedal";
 import type { LeaderboardRow } from "@/lib/leaderboard-data";
 import { isNegativeFormatted } from "@/lib/money";
 import { useFestive } from "@/lib/use-festive";
+import { useIsMounted } from "@/lib/use-hydration";
 import { SnowCap } from "@/components/festive/Festive";
 
 /** "−£10.00" → -10, "75%" → 75, "3 nights" → 3. */
@@ -42,6 +43,10 @@ export default function LeaderboardRace({
   metricLabel: string;
 }) {
   const reduceMotion = useReducedMotion();
+  // The board a page opens on is drawn in place, or the server would send it
+  // hidden until the code arrived. Boards opened after that make their entrance.
+  const mounted = useIsMounted();
+  const still = reduceMotion || !mounted;
   const values = rows.map((r) => amount(r.value));
   const low = Math.min(0, ...values);
   const span = Math.max(0, ...values) - low || 1;
@@ -56,7 +61,7 @@ export default function LeaderboardRace({
         style={{ background: "linear-gradient(to right, transparent, rgba(250,204,21,0.75) 30%, rgba(255,255,255,0.4) 50%, rgba(57,255,20,0.7) 70%, transparent)" }}
       />
 
-      <Podium rows={rows} avatarMap={avatarMap} reduceMotion={!!reduceMotion} />
+      <Podium rows={rows} avatarMap={avatarMap} still={still} />
 
       {/* Lane header */}
       <div
@@ -131,7 +136,7 @@ export default function LeaderboardRace({
                   <span className="absolute top-1/2 -mt-[11px] h-[22px] w-[5px] -right-[17px] rounded-r-full opacity-60" style={{ background: CHECKER }} />
                   <span className="absolute -inset-y-1.5 w-px bg-white/25" style={{ left: `${zero}%` }} />
                   <motion.span
-                    initial={reduceMotion ? false : { scaleX: 0 }}
+                    initial={still ? false : { scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: 0.6, delay, ease: "easeOut" }}
                     className="absolute top-1/2 -mt-0.5 h-1 rounded-full"
@@ -144,7 +149,7 @@ export default function LeaderboardRace({
                     }}
                   />
                   <motion.span
-                    initial={reduceMotion ? false : { left: `${zero}%` }}
+                    initial={still ? false : { left: `${zero}%` }}
                     animate={{ left: `${at}%` }}
                     transition={{ duration: 0.6, delay, ease: "easeOut" }}
                     className="absolute top-1/2 -mt-[17px] -ml-[17px] h-[34px] w-[34px]"
@@ -194,11 +199,12 @@ const STEP = [
 function Podium({
   rows,
   avatarMap,
-  reduceMotion,
+  still,
 }: {
   rows: LeaderboardRow[];
   avatarMap: Record<string, string | null | undefined>;
-  reduceMotion: boolean;
+  /** Draw it in place, with no entrance. */
+  still: boolean;
 }) {
   const festive = useFestive();
   const top = rows.slice(0, 3);
@@ -222,7 +228,7 @@ function Podium({
           return (
             <div key={row.player} className="flex flex-col items-center min-w-0">
               <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                initial={still ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.25 + (2 - slot) * 0.1, ease: "easeOut" }}
                 className="flex flex-col items-center min-w-0 w-full"
@@ -243,7 +249,7 @@ function Podium({
                 </p>
               </motion.div>
               <motion.div
-                initial={reduceMotion ? false : { scaleY: 0 }}
+                initial={still ? false : { scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={{ duration: 0.5, delay: 0.1 + (2 - slot) * 0.1, ease: [0.22, 1, 0.36, 1] }}
                 style={{

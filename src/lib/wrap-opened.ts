@@ -18,6 +18,11 @@ export function isWrapOpened(seasonId: string): boolean {
   }
 }
 
+/** For a script in the page: hides an element if this wrap has been opened, before anything's drawn. */
+export function hideIfWrapOpened(seasonId: string, elementId: string): string {
+  return `try{if(localStorage.getItem("${PREFIX}${seasonId}")==="1")document.getElementById("${elementId}").style.display="none"}catch{}`;
+}
+
 export function markWrapOpened(seasonId: string): void {
   try {
     localStorage.setItem(PREFIX + seasonId, "1");

@@ -31,6 +31,7 @@ import LifetimeProfitPanel from "@/components/home/LifetimeProfitPanel";
 import RecentSessionsPanel from "@/components/home/RecentSessionsPanel";
 import SeasonRace from "@/components/home/SeasonRace";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
+import KeepSpace from "@/components/home/KeepSpace";
 import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import { gameDateKey } from "@/lib/format";
@@ -156,7 +157,9 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}
       <div className={GUTTER}>
-        <AdminLedgerSummary games={rawGames} />
+        <KeepSpace id="ledger">
+          <AdminLedgerSummary games={rawGames} />
+        </KeepSpace>
       </div>
 
       {/* Quarterly "Season Wrap" banner — self-suppresses once opened or
@@ -171,28 +174,32 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
         <YearlyRecapBanner games={games} />
       </div>
 
-      {/* 2. One-time "turn on game alerts" nudge — same signed-in check as
-          the stats strip below; self-suppresses once on/denied/dismissed. */}
-      {myPlayerName && (
-        <div className={`${GUTTER} pb-2 ${rise(80).className}`} style={rise(80).style}>
-          <GameAlertsCard />
-        </div>
-      )}
+      <div className={GUTTER}>
+        <KeepSpace id="mine">
+          {/* 2. One-time "turn on game alerts" nudge — same signed-in check as
+              the stats strip below; self-suppresses once on/denied/dismissed. */}
+          {myPlayerName && (
+            <div className={`pb-2 empty:hidden ${rise(80).className}`} style={rise(80).style}>
+              <GameAlertsCard />
+            </div>
+          )}
 
-      {/* "You owe X" / "X owes you" chip — self-suppresses while loading,
-          on a failed load, or when square (same rule as AccountBalance). */}
-      {myPlayerName && (
-        <div className={`${GUTTER} pb-2 ${rise(100).className}`} style={rise(100).style}>
-          <BalanceChip />
-        </div>
-      )}
+          {/* "You owe X" / "X owes you" chip — self-suppresses while loading,
+              on a failed load, or when square (same rule as AccountBalance). */}
+          {myPlayerName && (
+            <div className={`pb-2 empty:hidden ${rise(100).className}`} style={rise(100).style}>
+              <BalanceChip />
+            </div>
+          )}
 
-      {/* Signed-in player's quick stats (hidden unless linked). */}
-      {myPlayerName && (
-        <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
-          <MyStatsStrip playerName={canonicalisePlayerName(myPlayerName, aliasMap)} games={games} stats={lifetimeStats} />
-        </div>
-      )}
+          {/* Signed-in player's quick stats (hidden unless linked). */}
+          {myPlayerName && (
+            <div className={`pb-2 empty:hidden ${rise(120).className}`} style={rise(120).style}>
+              <MyStatsStrip playerName={canonicalisePlayerName(myPlayerName, aliasMap)} games={games} stats={lifetimeStats} />
+            </div>
+          )}
+        </KeepSpace>
+      </div>
 
       {/* Current quarter's top three. */}
       <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>

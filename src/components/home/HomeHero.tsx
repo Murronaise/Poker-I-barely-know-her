@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/Skeleton";
 import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame, type NextGameStart } from "./use-next-game";
+import KeepSpace from "./KeepSpace";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
@@ -256,23 +257,25 @@ export default function HomeHero({ playedThrough, start }: { playedThrough?: str
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div>
       {body}
       {/* Hosts only, hidden while a game is live. */}
-      {isAdmin && !live && (
-        <div className="flex justify-end">
-          <Link href="/games/create" className="max-md:w-full">
-            <motion.span
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
-            >
-              <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
-              Start New Game
-            </motion.span>
-          </Link>
-        </div>
-      )}
+      <KeepSpace id="start" notNow={!!live}>
+        {isAdmin && !live && (
+          <div className="flex justify-end pt-2">
+            <Link href="/games/create" className="max-md:w-full">
+              <motion.span
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
+              >
+                <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
+                Start New Game
+              </motion.span>
+            </Link>
+          </div>
+        )}
+      </KeepSpace>
     </div>
   );
 }

@@ -3,10 +3,9 @@
 import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, User, Save, UserPlus, Spade, Sparkles, Crop, ImagePlus } from "lucide-react";
-import { motion } from "framer-motion";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AvatarCropper from "@/components/AvatarCropper";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -157,21 +156,15 @@ export default function NewPlayerPage() {
   };
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+    <main
       className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-3xl mx-auto">
         <BackLink fallbackHref="/players" fallbackLabel="Players" className="mb-4 shrink-0" />
 
         {/* Press header: this page mints a brand-new player card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="flex items-center gap-3 mb-5 shrink-0"
+        <div
+          className="rise-in flex items-center gap-3 mb-5 shrink-0"
         >
           <div className="relative shrink-0 rounded-xl p-[1.5px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,rgba(255,255,255,0.15),#facc15,#39FF14)] shadow-[0_0_20px_rgba(57,255,20,0.2)]">
             <div className="p-2.5 rounded-[10.5px] bg-[#10141b]">
@@ -190,15 +183,13 @@ export default function NewPlayerPage() {
               Pick a photo, frame it, name them, and print their rookie card.
             </p>
           </div>
-        </motion.div>
+        </div>
 
         <form onSubmit={handleSave} className="grid md:grid-cols-2 gap-5 md:gap-6 items-start">
           {/* Left: the rookie card being printed, plus name + save */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="flex flex-col gap-4"
+          <div
+            style={{ "--rise-delay": "80ms" } as CSSProperties}
+            className="rise-in flex flex-col gap-4"
           >
             {/* Foil-edged card preview (sibling of the Player Profile card) */}
             <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
@@ -327,14 +318,12 @@ export default function NewPlayerPage() {
                 </>
               )}
             </button>
-          </motion.div>
+          </div>
 
           {/* Right: framing station — the cropper once an image is picked */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.16 }}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5"
+          <div
+            style={{ "--rise-delay": "160ms" } as CSSProperties}
+            className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5"
           >
             <div className="flex items-center gap-2 mb-4">
               <div className="p-1.5 rounded-lg border shrink-0 bg-cyan-400/10 border-cyan-400/30">
@@ -373,10 +362,10 @@ export default function NewPlayerPage() {
                 </span>
               </button>
             )}
-          </motion.div>
+          </div>
         </form>
       </div>
-    </motion.main>
+    </main>
   );
 }
 

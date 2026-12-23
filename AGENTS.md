@@ -13,11 +13,15 @@ only the UI design system, which doesn't belong there.
 
 ## Design system & aesthetics
 - **Theme:** ultra-dark mode (background `#0E1117`) with subtle radial gradients.
-- **Cards:** glassmorphism (`bg-white/5`, `backdrop-blur-xl`, `border-white/10`).
+- **Cards:** glassmorphism (`bg-white/5`, `border-white/10`). `backdrop-blur-xl` is only for things that lie over
+  other content, like bars and pop-ups: on a card in the page it can't be seen and slows scrolling down, so
+  `globals.css` switches it off there.
 - **Accents:** neon green (`#39FF14`) and cyan gradients; hovering an interactive
   card triggers a glowing neon drop shadow (`shadow-[0_0_20px_rgba(57,255,20,0.4)]`).
 - **Animations:** smooth entrance animations throughout, via Framer Motion
-  (staggered reveals, drag-to-scroll, the raining-chips effect below).
+  (staggered reveals, drag-to-scroll, the raining-chips effect below). Never send what's on the first screen
+  hidden (`initial={{ opacity: 0 }}` does): use the CSS `rise-in` class. Nothing loops for ever. Why, and how:
+  `docs/handoff/speed/README.md`.
 - **Rule of thumb:** never use plain/generic styles — every new component must
   match the existing high-fidelity, premium look.
 
