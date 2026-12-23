@@ -15,6 +15,8 @@
 // Auth: the caller's cookie session (createSupabaseServerClient), admin only.
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
@@ -51,5 +53,6 @@ export async function POST(req: NextRequest) {
 
   const result = await cancelDate(sb, optionId, { actorUserId: user.id, notify });
   if (!result.ok) return fail(result.status, result.error);
+  revalidateTag(NEXT_GAME_TAG, { expire: 0 });
   return NextResponse.json(result);
 }

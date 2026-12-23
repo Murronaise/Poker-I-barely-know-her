@@ -5,6 +5,7 @@ import { saveAnswers } from "@/lib/host-answers";
 import { GET, POST } from "./route";
 
 const who = vi.hoisted(() => ({ user: null as { id: string; email: string } | null, isHost: false }));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: who.user } }) } }) }));
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: () => ({}) }));
 vi.mock("@/lib/auth", () => ({ isAdminDb: async () => who.isHost }));

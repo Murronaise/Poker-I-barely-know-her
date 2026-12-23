@@ -2,9 +2,10 @@
 
 // The home dashboard. Shared numbers (games, avatars, who has an account)
 // arrive as props from the server page (src/app/page.tsx), so they are in
-// the HTML on first paint with no Supabase calls from the phone. Personal
-// bits — the signed-in player's strip, the admin ledger, the next-game /
-// RSVP hero — still load in the browser, inside their own components.
+// the HTML on first paint with no Supabase calls from the phone. So is what
+// the next-game card starts from. Personal bits — the signed-in player's
+// strip, the admin ledger, my own vote — still load in the browser, inside
+// their own components.
 //
 // Section entrances use the CSS `rise-in` class rather than Framer Motion,
 // so they play as soon as the HTML paints instead of waiting for the
@@ -33,6 +34,7 @@ import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import { gameDateKey } from "@/lib/format";
+import type { NextGameData } from "@/lib/next-game-data";
 
 const GUTTER = "px-4 md:px-6 xl:px-12 shrink-0";
 
@@ -50,6 +52,8 @@ type Props = {
   avatarMap: Record<string, string>;
   /** Player names that have an account (user_directory). */
   registeredNames: string[];
+  /** What the next-game card starts from, or null if it couldn't be read. */
+  nextGame: NextGameData | null;
   /** When the server rendered this (ISO), so the first client render matches. */
   renderedAt: string;
 };
@@ -68,7 +72,7 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames, renderedAt }: Props) {
+function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.
@@ -100,6 +104,8 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
     () => applyAliasesToGames(rawGames, aliasMap),
     [rawGames, aliasMap],
   );
+
+  const nextGameStart = useMemo(() => (nextGame ? { data: nextGame, renderedAt } : null), [nextGame, renderedAt]);
 
   const lifetimeStats = useMemo(() => computeLifetimeStats(games), [games]);
   const metrics = useMemo(() => computeMetrics(lifetimeStats, games), [lifetimeStats, games]);
@@ -145,7 +151,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
-        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} />
+        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} />
       </div>
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}

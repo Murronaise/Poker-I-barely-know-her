@@ -30,13 +30,13 @@ const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as cons
 const GAME_TIME_ZONE = "Europe/London";
 
 /** Today's date in the UK, YYYY-MM-DD, whatever the device's own timezone. */
-export function todayUkIso(): string {
+export function todayUkIso(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: GAME_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(now);
 }
 
 /**

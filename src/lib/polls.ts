@@ -52,7 +52,10 @@ export type OptionTally = {
   voters: { yes: string[]; maybe: string[]; no: string[] }; // user_ids
 };
 
-export function tallyPoll(poll: PollWithDetails): Map<string, OptionTally> {
+export function tallyPoll(poll: {
+  options: readonly Pick<PollOption, "id">[];
+  rsvps: readonly Pick<Rsvp, "poll_option_id" | "user_id" | "response">[];
+}): Map<string, OptionTally> {
   const out = new Map<string, OptionTally>();
   for (const opt of poll.options) {
     out.set(opt.id, {

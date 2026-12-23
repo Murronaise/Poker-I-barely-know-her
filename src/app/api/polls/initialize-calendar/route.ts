@@ -8,6 +8,8 @@
 // Auth: requires a signed-in admin.
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
@@ -109,6 +111,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  revalidateTag(NEXT_GAME_TAG, { expire: 0 });
   return NextResponse.json({
     ok: true,
     created: true,

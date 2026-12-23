@@ -4,12 +4,21 @@
 // load. Never throws: the write already succeeded, and the cache also
 // refreshes on its own within a few minutes (see shared-data.ts).
 
-import { refreshSharedData } from "@/app/actions/shared-data";
+import { refreshNextGame, refreshSharedData } from "@/app/actions/shared-data";
 
 export async function refreshSharedDataSafely(): Promise<void> {
   try {
     await refreshSharedData();
   } catch (err) {
     console.warn("[shared-data] cache refresh failed", err);
+  }
+}
+
+/** The same for Home's next-game card, after a write to votes. */
+export async function refreshNextGameSafely(): Promise<void> {
+  try {
+    await refreshNextGame();
+  } catch (err) {
+    console.warn("[next-game] cache refresh failed", err);
   }
 }

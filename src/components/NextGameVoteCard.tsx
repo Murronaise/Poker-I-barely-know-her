@@ -24,6 +24,7 @@ import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "@/components/home/consol
 import { DateStub, nightPart, VoterStack } from "@/components/home/night-bits";
 import { SignedInUserProvider, useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { useNextGame } from "@/components/home/use-next-game";
+import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 
 const ANSWERS: { value: RsvpResponse; label: string; icon: typeof Check; on: string; idle: string }[] = [
   {
@@ -142,6 +143,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       const existing: Rsvp | undefined = (data as Rsvp[])[0];
       if ((existing?.response ?? null) !== after || existing?.added_by) {
         await saveRsvp(sb, { existing, pollId: night.poll_id, optionId: night.id, userId: user.id, response: after });
+        void refreshNextGameSafely();
       }
       const pulledOut = existing?.response === "yes" && after !== "yes";
       const description = await whoWillBeTold(sb, user.id, pulledOut ? [night] : []);

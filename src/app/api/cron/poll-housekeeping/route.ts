@@ -45,6 +45,8 @@
 // (see src/lib/cron-auth.ts). Missing secret = 500, mismatched token = 401.
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
@@ -218,6 +220,8 @@ async function handle(req: NextRequest) {
       return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
     }
     const summary = await runAll();
+    // It may have added nights or locked one in.
+    revalidateTag(NEXT_GAME_TAG, { expire: 0 });
     const outcome = housekeepingOutcome(summary);
     const sb = tryCreateServiceClient();
     if (sb) await recordCronRun(sb, JOB_NAME, outcome);

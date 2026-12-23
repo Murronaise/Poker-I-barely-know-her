@@ -15,6 +15,8 @@
 // Game history is untouched by this — see src/lib/delete-account.ts for why.
 
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { deleteOwnAccount } from "@/lib/delete-account";
@@ -37,5 +39,7 @@ export async function POST() {
     return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
   }
 
+  // Their votes went with the account.
+  revalidateTag(NEXT_GAME_TAG, { expire: 0 });
   return NextResponse.json({ ok: true });
 }

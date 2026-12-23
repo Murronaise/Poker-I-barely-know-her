@@ -16,6 +16,8 @@
 // told." when they've just pulled out of a locked-in night, or null.
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { noteChanges } from "@/lib/night-changes";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
@@ -93,6 +95,7 @@ export async function POST(req: NextRequest) {
     { onConflict: "poll_option_id,user_id" },
   );
   if (upsertErr) return fail(500, `rsvp save: ${upsertErr.message}`);
+  revalidateTag(NEXT_GAME_TAG, { expire: 0 });
 
   let told: string | null = null;
   if (!beforeErr) {

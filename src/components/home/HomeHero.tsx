@@ -9,7 +9,7 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
 import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
-import { useNextGame, type NextGame } from "./use-next-game";
+import { useNextGame, type NextGame, type NextGameStart } from "./use-next-game";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
@@ -194,10 +194,10 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
  * renders: a live game (join or watch), the next confirmed night, an open poll
  * to vote on, or a quiet "no game planned".
  */
-export default function HomeHero({ playedThrough }: { playedThrough?: string }) {
+export default function HomeHero({ playedThrough, start }: { playedThrough?: string; start?: NextGameStart | null }) {
   const live = useLiveGameLink();
   const isAdmin = useIsAdmin();
-  const { loading, next } = useNextGame(playedThrough);
+  const { loading, next } = useNextGame(playedThrough, start);
 
   const isHost = live?.role === "host";
 

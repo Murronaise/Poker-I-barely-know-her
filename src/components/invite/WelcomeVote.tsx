@@ -7,6 +7,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { useStoryNav } from "@/components/recap-story/StoryPlayer";
 import { whoWillBeTold } from "@/lib/rsvp-client";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 import type { WelcomeNight, WelcomeNights } from "./use-welcome-nights";
 import styles from "./invite.module.css";
 
@@ -87,6 +88,7 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
         const gone = await sb.from("rsvps").delete().eq("user_id", state.userId).in("poll_option_id", undone.map((n) => n.option.id));
         if (gone.error) throw gone.error;
       }
+      void refreshNextGameSafely();
       setTold(await whoWillBeTold(sb, state.userId, undone.map((n) => n.option)));
       setDone(answer);
     } catch (err) {

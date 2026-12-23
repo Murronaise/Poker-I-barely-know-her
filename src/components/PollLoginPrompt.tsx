@@ -13,6 +13,7 @@ import {
 } from "@/lib/polls";
 import { todayUk } from "@/lib/format";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
+import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 
 const FRESH_LOGIN_KEY = "pt:freshLogin";
 const SNOOZE_KEY = "pt:pollPromptSnoozedFor"; 
@@ -179,6 +180,7 @@ export default function PollLoginPrompt() {
         if (insertError) throw insertError;
         setVoted((v) => ({ ...v, [optionId]: response }));
       }
+      void refreshNextGameSafely();
     } catch (err) {
       setVoted((v) => {
         const next = { ...v };

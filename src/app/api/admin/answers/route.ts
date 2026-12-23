@@ -2,6 +2,8 @@
 // them said (POST). Behind the "Who's said what" sheet on Polls.
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import type { AnswerPerson } from "@/app/games/poll/answers";
 import { loadAppPeople } from "@/lib/app-people";
 import { recordAuditServer } from "@/lib/audit-log-server";
@@ -60,6 +62,7 @@ export async function POST(req: NextRequest) {
   try {
     const saved = await saveAnswers(createSupabaseServiceClient(), { playerName, hostId: who.host.id, changes, today: todayIsoLondon() });
     if (!saved.ok) return reply(saved.status, { ok: false, error: saved.error });
+    revalidateTag(NEXT_GAME_TAG, { expire: 0 });
     await recordAuditServer(who.sb, who.host, "player", saved.playerName, body.undo === true ? "undo_answers" : "add_answers", {
       player_name: saved.playerName,
       answers: changes.map((c) => ({ night: saved.dates[c.optionId], before: c.seen?.response ?? null, after: c.response })),

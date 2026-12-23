@@ -38,6 +38,7 @@ import { nightsTogether, stillToAnswer } from "./answers";
 import { AnswersSheet } from "./AnswersSheet";
 import { useDropOuts } from "./use-drop-outs";
 import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
+import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -457,6 +458,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       return null;
     }
     pendingVotesRef.current.delete(optionId);
+    void refreshNextGameSafely();
 
     // Others may have voted too.
     await rereadVotes();
