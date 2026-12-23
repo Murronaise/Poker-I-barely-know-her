@@ -123,7 +123,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   certain (`chanceText` in `src/lib/poker-odds.ts`): 0% only ever meant that none of the 4,000 pretend
   deals was won.
 - [ ] **5.16 Better corner icons (S-M, Toby's list, 23 December).** The big faint icons in the corners
-  of tiles are "very basic". Drafts first, then Toby picks.
+  of tiles are "very basic". Toby then asked for the titles and descriptions to be improved first, and
+  for better subjects rather than tidier versions of the old ones. New words and thirty pictures were
+  sent on 23 December; building waits for a yes. `docs/handoff/corner-icons/README.md`.
 
 ---
 

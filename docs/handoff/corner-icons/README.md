@@ -1,45 +1,153 @@
-# Better corner icons (5.16): waiting for Toby to pick a style
+# Better corner icons (5.16): new words first, then new pictures
 
-Toby, 23 December 2026: "On the tiles across the app where we have icons on the corners, I want to
-improve these, a lot of them are very basic."
+Sent to Toby on 23 December 2026. **Nothing is in the app yet. It needs Toby's yes first.**
 
-**Nothing is built.** `styles.html` in this folder shows the same tiles as they are today and in three
-styles. Open it in a browser. The drawings in it are the real ones to build from; its names and
-numbers are made up.
+## What Toby asked for
 
-1. **Real things:** solid, lit objects in the tile's own colour, dropping into place. (My pick: it goes
-   with the chips and felt, and the clock and calendar can show the real figure.)
-2. **Neon signs:** glowing tubes that flicker on once.
-3. **Live pictures:** tiny charts and faces from the real figures. The most work, as each tile has to
-   be handed its own data.
+> On the tiles across the app where we have icons on the corners, I want to improve these, a lot of them are very basic
 
-## Where they are
+Round 1 (`styles.html` here) offered three styles. The answers, in order:
 
-| Where | Today | Drawn already? |
-|---|---|---|
-| `src/components/StatTile.tsx`, bottom right. Used on Home, Stats, Past Sessions and player pages | cards, £ bucket, full bucket, people, target, £, clock, calendar, pizza, falling line, spade | All but the spade ("Nights" on player pages), which can use the cards |
-| Award cards on Home, `src/components/home/SuperlativesMarquee.tsx` | trophy, swords, £ coin, anchor, pizza, timer, lightning, at 7% strength | Trophy, swords, pizza, clock. The £ chip can stand in for the coin. Still to draw: The Pit, Cardiac Episode |
-| Season race, `src/components/home/SeasonRace.tsx` | trophy | Yes |
-| Leaderboards heading, `src/app/leaderboards/page.tsx` | trophy | Yes |
-| `src/components/SeasonChampions.tsx` | crown | No |
-| Your card on Me, `src/app/account/_components/MemberDashboard.tsx` | a faint spade | Not needed: it's a pattern, not an icon |
+> Probably real things but it seems like you're just adapting what's there already. Think about replacing
+> icons with something better or more fitting. See what you can do. Make sure you consider the text on the
+> tile as well to ensure it fits properly and nothing is obscured
 
-## Rules
+> It can overlap, so long as the text is still easy to read, just needs appropriate layering
 
-- **The pot is a bucket with a £ on it.** Toby chose that before, because coins read as "1s" and a crown
-  reads as a winner (see `src/components/icons/PotBucket.tsx`).
-- Each colour has one job (the list is in `StatTile.tsx`), so a drawing only uses shades of its tile's
-  colour, white and near-black. Gold is only for winners.
-- The number always wins. The drawing sits behind it, and the number has a dark edge to it. The
-  tightest are "£4,320.00" and "Wednesday" on a 320 phone.
-- They move once, when they come into view, and not at all with animations turned off. Never animate a
-  blur or a shadow: it makes phones stutter.
+> Should probably have got you to check through the titles and descriptions first to see if they could be
+> improved, then look at the icons
+
+So: get the words right, then draw something that tells the same joke, and keep the words in front.
+
+## Files here
+
+- `pictures.html`: all thirty pictures on one page. Open it in a browser.
+- `drawings.js`: the drawings. `SMALL` is the tiles, `BIG` is the awards and other large cards.
+- `layering.js`: the script that put the new words and pictures onto the app's real pages. It has the exact
+  sizes, fades and shading that passed the checks below. It isn't app code; it's the pattern to follow.
+- `styles.html`: round 1, for the record.
+
+## The words
+
+What was wrong: "7p" beside a £ figure reads as seven pence. The same number was "Total Pot" on Home and
+"Lifetime Pot" on Past Sessions. "Session", "game" and "night" all meant the same thing. Some small print only
+repeated the title, and Past Sessions had none.
+
+### Tiles
+
+| Page | Today | New | Picture |
+|---|---|---|---|
+| Home | Sessions / game nights | Game nights / since 2020 | `lamp`: the lamp over the table, switched on |
+| Home | Total Pot / all time | Total pot / £X a night | `safe`: an open safe |
+| Home | Players / on the roster | Players / on the books | `shades`: a poker face, cap and shades |
+| Home | Biggest Pot / date | no change | `summit`: a mountain of chips with a flag on top |
+| Stats | Total Pot / across N sessions | Total pot / across N nights | `safe` |
+| Stats | Avg Pot / per session | Average pot / per night | `heap`: one night's chips on the felt |
+| Stats | Avg Players / per game | Seats filled / on average | `chairs`: the real number of chairs filled |
+| Stats | Food Spend / all sessions | Food bill / £X a night | `pizza`: an open box, one slice left |
+| Stats | Biggest Pot / date · 7p | Biggest pot / date, 7 players | `summit` |
+| Stats | Smallest Pot / date · 4p | Smallest pot / date, 4 players | `moth`: an empty wallet, and a moth |
+| Past Sessions | Total Sessions | Game nights / since 2020 | `lamp` |
+| Past Sessions | Lifetime Pot | Total pot / £X a night | `safe` |
+| Past Sessions | Avg Duration | A night lasts / on average | `hourglass`: running chips, not sand |
+| Past Sessions | Most Active Day | Usual night / N of N nights | `rack`: chips for each day, the real counts, busiest one lit |
+| Player page | Nights / played | Turned up / out of N nights | `stamps`: a loyalty card, a stamp a night, full at ten |
+| Player page | Win rate / N of N won | no change | `aces`: A A K K, the best start in Omaha |
+| Player page | Avg buy-in / per night | Buy-in / on average | `notes`: notes in a money clip |
+| Player page | Food / all nights | Food bill / all nights | `pizza` |
+
+### Awards
+
+A blank in "New words" means the words stay as they are.
+
+| Award | New title | New words | Picture |
+|---|---|---|---|
+| Money Printer (`overall-leader`) | | | `printer`: a machine printing £20 notes |
+| Probably Cheating (`the-shark`) | | Highest win rate. Funny how they always wear long sleeves. | `sleeve`: an ace up it |
+| Jackpot Night (`the-jackpot`) | | | `slots`: 777 |
+| Hedge Fund (`the-hedge-fund`) | | | `hedge`: clipped into a £ |
+| Bread Winner (`the-bread-winner`) | Breadwinner | Highest average profit per night. Puts food on the table, with our money. | `loaf`: with a winner's rosette |
+| On a Heater (`the-heater`) | | Most winning nights in a row. Someone check the deck. | `heater`: a bar fire with chips alight on top |
+| Purple Patch (`the-in-form`) | | Most profit over their last 5 nights. Past glories don't count here. | `patch`: sewn onto denim |
+| Lazarus (`the-lazarus`) | | | `lazarus`: a hand out of the grave, holding a wallet |
+| Ice in the Veins (`the-rock`) | | | `iced`: a heart in an ice cube |
+| Mortgage Material (`the-whale`) | Second Mortgage | | `house`: built of cards, SOLD |
+| The Pit (`the-tank`) | Rock Bottom | Worst loss in a single night. We don't talk about it. | `pit`: a hole in the felt, a white flag |
+| Walked Under a Ladder (`the-cursed`) | | Most losing nights in a row. Has tried turning their chair round. | `ladder`: with a black cat |
+| Food Gremlin (`the-vacuum`) | | Most spent on food, all time. Came for the pizza, stayed for the pizza. | `gremlin` |
+| Part of the Furniture (`the-grinder`) | | Most nights played. Their post gets delivered here now. | `chair`: with their post on it |
+| Cardiac Episode (`the-maniac`) | | | `jolt`: a heart and two paddles |
+
+### Small lines
+
+| Today | New |
+|---|---|
+| +£X over runner-up, +£X ahead | £X ahead |
+| 4 Dec 2026 session | on 4 Dec 2026 |
+| tied — NAME biggest profit | tied, but NAME's won more |
+| 7 Sessions | 7 Nights |
+| Minimum 3 sessions. | Minimum 3 nights. |
+| min 2 nights to lead (Season race) | play 2 nights to qualify |
+| Board columns: ROI, Total Invested, Sessions, Max Swing | Return, Bought In, Nights, Swing |
+
+About 44 other places in the app still say "session". Change those to "night" in the same release, so there's
+one word for it. "Past Sessions" is a page's name: ask before renaming it.
+
+### Other big cards
+
+- **Season race:** `flag`, a chequered flag, in place of the small boxed trophy.
+- **Season champions:** `belt`, a champion's belt with a spade on it. The section heading keeps its trophy.
+- **Leaderboards heading:** the picture of whichever award is open.
+- The spade on the Me card is a pattern, not an icon. Leave it.
+
+The £ bucket was Toby's own pick (`src/components/icons/PotBucket.tsx` says why). Toby's been told it's
+replaced, and that it can stay.
+
+**Not decided, only an idea:** "Biggest Pot" is on Stats twice, as a tile and as record 01 in the Hall of
+Records. The record could become "Fullest Table", the most players in one night.
+
+## Pictures and words together
+
+- **Back to front:** the tile, the picture, the words. The words have a soft dark edge of their own.
+- **Tiles:** the picture sits bottom right, up to 61% of the width and 132px. It fades out under the words.
+  How far depends on how long the number and small print are, so short words leave the whole picture clear.
+- **Award cards:** top right, 47% of the width. The title gets 64% and the quote 61%.
+- **Leaderboards:** 42% of the width on a phone. The title gets 69% and the description 67%.
+- Small print is a little brighter than today: white at 78% on tiles, 72% on award quotes.
+
+**Measured** at 320, 360, 375, 412, 768, 1280 and 1440 wide, with the longest text likely ("£12,345.67",
+"Wednesday", "28 Nov 2026, 10 players"). Every word passes: 4.5 to 1 for small text, 3 to 1 for large.
+Hide the bottom bar before measuring, or it's counted as part of the tile.
+
+**Still to fix when building:** at 320 only, three long lines are cut short: "tied with NAME & NAME",
+"tied, but NAME's won more", and a date with "10 players". Let them wrap.
+
+**Not checked:** a real phone.
+
+## Drawing rules
+
+- Light from the top left. Shades of the tile's own colour, white and near-black, with real colour only where
+  the object needs it: red hearts, pizza, green felt. Gold is for winners.
+- Nothing may stick out of the picture's own box, because the fade cuts it off.
+- They may move once as they come into view, and not at all with animations turned off. Never animate a blur.
 
 ## Building it
 
-1. One component, `TilePicture`, with the drawings by name. `StatTile` takes a name instead of a
-   `LucideIcon`. Colours come from the tile's own `--tile`. Gradients need ids of their own on every
-   copy (`useId`), or two tiles will share one.
-2. Then the big cards.
-3. Check every page that has them at 320, 375 and 412 and on a computer, with animations off, and that the
-   Home cards still drag (their wiring is protected, see `AGENTS.md`).
+1. **Keep the award words in one list.** Today they're in `src/lib/leaderboard-data.ts`,
+   `src/components/home/lifetime-stats.ts` and `src/app/recap/[year]/page.tsx`, which is how they drifted apart.
+2. **Make the pictures into files** with a script, as `scripts/draw-festive.mjs` does. The award row draws every
+   card twice, so drawings inside the page would add thousands of parts to it.
+3. **Three show real numbers**, so they have to be components: `chairs`, `rack` and `stamps`. Their gradients
+   need ids of their own on every copy (`useId`), or two tiles will share one.
+4. **A picture file can't use the app's font.** Lettering inside the pictures (£, 777, JACKPOT, SOLD, R.I.P., the
+   cards) has to be turned into shapes.
+5. From 640px up, the Leaderboards picture takes the medallion's place on the left, because the Head-to-head
+   button is on the right.
+6. Leave the award row's drag wiring alone (`AGENTS.md`).
+
+## Where the code is
+
+`src/components/StatTile.tsx`, used by `src/components/home/HeadlineStats.tsx`, `src/app/stats/StatsClient.tsx`,
+`src/app/games/GamesClient.tsx` and `src/app/profile/[player]/ProfileClient.tsx`. Award cards:
+`src/components/home/SuperlativesMarquee.tsx`. Also `src/components/home/SeasonRace.tsx`,
+`src/components/SeasonChampions.tsx` and `src/app/leaderboards/page.tsx`. Nothing else has a corner icon.
