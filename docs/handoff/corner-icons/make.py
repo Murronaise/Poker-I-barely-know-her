@@ -13,6 +13,12 @@ LOOKS = {
             "top left with crisp white highlights, sharp focus. Seen from slightly above at a three-quarter angle. The whole object is visible, "
             "centred, large in the frame with a small even margin. A single isolated object group, no backdrop, no base plate, no rounded square "
             "behind it, no floor, no border, no caption.",
+    # The same, but face-on, for things that must look level.
+    "neon-front": "RGBA, 4-channel, transparent background. A stylised premium 3D render of {what}. It looks like a hero item from a high-end mobile "
+            "game: smooth glossy materials, clean simple shapes with rounded edges, rich saturated colours, deep shadows, soft key light from the "
+            "top left with crisp white highlights, sharp focus. Seen straight on from directly in front at eye level, perfectly level and symmetrical, the left side a mirror image of the right side. The whole object is visible, "
+            "centred, large in the frame with a small even margin. A single isolated object group, no backdrop, no base plate, no rounded square "
+            "behind it, no floor, no border, no caption.",
     "glossy": "RGBA, 4-channel, transparent background. A premium 3D render of {what}. Rich physically based materials, "
               "soft studio light from the top left, clean white highlights, deep saturated colours, fine surface "
               "detail, sharp focus. Seen from slightly above at a three-quarter angle. The whole object is visible, centred, large in the "
@@ -61,6 +67,8 @@ IDEAS = {
     "iced": ("blue", "a glossy red love heart frozen inside a clear block of ice, with frost, bubbles, cracks and small icicles"),
     "ladder": ("cool white", "a wooden step ladder with a pot of white paint tipping over on top and dripping, and a sleek black cat with bright green eyes walking underneath it"),
 }
+# The badges and yearly awards.
+IDEAS.update({k: tuple(v) for k, v in json.load(open(os.path.join(HERE, "ideas2.json"), encoding="utf-8")).items()})
 
 
 def call(path, data=None, timeout=30):

@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 15:50 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 16:45 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -32,6 +32,14 @@ It also carries a fix with no line in What's new. The rule telling phones to kee
 picture for a week also covers a picture that isn't there (on the live site only, not on the private copy). So one asked
 for in the few seconds while a new version goes live could have stayed missing for a week. Phones now check again after
 an hour, for `/pictures` and `/looks` (`next.config.ts`). Both need Toby's "push it".
+
+## Badges and awards (5.17), designs sent, waiting for Toby
+
+Toby asked whether the new picture tools were worth using on the rest of the site and picked "Badges and awards". Words
+first, then 28 new pictures: the 21 achievement badges (eight with a better name) and the seven yearly awards (Felt
+Collector becomes Bust of the Year), plus a new awards picture for WhatsApp. **Nothing is in the app yet.** Build it only
+after Toby's yes. Words, layouts, what to watch for and how the pictures were made: `docs/handoff/badges-awards/README.md`.
+Worth having live before the new year, when the 2026 awards and the last quarter's results get shared.
 
 ## Table looks (5.11, 2.12.204)
 
