@@ -1,13 +1,13 @@
-# Handoff — 23 December 2026, about 11:30 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 12:05 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.202, pushed to `main` on 23 December at 11:18 UTC (`a9a8227`), after Toby's
-  "Push it". It has both 2.12.201 (players and Leaderboards open at the top of their page) and
-  2.12.202 (the page slides, **for hosts only**, and three small fixes for everyone). Checked live on
-  a pretend phone, signed out: every fixed page answers, a player opens at the top, Back and the menu
-  keep your place, the tab bar's marker moves at the tap, and nothing slides. The slides themselves
-  can't be checked there without a host's login, so they've only been seen on the private copy.
+- Live site: version 2.12.203, pushed to `main` on 23 December at 11:59 UTC (`7648f58`), after Toby
+  tried the page slides on a real phone and said "Smooth, switch on". It gives the slides to everyone.
+  Checked live on a pretend phone, signed out: all 30 fixed pages answer, a player slides in and opens
+  at the top, Back slides it away and finds the same place, every tab slides the right way, and the
+  menu keeps your place. With animations off, and on a computer, nothing slides. Logged-in pages were
+  only checked on the private copy. No page crash was recorded that day.
 - The 08:00 job ran on 23 December and added Thursday 25 March, Sunday 1 August and Monday
   29 November 2027 to the calendar, as expected.
 - The database's timer was tried for real, with nothing waiting: the site took its key and answered
@@ -22,11 +22,10 @@
 
 - Only these notes.
 
-## Page slides (5.14, 2.12.202)
+## Page slides (5.14, 2.12.202 and 2.12.203)
 
-Pages slide on phones, in the "Slide over" style Toby picked. **Hosts only** until Toby has tried it on a
-real phone. Rules, traps, what was checked and how to give it to everyone:
-`docs/handoff/page-moves/README.md`.
+Pages slide on phones, in the "Slide over" style Toby picked. **On for everyone.** Rules, traps, what
+was checked and how to turn it off: `docs/handoff/page-moves/README.md`.
 
 ## Drop-out alert (5.13, 2.12.200)
 
@@ -81,6 +80,7 @@ people's alerts write to it (`/api/rsvp/quick`).
 - **2.12.200** The drop-out alert, from the approved design. More above.
 - **2.12.201** Players and Leaderboards open at the top of their page on every phone.
 - **2.12.202** Page slides, for hosts only at first. More above.
+- **2.12.203** Page slides for everyone. Home and a night's page no longer jump on the way back.
 
 ## How invites fit together (5.9 and 5.12)
 
@@ -107,7 +107,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- Trying the page slides on a real phone, and saying whether everyone should have them.
+- Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
@@ -131,14 +131,15 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. When Toby is happy with the slides on a real phone, give them to everyone (5.14, one line, see
-   `docs/handoff/page-moves/README.md`). Then table looks (5.11, design first).
+2. Table looks (5.11: felt colour and card backs), design first, when Toby says to start.
+3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
 - **Page slides:** a part of a page that loads late near the top makes Back jump, and a new bar fixed to
   the screen slides with the page. The page-moves README says what to do about both.
-- `useRemembered` starts a page from what it last showed. Never use it for what people owe.
+- `useRemembered` starts a page from what it last showed. Never show an old figure for what people
+  owe: keep its space, and hide it until it's been checked.
 - **Answers a host adds** give someone who isn't on the app a login nobody's used yet. Anything
   that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
 - **Answers a host adds count towards locking a night in.** The live setting is 4 in, up to 14 days
