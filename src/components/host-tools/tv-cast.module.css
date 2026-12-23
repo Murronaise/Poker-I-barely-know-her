@@ -1,0 +1,104 @@
+/* "Put it on the TV": a sister of the Table look sheet, on the same felt and
+   leather rail (.table-cloth, .table-rail). Sizes are the approved design's. */
+.backdrop { position: fixed; inset: 0; z-index: 100; background: rgb(0 0 0 / 0.58); }
+.sheet { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; max-height: calc(100dvh - 8px); border-style: solid; border-width: 5px 5px 0; border-radius: 26px 26px 0 0; padding-top: 4px; color: #fff; outline: none; }
+
+.head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 0 12px 0 17px; }
+.head h2 { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.done { display: flex; align-items: center; min-height: 44px; }
+.done span { display: block; padding: 9px 16px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #39ff14; font-size: 14px; font-weight: 600; line-height: 1.2; }
+
+.body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px max(22px, calc(env(safe-area-inset-bottom) + 10px)); }
+
+.plate { margin-bottom: 8px; padding: 13px 13px 14px; border-radius: 16px; background: rgb(5 7 9 / 0.7); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06); }
+.step { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.step i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #39ff14; color: #06250a; font-size: 14px; font-style: normal; font-weight: 900; line-height: 24px; text-align: center; }
+.address { margin: 10px 0 7px; font-size: clamp(18px, 6.3vw, 21px); font-weight: 900; line-height: 1.22; letter-spacing: -0.01em; overflow-wrap: anywhere; user-select: text; }
+.address b { color: #39ff14; font-weight: 900; }
+.small { font-size: 13.5px; line-height: 1.4; color: rgb(255 255 255 / 0.76); }
+
+.problem { margin: 10px 1px 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #fecaca; }
+.problem button { min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 11px; border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.08); color: #fff; font-weight: 600; }
+
+/* The five cards. Their figures are sized by the width of the row. */
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 13px 4px 14px; container-type: inline-size; }
+.slot, .filled { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 9px; }
+.slot { border: 2px dashed rgb(255 255 255 / 0.28); background: rgb(0 0 0 / 0.28); }
+.next { border: 2px solid #39ff14; box-shadow: 0 0 18px rgb(57 255 20 / 0.35), inset 0 0 14px rgb(57 255 20 / 0.12); }
+.filled { padding: 0; animation: land 0.2s ease-out; }
+.card { position: absolute; inset: 0; overflow: hidden; border-radius: 9px; padding-top: 2.6cqw; background: linear-gradient(160deg, #fff, #f1efe6 45%, #dedcd0); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 8px 14px rgb(0 0 0 / 0.55); font-size: 13.8cqw; font-weight: 900; line-height: 1; text-align: center; }
+.card svg { position: absolute; left: 50%; bottom: 2.6cqw; width: 5.8cqw; height: 6.3cqw; margin-left: -2.9cqw; fill: #111418; }
+.shake { animation: shake 0.42s ease-in-out; }
+.sending .card { animation: waiting 0.9s ease-in-out infinite alternate; }
+@keyframes land { from { transform: translateY(-9px) scale(1.07); } 65% { transform: translateY(2px) scale(0.98); } to { transform: none; } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes waiting { to { transform: translateY(-4px); } }
+
+/* The pad: seven across, or five on a narrow phone, so a key stays easy to hit. */
+.padBox { container-type: inline-size; }
+.pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.key { height: 58px; border-radius: 8px; background: linear-gradient(160deg, #fff, #f1efe6 45%, #dedcd0); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 4px 8px rgb(0 0 0 / 0.5); font-size: 27px; font-weight: 900; line-height: 58px; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.key:not([aria-disabled="true"]):active { transform: translateY(2px); box-shadow: 0 0 0 #b9b7ab, 0 2px 4px rgb(0 0 0 / 0.5); }
+.ten { letter-spacing: -2px; }
+.used { background: rgb(255 255 255 / 0.07); color: rgb(255 255 255 / 0.25); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.backspace { display: flex; align-items: center; justify-content: center; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); color: #fff; }
+.backspace:not([aria-disabled="true"]):active { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
+
+.scan { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
+.scan svg { flex: none; }
+.scan p { font-size: 15px; font-weight: 600; line-height: 1.25; }
+
+.quiet { display: block; width: 100%; min-height: 50px; padding: 0 12px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.07); color: #fff; font-size: 16px; font-weight: 600; }
+.backToTv { margin-top: 8px; }
+.another { margin-top: 2px; }
+
+/* While it asks what TVs there are. */
+.loading { position: relative; }
+.unseen { visibility: hidden; }
+.waiting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; border-radius: 16px; background: rgb(5 7 9 / 0.7); font-size: 16px; font-weight: 600; line-height: 1.4; text-align: center; }
+.waiting button { max-width: 220px; }
+
+/* It's on the TV. */
+.onIt { padding: 14px 14px 18px; }
+.tv { border: 3px solid #1c2027; border-radius: 7px; background: #000; overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 10px 26px rgb(0 0 0 / 0.65); }
+.screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(90% 90% at 50% 0%, #151b26, #07090d); }
+.screen > div { position: absolute; inset: 0; overflow: hidden; }
+.big { margin: 19px 0 9px; font-size: 34px; font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; outline: none; }
+.onIt > p { font-size: 16px; line-height: 1.45; color: rgb(255 255 255 / 0.86); }
+.onePress .small { margin-top: 5px; font-size: 14.5px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row > div { min-width: 0; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.row .small { margin-top: 2px; }
+.row .onNow { color: #7dff63; }
+.forget { flex: none; min-height: 44px; padding: 0 15px; border-radius: 11px; border: 1px solid rgb(248 113 113 / 0.45); color: #fca5a5; font-size: 14px; font-weight: 600; }
+
+.sheet button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Narrower phones: less felt round the edges, so the keys keep their width. */
+@media (max-width: 385px) {
+  .body { padding-left: 6px; padding-right: 6px; }
+  .plate { padding-left: 6px; padding-right: 6px; }
+  .step, .address, .small, .scan, .onIt > p, .big { margin-left: 4px; margin-right: 4px; }
+  .step { font-size: 15px; }
+  .slots { margin-left: 2px; margin-right: 2px; gap: 6px; }
+  .pad { gap: 3px; }
+  .onIt, .row { padding-left: 8px; padding-right: 8px; }
+  .name { margin-left: 4px; }
+}
+@media (max-width: 340px) {
+  .step { gap: 7px; font-size: 14px; }
+}
+@container (max-width: 325px) {
+  .pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .key { height: 52px; line-height: 52px; }
+  .backspace { grid-column: span 2; }
+}
+/* Tablets and computers: a panel in the corner, like Table look. */
+@media (min-width: 768px) {
+  .sheet { inset: auto 24px 24px auto; width: 420px; max-height: calc(100dvh - 48px); border-width: 5px; border-radius: 26px; }
+  .body { padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filled, .shake, .sending .card { animation: none; }
+}

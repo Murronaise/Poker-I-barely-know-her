@@ -151,6 +151,7 @@ export async function runInstallPrompt() {
 function isQuietRoute(pathname: string) {
   if (pathname === "/install") return true; // the page already says it all
   if (isInvitePath(pathname)) return true; // one thing at a time
+  if (pathname.startsWith("/tv/")) return true; // behind the TV's QR code
   return isLiveGameRoute(pathname);
 }
 

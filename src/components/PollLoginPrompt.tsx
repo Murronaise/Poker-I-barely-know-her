@@ -106,7 +106,8 @@ export default function PollLoginPrompt() {
     if (typeof window === "undefined") return;
 
     const fresh = sessionStorage.getItem(FRESH_LOGIN_KEY);
-    if (!fresh) return;
+    // Not over "Is this your TV?": it waits for the next page load.
+    if (!fresh || window.location.pathname.startsWith("/tv/")) return;
     sessionStorage.removeItem(FRESH_LOGIN_KEY);
 
     let cancelled = false;
