@@ -396,7 +396,7 @@ export function computeAwards(games: HistoricalGame[], year: number, now: Date):
   // 5. Iron Man
   {
     const w = best(all.map((p) => ({ p, value: p.nights.length, tie: [netOf(p)] })));
-    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} games`, w.value,
+    if (w) add("iron-man", "Iron Man", w.p.name, plural(w.value, "night", "nights"), `out of ${yearGames.length} nights`, w.value,
       { kind: "count", on: w.value, of: yearGames.length });
   }
 

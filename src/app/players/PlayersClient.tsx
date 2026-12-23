@@ -414,7 +414,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           </p>
                           <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-xs font-bold uppercase tracking-wide text-white/60 tabular-nums">
                             <span className="whitespace-nowrap">
-                              {player.sessions} {player.sessions === 1 ? "game" : "games"}
+                              {player.sessions} {player.sessions === 1 ? "night" : "nights"}
                             </span>
                             <span aria-hidden className="text-white/20 max-[374px]:hidden">·</span>
                             <span className="truncate max-[374px]:basis-full normal-case tracking-normal font-semibold text-white/50">{lastPlayedText}</span>
@@ -563,7 +563,7 @@ function WinRateRing({
     <div
       className="relative shrink-0 flex items-center justify-center"
       style={{ width: size, height: size }}
-      aria-label={sessions === 0 ? "No games yet" : `${winRate}% of games won`}
+      aria-label={sessions === 0 ? "No nights yet" : `${winRate}% of nights won`}
       role="img"
     >
       <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>

@@ -133,7 +133,7 @@ export default function ProfileRivals({
         <RivalTile player={playerName} isMine={isMine} record={best} kind="best" avatarUrl={best ? avatarFor(best.opponent) : undefined} />
         <RivalTile player={playerName} isMine={isMine} record={nemesis} kind="nemesis" avatarUrl={nemesis ? avatarFor(nemesis.opponent) : undefined} />
       </div>
-      <p className="text-sm text-white/60 mt-2">{isMine ? "Your net in the games you both played." : `${playerName}'s net in the games both players were in.`}</p>
+      <p className="text-sm text-white/60 mt-2">{isMine ? "Your net on the nights you both played." : `${playerName}'s net on the nights they both played.`}</p>
     </section>
   );
 }

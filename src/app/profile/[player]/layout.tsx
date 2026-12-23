@@ -29,7 +29,7 @@ export async function generateMetadata({
     title,
     openGraph: {
       title: `${title} on Poker Tracker`,
-      description: "Lifetime net, games played and win rate.",
+      description: "Lifetime net, nights played and win rate.",
       type: "website",
       siteName: "Poker Tracker",
     },

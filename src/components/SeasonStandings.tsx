@@ -91,7 +91,7 @@ export default function SeasonStandings({
       {standings.length === 0 ? (
         <div className="px-4 py-8 flex flex-col items-center text-center gap-2">
           <Trophy size={26} className="text-white/15" aria-hidden="true" />
-          <p className="text-sm text-white/55">No games in this season yet.</p>
+          <p className="text-sm text-white/55">No nights in this season yet.</p>
         </div>
       ) : (
         <>

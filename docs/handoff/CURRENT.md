@@ -25,10 +25,13 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: one small fix, with no version of its own. The rule telling phones to keep a
+On `december-improvements`, **not pushed**: 2.12.207. Players, Rivals, Stats, Attendance and the shared pictures still
+counted games or sessions; they count nights now. "Game" stays for the thing you start, settle or delete.
+
+It also carries a fix with no line in What's new. The rule telling phones to keep a
 picture for a week also covers a picture that isn't there (on the live site only, not on the private copy). So one asked
 for in the few seconds while a new version goes live could have stayed missing for a week. Phones now check again after
-an hour, for `/pictures` and `/looks` (`next.config.ts`). It can go out with the next update.
+an hour, for `/pictures` and `/looks` (`next.config.ts`). Both need Toby's "push it".
 
 ## Table looks (5.11, 2.12.204)
 
@@ -188,7 +191,7 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Send the picture rule in `next.config.ts` out with the next update.
+2. Send 2.12.207 out with the next update.
 3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out

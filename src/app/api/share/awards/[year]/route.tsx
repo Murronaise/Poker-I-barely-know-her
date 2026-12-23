@@ -55,7 +55,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
             {year} Awards Night
           </div>
           <div style={{ display: "flex", fontSize: 28, color: OG.muted, marginTop: 8 }}>
-            {night.gameCount} game{night.gameCount === 1 ? "" : "s"} · {shown.length} awards
+            {night.gameCount} night{night.gameCount === 1 ? "" : "s"} · {shown.length} awards
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 28 }}>

@@ -65,7 +65,7 @@ export async function GET(
             {season.label} Wrap
           </div>
           <div style={{ display: "flex", fontSize: 28, color: OG.muted, marginTop: 8 }}>
-            {season.months} · {wrap.gameCount} game{wrap.gameCount === 1 ? "" : "s"}
+            {season.months} · {wrap.gameCount} night{wrap.gameCount === 1 ? "" : "s"}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP, marginTop: 32 }}>

@@ -64,7 +64,7 @@ export default async function Image({ params }: { params: Promise<{ player: stri
             </div>
           </div>
           <div style={{ display: "flex", gap: 20, marginTop: "auto" }}>
-            <StatTile label="Games played" value={String(played)} />
+            <StatTile label="Nights played" value={String(played)} />
             <StatTile label="Win rate" value={`${winRate}%`} color={OG.cyan} />
             <StatTile label="Best night" value={played ? money(agg!.best, true) : "-"} color={OG.neon} />
           </div>

@@ -172,7 +172,7 @@ function Fighter({
         {formatCurrency(net, true)}
       </span>
       <span className={tileLabel}>
-        net<span className="hidden md:inline"> in shared games</span>
+        net<span className="hidden md:inline"> on shared nights</span>
       </span>
     </Link>
   );
@@ -257,7 +257,7 @@ export default function RivalsView({
           >
             Rivals
           </h1>
-          <p className="text-white/60 text-sm md:text-base mt-1.5">Head-to-head over the games you both sat in.</p>
+          <p className="text-white/60 text-sm md:text-base mt-1.5">Head-to-head over the nights you both played.</p>
         </div>
       </motion.div>
 
@@ -377,11 +377,11 @@ export default function RivalsView({
             </div>
             <p className="relative text-sm text-white/60 mt-3 text-center">
               {h2h.aAhead === h2h.bAhead ? (
-                <>Dead even across {shared} shared game{shared === 1 ? "" : "s"}.</>
+                <>Dead even across {shared} shared night{shared === 1 ? "" : "s"}.</>
               ) : (
                 <>
                   <span className="font-bold text-white">{h2h.aAhead > h2h.bAhead ? a : b}</span> finished ahead more often,{" "}
-                  {Math.max(h2h.aAhead, h2h.bAhead)} of {shared} shared game{shared === 1 ? "" : "s"}.
+                  {Math.max(h2h.aAhead, h2h.bAhead)} of {shared} shared night{shared === 1 ? "" : "s"}.
                 </>
               )}
             </p>
@@ -397,7 +397,7 @@ export default function RivalsView({
               <div className={`${card} p-3 md:p-4`}>
                 <TapeTile
                   icon={<Swords size={11} className="text-white/60" />}
-                  label="Shared games"
+                  label="Shared nights"
                   value={shared}
                   sub={`${decided} decided`}
                   accent="rgba(255,255,255,0.35)"
@@ -453,7 +453,7 @@ export default function RivalsView({
               <SectionHeading
                 icon={<LineChart size={15} className="text-white/80" />}
                 title="Running net"
-                sub="Cumulative profit over shared games only."
+                sub="Cumulative profit over shared nights only."
               />
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white/80">
                 {[
@@ -480,7 +480,7 @@ export default function RivalsView({
           <motion.section {...reveal(5)} className={`${card} p-3 md:p-5`}>
             <SplitFoil />
             <div className="mb-3">
-              <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Shared games" sub="Every round, newest first." />
+              <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Shared nights" sub="Every round, newest first." />
             </div>
             <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 md:gap-x-6 px-2 pb-2 text-xs font-bold tracking-widest uppercase text-white/60">
               <span>Date</span>
@@ -563,7 +563,7 @@ export default function RivalsView({
                     }`}
                   >
                     {p.sharedGames}
-                    <span className="sr-only"> shared games</span>
+                    <span className="sr-only"> shared nights</span>
                   </span>
                 </Link>
               );

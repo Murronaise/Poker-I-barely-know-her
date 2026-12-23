@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.207",
+    date: "December 23, 2026",
+    summary: "A few stray words",
+    items: [
+      { type: "fix", category: "Design", text: "Players, Rivals, Stats and the shared pictures still counted games or sessions in places. They count nights now, like everywhere else." },
+    ],
+  },
+  {
     version: "2.12.206",
     date: "December 23, 2026",
     summary: "New pictures, clearer words",

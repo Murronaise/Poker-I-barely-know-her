@@ -58,7 +58,7 @@ export default async function Image({ params }: { params: Promise<{ year: string
                 <div style={{ display: "flex", fontSize: 72, fontWeight: 800, color: netColor(top.net), letterSpacing: -2 }}>
                   {money(top.net, true)}
                 </div>
-                <div style={{ display: "flex", fontSize: 28, color: OG.muted }}>over {top.games} games</div>
+                <div style={{ display: "flex", fontSize: 28, color: OG.muted }}>over {top.games} nights</div>
               </div>
             </div>
             {podium.length ? (
@@ -91,7 +91,7 @@ export default async function Image({ params }: { params: Promise<{ year: string
           </div>
 
           <div style={{ display: "flex", gap: 20, marginTop: "auto" }}>
-            <StatTile label="Games" value={String(games.length)} />
+            <StatTile label="Nights" value={String(games.length)} />
             <StatTile label="Total pot" value={money(totalPot)} color={OG.cyan} />
             <StatTile label="Players" value={String(aggs.length)} />
             <StatTile label="Best night" value={money(bestNight.net, true)} color={OG.neon} />

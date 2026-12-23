@@ -551,14 +551,14 @@ export default function StatsClient({
               <RecordBox
                 box="02"
                 color="#22d3ee"
-                label="Longest Game"
+                label="Longest Night"
                 icon={Clock}
                 href={`/games/history/${longestGame.game.id}`}
                 value={longestGame.game.duration}
                 meta={longestGame.game.date}
               />
             ) : (
-              <RecordBox box="02" color="#22d3ee" label="Longest Game" icon={Clock} />
+              <RecordBox box="02" color="#22d3ee" label="Longest Night" icon={Clock} />
             )}
 
             {biggestSingleWin ? (
@@ -674,7 +674,7 @@ export default function StatsClient({
           <span aria-hidden className="h-px flex-1 border-t border-dashed border-white/15" />
           <span className="flex items-center gap-2 text-center font-mono text-xs text-white/60 font-bold tracking-wider uppercase">
             <TrendingUp size={12} className="shrink-0 text-[#39FF14]/60" aria-hidden="true" />
-            Volume = sum of pot sizes across {sessionCount} sessions.
+            Volume = sum of pot sizes across {sessionCount} {sessionCount === 1 ? "night" : "nights"}.
           </span>
           <span aria-hidden className="h-px flex-1 border-t border-dashed border-white/15" />
         </div>

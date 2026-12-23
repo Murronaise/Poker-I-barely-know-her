@@ -124,7 +124,7 @@ describe("computeAwards", () => {
     const a = get(games, "iron-man")!;
     expect(a.player).toBe("B");
     expect(a.stat).toBe("2 nights");
-    expect(a.detail).toBe("out of 3 games");
+    expect(a.detail).toBe("out of 3 nights");
   });
 
   it("rebuy royalty: totals, tie on money topped up, singular", () => {

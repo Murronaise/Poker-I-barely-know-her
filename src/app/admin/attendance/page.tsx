@@ -97,7 +97,7 @@ export default async function AdminAttendancePage({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <Stat
             icon={CalendarDays}
-            label="Games"
+            label="Nights"
             value={summary.games.toLocaleString()}
             accent="text-cyan-400"
             tone="border-cyan-400/20 bg-cyan-400/5"
@@ -174,7 +174,7 @@ export default async function AdminAttendancePage({
                     <p className="text-sm font-bold text-white truncate">{a.name}</p>
                     <p className="font-mono text-xs tabular-nums text-white/55">
                       <span className="uppercase tracking-widest text-white/50">Last played</span>{" "}
-                      {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "game" : "games"} total
+                      {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} total
                     </p>
                   </div>
                   <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 font-mono text-xs font-bold tabular-nums text-amber-300">
@@ -228,7 +228,7 @@ export default async function AdminAttendancePage({
                     />
                   </div>
                   <span className="w-24 text-right font-mono text-xs tabular-nums text-white/60 shrink-0">
-                    <span className="font-black text-white">{d.games}</span> {d.games === 1 ? "game" : "games"}
+                    <span className="font-black text-white">{d.games}</span> {d.games === 1 ? "night" : "nights"}
                     {d.games > 0 && <span className="block text-white/55">{d.avgPlayers.toFixed(1)} avg</span>}
                   </span>
                 </div>
@@ -242,13 +242,13 @@ export default async function AdminAttendancePage({
           <div className="flex items-center gap-2 border-b border-white/10 bg-black/30 px-4 py-2.5">
             <TrendingUp size={13} className="text-cyan-400" aria-hidden="true" />
             <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
-              Players per game, by month
+              Players per night, by month
             </h2>
           </div>
           <div className="p-4">
             {trend.length === 0 ? (
               <p className="py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
-                No games yet
+                No nights yet
               </p>
             ) : (
               <>
@@ -280,7 +280,7 @@ export default async function AdminAttendancePage({
                   ))}
                 </div>
                 <p className="text-xs text-white/60 mt-3">
-                  Bars are the average number of players per game; the small number underneath is how many games were played that month.
+                  Bars are the average number of players a night. The small number underneath is how many nights were played that month.
                 </p>
               </>
             )}

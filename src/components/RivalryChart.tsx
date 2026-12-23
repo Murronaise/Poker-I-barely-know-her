@@ -47,10 +47,10 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
   const last = data[data.length - 1];
   const chartSummary =
     games.length === 0
-      ? `No shared games yet between ${a} and ${b}.`
+      ? `No shared nights yet between ${a} and ${b}.`
       : last.a === last.b
-        ? `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared game${games.length === 1 ? "" : "s"}. Currently tied at ${formatCurrency(last.a, true)}.`
-        : `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared game${games.length === 1 ? "" : "s"}. ${
+        ? `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared night${games.length === 1 ? "" : "s"}. Currently tied at ${formatCurrency(last.a, true)}.`
+        : `Line chart of cumulative profit for ${a} and ${b} across ${games.length} shared night${games.length === 1 ? "" : "s"}. ${
             last.a > last.b ? a : b
           } currently leads by ${formatCurrency(Math.abs(last.a - last.b))}.`;
 
@@ -113,7 +113,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
                   style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
                 />
                 <p className="text-xs font-black tracking-widest uppercase text-white/60 mb-2">
-                  {p.n === 0 ? "Start" : `Game ${p.n} · ${p.date}`}
+                  {p.n === 0 ? "Start" : `Night ${p.n} · ${p.date}`}
                 </p>
                 <div className="flex flex-col gap-1">
                   {row(a, RIVAL_A_COLOR, p.a, p.aNet)}
