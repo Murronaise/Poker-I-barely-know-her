@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 14:30 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 15:10 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -53,12 +53,14 @@ The chance counts everyone still at the table, so it reads low until you tap −
 Undo after moving cards; covered cards; Hold'em; a player's own phone; 320, 360 and 412 wide; and
 animations off. **Not checked:** a real finger on a real phone.
 
-## Corner icons (5.16): waiting for Toby's yes
+## Corner icons (5.16): waiting for Toby to pick a look
 
 Toby liked "real things" best of three styles, then asked for better subjects, and for the titles and
 descriptions to be improved before the pictures. Both went over together on 23 December: new words for
-the tiles and awards, and thirty new pictures, shown on the app's real pages. **Nothing is built.**
-Every word, every picture, the measurements and a build plan: `docs/handoff/corner-icons/README.md`.
+the tiles and awards, and thirty hand-drawn pictures. Toby had nothing against the words but hoped for better
+pictures, and asked for ComfyUI. It's installed in `E:\ComfyUI`, works well, and made ten of the pictures in two
+looks, glossy 3D and realistic photo. **Nothing is built.** Every word, how to make the pictures, the
+measurements and a build plan: `docs/handoff/corner-icons/README.md`.
 
 ## Page slides (5.14, 2.12.202 and 2.12.203)
 
@@ -146,7 +148,7 @@ on the live site.
 ## Waiting on Toby
 
 - "Push it" for 2.12.204 and 2.12.205.
-- A yes to the new words and pictures (5.16), and whether the £ bucket Toby picked should stay.
+- Which look for the tile pictures (5.16): glossy 3D or realistic photo.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -172,7 +174,7 @@ on the live site.
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
 2. Once Toby says "push it", push 2.12.204 and 2.12.205 together, then check the live site signed out.
-3. Once Toby says yes to the new words and pictures, build them from `docs/handoff/corner-icons/README.md` as
+3. Once Toby picks a look, make the rest of the set, show it, then build it from `docs/handoff/corner-icons/README.md` as
    2.12.206. Ask before pushing.
 4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 

@@ -131,16 +131,47 @@ Hide the bottom bar before measuring, or it's counted as part of the tile.
 
 ## Better pictures: ComfyUI on Toby's computer
 
-- **Where:** `E:\ComfyUI`, the official Windows build, version 0.49.0. It runs only while it's being used, listens
-  only on this computer, and nothing is sent out. Deleting the folder removes it.
-- **The computer:** an RTX 3090 Ti with 24 GB, and 32 GB of ordinary memory.
-- **Model picked: Ming-Image-0.2-Design** (MIT licence). Made for design work, and its pictures can have a real
-  see-through background if the prompt starts with "RGBA, 4-channel, transparent background". 12 steps, CFG 1,
-  euler and simple. ComfyUI's guide: https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design
+Installed with Toby's yes on 23 December, and far better than the drawings here.
+
+- **Where:** `E:\ComfyUI`, the official Windows build, version 0.49.0. It listens only on this computer and nothing
+  is sent out. Deleting the folder removes it all, model included.
+- **The computer:** an RTX 3090 Ti with 24 GB. A picture takes about 10 seconds at 1024 by 1024.
+- **Start it** from `E:\ComfyUI\ComfyUI_windows_portable` (stop it when finished, as it holds about 20 GB of the
+  graphics card's memory):
+  `python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --disable-auto-launch --disable-api-nodes --listen 127.0.0.1 --port 8188`
+- **Model: Ming-Image-0.2-Design** (MIT licence), the three files from `Comfy-Org/Ming-Image` on Hugging Face. Its
+  backgrounds really are see-through when the prompt starts with "RGBA, 4-channel, transparent background".
+  12 steps, CFG 1, euler and simple. ComfyUI's guide:
+  https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design
+- **Scripts here:** `make.py` holds every picture's description and the looks, and asks ComfyUI for them. `finish.py`
+  cleans the edges, trims and shrinks. `compare.py` lays them side by side on the tiles' colours.
 - **Ruled out for their licences.** Qwen-Image-2.1: "research or evaluation purposes only". MiniMax-H3-Image: not
   licensed for the UK. FLUX.3 klein: needs an account and its own terms.
-- **If Ming isn't good enough:** MOSS-Image (Apache 2.0), with BiRefNet-V2 (MIT) to cut out the background.
-- Banknotes should be made up, never copies of real ones.
+- **If Ming can't manage one:** MOSS-Image (Apache 2.0), with BiRefNet-V2 (MIT) to cut out the background. Ask
+  Toby before downloading either.
+
+**Learnt so far**
+
+- Don't mention coloured light at all. "Rim light" painted the side of a pizza box pink and gave a wallet a metal
+  frame, and "glow" left coloured smudges beside things.
+- Say "3D render", never "icon", or it puts everything on a rounded square like an app button.
+- About one picture in ten comes back with a solid background. Make two or three of each and pick.
+- Always say the player is a middle-aged adult. Left to itself it drew a child, which is wrong for a poker app.
+- Ask for "invented banknotes with a large plain £ sign", or it draws American dollars. Never copy real notes.
+- Every picture needs checking by eye: number of cards, fingers, spelling, the right suits.
+
+**Two looks went to Toby on 23 December,** ten pictures each, on the app's real tiles: "glossy 3D" (my pick, as it's
+brighter and easier to read on a phone) and "realistic photo". The whole of Home was shown in glossy.
+
+Picked so far, glossy, by seed: safe 4, lamp 3, shades 4, summit 7, moth 4, pizza 9, hourglass 7, sleeve 7, house 9,
+gremlin 9, printer 8, pit 8, chair 13, jolt 8. Photo: all ten are seed 7. The full-size originals are in
+`E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.
+
+**Measured** again with the glossy pictures on Home, Stats and Past Sessions, at the same seven sizes: every word passes.
+
+**Putting them in the app:** save as WebP about 400px wide, roughly 20 to 40 KB each. The full-size pictures are 250 to 400 KB
+each, far too heavy for a phone. The three with real numbers (`chairs`, `rack`, `stamps`) need their parts made
+separately (one chair, one stack, one stamp) and put together by the component.
 
 ## Drawing rules
 
