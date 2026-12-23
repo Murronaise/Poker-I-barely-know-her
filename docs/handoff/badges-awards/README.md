@@ -99,7 +99,8 @@ loses one. Never change an id: alerts and celebrations already sent are remember
 ## Drawing pictures on the server
 
 Phones only open the share sheet within a few seconds of a tap, so the picture has to be quick. The first version took 3.9
-seconds on this computer. It takes 0.75 now, the same as the plain list it replaced. The live site is about three times slower.
+seconds on this computer. It takes 0.75 now, the same as the plain list it replaced. The live site is about three times slower:
+about two seconds for either picture, measured on 23 December.
 
 - **Slow, measured:** blurs (text and box shadows), `overflow: hidden`, CSS gradients, masks and clip paths. Each one repaints
   the whole picture.

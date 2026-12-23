@@ -1,12 +1,15 @@
-# Handoff — 23 December 2026, about 17:40 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 17:50 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.206, pushed to `main` on 23 December at 15:38 UTC (`bd2780f`), after Toby said "Push it".
-  It carries the table looks (2.12.204), the Hand Helper changes (2.12.205) and the new pictures and words
-  (2.12.206). No database change. Checked live on a pretend phone, signed out: all 30 fixed pages answer, all 48
-  pictures and 21 table-look files load, and Home, Stats, Past Sessions and a leaderboard look right with no
-  page errors. The table looks, the Hand Helper and logged-in pages were only checked on the private copy.
+- Live site: version 2.12.208, pushed to `main` on 23 December at 17:35 UTC (`93f4a46`), after Toby said "Push it".
+  It carries the badges and awards (2.12.208), nights counted as nights (2.12.207) and a fix for missing pictures
+  (under "What went live"). No database change. Checked live, signed out: all 30 fixed pages answer and all 76 pictures
+  load. On a pretend phone, a player's badges and a badge's pop-up, the 2026 and Q2 awards, the night of 4 December
+  and What's new look right with no page errors. The awards pictures for WhatsApp draw in about two seconds.
+  Logged-in pages, and the badges at the end of a game, were only checked on the private copy.
+- 2.12.204 to 2.12.206 (table looks, Hand Helper, new pictures and words) went live the same day at 15:38 UTC
+  (`bd2780f`). The table looks, the Hand Helper and logged-in pages were only checked on the private copy.
 - The page slides (2.12.203) went live the same day at 11:59 UTC (`7648f58`), after Toby
   tried the page slides on a real phone and said "Smooth, switch on". It gives the slides to everyone.
   Checked live on a pretend phone, signed out: all 30 fixed pages answer, a player slides in and opens
@@ -25,15 +28,16 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: 2.12.207 and 2.12.208. Both need Toby's "push it". Neither changes the database.
+On `december-improvements`, **not pushed**: 2.12.209, two small fixes found while checking the live site. It needs
+Toby's "push it". No database change.
 
-**2.12.208** is the badges and awards, below. **2.12.207:** Players, Rivals, Stats, Attendance and the shared pictures still
-counted games or sessions; they count nights now. "Game" stays for the thing you start, settle or delete.
+- A pop-up opened with a keyboard no longer gets a square green box round all of it. `globals.css` leaves anything with
+  `tabindex="-1"` out of the focus ring. Buttons, links, badges and text boxes keep theirs.
+- The rivals picture for sharing puts the leader's number first ("Toby leads 4–3", not "3–4").
 
-There's also a fix with no line in What's new. The rule telling phones to keep a
-picture for a week also covers a picture that isn't there (on the live site only, not on the private copy). So one asked
-for in the few seconds while a new version goes live could have stayed missing for a week. Phones now check again after
-an hour, for `/pictures` and `/looks` (`next.config.ts`).
+**In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It has its own
+branch and its own worktree beside this folder, and will be 2.12.210. Nothing from it is merged. Toby needs to approve its
+before and after pictures, then say "push it".
 
 ## Badges and awards (5.17, 2.12.208)
 
@@ -42,7 +46,8 @@ seven yearly awards (Felt Collector is now Bust of the Year). A cabinet on each 
 belts and cups for the quarters and years won, and a proper awards poster for WhatsApp. Everything about it, with what was
 checked: `docs/handoff/badges-awards/README.md`.
 
-**Worth having live before the new year,** when the 2026 awards and the last quarter's results get shared.
+Live since 23 December, in time for the new year, when the 2026 awards and the last quarter's results get shared.
+**Not checked:** a real phone, an iPhone, or WhatsApp itself.
 
 It also fixes the share buttons. A result that had been corrected could still go out with the old numbers for up to a day,
 and a slow signal made sharing fail.
@@ -154,6 +159,14 @@ people's alerts write to it (`/api/rsvp/quick`).
 - **2.12.201** Players and Leaderboards open at the top of their page on every phone.
 - **2.12.202** Page slides, for hosts only at first. More above.
 - **2.12.203** Page slides for everyone. Home and a night's page no longer jump on the way back.
+- **2.12.204** Table looks, **2.12.205** the Hand Helper, **2.12.206** new pictures and words. More above.
+- **2.12.207** Players, Rivals, Stats, Attendance and the shared pictures count nights, not games or sessions. "Game" stays
+  for the thing you start, settle or delete.
+- **2.12.208** Badges and awards. More above.
+- With 2.12.208, but not in What's new: the rule telling phones to keep a picture for a week also covered a picture that
+  isn't there (on the live site only, not on the private copy). So one asked for in the few seconds while a new version
+  goes live could have stayed missing for a week. Phones now check again after an hour, for `/pictures` and `/looks`
+  (`next.config.ts`).
 
 ## How invites fit together (5.9 and 5.12)
 
@@ -180,7 +193,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.207 and 2.12.208.
+- "Push it" for 2.12.209.
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -207,9 +220,10 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Send 2.12.207 and 2.12.208 out when Toby says so, before the new year if possible. Then check the live site: a player's
-   cabinet, `/recap/2026#awards`, and both pictures (`/api/share/awards/2026`, `/api/share/wrap/2026/q2`).
-3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+2. Send 2.12.209 out when Toby says so. Then check a badge's pop-up and `/api/share/rivalry?a=Kai&b=Toby` on the live site.
+3. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
+   and a profit. That's the first time the new awards go out, so ask Toby how they looked.
+4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
@@ -225,8 +239,11 @@ on the live site.
   23 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
   Never add a pretend answer to the live calendar.
 - **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
-  host opens the page. Don't redraw it on every change. The results poster takes 12 to 13 seconds on the live site.
+  host opens the page. Don't redraw it on every change. The results poster takes 12 to 13 seconds on the live site
+  (another session is on it).
   `docs/handoff/badges-awards/README.md` says what makes them slow, and how the awards one was made quick.
+- **The live site names its styles differently** from a `--webpack` build (`x2R3yq_shelf`, not `Shelf_shelf__…`), because
+  Vercel runs plain `next build`. A check that looks for `[class*="Shelf_item"]` finds nothing there. Use `[class*="_item"]`.
 - **Badge ids don't always match their names** (`centurion` is Silver Jubilee, `marathon-man` is Centurion). Never change
   an id: alerts and celebrations already sent are remembered by it.
 - A second pop-up covers the first one's Undo. Give pop-ups about the same thing one `id`, and set
