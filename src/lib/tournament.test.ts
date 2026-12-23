@@ -12,6 +12,7 @@ import {
   knockOut,
   levelNumber,
   levelsForNight,
+  moneyOf,
   ordinal,
   parseSavedTournament,
   parseTournament,
@@ -211,5 +212,18 @@ describe("saving and sending", () => {
     expect(saved.places[0]).toEqual({ name: "Harriet", place: 1, knockOuts: 3 });
     expect(parseSavedTournament(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
     for (const bad of [null, undefined, {}, { places: [] }, { places: [{ name: "Pat" }] }]) expect(parseSavedTournament(bad)).toBeNull();
+  });
+});
+
+describe("money for the other screens", () => {
+  it("leaves the cash-out empty while someone's still playing", () => {
+    const m = moneyOf(early, EIGHT);
+    expect(m.get("Sam")).toEqual({ buyIn: 50, cashOut: null });
+    expect(m.get("Kit")).toEqual({ buyIn: 25, cashOut: 0 });
+  });
+  it("balances at the end", () => {
+    const m = [...moneyOf(night, EIGHT).values()];
+    expect(m.reduce((s, x) => s + x.buyIn, 0)).toBe(225);
+    expect(m.reduce((s, x) => s + (x.cashOut ?? 0), 0)).toBe(225);
   });
 });

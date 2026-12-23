@@ -41,8 +41,10 @@ export function useBlindScheduleTimer(params: {
   initialMinutes: number;
   addEvent: (ev: Omit<GameEvent, "id" | "ts">, ts?: Date) => number;
   showUndoBanner: (message: string, onUndo: () => void) => void;
+  /** How to write a blind: pounds, unless it's a tournament, where they're chips. */
+  blindWords?: (n: number) => string;
 }) {
-  const { restored, scheduleParam, sbQuery, bbQuery, initialMinutes, addEvent, showUndoBanner } = params;
+  const { restored, scheduleParam, sbQuery, bbQuery, initialMinutes, addEvent, showUndoBanner, blindWords = formatMoney } = params;
 
   // Blind schedule (src/lib/blind-schedule.ts). A restored game keeps
   // whatever it had (none, for games from older builds); a fresh one reads
@@ -148,7 +150,7 @@ export function useBlindScheduleTimer(params: {
     if (r.steps.length === 0) {
       // The schedule has run out: the level on the table (blinds and length
       // as they are now) just goes round again. Nothing new to log.
-      toast(`Final level again — blinds stay ${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}`, {
+      toast(`Final level again — blinds stay ${blindWords(smallBlind)} / ${blindWords(bigBlind)}`, {
         duration: 6000,
       });
       return;
@@ -159,9 +161,9 @@ export function useBlindScheduleTimer(params: {
     setBlindLevel(r.blindLevel);
     setMaxTime(level.minutes * 60);
     for (const step of r.steps) {
-      addEvent({ type: "level", label: stepLabel(step, formatMoney) }, new Date(step.startedAt));
+      addEvent({ type: "level", label: stepLabel(step, blindWords) }, new Date(step.startedAt));
     }
-    const blinds = `${formatMoney(level.sb)} / ${formatMoney(level.bb)}`;
+    const blinds = `${blindWords(level.sb)} / ${blindWords(level.bb)}`;
     const lateMin = r.steps.length > 0 ? Math.floor((at - r.steps[0].startedAt) / 60_000) : 0;
     const missed = r.steps.length > 1 || lateMin >= 1;
     if (missed) {
@@ -272,10 +274,10 @@ export function useBlindScheduleTimer(params: {
     setBigBlind(nextBb);
     loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
-    toast.success(`Level up — blinds now ${formatMoney(nextSb)} / ${formatMoney(nextBb)}`);
+    toast.success(`Level up — blinds now ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
     addEvent({
       type: "level",
-      label: `Level ${blindLevel + 1} · ${formatMoney(nextSb)}/${formatMoney(nextBb)}`,
+      label: `Level ${blindLevel + 1} · ${blindWords(nextSb)}/${blindWords(nextBb)}`,
     });
   };
 
@@ -356,8 +358,8 @@ export function useBlindScheduleTimer(params: {
       });
     }
     setShowConfig(false);
-    toast.success(`Level advanced — now ${formatMoney(sb)} / ${formatMoney(bb)}`);
-    addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${formatMoney(sb)}/${formatMoney(bb)}` });
+    toast.success(`Level advanced — now ${blindWords(sb)} / ${blindWords(bb)}`);
+    addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${blindWords(sb)}/${blindWords(bb)}` });
   };
 
   const formatTime = (seconds: number) => {

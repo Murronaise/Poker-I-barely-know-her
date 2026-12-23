@@ -304,3 +304,30 @@ export function decodeTournamentParam(param: string | null | undefined): Tournam
   const [prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces] = parts.map(Number);
   return parseTournament({ prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces, knockOuts: [] });
 }
+
+/**
+ * Each player's money, as every other screen expects it: in pounds, buy-in and
+ * cash-out. Someone still playing has no cash-out yet; someone out has what
+ * they've won so far.
+ */
+export function moneyOf(t: TournamentState, players: readonly string[]): Map<string, { buyIn: number; cashOut: number | null }> {
+  const results = tournamentResults(t, players);
+  const left = new Set(stillIn(t, players));
+  const bounties = bountiesWon(t);
+  const prizes = prizesFor(prizePool(t, players), t.paidPlaces, players.length);
+  const places = new Map(finishedPlaces(t, players).map((p) => [p.name, p.place]));
+  return new Map(
+    players.map((name) => {
+      const done = results?.find((r) => r.name === name);
+      const won = done
+        ? done.prizePence + done.bountyPence
+        : left.has(name)
+          ? null
+          : (prizes[(places.get(name) ?? 0) - 1] ?? 0) + (bounties.get(name) ?? 0);
+      return [name, { buyIn: (entriesOf(t, name) * entryPence(t)) / 100, cashOut: won === null ? null : won / 100 }];
+    }),
+  );
+}
+
+/** Blinds in chips: "1,000 / 2,000". */
+export const chipWords = (n: number): string => n.toLocaleString("en-GB");

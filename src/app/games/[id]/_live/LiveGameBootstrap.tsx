@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   clearLiveGameId,
@@ -24,7 +26,11 @@ import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
 import LoadingSession from "./LoadingSession";
+import { decodeTournamentParam } from "@/lib/tournament";
 import { FinishedGameScreen } from "./ResultsScreen";
+
+// Only fetched on a tournament night, so a cash game loads no more than before.
+const TournamentBoard = dynamic(() => import("./TournamentBoard"), { loading: () => <LoadingSession /> });
 
 const CONFLICT_TOAST_ID = "live-game-conflict";
 
@@ -45,6 +51,7 @@ type Boot =
  *    fall back to the URL params for a brand-new game.
  */
 export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
+  const tournamentParam = useSearchParams().get("tournament");
   const [initialLocal] = useState(() => loadLiveGameState(gameId));
   const [boot, setBoot] = useState<Boot>(() =>
     initialLocal
@@ -186,6 +193,9 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
 
   if (boot.phase === "loading") return <LoadingSession />;
   if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} />;
+  // A tournament has a table of its own, on the same saving and syncing.
+  const cup = boot.snapshot ? boot.snapshot.tournament : decodeTournamentParam(tournamentParam);
+  if (cup) return <TournamentBoard key={boot.key} gameId={gameId} setup={cup} restored={boot.snapshot} sync={sync} />;
   return (
     <LiveGameBoard
       key={boot.key}
