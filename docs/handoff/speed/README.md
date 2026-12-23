@@ -51,7 +51,18 @@ other or side by side, two or three goes each.
 
 No quicker: Home's other words (2 s), a night's page, and tapping a player, Polls or Me.
 
-**Not measured:** a real phone, an iPhone, or the live site with these changes.
+**On the live site**, the same pretend phone, 2.12.209 against 2.12.212, two goes each:
+
+| | Before | After |
+|---|---|---|
+| First sign of anything, first visit (Home, Games, Players) | 1.6 to 2.3 s | 0.9 to 1.1 s |
+| First sign of anything, later visits | 0.5 to 0.9 s | 0.3 s |
+| Home's biggest piece there, later visits | 2.2 s | 0.5 s |
+| The results picture for WhatsApp | 12 to 13 s | 2 to 4 s |
+
+Home's own start-up work is about the same as it was (0.8 to 1 second of being too busy to answer a tap).
+
+**Not measured:** a real phone, or an iPhone.
 
 ## Rules to keep it this way
 

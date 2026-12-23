@@ -1,8 +1,12 @@
-# Handoff — 23 December 2026, about 19:30 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 19:50 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.209, pushed to `main` on 23 December at 17:44 UTC (`f680f2e`), after Toby said "Push it".
+- Live site: version 2.12.212, pushed to `main` on 23 December at 19:42 UTC (`87f512c`), after Toby said "Push it".
+  It carries 2.12.210 and 2.12.211 too. No database change. Checked live, signed out: all 30 fixed pages answer, the timer
+  addresses still refuse strangers, 11 pages on a pretend phone have no errors, missing pictures or jumping, the leaderboards
+  slide to the middle, the next game is in Home's own page, and after 40 seconds only the festive lights still move.
+- 2.12.209 went live the same day at 17:44 UTC (`f680f2e`), after Toby said "Push it".
   Two small fixes, no database change. A pop-up opened with a keyboard no longer gets a square green box round all of it
   (`globals.css` leaves anything with `tabindex="-1"` out of the focus ring). The rivals picture for sharing puts the
   leader's number first ("Toby leads 4–3", not "3–4"). Both checked live, signed out, and all 30 fixed pages answer.
@@ -30,9 +34,7 @@
   no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
 
-## Saved, not live yet
-
-On `december-improvements`, waiting for Toby's "push it". No database change in either.
+## Just gone live: 2.12.210, 2.12.211 and 2.12.212
 
 - **2.12.211, leaderboards that slide, and ease of use** (5.18). The chosen leaderboard stays in the middle of the strip, the
   boards can be swiped, and changing board is instant (`src/app/leaderboards/Boards.tsx`, `src/components/EdgeFadeRow.tsx`).
@@ -40,17 +42,14 @@ On `december-improvements`, waiting for Toby's "push it". No database change in 
 - **2.12.212, speed** (3.4). Before and after figures, how it works and the rules that keep it quick:
   `docs/handoff/speed/README.md`. Home no longer jumps when you're logged in. It also gives the glow behind the money in "Your
   game" on Home its room back: it was cut off square.
+- **2.12.210, the results picture for WhatsApp**, made in another session. It took 12 to 13 seconds on the live site and now
+  takes 2 to 4, and looks the same. How: `docs/handoff/badges-awards/README.md`. Two older faults in it are left: with two
+  winners the green light falls between them, and with seven or more the bottom card runs off the page.
 
-**Checked on the private copy, both together:** 1,248 tests, types, lint (the 15 old warnings) and the build. The leaderboards
+**Checked on the private copy, all together:** 1,255 tests, types, lint (the 15 old warnings) and the build. The leaderboards
 (28 checks), the live table as the host (13), the end-game box, a player's pages (19), a whole invite from the card to the
 first vote, Home with the database failing, animations off, and what every page sends before its code arrives.
 **Not checked:** a real phone, an iPhone, or logged-in pages on the live site.
-
-**In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It's finished on its own
-branch, `quick-results-poster` (2.12.210), and draws in about 1 second here instead of 5 to 6. Not merged: that waits for
-Toby's "push it". Checked again from here, together with 2.12.211 and 2.12.212 on the private copy: four nights' pictures
-look the same as the old ones dot by dot, the 2026 awards picture is identical, and the poll picture is a second quicker.
-It joins `december-improvements` cleanly except for the top of `src/lib/changelog.ts`: keep every entry, in number order.
 
 ## The new look (5.20): waiting for Toby to pick a direction
 
@@ -198,7 +197,8 @@ people's alerts write to it (`/api/rsvp/quick`).
   for the thing you start, settle or delete.
 - **2.12.208** Badges and awards. More above.
 - **2.12.209** No green box round pop-ups, and the rivals picture's score the right way round.
-- **2.12.211** and **2.12.212** aren't live yet. More above.
+- **2.12.210** the quicker results picture, **2.12.211** leaderboards that slide and an ease-of-use pass, **2.12.212** speed.
+  More above.
 - With 2.12.208, but not in What's new: the rule telling phones to keep a picture for a week also covered a picture that
   isn't there (on the live site only, not on the private copy). So one asked for in the few seconds while a new version
   goes live could have stayed missing for a week. Phones now check again after an hour, for `/pictures` and `/looks`
@@ -229,7 +229,6 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.210, 2.12.211 and 2.12.212.
 - Which way to go with the new look, and whether everyone's happy with their portrait being shown big (the demo's README says why).
 - Share to TV: the TV's make and year, and iPhone or Android.
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
@@ -258,9 +257,8 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. When Toby says "push it": scan what's going out for anything private, push, then check the live site.
-3. If that yes covers the results picture: bring `quick-results-poster` into `december-improvements` first (both add an entry
-   at the top of `src/lib/changelog.ts`, so keep both), and run every check before pushing.
+2. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
+3. If Toby gives the TV's make and year, and iPhone or Android: `docs/handoff/share-to-tv/README.md`. There's a card for it.
 4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
 5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
@@ -278,9 +276,8 @@ on the live site.
   hasn't said no. If nights in a weekend are level, the later one wins. On the morning of
   23 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
   Never add a pretend answer to the live calendar.
-- **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
-  host opens the page. Don't redraw it on every change. The results poster takes 12 to 13 seconds on the live site
-  (another session is on it).
+- **The poll poster is slow to draw** (about four seconds here, ten on the live site) and Polls draws it whenever a
+  host opens the page. Don't redraw it on every change.
   `docs/handoff/badges-awards/README.md` says what makes them slow, and how the awards one was made quick.
 - **The live site names its styles differently** from a `--webpack` build (`x2R3yq_shelf`, not `Shelf_shelf__…`), because
   Vercel runs plain `next build`. A check that looks for `[class*="Shelf_item"]` finds nothing there. Use `[class*="_item"]`.
@@ -336,7 +333,7 @@ on the live site.
 
 - `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
   it points at this folder's own.
-- `../wt-results-poster` belongs to the results-picture session until its branch is merged.
+- `../wt-results-poster` (branch `quick-results-poster`) is merged and live, so it can go too, once its session is archived.
 - Work is on `december-improvements`; move local `main` up to it before pushing.
   `visual-round-2` is merged.
 - The eight older worktrees under `.claude/worktrees/` were removed on 22 December with Toby's

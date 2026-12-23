@@ -109,7 +109,7 @@ about two seconds for either picture, measured on 23 December.
 - **WebP comes out blank**, so the eight award pictures have PNG copies in `src/lib/share-pictures`. `export.py` makes both.
 - One award goes right across, then pairs. It's 1080 wide and never taller than 1350, the tallest WhatsApp shows whole.
 - **The results poster** (`/api/share/game-poster`) had the same treatment in 2.12.210. It took 12 to 13 seconds on the live
-  site and 6 to 7 here. It takes about 1 here now, and looks the same: checked against 14 made-up nights, pixel by pixel.
+  site and 6 to 7 here. It takes 2 to 4 there now, and about 1 here, and looks the same: checked against 14 made-up nights, pixel by pixel.
   `src/lib/soft-glow.tsx` makes a blur's glow or shadow out of gradients.
 - **The poll poster** (`/api/share/poll-poster`) shares the results poster's background, so it's a little quicker. It still takes
   about 6 seconds here, because its four date tiles have real blurs of their own.
