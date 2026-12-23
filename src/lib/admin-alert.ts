@@ -25,13 +25,13 @@ export async function resolveAdminUserIds(): Promise<string[]> {
  * Push a short alert to every admin's subscribed devices. Never throws — a
  * failed alert must not block the error response it's reported alongside.
  */
-export async function alertAdmins(title: string, body: string): Promise<PushResult> {
+export async function alertAdmins(title: string, body: string, url = "/admin"): Promise<PushResult> {
   try {
     const adminIds = await resolveAdminUserIds();
     if (adminIds.length === 0) {
       return { sent: 0, errors: ["admin-alert: no admin accounts found"] };
     }
-    return await sendWebPushToUsers(adminIds, { title, body, url: "/admin" });
+    return await sendWebPushToUsers(adminIds, { title, body, url });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[admin-alert] failed:", message);

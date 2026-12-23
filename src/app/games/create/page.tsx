@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ClipboardList, History, ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { getVenue, setVenue, DEFAULT_VENUE, getBlindTemplates, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -16,6 +17,7 @@ import BackLink from "@/components/BackLink";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
 import { getLastGameSetup, matchRoster, saveLastGameSetup, type LastGameSetup } from "@/lib/last-game-setup";
+import { loadRememberedChipSet, rememberChipSet, type ChipDenom } from "@/lib/chip-count";
 import { formatMoney } from "@/lib/money";
 import { gameDateKey, todayUk } from "@/lib/format";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
@@ -31,6 +33,8 @@ import {
   type BlindLevel,
   type ScheduleConfig,
 } from "@/lib/blind-schedule";
+
+const ChipsToHandOutSheet = dynamic(() => import("@/components/host-tools/ChipsToHandOutSheet"), { ssr: false });
 
 // How the group's nights normally start.
 const USUAL = { sb: 0.1, bb: 0.2, timer: 60, buyIn: 25 };
@@ -187,6 +191,8 @@ export default function CreateGamePage() {
   // Default buy-in applied to every selected player on game start. 0 means
   // "leave blank, players type their own buy-in on the spreadsheet."
   const [defaultBuyIn, setDefaultBuyIn] = useState<number>(USUAL.buyIn);
+  /** The chip values while "Chips to hand out" is open. */
+  const [handOutSet, setHandOutSet] = useState<ChipDenom[] | null>(null);
   // Venue defaults to whatever the user last saved (or "Toby's House" on first
   // run). Read lazily so SSR markup matches client.
   const [venue, setVenueState] = useState<string>(() =>
@@ -523,8 +529,27 @@ export default function CreateGamePage() {
 
         <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />
 
-        <BuyInStep defaultBuyIn={defaultBuyIn} setDefaultBuyIn={setDefaultBuyIn} />
+        <BuyInStep
+          defaultBuyIn={defaultBuyIn}
+          setDefaultBuyIn={setDefaultBuyIn}
+          onHandOut={() => setHandOutSet(loadRememberedChipSet())}
+        />
       </div>
+
+      <AnimatePresence>
+        {handOutSet && (
+          <ChipsToHandOutSheet
+            chipSet={handOutSet}
+            onChipSetChange={(set) => {
+              rememberChipSet(set);
+              setHandOutSet(set);
+            }}
+            amounts={[defaultBuyIn]}
+            players={selectedPlayers.length || 8}
+            onClose={() => setHandOutSet(null)}
+          />
+        )}
+      </AnimatePresence>
 
       <BlindScheduleEditor
         step={6}

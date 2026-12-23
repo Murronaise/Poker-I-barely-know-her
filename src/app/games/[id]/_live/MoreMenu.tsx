@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, BookOpen, Coins, Crown, MonitorPlay, MoreHorizontal, Palette, Spade, Undo2, UserPlus } from "lucide-react";
+import { Armchair, ArrowUp, BookOpen, Coins, Crown, HandCoins, Layers, MonitorPlay, MoreHorizontal, Palette, Spade, Undo2, UserPlus } from "lucide-react";
 
 export default function MoreMenu({
   expired,
@@ -25,6 +25,8 @@ export default function MoreMenu({
   onLook,
   onHandHelper,
   onWhoWins,
+  onSidePots,
+  onHandOut,
 }: {
   /** Next Level only makes sense once the current level has run out. */
   expired: boolean;
@@ -38,6 +40,8 @@ export default function MoreMenu({
   onLook: () => void;
   onHandHelper: () => void;
   onWhoWins: () => void;
+  onSidePots: () => void;
+  onHandOut: () => void;
 }) {
   // Where the menu goes on the page, just under the button; null = shut.
   const [at, setAt] = useState<{ top: number; right: number; maxHeight: number } | null>(null);
@@ -157,11 +161,17 @@ export default function MoreMenu({
               <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
                 <span className={well}><Coins size={14} className="text-white/60" /></span> Count chips
               </button>
+              <button type="button" role="menuitem" onClick={pick(onHandOut)} className={item}>
+                <span className={well}><HandCoins size={14} className="text-white/60" /></span> Chips to hand out
+              </button>
               <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
                 <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
               </button>
               <button type="button" role="menuitem" onClick={pick(onWhoWins)} className={item}>
                 <span className={well}><Crown size={14} className="text-amber-300" /></span> Who wins?
+              </button>
+              <button type="button" role="menuitem" onClick={pick(onSidePots)} className={item}>
+                <span className={well}><Layers size={14} className="text-amber-300" /></span> Side pots
               </button>
               <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
                 <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player

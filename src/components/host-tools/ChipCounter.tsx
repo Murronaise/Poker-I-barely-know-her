@@ -9,10 +9,12 @@ import {
   CHIP_COLOURS,
   DEFAULT_CHIP_SET,
   formatPence,
+  cashOutFor,
   hasCounts,
   newDenomId,
   hasRememberedChipSet,
   rememberChipSet,
+  repriceCounts,
   stackPence,
   toPence,
   type ChipCountState,
@@ -125,8 +127,8 @@ export function ChipBalanceFlag({
   );
 }
 
-/** Chip values editor. Edits apply to this game and are remembered. */
-function ChipSetEditor({
+/** Chip values editor. Edits apply to this game and are remembered. Shared with ChipsToHandOutSheet. */
+export function ChipSetEditor({
   set,
   onChange,
 }: {
@@ -316,9 +318,6 @@ export default function ChipCounter({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const cashOutFor = (set: ChipDenom[], row: Record<string, number> | undefined) =>
-    hasCounts(row) ? stackPence(set, row) / 100 : null;
-
   const setCount = (name: string, id: string, n: number | undefined) => {
     const row = { ...(state.counts[name] ?? {}) };
     if (n === undefined) delete row[id];
@@ -330,16 +329,8 @@ export default function ChipCounter({
 
   const setChipSet = (set: ChipDenom[]) => {
     rememberChipSet(set);
-    // Counts for a removed chip go with it; everyone counted is re-priced.
-    const ids = new Set(set.map((d) => d.id));
-    const counts: ChipCountState["counts"] = {};
-    const cashOuts: Record<string, number | null> = {};
-    for (const [name, row] of Object.entries(state.counts)) {
-      const kept = Object.fromEntries(Object.entries(row).filter(([id]) => ids.has(id)));
-      if (hasCounts(kept)) counts[name] = kept;
-      cashOuts[name] = cashOutFor(set, kept);
-    }
-    onChange({ set, counts }, cashOuts);
+    const next = repriceCounts(state, set);
+    onChange(next.state, next.cashOuts);
   };
 
   const clearPlayer = (name: string) => {
