@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 17:50 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 19:30 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -32,11 +32,45 @@
 
 ## Saved, not live yet
 
-Nothing on `december-improvements` but these notes.
+On `december-improvements`, waiting for Toby's "push it". No database change in either.
 
-**In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It has its own
-branch and its own worktree beside this folder, and will be 2.12.210. Nothing from it is merged. Toby needs to approve its
-before and after pictures, then say "push it".
+- **2.12.211, leaderboards that slide, and ease of use** (5.18). The chosen leaderboard stays in the middle of the strip, the
+  boards can be swiped, and changing board is instant (`src/app/leaderboards/Boards.tsx`, `src/components/EdgeFadeRow.tsx`).
+  Plus the fixes from walking through the app as a player and as the host; the full list is in What's new.
+- **2.12.212, speed** (3.4). Before and after figures, how it works and the rules that keep it quick:
+  `docs/handoff/speed/README.md`. Home no longer jumps when you're logged in. It also gives the glow behind the money in "Your
+  game" on Home its room back: it was cut off square.
+
+**Checked on the private copy, both together:** 1,248 tests, types, lint (the 15 old warnings) and the build. The leaderboards
+(28 checks), the live table as the host (13), the end-game box, a player's pages (19), a whole invite from the card to the
+first vote, Home with the database failing, animations off, and what every page sends before its code arrives.
+**Not checked:** a real phone, an iPhone, or logged-in pages on the live site.
+
+**In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It's finished on its own
+branch, `quick-results-poster` (2.12.210), and draws in about 1 second here instead of 6 to 7. Not merged. Toby needs to say
+its before and after pictures look right, then "push it". When merging, both sides add to the top of
+`src/lib/changelog.ts`: keep every entry, in number order.
+
+## The new look (5.20): waiting for Toby to pick a direction
+
+Toby, 23 December: "We want the app to have a clean polished look, consistent styling, good performance and attention
+grabbing. Think outside of the box on this, I'm not restricting you on changes. What do you think would be best, not matter
+how big the task is."
+
+- **A working demo was sent to Toby.** The files, how they were made, the design rules and the five helpers' reports are in
+  `new-look-demo`, beside this folder. Start with its `README.md`. **Never move it into this project:** the project is
+  public, and the demo has players' portraits and results in it.
+- **The idea:** the app opens on a film poster for whatever's happening (a quiet week, who's in, the game, the morning
+  after), with the portraits as the cast. One set of lettering, one green, no boxes inside boxes.
+- **Why:** the design count found 28 text sizes, 94 looks for a card, 76 for a button and 20 page headers on 23 pages.
+- **Five steps**, each live on its own: Home for hosts only at first, then Players and leaderboards, Nights, the TV and shared
+  pictures, and last the live table and taking out the old pages (old links must keep working).
+- Don't build any of it until Toby says so.
+
+## Share to TV (5.19): waiting for Toby
+
+Why it fails and what would work: `docs/handoff/share-to-tv/README.md`. It needs a yes, the TV's make and year, and whether the
+phone running the game is an iPhone or Android. It adds a database table, so that needs its own yes.
 
 ## Badges and awards (5.17, 2.12.208)
 
@@ -163,6 +197,7 @@ people's alerts write to it (`/api/rsvp/quick`).
   for the thing you start, settle or delete.
 - **2.12.208** Badges and awards. More above.
 - **2.12.209** No green box round pop-ups, and the rivals picture's score the right way round.
+- **2.12.211** and **2.12.212** aren't live yet. More above.
 - With 2.12.208, but not in What's new: the rule telling phones to keep a picture for a week also covered a picture that
   isn't there (on the live site only, not on the private copy). So one asked for in the few seconds while a new version
   goes live could have stayed missing for a week. Phones now check again after an hour, for `/pictures` and `/looks`
@@ -193,7 +228,10 @@ on the live site.
 
 ## Waiting on Toby
 
-- Approving the quicker results picture, once its session shows the before and after.
+- "Push it" for 2.12.211 and 2.12.212.
+- Which way to go with the new look, and whether everyone's happy with their portrait being shown big (the demo's README says why).
+- Share to TV: the TV's make and year, and iPhone or Android.
+- Saying the quicker results picture looks right (its before and after pictures have been sent).
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -220,11 +258,12 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Once Toby approves the results picture: bring `quick-results-poster` into `december-improvements` (both add an entry at the
+2. When Toby says "push it": scan what's going out for anything private, push, then check the live site.
+3. Once Toby approves the results picture: bring `quick-results-poster` into `december-improvements` (both add an entry at the
    top of `src/lib/changelog.ts`, so keep both), run every check, and push when Toby says so.
-3. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
+4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
-4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
@@ -295,6 +334,9 @@ on the live site.
 
 ## Leftover worktrees/branches
 
+- `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
+  it points at this folder's own.
+- `../wt-results-poster` belongs to the results-picture session until its branch is merged.
 - Work is on `december-improvements`; move local `main` up to it before pushing.
   `visual-round-2` is merged.
 - The eight older worktrees under `.claude/worktrees/` were removed on 22 December with Toby's

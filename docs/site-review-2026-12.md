@@ -52,6 +52,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
 - [ ] **3.3 Split the biggest screens (M).** The live table (~1,800 lines), profile (~1,000),
   create game, account and polls pages are large. Splitting them makes future changes
   safer and lets phones download less code.
+- [x] **3.4 Speed, a second pass (M, Toby's list, 23 December).** Built in 2.12.212. What was slow, what was changed and what
+  wasn't worth doing: `docs/handoff/speed/README.md`.
 
 ## 4. Reliability
 
@@ -131,6 +133,13 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   words and glossy 3D pictures for the 21 achievement badges and the seven yearly awards, a cabinet to show the
   badges in, a belt or a cup for each quarter or year won, and a proper awards picture for WhatsApp. Details:
   `docs/handoff/badges-awards/README.md`.
+- [x] **5.18 Leaderboards that slide, and ease of use (M, Toby's list, 23 December).** Built in 2.12.211. The chosen
+  leaderboard stays in the middle of the strip and the boards can be swiped. The rest came from walking through the whole
+  app as a player and as the host: Yes stays yes, one double tap is one rebuy, Fix a mistake, and more in What's new.
+- [ ] **5.19 Share to TV (M, Toby's list, 23 December).** It never worked from a phone, and most TVs can't open the page. Why, and
+  what would work: `docs/handoff/share-to-tv/README.md`. Needs Toby's yes and the make and year of the TV.
+- [ ] **5.20 One clean, eye-catching look for the whole app (L, Toby's list, 23 December).** Toby put no limits on it. A demo was
+  sent on 23 December and nothing gets built until Toby picks a direction. What's behind it is in `docs/handoff/CURRENT.md`.
 
 ---
 
