@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { labelForPath, usePreviousPath } from "@/lib/nav-history";
+import { noteTap } from "@/lib/page-moves";
 
 type Props = {
   /** Where to go when there is no in-app history (the page's parent). */
@@ -39,7 +40,7 @@ export default function BackLink({ fallbackHref, fallbackLabel, className = "", 
     <Link
       href={href}
       onClick={(e) => {
-        if (!useHistory) return;
+        if (!useHistory) return noteTap(href, "back");
         // Plain click: real history back (keeps scroll). Modified clicks
         // (new tab etc.) keep the normal link behaviour.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

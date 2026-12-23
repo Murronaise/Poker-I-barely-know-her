@@ -115,9 +115,9 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   `node_modules/next/dist/docs/app/guides/view-transitions.md` first. The top and bottom bars
   stay still, going back slides the other way and keeps your place on the page, and people
   with animations turned off see no movement. Phones that can't do it change page as they do
-  now. Try it on a real phone before it goes live: a jerky slide is worse than none. A demo with
-  three styles was made on 23 December, and what was learned is in
-  `docs/handoff/page-moves/README.md`.
+  now. Try it on a real phone before it goes live: a jerky slide is worse than none. Built in
+  2.12.202 in the "Slide over" style Toby picked, **for hosts only** until it's been tried on a real
+  phone. How to give it to everyone: `docs/handoff/page-moves/README.md`.
 
 ---
 

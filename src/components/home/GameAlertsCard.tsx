@@ -19,6 +19,7 @@ import { Bell, ChevronDown, Smartphone, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToPush } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
+import { useRemembered } from "@/lib/use-remembered";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, ConsoleTile } from "./console-kit";
 
 const DISMISS_KEY = "pt:gameAlertsCardDismissed";
@@ -36,8 +37,8 @@ export default function GameAlertsCard() {
   const { status, setStatus } = usePushStatus();
   // Starts true (hidden) so a dismissed card never flashes on screen before
   // the localStorage check below resolves on mount.
-  const [dismissed, setDismissed] = useState(true);
-  const [checked, setChecked] = useState(false);
+  const [dismissed, setDismissed] = useRemembered("alerts card dismissed", true);
+  const [checked, setChecked] = useRemembered("alerts card checked", false);
   const [showSteps, setShowSteps] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export default function GameAlertsCard() {
       setChecked(true);
     }, 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [setDismissed, setChecked]);
 
   const dismiss = () => {
     try {

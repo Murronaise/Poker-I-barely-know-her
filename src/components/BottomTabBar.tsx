@@ -19,7 +19,6 @@ import Link from "next/link";
 import { SnowCap } from "@/components/festive/Festive";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
-import { motion } from "framer-motion";
 import {
   ChevronRight,
   CircleUserRound,
@@ -29,6 +28,7 @@ import {
   Vote,
   type LucideProps,
 } from "lucide-react";
+import { noteTap, tabFor, type TabId } from "@/lib/page-moves";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -43,23 +43,6 @@ const RESERVED_GAME_SEGMENTS = new Set(["poll", "create", "history"]);
 export function isLiveGameRoute(pathname: string): boolean {
   const match = pathname.match(/^\/games\/([^/]+)\/?$/);
   return match !== null && !RESERVED_GAME_SEGMENTS.has(match[1]);
-}
-
-type TabId = "home" | "games" | "polls" | "players" | "me";
-
-const ME_ROUTES = ["/account", "/login", "/signup", "/forgot-password", "/reset-password"];
-
-const under = (pathname: string, base: string) =>
-  pathname === base || pathname.startsWith(base + "/");
-
-function activeTabFor(pathname: string): TabId | null {
-  if (pathname === "/") return "home";
-  // Polls live under /games, so check them before the Games tab.
-  if (under(pathname, "/games/poll")) return "polls";
-  if (under(pathname, "/games")) return "games";
-  if (under(pathname, "/players") || under(pathname, "/profile")) return "players";
-  if (ME_ROUTES.some((route) => under(pathname, route))) return "me";
-  return null;
 }
 
 /**
@@ -93,13 +76,21 @@ export default function BottomTabBar() {
   const signedIn = useSignedIn();
   // Same source as the NavBar's LIVE badge and Home, so they always agree.
   const live = useLiveGameLink();
+  // The pill goes at the tap, without waiting for the page. Once a page
+  // appears, it's that page's tab again.
+  const [tapped, setTapped] = useState<TabId | null>(null);
+  const [page, setPage] = useState(pathname);
+  if (page !== pathname) {
+    setPage(pathname);
+    setTapped(null);
+  }
 
   if (isLiveGameRoute(pathname)) return null;
 
   // No point offering the page they're already on.
   const strip = live && live.href !== pathname ? live : null;
 
-  const current = activeTabFor(pathname);
+  const current = tapped ?? tabFor(pathname);
   const tabs: Tab[] = [
     { id: "home", href: "/", label: "Home", icon: House },
     {
@@ -123,6 +114,8 @@ export default function BottomTabBar() {
     },
   ];
 
+  const place = tabs.findIndex((tab) => tab.id === current);
+
   return (
     <>
       {/* In-flow spacer: same height as the fixed bar below (plus the live
@@ -138,6 +131,7 @@ export default function BottomTabBar() {
 
       <nav
         aria-label="Main"
+        data-still="tab-bar"
         className="md:hidden fixed inset-x-0 bottom-0 z-50 safe-pb safe-px border-t border-white/10 bg-[#0E1117]/90 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] select-none animate-fade-up [-webkit-tap-highlight-color:transparent]"
       >
         {/* Neon hairline, mirroring the one along the top of the NavBar */}
@@ -167,7 +161,19 @@ export default function BottomTabBar() {
           </Link>
         )}
 
-        <ul className="grid grid-cols-5 h-16 px-1">
+        <ul className="relative grid grid-cols-5 h-16 px-1">
+          {place >= 0 && (
+            <li
+              aria-hidden="true"
+              style={{ transform: `translateX(${place * 100}%)` }}
+              className="absolute inset-y-1.5 left-1 w-[calc((100%-0.5rem)/5)] px-1 transition-transform duration-[360ms] ease-[cubic-bezier(.3,1.28,.5,1)]"
+            >
+              <span className="relative block h-full rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/25 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
+                {/* Glowing notch on the bar's top edge */}
+                <span className="absolute -top-[7px] inset-x-3 h-0.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
+              </span>
+            </li>
+          )}
           {tabs.map((tab) => {
             const active = current === tab.id;
             const Icon = tab.icon;
@@ -175,24 +181,16 @@ export default function BottomTabBar() {
               <li key={tab.id} className="flex">
                 <Link
                   href={tab.href}
+                  onClick={() => {
+                    noteTap(tab.href, "tab");
+                    setTapped(tab.id);
+                  }}
                   aria-current={active ? "page" : undefined}
                   aria-label={tab.ariaLabel}
                   className={`relative flex-1 flex flex-col items-center justify-center gap-1 min-h-11 min-w-11 rounded-xl transition-[color,transform] duration-150 active:scale-95 ${
                     active ? "text-[#39FF14]" : "text-white/60 hover:text-white/80"
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="bottomTabActive"
-                      aria-hidden="true"
-                      transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                      className="absolute inset-x-1 inset-y-1.5 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/25 shadow-[0_0_18px_rgba(57,255,20,0.2)]"
-                    >
-                      {/* Glowing notch on the bar's top edge */}
-                      <span className="absolute -top-[7px] inset-x-3 h-0.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
-                    </motion.span>
-                  )}
-
                   <span className="relative">
                     <Icon
                       size={22}

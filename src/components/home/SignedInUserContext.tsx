@@ -20,9 +20,10 @@
 // handles whatever session we started with, so the listener skips the
 // INITIAL_SESSION event to avoid resolving it twice.
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSignedInUser, type SignedInUser } from "@/lib/supabase/current-user";
+import { useRemembered } from "@/lib/use-remembered";
 
 export type SignedInUserState = {
   user: SignedInUser | null;
@@ -32,7 +33,7 @@ export type SignedInUserState = {
 const SignedInUserContext = createContext<SignedInUserState | undefined>(undefined);
 
 export function SignedInUserProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<SignedInUserState>({ user: null, loading: true });
+  const [state, setState] = useRemembered<SignedInUserState>("signed-in user", { user: null, loading: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +59,7 @@ export function SignedInUserProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       authListener?.subscription.unsubscribe();
     };
-  }, []);
+  }, [setState]);
 
   return <SignedInUserContext.Provider value={state}>{children}</SignedInUserContext.Provider>;
 }

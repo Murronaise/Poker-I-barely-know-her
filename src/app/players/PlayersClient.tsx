@@ -32,11 +32,9 @@ import { setGameStoreCache } from "@/lib/game-store";
 import { isWin } from "@/lib/win-rule";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { isRegistered, type RegisteredPlayerMap } from "@/lib/registered-players";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
 import { useIsMounted } from "@/lib/use-hydration";
-import { isAdminDb } from "@/lib/auth";
-import { getSignedInUser } from "@/lib/supabase/current-user";
+import { useIsAdmin } from "@/lib/use-is-admin";
 
 type PlayerRow = {
   name: string;
@@ -171,19 +169,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   }, [registeredNames]);
   // Only admins can add roster rows (RLS + /players/new layout enforce it);
   // players don't see the button at all.
-  const [isAdminUser, setIsAdminUser] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const sb = createSupabaseBrowserClient();
-    getSignedInUser(sb).then(async (me) => {
-      const admin = await isAdminDb(sb, me?.email);
-      if (!cancelled) setIsAdminUser(admin);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const isAdminUser = useIsAdmin();
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
   // (names as written on the night; money screens read this cache)

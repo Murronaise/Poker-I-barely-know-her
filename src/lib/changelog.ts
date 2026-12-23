@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.202",
+    date: "December 23, 2026",
+    summary: "Back to where you were",
+    items: [
+      { type: "feature", category: "Navigation", adminOnly: true, text: "On phones, pages now slide. A page you open slides in over the last one, and Back slides it away again. It's only for hosts for now, to try on real phones before everyone gets it. It needs iOS 18.2 or newer, or an up-to-date Chrome. The live table, log-in, invites and the recap just appear, as before, and so does every page if your phone has animations turned off." },
+      { type: "fix", category: "Navigation", text: "Going back to Home on a phone now takes you to where you were. Your stats used to load a moment late and push the page down, so you landed in the wrong place." },
+      { type: "fix", category: "Navigation", text: "Opening the menu partway down a page and closing it again no longer moves you." },
+      { type: "improvement", category: "Navigation", text: "The green marker on the bottom bar moves as soon as you tap, without waiting for the page." },
+    ],
+  },
+  {
     version: "2.12.201",
     date: "December 23, 2026",
     summary: "Players open at the top of their page",

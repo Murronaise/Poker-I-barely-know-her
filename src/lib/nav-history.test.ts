@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOwnLiveTable, labelForPath } from "./nav-history";
+import { isOwnLiveTable, labelForPath, visit } from "./nav-history";
 
 describe("isOwnLiveTable", () => {
   it("spots the table and the watch screen of the game whose results are open", () => {
@@ -26,5 +26,20 @@ describe("labelForPath", () => {
     expect(labelForPath("/games/ab12/watch")).toBe("Live Table");
     expect(labelForPath("/games/history/ab12")).toBe("Game");
     expect(labelForPath("/recap/2026/story")).toBe("2026 Story");
+  });
+});
+
+describe("visit", () => {
+  it("adds a new page", () => {
+    expect(visit(["/", "/leaderboards"], "/profile/kai")).toEqual(["/", "/leaderboards", "/profile/kai"]);
+  });
+
+  it("steps back instead of adding, and keeps the latest filters", () => {
+    expect(visit(["/", "/stats?year=2025", "/profile/kai"], "/stats?year=2026")).toEqual(["/", "/stats?year=2026"]);
+  });
+
+  it("doesn't count a refresh or a filter as a new page", () => {
+    expect(visit(["/", "/stats"], "/stats?year=2026")).toEqual(["/", "/stats?year=2026"]);
+    expect(visit([], "/")).toEqual(["/"]);
   });
 });

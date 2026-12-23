@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PresenceContext } from "framer-motion";
+import { useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { COUNT_UP_MS, canCountUp, countFrame, easeOutCubic, parseCountable } from "@/lib/count-up";
 
 const subscribeNever = () => () => {};
@@ -23,6 +24,8 @@ type Props = {
  *   the JavaScript arrives, so it stays put: dropping it to zero to count up
  *   again would look like a glitch. It only counts when the zero can be in
  *   place before the number is first seen (see canCountUp).
+ * - A number that arrives with a sliding page is already in place, like the
+ *   rest of that page (see PageMoves).
  * - Respects prefers-reduced-motion: the final text, no animation.
  * - Text without exactly one number is shown as it is (see parseCountable).
  */
@@ -35,13 +38,14 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
   // browser value on any later mount. Only the first answer is kept.
   const inBrowser = useSyncExternalStore(subscribeNever, () => true, () => false);
   const [mountedInBrowser] = useState(inBrowser);
+  const [inPlace] = useState(useContext(PresenceContext)?.initial === false);
   // null = show the real text. A number = the animation is running.
   const [magnitude, setMagnitude] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const parsed = parseCountable(initialText.current);
     const el = ref.current;
-    if (!el || !parsed || parsed.target === 0) return;
+    if (!el || !parsed || parsed.target === 0 || inPlace) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     // Not rendered (display: none, a hidden breakpoint): skip, show the value.
     if (el.getClientRects().length === 0) return;
@@ -88,7 +92,7 @@ export default function CountUpNumber({ text, duration = COUNT_UP_MS }: Props) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
     };
-  }, [duration, mountedInBrowser]);
+  }, [duration, mountedInBrowser, inPlace]);
 
   if (magnitude === null) {
     return <span ref={ref}>{text}</span>;

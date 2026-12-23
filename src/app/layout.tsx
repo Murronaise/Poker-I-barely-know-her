@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import NavBar from "@/components/NavBar";
+import PageMoves from "@/components/PageMoves";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import PollLoginPrompt from "@/components/PollLoginPrompt";
@@ -95,7 +96,7 @@ export default function RootLayout({
         <MotionProvider>
           <NavBar />
           <div id="main-content" className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden">
-            {children}
+            <PageMoves>{children}</PageMoves>
           </div>
           <Footer />
           {/* Phones only: fixed tab bar plus an in-flow spacer of the same

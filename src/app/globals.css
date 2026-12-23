@@ -177,6 +177,80 @@ a.stat-tile:focus-visible {
   }
 }
 
+/* The phone menu pushes the page down as it opens. Without this the browser
+   scrolls to make up for it, and closing the menu left you somewhere else. */
+html:has(#mobile-nav) { overflow-anchor: none; }
+
+/* Pages slide over one another on phones (components/PageMoves.tsx, which also
+   sets data-move). `root` is the page. A page being opened comes in from the
+   right on top of the old one, and Back is the reverse. The tabs shift a little
+   and fade, and one page is gone before the next shows, so words never overlap. */
+@media (max-width: 767px) {
+  /* These stay put while the pages move. */
+  [data-still="top-bar"] { view-transition-name: top-bar; }
+  [data-still="tab-bar"] { view-transition-name: tab-bar; }
+  [data-still="snow"] { view-transition-name: snow; }
+  [data-still="install-card"] { view-transition-name: install-card; }
+  [data-still="sign-in-nudge"] { view-transition-name: sign-in-nudge; }
+  [data-sonner-toaster] { view-transition-name: toasts; }
+  [data-still], [data-sonner-toaster] { view-transition-class: still; }
+  /* The open menu belongs to the page it was opened on, and leaves with it. */
+  #mobile-nav { view-transition-name: menu; }
+}
+::view-transition { pointer-events: none; background: #0e1117; }
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(.still) { display: none; }
+::view-transition-group(root) { z-index: -2; }
+::view-transition-group(menu) { z-index: -1; overflow: clip; }
+
+[data-move="open"],
+[data-move="back"] { --move: 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+[data-move="open"]::view-transition,
+[data-move="back"]::view-transition { background: #020305; }
+[data-move="open"]::view-transition-new(root) { animation: page-in var(--move); }
+[data-move="open"]::view-transition-old(root) { animation: page-under var(--move); }
+/* The menu is drawn over both pages, so its box keeps to its own side of the
+   new page's edge, and the menu slides back inside the box to stay in step. */
+[data-move="open"]::view-transition-group(menu) { animation: menu-box var(--move); }
+[data-move="open"]::view-transition-old(menu) { animation: menu-under var(--move); }
+[data-move="back"]::view-transition-old(root) { animation: page-out var(--move); z-index: 1; }
+[data-move="back"]::view-transition-old(menu) { animation: page-out var(--move); }
+[data-move="back"]::view-transition-new(root) { animation: page-back var(--move); }
+
+/* The neon line on the moving page's edge, with a soft shadow beside it. */
+::view-transition-group(page-edge) {
+  background: linear-gradient(rgba(57, 255, 20, 0), #39ff14 18%, #22d3ee 82%, rgba(34, 211, 238, 0));
+  box-shadow: 0 0 14px 1px rgba(57, 255, 20, 0.6), -18px 0 36px 6px rgba(0, 0, 0, 0.6);
+}
+[data-move="open"]::view-transition-group(page-edge) { animation: edge-in var(--move), edge-fade 380ms linear both; }
+[data-move="back"]::view-transition-group(page-edge) { animation: edge-out var(--move), edge-show 380ms linear both; }
+[data-move="left"]::view-transition-group(page-edge),
+[data-move="right"]::view-transition-group(page-edge) { display: none; }
+
+[data-move="right"] { --shift: 22%; }
+[data-move="left"] { --shift: -22%; }
+[data-move="left"]::view-transition-old(*),
+[data-move="right"]::view-transition-old(*) { animation: tab-out 260ms cubic-bezier(0.4, 0, 0.2, 1) both, tab-hide 260ms linear both; }
+[data-move="left"]::view-transition-new(root),
+[data-move="right"]::view-transition-new(root) { animation: tab-in 260ms cubic-bezier(0.4, 0, 0.2, 1) both, tab-show 260ms linear both; }
+
+@keyframes page-in { from { transform: translateX(100%); } }
+@keyframes page-out { to { transform: translateX(100%); } }
+@keyframes page-under { to { transform: translateX(-26%); opacity: 0.38; } }
+@keyframes menu-box { to { translate: -100vw; } }
+@keyframes menu-under { to { transform: translateX(74%); opacity: 0.38; } }
+@keyframes page-back { from { transform: translateX(-26%); opacity: 0.38; } }
+@keyframes edge-in { from { translate: 100vw; } }
+@keyframes edge-out { to { translate: 100vw; } }
+@keyframes edge-fade { 60% { opacity: 0.9; } to { opacity: 0; } }
+@keyframes edge-show { from { opacity: 0; } 15% { opacity: 1; } }
+@keyframes tab-in { from { transform: translateX(var(--shift)); } }
+@keyframes tab-out { to { transform: translateX(calc(-1 * var(--shift))); } }
+@keyframes tab-show { 0%, 27% { opacity: 0; } 85% { opacity: 1; } }
+@keyframes tab-hide { 35%, 100% { opacity: 0; } }
+
 /* Live table backdrop (UI-11): a faint felt-green glow, a darker vignette at
    the edges and a very light speckle, so the table screen reads as a card
    table. Decorative only: it sits behind everything and stays dark enough

@@ -124,7 +124,7 @@ export function FestiveSnow() {
 
   if (!snowing || isSnowFree(pathname)) return null;
   return (
-    <div aria-hidden="true" className={styles.snow}>
+    <div aria-hidden="true" data-still="snow" className={styles.snow}>
       {FLAKES.map(({ suit, drop, shape }, i) => (
         <b key={i} style={drop}>
           <i className={suit ? styles.flake : styles.dot} style={suit ? { ...shape, backgroundImage: `url(/festive/flake-${suit}.svg)` } : shape} />

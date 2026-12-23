@@ -19,10 +19,13 @@ import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import FeedbackSheet from "@/components/FeedbackSheet";
+import { willSlide } from "@/components/PageMoves";
 import { askToConfirm, logOutQuestion } from "@/components/ConfirmDialog";
 import { hasNoRealEmail } from "@/lib/no-email";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
+import { forgetPages } from "@/lib/use-remembered";
+import { noteTap } from "@/lib/page-moves";
 import { escapeIlike } from "@/lib/sql-escape";
 
 const links = [
@@ -138,6 +141,7 @@ export default function NavBar() {
       const next = session?.user
         ? { id: session.user.id, email: session.user.email }
         : null;
+      if (!next) forgetPages();
       setUser(next);
       refreshProfile(next?.email);
     });
@@ -217,17 +221,29 @@ export default function NavBar() {
 
   const email = hasNoRealEmail(user?.email) ? undefined : user?.email;
   const displayName = playerName || email?.split("@")[0] || "Account";
+  const myPage = playerName ? `/profile/${profileSlug(playerName)}` : "/account";
 
   // Phone menu: tapping anywhere outside it closes it (and that tap doesn't
   // also press whatever was underneath). Escape closes it too.
   const navRef = useRef<HTMLElement>(null);
 
-  // Close on route change.
+  // Close on route change. If the new page slides in, the menu slides away with
+  // the old one (globals.css), so it goes at once instead of folding up.
   const [menuPath, setMenuPath] = useState(pathname);
+  const [menuKey, setMenuKey] = useState(pathname);
   if (menuPath !== pathname) {
     setMenuPath(pathname);
     setMobileMenuOpen(false);
+    if (willSlide(pathname)) setMenuKey(pathname);
   }
+
+  /** A tap in the phone menu. It stays for a page that slides, unless that page is slow to come. */
+  const leaveMenu = (href: string) => {
+    if (!willSlide(href)) return setMobileMenuOpen(false);
+    setTimeout(() => {
+      if (window.location.pathname === pathname) setMobileMenuOpen(false);
+    }, 250);
+  };
 
   // Close when the viewport reaches the desktop layout (md+).
   useEffect(() => {
@@ -261,6 +277,7 @@ export default function NavBar() {
   return (
     <motion.nav
       ref={navRef}
+      data-still="top-bar"
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
@@ -273,7 +290,7 @@ export default function NavBar() {
 
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
-        <Link href="/" className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
+        <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
           <span className="relative shrink-0">
             <PokerChip />
             <SantaHat />
@@ -403,7 +420,7 @@ export default function NavBar() {
                           </div>
                         </div>
                         <Link
-                          href={playerName ? `/profile/${profileSlug(playerName)}` : "/account"}
+                          href={myPage}
                           className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors"
                           onClick={() => setShowUserMenu(false)}
                         >
@@ -478,21 +495,21 @@ export default function NavBar() {
         </div>
       </div>
 
-      <AnimatePresence>
+      <AnimatePresence key={menuKey}>
         {mobileMenuOpen && (
           <motion.div
             id="mobile-nav"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden flex flex-col gap-1 pb-3"
+            className="md:hidden overflow-hidden -mx-4 px-4 bg-[#0E1117]"
           >
-            <div className="pt-3 border-t border-white/10 flex flex-col gap-1">
+            <div className="py-3 border-t border-white/10 flex flex-col gap-1">
               {!loading && user && (
                 <div className="flex items-center justify-between gap-2 px-2 -mx-2 py-2 mb-1 rounded-lg bg-white/5 border border-white/10">
                   <Link
-                    href={playerName ? `/profile/${profileSlug(playerName)}` : "/account"}
-                    onClick={() => setMobileMenuOpen(false)}
+                    href={myPage}
+                    onClick={() => leaveMenu(myPage)}
                     className="flex-1 flex items-center gap-3 min-h-11"
                   >
                     <PlayerAvatar
@@ -558,7 +575,7 @@ export default function NavBar() {
                   <Link
                     key={l.href}
                     href={l.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => leaveMenu(l.href)}
                     aria-current={active ? "page" : undefined}
                     className={`min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 transition-colors ${
                       active

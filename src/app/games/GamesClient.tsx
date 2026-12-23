@@ -1,6 +1,5 @@
 "use client";
 
-import { getSignedInUser } from "@/lib/supabase/current-user";
 import Link from "next/link";
 import { SkeletonList } from "@/components/Skeleton";
 import {
@@ -21,8 +20,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { getDeletedGameIds } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { lookupIsAdmin } from "@/lib/auth";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
@@ -67,14 +65,13 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const loaded = true;
   const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isAdminUser, setIsAdminUser] = useState(false);
+  const isAdminUser = useIsAdmin();
   const [selectId, setSelectId] = useState<string | null>(null);
   const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
   const live = useLiveGameLink();
   const hosting = live?.role === "host";
   // The host's running game, if there is one: "Start New Game" checks first.
   const resumableLiveGameId = hosting ? live.gameId : null;
-  const supabase = createSupabaseBrowserClient();
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
   useEffect(() => {
@@ -90,31 +87,6 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       }
     }
   }, []);
-
-  // Admin status lives only in users.is_admin — no hard-coded email (see
-  // src/lib/auth.ts).
-  useEffect(() => {
-    let cancelled = false;
-
-    const resolveAdmin = async (email?: string | null) => {
-      const admin = await lookupIsAdmin(supabase, email);
-      if (!cancelled) setIsAdminUser(admin);
-    };
-
-    getSignedInUser(supabase).then((me) => resolveAdmin(me?.email));
-
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "INITIAL_SESSION") return; // handled by the call above
-        resolveAdmin(session?.user?.email);
-      },
-    );
-
-    return () => {
-      cancelled = true;
-      authListener?.subscription.unsubscribe();
-    };
-  }, [supabase]);
 
   const unsettledGameIds = useMemo(() => {
     const unsettled = new Set<string>();

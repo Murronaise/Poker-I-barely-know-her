@@ -37,24 +37,20 @@ function write(stack: string[]) {
 
 const pathOnly = (path: string) => path.split("?")[0];
 
+/** The stack once `current` is on screen. */
+export function visit(stack: string[], current: string): string[] {
+  const is = (path: string | undefined) => path !== undefined && pathOnly(path) === pathOnly(current);
+  // Same page (refresh, or only the query changed): keep the latest query.
+  if (is(stack.at(-1))) return [...stack.slice(0, -1), current];
+  if (is(stack.at(-2))) return [...stack.slice(0, -2), current]; // Went back.
+  return [...stack, current];
+}
+
 /** Record each route change. Mount once, high in the tree. */
 export function useTrackNavigation() {
   const pathname = usePathname();
   useEffect(() => {
-    if (!pathname) return;
-    const current = pathname + window.location.search;
-    const stack = read();
-    const top = stack[stack.length - 1];
-    if (top && pathOnly(top) === pathname) {
-      // Same page (refresh, or only the query changed): keep the latest query.
-      stack[stack.length - 1] = current;
-    } else if (stack.length >= 2 && pathOnly(stack[stack.length - 2]) === pathname) {
-      stack.pop(); // Went back.
-      stack[stack.length - 1] = current;
-    } else {
-      stack.push(current);
-    }
-    write(stack);
+    if (pathname) write(visit(read(), pathname + window.location.search));
   }, [pathname]);
 }
 
@@ -86,13 +82,10 @@ export function usePreviousPath(): string | null {
     () => sessionStorage.getItem(KEY),
     () => null,
   );
-  if (!snapshot) return null;
-  const stack = read();
-  const top = stack[stack.length - 1];
-  // Only trust the stack once it has caught up with the current route.
-  if (!top || pathOnly(top) !== pathname || stack.length < 2) return null;
-  const previous = stack[stack.length - 2];
-  return isOwnLiveTable(previous, pathname) ? null : previous;
+  if (!snapshot || !pathname) return null;
+  // A new page is drawn just before it's recorded, so count it as visited.
+  const previous = visit(read(), pathname).at(-2);
+  return !previous || isOwnLiveTable(previous, pathname) ? null : previous;
 }
 
 const titleCase = (slug: string) =>

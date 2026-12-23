@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 00:25 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 01:35 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -19,7 +19,11 @@
   they opened partway down, where the list had been. Seen on the live site with a pretend phone
   (412x785), and fixed and checked on the private copy at four sizes, with 1,128 tests, types and
   lint. It has no database change. Needs Toby's "push it".
-- The smooth page moves are only a demo so far: `docs/handoff/page-moves/README.md`.
+- **2.12.202**: pages slide on phones, in the "Slide over" style Toby picked. **Hosts only** until Toby
+  has tried it on a real phone. Everyone gets three small fixes with it: Back to Home finds your
+  place, the menu no longer moves you, and the green pill moves at the tap. 1,149 tests, types, lint and
+  the build passed. No database change. Needs Toby's "push it". Rules, traps, what was checked and how to
+  give it to everyone: `docs/handoff/page-moves/README.md`.
 
 ## Drop-out alert (5.13, 2.12.200)
 
@@ -98,8 +102,8 @@ on the live site.
 
 ## Waiting on Toby
 
-- Picking a style for the smooth page moves, after trying the demo on a phone.
-- A yes to push 2.12.201.
+- A yes to push 2.12.201 and 2.12.202, then trying the page slides on a real phone and saying whether
+  everyone should have them.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
   who hasn't got a login yet.
@@ -126,12 +130,14 @@ on the live site.
 2. From 23 December, check the 08:00 (UTC) job on Admin: "Auto-confirm & reminders" should say
    OK, and the calendar should have gained Thursday 25 March, Sunday 1 August and Monday
    29 November 2027. (Sunday 3 January was added by hand, with Toby's yes.)
-3. Then the to-do list in `docs/site-review-2026-12.md`, section 5: smooth moves between pages
-   (5.14, demo with Toby, see `docs/handoff/page-moves/README.md`), then table looks (5.11, design
-   first).
+3. When Toby is happy with the slides on a real phone, give them to everyone (5.14, one line, see
+   `docs/handoff/page-moves/README.md`). Then table looks (5.11, design first).
 
 ## Watch out
 
+- **Page slides:** a part of a page that loads late near the top makes Back jump, and a new bar fixed to
+  the screen slides with the page. The page-moves README says what to do about both.
+- `useRemembered` starts a page from what it last showed. Never use it for what people owe.
 - **Answers a host adds** give someone who isn't on the app a login nobody's used yet. Anything
   that lists or counts "people on the app" has to leave those out (`src/lib/unused-logins.ts`).
 - **Answers a host adds count towards locking a night in.** The live setting is 4 in, up to 14 days

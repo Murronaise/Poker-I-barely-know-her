@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getPushStatus, type PushStatus } from "@/lib/web-push-client";
+import { useRemembered } from "@/lib/use-remembered";
 
 export type { PushStatus };
 
@@ -21,14 +22,14 @@ export function usePushStatus(): {
   setStatus: (status: PushStatus) => void;
 } {
   const supabase = createSupabaseBrowserClient();
-  const [status, setStatus] = useState<PushStatus>("checking");
+  const [status, setStatus] = useRemembered<PushStatus>("alerts", "checking");
   const [resaveFailed, setResaveFailed] = useState(false);
 
   const refresh = useCallback(async () => {
     const result = await getPushStatus(supabase);
     setStatus(result.status);
     setResaveFailed(Boolean(result.resaveFailed));
-  }, [supabase]);
+  }, [supabase, setStatus]);
 
   useEffect(() => {
     // Browser-only checks; deferred so it never runs during SSR/hydration.

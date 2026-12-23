@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useRemembered } from "@/lib/use-remembered";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 /** The signed-in user's linked player name (users.player_name), or null. */
 export function useMyPlayerName(): string | null {
   const { user, loading } = useSignedInUserCtx();
-  const [name, setName] = useState<string | null>(null);
+  const [name, setName] = useRemembered<string | null>("my player name", null);
 
   useEffect(() => {
     // Wait for the shared identity resolve (SignedInUserProvider) instead of
@@ -33,7 +34,7 @@ export function useMyPlayerName(): string | null {
     return () => {
       cancelled = true;
     };
-  }, [user?.email, loading]);
+  }, [user?.email, loading, setName]);
 
   return name;
 }

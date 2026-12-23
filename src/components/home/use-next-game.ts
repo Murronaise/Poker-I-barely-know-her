@@ -7,6 +7,7 @@ import { fetchVotersWithAvatars, type VoterAvatar } from "@/lib/player-avatars";
 import { todayUk } from "@/lib/format";
 import { nightCountdown, pickNextGame } from "@/lib/next-game";
 import { frontRunners, leadingWeekend, playableWeekends } from "@/lib/playable-weekends";
+import { useRemembered } from "@/lib/use-remembered";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 
 export type NextGame =
@@ -73,7 +74,10 @@ function toIsoDate(d: Date): string {
  */
 export function useNextGame(playedThrough = ""): NextGameState {
   const { user: me, loading: userLoading } = useSignedInUserCtx();
-  const [state, setState] = useState<Omit<NextGameState, "reload">>({ loading: true, next: null });
+  const [state, setState] = useRemembered<Omit<NextGameState, "reload">>(`next game after ${playedThrough}`, {
+    loading: true,
+    next: null,
+  });
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
