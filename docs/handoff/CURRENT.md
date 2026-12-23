@@ -1,4 +1,15 @@
-# Handoff — 23 December 2026, about 19:50 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 20:45 (Claude Desktop, Opus 5.6)
+
+Only the Share to TV parts were brought up to date at 20:45. The rest is from 19:50: ask Toby whether a direction for the new
+look has been picked since.
+
+## In progress: Share to TV (5.19). Start here
+
+- Toby, 23 December: "We need to think about how we can get share to tv working". Then, after seeing the new design: **"Build it"**.
+- **Done:** the design (approved), the decisions, and a worktree, `../wt-share-to-tv` on branch `share-to-tv`.
+- **Left:** all of the building. **No code is written yet**, so nothing's been tested and no real TV has been tried.
+- **The plan, the rules and what's already been found out:** `docs/handoff/share-to-tv/BUILD.md`. Read that next.
+- "Build it" covers building only. The live database change and the push each need their own yes.
 
 ## Live state
 
@@ -66,11 +77,6 @@ how big the task is."
 - **Five steps**, each live on its own: Home for hosts only at first, then Players and leaderboards, Nights, the TV and shared
   pictures, and last the live table and taking out the old pages (old links must keep working).
 - Don't build any of it until Toby says so.
-
-## Share to TV (5.19): waiting for Toby
-
-Why it fails and what would work: `docs/handoff/share-to-tv/README.md`. It needs a yes, the TV's make and year, and whether the
-phone running the game is an iPhone or Android. It adds a database table, so that needs its own yes.
 
 ## Badges and awards (5.17, 2.12.208)
 
@@ -230,7 +236,8 @@ on the live site.
 ## Waiting on Toby
 
 - Which way to go with the new look, and whether everyone's happy with their portrait being shown big (the demo's README says why).
-- Share to TV: the TV's make and year, and iPhone or Android.
+- Share to TV: opening the BrowseHere app on the TV, to see if the site opens and fills the screen, and whether the screensaver
+  comes on after 15 minutes. It doesn't hold up the building.
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -255,10 +262,10 @@ on the live site.
 
 ## Next steps
 
-1. When the first invite has been used, ask Toby how it went. If it failed, start with
+1. Carry on building Share to TV: `docs/handoff/share-to-tv/BUILD.md`, in `../wt-share-to-tv`.
+2. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
-3. If Toby gives the TV's make and year, and iPhone or Android: `docs/handoff/share-to-tv/README.md`. There's a card for it.
+3. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
 4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
 5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
@@ -331,6 +338,7 @@ on the live site.
 
 ## Leftover worktrees/branches
 
+- `../wt-share-to-tv` (branch `share-to-tv`) is the TV work, still going. Keep it.
 - `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
   it points at this folder's own.
 - `../wt-results-poster` (branch `quick-results-poster`) is merged and live, so it can go too, once its session is archived.

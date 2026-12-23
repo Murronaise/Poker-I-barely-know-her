@@ -1,7 +1,7 @@
 # Share to TV (5.19): why it fails, and what would work
 
-Toby, 23 December 2026: "We need to think about how we can get share to tv working". **Nothing below is built yet**, apart
-from the small fixes marked done. It needs Toby's yes: there's a new screen and a new table in the database.
+Toby, 23 December 2026: "We need to think about how we can get share to tv working". Toby approved the
+design that evening ("Build it"). **It isn't built yet.** The plan, and how far it's got, is in `BUILD.md` beside this file.
 
 ## Why it doesn't work today
 
@@ -10,7 +10,8 @@ from the small fixes marked done. It needs Toby's yes: there's a new screen and 
 - **The page is too new for most TVs.** It needs about Chrome 111. By the makers' own tables that's a blank page on
   Samsung sets from 2017 to 2022 and LG sets from 2016 to 2022, no styling on 2023 sets, and fine from 2024.
 - **The link is 113 letters long**, with capitals, typed with a remote.
-- Google TV, Roku and PlayStation 5 have no web browser at all.
+- Roku and PlayStation 5 have no web browser. Google TV has none of its own either, but TCL makes a free one for its sets,
+  [BrowseHere](https://support.tcl.com/en_US/browsehere-on-tcl-google-tv).
 
 This comes from the makers' tables and a pretend old browser. No real TV has been tried.
 
@@ -24,8 +25,7 @@ This comes from the makers' tables and a pretend old browser. No real TV has bee
 It costs nothing. If a TV has no browser, an old laptop and an HDMI cable does the same job. A real Cast app costs $5 once
 and only helps Android phones with Cast TVs, so it's worth a look only if that's what the house has.
 
-**Needed from Toby:** the make and year of the TV (or a photo of its "About" screen), and whether the phone running the
-game is an iPhone or Android.
+**Toby's TV** is a TCL with Google TV, so BrowseHere is the way in. iPhone or Android makes no difference.
 
 ## How to build it
 
