@@ -1,19 +1,60 @@
-# Handoff — 23 December 2026, about 20:45 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 22:55 (Claude Desktop, Opus 5.6)
 
-Only the Share to TV parts were brought up to date at 20:45. The rest is from 19:50: ask Toby whether a direction for the new
-look has been picked since.
+Only Share to TV, the live version and the worktrees were brought up to date at 22:55. The rest is from 19:50: ask Toby whether
+a direction for the new look has been picked since.
 
 ## In progress: Share to TV (5.19). Start here
 
-- Toby, 23 December: "We need to think about how we can get share to tv working". Then, after seeing the new design: **"Build it"**.
-- **Done:** the design (approved), the decisions, and a worktree, `../wt-share-to-tv` on branch `share-to-tv`.
-- **Left:** all of the building. **No code is written yet**, so nothing's been tested and no real TV has been tried.
-- **The plan, the rules and what's already been found out:** `docs/handoff/share-to-tv/BUILD.md`. Read that next.
-- "Build it" covers building only. The live database change and the push each need their own yes.
+Toby, 23 December: "We need to think about how we can get share to tv working". Then, after seeing the new design: **"Build
+it"**. That covers building only. The live database change and the push each need their own yes.
+
+**All the code is written**, on branch `share-to-tv` in `../wt-share-to-tv`. Nothing's pushed, the live database hasn't been
+touched, and **no real TV has been tried**. On that branch, `docs/handoff/share-to-tv/README.md` says how it works and `BUILD.md`
+has the plan and rules.
+
+- **Reviewed and committed:** connecting a TV, what a TV shows, and the phone's side. Tried together with a stand-in for the TV:
+  it switched 0.4 seconds after the fifth card, a bust reached it in 3.4 seconds, and it's told nothing about the group until a
+  host connects it.
+- **Built, but only half reviewed** (the `WIP:` commit): the TV's own page, in `src/app/tv/route.ts`, `src/lib/tv-page.ts` and
+  `public/tv-art/`. `tv.js`, `changes.js` and `moments.js` have been read, with one slip found and fixed: a connected TV would have
+  dropped what it was showing if it was told to slow down. **Not read yet:** `draw.js` and `tv-art.test.ts`. **Not looked at yet:**
+  its screens. The helper that built it says they match the approved pictures.
+- **Checks:** 1,432 tests, types and lint pass. The build passed before the TV page went in, and hasn't been run since.
+
+**Left to do, in order**
+
+1. Merge `main` into `share-to-tv` for 2.12.213. Both change `LiveGameBoard.tsx` and `push-sends.ts`, but a trial merge had no
+   clashes. Run the tests again.
+2. Look at the TV's screens beside approved pictures 1 to 5 (`../share-to-tv-design`), and at the ones nobody has approved: paused,
+   a break, cashing out, one to fourteen players, counting up, no signal, nobody there. Start with the three `sheet-*.jpg` files
+   in the test kit's `C` folder.
+3. Decide with Toby: a connected TV never lets itself go to sleep, even with no game on for days. It could stop keeping itself
+   awake after, say, two hours with nothing on.
+4. Build it and play a whole night with the real TV page: `night.mjs`, then `tv-night.mjs all` (written, never run). Also the End
+   Game list (the TV says "counting up", announces nobody, then shows the winner), the QR code, logging in and coming back to
+   `/tv/<code>`, 1280x720, losing the signal, disconnecting, and a new version arriving. On the phone: whether the little live
+   picture blinks every 10 seconds, and the 320-wide fixes, which haven't been looked at since.
+5. Changelog, `adminOnly: true`, with the next free number: 2.12.214, unless tournament nights takes it. `docs/HANDOFF.md` on the
+   branch says 2.12.213, so change that too. Add to the README: `changes.js` and `moments.js`, how the TV stays awake, and that a new
+   cloth or card back needs TV artwork. Then fold `BUILD.md` into it, and tick 5.19 in `docs/site-review-2026-12.md`.
+6. All the checks once more. Then show Toby real screenshots, say plainly that no real TV has been tried, and ask two separate
+   questions: the live database change (`supabase/migrations/20261223_tv_screens.sql`), then the push.
+
+**The test kit** is in `C:\Users\rebel\AppData\Local\Temp\claude\a33364c10e9ce0ba\3ca598d3-1860-4af6-b683-2d64b9bbe955\scratchpad`,
+with a copy of the scripts in `../share-to-tv-design/testing` in case that gets cleared. It has real names in it, so never move it
+into the project. `A/rig/HOW.md` explains it. **Start the pretend database (`node backend.mjs`) before building:** the build reads
+it. Then `node run.mjs "<worktree>" build`, then `start 3311`. `node C/play.mjs` plays a pretend night in 144 seconds at
+http://127.0.0.1:4545/tv.
+
+**Tournament nights** is being built in another session (`../wt-table-tools`). The TV doesn't know about them, so whichever goes
+live second has to teach it.
 
 ## Live state
 
-- Live site: version 2.12.212, pushed to `main` on 23 December at 19:42 UTC (`87f512c`), after Toby said "Push it".
+- Live site: version 2.12.213, on `main` since 23 December at about 22:00 UTC (`dc56dff`), from another session: asking for a rebuy
+  from your own phone, side pots, chips to hand out, and an alert if a game was never ended. It comes with a database change,
+  `20261224_rebuy_requests.sql`. Only the version number was checked from here.
+- 2.12.212 went live the same day at 19:42 UTC (`87f512c`), after Toby said "Push it".
   It carries 2.12.210 and 2.12.211 too. No database change. Checked live, signed out: all 30 fixed pages answer, the timer
   addresses still refuse strangers, 11 pages on a pretend phone have no errors, missing pictures or jumping, the leaderboards
   slide to the middle, the next game is in Home's own page, and after 40 seconds only the festive lights still move.
@@ -262,7 +303,7 @@ on the live site.
 
 ## Next steps
 
-1. Carry on building Share to TV: `docs/handoff/share-to-tv/BUILD.md`, in `../wt-share-to-tv`.
+1. Finish Share to TV: "Left to do" at the top of this page.
 2. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
 3. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
@@ -339,11 +380,12 @@ on the live site.
 ## Leftover worktrees/branches
 
 - `../wt-share-to-tv` (branch `share-to-tv`) is the TV work, still going. Keep it.
+- `../wt-table-tools` (branch `table-tools`) is another session's, for tournament nights. Leave it alone.
 - `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
-  it points at this folder's own.
+  it points at this folder's own. It shows one changed file, but only the line endings differ.
 - `../wt-results-poster` (branch `quick-results-poster`) is merged and live, so it can go too, once its session is archived.
-- Work is on `december-improvements`; move local `main` up to it before pushing.
-  `visual-round-2` is merged.
+- Work is on `december-improvements`, but `main` has 2.12.213 and this branch doesn't. Merge `main` into it before the next
+  release, then move local `main` up to it before pushing. `visual-round-2` is merged.
 - The eight older worktrees under `.claude/worktrees/` were removed on 22 December with Toby's
   yes, and `node_modules` is intact. Their `claude/...` branches are kept, and all their commits
   are in `main`.
