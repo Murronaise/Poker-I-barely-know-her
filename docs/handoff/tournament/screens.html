@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><title>Tournament night</title>
+<style>
+@font-face{font-family:G;src:url(geist-600.woff);font-weight:400 700}@font-face{font-family:G;src:url(geist-900.woff);font-weight:800 900}
+*{box-sizing:border-box;margin:0}body{background:#0b0e13;color:#fff;font:600 14px/1.35 G;padding:26px;width:1290px}
+.all{display:grid;grid-template-columns:repeat(3,390px);gap:34px 34px}
+.cap{font-weight:900;font-size:21px;margin:0 4px 10px}.cap i{font-style:normal;color:#e2b95c}
+.ph{position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;background:#0e1117;box-shadow:0 0 0 2px #2a303b}
+.pad{padding:22px 16px}
+h1{font-weight:900;font-size:25px;letter-spacing:-.02em;line-height:1.15}.dim{color:#aab2bf}.gold{color:#f0cd7a}.neon{color:#39ff14}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.big{position:relative;height:186px;border-radius:22px;border:1.5px solid #39404d;background:linear-gradient(135deg,#1a1f29,#11151c);padding:20px;margin-top:14px;overflow:hidden}
+.big.on{border-color:#e2b95c;background:radial-gradient(80% 110% at 88% 45%,#5a441866,transparent),linear-gradient(135deg,#231d10,#12120f);box-shadow:0 0 26px #e2b95c33}
+.big h2{font-weight:900;font-size:23px}.big p{width:190px;margin-top:7px;color:#ced4dd}.big img{position:absolute;right:4px;bottom:2px;height:176px;width:165px;object-fit:contain}
+.tick{position:absolute;left:20px;bottom:18px;color:#f0cd7a;font-weight:800}
+.box{border-radius:18px;background:#161b23;border:1px solid #2b323e;padding:13px 14px;margin-top:11px}
+.box>b{display:block;font-size:15px}.box small{font-size:13px;color:#aab2bf;font-weight:600}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin-top:10px}.seg span{height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid #39404d;background:#1c222c;font-weight:700}
+.seg .y{border-color:#e2b95c;background:#e2b95c26;color:#f7dc9a}
+.btn{height:54px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:16px;background:linear-gradient(#f3d184,#c9973a);color:#1d1503}
+.btn.g{background:rgb(57 255 20/.14);border:1.5px solid #39ff14;color:#39ff14}.btn.q{background:#ffffff10;border:1px solid #ffffff33;color:#fff}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 20px;background:linear-gradient(transparent,#0e1117 26%)}
+.felt{background:radial-gradient(90% 42% at 50% 0%,rgb(255 255 255/.13),transparent 75%),url(weave.png) 0 0/128px,url(suits-gold.svg) 50% 6px/90px,linear-gradient(rgb(46 50 60),rgb(12 13 17))}
+.clock{position:relative;height:334px;background:url(final.jpg) 50% -104px/540px;text-align:center;padding-top:16px}
+.clock:after{content:"";position:absolute;inset:0;background:linear-gradient(#0007,#0000 30%,#0000 70%,#0e1117)}.clock>*{position:relative;z-index:1}
+.t{font-weight:900;font-size:86px;line-height:1;letter-spacing:-.04em;text-shadow:0 3px 18px #000,0 0 30px #e2b95c66;margin-top:5px}
+.pill{display:inline-block;padding:5px 13px;border-radius:99px;background:#000a;border:1px solid #e2b95c88;color:#f7dc9a;font-weight:800;font-size:13.5px}
+.bl{font-weight:900;font-size:31px;line-height:1.1;color:#fff;text-shadow:0 2px 10px #000}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-42px 12px 0;position:relative;z-index:2}.st div{background:#11151cf2;border:1px solid #3a3a37;border-radius:14px;padding:9px 4px;text-align:center}.st b{display:block;font-weight:900;font-size:21px;line-height:1.15}.st span{font-size:12.5px;color:#b9c0cb}
+.pl{height:55px;border-radius:15px;background:#0b0d11d9;border:1px solid #ffffff1f;display:flex;align-items:center;gap:10px;padding:0 8px 0 9px;margin-top:7px}
+.av{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#101820;border:2px solid #39ff14aa;color:#39ff14;flex:none}
+.pl .n{flex:1;font-size:16px;font-weight:700;line-height:1.2}.pl .n small{display:block;font-size:12.5px;color:#b9c0cb;font-weight:600}
+.out{height:39px;padding:0 14px;border-radius:11px;border:1px solid #ff6b6b88;background:#ff4d4d1c;color:#ffb0b0;display:grid;place-items:center;font-weight:800;font-size:14px}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:26px 26px 0 0;border:5px solid #17110c;border-bottom:0;padding:16px 14px 20px;box-shadow:0 0 0 1px #e2b95c66}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.who div{height:54px;border-radius:14px;background:#0b0d11d9;border:1px solid #ffffff2b;display:flex;align-items:center;gap:9px;padding:0 10px;font-size:15.5px}
+.who .y{border:2px solid #f0cd7a;background:#4a390f}.who .y:after{content:"✓";margin-left:auto;color:#f7dc9a;font-weight:900}
+.res{display:grid;grid-template-columns:30px 1fr auto 92px;gap:8px;align-items:center;height:37px;border-top:1px solid #ffffff17;font-size:15px}.res b{text-align:right;font-weight:800}
+</style>
+<div class="all">
+
+<div><p class="cap"><i>1</i> Pick the kind of night</p><div class="ph"><div class="pad">
+<p class="dim">New game</p><h1>What are you playing?</h1>
+<div class="big"><h2>Cash game</h2><p>Buy in, rebuy, and cash out whenever you like.</p><img src="heap.webp"></div>
+<div class="big on"><h2>Tournament</h2><p>Pay to enter. Last one with chips wins.</p><img src="trophy.png"><span class="tick">✓ Picked</span></div>
+<div class="box"><b>The money still counts</b><small>Winnings go in the same standings as your cash games. Wins and podiums get a board of their own.</small></div>
+</div><div class="foot"><div class="btn">Next: who's playing</div></div></div></div>
+
+<div><p class="cap"><i>2</i> Set it up in a minute</p><div class="ph"><div class="pad">
+<p class="dim">Tournament, 8 players</p><h1>How should it run?</h1>
+<div class="box"><b>How long have you got?</b><div class="seg"><span>2 hours</span><span class="y">3 hours</span><span>4 hours</span></div><small style="display:block;margin-top:8px">Blinds go up every 15 minutes. 5,000 chips each.</small></div>
+<div class="box"><div class="row"><b>To play</b><b class="gold num">£25 each</b></div><div class="seg"><span class="y">£20 prizes</span><span class="y">£5 bounty</span></div></div>
+<div class="box"><b>Buying back in</b><div class="seg"><span>No</span><span class="y">First 4 levels</span><span>First 6</span></div></div>
+<div class="box"><div class="row"><b>Who gets paid</b><small>Prizes so far: £160</small></div>
+<div class="seg"><span>Winner</span><span>Top 2</span><span class="y">Top 3</span></div>
+<div class="row num" style="margin-top:11px"><span><span class="gold">1st</span> £80</span><span><span class="gold">2nd</span> £48</span><span><span class="gold">3rd</span> £32</span></div></div>
+</div><div class="foot"><div class="btn">Start the tournament</div></div></div></div>
+
+<div><p class="cap"><i>3</i> The host's table</p><div class="ph felt">
+<div class="clock"><span class="pill">Level 4</span><div class="t num">08:42</div><div class="bl num" style="margin-top:7px">100 / 200</div><p style="text-shadow:0 1px 6px #000;margin-top:3px">Next: 150 / 300</p></div>
+<div class="st num"><div><b>5 of 8</b><span>still in</span></div><div><b class="gold">£180</b><span>prizes</span></div><div><b>9,000</b><span>average chips</span></div></div>
+<div style="padding:6px 12px">
+<div class="pl"><i class="av" style="font-style:normal">HA</i><div class="n">Harriet<small>1 knock-out</small></div><span class="out">Out</span></div>
+<div class="pl"><i class="av" style="font-style:normal">PA</i><div class="n">Pat<small>1 knock-out</small></div><span class="out">Out</span></div>
+<div class="pl"><i class="av" style="font-style:normal">JO</i><div class="n">Jo<small>1 knock-out</small></div><span class="out">Out</span></div>
+<div class="pl"><i class="av" style="font-style:normal">AL</i><div class="n">Alex</div><span class="out">Out</span></div>
+<div class="pl"><i class="av" style="font-style:normal">SA</i><div class="n">Sam<small>1 knock-out, bought back in</small></div><span class="out">Out</span></div>
+<div class="row" style="margin-top:10px;padding:0 4px;font-size:13.5px;color:#c5cbd5"><span>Out: Kit 6th, Rowan 7th, Billie 8th</span></div></div>
+<div class="foot" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;background:#0e1117"><div class="btn g">Pause</div><div class="btn q">Next level</div></div></div></div>
+
+<div><p class="cap"><i>4</i> Somebody's knocked out</p><div class="ph" style="background:url(final.jpg) 50% 0/auto 520px #0b0e13">
+<img src="glove.png" style="position:absolute;left:75px;top:24px;width:240px">
+<div class="sheet felt"><h1>Sam's out in 5th</h1><p style="color:#d5dae2;margin-top:3px">Who knocked them out? They get Sam's £5 bounty.</p>
+<div class="who"><div><i class="av" style="font-style:normal">HA</i>Harriet</div><div><i class="av" style="font-style:normal">PA</i>Pat</div><div><i class="av" style="font-style:normal">JO</i>Jo</div><div class="y"><i class="av" style="font-style:normal">AL</i>Alex</div></div>
+<p style="text-align:center;margin:12px 0;color:#f7dc9a;font-weight:700">Two players shared it? Tap them both.</p>
+<div class="btn">Sam's out, £5 to Alex</div>
+<div class="btn q" style="margin-top:9px;font-size:15px">Sam buys back in for £25</div>
+<p style="text-align:center;font-size:13px;color:#c5cbd5;margin-top:9px">You can buy back in until level 4 ends</p></div></div></div>
+
+<div><p class="cap"><i>5</i> A player's own phone</p><div class="ph" style="background:linear-gradient(#0000 90px,#0e1117 300px),url(final.jpg) 50% -90px/560px no-repeat #0e1117"><div class="pad">
+<div class="row"><p class="dim">You're still in, Alex</p><span class="pill">Level 5</span></div>
+<div style="text-align:center;margin-top:6px"><div class="t num" style="font-size:70px">11:20</div><div class="bl num">150 / 300</div></div>
+<div class="box" style="position:relative;height:172px;overflow:hidden;background:radial-gradient(80% 120% at 90% 50%,#6b1f1f66,transparent),#161b23;border-color:#ff6b6b66"><b style="font-size:19px">1 knock-out</b><p style="width:180px;margin-top:5px;color:#ced4dd">You got Sam. That's <span class="gold">£5</span> in bounties.</p><p style="position:absolute;bottom:14px;width:190px;font-size:13.5px;color:#ffc2c2">There's £5 on your head too.</p><img src="wanted.png" style="position:absolute;right:4px;top:6px;height:160px"></div>
+<div class="box"><b>Got enough chips?</b><small>Average is 11,250. Tap what you've got:</small><div class="seg num"><span>5,000</span><span class="y">10,000</span><span>15,000</span></div>
+<p style="margin-top:10px">33 big blinds. <span class="neon">Comfortable, no rush.</span></p></div>
+<div class="box"><div class="row"><b>One more out and you're paid</b></div><div class="row num" style="margin-top:7px"><span><span class="gold">1st</span> £90</span><span><span class="gold">2nd</span> £54</span><span><span class="gold">3rd</span> £36</span></div></div>
+</div></div></div>
+
+<div><p class="cap"><i>6</i> The winner</p><div class="ph" style="background:url(final.jpg) 50% 0/auto 560px #0b0e13">
+<div style="text-align:center;padding-top:16px;position:relative;z-index:2"><h1 style="font-size:31px;text-shadow:0 2px 12px #000">Harriet wins it</h1><p class="gold" style="text-shadow:0 1px 6px #000">£110 in all, with 3 knock-outs</p></div>
+<img src="trophy.png" style="position:absolute;left:125px;top:82px;width:140px;z-index:2">
+<img src="podium.png" style="position:absolute;left:20px;top:234px;width:350px">
+<div style="position:absolute;top:252px;left:30px;width:110px;text-align:center"><span class="pill" style="font-size:16px;background:#0b0d11f0">Pat</span></div><div style="position:absolute;top:258px;right:28px;width:110px;text-align:center"><span class="pill" style="font-size:16px;background:#0b0d11f0">Jo</span></div>
+<div style="position:absolute;left:12px;right:12px;top:398px;border-radius:18px;background:#11151cf5;border:1px solid #3a3a37;padding:7px 13px 4px">
+<div class="res dim" style="border:0;height:25px;font-size:12.5px"><span></span><span></span><span>won</span><b>on the night</b></div>
+<div class="res num"><span class="gold">1</span>Harriet<span>£110</span><b class="neon">+£85</b></div><div class="res num"><span class="gold">2</span>Pat<span>£64</span><b class="neon">+£39</b></div><div class="res num"><span class="gold">3</span>Jo<span>£41</span><b class="neon">+£16</b></div>
+<div class="res num"><span>4</span>Alex<span>£5</span><b style="color:#ff8f8f">-£20</b></div><div class="res num"><span>5</span>Sam<span>£5</span><b style="color:#ff8f8f">-£45</b></div><div class="res num"><span>6</span>Kit<span>£0</span><b style="color:#ff8f8f">-£25</b></div><div class="res num"><span>7</span>Rowan<span>£0</span><b style="color:#ff8f8f">-£25</b></div><div class="res num"><span>8</span>Billie<span>£0</span><b style="color:#ff8f8f">-£25</b></div></div>
+<div class="foot" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="btn">Save the night</div><div class="btn q">Share it</div></div></div></div>
+</div>

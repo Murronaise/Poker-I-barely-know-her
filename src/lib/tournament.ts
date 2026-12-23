@@ -1,0 +1,275 @@
+// Tournament nights: everyone pays to enter, plays with the same number of
+// chips, and the last one with any left wins.
+//
+// Everything here is pure: no React, no storage, no clock reads. Money is in
+// whole pence; blinds and stacks are in chips, not pounds.
+//
+// The live copy keeps a `TournamentState` beside the usual players, events and
+// timer (`LiveGameSnapshot.tournament`). Buy-ins and winnings are also written
+// on the players themselves, so every screen that only knows cash games still
+// adds up: money in always equals money out.
+
+import type { BlindLevel } from "./blind-schedule";
+
+/** One knock-out. Buying back in keeps the knock-out, because its bounty was won. */
+export type KnockOut = {
+  player: string;
+  /** Who did it. Two or more share the bounty. */
+  by: string[];
+  /** The player paid again and is still in. */
+  boughtBackIn?: true;
+};
+
+export type TournamentState = {
+  /** Paid into the prizes with each entry. */
+  prizePence: number;
+  /** On each entry's head. 0 = no bounties. */
+  bountyPence: number;
+  startingStack: number;
+  /** Buying back in is open until this level ends. 0 = not allowed. */
+  buyBackLevels: number;
+  /** How many places are paid. */
+  paidPlaces: 1 | 2 | 3;
+  /** In the order they happened. */
+  knockOuts: KnockOut[];
+  /** The players left agreed to stop and share what's left. */
+  shared?: true;
+};
+
+export type TournamentResult = {
+  name: string;
+  /** 1 = won. Players who agreed to share all finish 1st. */
+  place: number;
+  knockOuts: number;
+  prizePence: number;
+  bountyPence: number;
+  paidPence: number;
+};
+
+export const STARTING_STACK = 5000;
+const BREAK_MINUTES = 10;
+
+/** Small and big blinds, in chips. Every one can be paid with 25s and up. */
+const LADDER: readonly (readonly [number, number])[] = [
+  [25, 50],
+  [50, 100],
+  [75, 150],
+  [100, 200],
+  [150, 300],
+  [200, 400],
+  [300, 600],
+  [400, 800],
+  [600, 1200],
+  [800, 1600],
+  [1000, 2000],
+  [1500, 3000],
+  [2000, 4000],
+  [3000, 6000],
+  [4000, 8000],
+  [5000, 10000],
+  [8000, 16000],
+  [10000, 20000],
+];
+
+const PRIZE_SHARES: Record<TournamentState["paidPlaces"], readonly number[]> = {
+  1: [100],
+  2: [65, 35],
+  3: [50, 30, 20],
+};
+
+/**
+ * Blinds that finish a night of `hours`. A tournament is all but over once
+ * there are only 20 big blinds left on the table between everyone, so the
+ * levels are timed to get there. The levels carry on past that, in case.
+ */
+export function levelsForNight(
+  hours: number,
+  players: number,
+  buyBackLevels: number,
+  startingStack = STARTING_STACK,
+): BlindLevel[] {
+  const chips = Math.max(2, players) * startingStack;
+  const last = LADDER.findIndex(([, bb]) => bb * 20 >= chips);
+  const count = last === -1 ? LADDER.length : last + 1;
+  const each = (hours * 60 - BREAK_MINUTES) / count;
+  const minutes = Math.max(5, Math.round(each / 5) * 5);
+  const breakAfter = buyBackLevels > 0 ? buyBackLevels : 4;
+  return LADDER.flatMap(([sb, bb], i): BlindLevel[] =>
+    i + 1 === breakAfter
+      ? [{ sb, bb, minutes }, { sb, bb, minutes: BREAK_MINUTES, isBreak: true }]
+      : [{ sb, bb, minutes }],
+  );
+}
+
+/** "Level 4" for a place in the schedule: breaks don't count as levels. */
+export function levelNumber(levels: readonly BlindLevel[], index: number): number {
+  const upTo = levels.slice(0, index + 1).filter((l) => !l.isBreak).length;
+  return Math.max(1, upTo + Math.max(0, index - levels.length + 1));
+}
+
+/** Whether somebody knocked out now could pay again. It shuts as the level ends, so not in the break after it. */
+export function canBuyBackIn(t: TournamentState, levels: readonly BlindLevel[], index: number): boolean {
+  if (t.buyBackLevels === 0) return false;
+  const level = levelNumber(levels, index);
+  const onBreak = levels[index]?.isBreak === true;
+  return level < t.buyBackLevels || (level === t.buyBackLevels && !onBreak);
+}
+
+/** How many times this player has paid. */
+export function entriesOf(t: TournamentState, player: string): number {
+  return 1 + t.knockOuts.filter((k) => k.player === player && k.boughtBackIn).length;
+}
+
+export function totalEntries(t: TournamentState, players: readonly string[]): number {
+  return players.reduce((n, p) => n + entriesOf(t, p), 0);
+}
+
+export function entryPence(t: TournamentState): number {
+  return t.prizePence + t.bountyPence;
+}
+
+export function stillIn(t: TournamentState, players: readonly string[]): string[] {
+  const out = new Set(t.knockOuts.filter((k) => !k.boughtBackIn).map((k) => k.player));
+  return players.filter((p) => !out.has(p));
+}
+
+/** Everyone who's out, best finish first. */
+export function finishedPlaces(t: TournamentState, players: readonly string[]): { name: string; place: number }[] {
+  const out = t.knockOuts.filter((k) => !k.boughtBackIn && players.includes(k.player));
+  return out.map((k, i) => ({ name: k.player, place: players.length - i })).reverse();
+}
+
+export function averageStack(t: TournamentState, players: readonly string[]): number {
+  const left = stillIn(t, players).length;
+  return left === 0 ? 0 : Math.round((totalEntries(t, players) * t.startingStack) / left);
+}
+
+/**
+ * The prizes, first place first. Lower places are rounded down to whole pounds
+ * so they're easy to hand over, and the winner gets the rest. Last place is
+ * never paid, unless only two are playing for one prize.
+ */
+export function prizesFor(poolPence: number, paidPlaces: TournamentState["paidPlaces"], players: number): number[] {
+  const places = Math.min(paidPlaces, Math.max(1, players - 1)) as TournamentState["paidPlaces"];
+  const lower = PRIZE_SHARES[places].slice(1).map((s) => Math.floor((poolPence * s) / 10000) * 100);
+  return [poolPence - lower.reduce((a, b) => a + b, 0), ...lower];
+}
+
+export function prizePool(t: TournamentState, players: readonly string[]): number {
+  return totalEntries(t, players) * t.prizePence;
+}
+
+/** Split pence evenly, any odd pennies going to the first few. */
+function split(pence: number, ways: number): number[] {
+  const each = Math.floor(pence / ways);
+  return Array.from({ length: ways }, (_, i) => each + (i < pence - each * ways ? 1 : 0));
+}
+
+/** Bounties each player has taken so far (not counting the one on their own head). */
+export function bountiesWon(t: TournamentState): Map<string, number> {
+  const won = new Map<string, number>();
+  for (const k of t.knockOuts) {
+    const shares = split(t.bountyPence, Math.max(1, k.by.length));
+    k.by.forEach((name, i) => won.set(name, (won.get(name) ?? 0) + shares[i]));
+  }
+  return won;
+}
+
+export function knockOutsBy(t: TournamentState, player: string): number {
+  return t.knockOuts.filter((k) => k.by.includes(player)).length;
+}
+
+/**
+ * Knock a player out. Returns the same state when it can't be right: they're
+ * already out, nobody did it, or somebody who's out (or themselves) is named.
+ */
+export function knockOut(
+  t: TournamentState,
+  players: readonly string[],
+  player: string,
+  by: readonly string[],
+  buysBackIn: boolean,
+): TournamentState {
+  const left = stillIn(t, players);
+  const names = [...new Set(by)];
+  if (!left.includes(player) || left.length < 2 || names.length === 0) return t;
+  if (names.some((n) => n === player || !left.includes(n))) return t;
+  const k: KnockOut = buysBackIn ? { player, by: names, boughtBackIn: true } : { player, by: names };
+  return { ...t, knockOuts: [...t.knockOuts, k] };
+}
+
+export function undoLastKnockOut(t: TournamentState): TournamentState {
+  const { shared, ...rest } = t;
+  return shared ? rest : { ...rest, knockOuts: t.knockOuts.slice(0, -1) };
+}
+
+export function isFinished(t: TournamentState, players: readonly string[]): boolean {
+  return t.shared === true || (players.length > 1 && stillIn(t, players).length === 1);
+}
+
+/**
+ * Who won what, best finish first, or null while it's still going. Whoever is
+ * left keeps the bounty on their own head, so the money out always equals the
+ * money in.
+ */
+export function tournamentResults(t: TournamentState, players: readonly string[]): TournamentResult[] | null {
+  if (!isFinished(t, players)) return null;
+  const left = stillIn(t, players);
+  const prizes = prizesFor(prizePool(t, players), t.paidPlaces, players.length);
+  const winnersShare = split(prizes.slice(0, left.length).reduce((a, b) => a + b, 0), left.length);
+  const bounties = bountiesWon(t);
+  const row = (name: string, place: number, prizePence: number, ownBounty: number): TournamentResult => ({
+    name,
+    place,
+    knockOuts: knockOutsBy(t, name),
+    prizePence,
+    bountyPence: (bounties.get(name) ?? 0) + ownBounty,
+    paidPence: entriesOf(t, name) * entryPence(t),
+  });
+  return [
+    ...left.map((name, i) => row(name, 1, winnersShare[i], t.bountyPence)),
+    ...finishedPlaces(t, players).map(({ name, place }) => row(name, place, prizes[place - 1] ?? 0, 0)),
+  ];
+}
+
+/** What a player's chips mean, in words a new player follows. */
+export function stackAdvice(chips: number, bigBlind: number): { blinds: number; words: string; tone: "good" | "careful" | "short" } {
+  const blinds = bigBlind > 0 ? Math.floor(chips / bigBlind) : 0;
+  if (blinds >= 25) return { blinds, words: "Comfortable, no rush.", tone: "good" };
+  if (blinds >= 12) return { blinds, words: "Getting short. Pick a good hand soon.", tone: "careful" };
+  return { blinds, words: "Very short. Go all in with the next good hand.", tone: "short" };
+}
+
+/** "1st", "2nd", "11th". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+}
+
+const whole = (n: unknown, min: number, max: number): n is number =>
+  typeof n === "number" && Number.isInteger(n) && n >= min && n <= max;
+
+/** Read a state back from storage, the cloud or a link. Null for anything that isn't one. */
+export function parseTournament(value: unknown): TournamentState | null {
+  if (!value || typeof value !== "object") return null;
+  const t = value as Partial<TournamentState>;
+  if (!whole(t.prizePence, 0, 1_000_000) || !whole(t.bountyPence, 0, 1_000_000)) return null;
+  if (t.prizePence + t.bountyPence === 0) return null;
+  if (!whole(t.startingStack, 100, 1_000_000) || !whole(t.buyBackLevels, 0, 18) || !whole(t.paidPlaces, 1, 3)) return null;
+  if (!Array.isArray(t.knockOuts)) return null;
+  const knockOuts: KnockOut[] = [];
+  for (const raw of t.knockOuts as unknown[]) {
+    const k = raw as Partial<KnockOut> | null;
+    if (!k || typeof k.player !== "string" || !Array.isArray(k.by) || !k.by.every((b) => typeof b === "string")) return null;
+    knockOuts.push(k.boughtBackIn ? { player: k.player, by: k.by, boughtBackIn: true } : { player: k.player, by: k.by });
+  }
+  const out: TournamentState = {
+    prizePence: t.prizePence,
+    bountyPence: t.bountyPence,
+    startingStack: t.startingStack,
+    buyBackLevels: t.buyBackLevels,
+    paidPlaces: t.paidPlaces as TournamentState["paidPlaces"],
+    knockOuts,
+  };
+  return t.shared === true ? { ...out, shared: true } : out;
+}
