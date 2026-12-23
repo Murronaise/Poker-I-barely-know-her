@@ -2,6 +2,11 @@
 
 Sent to Toby on 23 December 2026. **Nothing is in the app yet. It needs Toby's yes first.**
 
+**Toby's answer, the same day:** "Images aren't quite as good as I was hoping for. Can you setup comfy UI on my
+computer or something that will let you generate better images". Nothing was said against the words. So the
+drawings here are out, and a picture generator is going on Toby's computer instead: see "Better pictures" below.
+The subjects, layering and measurements still stand.
+
 ## What Toby asked for
 
 > On the tiles across the app where we have icons on the corners, I want to improve these, a lot of them are very basic
@@ -123,6 +128,19 @@ Hide the bottom bar before measuring, or it's counted as part of the tile.
 "tied, but NAME's won more", and a date with "10 players". Let them wrap.
 
 **Not checked:** a real phone.
+
+## Better pictures: ComfyUI on Toby's computer
+
+- **Where:** `E:\ComfyUI`, the official Windows build, version 0.49.0. It runs only while it's being used, listens
+  only on this computer, and nothing is sent out. Deleting the folder removes it.
+- **The computer:** an RTX 3090 Ti with 24 GB, and 32 GB of ordinary memory.
+- **Model picked: Ming-Image-0.2-Design** (MIT licence). Made for design work, and its pictures can have a real
+  see-through background if the prompt starts with "RGBA, 4-channel, transparent background". 12 steps, CFG 1,
+  euler and simple. ComfyUI's guide: https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design
+- **Ruled out for their licences.** Qwen-Image-2.1: "research or evaluation purposes only". MiniMax-H3-Image: not
+  licensed for the UK. FLUX.3 klein: needs an account and its own terms.
+- **If Ming isn't good enough:** MOSS-Image (Apache 2.0), with BiRefNet-V2 (MIT) to cut out the background.
+- Banknotes should be made up, never copies of real ones.
 
 ## Drawing rules
 
