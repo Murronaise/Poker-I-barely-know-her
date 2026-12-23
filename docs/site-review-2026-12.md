@@ -140,6 +140,10 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   what would work: `docs/handoff/share-to-tv/README.md`. Needs Toby's yes and the make and year of the TV.
 - [ ] **5.20 One clean, eye-catching look for the whole app (L, Toby's list, 23 December).** Toby put no limits on it. A demo was
   sent on 23 December and nothing gets built until Toby picks a direction. What's behind it is in `docs/handoff/CURRENT.md`.
+- [ ] **5.21 More pictures made with ComfyUI (M, Toby's list, 23 December).** Good for scenes and objects: the empty, offline and
+  page-not-found screens (tiny icons today), and backdrops that change with the season. Not for buttons, the menu or small icons:
+  code draws those sharper and faster. Best after 5.20, so pictures aren't made twice. Show Toby drafts first.
+  How to make them: `docs/handoff/corner-icons/README.md`.
 
 ---
 
