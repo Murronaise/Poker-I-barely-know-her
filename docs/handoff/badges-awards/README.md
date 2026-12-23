@@ -108,8 +108,23 @@ about two seconds for either picture, measured on 23 December.
   `WebkitTextStroke` puts a dark edge behind the letters, with no blur.
 - **WebP comes out blank**, so the eight award pictures have PNG copies in `src/lib/share-pictures`. `export.py` makes both.
 - One award goes right across, then pairs. It's 1080 wide and never taller than 1350, the tallest WhatsApp shows whole.
-- **The results poster** (`/api/share/game-poster`) takes 12 to 13 seconds on the live site, for the same reasons. It's made in
-  the background, and hasn't been changed. The same treatment would work on it.
+- **The results poster** (`/api/share/game-poster`) had the same treatment in 2.12.210. It took 12 to 13 seconds on the live
+  site and 6 to 7 here. It takes about 1 here now, and looks the same: checked against 14 made-up nights, pixel by pixel.
+  `src/lib/soft-glow.tsx` makes a blur's glow or shadow out of gradients.
+- **The poll poster** (`/api/share/poll-poster`) shares the results poster's background, so it's a little quicker. It still takes
+  about 6 seconds here, because its four date tiles have real blurs of their own.
+
+What the results poster taught us, measured here at 1080 x 1350:
+
+- Every `<svg>` takes about 60 ms, however little is in it. The results poster has three, and draws everything together in them.
+- A real blur takes 60 ms to half a second. The bigger the blur, the worse it is: Satori leaves a quarter of its size squared
+  round it, so a 66px blur works on over 1,000 extra pixels each way.
+- A gradient inside an `<svg>` takes a sixth of the time of the same gradient in CSS. Small CSS ones are fine.
+- Satori masks and clips each picture to its own box. On one the size of the page, that's 85 ms for the mask and 125 for the
+  clip. A `transform` that does nothing (`NO_MASK` in `poll-poster-ui.tsx`) leaves the mask out.
+- A fragment (`<>…</>`) gets a box of its own with no width, so anything placed inside it by `right` lands in the wrong place.
+  Use a list.
+- `route.test.ts`, beside the results poster, fails if a blur or a fourth drawing creeps back in.
 
 ## The share buttons
 

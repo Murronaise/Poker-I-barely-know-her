@@ -5,14 +5,21 @@
 // Satori (ImageResponse) rules apply: flexbox only, inline styles, every
 // <div> with more than one child needs display:flex. Inline <svg> is handed
 // to resvg, so SVG gradients and blur filters work there.
+//
+// Speed: every <svg>, blur and box-shadow makes the server repaint the whole
+// picture, about 60 ms each here and several times that on the live site. So
+// draw things together in one <svg>, and make glows from gradients (soft-glow.tsx).
 import type { ReactNode } from "react";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import type { PollTile } from "@/lib/poll-og-data";
 import { loadLocalFonts, type LoadedFont } from "@/lib/local-fonts";
+import { circleGlow } from "@/lib/soft-glow";
 
 export const POSTER_COLORS = {
   bg: "#0E1117",
   neon: "#39FF14",
+  /** Neon as it looks in a glow: a real blur loses the last of its blue. */
+  glow: "#32FF00",
   cyan: "#22D3EE",
   text: "#FAFAFA",
   muted: "rgba(250,250,250,0.62)",
@@ -20,6 +27,13 @@ export const POSTER_COLORS = {
   ink: "#0E1117",
 };
 const C = POSTER_COLORS;
+
+/**
+ * A move of nothing, for any big <svg>. Satori masks every picture to its own box,
+ * which changes nothing but takes 85 ms on one the size of the page. It leaves the
+ * mask out when there's a transform.
+ */
+export const NO_MASK = "translate(0, 0)";
 
 // ---------------------------------------------------------------------------
 // Fonts: Geist + Geist Mono, read from the vendored local files
@@ -148,40 +162,41 @@ function Card({ rank, suit, red, w, rotate, left, top }: { rank: string; suit: s
 // Brand bits
 // ---------------------------------------------------------------------------
 
-/** The NavBar logo: dark chip, neon→cyan rim, 8 edge dashes, spade pip. */
-function Logo({ size, glow }: { size: number; glow: boolean }) {
+const LOGO = 58;
+
+/**
+ * The NavBar logo: dark chip, neon→cyan rim, 8 edge dashes, spade pip. It's for
+ * inside a poster's background <svg>, at the top left of the BrandBar.
+ */
+export function logo(x: number, y: number) {
   const navSpade =
     "M20 12 C 16 16, 14 18, 14 21 C 14 23, 16 24, 18 23 C 17.5 25, 17 26, 16 27 H 24 C 23 26, 22.5 25, 22 23 C 24 24, 26 23, 26 21 C 26 18, 24 16, 20 12 Z";
   return (
-    <div style={{ display: "flex", width: size, height: size, ...(glow ? { borderRadius: size, boxShadow: "0 0 28px rgba(57,255,20,0.55)" } : {}) }}>
-      <svg width={size} height={size} viewBox="0 0 40 40">
-        <defs>
-          <linearGradient id="lr" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#39FF14" />
-            <stop offset="100%" stopColor="#00e5ff" />
-          </linearGradient>
-          <linearGradient id="lf" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1a1f29" />
-            <stop offset="100%" stopColor="#0E1117" />
-          </linearGradient>
-        </defs>
-        <circle cx="20" cy="20" r="18" fill="url(#lf)" stroke="url(#lr)" strokeWidth="2" />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-          <rect key={deg} x="19" y="2" width="2" height="4.5" rx="0.5" fill="#39FF14" transform={`rotate(${deg} 20 20)`} />
-        ))}
-        <circle cx="20" cy="20" r="11" fill="none" stroke="url(#lr)" strokeWidth="1" opacity="0.55" />
-        <path d={navSpade} fill="#39FF14" />
-      </svg>
-    </div>
+    <g transform={`translate(${x} ${y}) scale(${LOGO / 40})`}>
+      <linearGradient id="logo-rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#39FF14" />
+        <stop offset="100%" stopColor="#00e5ff" />
+      </linearGradient>
+      <linearGradient id="logo-face" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#1a1f29" />
+        <stop offset="100%" stopColor="#0E1117" />
+      </linearGradient>
+      <circle cx="20" cy="20" r="18" fill="url(#logo-face)" stroke="url(#logo-rim)" strokeWidth="2" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+        <rect key={deg} x="19" y="2" width="2" height="4.5" rx="0.5" fill="#39FF14" transform={`rotate(${deg} 20 20)`} />
+      ))}
+      <circle cx="20" cy="20" r="11" fill="none" stroke="url(#logo-rim)" strokeWidth="1" opacity="0.55" />
+      <path d={navSpade} fill="#39FF14" />
+    </g>
   );
 }
 
-/** `glow={false}` leaves out the blur round the logo, which is slow, for a poster that draws its own. */
-export function BrandBar({ right, glow = true }: { right: string; glow?: boolean }) {
+/** The top line of a poster. It leaves a space for the logo, which the background draws. */
+export function BrandBar({ right }: { right: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <Logo size={58} glow={glow} />
+        <div style={{ width: LOGO, height: LOGO }} />
         <div
           style={{
             display: "flex",
@@ -254,89 +269,78 @@ export function VotesPill({ size = 1, min = DEFAULT_MIN_PLAYERS }: { size?: numb
 // Background
 // ---------------------------------------------------------------------------
 
-export function Backdrop({ w, h, frameInset = 28 }: { w: number; h: number; frameInset?: number }) {
+/** The page behind the words: colour glows, felt dots, light streaks, dark edges, a thin frame and the logo. */
+function Backdrop({ w, h, pad, frameInset }: { w: number; h: number; pad: number; frameInset: number }) {
   const k = h / 1350;
+  /** From a point on the page to its furthest corner. */
+  const far = (x: number, y: number) => Math.hypot(Math.max(x, 1 - x) * w, Math.max(y, 1 - y) * h);
+  const glows = [
+    { x: 0.1, y: 1, color: C.cyan, strength: 0.1, reach: 0.35 },
+    { x: 1, y: 0.85, color: C.cyan, strength: 0.24, reach: 0.45 },
+    { x: 0, y: 0, color: C.neon, strength: 0.2, reach: 0.4 },
+    { x: 0.5, y: 0.3, color: C.neon, strength: 0.26, reach: 0.42 },
+  ];
+  const streaks = [
+    { top: 120, height: 180, strength: 0.07 },
+    { top: 520, height: 90, strength: 0.05 },
+    { top: 860, height: 240, strength: 0.04 },
+  ];
+  // Each row of dots is a dashed line whose dashes are only their round ends.
+  const dotRows = Array.from({ length: Math.ceil(h / 18) }, (_, i) => `M9 ${i * 18 + 9}H${w}`).join("");
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, display: "flex" }}>
-      {/* colour glows */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: w,
-          height: h,
-          backgroundImage: [
-            "radial-gradient(circle at 50% 30%, rgba(57,255,20,0.26) 0%, rgba(57,255,20,0) 42%)",
-            "radial-gradient(circle at 0% 0%, rgba(57,255,20,0.20) 0%, rgba(57,255,20,0) 40%)",
-            "radial-gradient(circle at 100% 85%, rgba(34,211,238,0.24) 0%, rgba(34,211,238,0) 45%)",
-            "radial-gradient(circle at 10% 100%, rgba(34,211,238,0.10) 0%, rgba(34,211,238,0) 35%)",
-          ].join(", "),
-        }}
-      />
-      {/* felt dot texture */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: w,
-          height: h,
-          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.07) 18%, rgba(255,255,255,0) 22%)",
-          backgroundSize: "18px 18px",
-        }}
-      />
-      {/* diagonal light streaks */}
-      {[
-        { top: 120, o: 0.07, h: 180 },
-        { top: 520, o: 0.05, h: 90 },
-        { top: 860, o: 0.04, h: 240 },
-      ].map((s, i) => (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: -400,
-            top: Math.round(s.top * k),
-            width: 1900,
-            height: Math.round(s.h * k),
-            transform: "rotate(-24deg)",
-            backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,${s.o}) 50%, rgba(255,255,255,0) 100%)`,
-          }}
-        />
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", left: 0, top: 0, transform: NO_MASK }}>
+      {glows.map(({ x, y, color, strength, reach }, i) => (
+        <g key={i}>
+          <radialGradient id={`glow${i}`}>
+            <stop offset="0" stopColor={color} stopOpacity={strength} />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+          <circle cx={x * w} cy={y * h} r={far(x, y) * reach} fill={`url(#glow${i})`} />
+        </g>
       ))}
-      {/* vignette */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: w,
-          height: h,
-          backgroundImage: "radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)",
-        }}
+      <path d={dotRows} stroke="#fff" strokeOpacity="0.07" strokeWidth="5.1" strokeLinecap="round" strokeDasharray="0 18" />
+      {streaks.map(({ top, height, strength }, i) => {
+        const y = Math.round(top * k);
+        const tall = Math.round(height * k);
+        return (
+          <g key={i}>
+            <linearGradient id={`streak${i}`} x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity={strength} />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <rect x="-400" y={y} width="1900" height={tall} fill={`url(#streak${i})`} transform={`rotate(-24 550 ${y + tall / 2})`} />
+          </g>
+        );
+      })}
+      {/* Darkens the whole page by about half, and the corners by more. */}
+      <radialGradient id="edges" gradientUnits="userSpaceOnUse" cx={w * 0.5} cy={h * 0.45} r={far(0.5, 0.45)}>
+        <stop offset="0.55" stopOpacity="0.55" />
+        <stop offset="1" stopOpacity="0.7975" />
+      </radialGradient>
+      <rect width={w} height={h} fill="url(#edges)" />
+      <rect
+        x={frameInset + 0.75}
+        y={frameInset + 0.75}
+        width={w - frameInset * 2 - 1.5}
+        height={h - frameInset * 2 - 1.5}
+        rx="35.25"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity="0.09"
+        strokeWidth="1.5"
       />
-      {/* inner frame */}
-      <div
-        style={{
-          position: "absolute",
-          left: frameInset,
-          top: frameInset,
-          width: w - frameInset * 2,
-          height: h - frameInset * 2,
-          borderRadius: 36,
-          border: "1.5px solid rgba(255,255,255,0.09)",
-        }}
-      />
-    </div>
+      {circleGlow({ id: "logo-glow", cx: pad + LOGO / 2, cy: pad + LOGO / 2, r: LOGO / 2, blur: 28, color: C.glow, opacity: 0.55 })}
+      {logo(pad, pad)}
+    </svg>
   );
 }
 
-/** Canvas + backdrop + padded content column. */
-export function PosterShell({ w, h, pad, frameInset, children }: { w: number; h: number; pad: number; frameInset?: number; children: ReactNode }) {
+/** Canvas + backdrop + padded content column, which starts with a BrandBar. */
+export function PosterShell({ w, h, pad, frameInset = 28, children }: { w: number; h: number; pad: number; frameInset?: number; children: ReactNode }) {
   return (
     <div style={{ width: w, height: h, display: "flex", position: "relative", background: C.bg, color: C.text, fontFamily: "Geist" }}>
-      <Backdrop w={w} h={h} frameInset={frameInset} />
+      <Backdrop w={w} h={h} pad={pad} frameInset={frameInset} />
       <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, display: "flex", flexDirection: "column", padding: pad }}>{children}</div>
     </div>
   );

@@ -16,7 +16,7 @@ import { NEON } from "@/lib/neon";
 import { Avatar, loadAvatars, ogOptions } from "@/lib/og";
 import { fetchPlayerRows } from "@/lib/og-data";
 import { picture, type PictureName } from "@/lib/pictures";
-import { BrandBar, POSTER_COLORS, fit, loadPosterFonts } from "@/lib/poll-poster-ui";
+import { BrandBar, NO_MASK, POSTER_COLORS, fit, loadPosterFonts, logo } from "@/lib/poll-poster-ui";
 
 const W = 1080;
 const PAD = 66;
@@ -82,14 +82,14 @@ function planCard(award: Award, x: number, y: number, w: number, h: number) {
 }
 type Plan = ReturnType<typeof planCard>;
 
-/** Green light from the top, cyan from the bottom corner, the felt's dots, a thin frame, and the empty cards. */
+/** Green light from the top, cyan from the bottom corner, the felt's dots, a thin frame, the logo, and the empty cards. */
 function Backdrop({ h, cards }: { h: number; cards: Plan[] }) {
   const glows = cards.map((card) => {
     const cx = card.x + card.w * (card.wide ? 0.82 : 0.86);
     return { cx, cy: card.y + card.h * 0.6, r: (cx - card.x) * (card.wide ? 0.47 : 0.61) };
   });
   return (
-    <svg width={W} height={h} viewBox={`0 0 ${W} ${h}`} style={{ position: "absolute", left: 0, top: 0 }}>
+    <svg width={W} height={h} viewBox={`0 0 ${W} ${h}`} style={{ position: "absolute", left: 0, top: 0, transform: NO_MASK }}>
       <defs>
         <radialGradient id="top" gradientUnits="userSpaceOnUse" cx={194} cy={0} r={743}>
           <stop offset="0" stopColor={POSTER_COLORS.neon} stopOpacity="0.2" />
@@ -99,7 +99,7 @@ function Backdrop({ h, cards }: { h: number; cards: Plan[] }) {
           <stop offset="0" stopColor={POSTER_COLORS.cyan} stopOpacity="0.17" />
           <stop offset="1" stopColor={POSTER_COLORS.cyan} stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="logo">
+        <radialGradient id="logo-glow">
           <stop offset="0.5" stopColor={POSTER_COLORS.neon} stopOpacity="0.3" />
           <stop offset="0.7" stopColor={POSTER_COLORS.neon} stopOpacity="0.12" />
           <stop offset="1" stopColor={POSTER_COLORS.neon} stopOpacity="0" />
@@ -118,7 +118,8 @@ function Backdrop({ h, cards }: { h: number; cards: Plan[] }) {
       <rect x={W - 761} y={h - 761} width={761} height={761} fill="url(#corner)" />
       <rect width={W} height={h} fill="url(#felt)" />
       <rect x={27} y={27} width={W - 54} height={h - 54} rx={43} fill="none" stroke="#fff" strokeOpacity="0.11" strokeWidth={2} />
-      <circle cx={PAD + 29} cy={PAD + 29} r={56} fill="url(#logo)" />
+      <circle cx={PAD + 29} cy={PAD + 29} r={56} fill="url(#logo-glow)" />
+      {logo(PAD, PAD)}
       {cards.map(({ award, x, y, w, h, c }, i) => {
         const box = { x: x + 1, y: y + 1, width: w - 2, height: h - 2, rx: 29 };
         return (
@@ -254,7 +255,7 @@ export async function awardsPoster({ title, note, awards }: { title: [string, st
         }}
       >
         <Backdrop h={height} cards={cards} />
-        <BrandBar right={note.toUpperCase()} glow={false} />
+        <BrandBar right={note.toUpperCase()} />
         <div
           style={{
             display: "flex",
