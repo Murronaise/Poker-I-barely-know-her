@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 12:05 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 12:35 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -20,7 +20,13 @@
 
 ## Saved, not live yet
 
-- Only these notes.
+- Only these notes, and the table looks design. Nothing in the app has changed.
+
+## Table looks (5.11): design with Toby
+
+Toby said "Start the design". Five pictures and a tappable demo went over on 23 December: six felts, six
+card backs, three special nights and the picker. **Nothing is built.** The design, the art, the rules
+and a build plan: `docs/handoff/table-looks/README.md`.
 
 ## Page slides (5.14, 2.12.202 and 2.12.203)
 
@@ -107,6 +113,7 @@ on the live site.
 
 ## Waiting on Toby
 
+- Whether to build the table looks: all of it, or with some left out.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -131,7 +138,8 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Table looks (5.11: felt colour and card backs), design first, when Toby says to start.
+2. Table looks (5.11): once Toby approves the design, build it from
+   `docs/handoff/table-looks/README.md` as 2.12.204. Ask before pushing.
 3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
