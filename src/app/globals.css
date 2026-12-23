@@ -192,7 +192,9 @@ html:has(#mobile-nav) { overflow-anchor: none; }
   [data-still="snow"] { view-transition-name: snow; }
   [data-still="install-card"] { view-transition-name: install-card; }
   [data-still="sign-in-nudge"] { view-transition-name: sign-in-nudge; }
-  [data-sonner-toaster] { view-transition-name: toasts; }
+  [data-still="feedback"] { view-transition-name: feedback; }
+  /* Messages hang from a box with no height, and one of those isn't drawn. */
+  [data-sonner-toaster] { view-transition-name: toasts; height: var(--front-toast-height); }
   [data-still], [data-sonner-toaster] { view-transition-class: still; }
   /* The open menu belongs to the page it was opened on, and leaves with it. */
   #mobile-nav { view-transition-name: menu; }

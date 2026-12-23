@@ -19,6 +19,7 @@ import Link from "next/link";
 import { Check, Dices, Pencil, Plus, Trash2, Trophy, X } from "lucide-react";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useRemembered } from "@/lib/use-remembered";
 import {
   SIDE_BET_MAX,
   addSideBet,
@@ -54,7 +55,7 @@ export default function SideBets({
   playerNames?: string[];
 }) {
   const [bets, setBets] = useState<SideBet[]>(initialBets ?? []);
-  const [viewer, setViewer] = useState<Viewer>(null);
+  const [viewer, setViewer] = useRemembered<Viewer>("side bets viewer", null);
   const [viewerLoaded, setViewerLoaded] = useState(false);
   // Is the viewer on this game's roster? Decided by the database
   // (is_player_in_game); only players may add a bet.
@@ -94,7 +95,7 @@ export default function SideBets({
     return () => {
       cancelled = true;
     };
-  }, [gameId, initialBets]);
+  }, [gameId, initialBets, setViewer]);
 
   const sorted = sortSideBets(bets);
   const isHost = Boolean(viewer?.isAdmin);

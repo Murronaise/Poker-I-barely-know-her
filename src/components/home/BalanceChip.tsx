@@ -8,7 +8,8 @@
 // hook (src/lib/use-my-balance.ts). Renders nothing while loading, on a
 // failed load, or when square — matching AccountBalance's own "all square"
 // behaviour, per the approved mockup
-// (https://claude.ai/artifact/C6w1HtzCcEDse9CJCcwBD8).
+// (https://claude.ai/artifact/C6w1HtzCcEDse9CJCcwBD8). When you come back to
+// Home a grey box keeps its space until the figure's been worked out again.
 //
 // Dashboard.tsx already gates this behind its own signed-in-and-linked check
 // (`myPlayerName`, shared with MyStatsStrip/GameAlertsCard) — this component
@@ -21,6 +22,8 @@ import Link from "next/link";
 import { ChevronRight, BellOff } from "lucide-react";
 import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/lib/owe-chip-snooze";
 import { useMyBalance } from "@/lib/use-my-balance";
+import { useRemembered } from "@/lib/use-remembered";
+import { Skeleton } from "@/components/Skeleton";
 import { formatMoneyPence } from "@/lib/money";
 import { useSignedInUserCtx } from "./SignedInUserContext";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "./console-kit";
@@ -34,8 +37,16 @@ export default function BalanceChip() {
   const userId = user?.id ?? null;
   const [, rerender] = useState(0);
 
-  if (loading || loadFailed || square || isHost) return null;
-  if (owes && userId && isSnoozed(loadSnoozedUntil(userId))) return null;
+  const showing =
+    !loading && !loadFailed && !square && !isHost &&
+    !(owes && userId && isSnoozed(loadSnoozedUntil(userId)));
+
+  // Remembers that it was here, never the figure: that may have been paid since.
+  const [wasShowing, setWasShowing] = useRemembered("balance chip", false);
+  if (!loading && wasShowing !== showing) setWasShowing(showing);
+
+  if (loading && wasShowing) return <Skeleton className="h-[calc(3rem+2px)] sm:h-[calc(2.75rem+2px)] rounded-2xl" />;
+  if (!showing) return null;
 
   const amount = formatMoneyPence(Math.abs(total));
   const label = owes ? `You owe ${hostName} ${amount}` : `${hostName} owes you ${amount}`;

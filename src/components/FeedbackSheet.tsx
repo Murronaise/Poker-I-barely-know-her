@@ -92,6 +92,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
       aria-labelledby="feedback-title"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      data-still="feedback"
       className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
       onClick={onClose}
     >

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Check, X, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +32,14 @@ export default function PollLoginPrompt() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [voted, setVoted] = useState<Record<string, RsvpResponse>>({});
+
+  // It leaves with the page it's on, by its link or the phone's Back.
+  const pathname = usePathname();
+  const [page, setPage] = useState(pathname);
+  if (page !== pathname) {
+    setPage(pathname);
+    setOpen(false);
+  }
 
   const findRelevantPoll = useCallback(async (userId: string) => {
     // Find upcoming options (next 7 days) where the user hasn't voted.
@@ -185,7 +194,7 @@ export default function PollLoginPrompt() {
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence key={page}>
       {open && poll && (
         <motion.div
           initial={{ opacity: 0 }}

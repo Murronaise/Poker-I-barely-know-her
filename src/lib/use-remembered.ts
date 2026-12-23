@@ -4,7 +4,8 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
 // What parts of a page last showed. They're loaded by the phone, so without this
 // a page you come back to fills in again bit by bit, pushing things down while
-// it slides in. Not for what people owe: an old figure there could mislead.
+// it slides in. What people owe stays hidden until it's been checked again (only
+// its space is kept): an old figure could mislead.
 const last = new Map<string, unknown>();
 
 /** `useState`, but it starts from what it was when you were last on this page. */

@@ -110,14 +110,12 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   within a minute or two, and anyone who said maybe is asked if they can make it. The database
   notices and has its own once-a-minute timer, so its change goes in before the code. Whether
   it's live is in `docs/handoff/CURRENT.md`.
-- [ ] **5.14 Smooth moves between pages (S-M, Toby's pick, 22 December).** Pages slide across
-  like they do in a phone app, instead of just swapping. Read
-  `node_modules/next/dist/docs/app/guides/view-transitions.md` first. The top and bottom bars
-  stay still, going back slides the other way and keeps your place on the page, and people
-  with animations turned off see no movement. Phones that can't do it change page as they do
-  now. Try it on a real phone before it goes live: a jerky slide is worse than none. Built in
-  2.12.202 in the "Slide over" style Toby picked, **for hosts only** until it's been tried on a real
-  phone. How to give it to everyone: `docs/handoff/page-moves/README.md`.
+- [x] **5.14 Smooth moves between pages (S-M, Toby's pick, 22 December).** Built in 2.12.202 in
+  the "Slide over" style Toby picked, for hosts only. Toby tried it on a real phone, called it smooth,
+  and it's been on for everyone since 2.12.203. Pages slide across like they do in a phone app, the
+  top and bottom bars stay still, and going back keeps your place. People with animations turned
+  off, on older phones or on a computer change page as before. Rules and traps:
+  `docs/handoff/page-moves/README.md`.
 
 ---
 

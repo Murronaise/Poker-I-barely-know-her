@@ -11,6 +11,7 @@ import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
+import { useRemembered } from "@/lib/use-remembered";
 import { useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { formatMoneyPence as formatPence } from "@/lib/money";
 import {
@@ -53,8 +54,11 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
   // this component calling getSignedInUser()/subscribing to auth changes on
   // its own; the refresh() fetch below is unchanged — only its trigger is.
   const { user } = useSignedInUserCtx();
-  const [show, setShow] = useState(false);
-  const [totals, setTotals] = useState<Totals | null>(null);
+  // Coming back to Home starts from the last totals, so the card has its space
+  // from the start. Its figures stay hidden until they've been checked again:
+  // someone may have paid since.
+  const [totals, setTotals] = useRemembered<Totals | null>("open balances", null);
+  const [checked, setChecked] = useState(false);
   const [targetGameId, setTargetGameId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,7 +71,6 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
     const refresh = async (email?: string | null) => {
       const admin = await resolveAdmin(email);
       if (cancelled) return;
-      setShow(admin);
       if (!admin) {
         setTotals(null);
         setTargetGameId(null);
@@ -81,6 +84,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       const ledger = computeLedger(finalGames, settlements);
       if (cancelled) return;
       setTotals(totalsFromLedger(ledger));
+      setChecked(true);
 
       const unsettledIds = new Set<string>();
       ledger.forEach((entry) => {
@@ -101,11 +105,12 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
     return () => {
       cancelled = true;
     };
-  }, [games, user?.email]);
+  }, [games, user?.email, setTotals]);
 
-  if (!show || !totals) return null;
+  if (!totals) return null;
   const { owedToYouPence, youOwePence, owedToYouCount, youOweCount } = totals;
   if (owedToYouPence === 0 && youOwePence === 0) return null;
+  const hidden = checked ? "" : "invisible";
 
   return (
     <Link
@@ -121,13 +126,13 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <p className="text-xs font-black tracking-widest uppercase text-cyan-400/90">
               Outstanding Settlements
             </p>
-            <p className="text-sm text-white/60">
+            <p className={`text-sm text-white/60 ${hidden}`}>
               {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} with open balances.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-6 flex-wrap">
+        <div className={`flex items-center gap-3 sm:gap-6 flex-wrap ${hidden}`}>
           {owedToYouPence > 0 && (
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft size={14} className="text-[#39FF14]" />

@@ -13,12 +13,10 @@ import { PresenceContext } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useSyncExternalStore, ViewTransition, type ReactNode } from "react";
 import { PHONE, goOn, goTo, readTrail, slides, startTrail, wayTo, type Stop } from "@/lib/page-moves";
-import { useIsAdmin } from "@/lib/use-is-admin";
 
 const SAVED = "pt_page_trail";
 
 // There's one screen, so what's on it lives here rather than in React.
-let on = false;
 let shown: string | null = null;
 let tell = () => {};
 const watch = (onChange: () => void) => {
@@ -39,7 +37,7 @@ const canMove = () =>
   CSS.supports("selector(:active-view-transition-type(a))");
 
 /** Will this page slide in, from the one on screen? */
-export const willSlide = (to: string) => on && shown !== null && slides(shown, to) && canMove();
+export const willSlide = (to: string) => shown !== null && slides(shown, to) && canMove();
 
 /** A touch in the middle of a move takes it straight to the end, so the tap lands. */
 function finishMove() {
@@ -131,11 +129,18 @@ function Mover({ pathname, moving }: { pathname: string; moving: boolean }) {
 
 export default function PageMoves({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
-  // Hosts only until it's been tried on a real phone (to-do 5.14), then everyone.
-  const isHost = useIsAdmin();
   const moving = willSlide(pathname);
 
   useEffect(() => {
+    // Without a name set here, React leaves the page itself out of the picture.
+    document.documentElement.style.viewTransitionName = "root";
+    // From here on we put pages back in their place. Left to it, the browser
+    // would scroll the old page before the new one slides in.
+    const takeOver = () => {
+      history.scrollRestoration = canMove() ? "manual" : "auto";
+    };
+    if (document.readyState === "complete") takeOver();
+
     let resend: ReturnType<typeof setTimeout>;
     // This has to be listening before the router is, to hold an event back from
     // it. Effects run from the inside out, so it is.
@@ -173,6 +178,7 @@ export default function PageMoves({ children }: { children: ReactNode }) {
     };
     const off = new AbortController();
     const { signal } = off;
+    window.addEventListener("pageshow", takeOver, { signal });
     window.addEventListener("popstate", onHistory, { signal, capture: true });
     window.addEventListener("pointerdown", onTouch, { signal, capture: true });
     window.addEventListener("scroll", onScroll, { signal, passive: true });
@@ -182,21 +188,6 @@ export default function PageMoves({ children }: { children: ReactNode }) {
       clearTimeout(resend);
     };
   }, []);
-
-  useEffect(() => {
-    on = isHost;
-    if (!on) return;
-    // Without a name set here, React leaves the page itself out of the picture.
-    document.documentElement.style.viewTransitionName = "root";
-    // From here on we put pages back in their place. Left to it, the browser
-    // would scroll the old page before the new one slides in.
-    const takeOver = () => {
-      history.scrollRestoration = canMove() ? "manual" : "auto";
-    };
-    if (document.readyState === "complete") takeOver();
-    window.addEventListener("pageshow", takeOver);
-    return () => window.removeEventListener("pageshow", takeOver);
-  }, [isHost]);
 
   return (
     <PresenceContext.Provider value={inPlace(pathname, moving)}>

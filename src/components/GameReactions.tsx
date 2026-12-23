@@ -16,6 +16,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useRemembered } from "@/lib/use-remembered";
 import {
   addGameReaction,
   fetchGameReactions,
@@ -39,9 +40,9 @@ export default function GameReactions({
   const [reactions, setReactions] = useState<GameReaction[] | null>(
     initialReactions === undefined ? null : initialReactions,
   );
-  const [viewer, setViewer] = useState<Viewer | null>(null);
+  const [viewer, setViewer] = useRemembered<Viewer | null>("reactions viewer", null);
   // Is the viewer on this game's roster? Decided by the database.
-  const [canReact, setCanReact] = useState(false);
+  const [canReact, setCanReact] = useRemembered(`can react to ${gameId}`, false);
   const [pending, setPending] = useState<ReactionEmoji | null>(null);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function GameReactions({
     return () => {
       cancelled = true;
     };
-  }, [gameId, initialReactions]);
+  }, [gameId, initialReactions, setCanReact, setViewer]);
 
   // Table not available yet (or still loading on the results screen).
   if (reactions === null) return null;

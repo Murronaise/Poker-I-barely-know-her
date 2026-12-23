@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.203",
+    date: "December 23, 2026",
+    summary: "Pages slide on phones",
+    items: [
+      { type: "feature", category: "Navigation", text: "On phones, a page you open now slides in over the last one, and going back slides it away again. The tabs along the bottom get a quicker slide. It needs iOS 18.2 or newer, or an up-to-date Chrome. If your phone has animations turned off, pages just appear, as before." },
+      { type: "fix", category: "Navigation", text: "Going back to Home or a past night no longer nudges the page while the last bits load, like what you owe." },
+      { type: "fix", category: "Game Polls", text: "The pop-up that asks you to vote after you log in now goes away when you press Back." },
+      { type: "fix", category: "Admin", adminOnly: true, text: "The Outstanding Settlements card on Home no longer pushes the page down when you go back. Its figures still only show once they've been checked." },
+    ],
+  },
+  {
     version: "2.12.202",
     date: "December 23, 2026",
     summary: "Back to where you were",
