@@ -1,4 +1,4 @@
-# Handoff — 23 December 2026, about 12:35 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 14:00 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
@@ -20,13 +20,43 @@
 
 ## Saved, not live yet
 
-- Only these notes, and the table looks design. Nothing in the app has changed.
+On `december-improvements`, **not pushed**: 2.12.204 (table looks) and 2.12.205 (Hand Helper). Both need
+Toby's "push it". There's no database change.
 
-## Table looks (5.11): design with Toby
+## Table looks (5.11, 2.12.204)
 
-Toby said "Start the design". Five pictures and a tappable demo went over on 23 December: six felts, six
-card backs, three special nights and the picker. **Nothing is built.** The design, the art, the rules
-and a build plan: `docs/handoff/table-looks/README.md`.
+Six felts, six card backs, and Christmas, Halloween and birthday tables, from the design Toby approved
+("Build it all"). The host picks from "Table look" in the table's ••• menu. Rules, files and traps:
+`docs/handoff/table-looks/README.md`.
+
+It also fixes two things nobody asked for: the ••• menu was cut off when only a few people were
+playing, and the top bar ran off the side on small tablets while a game was on.
+
+**Checked on the private copy:** about 30 screens in nine looks for how easy they are to read; the table
+at 19 widths; the picker and menu down to 320x568; a player's phone and the TV following (6 to 10
+seconds); quick taps, a reload, the next game, an older game with no look, animations off, and only a
+keyboard. **Not checked:** a real phone or a real TV. 31 December and 9 January are covered by
+tests only, because the pretend login runs out before then.
+
+## Hand Helper (5.15, 2.12.205)
+
+Toby's list of 23 December, all four built: the best hand in order (a straight reads 9, 10, J, Q, K), cards
+that aren't part of the hand face down until tapped, sliding your own cards or the table's into any
+order, and no more 0%.
+
+**Should it ever say 0%?** No. Nobody knows what the others hold, so almost every hand can still win. "0%"
+only meant that none of the 4,000 pretend deals was won. It now says <1%, and >99% unless the river's
+out and nothing beats you. The sums are right: within about a point of the exact answer in 14 cases.
+The chance counts everyone still at the table, so it reads low until you tap − as people fold.
+
+**Checked on the private copy:** all nine kinds of hand; sliding with a finger, a mouse and the arrow keys;
+Undo after moving cards; covered cards; Hold'em; a player's own phone; 320, 360 and 412 wide; and
+animations off. **Not checked:** a real finger on a real phone.
+
+## Corner icons (5.16): waiting for Toby to pick
+
+Three styles went over on 23 December as pictures and a tappable page. **Nothing is built.** The
+drawings, where they go and a build plan: `docs/handoff/corner-icons/README.md`.
 
 ## Page slides (5.14, 2.12.202 and 2.12.203)
 
@@ -113,7 +143,8 @@ on the live site.
 
 ## Waiting on Toby
 
-- Whether to build the table looks: all of it, or with some left out.
+- "Push it" for 2.12.204 and 2.12.205.
+- Which corner icon style to build.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -138,9 +169,10 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Table looks (5.11): once Toby approves the design, build it from
-   `docs/handoff/table-looks/README.md` as 2.12.204. Ask before pushing.
-3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+2. Once Toby says "push it", push 2.12.204 and 2.12.205 together, then check the live site signed out.
+3. Once Toby picks a corner icon style, build it from `docs/handoff/corner-icons/README.md` as
+   2.12.206. Ask before pushing.
+4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
@@ -180,6 +212,9 @@ on the live site.
 - **Hand of the Night** is a `"hand"` line in the game's own log, so it needed no new table.
   Save only appears once the winner can't change. "Who wins?" only uses cards people have
   turned over, and only saves if the host taps Save.
+- **Sliding cards:** `_live/SlideRow.tsx` hands over the new order only when the finger lifts. The Hand
+  Helper sorts the cards before working anything out, so moving them never restarts the sums. Undo
+  follows the card that went in last, not the space it went into.
 - The Hand Helper's cards are only ever held in memory, by `LiveGameBoard` for the host and
   `LiveSpectatorBoard` for players. Never save or send them.
 - The live table, its More menu and the watch screen all link to

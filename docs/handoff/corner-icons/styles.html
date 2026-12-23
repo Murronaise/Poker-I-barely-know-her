@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Corner icons</title>
+<meta name="claude:search" content="Three new styles for the small icons in the corners of a poker app's stat tiles, beside how they look today. Tap a style to see the same tiles redrawn as solid objects, neon signs or little live charts. Dark, phone-width design comparison.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800;900&display=swap">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: radial-gradient(90% 60% at 0% 0%, #0c2a1a, transparent 60%), radial-gradient(80% 50% at 100% 100%, #0a2530, transparent 60%), #0e1117; background-attachment: fixed; color: #fafafa; font: 16px/1.5 Geist, system-ui, sans-serif; overflow-x: clip; }
+h1 { margin: 0; font-size: 24px; line-height: 1.1; font-weight: 900; }
+header { max-width: 1760px; margin: 0 auto; padding: 18px 16px 0; }
+header p { margin: 6px 0 0; color: rgb(255 255 255 / .72); }
+.tabs { position: sticky; top: 0; z-index: 9; display: flex; gap: 4px; margin: 12px auto 0; padding: 8px 12px; max-width: 460px; background: rgb(14 17 23 / .92); }
+.tabs button { flex: 1; min-height: 46px; padding: 0 4px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; background: rgb(255 255 255 / .05); color: rgb(255 255 255 / .85); font: 700 14px/1.15 Geist, system-ui, sans-serif; cursor: pointer; }
+.tabs [aria-pressed=true] { background: #fafafa; border-color: #fafafa; color: #0e1117; }
+.tabs button:focus-visible { outline: 3px solid #22d3ee; outline-offset: 2px; }
+main { display: grid; justify-content: center; gap: 28px; padding: 4px 16px 48px; }
+section { width: 100%; max-width: 412px; }
+section > h2 { margin: 10px 0 2px; font-size: 20px; font-weight: 900; }
+section > p { margin: 0 0 14px; color: rgb(255 255 255 / .75); }
+@media (max-width: 1099px) { main { grid-template-columns: minmax(0, 412px); } section:not(.on) { display: none; } }
+@media (min-width: 1100px) { .tabs { display: none; } main { grid-template-columns: repeat(4, minmax(0, 412px)); } section > p { min-height: 3em; } }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile, .award { --h: color-mix(in oklab, var(--t) 28%, white); --l: color-mix(in oklab, var(--t) 74%, white); --m: color-mix(in oklab, var(--t) 80%, #0b1016); --d: color-mix(in oklab, var(--t) 46%, #070b10); --x: color-mix(in oklab, var(--t) 20%, #05080c); }
+.tile { position: relative; isolation: isolate; overflow: hidden; min-height: 95px; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--t) 32%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--t) 14%, transparent), color-mix(in srgb, var(--t) 4%, transparent)); }
+.tile b { display: block; overflow: hidden; color: var(--t); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+.tile strong { display: block; margin-top: 4px; font-size: clamp(20px, 6vw, 25px); line-height: 1.25; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tile small { display: block; margin-top: 2px; min-height: 16px; font-size: 12px; line-height: 16px; color: rgb(255 255 255 / .62); }
+.tile svg { position: absolute; z-index: -1; }
+.gap { height: 12px; }
+
+.award { position: relative; isolation: isolate; overflow: hidden; margin-top: 12px; padding: 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--t) 28%, transparent); background: radial-gradient(130% 95% at 0% 0%, color-mix(in srgb, var(--t) 17%, transparent), color-mix(in srgb, var(--t) 5%, transparent) 40%, transparent 70%), linear-gradient(160deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02)); box-shadow: inset 0 2px 0 -1px color-mix(in srgb, var(--t) 70%, white); }
+.award i { font: 700 12px/1 Geist, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--t) 85%, transparent); }
+.award h3 { margin: 6px 0 12px; font-size: 17px; line-height: 1.1; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+.award p { margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+.award p span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #1b222d; border: 2px solid var(--t); font-size: 13px; }
+.award p em { font-style: normal; color: var(--t); }
+.award > svg { position: absolute; z-index: -1; }
+
+/* Today */
+.now .tile svg { right: -6px; bottom: -8px; width: 52px; height: 52px; color: var(--t); opacity: .38; stroke-width: 1.5; -webkit-mask-image: linear-gradient(to top left, #000 45%, rgb(0 0 0 / .25) 80%); mask-image: linear-gradient(to top left, #000 45%, rgb(0 0 0 / .25) 80%); }
+.now .award > svg { right: -36px; top: -32px; width: 166px; height: 166px; rotate: 12deg; color: var(--t); opacity: .07; stroke-width: 1; }
+
+/* 1. Real things */
+.real .tile { background: radial-gradient(75% 110% at 100% 100%, color-mix(in srgb, var(--t) 26%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--t) 14%, transparent), color-mix(in srgb, var(--t) 4%, transparent)); }
+.real .tile svg { right: -5px; bottom: -8px; width: 68px; height: 68px; overflow: visible; }
+.real .tile strong, .neon .tile strong { text-shadow: 0 0 3px #0b1016, 0 1px 8px rgb(8 12 18 / .95); }
+.real .award > svg { right: -4px; bottom: -7px; width: 128px; height: 128px; }
+
+/* 2. Neon signs */
+.neon .tile svg { right: 3px; bottom: 1px; width: 55px; height: 55px; overflow: visible; }
+.neon .award > svg { right: 6px; bottom: 4px; width: 112px; height: 112px; overflow: visible; }
+.neon svg :is(path, circle, ellipse, rect) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.glow { stroke: var(--t); stroke-width: 7; opacity: .5; filter: blur(4px); }
+.tube { stroke: color-mix(in oklab, var(--t) 88%, white); stroke-width: 3.6; }
+.core { stroke: #fff; stroke-width: 1.2; opacity: .92; }
+
+/* 3. Live pictures */
+.live .tile svg { right: 8px; bottom: 8px; width: 66px; height: 48px; }
+.live .award > svg { right: 10px; bottom: 10px; width: 112px; height: 112px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .real.go svg { animation: land .55s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--i) * 55ms); }
+  .neon.go svg { animation: flicker .9s steps(1) backwards; animation-delay: calc(var(--i) * 70ms); }
+  .live.go svg { animation: rise .5s ease-out backwards; animation-delay: calc(var(--i) * 55ms); }
+}
+@keyframes land { from { opacity: 0; transform: translateY(26px) rotate(14deg) scale(.8); } }
+@keyframes flicker { 0% { opacity: .08; } 12% { opacity: .9; } 18% { opacity: .15; } 34% { opacity: 1; } 40% { opacity: .3; } 52% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+</style>
+</head>
+<body>
+<header><h1>Corner icons</h1><p>The same tiles in each style. Made-up numbers.</p></header>
+<nav class="tabs" aria-label="Style" id="tabs"></nav>
+<main id="cols"></main>
+<script>
+{
+const NOW = {"avg buy-in": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 7c0-5.333-8-5.333-8 0\"><\/path><path d=\"M10 7v14\"><\/path><path d=\"M6 21h12\"><\/path><path d=\"M6 13h10\"><\/path><\/svg>", "avg duration": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"><\/circle><path d=\"M12 6v6l4 2\"><\/path><\/svg>", "big swords": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"140\" height=\"140\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\"><\/polyline><line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\"><\/line><line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\"><\/line><line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\"><\/line><polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\"><\/polyline><line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\"><\/line><line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\"><\/line><line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\"><\/line><\/svg>", "big trophy": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"140\" height=\"140\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"><\/path><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"><\/path><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"><\/path><path d=\"M4 22h16\"><\/path><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"><\/path><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"><\/path><\/svg>", "biggest pot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.8 8 L6.6 19.4 C6.6 20.4 9 21 12 21 C15 21 17.4 20.4 17.4 19.4 L19.2 8\"><\/path><ellipse cx=\"12\" cy=\"8\" rx=\"7.2\" ry=\"1.7\"><\/ellipse><ellipse cx=\"8.2\" cy=\"5.6\" rx=\"2.1\" ry=\"1.05\"><\/ellipse><path d=\"M6.7 5.8 q1.5 0.8 3 0\"><\/path><ellipse cx=\"12\" cy=\"4.1\" rx=\"2.3\" ry=\"1.15\"><\/ellipse><path d=\"M10.3 4.3 q1.7 0.9 3.4 0\"><\/path><ellipse cx=\"15.8\" cy=\"5.6\" rx=\"2.1\" ry=\"1.05\"><\/ellipse><path d=\"M14.3 5.8 q1.5 0.8 3 0\"><\/path><ellipse cx=\"9.6\" cy=\"6.9\" rx=\"2\" ry=\"1\"><\/ellipse><ellipse cx=\"14.4\" cy=\"6.9\" rx=\"2\" ry=\"1\"><\/ellipse><\/svg>", "food spend": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 14-1 1\"><\/path><path d=\"m13.75 18.25-1.25 1.42\"><\/path><path d=\"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12\"><\/path><path d=\"M18.8 9.3a1 1 0 0 0 2.1 7.7\"><\/path><path d=\"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z\"><\/path><\/svg>", "most active day": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"><\/path><path d=\"M16 2v4\"><\/path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"><\/rect><path d=\"M3 10h18\"><\/path><path d=\"M8 14h.01\"><\/path><path d=\"M12 14h.01\"><\/path><path d=\"M16 14h.01\"><\/path><path d=\"M8 18h.01\"><\/path><path d=\"M12 18h.01\"><\/path><path d=\"M16 18h.01\"><\/path><\/svg>", "players": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"><\/path><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"><\/path><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"><\/path><circle cx=\"9\" cy=\"7\" r=\"4\"><\/circle><\/svg>", "sessions": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><defs><mask id=\"overlapping-cards-mask-_R_oqanolb_\"><rect x=\"0\" y=\"0\" width=\"24\" height=\"24\" fill=\"white\"><\/rect><g transform=\"translate(15.6 11) rotate(16)\"><rect x=\"-4.8\" y=\"-6.8\" width=\"9.6\" height=\"13.6\" rx=\"2\" fill=\"black\"><\/rect><\/g><\/mask><\/defs><g mask=\"url(#overlapping-cards-mask-_R_oqanolb_)\"><g transform=\"translate(8.2 13.5) rotate(-18)\"><rect x=\"-4.8\" y=\"-6.8\" width=\"9.6\" height=\"13.6\" rx=\"2.2\"><\/rect><\/g><\/g><g transform=\"translate(15.6 11) rotate(16)\"><rect x=\"-4.8\" y=\"-6.8\" width=\"9.6\" height=\"13.6\" rx=\"2.2\"><\/rect><\/g><\/svg>", "smallest pot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 17h6v-6\"><\/path><path d=\"m22 17-8.5-8.5-5 5L2 7\"><\/path><\/svg>", "total pot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.5 8.5 L7 19.2 C7 20.3 9.2 21 12 21 C14.8 21 17 20.3 17 19.2 L18.5 8.5\"><\/path><ellipse cx=\"12\" cy=\"8.5\" rx=\"6.5\" ry=\"1.6\"><\/ellipse><ellipse cx=\"9\" cy=\"6.5\" rx=\"2.1\" ry=\"1.05\"><\/ellipse><path d=\"M7.5 6.7 q1.5 0.8 3 0\"><\/path><ellipse cx=\"12.3\" cy=\"5.3\" rx=\"2.3\" ry=\"1.15\"><\/ellipse><path d=\"M10.6 5.5 q1.7 0.9 3.4 0\"><\/path><ellipse cx=\"15.2\" cy=\"6.7\" rx=\"2\" ry=\"1\"><\/ellipse><path d=\"M13.8 6.9 q1.4 0.75 2.8 0\"><\/path><text x=\"12\" y=\"15.8\" text-anchor=\"middle\" font-size=\"6.5\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\" font-family=\"sans-serif\">\u00a3<\/text><\/svg>", "win rate": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"><\/circle><circle cx=\"12\" cy=\"12\" r=\"6\"><\/circle><circle cx=\"12\" cy=\"12\" r=\"2\"><\/circle><\/svg>"};
+const HUE = { green: "#39ff14", cyan: "#22d3ee", blue: "#60a5fa", violet: "#a78bfa", orange: "#fb923c", pink: "#f472b6", slate: "#94a3b8", gold: "#facc15" };
+const TILES = [
+  ["cards", "Sessions", "24", "game nights", "blue", "sessions"],
+  ["pot", "Total pot", "£4,320.00", "all time", "cyan", "total pot"],
+  ["people", "Players", "9", "on the roster", "violet", "players"],
+  ["full", "Biggest pot", "£410.00", "14 Nov 2026", "orange", "biggest pot"],
+  ["win", "Win rate", "80%", "8 of 10 won", "green", "win rate"],
+  ["buyin", "Avg buy-in", "£27.50", "per night", "cyan", "avg buy-in"],
+  ["time", "Avg duration", "2h 56m", "", "blue", "avg duration"],
+  ["day", "Most active day", "Wednesday", "", "blue", "most active day"],
+  ["food", "Food spend", "£409.40", "all sessions", "pink", "food spend"],
+  ["small", "Smallest pot", "£85.00", "2 Oct 2026", "slate", "smallest pot"],
+];
+const AWARDS = [["trophy", "01", "Money Printer", "Sam", "+£312.40", "gold", "big trophy"], ["swords", "02", "Probably Cheating", "Alex", "80%", "green", "big swords"]];
+
+const rad = (a) => (a * Math.PI) / 180, f = (n) => +n.toFixed(1);
+const SPADE = "M0-13C-4-7-12-4-12 3a6.300 6.300 0 0 0 10.400 4.800C-2 11-3 13-5 14.500H5C3 13 2 11 1.600 7.800A6.300 6.300 0 0 0 12 3C12-4 4-7 0-13Z";
+const STAR = "M0-10Q1.500-1.500 10 0 1.500 1.500 0 10-1.500 1.500-10 0-1.500-1.500 0-10Z";
+let n = 0;
+/** Two- or three-step shading; `flat` runs left to right. */
+const shade = (id, stops, flat) => `<linearGradient id="${id}" x1="0" y1="0" x2="${flat ? 1 : 0}" y2="${flat ? 0 : 1}">${stops.map((c, i) => `<stop offset="${i / (stops.length - 1)}" style="stop-color:${c}"/>`).join("")}</linearGradient>`;
+const draw = (make) => { const u = `s${++n}`; const [defs, body] = make(u); return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`; };
+
+/* ---------- 1. Real things ---------- */
+const chip = (x, y, r, turn = 0, top = "var(--m)", side = "var(--d)", deep = 5) => {
+  const k = 0.42;
+  const marks = [28, 68, 108, 150].map((a) => `<path d="M${f(r * Math.cos(rad(a)))} ${f(r * k * Math.sin(rad(a)))}v${deep}" stroke="var(--h)" stroke-width="${f(0.8 + r * 0.24 * Math.sin(rad(a)))}" opacity=".9"/>`).join("");
+  return `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M${-r} 0v${deep}a${r} ${f(r * k)} 0 0 0 ${2 * r} 0v${-deep}z" fill="${side}"/>${marks}<ellipse rx="${r}" ry="${f(r * k)}" fill="${top}"/><ellipse rx="${f(r * 0.86)}" ry="${f(r * 0.86 * k)}" fill="none" stroke="var(--h)" stroke-width="${f(r * 0.2)}" pathLength="12" stroke-dasharray="1 1"/><ellipse rx="${f(r * 0.6)}" ry="${f(r * 0.6 * k)}" fill="${side}" stroke="var(--h)" stroke-width=".9"/><path d="M${f(-r * 0.9)}-1a${f(r * 0.95)} ${f(r * 0.95 * k)} 0 0 1 ${f(r * 0.9)}${f(-r * 0.37)}" fill="none" stroke="#fff" stroke-width="1" opacity=".75"/></g>`;
+};
+const bucket = (u, heap) => [
+  shade(`b${u}`, ["var(--l)", "var(--m)", "var(--d)", "var(--x)"], 1) + shade(`r${u}`, ["#fff", "var(--l)", "var(--d)"], 1),
+  `<ellipse cx="51" cy="92" rx="29" ry="5" fill="#000" opacity=".5"/><path d="M20 42C22 0 78 0 80 42" fill="none" stroke="var(--d)" stroke-width="3"/><path d="M20 42C22 0 78 0 80 42" fill="none" stroke="var(--h)" stroke-width="1" opacity=".7"/>
+  <ellipse cx="50" cy="42" rx="31" ry="9.500" fill="var(--x)"/><path d="M19 42a31 9.500 0 0 1 62 0" fill="none" stroke="var(--d)" stroke-width="4"/>${heap}
+  <path d="M19 42a31 9.500 0 0 0 62 0L74 87c-4 7-44 7-48 0Z" fill="url(#b${u})"/><path d="M26 50.500 31 87c1 1 3 1.600 5 2L31 52.500Z" fill="#fff" opacity=".42"/>
+  <path d="M21.500 58c9 6.500 48 6.500 57 0M24.600 78c8 5.500 43 5.500 50.800 0" fill="none" stroke="var(--x)" stroke-width="2" opacity=".55"/>
+  <path d="M19 42a31 9.500 0 0 0 62 0" fill="none" stroke="url(#r${u})" stroke-width="4.500" stroke-linecap="round"/>
+  <circle cx="52" cy="71" r="11.500" fill="var(--x)" stroke="var(--h)" stroke-width="1.400"/><text x="52" y="77.300" text-anchor="middle" font-size="18" font-weight="900" fill="var(--h)">£</text>`,
+];
+const seat = (x, y, s, a, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 18C-14 6-8 2.500 0 2.500S14 6 14 18Z" fill="${b}"/><path d="M-12.500 13C-11 6.500-6.500 4 0 4" fill="none" stroke="var(--h)" stroke-width="1.300" opacity=".75" stroke-linecap="round"/><circle cy="-7" r="9" fill="${a}"/><path d="M-6-10.500A7 7 0 0 1 .500-14" fill="none" stroke="#fff" stroke-width="1.800" opacity=".85" stroke-linecap="round"/></g>`;
+const star = (x, y, s, o = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="${STAR}" fill="#fff" opacity="${o}"/>`;
+const card = (turn, inside, fill, edge) => `<g transform="rotate(${turn})"><rect x="-18" y="-68" width="40" height="56" rx="5.500" fill="#000" opacity=".38"/><rect x="-20" y="-70" width="40" height="56" rx="5.500" fill="${fill}" stroke="${edge}" stroke-width="1"/>${inside}</g>`;
+const REAL = {
+  cards: () => draw((u) => { const back = `<rect x="-15.500" y="-65.500" width="31" height="47" rx="3" fill="none" stroke="var(--h)" stroke-width="1.200" opacity=".7"/><path d="M-15-54 9-18M-15-40-1-19M-9-65 15-29M5-65l10 15M15-54-9-18M15-40 1-19M9-65-15-29M-5-65l-10 15" stroke="var(--h)" stroke-width=".8" opacity=".5"/><circle cy="-42" r="6.500" fill="var(--d)" stroke="var(--h)" stroke-width="1.200"/>`;
+    return [shade(`k${u}`, ["var(--l)", "var(--d)"]) + shade(`w${u}`, ["#fff", "color-mix(in oklab, var(--t) 30%, #dfe6ee)"]), `<g transform="translate(47 100)">${card(-30, back, `url(#k${u})`, "var(--h)")}${card(-6, back, `url(#k${u})`, "var(--h)")}${card(19, `<text x="-16" y="-54" font-size="16" font-weight="900" fill="var(--x)">A</text><path transform="translate(1.500 -36) scale(1.050)" d="${SPADE}" fill="var(--x)"/>`, `url(#w${u})`, "#fff")}</g>`]; }),
+  pot: () => draw((u) => bucket(u, chip(35, 37, 13, -16) + chip(66, 37, 13, 15, "var(--l)") + chip(50, 29, 14.500, -5, "var(--h)", "var(--m)"))),
+  full: () => draw((u) => { const [d, s] = bucket(u, chip(31, 38, 12, -20) + chip(70, 38, 12, 18) + chip(42, 31, 13, -8, "var(--l)") + chip(61, 29, 13, 12) + chip(50, 19, 13.500, -6, "var(--h)", "var(--m)")); return [d, s + chip(16, 85, 11, -9, "var(--l)") + star(84, 15, 0.95) + star(17, 22, 0.6, 0.85) + star(91, 34, 0.45, 0.8)]; }),
+  small: () => draw((u) => { const [d, s] = bucket(u, ""); return [d, s + chip(19, 87, 12, -5, "var(--h)", "var(--m)")]; }),
+  people: () => draw((u) => [shade(`t${u}`, ["var(--l)", "var(--d)"]) + shade(`f${u}`, ["var(--m)", "var(--x)"]), `${seat(50, 27, 0.92, "var(--l)", "var(--m)")}${seat(26, 34, 0.94, "var(--h)", "var(--m)")}${seat(74, 34, 0.94, "var(--h)", "var(--m)")}${seat(10, 52, 0.96, "var(--l)", "var(--d)")}${seat(90, 52, 0.96, "var(--l)", "var(--d)")}
+    <ellipse cx="50" cy="75" rx="42" ry="21" fill="var(--x)"/><ellipse cx="50" cy="68" rx="42" ry="21" fill="url(#t${u})"/><ellipse cx="50" cy="67.500" rx="35.500" ry="16" fill="url(#f${u})" stroke="var(--x)" stroke-width="1.200"/><ellipse cx="50" cy="67.500" rx="31" ry="13.200" fill="none" stroke="var(--h)" stroke-width=".8" stroke-dasharray="2 2" opacity=".6"/>
+    ${chip(68, 64, 5.200, 0, "var(--h)", "var(--m)", 3.500)}<path d="m36 62 7.500-1.200 1.800 9.500-7.500 1.200ZM46 60.300l7.500 1-1.400 9.600-7.500-1Z" fill="#fff" stroke="var(--x)" stroke-width=".6"/>`]),
+  win: () => draw((u) => [shade(`e${u}`, ["var(--l)", "var(--d)"]), `<ellipse cx="50" cy="94" rx="28" ry="4" fill="#000" opacity=".45"/><circle cx="52" cy="59" r="36" fill="var(--x)"/><circle cx="47" cy="56" r="36" fill="url(#e${u})"/>
+    ${[[31, "var(--x)"], [30, "var(--h)"], [23, "var(--d)"], [16, "var(--h)"], [9, "var(--d)"], [4, "#fff"]].map(([r, c]) => `<circle cx="47" cy="56" r="${r}" fill="${c}"/>`).join("")}<path d="M19 49a29 29 0 0 1 20-21" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <path d="M49 60 70 47" stroke="#000" stroke-width="4" opacity=".35" stroke-linecap="round"/><path d="M47 56 72 29" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M55 47.500 69 32.500" stroke="var(--x)" stroke-width="6" stroke-linecap="round"/><path d="M55 46.500 68.500 32" stroke="var(--l)" stroke-width="2" stroke-linecap="round"/><path d="m70 31 2-17 12-9-1 15 14-1-9 12Z" fill="var(--l)" stroke="var(--x)" stroke-width="1.200"/><path d="m70 31 13-11-1-14L72 14Z" fill="#fff" opacity=".8"/>`]),
+  buyin: () => draw((u) => [shade(`c${u}`, ["var(--l)", "var(--d)"]) + shade(`i${u}`, ["var(--d)", "var(--x)"]), `<g opacity=".95"><circle cx="71" cy="39" r="25" fill="var(--x)"/><circle cx="69" cy="37" r="25" fill="var(--d)"/><circle cx="69" cy="37" r="21.500" fill="none" stroke="var(--l)" stroke-width="6" pathLength="16" stroke-dasharray="1 1"/></g>
+    <circle cx="48" cy="63" r="34" fill="#000" opacity=".4"/><circle cx="46" cy="61" r="34" fill="var(--x)"/><circle cx="43" cy="58" r="34" fill="url(#c${u})"/><circle cx="43" cy="58" r="29.500" fill="none" stroke="#fff" stroke-width="8.500" pathLength="16" stroke-dasharray="1 1" stroke-dashoffset=".5"/><circle cx="43" cy="58" r="22.500" fill="url(#i${u})" stroke="var(--h)" stroke-width="1.600"/><circle cx="43" cy="58" r="18.500" fill="none" stroke="var(--h)" stroke-width=".9" stroke-dasharray="2 2" opacity=".7"/><text x="43" y="69" text-anchor="middle" font-size="31" font-weight="900" fill="#fff">£</text><path d="M13 50a31.500 31.500 0 0 1 21-22" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".7"/>`]),
+  time: () => draw((u) => { const at = (deg, r) => [f(48 + r * Math.sin(rad(deg))), f(59 - r * Math.cos(rad(deg)))]; const [wx, wy] = at(88, 24), [hx, hy] = at(88, 15), [mx, my] = at(336, 22);
+    return [shade(`z${u}`, ["#fff", "var(--l)", "var(--d)"]), `<circle cx="51" cy="62" r="35" fill="#000" opacity=".4"/><g transform="rotate(42 48 59)"><rect x="43.500" y="16" width="9" height="10" rx="2" fill="var(--m)"/></g><rect x="43" y="17" width="10" height="11" fill="var(--d)"/><rect x="38" y="9" width="20" height="10" rx="3.500" fill="url(#z${u})"/><circle cx="50" cy="61" r="35" fill="var(--x)"/><circle cx="48" cy="59" r="35" fill="url(#z${u})"/><circle cx="48" cy="59" r="28.500" fill="var(--x)"/>
+    <path d="M48 59V35A24 24 0 0 1 ${wx} ${wy}Z" fill="var(--t)" opacity=".62"/>${Array.from({ length: 12 }, (_, i) => { const [a, b] = at(i * 30, 25.500), [c, d] = at(i * 30, i % 3 ? 23 : 20.500); return `<path d="M${a} ${b} ${c} ${d}" stroke="var(--h)" stroke-width="${i % 3 ? 1.200 : 2.400}" stroke-linecap="round"/>`; }).join("")}
+    <path d="M48 59 ${hx} ${hy}" stroke="#fff" stroke-width="3.800" stroke-linecap="round"/><path d="M48 59 ${mx} ${my}" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><circle cx="48" cy="59" r="3.400" fill="var(--t)" stroke="#fff" stroke-width="1.400"/><path d="M24 49a27 27 0 0 1 17-17" stroke="#fff" stroke-width="2.600" opacity=".55" fill="none" stroke-linecap="round"/>`]; }),
+  day: () => draw((u) => [shade(`p${u}`, ["#fff", "color-mix(in oklab, var(--t) 26%, #dfe6ee)"]) + shade(`q${u}`, ["var(--l)", "var(--d)"]), `<g transform="translate(14 15) scale(.86) rotate(7 50 56)"><rect x="19" y="31" width="66" height="60" rx="8" fill="#000" opacity=".42"/><rect x="16" y="30" width="66" height="58" rx="8" fill="var(--d)"/><rect x="16" y="27" width="66" height="58" rx="8" fill="var(--l)"/><path d="M24 24h50a8 8 0 0 1 8 8v36L68 82H24a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8Z" fill="url(#p${u})"/><path d="M82 68 68 82c1.500-4.500 1.500-8 .500-11.500 4-.500 9-1 13.500-2.500Z" fill="var(--m)"/>
+    <path d="M24 24h50a8 8 0 0 1 8 8v10H16V32a8 8 0 0 1 8-8Z" fill="url(#q${u})"/>${[33, 65].map((x) => `<circle cx="${x}" cy="33" r="4" fill="var(--x)"/><rect x="${x - 2.300}" y="15" width="4.600" height="18" rx="2.300" fill="#fff" stroke="var(--d)" stroke-width="1"/>`).join("")}<text x="47" y="69" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="-1" fill="var(--x)">WED</text></g>`]),
+  food: () => draw((u) => [shade(`c${u}`, ["#fff", "var(--h)", "var(--l)"]) + shade(`k${u}`, ["var(--l)", "var(--d)"]), `<g transform="rotate(16 50 52)"><path d="M13 36 50 98q3 4 6 0L90 34Z" fill="#000" opacity=".4"/><path d="M12 31v7l36 57q4 4 7 0l35-62v-8Z" fill="var(--d)"/><path d="M12 30Q50 8 90 27L55 88q-4 5-8 0Z" fill="url(#c${u})"/><path d="M25 51q-1 11 2.500 14 4.500 2 4.500-7ZM67 67q3 9-.500 12.500-4 1.500-4-5Z" fill="var(--h)"/>
+    ${[[38, 40, 8.500], [63, 41, 8], [51, 62, 7.500]].map(([x, y, r]) => `<circle cx="${x}" cy="${y + 1.200}" r="${r}" fill="var(--x)" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--d)"/><circle cx="${x}" cy="${y}" r="${r - 1.600}" fill="var(--m)"/><path d="M${x - r * 0.5} ${y - r * 0.2}a${f(r * 0.55)} ${f(r * 0.55)} 0 0 1 ${f(r * 0.5)}${f(-r * 0.4)}" stroke="#fff" stroke-width="1.500" fill="none" stroke-linecap="round" opacity=".8"/>`).join("")}
+    <path d="M7 32Q48-3 94 27q4 7-2 11Q50 15 13 42 4 40 7 32Z" fill="url(#k${u})" stroke="var(--x)" stroke-width=".8"/><path d="M15 29Q48 6 84 24" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" opacity=".55"/></g>`]),
+  trophy: () => draw((u) => [shade(`g${u}`, ["#fff", "var(--l)", "var(--m)", "var(--d)"], 1) + shade(`v${u}`, ["var(--l)", "var(--d)"]), `<ellipse cx="50" cy="95" rx="26" ry="4" fill="#000" opacity=".5"/><path d="M27 23H14c0 18 7 27 20 29M73 23h13c0 18-7 27-20 29" fill="none" stroke="var(--d)" stroke-width="7"/><path d="M27 22H14c0 18 7 27 20 29M73 22h13c0 18-7 27-20 29" fill="none" stroke="var(--l)" stroke-width="3.500"/>
+    <path d="M44 60h12l3 16H41Z" fill="url(#g${u})"/><path d="M26 14h48c1 29-7 46-24 49C33 60 25 43 26 14Z" fill="url(#g${u})"/><path d="M56 62c12-6 18-21 18-46h-9c0 23-3 37-9 46Z" fill="var(--x)" opacity=".28"/><ellipse cx="50" cy="14" rx="24" ry="5" fill="var(--d)" stroke="#fff" stroke-width="1.800"/><path d="M33 23c0 14 2 23 7 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    <path transform="translate(52 34) scale(.95)" d="m0-11 3.200 7.400 8 .700-6 5.300 1.800 7.900L0 6.100-7 10.300-5.200 2.400l-6-5.300 8-.700Z" fill="var(--d)"/><rect x="37" y="74" width="26" height="7" rx="2" fill="url(#g${u})"/><path d="M31 81h38l3 13H28Z" fill="var(--x)" stroke="var(--m)" stroke-width="1.200"/><rect x="41" y="84" width="18" height="6.500" rx="1.500" fill="url(#v${u})"/>${star(80, 11, 0.75)}`]),
+  swords: () => draw(() => { const sword = `<path d="M3-50v58H-1Z" fill="#000" opacity=".25"/><path d="M0-50-5.500-41V13H0Z" fill="#fff"/><path d="M0-50 5.500-41V13H0Z" fill="var(--l)"/><path d="M0-42V12" stroke="var(--d)" stroke-width="1"/><rect x="-14" y="12" width="28" height="6.500" rx="3.200" fill="var(--m)" stroke="var(--x)" stroke-width="1"/><path d="M-11 14H9" stroke="#fff" stroke-width="1.300" opacity=".7" stroke-linecap="round"/><rect x="-3.200" y="18" width="6.400" height="15" fill="var(--x)"/><path d="M-3.200 22h6.400M-3.200 26h6.400M-3.200 30h6.400" stroke="var(--m)" stroke-width="1.400"/><circle cy="36.500" r="5" fill="var(--l)" stroke="var(--x)" stroke-width="1"/>`;
+    return ["", `<g transform="translate(47 56) rotate(-45)">${sword}</g><g transform="translate(53 56) rotate(45)">${sword}</g>${star(50, 49, 1.35)}`]; }),
+};
+
+/* ---------- 2. Neon signs ---------- */
+const tubes = (shapes, text = "") => `<svg viewBox="0 0 100 100" aria-hidden="true">${["glow", "tube", "core"].map((c) => `<g class="${c}">${shapes}</g>`).join("")}${text}</svg>`;
+const word = (s, x, y, size) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="#fff" stroke="var(--t)" stroke-width="1" paint-order="stroke" style="filter:drop-shadow(0 0 3px var(--t)) drop-shadow(0 0 7px var(--t))">${s}</text>`;
+const POUND = "M59 57c-1-8-13-8-13 1 0 6 3 8-1 16h16M42 66h13", PAIL = `<path d="M22 42 30 84q20 8 40 0L78 42"/><ellipse cx="50" cy="42" rx="28" ry="7.500"/><path d="${POUND}"/>`;
+const NEON = {
+  cards: () => tubes(`<path d="M43 24 21 31q-5 2-4 7l13 38q2 5 7 4"/><rect x="42" y="16" width="42" height="62" rx="6" transform="rotate(9 63 47)"/><path transform="translate(63 47) rotate(9) scale(1.150)" d="${SPADE}"/>`),
+  pot: () => tubes(PAIL + `<path d="M28 35a10 6 0 0 1 18-4M40 28a11 7 0 0 1 21 1M56 31a10 6 0 0 1 17 5"/>`),
+  full: () => tubes(PAIL + `<path d="M26 35a10 6 0 0 1 17-5M36 26a10 6 0 0 1 16-5M50 21a11 7 0 0 1 18 6M58 31a10 6 0 0 1 17 5M50 3v7M29 8l4 6M71 8l-4 6"/>`),
+  small: () => tubes(`<path d="M22 42 30 84q20 8 40 0L78 42"/><ellipse cx="50" cy="42" rx="28" ry="7.500"/><path d="M40 35.500a10.500 7 0 0 1 20 0"/><path d="M50 72V56M43 65.500l7 7 7-7"/>`),
+  people: () => tubes(`<circle cx="50" cy="24" r="10"/><path d="M33 52c0-10 7-14 17-14s17 4 17 14"/><circle cx="20" cy="34" r="7.500"/><path d="M6 58c0-8 5-12 13-12M94 58c0-8-5-12-13-12"/><circle cx="80" cy="34" r="7.500"/><ellipse cx="50" cy="72" rx="42" ry="15"/><path d="m43 70 5-1 1 6-5 1ZM52 69l5 1-1 6-5-1Z"/>`),
+  win: () => tubes(`<circle cx="45" cy="55" r="35"/><circle cx="45" cy="55" r="21"/><circle cx="45" cy="55" r="7"/><path d="M45 55 84 16M74 26V12M74 26h15"/>`),
+  buyin: () => tubes(`<circle cx="50" cy="52" r="38"/><circle cx="50" cy="52" r="26"/>${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M50 14v12" transform="rotate(${a} 50 52)"/>`).join("")}<path transform="translate(-2 -14)" d="${POUND}"/>`),
+  time: () => tubes(`<circle cx="50" cy="57" r="34"/><path d="M50 23V12M40 11h20M77 29l6-6M50 57 66 56M50 57 42 38"/>`),
+  day: () => tubes(`<rect x="22" y="33" width="66" height="57" rx="8"/><path d="M22 52h66M39 26v13M71 26v13"/>`, word("WED", 55, 79, 22)),
+  food: () => tubes(`<path d="M10 28q40-26 80 0-4 9-9 10Q50 20 19 38q-6-1-9-10Z"/><path d="M19 38 46 86q4 6 8 0L81 38"/><circle cx="41" cy="46" r="7"/><circle cx="62" cy="48" r="6"/><circle cx="50" cy="66" r="6"/>`),
+  trophy: () => tubes(`<path d="M28 12h44c1 28-6 43-22 46C34 55 27 40 28 12ZM28 20H13c0 16 7 26 20 28M72 20h15c0 16-7 26-20 28M50 58v17M36 76h28M30 90h40l-4-14H34Z"/><path transform="translate(50 32)" d="m0-10 3 6.700 7.300.700-5.500 4.900 1.600 7.200L0 5.700-6.400 9.500l1.600-7.200-5.500-4.900 7.300-.700Z"/>`),
+  swords: () => tubes(`<path d="m16 8 12 3 46 46-9 9L19 20ZM60 72l18-18M71 65l14 15M84 8 72 11 26 57l9 9 46-46ZM40 72 22 54M29 65 15 80"/><circle cx="88" cy="84" r="4"/><circle cx="12" cy="84" r="4"/>`),
+};
+
+/* ---------- 3. Live pictures ---------- */
+const pic = (w, h, body, defs = "") => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" preserveAspectRatio="xMaxYMax meet"><defs>${defs}</defs>${body}</svg>`;
+const NIGHTS = [16, 23, 14, 27, 19, 31, 22, 17, 44, 26, 12, 24];
+const bars = (lit) => NIGHTS.map((h, i) => `<rect x="${i * 5.600}" y="${48 - h}" width="4" height="${h}" rx="1.300" fill="${i === lit ? "var(--t)" : "var(--l)"}" opacity="${i === lit ? 1 : 0.3}"/>`).join("");
+const face = (x, t, c) => `<circle cx="${x}" cy="33" r="13" fill="${c}" stroke="#141826" stroke-width="2.400"/><text x="${x}" y="37.500" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${t}</text>`;
+const slice = (a, b, fill, out = 0) => { const m = rad((a + b) / 2), ox = 24 + out * Math.sin(m), oy = 24 - out * Math.cos(m), p = (d) => `${f(ox + 21 * Math.sin(rad(d)))} ${f(oy - 21 * Math.cos(rad(d)))}`; return `<path d="M${f(ox)} ${f(oy)} ${p(a)}A21 21 0 ${b - a > 180 ? 1 : 0} 1 ${p(b)}Z" fill="${fill}" stroke="var(--x)" stroke-width="1"/>`; };
+const LIVE = {
+  cards: () => pic(66, 48, [1, 2, 1, 3, 2, 2, 1, 3, 2, 3, 2, 2].map((c, i) => Array.from({ length: c }, (_, j) => `<rect x="${i * 5.600}" y="${41 - j * 9}" width="4.400" height="7" rx="1.200" fill="${i === 11 ? "var(--h)" : "var(--t)"}" opacity="${i === 11 ? 1 : 0.55}"/>`).join("")).join("")),
+  pot: () => { const u = ++n; let y = 46; const p = NIGHTS.map((h, i) => `${f(i * 5.600)} ${f((y -= h / 7))}`); return pic(66, 48, `<path d="M0 48L${p.join("L")}L61.600 48Z" fill="url(#a${u})"/><path d="M${p.join("L")}" fill="none" stroke="var(--t)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="61.600" cy="${f(y)}" r="3.600" fill="#fff" stroke="var(--t)" stroke-width="2"/>`, shade(`a${u}`, ["color-mix(in srgb, var(--t) 55%, transparent)", "transparent"])); },
+  people: () => pic(66, 48, face(14, "S", "#2563eb") + face(31, "A", "#db2777") + face(48, "J", "#0f766e") + `<circle cx="58" cy="16" r="8.500" fill="var(--t)"/><text x="58" y="19.600" text-anchor="middle" font-size="9.500" font-weight="900" fill="#0e1117">+6</text>`),
+  full: () => pic(66, 48, bars(8)),
+  small: () => pic(66, 48, bars(10)),
+  win: () => pic(48, 48, `<circle cx="24" cy="24" r="18" fill="none" stroke="var(--t)" stroke-opacity=".2" stroke-width="8"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--t)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 24 24)"/>`),
+  buyin: () => pic(48, 48, Array.from({ length: 6 }, (_, i) => `<g transform="translate(${[0, 1, -1, 0.500, -0.500, 1][i]} ${41 - i * 6.600})"><rect x="6" width="36" height="6" rx="1.800" fill="${i % 2 ? "var(--t)" : "var(--m)"}"/><path d="M${12 + (i % 3) * 3} 0h6v6h-6zM${27 + (i % 3) * 3} 0h6v6h-6z" fill="#fff"/></g>`).join("")),
+  time: () => pic(48, 48, `<circle cx="24" cy="24" r="22" fill="var(--x)" stroke="var(--t)" stroke-width="2.400"/><path d="M24 24V5a19 19 0 0 1 19 18.300Z" fill="var(--t)"/><path d="M24 24 8 24" stroke="var(--l)" stroke-width="0"/>${[0, 90, 180, 270].map((a) => `<path d="M24 5v3.500" transform="rotate(${a} 24 24)" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>`).join("")}<circle cx="24" cy="24" r="2.200" fill="#fff"/>`),
+  day: () => pic(66, 48, "MTWTFSS".split("").map((c, i) => { const h = [2, 3, 17, 2, 8, 12, 5][i]; const on = i === 2; return `<rect x="${i * 9.500 + 0.500}" y="${36 - h}" width="6.500" height="${h}" rx="1.800" fill="var(--t)" opacity="${on ? 1 : 0.35}"/><text x="${i * 9.500 + 3.800}" y="47" text-anchor="middle" font-size="9" font-weight="800" fill="${on ? "#fff" : "rgb(255 255 255 / .6)"}">${c}</text>`; }).join("")),
+  food: () => pic(52, 48, `<g transform="translate(2 1)">${slice(38, 360, "var(--m)")}${slice(0, 38, "var(--h)", 5)}${[[14, 16], [15, 32], [30, 35], [36, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="var(--d)"/>`).join("")}<path d="M24 24 5.800 13.500M24 24 5.800 34.500M24 24V45M24 24 42.200 34.500M24 24" stroke="var(--x)" stroke-width="1"/></g>`),
+  trophy: () => { const u = ++n; const cup = "M28 12h44c1 28-6 43-22 46C34 55 27 40 28 12ZM47 57h6v18h-6ZM34 76h32l4 14H30Z"; return pic(100, 100, `<path d="${cup}M28 20H13c0 16 7 26 20 28M72 20h15c0 16-7 26-20 28" fill="var(--x)" stroke="var(--t)" stroke-width="2.200" stroke-linejoin="round"/><g clip-path="url(#l${u})"><path d="${cup}" fill="var(--t)"/><path d="M36 20c0 13 2 20 6 27" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".7"/></g>`, `<clipPath id="l${u}"><rect y="26" width="100" height="74"/></clipPath>`); },
+  swords: () => pic(100, 60, Array.from({ length: 10 }, (_, i) => { const on = ![3, 7].includes(i); return `<circle cx="${10 + (i % 5) * 20}" cy="${16 + (i > 4 ? 26 : 0)}" r="8" fill="${on ? "var(--t)" : "transparent"}" stroke="var(--t)" stroke-width="2" opacity="${on ? 1 : 0.5}"/>${on ? `<path d="m${6.500 + (i % 5) * 20} ${16 + (i > 4 ? 26 : 0)} 2.500 3 5-6" fill="none" stroke="#0e1117" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>` : ""}`; }).join("")),
+};
+
+const STYLES = [
+  ["now", "Today", "Today", "Thin line drawings, mostly faded out."],
+  ["real", "Real things", "1. Real things", "Solid and lit, and they drop into place."],
+  ["neon", "Neon signs", "2. Neon signs", "Glowing tubes, like a sign in a bar. They flicker on."],
+  ["live", "Live", "3. Live pictures", "Tiny charts and faces from your real figures."],
+];
+const icon = (style, id, now) => (style === "now" ? NOW[now] ?? "" : { real: REAL, neon: NEON, live: LIVE }[style][id]());
+const tile = (s) => ([id, label, value, note, hue, now], i) => `<div class="tile" style="--t:${HUE[hue]};--i:${i}"><b>${label}</b><strong>${value}</strong><small>${note}</small>${icon(s, id, now)}</div>`;
+const award = (s) => ([id, no, title, who, value, hue, now], i) => `<div class="award" style="--t:${HUE[hue]};--i:${i + 6}"><i>Award №${no}</i><h3>${title}</h3><p><span>${who.slice(0, 2).toUpperCase()}</span>${who}<em>${value}</em></p>${icon(s, id, now)}</div>`;
+document.getElementById("cols").innerHTML = STYLES.map(([id, , name, about]) => `<section class="${id}" id="${id}"><h2>${name}</h2><p>${about}</p><div class="grid">${TILES.map(tile(id)).join("")}</div>${AWARDS.map(award(id)).join("")}</section>`).join("");
+document.getElementById("tabs").innerHTML = STYLES.map(([id, short]) => `<button type="button" id="tab-${id}" data-id="${id}">${short}</button>`).join("");
+const pick = (id) => { for (const s of document.querySelectorAll("section")) { s.classList.toggle("on", s.id === id); s.classList.remove("go"); if (s.id === id) { void s.offsetWidth; s.classList.add("go"); } } for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-pressed", b.dataset.id === id); };
+document.getElementById("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.id); });
+pick(["now", "real", "neon", "live"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "real");
+}
+</script>
+</body>
+</html>
