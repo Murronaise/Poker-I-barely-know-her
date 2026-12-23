@@ -541,3 +541,11 @@ a:focus-visible {
   .wordmark > span,
   .chip-halo { animation: none; }
 }
+
+/* No glass blur on cards in the page: it's redrawn on every frame of a scroll
+   and, over the flat page behind them, looks the same without. Anything that
+   lies over other content keeps it (bars, pop-ups, menus, floating labels). */
+#main-content [class*="backdrop-blur"]:not(.fixed, .sticky, .absolute, .fixed *, [role="dialog"], [role="dialog"] *, [role="menu"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
