@@ -47,9 +47,10 @@ first vote, Home with the database failing, animations off, and what every page 
 **Not checked:** a real phone, an iPhone, or logged-in pages on the live site.
 
 **In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It's finished on its own
-branch, `quick-results-poster` (2.12.210), and draws in about 1 second here instead of 6 to 7. Not merged. Toby needs to say
-its before and after pictures look right, then "push it". When merging, both sides add to the top of
-`src/lib/changelog.ts`: keep every entry, in number order.
+branch, `quick-results-poster` (2.12.210), and draws in about 1 second here instead of 5 to 6. Not merged: that waits for
+Toby's "push it". Checked again from here, together with 2.12.211 and 2.12.212 on the private copy: four nights' pictures
+look the same as the old ones dot by dot, the 2026 awards picture is identical, and the poll picture is a second quicker.
+It joins `december-improvements` cleanly except for the top of `src/lib/changelog.ts`: keep every entry, in number order.
 
 ## The new look (5.20): waiting for Toby to pick a direction
 
@@ -228,10 +229,9 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.211 and 2.12.212.
+- "Push it" for 2.12.210, 2.12.211 and 2.12.212.
 - Which way to go with the new look, and whether everyone's happy with their portrait being shown big (the demo's README says why).
 - Share to TV: the TV's make and year, and iPhone or Android.
-- Saying the quicker results picture looks right (its before and after pictures have been sent).
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -259,8 +259,8 @@ on the live site.
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
 2. When Toby says "push it": scan what's going out for anything private, push, then check the live site.
-3. Once Toby approves the results picture: bring `quick-results-poster` into `december-improvements` (both add an entry at the
-   top of `src/lib/changelog.ts`, so keep both), run every check, and push when Toby says so.
+3. If that yes covers the results picture: bring `quick-results-poster` into `december-improvements` first (both add an entry
+   at the top of `src/lib/changelog.ts`, so keep both), and run every check before pushing.
 4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
 5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
