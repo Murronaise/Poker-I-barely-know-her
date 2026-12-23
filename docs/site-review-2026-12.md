@@ -126,7 +126,7 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   of tiles are "very basic". Toby then asked for the titles and descriptions to be improved first, and
   for better subjects rather than tidier versions of the old ones. New words and thirty pictures were
   sent on 23 December. Toby asked for a proper picture generator, then left the choice of look to Claude.
-  Built and checked on `december-improvements` as 2.12.206, not live yet. `docs/handoff/corner-icons/README.md`.
+  Live in 2.12.206. `docs/handoff/corner-icons/README.md`.
 
 ---
 

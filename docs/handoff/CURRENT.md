@@ -1,8 +1,13 @@
-# Handoff — 23 December 2026, about 15:25 (Claude Desktop, Opus 5.6)
+# Handoff — 23 December 2026, about 15:50 (Claude Desktop, Opus 5.6)
 
 ## Live state
 
-- Live site: version 2.12.203, pushed to `main` on 23 December at 11:59 UTC (`7648f58`), after Toby
+- Live site: version 2.12.206, pushed to `main` on 23 December at 15:38 UTC (`bd2780f`), after Toby said "Push it".
+  It carries the table looks (2.12.204), the Hand Helper changes (2.12.205) and the new pictures and words
+  (2.12.206). No database change. Checked live on a pretend phone, signed out: all 30 fixed pages answer, all 48
+  pictures and 21 table-look files load, and Home, Stats, Past Sessions and a leaderboard look right with no
+  page errors. The table looks, the Hand Helper and logged-in pages were only checked on the private copy.
+- The page slides (2.12.203) went live the same day at 11:59 UTC (`7648f58`), after Toby
   tried the page slides on a real phone and said "Smooth, switch on". It gives the slides to everyone.
   Checked live on a pretend phone, signed out: all 30 fixed pages answer, a player slides in and opens
   at the top, Back slides it away and finds the same place, every tab slides the right way, and the
@@ -20,8 +25,10 @@
 
 ## Saved, not live yet
 
-On `december-improvements`, **not pushed**: 2.12.204 (table looks), 2.12.205 (Hand Helper) and 2.12.206 (new
-pictures and words). All need Toby's "push it". There's no database change.
+On `december-improvements`, **not pushed**: one small fix, with no version of its own. The rule telling phones to keep a
+picture for a week also covers a picture that isn't there (on the live site only, not on the private copy). So one asked
+for in the few seconds while a new version goes live could have stayed missing for a week. Phones now check again after
+an hour, for `/pictures` and `/looks` (`next.config.ts`). It can go out with the next update.
 
 ## Table looks (5.11, 2.12.204)
 
@@ -57,7 +64,7 @@ animations off. **Not checked:** a real finger on a real phone.
 
 Toby handed over the choice: "Go with whatever you think looks best. If it doesn't quite fit the design language of
 the app redo it". So: **glossy 3D pictures with a neon edge in each tile's own colour**, made with ComfyUI on Toby's
-computer, and the new words agreed on 23 December. Built and saved on `december-improvements`, shown to Toby, not pushed.
+computer, and the new words agreed on 23 December. Live since 2.12.206.
 How to make or change a picture, and every word: `docs/handoff/corner-icons/README.md`.
 
 - **48 small files** in `public/pictures` (34 KB each on average). Three kinds show real numbers: chairs at the table (2 to
@@ -156,7 +163,7 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.204 and 2.12.205.
+- Trying the new pictures, the table looks and sliding cards in the Hand Helper on a real phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
 - Trying "Add answers" on a real phone, with a real answer.
 - Sending the first real invite, to someone who'll say if it goes wrong. The Invites page lists
@@ -181,10 +188,8 @@ on the live site.
 
 1. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. Once Toby says "push it", push 2.12.204 and 2.12.205 together, then check the live site signed out.
-3. After a "push it", check the new pictures and words on the live site. Built from `docs/handoff/corner-icons/README.md` as
-   2.12.206. Ask before pushing.
-4. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+2. Send the picture rule in `next.config.ts` out with the next update.
+3. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 

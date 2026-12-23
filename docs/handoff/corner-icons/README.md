@@ -1,6 +1,6 @@
 # Better corner icons (5.16): new words first, then new pictures
 
-**Built on 23 December 2026 as 2.12.206** (on `december-improvements` until Toby says "push it"). Toby left the choice of
+**Built on 23 December 2026 as 2.12.206** and live since that day. Toby left the choice of
 look to Claude: glossy 3D, tied to the app's neon. The hand drawings below were an earlier try and aren't used.
 
 **Toby's answer, the same day:** "Images aren't quite as good as I was hoping for. Can you setup comfy UI on my
@@ -187,7 +187,7 @@ until the page has stopped moving before measuring, or the photo is of the wrong
 
 **In the app:** `src/components/Picture.tsx` shows one, `src/lib/pictures.ts` knows their names, and the layouts and fades
 are in `src/app/globals.css` (`.tile-picture`, `.award-picture`, `.plaque-picture`, `.belt-picture`, `.chip-rack`). A test
-checks that every file exists at its stated size. A changed picture needs a new name, or phones keep the old one for a week.
+checks that every file exists at its stated size. A changed picture needs a new name, or phones can show the old one for an hour or more.
 
 ## Drawing rules
 
