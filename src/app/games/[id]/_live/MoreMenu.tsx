@@ -45,6 +45,8 @@ export default function MoreMenu({
   useEffect(() => {
     if (!open) return;
     const button = rootRef.current?.querySelector("button");
+    // It isn't next to the button in the page, so take a keyboard there.
+    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
     const onDocDown = (e: MouseEvent) => {
       const inside = [rootRef, menuRef].some((r) => r.current?.contains(e.target as Node));
       if (!inside) setAt(null);
@@ -123,6 +125,13 @@ export default function MoreMenu({
               exit={{ opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+                items.at((items.indexOf(document.activeElement as HTMLElement) + step) % items.length)?.focus();
+              }}
               style={at}
               className="absolute z-[55] w-56 overflow-y-auto overscroll-contain origin-top-right md:hidden isolate rounded-[1.25rem] border-[4px] table-rail table-cloth [--dim:0.62] p-1.5 flex flex-col gap-0.5"
             >

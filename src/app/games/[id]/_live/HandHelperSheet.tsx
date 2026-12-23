@@ -22,14 +22,14 @@ import {
   cardKey,
   describeHand,
   HandCategory,
-  layOut,
+  handParts,
   omahaTrap,
   rankLabel,
   suitSymbol,
   type Card,
   type Suit,
 } from "@/lib/poker-hand";
-import { MAX_OPPONENTS, startOdds, type HandChance, type Odds, type OddsInput } from "@/lib/poker-odds";
+import { chanceText, MAX_OPPONENTS, startOdds, type HandChance, type Odds, type OddsInput } from "@/lib/poker-odds";
 import {
   cardName,
   CardSpace,
@@ -45,6 +45,7 @@ import {
   TRAY,
 } from "./cardSheet";
 import PlayingCard from "@/components/PlayingCard";
+import SlideRow from "./SlideRow";
 import SuitPicker from "./SuitPicker";
 import {
   cardAt,
@@ -56,6 +57,7 @@ import {
   opponentsIn,
   placeCard,
   removeCard,
+  reorderRow,
   sameSpace,
   stageOf,
   switchVariant,
@@ -65,9 +67,6 @@ import {
   type Space,
 } from "./handHelper";
 
-const percent = (x: number) =>
-  x > 0 && x < 0.01 ? "<1%" : x < 1 && x > 0.99 ? ">99%" : `${Math.round(x * 100)}%`;
-
 // ---- The win chance ---------------------------------------------------------
 
 /** 4,000 deals in all, a slice at a time so a slow phone never freezes. */
@@ -75,6 +74,8 @@ const SLICE = 400;
 const SLICES = 10;
 
 type Answer = { key: string; own: string; mine: HandCategory | null; odds: Odds };
+/** The same cards always go in the same way round, so sliding them about changes nothing in the answer. */
+const inOrder = (row: (Card | null)[]) => cardsIn(row).sort((a, b) => cardKey(a).localeCompare(cardKey(b)));
 const ownKey = (q: OddsInput) => `${q.variant} ${q.hole.map(cardKey).join(" ")}`;
 
 /**
@@ -110,11 +111,14 @@ function useOdds(question: OddsInput | null): (Answer & { fresh: boolean }) | nu
 /** The big percentage. A matter of taste at a friendly game: take this out and the rest still works. */
 function WinChance({
   win,
+  certain,
   fresh,
   opponents,
   onOpponents,
 }: {
   win: number | null;
+  /** Every card's out and nobody can beat it. */
+  certain: boolean;
   fresh: boolean;
   opponents: number;
   onOpponents: (n: number) => void;
@@ -128,7 +132,7 @@ function WinChance({
         <strong
           className={`text-[31px] font-black leading-none tracking-tight tabular-nums transition-opacity ${fresh ? "" : "opacity-50"}`}
         >
-          {win === null ? "…" : percent(win)}
+          {win === null ? "…" : chanceText(win, certain && win === 1)}
         </strong>
         <span className="text-sm leading-tight text-white/65">
           chance
@@ -204,12 +208,72 @@ function Chances({
             {i > 0 && ", "}
             <span className="whitespace-nowrap">
               {i === 0 ? words[0].toUpperCase() + words.slice(1) : words}{" "}
-              <b className="font-black tabular-nums">{percent(chance)}</b>
+              <b className="font-black tabular-nums">{chanceText(chance)}</b>
             </span>
           </span>
         );
       })}
     </p>
+  );
+}
+
+/**
+ * The cards that make your hand. The spare ones that only fill it up to five are
+ * face down until you tap them, so three eights looks like three eights.
+ */
+function BestCards({ made, spare, own }: { made: Card[]; spare: Card[]; own: Set<string> }) {
+  const reduceMotion = !!useReducedMotion();
+  const [turned, setTurned] = useState(false);
+  const isMine = (card: Card) => own.has(cardKey(card));
+  const draw = (card: Card, i: number, faceDown: boolean) => (
+    <motion.span
+      key={cardKey(card)}
+      initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -5 }}
+      animate={{ opacity: 1, y: 0, rotate: 0 }}
+      transition={{ delay: reduceMotion ? 0 : i * 0.04, type: "spring", damping: 16, stiffness: 300 }}
+      className="relative inline-flex [perspective:400px]"
+    >
+      <PlayingCard
+        card={card}
+        size="mini"
+        still
+        label={isMine(card) ? `${cardName(card)}, yours` : cardName(card)}
+        className={isMine(card) && !faceDown ? "ring-[2.5px] ring-[#39FF14]" : ""}
+      />
+      <motion.span
+        aria-hidden
+        initial={false}
+        animate={reduceMotion ? { opacity: faceDown ? 1 : 0 } : { rotateY: faceDown ? 0 : 90 }}
+        transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
+        className="pointer-events-none absolute inset-0 card-back rounded-[8px] brightness-[0.62]"
+      />
+    </motion.span>
+  );
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      {made.map((card, i) => draw(card, i, false))}
+      {spare.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setTurned(!turned)}
+          aria-pressed={turned}
+          aria-label={`${spare.length === 1 ? "1 spare card" : `${spare.length} spare cards`}${turned ? `: ${spare.map(cardName).join(", ")}. Tap to turn face down` : ", face down. Tap to turn over"}`}
+          className="flex gap-1.5 rounded-lg"
+        >
+          {spare.map((card, i) => draw(card, made.length + i, !turned))}
+        </button>
+      )}
+      <span className="ml-1.5 text-[13px] leading-tight text-white/65">
+        {[...made, ...(turned ? spare : [])].some(isMine) ? (
+          <>
+            <b className="block font-black text-[#39FF14]">Green</b>
+            is yours
+          </>
+        ) : (
+          "Everyone has this"
+        )}
+      </span>
+    </div>
   );
 }
 
@@ -223,8 +287,8 @@ function AnswerPanel({
   onOpponents: (n: number) => void;
 }) {
   const reduceMotion = !!useReducedMotion();
-  const own = cardsIn(state.hole);
-  const onTable = cardsIn(state.board);
+  const own = inOrder(state.hole);
+  const onTable = inOrder(state.board);
   const size = HOLE_CARDS[state.variant];
   const ready = own.length === size;
   // One or two cards of the flop don't say anything yet.
@@ -232,13 +296,13 @@ function AnswerPanel({
   const answer = useOdds(ready ? { variant: state.variant, hole: own, board, opponents } : null);
 
   const hand = useMemo(() => {
-    const mine = cardsIn(state.hole);
-    const table = cardsIn(state.board);
+    const mine = inOrder(state.hole);
+    const table = inOrder(state.board);
     if (mine.length < HOLE_CARDS[state.variant] || table.length < 3) return null;
     const value = bestHand(state.variant, mine, table);
     return {
       value,
-      cards: layOut(value),
+      parts: handParts(value),
       own: new Set(mine.map(cardKey)),
       trap: state.variant === "omaha" ? omahaTrap(mine, table) : null,
       unbeatable: boardThreats(state.variant, mine, table).threats.length === 0,
@@ -276,35 +340,13 @@ function AnswerPanel({
         </motion.p>
       </div>
 
-      {hand && (
-        <div className="mt-2 flex items-center gap-1.5">
-          {hand.cards.map((card, i) => (
-            <motion.span
-              key={cardKey(card)}
-              initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -5 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ delay: reduceMotion ? 0 : i * 0.04, type: "spring", damping: 16, stiffness: 300 }}
-            >
-              <PlayingCard
-                card={card}
-                size="mini"
-                still
-                label={hand.own.has(cardKey(card)) ? `${cardName(card)}, yours` : cardName(card)}
-                className={hand.own.has(cardKey(card)) ? "ring-[2.5px] ring-[#39FF14]" : ""}
-              />
-            </motion.span>
-          ))}
-          <span className="ml-1.5 text-[13px] leading-tight text-white/65">
-            <b className="block font-black text-[#39FF14]">Green</b>
-            is yours
-          </span>
-        </div>
-      )}
+      {hand && <BestCards {...hand.parts} own={hand.own} />}
 
       {hand?.trap && <TrapNote trap={hand.trap} whose="your" className="mt-2.5" />}
 
       <WinChance
         win={answer?.odds.win ?? null}
+        certain={river && !!hand?.unbeatable}
         fresh={answer?.fresh ?? false}
         opponents={opponents}
         onOpponents={onOpponents}
@@ -358,6 +400,8 @@ export default function HandHelperSheet({
   const [peeking, setPeeking] = useState(false);
   /** The hand just cleared, in case "New hand" was tapped by mistake. */
   const [cleared, setCleared] = useState<HandHelperState | null>(null);
+  /** Slid a card yet? Then you don't need telling that you can. */
+  const [slid, setSlid] = useState(false);
 
   const upNext = nextEmpty(draft);
   const target = changing ?? upNext;
@@ -421,15 +465,23 @@ export default function HandHelperSheet({
     };
     return (
       <CardSpace
-        key={`${row}${index}`}
         card={card}
         covered={covered}
         selected={sameSpace(target, here)}
-        label={!card ? `${where}, empty` : covered ? `${where}, covered. Tap to change` : `${cardName(card)}. Tap to change`}
+        label={!card ? `${where}, empty` : `${covered ? `${where}, covered` : cardName(card)}. Tap to change, slide to move`}
         onClick={card ? select(sameSpace(changing, here) ? null : here) : sameSpace(upNext, here) ? select(null) : undefined}
-        className={row === "board" && index >= 3 ? "ml-1" : ""}
       />
     );
+  };
+
+  const order = (row: Space["row"]) => (keys: string[]) => {
+    setSlid(true);
+    // Another card may be in that space now.
+    if (changing) {
+      setChanging(null);
+      setOpenSuit(null);
+    }
+    onDraftChange(reorderRow(draft, row, keys));
   };
 
   const changingCard = changing && cardAt(draft, changing);
@@ -504,10 +556,17 @@ export default function HandHelperSheet({
         </div>
 
         <div className={TRAY}>
-          <p className="mb-1.5 text-[13px] font-semibold text-white/65">Your cards</p>
-          <div className="flex gap-[5px]">{draft.hole.map((_, i) => space("hole", i))}</div>
+          <p className="mb-1.5 flex justify-between text-[13px] font-semibold text-white/65">
+            Your cards
+            {!slid && cardsIn(draft.hole).length > 1 && <span className="font-normal">Slide to reorder</span>}
+          </p>
+          <SlideRow row={draft.hole} label="Your cards" onOrder={order("hole")}>
+            {(i) => space("hole", i)}
+          </SlideRow>
           <p className="mt-2.5 mb-1.5 text-[13px] font-semibold text-white/65">On the table</p>
-          <div className="flex gap-[5px]">{draft.board.map((_, i) => space("board", i))}</div>
+          <SlideRow row={draft.board} label="On the table" spaceClass={(i) => (i >= 3 ? "ml-1" : "")} onOrder={order("board")}>
+            {(i) => space("board", i)}
+          </SlideRow>
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col">

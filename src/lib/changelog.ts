@@ -27,6 +27,17 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.205",
+    date: "December 23, 2026",
+    summary: "Your hand, laid out in order",
+    items: [
+      { type: "improvement", category: "Hand Helper", text: "Your best hand is now laid out in order. What makes the hand comes first, like a pair or a three, and the rest go from low to high. A straight reads 9, 10, J, Q, K. Hand of the Night does the same." },
+      { type: "improvement", category: "Hand Helper", text: "Cards that aren't part of the hand are turned face down, so three eights looks like three eights. Tap them to see what they are." },
+      { type: "feature", category: "Hand Helper", text: "You can slide your own cards, or the ones on the table, into any order you like." },
+      { type: "fix", category: "Hand Helper", text: "Your chance of winning no longer says 0% when a win is still possible, however unlikely. It says <1% instead." },
+    ],
+  },
+  {
     version: "2.12.204",
     date: "December 23, 2026",
     summary: "Pick the table's look",

@@ -109,6 +109,16 @@ export type Odds = {
   improve: HandChance[];
 };
 
+/**
+ * "35%". It comes from thousands of pretend deals, and winning none of them isn't
+ * the same as having no chance, so only say 0 or 100 when that's `certain`.
+ */
+export function chanceText(chance: number, certain = false): string {
+  if (!certain && chance < 0.01) return "<1%";
+  if (!certain && chance > 0.99) return ">99%";
+  return `${Math.round(chance * 100)}%`;
+}
+
 export type OddsInput = { variant: Variant; hole: Card[]; board: Card[]; opponents: number };
 
 /** Random numbers that come out in the same order every time for the same seed (mulberry32). */

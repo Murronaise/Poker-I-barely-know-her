@@ -10,7 +10,7 @@ import {
   type Card,
   type Variant,
 } from "./poker-hand";
-import { MAX_OPPONENTS, scoreHand, scoreType, seeded, startOdds } from "./poker-odds";
+import { chanceText, MAX_OPPONENTS, scoreHand, scoreType, seeded, startOdds } from "./poker-odds";
 
 const cards = (specs: string): Card[] =>
   specs.split(" ").map((spec) => {
@@ -150,5 +150,25 @@ describe("what you could still get", () => {
     sliced.deal(400);
     sliced.deal(400);
     expect(sliced.deal(400)).toEqual(startOdds(drawing, seeded(10)).deal(1200));
+  });
+});
+
+describe("putting the chance into words", () => {
+  it.each([[0.354, "35%"], [0.01, "1%"], [0.99, "99%"], [0.009, "<1%"], [0.991, ">99%"], [0, "<1%"], [1, ">99%"]])("%s is %s", (chance, words) =>
+    expect(chanceText(chance)).toBe(words),
+  );
+
+  it("only says 0% or 100% when that's certain", () => {
+    expect([chanceText(0, true), chanceText(1, true)]).toEqual(["0%", "100%"]);
+  });
+
+  it("doesn't call a hand hopeless because it won none of the pretend deals", () => {
+    const [hole, board] = [cards("10s 7s Ks 6d"), cards("3s Ac 6h 2d 4h")];
+    const { win } = startOdds({ variant: "omaha", hole, board, opponents: 5 }).deal(4000);
+    expect([win, chanceText(win)]).toEqual([0, "<1%"]);
+    // Five hands the others could be holding, and it beats the lot.
+    for (const other of ["7h 8s 9s 10h", "8h 9h Jh Qs", "9d 10d Js Kh", "8d Jd Qh Kd", "8c 9c Qd Kc"]) {
+      expect(scoreHand("omaha", cards(other), board)).toBeLessThan(scoreHand("omaha", hole, board));
+    }
   });
 });

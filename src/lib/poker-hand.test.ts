@@ -9,6 +9,7 @@ import {
   describeHand,
   evaluate5,
   HandCategory,
+  handParts,
   layOut,
   omahaTrap,
   type Card,
@@ -42,12 +43,28 @@ describe("saying what a hand is", () => {
   it("lays the cards out the way you'd read them", () => {
     const order = (hand: string) =>
       layOut(evaluate5(cards(hand.split(" ")))).map((x) => x.rank);
-    expect(order("2h 9s 7c 9h 4d")).toEqual([9, 9, 7, 4, 2]);
+    expect(order("2h 9s 7c 9h 4d")).toEqual([9, 9, 2, 4, 7]);
     expect(order("4c Ks 4h Kh Kd")).toEqual([13, 13, 13, 4, 4]);
-    expect(order("9h Qd 10s Ks Jh")).toEqual([13, 12, 11, 10, 9]);
-    // An ace-to-five straight ends with its ace, not starts with it.
-    expect(order("Ah 3d 5h 2s 4c")).toEqual([5, 4, 3, 2, 14]);
+    expect(order("9h Qd 10s Ks Jh")).toEqual([9, 10, 11, 12, 13]);
+    // An ace-to-five straight starts with its ace, and a royal flush ends with it.
+    expect(order("Ah 3d 5h 2s 4c")).toEqual([14, 2, 3, 4, 5]);
+    expect(order("Qs As 10s Ks Js")).toEqual([10, 11, 12, 13, 14]);
   });
+
+  it.each([
+    ["Kc 8s 2h 8h 8d", [8, 8, 8], [2, 13]],
+    ["2h 9s 7c 9h 4d", [9, 9], [2, 4, 7]],
+    ["5s Qh Qd 3c 5c", [12, 12, 5, 5], [3]],
+    ["6s 6h 2h 6d 6c", [6, 6, 6, 6], [2]],
+    ["Kd 9s Ac 4h 2d", [14], [2, 4, 9, 13]],
+    ["Ah 9h 7h 4h 2h", [2, 4, 7, 9, 14], []],
+    ["4c Ks 4h Kh Kd", [13, 13, 13, 4, 4], []],
+  ])("knows which of %s make the hand and which are spare", (hand, made, spare) => {
+    const parts = handParts(evaluate5(cards(hand.split(" "))));
+    expect(parts.made.map((x) => x.rank)).toEqual(made);
+    expect(parts.spare.map((x) => x.rank)).toEqual(spare);
+  });
+
 });
 
 describe("omahaTrap — a hand that looks better than Omaha allows", () => {

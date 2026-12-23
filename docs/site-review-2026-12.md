@@ -116,6 +116,14 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   top and bottom bars stay still, and going back keeps your place. People with animations turned
   off, on older phones or on a computer change page as before. Rules and traps:
   `docs/handoff/page-moves/README.md`.
+- [x] **5.15 Hand Helper: cards in order (S, Toby's list, 23 December).** Built in 2.12.205. The best
+  hand shows what makes it first and the rest from low to high (`handParts` in `src/lib/poker-hand.ts`,
+  also used by Hand of the Night). Cards that only fill it up to five are face down until tapped.
+  Cards slide into any order (`_live/SlideRow.tsx`). The chance never says 0% or 100% unless that's
+  certain (`chanceText` in `src/lib/poker-odds.ts`): 0% only ever meant that none of the 4,000 pretend
+  deals was won.
+- [ ] **5.16 Better corner icons (S-M, Toby's list, 23 December).** The big faint icons in the corners
+  of tiles are "very basic". Drafts first, then Toby picks.
 
 ---
 

@@ -273,14 +273,40 @@ export function describeHand(value: HandValue): string {
   }
 }
 
-/** The five cards as you'd lay them out: the pair or three first, then high to low. Ace-to-five ends with its ace. */
-export function layOut(value: HandValue): Card[] {
+/**
+ * The five cards, split into the ones that make the hand and the ones that only
+ * fill it up to five: a pair has three of those, a straight has none. Singles run
+ * from low to high, so a straight reads in order and ace-to-five starts with its ace.
+ * Cards of the same rank stay as they came: your own before the table's.
+ */
+export function handParts(value: HandValue): { made: Card[]; spare: Card[] } {
   const aceIsLow =
     (value.category === HandCategory.Straight || value.category === HandCategory.StraightFlush) &&
     value.tiebreak[0] === 5;
   const height = (c: Card) => (aceIsLow && c.rank === 14 ? 1 : c.rank);
-  const howMany = (c: Card) => value.cards.filter((x) => x.rank === c.rank).length;
-  return [...value.cards].sort((a, b) => howMany(b) - howMany(a) || height(b) - height(a));
+  const upwards = [...value.cards].sort((a, b) => height(a) - height(b));
+  switch (value.category) {
+    case HandCategory.Straight:
+    case HandCategory.Flush:
+    case HandCategory.StraightFlush:
+      return { made: upwards, spare: [] };
+    case HandCategory.HighCard:
+      return { made: upwards.slice(4), spare: upwards.slice(0, 4) };
+    default: {
+      const howMany = (c: Card) => value.cards.filter((x) => x.rank === c.rank).length;
+      return {
+        // The three before the pair, and the bigger pair before the smaller.
+        made: upwards.filter((c) => howMany(c) > 1).sort((a, b) => howMany(b) - howMany(a) || b.rank - a.rank),
+        spare: upwards.filter((c) => howMany(c) === 1),
+      };
+    }
+  }
+}
+
+/** The five cards as you'd lay them out: what makes the hand first, then the rest. */
+export function layOut(value: HandValue): Card[] {
+  const { made, spare } = handParts(value);
+  return [...made, ...spare];
 }
 
 export interface OmahaTrap {

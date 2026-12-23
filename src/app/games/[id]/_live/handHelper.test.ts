@@ -10,6 +10,7 @@ import {
   opponentsIn,
   placeCard,
   removeCard,
+  reorderRow,
   stageOf,
   switchVariant,
   takenKeys,
@@ -52,6 +53,28 @@ describe("putting cards in", () => {
     expect(cardsIn(s.board)).toHaveLength(2);
     // The gap isn't something Undo should try to take back again.
     expect(ranks(undoLast(s).board)).toEqual([2, null, null, null, null]);
+  });
+
+  it("lets you put a row in your own order", () => {
+    const s = deal(createHandHelperDraft(), ...own, ...flop);
+    expect(ranks(reorderRow(s, "hole", ["11s", "14s", "12s", "13s"]).hole)).toEqual([11, 14, 12, 13]);
+    expect(ranks(reorderRow(s, "board", ["4h", "2h", "3h"]).board)).toEqual([4, 2, 3, null, null]);
+    // A gap stays a gap.
+    const gap = removeCard(s, { row: "board", index: 1 });
+    expect(ranks(reorderRow(gap, "board", ["4h", "2h"]).board)).toEqual([4, null, 2, null, null]);
+  });
+
+  it("takes no notice of an order for cards that have changed since", () => {
+    const s = deal(createHandHelperDraft(), ...own);
+    for (const keys of [["14s", "13s", "12s"], ["14s", "13s", "12s", "9d"], ["14s", "14s", "13s", "12s"]]) expect(reorderRow(s, "hole", keys)).toBe(s);
+  });
+
+  it("undoes the last card you put in, even if you've moved it, and closes the gap", () => {
+    const s = reorderRow(deal(createHandHelperDraft(), ...own, ...flop, card(9)), "board", ["9s", "2h", "3h", "4h"]);
+    const once = undoLast(s);
+    expect(ranks(once.board)).toEqual([2, 3, 4, null, null]);
+    expect(nextEmpty(once)).toEqual({ row: "board", index: 3 });
+    expect(ranks(undoLast(once).board)).toEqual([2, 3, null, null, null]);
   });
 
   it("has nothing to undo on an empty hand", () => {

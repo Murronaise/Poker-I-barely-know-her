@@ -54,7 +54,7 @@ export type PlayerRowHandlers = {
 
 /** Undo button colours: red only for a real bust; a normal cash-out stays neutral (BUG7). */
 export const UNDO_TONE = {
-  busted: "bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-400 border-red-500/30",
+  busted: "bg-red-500/10 hover:bg-red-500/20 active:bg-red-500/25 text-red-300 border-red-500/30",
   "cashed-out": "bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/70 border-white/15",
   playing: "bg-white/5 text-white/70 border-white/15",
 } as const;

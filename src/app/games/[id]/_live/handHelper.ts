@@ -80,9 +80,32 @@ export function removeCard(s: HandHelperState, space: Space): HandHelperState {
   return { ...put(s, space, null), order: s.order.filter((o) => !sameSpace(o, space)) };
 }
 
+/** Puts a row's cards where they're told. Undo goes by the order they went in, so it has to follow them. */
+function arrange(s: HandHelperState, row: Space["row"], cards: Row): HandHelperState {
+  const order = s.order.flatMap((o): Space[] => {
+    if (o.row !== row) return [o];
+    const card = cardAt(s, o);
+    const index = cards.findIndex((c) => c && card && cardKey(c) === cardKey(card));
+    return index < 0 ? [] : [{ row, index }];
+  });
+  return { ...s, [row]: cards, order };
+}
+
+/** Your own order for a row, by cardKey. Empty spaces stay where they are. */
+export function reorderRow(s: HandHelperState, row: Space["row"], keys: string[]): HandHelperState {
+  const cards = cardsIn(s[row]);
+  const next = keys.flatMap((key) => cards.find((c) => cardKey(c) === key) ?? []);
+  // The cards have changed since: leave them be.
+  if (next.length !== cards.length || new Set(keys).size !== cards.length) return s;
+  let n = 0;
+  return arrange(s, row, s[row].map((c) => c && next[n++]));
+}
+
+/** Takes back the last card that went in, wherever it's been moved to since. The rest close up. */
 export function undoLast(s: HandHelperState): HandHelperState {
   const last = s.order.at(-1);
-  return last ? removeCard(s, last) : s;
+  if (!last) return s;
+  return arrange(s, last.row, [...s[last.row].filter((_, i) => i !== last.index), null]);
 }
 
 /** Omaha to Hold'em or back. The table and your first two cards stay put, and the other two come back with Omaha. */
