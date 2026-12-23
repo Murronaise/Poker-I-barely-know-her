@@ -7,6 +7,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 UNET, CLIP, VAE = "ming_image_0.2_design_int8_convrot.safetensors", "ming_image_0.2_ling_mini_2.0_w4a8.safetensors", "ming_image_vae_bf16.safetensors"
 
 LOOKS = {
+    # The one Toby's app uses. The neon edge is added afterwards by finish.py, so it's the same on every picture.
+    "neon": "RGBA, 4-channel, transparent background. A stylised premium 3D render of {what}. It looks like a hero item from a high-end mobile "
+            "game: smooth glossy materials, clean simple shapes with rounded edges, rich saturated colours, deep shadows, soft key light from the "
+            "top left with crisp white highlights, sharp focus. Seen from slightly above at a three-quarter angle. The whole object is visible, "
+            "centred, large in the frame with a small even margin. A single isolated object group, no backdrop, no base plate, no rounded square "
+            "behind it, no floor, no border, no caption.",
     "glossy": "RGBA, 4-channel, transparent background. A premium 3D render of {what}. Rich physically based materials, "
               "soft studio light from the top left, clean white highlights, deep saturated colours, fine surface "
               "detail, sharp focus. Seen from slightly above at a three-quarter angle. The whole object is visible, centred, large in the "
@@ -24,15 +30,12 @@ IDEAS = {
     "shades": ("violet", 'the head and shoulders of a weathered middle-aged poker player with grey stubble and a strong jaw, a stylised adult character with a completely straight, unreadable face, purple baseball cap with a white spade on the front, black mirrored sunglasses, dark purple hoodie, holding exactly four playing cards close to the chest in a fan, only the patterned purple backs of the cards showing'),
     "summit": ("orange", "a mountain made of stacked poker chips in orange, white and black, tall uneven towers rising to one peak, with a small "
                "red flag planted on top"),
-    "moth": ("cool white", "a worn brown leather bifold wallet standing wide open like a book towards us, its empty card slots and empty note pocket clearly showing nothing inside, plain stitched leather edges, and one pale grey moth fluttering just above it"),
-    "pizza": ("warm white", "an open cardboard takeaway pizza box with only one slice of pepperoni pizza left in it, melted cheese, crumbs and a "
-              "little grease on the card"),
+    "moth": ("white", 'an open caramel tan leather bifold wallet standing up like a book towards us, its card slots and note pocket completely empty, neat cream stitching, and one pale grey moth fluttering just above it'),
+    "pizza": ("white", 'an open cardboard takeaway pizza box seen from the front, with only one big slice of pepperoni pizza left in the middle of it, melted cheese and a few crumbs'),
     "hourglass": ("blue", 'a tall hourglass with a polished blue metal top and bottom and slim blue posts, clear glass bulbs filled with tiny blue, white and gold poker chips instead of sand, the chips pouring through the narrow neck and piling up below'),
     "sleeve": ("green", "a cheating poker player's hand and forearm, reaching in from the right with the palm down, wearing a black suit sleeve, a white shirt cuff and an emerald cufflink, with a whole ace of spades playing card tucked into the opening of the sleeve on top of the wrist, most of the card sticking out over the back of the hand so its big black spade is easy to see"),
-    "house": ("cyan", "a small house built entirely out of playing cards, with a pitched roof of cards and a tiny door, standing on a patch of "
-              "green felt, with an estate agent's wooden sign outside it that says \"SOLD\""),
-    "gremlin": ("orange", "a mischievous small green gremlin with huge pointed ears, bright yellow eyes and a wide toothy grin, sitting "
-                "down with its whole body and both feet visible, greedily clutching a slice of pepperoni pizza with stretchy melted cheese"),
+    "house": ("cyan", 'a small house built entirely out of playing cards, with a pitched roof of cards and a little wooden door, standing on a round patch of green poker felt, with a big red and white sign on a post in front of it that says "SOLD"'),
+    "gremlin": ("orange", 'a cheeky green gremlin character with huge pointed ears, big glossy yellow eyes and a wide toothy grin, smooth skin, sitting down with its whole body and both feet visible, greedily clutching one big slice of pepperoni pizza with stretchy melted cheese'),
     # The rest of the set, made once Toby has picked a look.
     "heap": ("teal", "one big messy heap of poker chips in teal, white and gold, piled on a round patch of green poker felt with a stitched edge"),
     "aces": ("green", "a neat fan of four large glossy playing cards, in this order: king of hearts, king of spades, ace of hearts, ace of spades, with crisp accurate corner letters and suits"),
@@ -40,7 +43,7 @@ IDEAS = {
     "printer": ("gold", "a polished gold and brass money printing machine with a hand crank and a small green glowing display that says \"£££\", invented green banknotes with a large plain £ sign shooting out of the front and fluttering in the air"),
     "pit": ("red", 'a round torn scrap of green poker felt with ragged frayed edges, a deep dark hole ripped through the middle of it, an arm in a dark suit sleeve reaching straight up out of the hole and waving a white flag of surrender, red and white poker chips tumbling into the hole'),
     "chair": ("blue", "a big comfy worn blue velvet armchair seen from the front, with a messy pile of unopened white envelopes with red stamps on its seat, a steaming mug standing safely in the middle of the wide flat left armrest, and a pair of red tartan slippers on the ground right in front of the seat"),
-    "jolt": ("purple", 'a big glossy red love heart character with a shocked wide-eyed face, being shocked by two purple defibrillator paddles with curly cables, one on each side, small yellow sparks, and a white heartbeat line across its middle'),
+    "jolt": ("purple", 'a big glossy red love heart with a glowing white heartbeat line running right across it like a heart monitor, and two purple defibrillator paddles with curly cables pressed against its two sides, small bright electric sparks where they touch'),
     "flag": ("gold", "a black and white chequered racing flag rippling on a gold pole"),
     "belt": ("gold", "a champion's boxing belt with one huge ornate gold plate in the middle, a large spade in green enamel at its centre, black leather strap and smaller gold side plates"),
     "slots": ("gold", "a classic red and chrome slot machine showing \"7 7 7\", a sign on top that says \"JACKPOT\", a pull lever with a red ball, and gold poker chips pouring out of the tray"),

@@ -160,12 +160,16 @@ Installed with Toby's yes on 23 December, and far better than the drawings here.
 - Ask for "invented banknotes with a large plain £ sign", or it draws American dollars. Never copy real notes.
 - Every picture needs checking by eye: number of cards, fingers, spelling, the right suits.
 
-**Two looks went to Toby on 23 December,** ten pictures each, on the app's real tiles: "glossy 3D" (my pick, as it's
-brighter and easier to read on a phone) and "realistic photo". The whole of Home was shown in glossy.
+**Two looks went to Toby on 23 December:** glossy 3D and realistic photo, ten pictures each, on the app's real tiles.
+The answer: "Go with whatever you think looks best. If it doesn't quite fit the design language of the app redo it".
 
-Picked so far, glossy, by seed: safe 4, lamp 3, shades 4, summit 7, moth 4, pizza 9, hourglass 7, sleeve 7, house 9,
-gremlin 9, printer 8, pit 8, chair 13, jolt 8. Photo: all ten are seed 7. The full-size originals are in
-`E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.
+So it's **glossy 3D, tied to the app's neon**, and that answer covers how it looks. Pushing still needs a "push it".
+
+- `make.py neon 1024 1,2 <names>` makes them in one house style: a stylised 3D render, like a hero item in a good
+  mobile game. The gremlin and the heart were redone because one was too gritty and the other looked like an emoji.
+- `finish.py neon name=neon-<seed>` then lights every one the same way: a neon edge along the right and top in the tile's
+  own colour, a hint of it in the shadows, and a soft glow behind. That's what makes them belong to the app.
+- The full-size originals are in `E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.
 
 **Measured** again with the glossy pictures on Home, Stats and Past Sessions, at the same seven sizes: every word passes.
 
