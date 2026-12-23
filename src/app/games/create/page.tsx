@@ -26,6 +26,9 @@ import PlayerPickerStep from "./_components/PlayerPickerStep";
 import { VenueStep, BlindsStep, TimerStep, BuyInStep } from "./_components/GameConfigSteps";
 import GameSummaryFooter from "./_components/GameSummaryFooter";
 import StartButton from "./_components/StartButton";
+import GameKindPicker, { type GameKind } from "./_components/GameKindPicker";
+import TournamentStep, { USUAL_TOURNAMENT, type TournamentSetup } from "./_components/TournamentStep";
+import { encodeTournamentParam, entryPence, levelsForNight } from "@/lib/tournament";
 import {
   buildScheduleLevels,
   defaultCustomLevels,
@@ -348,9 +351,37 @@ export default function CreateGamePage() {
     setBigBlind(bb);
   };
 
+  const [kind, setKind] = useState<GameKind>("cash");
+  const [cup, setCup] = useState<TournamentSetup>(USUAL_TOURNAMENT);
+
+  const startTournament = () => {
+    if (cup.state.prizePence === 0) {
+      toast.error("Put something into the prizes first.");
+      return;
+    }
+    const levels = levelsForNight(cup.hours, selectedPlayers.length, cup.state.buyBackLevels, cup.state.startingStack);
+    const isTest = testMode && isAdminUser;
+    if (!isTest) setVenue(venue);
+    const params = new URLSearchParams();
+    selectedPlayers.forEach((p) => params.append("players", p));
+    params.set("sb", levels[0].sb.toString());
+    params.set("bb", levels[0].bb.toString());
+    params.set("timer", levels[0].minutes.toString());
+    params.set("schedule", encodeScheduleParam(levels));
+    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("buyin", (entryPence(cup.state) / 100).toString());
+    params.set("tournament", encodeTournamentParam(cup.state));
+    if (isTest) params.set(TEST_GAME_PARAM, "1");
+    router.push(`/games/${Math.random().toString(36).substring(2, 9)}?${params.toString()}`);
+  };
+
   const startGame = () => {
     if (selectedPlayers.length < 2) {
       toast.error("Pick at least 2 players to start a game.");
+      return;
+    }
+    if (kind === "tournament") {
+      startTournament();
       return;
     }
     if (bigBlind <= smallBlind) {
@@ -441,7 +472,11 @@ export default function CreateGamePage() {
             Work down the sheet: seat the table, set the blinds and the clock, then deal.
           </p>
           <SetupRail
-            steps={[
+            steps={kind === "tournament" ? [
+              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
+              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
+              { label: "Tournament", accent: "yellow", ready: true },
+            ] : [
               { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
               { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
               { label: "Blinds", accent: "cyan", ready: smallBlind > 0 && bigBlind > smallBlind },
@@ -453,7 +488,9 @@ export default function CreateGamePage() {
         </div>
       </header>
 
-      {shownSetup && (
+      <GameKindPicker kind={kind} onKind={setKind} />
+
+      {shownSetup && kind === "cash" && (
         <div
           className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
             lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#39FF14]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
@@ -515,6 +552,11 @@ export default function CreateGamePage() {
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
         <VenueStep venue={venue} onVenueChange={setVenueState} />
 
+        {kind === "tournament" && (
+          <TournamentStep setup={cup} onSetup={setCup} players={selectedPlayers.length} />
+        )}
+
+        {kind === "cash" && (<>
         <BlindsStep
           smallBlind={smallBlind}
           bigBlind={bigBlind}
@@ -534,6 +576,7 @@ export default function CreateGamePage() {
           setDefaultBuyIn={setDefaultBuyIn}
           onHandOut={() => setHandOutSet(loadRememberedChipSet())}
         />
+        </>)}
       </div>
 
       <AnimatePresence>
@@ -551,7 +594,7 @@ export default function CreateGamePage() {
         )}
       </AnimatePresence>
 
-      <BlindScheduleEditor
+      {kind === "cash" && <BlindScheduleEditor
         step={6}
         mode={scheduleMode}
         onMode={changeScheduleMode}
@@ -560,7 +603,7 @@ export default function CreateGamePage() {
         customLevels={customLevels}
         onCustomLevels={setCustomLevels}
         preview={scheduleMode === "off" ? null : scheduleLevels}
-      />
+      />}
 
       <GameSummaryFooter
         selectedPlayers={selectedPlayers}
@@ -570,6 +613,7 @@ export default function CreateGamePage() {
         blindTimer={blindTimer}
         defaultBuyIn={defaultBuyIn}
         scheduleMode={scheduleMode}
+        tournament={kind === "tournament" ? cup : null}
         isAdminUser={isAdminUser}
         testMode={testMode}
         onTestModeChange={setTestMode}

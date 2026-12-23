@@ -3,6 +3,8 @@ import { normalizeLevels } from "./blind-schedule";
 import {
   averageStack,
   bountiesWon,
+  decodeTournamentParam,
+  encodeTournamentParam,
   canBuyBackIn,
   entriesOf,
   finishedPlaces,
@@ -11,11 +13,13 @@ import {
   levelNumber,
   levelsForNight,
   ordinal,
+  parseSavedTournament,
   parseTournament,
   prizePool,
   prizesFor,
   stackAdvice,
   stillIn,
+  toSavedTournament,
   tournamentResults,
   undoLastKnockOut,
   type TournamentState,
@@ -193,5 +197,19 @@ describe("reading it back", () => {
   it("refuses nonsense", () => {
     for (const bad of [null, 3, {}, { ...start, paidPlaces: 4 }, { ...start, prizePence: 0, bountyPence: 0 }, { ...start, prizePence: 1.5 }, { ...start, knockOuts: [{ player: "Pat" }] }])
       expect(parseTournament(bad)).toBeNull();
+  });
+});
+
+describe("saving and sending", () => {
+  it("goes into the address and back", () => {
+    expect(encodeTournamentParam(start)).toBe("2000-500-5000-4-3");
+    expect(decodeTournamentParam("2000-500-5000-4-3")).toEqual(start);
+    for (const bad of [null, "", "1-2", "a-b-c-d-e", "0-0-5000-4-3", "2000-500-5000-4-9"]) expect(decodeTournamentParam(bad)).toBeNull();
+  });
+  it("keeps the places with a saved night", () => {
+    const saved = toSavedTournament(tournamentResults(night, EIGHT)!);
+    expect(saved.places[0]).toEqual({ name: "Harriet", place: 1, knockOuts: 3 });
+    expect(parseSavedTournament(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    for (const bad of [null, undefined, {}, { places: [] }, { places: [{ name: "Pat" }] }]) expect(parseSavedTournament(bad)).toBeNull();
   });
 });

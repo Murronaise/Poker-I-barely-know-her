@@ -17,6 +17,7 @@ import { parseSeatDraw, type SeatDraw } from "./seat-draw";
 import { parseChipCountState, type ChipCountState } from "./chip-count";
 import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
 import { parseTableLook, type TableLook } from "./table-looks";
+import { parseTournament, type TournamentState } from "./tournament";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -252,6 +253,12 @@ export type LiveGameSnapshot = {
    * games from older builds, which get the look a new game would start with.
    */
   look?: TableLook;
+  /**
+   * Set when the night is a tournament (src/lib/tournament.ts). Blinds are
+   * then in chips, and the players' buy-ins and cash-outs are kept in step
+   * with it. Optional and additive within v3.
+   */
+  tournament?: TournamentState;
 };
 
 /** The version this build writes. */
@@ -263,7 +270,7 @@ export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
  * v3 extras are dropped rather than crashing the board.
  */
 export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
-  const { seating, chips, schedule, look, ...rest } = s;
+  const { seating, chips, schedule, look, tournament, ...rest } = s;
   const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
   const seat = seating === undefined ? null : parseSeatDraw(seating);
   if (seat) out.seating = seat;
@@ -273,6 +280,8 @@ export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
   if (sched) out.schedule = sched;
   const tableLook = parseTableLook(look);
   if (tableLook) out.look = tableLook;
+  const cup = parseTournament(tournament);
+  if (cup) out.tournament = cup;
   return out;
 }
 

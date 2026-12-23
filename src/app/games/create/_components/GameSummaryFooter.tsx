@@ -8,11 +8,13 @@
 // the summary chips and calls onTestModeChange / onStart, same as before.
 
 import type { CSSProperties, ReactNode } from "react";
-import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Users } from "lucide-react";
+import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Trophy, Users } from "lucide-react";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import type { ScheduleMode } from "@/components/BlindScheduleEditor";
+import { entryPence } from "@/lib/tournament";
 import StartButton from "./StartButton";
+import type { TournamentSetup } from "./TournamentStep";
 
 function SummaryChip({ children }: { children: ReactNode }) {
   return (
@@ -30,6 +32,7 @@ export default function GameSummaryFooter({
   blindTimer,
   defaultBuyIn,
   scheduleMode,
+  tournament,
   isAdminUser,
   testMode,
   onTestModeChange,
@@ -42,6 +45,8 @@ export default function GameSummaryFooter({
   blindTimer: number;
   defaultBuyIn: number;
   scheduleMode: ScheduleMode;
+  /** Set when the night is a tournament, which has no blinds or buy-in of its own here. */
+  tournament: TournamentSetup | null;
   isAdminUser: boolean;
   testMode: boolean;
   onTestModeChange: (checked: boolean) => void;
@@ -63,6 +68,20 @@ export default function GameSummaryFooter({
           <SummaryChip>
             <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || DEFAULT_VENUE}
           </SummaryChip>
+          {tournament ? (
+            <>
+              <SummaryChip>
+                <Trophy size={11} className="text-yellow-400/70" /> Tournament
+              </SummaryChip>
+              <SummaryChip>
+                <Coins size={11} className="text-[#39FF14]/70" /> {formatMoney(entryPence(tournament.state) / 100)} each
+              </SummaryChip>
+              <SummaryChip>
+                <Timer size={11} className="text-yellow-400/70" /> about {tournament.hours} hours
+              </SummaryChip>
+            </>
+          ) : (
+            <>
           <SummaryChip>
             <CircleDollarSign size={11} className="text-cyan-400/70" /> {formatMoney(smallBlind)}/{formatMoney(bigBlind)}
           </SummaryChip>
@@ -77,6 +96,8 @@ export default function GameSummaryFooter({
             <ListOrdered size={11} className="text-cyan-400/70" />{" "}
             {scheduleMode === "double" ? "Auto-double" : scheduleMode === "custom" ? "Custom schedule" : "Manual levels"}
           </SummaryChip>
+            </>
+          )}
         </div>
       </div>
       {/* Perforation */}

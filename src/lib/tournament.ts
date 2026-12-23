@@ -273,3 +273,34 @@ export function parseTournament(value: unknown): TournamentState | null {
   };
   return t.shared === true ? { ...out, shared: true } : out;
 }
+
+/** What's kept with a finished night (`games.tournament`): the places. The money is on the players as usual. */
+export type SavedTournament = {
+  places: { name: string; place: number; knockOuts: number }[];
+};
+
+export function toSavedTournament(results: readonly TournamentResult[]): SavedTournament {
+  return { places: results.map(({ name, place, knockOuts }) => ({ name, place, knockOuts })) };
+}
+
+export function parseSavedTournament(value: unknown): SavedTournament | null {
+  const places = (value as Partial<SavedTournament> | null | undefined)?.places;
+  if (!Array.isArray(places)) return null;
+  const good = (places as Partial<SavedTournament["places"][number]>[]).filter(
+    (p): p is SavedTournament["places"][number] =>
+      !!p && typeof p.name === "string" && whole(p.place, 1, 1000) && whole(p.knockOuts, 0, 1000),
+  );
+  return good.length > 0 ? { places: good.map(({ name, place, knockOuts }) => ({ name, place, knockOuts })) } : null;
+}
+
+/** The set-up as it travels to the live page's address: "2000-500-5000-4-3". */
+export function encodeTournamentParam(t: TournamentState): string {
+  return [t.prizePence, t.bountyPence, t.startingStack, t.buyBackLevels, t.paidPlaces].join("-");
+}
+
+export function decodeTournamentParam(param: string | null | undefined): TournamentState | null {
+  const parts = (param ?? "").split("-");
+  if (parts.length !== 5 || !parts.every((p) => /^\d+$/.test(p))) return null;
+  const [prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces] = parts.map(Number);
+  return parseTournament({ prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces, knockOuts: [] });
+}

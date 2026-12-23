@@ -6,6 +6,7 @@
 // SELECT for everyone). Writes go through the browser client so the admin's
 // auth cookie travels with the request — RLS rejects non-admins.
 
+import { parseSavedTournament, type SavedTournament } from "./tournament";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import {
@@ -34,6 +35,8 @@ type GameRow = {
   location: string;
   total_pot: number | string;
   chip_discrepancy_pence: number | null;
+  /** Finishing places, for a tournament. Undefined until 20261225_tournaments.sql is applied. */
+  tournament?: unknown;
 };
 
 type PlayerRow = {
@@ -56,6 +59,7 @@ type GameRowWithPlayers = GameRow & { game_players: PlayerRow[] | null };
 const GAME_COLUMNS_BASE =
   "id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot";
 const GAME_COLUMNS = `${GAME_COLUMNS_BASE}, chip_discrepancy_pence`;
+const TOURNAMENT_COLUMN = "tournament";
 const PLAYER_COLUMNS_BASE = "game_id, player_name, buy_in, cash_out, food";
 const PLAYER_COLUMNS = `${PLAYER_COLUMNS_BASE}, is_guest`;
 
@@ -81,9 +85,16 @@ function isMissingGuestColumn(
   return error?.code === "42703" && !!error.message?.includes("is_guest");
 }
 
+/** True when `games.tournament` doesn't exist yet (20261225_tournaments.sql not applied): nothing is a tournament then. */
+function isMissingTournamentColumn(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && !!error.message?.includes(TOURNAMENT_COLUMN);
+}
+
 /**
- * Read games with their players, tolerating either optional column being
- * absent (chip_discrepancy_pence, is_guest): on a "column missing" error it
+ * Read games with their players, tolerating any optional column being
+ * absent (chip_discrepancy_pence, is_guest, tournament): on a "column missing" error it
  * drops that column and asks again. One game when `id` is given (data is the
  * row or null), otherwise every game newest first (data is an array).
  */
@@ -93,8 +104,9 @@ async function selectGamesWithPlayers(
 ): Promise<{ data: unknown; error: { code?: string | null; message?: string | null } | null }> {
   let chip = true;
   let guest = true;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const cols = `${chip ? GAME_COLUMNS : GAME_COLUMNS_BASE}, ${PLAYERS_TABLE}(${
+  let tournament = true;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const cols = `${chip ? GAME_COLUMNS : GAME_COLUMNS_BASE}${tournament ? `, ${TOURNAMENT_COLUMN}` : ""}, ${PLAYERS_TABLE}(${
       guest ? PLAYER_COLUMNS : PLAYER_COLUMNS_BASE
     })`;
     const q = client.from(GAMES_TABLE).select(cols);
@@ -108,6 +120,10 @@ async function selectGamesWithPlayers(
       }
       if (guest && isMissingGuestColumn(res.error)) {
         guest = false;
+        continue;
+      }
+      if (tournament && isMissingTournamentColumn(res.error)) {
+        tournament = false;
         continue;
       }
     }
@@ -167,6 +183,8 @@ export type SaveFinalizedGameInput = {
    * it is best-effort and never blocks or fails the game save itself.
    */
   events?: GameEventWrite[];
+  /** Finishing places, for a tournament. Its blinds are chips, not pounds, so they aren't saved as money. */
+  tournament?: SavedTournament;
 };
 
 const formatDurationLabel = (mins: number): string => {
@@ -200,6 +218,7 @@ type GameWrite = {
   location: string;
   players: GamePlayerWrite[];
   chipDiscrepancyPence: number | null;
+  tournament?: SavedTournament;
 };
 
 const toCents = (n: number): number => Math.round(n * 100);
@@ -270,6 +289,7 @@ async function persistGame(client: SupabaseClient, w: GameWrite): Promise<void> 
       big_blind: w.bigBlind,
       location: w.location,
       chip_discrepancy_pence: w.chipDiscrepancyPence,
+      ...(w.tournament ? { tournament: w.tournament } : {}),
     },
     p_players: w.players.map((p) => ({
       player_name: p.name,
@@ -422,9 +442,10 @@ export async function saveFinalizedGame(
     // everywhere else (not the phone's own time zone).
     dateLabel: formatGameDate(input.playedAt),
     durationLabel: formatDurationLabel(input.durationMinutes),
-    blindsLabel: formatBlindsLabel(input.smallBlind, input.bigBlind),
-    smallBlind: input.smallBlind,
-    bigBlind: input.bigBlind,
+    blindsLabel: input.tournament ? "Tournament" : formatBlindsLabel(input.smallBlind, input.bigBlind),
+    smallBlind: input.tournament ? 0 : input.smallBlind,
+    bigBlind: input.tournament ? 0 : input.bigBlind,
+    tournament: input.tournament,
     location: input.location,
     players: input.players,
     chipDiscrepancyPence: input.chipDiscrepancyPence,
@@ -458,6 +479,7 @@ const rowsToHistoricalGame = (
   // Guests are split off `players` here, at the one place every saved game is
   // read, so no lifetime screen can pick them up by accident.
   const { players: registered, guests } = splitGuests(players.map(rowToHistoricalPlayer));
+  const tournament = parseSavedTournament(game.tournament);
   return {
   id: game.id,
   playedAt: game.played_at,
@@ -471,6 +493,7 @@ const rowsToHistoricalGame = (
   // Plain integer column (not NUMERIC), so no string-coercion needed — it
   // comes back from Postgres as a number or null already.
   chipDiscrepancyPence: game.chip_discrepancy_pence,
+  ...(tournament ? { tournament } : {}),
   };
 };
 
