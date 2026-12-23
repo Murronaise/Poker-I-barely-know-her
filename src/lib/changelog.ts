@@ -27,6 +27,14 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.201",
+    date: "December 23, 2026",
+    summary: "Players open at the top of their page",
+    items: [
+      { type: "fix", category: "Players", text: "On some phones, tapping a player partway down a list opened their page partway down too. It now starts at the top. Leaderboards had the same problem, and that's fixed as well." },
+    ],
+  },
+  {
     version: "2.12.200",
     date: "December 23, 2026",
     summary: "Can't make it after all? Just change your answer",

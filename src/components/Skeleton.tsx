@@ -130,7 +130,13 @@ export function SkeletonTable({
   );
 }
 
-/** Full-page wrapper used by route-level loading.tsx files. */
+/**
+ * Full-page wrapper used by route-level loading.tsx files.
+ *
+ * On phones it's never shorter than the screen. If it were, the browser would pull the last page's
+ * scroll up to just below the top, Next would think it was already there, and the real page would
+ * then open partway down, where the last one was.
+ */
 export function SkeletonPage({
   children,
   label = "Loading",
@@ -143,7 +149,7 @@ export function SkeletonPage({
       role="status"
       aria-busy="true"
       aria-label={label}
-      className="flex-1 flex flex-col px-4 md:px-6 xl:px-12 py-5 gap-5"
+      className="flex-1 flex flex-col max-md:min-h-dvh px-4 md:px-6 xl:px-12 py-5 gap-5"
     >
       <Skeleton className="h-7 w-48" />
       {children}
