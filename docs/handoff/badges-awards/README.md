@@ -112,7 +112,7 @@ about two seconds for either picture, measured on 23 December.
   site and 6 to 7 here. It takes about 1 here now, and looks the same: checked against 14 made-up nights, pixel by pixel.
   `src/lib/soft-glow.tsx` makes a blur's glow or shadow out of gradients.
 - **The poll poster** (`/api/share/poll-poster`) shares the results poster's background, so it's a little quicker. It still takes
-  5 to 6 seconds here, because its four date tiles have real blurs of their own.
+  about 6 seconds here, because its four date tiles have real blurs of their own.
 
 What the results poster taught us, measured here at 1080 x 1350:
 
