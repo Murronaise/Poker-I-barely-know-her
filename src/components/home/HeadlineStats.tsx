@@ -73,7 +73,7 @@ export default function HeadlineStats({ games, pointsDates, loaded, playersLoade
         href: "/players",
         ariaLabel: playersLoaded
           ? `${totalPlayerCount} players. Open roster.`
-          : "Players loading. Open roster.",
+          : "Players loading. Open Players.",
       },
       {
         label: "Biggest pot",

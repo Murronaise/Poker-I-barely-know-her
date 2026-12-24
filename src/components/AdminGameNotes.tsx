@@ -74,7 +74,7 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
       const looksLikeMissingTable = /relation .* does not exist/i.test(msg);
       setError(
         looksLikeMissingTable
-          ? "Notes aren't set up in the database yet."
+          ? "Notes aren't switched on yet."
           : msg,
       );
       setStatus("error");

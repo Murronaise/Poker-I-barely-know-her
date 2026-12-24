@@ -20,9 +20,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type RoleChange = { userId: string; makeAdmin: boolean };
 
 export const ROLE_SELF_BLOCKED =
-  "You can't change your own admin access from here. This stops you locking yourself out. Ask another admin to do it.";
+  "You can't take your own access away, so you don't lock yourself out. Ask another co-host to do it.";
 export const ROLE_LAST_ADMIN_BLOCKED =
-  "That's the only admin left, so they can't be removed. Make someone else an admin first.";
+  "They're the only host left. Make someone else a co-host first.";
 export const ROLE_GENERIC_FAILURE = "Couldn't change that player's access. Nothing was changed.";
 
 export type RoleChangeResult =

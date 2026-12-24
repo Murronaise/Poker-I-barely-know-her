@@ -7,7 +7,7 @@ import { TV_RANKS, drawnRank } from "@/lib/tv-code";
 /** `status` 0 = it never got an answer, so it was the signal. */
 export type Reply<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
-export const NO_SIGNAL = "Couldn't reach the server. Check your signal.";
+export const NO_SIGNAL = "No signal. Check your connection and try again.";
 
 /** What to make of an answer. `body` is null when it wasn't ours (a gateway's error page, say). */
 export function readReply<T>(status: number, body: unknown): Reply<T> {

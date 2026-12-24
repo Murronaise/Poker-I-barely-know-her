@@ -48,7 +48,7 @@ export default function PlayerTaglineEditor({
       setEditing(false);
       toast.success(body.tagline ? "Tagline saved." : "Tagline removed.");
     } catch {
-      setError("Couldn't reach the server. Try again.");
+      setError("No signal. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
