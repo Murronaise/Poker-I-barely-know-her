@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED. Needs Toby's yes first.
+-- STATUS: APPLIED to production on 24 December 2026.
 --
 -- Tournament nights: keeps who finished where with a saved game, for the wins
 -- and podiums board. One new, empty column on `games`; the money is saved on
