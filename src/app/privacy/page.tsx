@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "lucide-react";
+import { Camera, Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import Picture from "@/components/Picture";
 
@@ -18,13 +18,15 @@ const KEPT: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Mail, title: "Your account", text: "Your email address and player name, plus a photo and a line about you if you add them. Your password is scrambled, so nobody can read it." },
   { icon: Spade, title: "Your nights", text: "When you played, what you bought in for, what you cashed out, your food, and whether it's been paid." },
   { icon: Vote, title: "What you say", text: "Your answers to which nights you can do, side bets, reactions, and any feedback you send." },
+  { icon: Camera, title: "Photos you add", text: "Pictures from a night. Where they were taken is wiped off before they leave your phone, and you can remove yours whenever you like." },
   { icon: Wallet, title: "How to pay you", text: "Your Monzo or PayPal name, if you add one. Never your bank or card details." },
   { icon: Eye, title: "Your visits", text: "Which pages you open and when, and the kind of phone or browser you use. It's wiped after about six months." },
   { icon: Bell, title: "Your alerts", text: "Where to send them, if you turn them on, and which ones you want." },
 ];
 
 const SEEN: { icon: LucideIcon; tone: string; who: string; text: string }[] = [
-  { icon: Users, tone: "text-cyan-300", who: "Anyone with the link", text: "Names, photos, results, the leaderboards, who's in for a night and who's paid. You don't need to log in to see those. A host's Monzo or PayPal name is there too, so people can pay them." },
+  { icon: Users, tone: "text-cyan-300", who: "Anyone with the link", text: "Names, profile photos, results, the leaderboards, who's in for a night and who's paid. You don't need to log in to see those. A host's Monzo or PayPal name is there too, so people can pay them." },
+  { icon: Camera, tone: "text-amber-300", who: "Anyone who's logged in", text: "Photos from a night." },
   { icon: Lock, tone: "text-violet-300", who: "Only you and the hosts", text: "Your email address, your own Monzo or PayPal name, your visits, your feedback, and chip counts you send in. Hosts can keep private notes about a night as well." },
   { icon: Smartphone, tone: "text-[#39FF14]", who: "Nobody but you", text: "The cards you put into the Hand Helper. They stay on your phone and are never sent anywhere." },
 ];

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { guestSettleLine } from "@/lib/guests";
+import NightPhotos from "@/components/NightPhotos";
 import PayEachOther from "@/components/PayEachOther";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import ResultsBoard from "@/components/ResultsBoard";
@@ -774,6 +775,7 @@ export default function GameHistoryDetails({
       </div>
     </div>
     {afterResults}
+    {signedIn && !isDeleted && <NightPhotos gameId={game.id} />}
     <GameReactions gameId={game.id} initialReactions={reactions} />
     {nightHand && <HandOfTheNight hand={nightHand} avatarUrl={avatarMap[nightHand.player]} />}
     <StoryOfTheNightCard story={story} avatarMap={avatarMap} />
