@@ -20,6 +20,13 @@ live database, and leave pictures and a plain write-up for Toby to check.
   - A miscount can be shared by who won most. The database doesn't keep which way was used, so the results say "shared out".
   - `MoreMenu.tsx` is now in groups and on every screen size. Side pots and Hand out chips left the computer's button row for it.
   - Logging in from the live game's page comes back to it.
+  - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
+    passed that during 2027. Use it for any new read that grows with every night.
+  - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
+- **Checked:** 1,483 tests, 24 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+  miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
+- **For the second session** (a reminder is set for 04:13 on 24 December): more bug hunting in older parts, polish on a phone, then
+  anything left in `../poker-mobile/FEATURE-GAPS.md` that needs no database change and wasn't passed on.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7, 8 and 9 (real names, so keep them out of the project).
 
