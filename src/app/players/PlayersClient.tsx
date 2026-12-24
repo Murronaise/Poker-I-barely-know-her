@@ -18,6 +18,8 @@ import {
   Swords,
   BarChart3,
 } from "lucide-react";
+import KeepSpace from "@/components/home/KeepSpace";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import PageTitle from "@/components/PageTitle";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -251,7 +253,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           subtitle="Everyone's lifetime stats."
         />
 
-        <div className="flex flex-col md:flex-row w-full md:w-auto gap-3">
+        <div className="flex flex-col md:flex-row w-full md:w-auto">
           <div className="w-full md:w-72 relative">
             <Search
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55"
@@ -266,8 +268,10 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
             />
           </div>
 
-{isAdminUser && (
-                    <Link href="/players/new" className="w-full md:w-auto">
+          <SignedInUserProvider>
+          <KeepSpace id="add-player">
+          {isAdminUser && (
+            <Link href="/players/new" className="w-full pt-3 md:w-auto md:pl-3 md:pt-0">
             <button className="w-full md:w-auto relative group overflow-hidden rounded-xl p-[1px]">
               <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
               <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors whitespace-nowrap">
@@ -278,6 +282,8 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
             </button>
           </Link>
           )}
+          </KeepSpace>
+          </SignedInUserProvider>
         </div>
       </div>
 

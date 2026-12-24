@@ -23,6 +23,8 @@ import { useIsAdmin } from "@/lib/use-is-admin";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
+import KeepSpace from "@/components/home/KeepSpace";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import StatTile from "@/components/StatTile";
 import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
@@ -215,6 +217,8 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           subtitle="Every night we've played, newest first."
         />
 
+        <SignedInUserProvider>
+        <KeepSpace id="games-buttons" className="w-full md:w-auto">
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}
           <Link
@@ -266,6 +270,8 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             )
           ) : null}
         </div>
+        </KeepSpace>
+        </SignedInUserProvider>
       </div>
 
       {/* Summary Stats */}

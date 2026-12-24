@@ -1,6 +1,6 @@
 "use client";
 
-// Room on Home for what only this phone knows about: the host's button, open
+// Room, on Home, Games and Players, for what only this phone knows about: the host's button, open
 // balances, "Your game". They can't be in the page the server sends, so they
 // turned up late and pushed everything down under your thumb. The phone
 // remembers how tall each one was, and a script in the page opens that much
@@ -34,11 +34,13 @@ const openUp = (id: string) =>
 export default function KeepSpace({
   id,
   notNow = false,
+  className = "",
   children,
 }: {
   id: string;
   /** Known not to be showing this time. Closes the room, and keeps what was remembered. */
   notNow?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -69,7 +71,7 @@ export default function KeepSpace({
 
   return (
     <>
-      <div ref={box} id={`keep-${id}`} className="keep-space" suppressHydrationWarning>
+      <div ref={box} id={`keep-${id}`} className={`keep-space ${className}`} suppressHydrationWarning>
         {children}
       </div>
       <InlineScript code={openUp(id)} />
