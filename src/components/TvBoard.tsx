@@ -6,6 +6,7 @@ import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "l
 import Picture from "@/components/Picture";
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
+import { ONE_MINUTE, say, spokenLevel } from "@/lib/blind-voice";
 import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot,
   amountWords, blindWords, useLiveGameFeed } from "@/lib/live-spectator";
@@ -54,7 +55,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
  * One cue per event that arrives while the TV is open (never the backlog),
  * plus the soft "one minute left" bell when a running level crosses 60s.
  */
-function useTvSounds(events: { id: number; type: string }[] | undefined, seconds: number | null, running: boolean) {
+function useTvSounds(events: { id: number; type: string; label: string }[] | undefined, seconds: number | null, running: boolean) {
   const lastSeen = useRef<number | null>(null);
   const prevSeconds = useRef<number | null>(null);
   useEffect(() => {
@@ -72,6 +73,8 @@ function useTvSounds(events: { id: number; type: string }[] | undefined, seconds
       const cue = EVENT_CUES[e.type];
       if (cue) playSound(cue, { delay: i * 0.25 });
     });
+    const level = fresh.findLast((e) => e.type === "level");
+    if (level) say(spokenLevel(level.label));
     lastSeen.current = Math.max(lastSeen.current, maxId);
   }, [events]);
   useEffect(() => {
@@ -79,6 +82,7 @@ function useTvSounds(events: { id: number; type: string }[] | undefined, seconds
     prevSeconds.current = seconds;
     if (running && seconds !== null && prev !== null && prev > 60 && seconds <= 60 && seconds > 0) {
       playSound("warning");
+      say(ONE_MINUTE);
     }
   }, [seconds, running]);
 }

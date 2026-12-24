@@ -99,10 +99,11 @@ const CUE_GAIN: Record<SoundCue, number> = {
 
 // ---- Settings ----------------------------------------------------------------
 
-export type SoundSettings = { muted: boolean; volume: number };
+/** `voice`: a voice calls the blinds as well (lib/blind-voice). */
+export type SoundSettings = { muted: boolean; volume: number; voice: boolean };
 
 const STORAGE_KEY = "poker-tracker:sound";
-const DEFAULT_SETTINGS: SoundSettings = { muted: false, volume: 0.8 };
+const DEFAULT_SETTINGS: SoundSettings = { muted: false, volume: 0.8, voice: false };
 const SERVER_SETTINGS: SoundSettings = DEFAULT_SETTINGS;
 
 let settings: SoundSettings | null = null;
@@ -117,6 +118,7 @@ function readSettings(): SoundSettings {
       const parsed = JSON.parse(raw) as Partial<SoundSettings>;
       settings = {
         muted: parsed.muted === true,
+        voice: parsed.voice === true,
         volume:
           typeof parsed.volume === "number" && Number.isFinite(parsed.volume)
             ? Math.min(1, Math.max(0, parsed.volume))

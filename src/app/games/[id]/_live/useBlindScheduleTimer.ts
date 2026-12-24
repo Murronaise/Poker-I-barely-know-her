@@ -15,6 +15,7 @@
 // and `showUndoBanner` itself (shared by bust/rebuy/correction, not timer-
 // specific) — this hook just calls it, the same as resetTimer always did.
 
+import { ONE_MINUTE, say, spokenLevel } from "@/lib/blind-voice";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { playSound } from "@/lib/sound-pack";
@@ -164,6 +165,7 @@ export function useBlindScheduleTimer(params: {
     for (const step of r.steps) {
       addEvent({ type: "level", label: stepLabel(step, blindWords) }, new Date(step.startedAt));
     }
+    say(spokenLevel(stepLabel(r.steps[r.steps.length - 1], blindWords)));
     const blinds = `${blindWords(level.sb)} / ${blindWords(level.bb)}`;
     const lateMin = r.steps.length > 0 ? Math.floor((at - r.steps[0].startedAt) / 60_000) : 0;
     const missed = r.steps.length > 1 || lateMin >= 1;
@@ -204,6 +206,7 @@ export function useBlindScheduleTimer(params: {
         const left = endsAt - t;
         if (maxTime > 120 && prevLeft > 60_000 && left <= 60_000) {
           playSound("warning");
+          say(ONE_MINUTE);
           toast("One minute left in this level", { duration: 4000 });
         } else if (left <= 5_000 && Math.ceil(left / 1000) < Math.ceil(prevLeft / 1000)) {
           playSound("tick");
@@ -228,6 +231,7 @@ export function useBlindScheduleTimer(params: {
       setRemainingMs(0);
       setNow(t);
       playSound("level");
+      say("Time to put the blinds up.");
       const lateMin = Math.floor((t - endsAt) / 60_000);
       toast.warning(
         lateMin >= 1
@@ -276,6 +280,7 @@ export function useBlindScheduleTimer(params: {
     loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
     toast.success(`Blinds up: ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
+    say(spokenLevel(`Level ${blindLevel + 1} · ${blindWords(nextSb)}/${blindWords(nextBb)}`));
     addEvent({
       type: "level",
       label: `Level ${blindLevel + 1} · ${blindWords(nextSb)}/${blindWords(nextBb)}`,

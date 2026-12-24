@@ -30,6 +30,7 @@ import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_l
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
 import { newestFirst } from "@/lib/live-game-store";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
+import { say, spokenLevel } from "@/lib/blind-voice";
 import {
   spectatorTimeLeft,
   summarizeSnapshot,
@@ -247,7 +248,7 @@ const EVENT_CUES: Partial<Record<string, SoundCue>> = {
  * backlog that's there when the page opens). Uses the same per-device sound
  * setting as everywhere else; phones stay silent until tapped once anyway.
  */
-function useSpectatorSounds(events: { id: number; type: string }[] | undefined) {
+function useSpectatorSounds(events: { id: number; type: string; label: string }[] | undefined) {
   const lastSeen = useRef<number | null>(null);
   useEffect(() => {
     preloadSounds(["bust", "rebuy", "buyin", "join", "level", "undo", "drumroll", "seat", "dealer", "balanced"]);
@@ -264,6 +265,8 @@ function useSpectatorSounds(events: { id: number; type: string }[] | undefined) 
       const cue = EVENT_CUES[e.type];
       if (cue) playSound(cue, { delay: i * 0.25 });
     });
+    const level = fresh.findLast((e) => e.type === "level");
+    if (level) say(spokenLevel(level.label));
     lastSeen.current = Math.max(lastSeen.current, maxId);
   }, [events]);
 }
