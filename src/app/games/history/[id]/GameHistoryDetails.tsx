@@ -439,8 +439,7 @@ export default function GameHistoryDetails({
                       short of the buy-ins
                     </>
                   )}{" "}
-                  — split evenly across all {game.players.length} players (about{" "}
-                  {formatMoneyPence(Math.abs(game.chipDiscrepancyPence) / game.players.length)} each).
+                  — shared out between the cash-outs so the pot adds up.
                 </p>
               </div>
             )}

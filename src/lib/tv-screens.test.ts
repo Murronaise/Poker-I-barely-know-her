@@ -3,8 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseTvCode } from "./tv-code";
 import {
   CODE_MS, DEALS_PER_HOUR, MOST_WAITING, TRIES_PER_WINDOW, connectTv, dealCards, dealTv, forgetTv, hashTvAddress, hashTvKey, isMissingTable, listTvs, lookUpTv,
-  qrPath, takeTry, tvName,
+  takeTry, tvName,
 } from "./tv-screens";
+import { qrPath } from "./qr-path";
 import { fakeTvDb } from "./tv-screens.fake";
 
 const NOW = new Date("2026-12-23T20:00:00Z");

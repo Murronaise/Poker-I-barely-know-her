@@ -4,7 +4,6 @@
 
 import { createHash, createHmac, randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import QRCode from "qrcode";
 import { claimPushSend, fetchPushSendRefs, releasePushSend } from "./push-sends";
 import { TV_RANKS } from "./tv-code";
 import type { HostTv } from "./tv-types";
@@ -80,22 +79,6 @@ export function tvName(userAgent: string | null): string {
   if (maker) return maker[1];
   // Android and most TVs say "Linux" too.
   return /Windows NT|Macintosh|X11/.test(ua) && !/Android|\bTV\b/i.test(ua) ? "Laptop" : "TV";
-}
-
-/** The QR code's dark squares as one SVG path of horizontal runs, with no quiet zone. */
-export function qrPath(text: string): { size: number; path: string } {
-  const { size, data } = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
-  let path = "";
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (!data[y * size + x]) continue;
-      let run = 1;
-      while (x + run < size && data[y * size + x + run]) run++;
-      path += `M${x} ${y}h${run}v1h-${run}z`;
-      x += run;
-    }
-  }
-  return { size, path };
 }
 
 type KeyRow = {

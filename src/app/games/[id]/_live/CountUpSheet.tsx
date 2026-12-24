@@ -302,7 +302,7 @@ export default function CountUpSheet({
               onClick={onSplit}
               className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 px-3 text-sm font-bold text-white/65 hover:text-white/80 hover:border-white/30 active:translate-y-px transition-colors"
             >
-              Can&apos;t find it? Split {formatMoneyPence(Math.abs(totals.leftPence))} evenly
+              Can&apos;t find it? Share out the {formatMoneyPence(Math.abs(totals.leftPence))}
             </button>
           ) : (
             totals.state !== "balanced" && (

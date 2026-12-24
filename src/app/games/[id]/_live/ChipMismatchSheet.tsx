@@ -7,6 +7,8 @@ import { AlertTriangle, CheckCircle2, Scale, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { PlayerState } from "./types";
 import { formatMoney } from "@/lib/money";
+import { rescaleByWinningsPence } from "@/lib/table-tools";
+import { PILL, PILL_OFF, PILL_ON } from "./cardSheet";
 
 /**
  * The exact rescale algorithm that used to live inline in calculateResults's
@@ -154,9 +156,14 @@ export default function ChipMismatchSheet({
     setSplitPreview(rescaleEvenlyPence(buyInPence, editedPence));
   };
 
+  // The other way to share it. Not offered when nobody's up.
+  const byWinnings = splitPreview ? rescaleByWinningsPence(buyInPence, editedPence) : null;
+  const [byWho, setByWho] = useState(false);
+  const split = byWho && byWinnings ? byWinnings : splitPreview;
+
   const handleConfirmSplit = () => {
-    if (!splitPreview) return;
-    const { amountsPence, diffCents: splitDiff } = splitPreview;
+    if (!split) return;
+    const { amountsPence, diffCents: splitDiff } = split;
     onResolved(buildCashOuts(amountsPence), splitDiff === 0 ? null : splitDiff);
   };
 
@@ -254,18 +261,33 @@ export default function ChipMismatchSheet({
           )}
         </div>
 
-        {splitPreview ? (
+        {split ? (
           <>
-            <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/60 leading-relaxed">
-              Splitting {formatMoney(Math.abs(splitPreview.diffCents) / 100)} evenly{" "}
-              {splitPreview.diffCents > 0 ? "takes it off" : "adds it to"}{" "}
-              everyone&apos;s cash-out. Here&apos;s
-              each player&apos;s result before and after. Nothing is saved until you confirm.
+            {byWinnings && (
+              <div role="group" aria-label="How to share it" className="mt-4 grid grid-cols-2 gap-2">
+                {[false, true].map((won) => (
+                  <button
+                    key={String(won)}
+                    type="button"
+                    aria-pressed={byWho === won}
+                    onClick={() => setByWho(won)}
+                    className={`${PILL} min-h-11 justify-center ${byWho === won ? PILL_ON : PILL_OFF}`}
+                  >
+                    {won ? "By who won most" : "Evenly"}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="mt-3 pt-3 border-t border-dashed border-white/10 text-sm text-white/70 leading-relaxed">
+              {split === byWinnings
+                ? `The ${formatMoney(Math.abs(split.diffCents) / 100)} ${split.diffCents > 0 ? "comes off" : "goes to"} the winners, the biggest win most of all. Nobody who's down is touched.`
+                : `The ${formatMoney(Math.abs(split.diffCents) / 100)} ${split.diffCents > 0 ? "comes off" : "goes on"} everyone's cash-out, the same for each.`}{" "}
+              Here&apos;s each result before and after. Nothing is saved until you confirm.
             </p>
             <div className="mt-3 flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pr-1">
               {players.map((p, i) => {
                 const beforeNet = editedPence[i] - buyInPence[i];
-                const afterNet = splitPreview.amountsPence[i] - buyInPence[i];
+                const afterNet = split.amountsPence[i] - buyInPence[i];
                 const changed = beforeNet !== afterNet;
                 return (
                   <div
@@ -289,7 +311,7 @@ export default function ChipMismatchSheet({
               Result = cash-out minus buy-in. Total of all results after the split:{" "}
               <span className="font-bold tabular-nums text-white/70">
                 {formatMoney(
-                  splitPreview.amountsPence.reduce((sum, c, i) => sum + c - buyInPence[i], 0) / 100,
+                  split.amountsPence.reduce((sum, c, i) => sum + c - buyInPence[i], 0) / 100,
                   { signed: true },
                 )}
               </span>

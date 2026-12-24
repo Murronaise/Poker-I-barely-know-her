@@ -312,8 +312,7 @@ export default function ResultsScreen({
                   short of the buy-ins
                 </>
               )}{" "}
-              — split evenly across all {players.length} players (about{" "}
-              {formatMoneyPence(Math.abs(chipDiscrepancyPence!) / players.length)} each).
+              — shared out between the cash-outs so the pot adds up.
             </p>
           </div>
         )}

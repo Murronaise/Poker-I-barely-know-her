@@ -1,47 +1,69 @@
 "use client";
 
-// Phone-only overflow menu for the roster header bar (E9). Tablet/desktop
-// already show Seats / Chips / TV / Add as always-visible inline buttons
-// (`hidden md:inline-flex` at the call site); below `md` those buttons are
-// hidden entirely, so this menu is where they — plus "Next Level" — live on
-// a phone instead of nowhere. A simple anchored dropdown, not a full sheet:
-// the mockup (E9) shows a short vertical list, not a bottom sheet. It hangs off
-// <body>: inside the table, whose corners are clipped, a short table cut it off.
+// Everything the table can do, in groups, behind the "..." in its header. On a
+// phone it's the only way to most of them; a wider screen has buttons for the
+// busiest ones too. It hangs off <body>: inside the table, whose corners are
+// clipped, a short table cut it off.
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Armchair, ArrowUp, BookOpen, Coins, Crown, HandCoins, Layers, MonitorPlay, MoreHorizontal, Palette, Spade, Undo2, UserPlus } from "lucide-react";
+import {
+  Armchair, ArrowUp, Bomb, BookOpen, Coins, Crown, HandCoins, Layers, MonitorPlay, MoreHorizontal, Palette, Pizza, QrCode, Spade, Timer, Undo2, UserPlus,
+  type LucideIcon,
+} from "lucide-react";
+
+export type TableTool =
+  | "helper" | "who-wins" | "side-pots" | "shot-clock" | "bomb-pots"
+  | "chips" | "hand-out"
+  | "add" | "seats" | "scan" | "food" | "tv" | "look"
+  | "fix";
+
+type Item = { tool: TableTool; label: string; icon: LucideIcon; tone: string };
+const GREY = "text-white/65", GREEN = "text-[#39FF14]", GOLD = "text-amber-300", CYAN = "text-cyan-300", ORANGE = "text-orange-300";
+
+const GROUPS: { title: string; items: Item[] }[] = [
+  {
+    title: "This hand",
+    items: [
+      { tool: "helper", label: "Hand helper", icon: Spade, tone: GREEN },
+      { tool: "who-wins", label: "Who wins?", icon: Crown, tone: GOLD },
+      { tool: "side-pots", label: "Side pots", icon: Layers, tone: GOLD },
+      { tool: "shot-clock", label: "Shot clock", icon: Timer, tone: CYAN },
+    ],
+  },
+  {
+    title: "Chips",
+    items: [
+      { tool: "chips", label: "Count chips", icon: Coins, tone: GREY },
+      { tool: "hand-out", label: "Hand out chips", icon: HandCoins, tone: GREY },
+    ],
+  },
+  {
+    title: "The table",
+    items: [
+      { tool: "add", label: "Add player", icon: UserPlus, tone: GREEN },
+      { tool: "seats", label: "Draw seats", icon: Armchair, tone: GREY },
+      { tool: "bomb-pots", label: "Bomb pots", icon: Bomb, tone: ORANGE },
+      { tool: "food", label: "Split the food", icon: Pizza, tone: ORANGE },
+      { tool: "scan", label: "Code to scan", icon: QrCode, tone: CYAN },
+      { tool: "tv", label: "Show on TV", icon: MonitorPlay, tone: GREY },
+      { tool: "look", label: "Table look", icon: Palette, tone: CYAN },
+      { tool: "fix", label: "Fix a mistake", icon: Undo2, tone: "text-yellow-400" },
+    ],
+  },
+];
 
 export default function MoreMenu({
   expired,
   onNextLevel,
-  onSeats,
-  onChips,
-  onAddPlayer,
-  onFix,
-  onTv,
-  onLook,
-  onHandHelper,
-  onWhoWins,
-  onSidePots,
-  onHandOut,
+  onPick,
 }: {
   /** Next Level only makes sense once the current level has run out. */
   expired: boolean;
   onNextLevel: () => void;
-  onSeats: () => void;
-  onChips: () => void;
-  onAddPlayer: () => void;
-  /** The log, where anything recorded tonight can be changed or removed. */
-  onFix: () => void;
-  onTv: () => void;
-  onLook: () => void;
-  onHandHelper: () => void;
-  onWhoWins: () => void;
-  onSidePots: () => void;
-  onHandOut: () => void;
+  onPick: (tool: TableTool) => void;
 }) {
   // Where the menu goes on the page, just under the button; null = shut.
   const [at, setAt] = useState<{ top: number; right: number; maxHeight: number } | null>(null);
@@ -94,13 +116,13 @@ export default function MoreMenu({
   // felt face as the timer card and roster, with each tool's icon sat in a
   // sunk chip-tray well.
   const item =
-    "w-full text-left px-2 py-2 rounded-xl text-xs font-bold uppercase tracking-widest text-white/80 hover:bg-[#39FF14]/[0.06] hover:text-white active:bg-[#39FF14]/10 flex items-center gap-2.5 transition-colors";
+    "min-w-0 text-left px-1.5 min-h-11 rounded-xl text-[13px] font-bold leading-tight text-white/85 hover:bg-[#39FF14]/[0.06] hover:text-white active:bg-[#39FF14]/10 flex items-center gap-2 transition-colors";
   const wellBase =
     "inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-full border shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]";
   const well = `${wellBase} border-white/[0.08] bg-black/50`;
 
   return (
-    <div ref={rootRef} className="relative md:hidden">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         onClick={(e) => {
@@ -133,14 +155,14 @@ export default function MoreMenu({
               transition={{ duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => {
-                const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+                const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
                 if (!step) return;
                 e.preventDefault();
                 const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
                 items.at((items.indexOf(document.activeElement as HTMLElement) + step) % items.length)?.focus();
               }}
               style={at}
-              className="absolute z-[55] w-56 overflow-y-auto overscroll-contain origin-top-right md:hidden isolate rounded-[1.25rem] border-[4px] table-rail table-cloth [--dim:0.62] p-1.5 flex flex-col gap-0.5"
+              className="absolute z-[55] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain origin-top-right isolate rounded-[1.25rem] border-[4px] table-rail table-cloth [--dim:0.62] p-2 flex flex-col"
             >
               {/* Stitched seam just inside the rail */}
               <div
@@ -155,45 +177,23 @@ export default function MoreMenu({
                   <span className="text-cyan-300">Next level</span>
                 </button>
               )}
-              <button type="button" role="menuitem" onClick={pick(onSeats)} className={item}>
-                <span className={well}><Armchair size={14} className="text-white/60" /></span> Draw seats
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onChips)} className={item}>
-                <span className={well}><Coins size={14} className="text-white/60" /></span> Count chips
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onHandOut)} className={item}>
-                <span className={well}><HandCoins size={14} className="text-white/60" /></span> Chips to hand out
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onHandHelper)} className={item}>
-                <span className={well}><Spade size={14} className="text-[#39FF14]" /></span> Hand helper
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onWhoWins)} className={item}>
-                <span className={well}><Crown size={14} className="text-amber-300" /></span> Who wins?
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onSidePots)} className={item}>
-                <span className={well}><Layers size={14} className="text-amber-300" /></span> Side pots
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onAddPlayer)} className={item}>
-                <span className={well}><UserPlus size={14} className="text-[#39FF14]" /></span> Add player
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onFix)} className={item}>
-                <span className={well}><Undo2 size={14} className="text-yellow-400" /></span> Fix a mistake
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onTv)} className={item}>
-                <span className={well}><MonitorPlay size={14} className="text-white/60" /></span> Show on TV
-              </button>
-              <button type="button" role="menuitem" onClick={pick(onLook)} className={item}>
-                <span className={well}><Palette size={14} className="text-cyan-300" /></span> Table look
-              </button>
-              <div aria-hidden className="mx-2 my-0.5 border-t border-dashed border-white/10" />
-              <Link
-                href="/how-it-works#omaha-rules"
-                role="menuitem"
-                onClick={() => setAt(null)}
-                className={item}
-              >
-                <span className={well}><BookOpen size={14} className="text-white/60" /></span> Rules
-              </Link>
+              {GROUPS.map((group) => (
+                <div key={group.title} role="group" aria-label={group.title} className="border-b border-dashed border-white/10 pb-1.5 mb-1.5 last:mb-0 last:border-0 last:pb-0">
+                  <p aria-hidden className="px-1.5 pb-0.5 pt-1.5 text-xs font-bold text-white/60">{group.title}</p>
+                  <div className="grid grid-cols-2 gap-x-1">
+                    {group.items.map(({ tool, label, icon: Icon, tone }) => (
+                      <button key={tool} type="button" role="menuitem" onClick={pick(() => onPick(tool))} className={item}>
+                        <span className={well}><Icon size={14} className={tone} /></span> {label}
+                      </button>
+                    ))}
+                    {group.title === "The table" && (
+                      <Link href="/how-it-works#omaha-rules" role="menuitem" onClick={() => setAt(null)} className={`${item} col-span-2`}>
+                        <span className={well}><BookOpen size={14} className="text-white/65" /></span> Omaha rules
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
             </motion.div>
           )}
         </AnimatePresence>,

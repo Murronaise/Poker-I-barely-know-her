@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { fakeTvDb } from "@/lib/tv-screens.fake";
-import { qrPath } from "@/lib/tv-screens";
+import { qrPath } from "@/lib/qr-path";
 
 const { service, whatToShow } = vi.hoisted(() => ({ service: vi.fn(), whatToShow: vi.fn() }));
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: service }));

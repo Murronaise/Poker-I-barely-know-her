@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -22,8 +22,6 @@ import {
   Spade,
   BookOpen,
   Crown,
-  HandCoins,
-  Layers,
   Palette,
 } from "lucide-react";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
@@ -83,7 +81,11 @@ import ChipRequestsPanel from "./ChipRequestsPanel";
 import RebuyAsks from "./RebuyAsks";
 import { usePendingChipRequests } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
-import MoreMenu from "./MoreMenu";
+import MoreMenu, { type TableTool } from "./MoreMenu";
+import { BombPotBanner, BombPotSheet, useBombPots } from "./BombPots";
+import FoodSplitSheet from "./FoodSplitSheet";
+import ScanCodeSheet from "./ScanCodeSheet";
+import ShotClockSheet from "./ShotClockSheet";
 import TableLookSheet from "./TableLookSheet";
 import UndoBanner, { UndoStrip, type UndoBannerState } from "./UndoBanner";
 import { undoCashOutLabel } from "./rowStatus";
@@ -324,6 +326,10 @@ export default function LiveGameBoard({
   const [sidePots, setSidePots] = useState<SidePotsDraft>(createSidePotsDraft);
   const [showSidePots, setShowSidePots] = useState(false);
   const [showHandOut, setShowHandOut] = useState(false);
+  // The small tools: only one is ever open, and none of them keep a draft.
+  const [openTool, setOpenTool] = useState<"shot-clock" | "food" | "scan" | "bomb-pots" | null>(null);
+  const closeTool = useCallback(() => setOpenTool(null), []);
+  const bombs = useBombPots(gameId);
   const [showdown, setShowdown] = useState<ShowdownState>(createShowdown);
   const nightHand = useMemo(() => findNightHand(events.map((e) => ({ ...e, at: e.ts.getTime() }))), [events]);
   const [showHelp, setShowHelp] = useState(false);
@@ -636,7 +642,7 @@ export default function LiveGameBoard({
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
         return;
       }
-      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showSidePots || showHandOut || showLook || hostTool) return;
+      if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showSidePots || showHandOut || openTool || showLook || hostTool) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -655,7 +661,7 @@ export default function LiveGameBoard({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, showSidePots, showHandOut, showLook, hostTool]);
+  }, [showResults, showConfig, showHelp, showAddPlayer, showEndGameConfirm, showChipMismatchSheet, showCountUp, reviewRequestId, showHandHelper, showWhoWins, showSidePots, showHandOut, openTool, showLook, hostTool]);
 
   // The keyboard listener is registered once per modal/blind change; it
   // reaches the current timer handlers through this ref so it never acts on
@@ -884,6 +890,22 @@ export default function LiveGameBoard({
   const addCandidates = knownPlayers
     .filter((k) => !players.some((p) => p.name.toLowerCase() === k.name.toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name));
+  const openFromMenu = (tool: TableTool) => {
+    switch (tool) {
+      case "helper": return setShowHandHelper(true);
+      case "who-wins": return setShowWhoWins(true);
+      case "side-pots": return setShowSidePots(true);
+      case "chips": return setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() });
+      case "hand-out": return setShowHandOut(true);
+      case "add": return openAddPlayer();
+      case "seats": return seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow();
+      case "tv": return setShowTv(true);
+      case "look": return setShowLook(true);
+      case "fix": return openDetails("log");
+      default: return setOpenTool(tool);
+    }
+  };
+
   const openAddPlayer = () => {
     setAddName("");
     setAddGuest(false);
@@ -1491,20 +1513,6 @@ export default function LiveGameBoard({
               <Crown size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Who wins?</span>
             </button>
             <button
-              onClick={() => setShowSidePots(true)}
-              title="Work out the side pots when people are all in for different amounts"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
-            >
-              <Layers size={12} /> <span className="sr-only">Side pots</span>
-            </button>
-            <button
-              onClick={() => setShowHandOut(true)}
-              title="What chips to give each player for the buy-in"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
-            >
-              <HandCoins size={12} /> <span className="sr-only">Chips to hand out</span>
-            </button>
-            <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
@@ -1518,25 +1526,11 @@ export default function LiveGameBoard({
             >
               <BookOpen size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Rules</span>
             </Link>
-            {/* Phones only — Seats/Chips/TV/Add/Rules above are `hidden md:inline-flex`,
-                so below md they'd otherwise vanish with no replacement. */}
-            <MoreMenu
-              expired={expired}
-              onNextLevel={advanceToNextLevel}
-              onSeats={() => (seating ? setHostTool({ kind: "seats", animate: false }) : drawSeatsNow())}
-              onChips={() => setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })}
-              onAddPlayer={openAddPlayer}
-              onFix={() => openDetails("log")}
-              onTv={() => setShowTv(true)}
-              onLook={() => setShowLook(true)}
-              onHandHelper={() => setShowHandHelper(true)}
-              onWhoWins={() => setShowWhoWins(true)}
-              onSidePots={() => setShowSidePots(true)}
-              onHandOut={() => setShowHandOut(true)}
-            />
+            <MoreMenu expired={expired} onNextLevel={advanceToNextLevel} onPick={openFromMenu} />
           </div>
         </div>
 
+        <BombPotBanner bombs={bombs} />
         <RebuyAsks asks={rebuyAsks} players={players} onGive={giveRebuy} />
 
         {/* Sticky-free compact blinds + time-left strip (E9): shown above the
@@ -1841,6 +1835,25 @@ export default function LiveGameBoard({
             amounts={[rebuyPresets[1], rebuyPresets[0], rebuyPresets[2]]}
             players={players.length}
             onClose={() => setShowHandOut(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {openTool === "shot-clock" && <ShotClockSheet key="shot-clock" onClose={closeTool} />}
+        {openTool === "scan" && <ScanCodeSheet key="scan" gameId={gameId} onClose={closeTool} />}
+        {openTool === "bomb-pots" && <BombPotSheet key="bomb-pots" bombs={bombs} onClose={closeTool} />}
+        {openTool === "food" && (
+          <FoodSplitSheet
+            key="food"
+            players={players}
+            onSplit={(food, message) => {
+              for (const name of Object.keys(food)) clearDraft(name, "foodSpend");
+              setPlayers((prev) => prev.map((p) => (p.name in food ? { ...p, foodSpend: food[p.name] } : p)));
+              toast.success(message);
+              closeTool();
+            }}
+            onClose={closeTool}
           />
         )}
       </AnimatePresence>

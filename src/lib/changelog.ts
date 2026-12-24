@@ -27,6 +27,21 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.217",
+    date: "December 24, 2026",
+    summary: "Watch it unfold, and new tools for the table",
+    items: [
+      { type: "feature", category: "Leaderboards", text: "Watch the standings unfold, night by night. Everyone slides up and down the table as the money moves. It's on The Rich List, for all time or one season." },
+      { type: "feature", category: "Leaderboards", text: "Meter's Running: a new board for who makes the most for every hour played. You need three timed nights to get on it." },
+      { type: "feature", category: "Live game", text: "Shot clock, for when somebody's taking all night. Tap it when they've acted and it starts again for the next player.", adminOnly: true },
+      { type: "feature", category: "Live game", text: "Split the food: type the bill, tap who ate, and it's shared out to the penny.", adminOnly: true },
+      { type: "feature", category: "Live game", text: "A code to scan at the table, so everyone can open the live game on their own phone.", adminOnly: true },
+      { type: "feature", category: "Live game", text: "Bomb pots: pick how often, and the table tells you when one's due.", adminOnly: true },
+      { type: "feature", category: "Live game", text: "If the chips don't add up and nobody can find out why, you can share the difference by who won most, as well as evenly.", adminOnly: true },
+      { type: "improvement", category: "Live game", text: "The table's ••• menu is sorted into groups, and it's on computers and tablets too.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.216",
     date: "December 24, 2026",
     summary: "Proper poker chips",
