@@ -46,6 +46,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Design", text: "Easier to read all over: bigger labels, and far fewer words in capitals." },
       { type: "fix", category: "Live table", adminOnly: true, text: "On a laptop, the list of events beside the live table no longer gets squashed out of sight." },
       { type: "improvement", category: "Live table", adminOnly: true, text: "If the signal drops as you end a night, it saves by itself when you're back, and the time you were cut off isn't added to the night." },
+      { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },

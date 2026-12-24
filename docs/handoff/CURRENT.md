@@ -26,7 +26,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,535 tests (24 December, 06:00), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,537 tests (24 December, 06:50), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
@@ -92,6 +92,17 @@ The real SQL has never been run.
 - **`KeepSpace`** now also holds room on Games for the live banner, on Me and on profiles.
 - **Bug fixed:** on a laptop, the live table's Events box was squeezed to nothing. The side column scrolls now.
 - Level players on a leaderboard go in order of profit, not the alphabet.
+- **Ending a night without signal:** it saves itself when the signal's back (`use-back-online.ts`), and the night's length stops at the
+  first tap of End game, not when the save got through.
+- **A night's Payments tab** only shows links to pay the winners to the host. Everyone else pays the host.
+- The calendar feed no longer lists a played night twice, if it was locked in the old way.
+- Home's main picture is in the page from the start (`SeasonRoom`, by the clock the page was made with). It was waiting for the code.
+- What's New has one label per subject now: "Live table", "Payments", "Polls", "Home", "Design", "Calendar". Reuse those.
+- **Checked against the raw data:** every player's figures on profiles, the leaderboard, 15 pairs on Rivals and the yearly review agree.
+  On the live site (read only), every night balances to the penny and all the 2027 dates are there.
+- **Built the way Vercel builds it** (plain `next build`, in a copy with its own `node_modules`), and the same checks pass on that.
+  Losing signal, a slow and jumpy signal, voting and watching offline were all tried in a browser: nothing's lost.
+- `points_nights` was read against the live database: everything it relies on is there. It still hasn't been run anywhere.
 
 **Testing at computer size:** Chrome freezes when a script photographs the live table at 1300 wide and double sharpness. The page
 is fine in use (120 frames a second in real Chrome, and resizing works). Photograph it at normal sharpness (`deviceScaleFactor: 1`).
