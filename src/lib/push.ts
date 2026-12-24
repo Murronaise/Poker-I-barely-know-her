@@ -53,6 +53,8 @@ export type PushMessage = {
    * instead of piling up (web push only). `rsvp` alerts already do that by date.
    */
   tag?: string;
+  /** How long to keep trying a phone that's off or has no signal. A day unless it's old news sooner. */
+  keepForSeconds?: number;
 };
 
 export type PushResult = {

@@ -379,7 +379,7 @@ export default function PointsBoard({
       <div className="mx-auto w-full max-w-2xl flex-1 px-3 pt-2">
         <div className="flex items-center justify-between gap-2">
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-          <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
+          <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
         </div>
         {isTest && <TestGameBanner />}
 

@@ -413,7 +413,7 @@ export default function TournamentBoard({
         <div className="relative flex items-center justify-between gap-2 px-3 pt-2">
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
           <div className="flex items-center gap-1">
-            <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
+            <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
             <button type="button" onClick={() => setShowMore(true)} aria-label="More" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60">
               <Ellipsis size={20} />
             </button>

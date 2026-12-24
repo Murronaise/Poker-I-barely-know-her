@@ -13,6 +13,7 @@ import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_l
 import TournamentWinner from "@/app/games/[id]/_live/TournamentWinner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SideBets from "@/components/SideBets";
+import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import SoundControl from "@/components/SoundControl";
 import { isOnBreak } from "@/lib/blind-schedule";
 import type { LiveGameSnapshot } from "@/lib/live-game-store";
@@ -191,6 +192,8 @@ export default function TournamentWatch({
             ))}
           </p>
         </section>
+
+        <BlindAlertSwitch gameId={gameId} />
 
         {imIn && (
           <button

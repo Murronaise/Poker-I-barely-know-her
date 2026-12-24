@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume1, Volume2, VolumeX } from "lucide-react";
+import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import { canSpeak, hush, letItSpeak, say } from "@/lib/blind-voice";
 import { playSound, setSoundSettings, useSoundSettings } from "@/lib/sound-pack";
 
@@ -14,12 +15,15 @@ export default function SoundControl({
   className = "",
   align = "right",
   side = "top",
+  alertsFor,
 }: {
   className?: string;
   /** Which edge the popover lines up with. */
   align?: "left" | "right";
   /** Open above the button (bottom-of-screen controls) or below it (headers). */
   side?: "top" | "bottom";
+  /** The game to offer a "blinds are up" alert for. For the host; players have it on their own page. */
+  alertsFor?: string;
 }) {
   const { muted, volume, voice } = useSoundSettings();
   const [open, setOpen] = useState(false);
@@ -157,6 +161,8 @@ export default function SoundControl({
                 </span>
               </button>
             )}
+
+            {alertsFor && <BlindAlertSwitch gameId={alertsFor} compact />}
 
             <div className="mt-1 flex items-center justify-between gap-2">
               <p className="text-sm text-white/60 leading-snug">

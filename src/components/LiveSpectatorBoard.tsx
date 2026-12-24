@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
+import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import SoundControl from "@/components/SoundControl";
 import ChipRequestSheet from "@/components/ChipRequestSheet";
 import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
@@ -577,6 +578,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           )}
 
           {/* R6: informal side-bets. Self-contained card; works before the game is saved. */}
+          <motion.div {...fade(3)} className="max-md:order-5 min-w-0 empty:hidden">
+            <BlindAlertSwitch gameId={gameId} />
+          </motion.div>
+
           <motion.div {...fade(3)} className="max-md:order-6 min-w-0">
             <SideBets gameId={gameId} mode="live" />
           </motion.div>

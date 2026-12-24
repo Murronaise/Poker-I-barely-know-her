@@ -1421,7 +1421,7 @@ export default function LiveGameBoard({
               >
                 <RotateCcw size={20} />
               </button>
-              <SoundControl className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors" />
+              <SoundControl alertsFor={gameId} className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors" />
             </div>
           </div>
         </div>
@@ -1918,6 +1918,7 @@ export default function LiveGameBoard({
             inline in the roster header, so they don't need this row too. */}
         <div className="md:hidden">
           <MobileActionBar
+            gameId={gameId}
             isRunning={isRunning}
             expired={expired}
             lowTime={lowTime}

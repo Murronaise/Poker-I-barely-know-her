@@ -107,7 +107,7 @@ export async function sendWebPushToUsers(
   };
   const options: webpush.RequestOptions = {
     vapidDetails: { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC_KEY, privateKey },
-    TTL: 60 * 60 * 24, // keep trying for a day if the phone is offline
+    TTL: message.keepForSeconds ?? 60 * 60 * 24, // keep trying for a day if the phone is offline
     urgency: "high",
   };
 

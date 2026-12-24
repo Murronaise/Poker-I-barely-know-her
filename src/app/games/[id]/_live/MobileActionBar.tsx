@@ -24,6 +24,7 @@ const TACTILE =
   "shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.55)]";
 
 export default function MobileActionBar({
+  gameId,
   isRunning,
   expired,
   lowTime,
@@ -35,6 +36,7 @@ export default function MobileActionBar({
   onClock,
   onAdd,
 }: {
+  gameId: string;
   isRunning: boolean;
   expired: boolean;
   lowTime: boolean;
@@ -106,6 +108,7 @@ export default function MobileActionBar({
           <UserPlus size={20} />
         </button>
         <SoundControl
+          alertsFor={gameId}
           className={`shrink-0 w-12 min-h-12 rounded-xl bg-black/40 border border-white/10 inline-flex items-center justify-center hover:bg-white/10 hover:border-white/25 transition-[background-color,border-color,transform,box-shadow] ${TACTILE}`}
         />
       </div>
