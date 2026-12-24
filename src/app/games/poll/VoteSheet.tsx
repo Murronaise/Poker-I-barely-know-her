@@ -152,7 +152,7 @@ export function VoteSheet({
     (tally?.voters[key] ?? []).map((uid) => ({
       ...(users[uid] ?? { player_name: "Someone", avatar_url: null }),
       uid,
-      // "told Toby", and for hosts "asked 18:44".
+      // "told Toby", and for hosts "asked 6:44pm".
       note: [addedBy[uid] && `told ${hostTold(addedBy[uid], myUserId, users)}`, box?.notes[uid]].filter(Boolean).join(", "),
     }));
   const stubMonth = date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();

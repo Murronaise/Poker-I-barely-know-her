@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatGameDate, gameDateKey, londonWallTimeToDate, nightStarts, parseGameDate, todayUk } from "./format";
+import { clockTime, dayAndTime, formatGameDate, gameDateKey, londonWallTimeToDate, nightStarts, parseGameDate, todayUk } from "./format";
 
 const day = (s: string) => parseGameDate(s)!;
 
@@ -91,5 +91,23 @@ describe("todayUk", () => {
     vi.setSystemTime(new Date("2026-12-14T23:30:00.000Z"));
 
     expect(readBack(todayUk())).toBe("2026-12-14");
+  });
+});
+
+describe("clockTime", () => {
+  it("is the time in London, summer and winter", () => {
+    expect(clockTime("2026-12-24T19:30:00Z")).toBe("7:30pm");
+    expect(clockTime("2026-07-03T23:05:00Z")).toBe("12:05am");
+    expect(clockTime(new Date("2026-12-24T12:00:00Z"))).toBe("12:00pm");
+    expect(clockTime("nonsense")).toBe("");
+  });
+});
+
+describe("dayAndTime", () => {
+  it("adds the year only when it isn't this one", () => {
+    const now = new Date("2026-12-24T12:00:00Z");
+    expect(dayAndTime("2026-07-03T23:05:00Z", now)).toBe("4 Jul, 12:05am");
+    expect(dayAndTime("2025-12-31T21:00:00Z", now)).toBe("31 Dec 2025, 9:00pm");
+    expect(dayAndTime("nonsense", now)).toBe("");
   });
 });

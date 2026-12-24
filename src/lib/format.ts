@@ -194,6 +194,24 @@ export function formatStartTime(time: string | null | undefined): string {
   return mm === 0 ? `${h12}${suffix}` : `${h12}:${String(mm).padStart(2, "0")}${suffix}`;
 }
 
+let clockFormatter: Intl.DateTimeFormat | null = null;
+
+/** When something happened, by the clock here: "9:05pm". Returns "" for junk input. */
+export function clockTime(when: string | number | Date): string {
+  const d = new Date(when);
+  if (!Number.isFinite(d.getTime())) return "";
+  clockFormatter ??= new Intl.DateTimeFormat("en-GB", { timeZone: GAME_TIME_ZONE, hour: "numeric", minute: "2-digit", hourCycle: "h23" });
+  const [hours, minutes] = clockFormatter.format(d).split(":");
+  return `${Number(hours) % 12 || 12}:${minutes}${Number(hours) >= 12 ? "pm" : "am"}`;
+}
+
+/** "24 Dec, 7:30pm", with the year if it isn't this one. Returns "" for junk input. */
+export function dayAndTime(when: string | number | Date, now: Date = new Date()): string {
+  const d = new Date(when);
+  const time = clockTime(d);
+  return time && `${formatGameDate(d, { year: gameDateKey(d).slice(0, 4) !== gameDateKey(now).slice(0, 4) })}, ${time}`;
+}
+
 let londonClockFormatter: Intl.DateTimeFormat | null = null;
 
 /** Milliseconds London is ahead of UTC at this instant (0 in GMT, 3600000 in BST). */

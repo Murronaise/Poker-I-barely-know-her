@@ -41,6 +41,7 @@ import { wonWords } from "@/lib/winner-words";
 import { useNightResult } from "@/lib/use-night-result";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
+import { clockTime } from "@/lib/format";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
@@ -53,9 +54,6 @@ const clock = (seconds: number) => {
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
-
-const hhmm = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function duration(ms: number) {
   const total = Math.max(0, Math.floor(ms / 60_000));
@@ -418,7 +416,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           </div>
           <p className="mt-1.5 text-sm text-white/65">
             {summary.startedAtMs
-              ? `Started ${hhmm(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in`
+              ? `Started ${clockTime(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in`
               : "Just started"}
             <span
               role="status"
@@ -606,8 +604,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                         Just in
                       </span>
                     )}
-                    <span className="text-xs font-mono text-white/60 shrink-0">
-                      {Number.isFinite(ts) ? hhmm(ts) : ""}
+                    <span className="text-xs text-white/60 shrink-0 tabular-nums">
+                      {clockTime(ts)}
                     </span>
                   </div>
                 );

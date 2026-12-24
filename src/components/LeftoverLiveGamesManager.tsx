@@ -9,20 +9,12 @@ import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteLiveGame, notifyLiveGamesChanged } from "@/lib/live-games-db";
 import { fetchLeftoverLiveGames, type LeftoverLiveGame } from "@/lib/live-games-active";
+import { dayAndTime } from "@/lib/format";
 
 type Load =
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "ready"; rows: LeftoverLiveGame[] };
-
-const fmtSince = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 /** List, open and discard abandoned (non-test) `live_games` rows for /admin. */
 export default function LeftoverLiveGamesManager() {
@@ -143,7 +135,7 @@ export default function LeftoverLiveGamesManager() {
                   {r.venue || "Unknown location"}
                 </p>
                 <p className="text-xs text-white/55 mt-1 tabular-nums">
-                  Last touched {fmtSince(r.updatedAt)}
+                  Last touched {dayAndTime(r.updatedAt)}
                 </p>
               </div>
               <div className="flex gap-2 shrink-0">

@@ -3,7 +3,7 @@
 // here, so every case can be tested and the browser can use it too.
 // The approved wording is in docs/handoff/drop-out/README.md.
 
-import { formatIsoDateShort, formatStartTime, gameDateKey } from "./format";
+import { clockTime, formatIsoDateShort, formatStartTime, gameDateKey } from "./format";
 import { namesPreview, nameWith } from "./names";
 
 /** A locked-in night and how it stands. `today` is the UK date. */
@@ -41,7 +41,7 @@ const daysFrom = (from: string, to: string) => Math.round((Date.parse(to) - Date
 const weekday = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
 /** "29 Jan" */
 const dayAndMonth = (iso: string) => formatIsoDateShort(iso).split(" ").slice(1).join(" ");
-/** "18:42" */
+/** "18:42", for telling whether it's night. */
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
 const sentences = (...parts: (string | false | null)[]) => parts.filter(Boolean).join(" ");
 
@@ -164,7 +164,7 @@ export const hostsWillBeTold = (hosts: string[]) => (hosts.length > 0 ? `${names
 function whenWas(at: string, now: Date): { text: string; on: "at" | "on" } {
   const day = gameDateKey(new Date(at));
   const days = daysFrom(day, gameDateKey(now));
-  if (days === 0) return { text: clock.format(new Date(at)), on: "at" };
+  if (days === 0) return { text: clockTime(at), on: "at" };
   return { text: days <= 6 ? weekday(day) : dayAndMonth(day), on: "on" };
 }
 

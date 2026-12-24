@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "lucide-react";
 import { saveGameNote, type GameNote } from "@/lib/game-notes-db";
 import { plainError } from "@/lib/plain-error";
+import { dayAndTime } from "@/lib/format";
 
 type Props = {
   gameId: string;
@@ -156,7 +157,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           </div>
           {initialNote?.updatedAt && (
             <p className="text-xs text-white/60 tabular-nums">
-              Last updated {new Date(initialNote.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+              Last updated {dayAndTime(initialNote.updatedAt)}
             </p>
           )}
         </div>

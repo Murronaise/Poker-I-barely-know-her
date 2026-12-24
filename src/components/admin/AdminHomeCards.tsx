@@ -33,6 +33,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
+import { clockTime } from "@/lib/format";
 
 const CARD =
   "rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col gap-3 min-w-0";
@@ -242,16 +243,6 @@ async function loadCronRuns(): Promise<CronRunRow[] | null | "missing"> {
   }
 }
 
-/** "2026-12-13T08:00:03Z" → "08:00", read in UK local time. */
-function formatLondonTime(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
-}
-
 export async function CronStatusSection() {
   const title = "Automatic jobs";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
@@ -293,11 +284,11 @@ export async function CronStatusSection() {
                 ) : row.ok ? (
                   <span className="text-white/70">
                     Last run: <span className="text-[#39FF14] font-bold">OK</span>,{" "}
-                    {formatLondonTime(row.last_run_at)}
+                    {clockTime(row.last_run_at)}
                   </span>
                 ) : (
                   <span className="text-amber-400">
-                    Last run: <span className="font-bold">failed</span>, {formatLondonTime(row.last_run_at)}
+                    Last run: <span className="font-bold">failed</span>, {clockTime(row.last_run_at)}
                     {row.error ? `: ${row.error.slice(0, 140)}` : ""}
                   </span>
                 )}

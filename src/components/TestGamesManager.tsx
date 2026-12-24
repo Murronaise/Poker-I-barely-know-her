@@ -8,21 +8,13 @@ import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteTestGames, fetchTestGames, type TestGameRow } from "@/lib/test-games";
-import { formatCurrency } from "@/lib/format";
+import { dayAndTime, formatCurrency } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 
 type Load =
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "ready"; rows: TestGameRow[] };
-
-const fmtWhen = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 /** List, inspect and delete admin test games (live_games rows with meta.test). */
 export default function TestGamesManager() {
@@ -186,8 +178,8 @@ export default function TestGamesManager() {
                 </div>
                 <p className="text-xs text-white/55 tabular-nums flex items-center gap-1.5 flex-wrap">
                   <Users size={12} aria-hidden="true" /> {s.players.length} players · {formatCurrency(pot)} in ·
-                  {" "}started {fmtWhen(r.createdAt)}
-                  {ended && s.meta?.testEndedAt ? ` · ended ${fmtWhen(new Date(s.meta.testEndedAt).toISOString())}` : ""}
+                  {" "}started {dayAndTime(r.createdAt)}
+                  {ended && s.meta?.testEndedAt ? ` · ended ${dayAndTime(new Date(s.meta.testEndedAt).toISOString())}` : ""}
                 </p>
               </button>
               <div className="flex gap-2 shrink-0">

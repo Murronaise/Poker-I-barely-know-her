@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ListTree } from "lucide-react";
+import { clockTime, dayAndTime, gameDateKey } from "@/lib/format";
 
 export type RawVisitRow = {
   id: string;
@@ -17,18 +18,7 @@ export type RawVisitRow = {
 };
 
 function formatAbsolute(iso: string): string {
-  const d = new Date(iso);
-  const now = new Date();
-  const sameDay = d.toDateString() === now.toDateString();
-  if (sameDay) {
-    return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  }
-  return d.toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return gameDateKey(new Date(iso)) === gameDateKey(new Date()) ? clockTime(iso) : dayAndTime(iso);
 }
 
 export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {

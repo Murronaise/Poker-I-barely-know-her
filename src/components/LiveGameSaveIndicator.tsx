@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import type { LiveSyncStatus } from "@/lib/live-games-db";
+import { clockTime } from "@/lib/format";
 
 // Tiny cloud-save status for the live game screen: a dot and one word. It
 // sits in the Live Table header and stays dim on purpose. The owner's rule
@@ -11,9 +12,6 @@ import type { LiveSyncStatus } from "@/lib/live-games-db";
 // conflict's tap instead re-opens the "which copy?" prompt.
 
 type View = { label: string; dot: string; title: string };
-
-const timeOf = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function describe(status: LiveSyncStatus): View {
   switch (status.kind) {
@@ -28,7 +26,7 @@ function describe(status: LiveSyncStatus): View {
         label: "Saved",
         dot: "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]",
         title: status.at
-          ? `Saved at ${timeOf(status.at)}. You can carry on from any phone.`
+          ? `Saved at ${clockTime(status.at)}. You can carry on from any phone.`
           : "Saved. You can carry on from any phone.",
       };
     case "saving":

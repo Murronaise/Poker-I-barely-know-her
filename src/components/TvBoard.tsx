@@ -17,6 +17,7 @@ import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { clockTime } from "@/lib/format";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
 // the latest events, readable from across the room. Landscape first; stacks
@@ -36,9 +37,6 @@ const clock = (seconds: number) => {
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
-
-const hhmm = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 // Same cues the spectator board plays for what the host just did.
 const EVENT_CUES: Partial<Record<string, SoundCue>> = {
@@ -378,7 +376,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           </h1>
           {summary.startedAtMs && (
             <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold tracking-widest uppercase text-white/60 tabular-nums">
-              Started {hhmm(summary.startedAtMs)}
+              Started {clockTime(summary.startedAtMs)}
             </span>
           )}
         </div>
@@ -556,7 +554,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                       {ev.type === "level" ? ev.label : trimPennies(ev.label)}
                     </p>
                     <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/60"}`}>
-                      {Number.isFinite(ts) ? hhmm(ts) : ""}
+                      {clockTime(ts)}
                     </span>
                   </motion.li>
                 );

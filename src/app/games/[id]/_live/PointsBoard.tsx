@@ -51,6 +51,7 @@ import ScanCodeSheet from "./ScanCodeSheet";
 import ShotClockSheet from "./ShotClockSheet";
 import { calculateSessionDuration, type GameEvent, type KnownPlayer, type PlayerState } from "./types";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
+import { clockTime } from "@/lib/format";
 
 /** Always purple, so it's never mistaken for a money table. */
 const LOOK: TableLook = { felt: "purple", back: "neon" };
@@ -410,7 +411,7 @@ export default function PointsBoard({
         </dl>
         {doneBy && (
           <p className="mt-2.5 text-center text-sm font-semibold text-white/70 tabular-nums">
-            Should be done around {doneBy.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+            Should be done around {clockTime(doneBy)}
           </p>
         )}
 

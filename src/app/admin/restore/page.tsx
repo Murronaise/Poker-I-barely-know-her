@@ -7,7 +7,7 @@ import { fetchSavedGames } from "@/lib/games-db";
 import { historicalGames } from "@/lib/historical-games";
 import { normalizeGame } from "@/lib/game-store";
 import RestoreButton from "@/components/RestoreButton";
-import { formatCurrency } from "@/lib/format";
+import { dayAndTime, formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
 
 export const dynamic = "force-dynamic";
@@ -121,7 +121,7 @@ export default async function AdminRestorePage() {
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
                     <p className="text-xs text-white/60 mt-1 tabular-nums">
-                      Deleted {new Date(r.deletedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}
+                      Deleted {dayAndTime(r.deletedAt)}
                       {actor ? ` by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}
                     </p>

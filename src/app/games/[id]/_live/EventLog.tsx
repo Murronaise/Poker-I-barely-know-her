@@ -1,6 +1,7 @@
 import { ScrollText } from "lucide-react";
 import type { GameEvent } from "./types";
 import { eventState } from "./corrections";
+import { clockTime } from "@/lib/format";
 
 const COLOR: Partial<Record<GameEvent["type"], string>> = {
   rebuy: "text-[#39FF14]",
@@ -37,9 +38,6 @@ const ICON: Partial<Record<GameEvent["type"], string>> = {
   exchange: "⇄",
   hand: "★",
 };
-
-const hhmm = (d: Date) =>
-  `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
 
 /**
  * Newest-first log of what happened at the table. Tap a row to correct it
@@ -112,7 +110,7 @@ export default function EventLog({
                   {state === "removed" ? "undone" : "edited"}
                 </span>
               )}
-              <span className="text-xs font-mono text-white/85 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
+              <span className="text-xs text-white/85 shrink-0 tabular-nums">{clockTime(ev.ts)}</span>
             </>
           );
           const stripe =

@@ -14,6 +14,7 @@ import {
   type FeedbackStatus,
 } from "@/lib/feedback";
 import { plainError } from "@/lib/plain-error";
+import { dayAndTime } from "@/lib/format";
 
 const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
   bug: Bug,
@@ -54,12 +55,6 @@ const STATUS_DOTS: Record<FeedbackStatus, string> = {
 };
 
 type Filter = "all" | FeedbackStatus;
-
-function whenLabel(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-}
 
 /** Small client call shared by the status buttons and the note editor. */
 async function patchFeedback(body: { id: string; status?: FeedbackStatus; publicNote?: string | null }) {
@@ -294,7 +289,7 @@ export default function AdminFeedbackList({
                       </span>
                     )}
                     <time dateTime={r.createdAt} className="text-xs tabular-nums text-white/55 ml-auto">
-                      {whenLabel(r.createdAt)}
+                      {dayAndTime(r.createdAt)}
                     </time>
                   </div>
 
