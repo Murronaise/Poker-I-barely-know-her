@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 11:15 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 12:35 UTC (Claude Desktop, Opus 5.6)
 
 ## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
@@ -24,7 +24,30 @@ saved in localStorage as well as sessionStorage, for 18 hours.
 
 **Not done:** separate groups, and currencies with them (a group's own setting, so it belongs there). Languages: not started; the wording is in
 several hundred files, so it wants a real group that needs one. A ticking clock on the lock screen needs the phone app and a real phone.
-**Next for groups:** step 1 of `poker-mobile/SEPARATE-GROUPS-PLAN.md`, a second free database, which needs Toby's yes.
+**Groups, step 1 is done except for one thing** (24 December, on Toby's "Yes, create it"). See "The test database", below.
+
+## The test database (`poker-groups-test`)
+
+A second, free Supabase project. Same structure as the live one, none of its data. **Check the project's name before every write.**
+
+- **Compared with the live one on 24 December:** columns, constraints, indexes, functions, triggers, access rules, buckets and the rest all
+  matched. Left out on purpose: the timers that call the live site, the keys, and the `pg_cron` and `pg_net` add-ons they use.
+  It was built from the live database, not from `supabase/migrations`. The SQL is in the test project's own migration history.
+- **Two made-up groups:** Riverside Cards (A) and Hilltop Poker (B), 3 nights each, all invented, `@example.com` logins with random passwords nobody
+  has. Two different people are called Tom, Priya is in both, and Elin has left Riverside.
+- **The `fixtures` schema** (test only, never copy it to the live one): `owns` says whose row is whose. `select * from fixtures.break_in('A')`
+  tries to read, change and remove A's rows as people who shouldn't, and undoes it all. `fixtures.not_covered` lists tables with no test.
+- **It gets in for now, as expected until step 4.** Out of 21 tables, another group's host can read 19, change 10 and remove from 13. Another
+  group's member can read 15, and somebody signed out 14. Members and signed-out people can't change or remove anything.
+- **Still to add before step 4:** the 13 tables in `not_covered`, adding rows, the functions, the website's own addresses, and Priya as an attacker.
+- **`.env.local` still points at the live database.** Moving it needs the test project's secret key, which Toby has to copy in.
+
+## Found on the way: nobody can save a payment name (live)
+
+Saving a Monzo or PayPal name on the Account page fails for everybody with "infinite recursion detected in policy for relation users". Nothing
+leaked: it fails shut. The fix is `supabase/migrations/20261229_payment_names_save.sql`, tried on the test database: a player and a host can save their own, and
+can't touch anyone else's, rename themselves or make themselves a host. **NOT APPLIED to the live database: it needs Toby's yes.** No new version of
+the site is needed for it, but put it in the changelog with the next release.
 
 **Never checked:** a real phone, a real alert arriving, or the voice heard for real.
 
