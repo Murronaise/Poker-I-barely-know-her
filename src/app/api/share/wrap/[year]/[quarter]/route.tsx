@@ -17,7 +17,7 @@ export async function GET(
 ) {
   const { year: yearParam, quarter: quarterParam } = await params;
   const notFound = async () =>
-    new ImageResponse(<DefaultCard />, { ...(await ogOptions()), width: 1080, height: 630, status: 404 });
+    new ImageResponse(<DefaultCard />, { ...(await ogOptions()), status: 404 });
 
   const season = parseQuarterRouteParams(yearParam, quarterParam);
   if (!season) return notFound();

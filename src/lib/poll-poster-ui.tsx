@@ -192,7 +192,7 @@ export function logo(x: number, y: number) {
 }
 
 /** The top line of a poster. It leaves a space for the logo, which the background draws. */
-export function BrandBar({ right }: { right: string }) {
+export function BrandBar({ right }: { right?: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -211,7 +211,7 @@ export function BrandBar({ right }: { right: string }) {
           POKER TRACKER
         </div>
       </div>
-      <div
+      {right && <div
         style={{
           display: "flex",
           fontFamily: "Geist Mono",
@@ -226,7 +226,7 @@ export function BrandBar({ right }: { right: string }) {
         }}
       >
         {right}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -388,7 +388,8 @@ export function Headline({
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: align }}>
-      <div style={{ display: "flex", fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 0.86, color: "transparent", backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 45%, #C9CED8 100%)", backgroundClip: "text" }}>
+      {/* The colour only fills the box, so it reaches down past the line for the tail of a "y". */}
+      <div style={{ display: "flex", fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 0.86, paddingBottom: size * 0.16, marginBottom: -size * 0.16, color: "transparent", backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 45%, #C9CED8 100%)", backgroundClip: "text" }}>
         {top}
       </div>
       <div style={{ display: "flex", position: "relative" }}>

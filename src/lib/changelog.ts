@@ -42,6 +42,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Speed", text: "Me and your own profile no longer shuffle down as they finish loading." },
       { type: "fix", category: "Recap", text: "The end of season alert says who won, not who \"leads\"." },
       { type: "improvement", category: "Payments", text: "Paying winners works as well with Monzo as it does with PayPal, and the alert says which one to check.", adminOnly: true },
+      { type: "improvement", category: "Sharing", text: "Links and pictures you send to WhatsApp have a new look: the night's results, the podium, head to head, profiles and the recap. Big amounts fit in their boxes now too." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

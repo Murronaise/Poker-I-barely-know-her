@@ -5,7 +5,6 @@ import {
   OG_CONTENT_TYPE,
   OG_SIZE,
   OgFrame,
-  StatTile,
   DefaultCard,
   loadAvatars,
   money,
@@ -14,16 +13,18 @@ import {
 } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
+import { fit } from "@/lib/poll-poster-ui";
 
 
-// Link preview for a finished game: date, winner + profit, top 3, everyone's
-// avatars and the pot.
+// Link preview for a finished game: who won, who came next, and the pot.
 export const alt = "Poker Tracker game results";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const dynamic = "force-dynamic";
 
-const MAX_FACES = 10;
+/** Everyone after the winner, who has a card of their own. */
+const MAX_ROWS = 4;
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,94 +35,77 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     .map((p) => ({ name: p.name, net: p.cashOut - p.buyIn }))
     .sort((a, b) => b.net - a.net);
   const winner = ranked[0];
-  const top3 = ranked.slice(0, 3);
-  const faces = ranked.slice(0, MAX_FACES);
+  // With one too many, the last row says how many more there are.
+  const rest = ranked.slice(1, ranked.length - 1 > MAX_ROWS ? MAX_ROWS : MAX_ROWS + 1);
+  const more = ranked.length - 1 - rest.length;
   const pot = game.totalPot || game.players.reduce((s, p) => s + p.buyIn, 0);
 
-  const avatars = await loadAvatars(await fetchPlayerRows(), faces.map((p) => p.name));
+  const avatars = await loadAvatars(await fetchPlayerRows(), [winner, ...rest].map((p) => p.name));
   const date = formatGameDate(game.date, { weekday: true }) || game.date;
 
   return new ImageResponse(
     (
       <OgFrame eyebrow="Game result">
-        <div style={{ display: "flex", flex: 1, gap: 36 }}>
-          {/* Winner */}
+        <div style={{ display: "flex", flex: 1, gap: 34 }}>
           <div
             style={{
-              width: 400,
+              width: 390,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               borderRadius: 32,
-              background: "linear-gradient(160deg, rgba(57,255,20,0.16), rgba(255,255,255,0.03))",
-              border: "2px solid rgba(57,255,20,0.4)",
-              boxShadow: "0 0 40px rgba(57,255,20,0.25)",
-              padding: 24,
+              background: "linear-gradient(165deg, rgba(57,255,20,0.26) 0%, rgba(57,255,20,0.06) 60%, rgba(255,255,255,0.03) 100%)",
+              border: "2px solid rgba(57,255,20,0.6)",
             }}
           >
-            <div style={{ display: "flex", fontSize: 22, color: OG.gold, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase" }}>
-              Winner
+            <svg width={56} height={44} viewBox="1 5 22 15" fill={OG.neon}>
+              <path d="M2 7l5 4 5-7 5 7 5-4-2 12H4L2 7z" />
+            </svg>
+            <div style={{ display: "flex", marginTop: 8 }}>
+              <Avatar name={winner.name} src={avatars[winner.name]} size={176} ring={OG.neon} />
             </div>
-            <div style={{ display: "flex", marginTop: 16 }}>
-              <Avatar name={winner.name} src={avatars[winner.name]} size={150} ring={OG.neon} />
-            </div>
-            <div style={{ display: "flex", fontSize: 46, fontWeight: 800, marginTop: 16, letterSpacing: -1 }}>
+            <div style={{ display: "flex", fontSize: fit(winner.name, 350, 50), fontWeight: 900, marginTop: 12, letterSpacing: -1 }}>
               {winner.name}
             </div>
-            <div style={{ display: "flex", fontSize: 64, fontWeight: 800, color: netColor(winner.net), letterSpacing: -2 }}>
+            <div style={{ display: "flex", fontSize: 66, fontWeight: 900, color: netColor(winner.net), letterSpacing: -2.5, lineHeight: 1.1 }}>
               {money(winner.net, true)}
             </div>
           </div>
 
-          {/* Right column */}
           <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 52, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1.1, flexShrink: 0 }}>{date}</div>
-            <div style={{ display: "flex", fontSize: 26, color: OG.muted, marginTop: 8, flexShrink: 0 }}>
-              {[game.location, `${game.players.length} players`, game.duration].filter(Boolean).join(" · ")}
+            <div style={{ display: "flex", fontSize: 58, fontWeight: 900, letterSpacing: -2, lineHeight: 1.1 }}>{date}</div>
+            <div style={{ display: "flex", fontSize: 28, color: "rgba(250,250,250,0.75)", marginTop: 6 }}>
+              {`${ranked.length} ${ranked.length === 1 ? "player" : "players"}, ${formatMoney(pot, { short: true })} in the pot`}
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16, flexShrink: 0 }}>
-              {top3.map((p, i) => (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: "auto" }}>
+              {rest.map((p, i) => (
                 <div
                   key={p.name}
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: 16,
-                    padding: "5px 18px",
-                    borderRadius: 18,
+                    height: 72,
+                    padding: "0 24px 0 20px",
+                    borderRadius: 22,
                     background: OG.glass,
                     border: `2px solid ${OG.border}`,
                   }}
                 >
-                  <div style={{ display: "flex", width: 34, fontSize: 28, fontWeight: 800, color: OG.faint }}>{i + 1}</div>
-                  <Avatar name={p.name} src={avatars[p.name]} size={44} />
-                  <div style={{ display: "flex", flex: 1, fontSize: 30, fontWeight: 800 }}>{p.name}</div>
-                  <div style={{ display: "flex", fontSize: 32, fontWeight: 800, color: netColor(p.net) }}>
+                  <div style={{ display: "flex", width: 26, fontSize: 28, fontWeight: 800, color: OG.muted }}>{i + 2}</div>
+                  <Avatar name={p.name} src={avatars[p.name]} size={50} />
+                  <div style={{ display: "flex", flex: 1, fontSize: fit(p.name, 280, 33), fontWeight: 800 }}>{p.name}</div>
+                  <div style={{ display: "flex", fontSize: 35, fontWeight: 900, letterSpacing: -1, color: netColor(p.net) }}>
                     {money(p.net, true)}
                   </div>
                 </div>
               ))}
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: "auto" }}>
-              <div style={{ display: "flex", alignItems: "center" }}>
-                {faces.map((p, i) => (
-                  <div key={p.name} style={{ display: "flex", marginLeft: i === 0 ? 0 : -14 }}>
-                    <Avatar name={p.name} src={avatars[p.name]} size={56} ring={OG.bg} />
-                  </div>
-                ))}
-                {ranked.length > MAX_FACES ? (
-                  <div style={{ display: "flex", marginLeft: 10, fontSize: 24, color: OG.muted }}>
-                    +{ranked.length - MAX_FACES}
-                  </div>
-                ) : null}
-              </div>
-              <div style={{ display: "flex", flex: 1 }} />
-              <div style={{ display: "flex", width: 220 }}>
-                <StatTile label="Pot" value={money(pot)} color={OG.cyan} />
-              </div>
+              {more > 0 ? (
+                <div style={{ display: "flex", height: 72, alignItems: "center", paddingLeft: 22, fontSize: 28, fontWeight: 800, color: "rgba(250,250,250,0.7)" }}>
+                  and {more} more
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
