@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED. Needs Toby's yes first.
+-- STATUS: APPLIED 24 Dec 2026 (approved by Toby)
 -- Photos from the night. The place for them has been there since the start but was never used (no files, no
 -- rows, checked 24 Dec 2026), and it was public: anyone with a link could have opened a picture. These are
 -- pictures of people in somebody's home, so this shuts it: only the site's own server can reach the files or

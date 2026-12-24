@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED. Needs Toby's yes first.
+-- STATUS: APPLIED 24 Dec 2026 (approved by Toby)
 -- Blinds alert: a buzz when the blinds go up, for anyone who asks for it at a game, even with every phone
 -- locked. Nobody's phone is awake to notice, so the database looks every 15 seconds and calls the site, only
 -- when a followed game has changed or a level has run out. src/lib/blind-alerts.ts works out the rest.
