@@ -14,6 +14,7 @@ import { FormCard } from "@/components/MeDashboard";
 import NextGameVoteCard from "@/components/NextGameVoteCard";
 import { gameDateKey } from "@/lib/format";
 import { type HistoricalGame } from "@/lib/historical-games";
+import type { MyBalance } from "@/lib/use-my-balance";
 import { FoilEdge } from "./cardChrome";
 
 type MemberDashboardProps = {
@@ -24,8 +25,7 @@ type MemberDashboardProps = {
   gamesLoaded: boolean;
   sessionCount: number;
   firstRun: boolean;
-  owesMoney: boolean;
-  userId: string;
+  balance: MyBalance;
   games: HistoricalGame[];
   keys: string[] | null;
 };
@@ -38,11 +38,11 @@ export default function MemberDashboard({
   gamesLoaded,
   sessionCount,
   firstRun,
-  owesMoney,
-  userId,
+  balance,
   games,
   keys,
 }: MemberDashboardProps) {
+  const owesMoney = balance.owes;
   return (
     <>
       {/* Your Profile — links the auth account to the historical player
@@ -179,7 +179,7 @@ export default function MemberDashboard({
               }`}
             >
               {/* Running balance across every unsettled game. */}
-              <AccountBalance userId={userId} games={games} gamesLoaded={gamesLoaded} />
+              <AccountBalance balance={balance} />
               <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
             </div>
           )}

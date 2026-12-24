@@ -100,9 +100,8 @@ export default function AccountPage() {
   const [rosterRow, setRosterRow] = useState<boolean | null>(null);
 
   // Owing drives the Balance-card reorder below (E4) — called once here so
-  // the page knows the ordering before AccountBalance mounts and runs the
-  // same hook itself for its own rendering.
-  const { owes: owesMoney } = useMyBalance(user?.id ?? null);
+  // the page knows the ordering before AccountBalance mounts, then handed to it.
+  const balance = useMyBalance(user?.id ?? null);
 
   const lowerName = (originalName || playerName).toLowerCase();
   const sessionCount = useMemo(() => {
@@ -407,8 +406,7 @@ export default function AccountPage() {
           gamesLoaded={gamesLoaded}
           sessionCount={sessionCount}
           firstRun={firstRun}
-          owesMoney={owesMoney}
-          userId={user.id}
+          balance={balance}
           games={games}
           keys={keys}
         />

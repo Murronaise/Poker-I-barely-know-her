@@ -10,23 +10,20 @@
 
 import Link from "next/link";
 import { Scale, ChevronRight } from "lucide-react";
-import { useMyBalance } from "@/lib/use-my-balance";
-import { type HistoricalGame } from "@/lib/historical-games";
+import { type MyBalance } from "@/lib/use-my-balance";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 type Props = {
-  userId: string;
-  /** Unused: the shared hook loads games itself with the strict reader. */
-  games?: HistoricalGame[];
-  gamesLoaded?: boolean;
+  /** The page has already loaded it, to decide where this card goes. */
+  balance: MyBalance;
 };
 
 /** How many nights show before "more nights". */
 const SHOWN = 3;
 
-type Row = ReturnType<typeof useMyBalance>["rows"][number];
+type Row = MyBalance["rows"][number];
 
 /** The nights a balance is made of, each a link to that night. */
 function NightList({ rows, continued = false }: { rows: Row[]; continued?: boolean }) {
@@ -50,7 +47,7 @@ function NightList({ rows, continued = false }: { rows: Row[]; continued?: boole
   );
 }
 
-export default function AccountBalance({ userId }: Props) {
+export default function AccountBalance({ balance }: Props) {
   const {
     loading,
     loadFailed,
@@ -64,7 +61,7 @@ export default function AccountBalance({ userId }: Props) {
     isHost,
     keys,
     hostName,
-  } = useMyBalance(userId);
+  } = balance;
 
   if (isHost) return null;
 

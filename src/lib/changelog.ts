@@ -77,6 +77,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Reliability", text: "If you've been logged out without noticing, voting tells you. Taking a vote away used to say it had worked." },
       { type: "fix", category: "Admin", text: "The same goes for unticking a payment, resetting a night's payments, restoring a night and removing a side bet.", adminOnly: true },
       { type: "fix", category: "Reliability", text: "Coming back to the app after a while brings the page up to date. It could still show yesterday's leaderboard, or say you were all square when you weren't." },
+      { type: "fix", category: "Recap", text: "When players tie in Players of the year, everyone's named. It used to pick one of them." },
+      { type: "improvement", category: "Speed", text: "Me loads your balance once, not twice." },
       { type: "improvement", category: "Speed", text: "Pictures on tiles and badges are about a third lighter, so Stats, Games and profiles fill in sooner." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },

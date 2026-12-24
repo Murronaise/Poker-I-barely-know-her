@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/format";
 import Picture from "@/components/Picture";
 import StatTile from "@/components/StatTile";
 import { nameList } from "@/lib/winner-words";
+import { profileSlug } from "@/lib/registered-players";
 import type { PictureName } from "@/lib/pictures";
 import { pointsNightDate, pointsYear } from "@/lib/points-night";
 import BackLink from "@/components/BackLink";
@@ -93,10 +94,15 @@ export default async function YearlyRecapPage({
   }
   const aggs = [...aggMap.values()];
 
-  const moneyPrinter = [...aggs].sort((a, b) => b.netLifetime - a.netLifetime)[0];
-  const biggestLoser = [...aggs].sort((a, b) => a.netLifetime - b.netLifetime)[0];
-  const ironStomach = [...aggs].sort((a, b) => b.sessions - a.sessions)[0];
-  const foodie = [...aggs].sort((a, b) => b.food - a.food)[0];
+  // Everyone level at the top, not just whoever was added up first.
+  const most = (score: (a: Agg) => number) => {
+    const best = Math.max(...aggs.map(score));
+    return aggs.filter((a) => Math.abs(score(a) - best) < 0.005).sort((a, b) => a.name.localeCompare(b.name));
+  };
+  const moneyPrinter = most((a) => a.netLifetime);
+  const biggestLoser = most((a) => -a.netLifetime);
+  const ironStomach = most((a) => a.sessions);
+  const foodie = most((a) => a.food);
 
   // Single-night superlatives.
   let biggestPotGame = games[0];
@@ -201,42 +207,48 @@ export default async function YearlyRecapPage({
         {/* Player-of-the-year style cards */}
         <ChapterHeading title="Players of the year" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
-          <RecapCard
-            title={AWARDS["overall-leader"].title}
-            value={formatPence(moneyPrinter.netLifetime)}
-            caption="net for the year"
-            playerName={moneyPrinter.name}
-            avatarUrl={avatarMap[moneyPrinter.name]}
-            tone="green"
-            picture="printer"
-          />
-          <RecapCard
-            title="Biggest donor"
-            value={formatPence(biggestLoser.netLifetime)}
-            caption="net for the year"
-            playerName={biggestLoser.name}
-            avatarUrl={avatarMap[biggestLoser.name]}
-            tone="red"
-            picture="fishtank"
-          />
+          {moneyPrinter[0].netLifetime > 0 && (
+            <RecapCard
+              title={AWARDS["overall-leader"].title}
+              value={formatPence(moneyPrinter[0].netLifetime)}
+              caption="net for the year"
+              names={moneyPrinter.map((p) => p.name)}
+              avatarMap={avatarMap}
+              tone="green"
+              picture="printer"
+            />
+          )}
+          {biggestLoser[0].netLifetime < 0 && (
+            <RecapCard
+              title="Biggest donor"
+              value={formatPence(biggestLoser[0].netLifetime)}
+              caption="net for the year"
+              names={biggestLoser.map((p) => p.name)}
+              avatarMap={avatarMap}
+              tone="red"
+              picture="fishtank"
+            />
+          )}
           <RecapCard
             title={AWARDS["the-grinder"].title}
-            value={String(ironStomach.sessions)}
-            caption={`night${ironStomach.sessions === 1 ? "" : "s"} played`}
-            playerName={ironStomach.name}
-            avatarUrl={avatarMap[ironStomach.name]}
+            value={String(ironStomach[0].sessions)}
+            caption={`night${ironStomach[0].sessions === 1 ? "" : "s"} played`}
+            names={ironStomach.map((p) => p.name)}
+            avatarMap={avatarMap}
             tone="blue"
             picture="chair"
           />
-          <RecapCard
-            title={AWARDS["the-vacuum"].title}
-            value={formatCurrency(foodie.food)}
-            caption="eaten"
-            playerName={foodie.name}
-            avatarUrl={avatarMap[foodie.name]}
-            tone="orange"
-            picture="fryer"
-          />
+          {foodie[0].food > 0 && (
+            <RecapCard
+              title={AWARDS["the-vacuum"].title}
+              value={formatCurrency(foodie[0].food)}
+              caption="eaten"
+              names={foodie.map((p) => p.name)}
+              avatarMap={avatarMap}
+              tone="orange"
+              picture="fryer"
+            />
+          )}
         </div>
 
         <SeasonChampions
@@ -375,23 +387,25 @@ const RECAP_TONES = {
   orange: { text: "text-orange-400", border: "border-orange-400/40", grad: "from-orange-500/20 to-yellow-400/5", glow: "hover:shadow-[0_0_20px_rgba(251,146,60,0.35)]" },
 } as const;
 
+const profileOf = (name: string) => `/profile/${profileSlug(name)}`;
+
 function RecapCard({
-  title, value, caption, playerName, avatarUrl, tone, picture,
+  title, value, caption, names, avatarMap, tone, picture,
 }: {
   title: string;
   value: string;
   caption: string;
-  playerName: string;
-  avatarUrl?: string;
+  /** More than one when they're level. */
+  names: string[];
+  avatarMap: Record<string, string>;
   tone: keyof typeof RECAP_TONES;
   picture: PictureName;
 }) {
   const t = RECAP_TONES[tone];
-  return (
-    <Link
-      href={`/profile/${encodeURIComponent(playerName.toLowerCase().replace(/ /g, "-"))}`}
-      className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${t.grad} ${t.border} bg-white/5 backdrop-blur-xl p-4 md:p-5 flex flex-col transition-all hover:-translate-y-0.5 ${t.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40`}
-    >
+  const tied = names.length > 1;
+  const look = `group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${t.grad} ${t.border} bg-white/5 backdrop-blur-xl p-4 md:p-5 flex flex-col transition-all hover:-translate-y-0.5 ${t.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40`;
+  const inside = (
+    <>
       <span className="pointer-events-none absolute right-2 top-3 block h-24 w-24 md:h-28 md:w-28">
         <Picture name={picture} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]" />
       </span>
@@ -401,14 +415,17 @@ function RecapCard({
       </p>
       <p className="text-sm text-white/65 mt-1.5">{caption}</p>
       <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-3 min-w-0">
-        <PlayerAvatar
-          name={playerName}
-          avatarUrl={avatarUrl}
-          size={44}
-          className={`rounded-full border-2 shrink-0 ${t.border}`}
-        />
-        <p className="text-lg md:text-xl font-black text-white truncate">{playerName}</p>
+        <div className="flex shrink-0 -space-x-3">
+          {names.slice(0, 3).map((name) => {
+            const face = (
+              <PlayerAvatar name={name} avatarUrl={avatarMap[name]} size={44} className={`rounded-full border-2 ${t.border}`} />
+            );
+            return tied ? <Link key={name} href={profileOf(name)}>{face}</Link> : <span key={name}>{face}</span>;
+          })}
+        </div>
+        <p className={tied ? "text-base font-black leading-tight text-white" : "truncate text-lg font-black text-white md:text-xl"}>{nameList(names)}</p>
       </div>
-    </Link>
+    </>
   );
+  return tied ? <div className={look}>{inside}</div> : <Link href={profileOf(names[0])} className={look}>{inside}</Link>;
 }
