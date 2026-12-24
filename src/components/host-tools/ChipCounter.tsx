@@ -105,7 +105,7 @@ export function ChipSetEditor({
               const wasColourName = CHIP_COLOURS.some((x) => x.label === d.label);
               update(d.id, { color: e.target.value, ...(c && wasColourName ? { label: c.label } : {}) });
             }}
-            className="bg-black/40 border border-white/10 rounded-lg px-2 py-2 text-sm font-bold focus:outline-none focus:border-[#39FF14]"
+            className="bg-black/40 border border-white/10 rounded-lg px-2 py-2 text-base font-bold focus:outline-none focus:border-[#39FF14]"
           >
             {CHIP_COLOURS.map((c) => (
               <option key={c.color} value={c.color}>

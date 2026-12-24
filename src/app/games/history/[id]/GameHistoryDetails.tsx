@@ -773,6 +773,7 @@ export default function GameHistoryDetails({
       mode="history"
       initialBets={sideBets}
       playerNames={game.players.filter((p) => !p.guest).map((p) => p.name)}
+      avatarMap={avatarMap}
     />
     <GameLog rows={eventLog} />
     </>

@@ -60,7 +60,7 @@ export default function AliasForm({
           placeholder="Tobby"
           maxLength={24}
           autoComplete="off"
-          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/40 transition-colors"
+          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-base text-white placeholder-white/50 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/40 transition-colors"
         />
       </div>
       <div>
@@ -76,7 +76,7 @@ export default function AliasForm({
           list="canonical-suggestions"
           maxLength={24}
           autoComplete="off"
-          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/40 transition-colors"
+          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-base text-white placeholder-white/50 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/40 transition-colors"
         />
         <datalist id="canonical-suggestions">
           {canonicalSuggestions.map((s) => (

@@ -147,7 +147,7 @@ function PublicNoteEditor({
             }
           }}
           placeholder="e.g. Working on letting you reposition your profile picture"
-          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
+          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-base text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
         />
         <button
           type="button"

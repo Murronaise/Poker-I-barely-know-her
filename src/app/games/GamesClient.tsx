@@ -293,7 +293,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                 placeholder="Search date, player..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
+                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
             <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">

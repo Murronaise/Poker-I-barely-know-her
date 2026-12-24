@@ -37,7 +37,7 @@ function numberLevels(levels: readonly BlindLevel[]): { l: BlindLevel; n: number
 }
 
 const numInput =
-  "w-full min-w-0 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-white text-sm font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
+  "w-full min-w-0 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-white text-base font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
 
 export default function BlindScheduleEditor({
   step = 6,

@@ -136,7 +136,7 @@ export default function DeleteAccountSection() {
               autoComplete="off"
               autoCapitalize="characters"
               placeholder="DELETE"
-              className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/20 mb-4 focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/50 transition-colors disabled:opacity-50"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/50 mb-4 focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/50 transition-colors disabled:opacity-50"
             />
 
             {error && (
