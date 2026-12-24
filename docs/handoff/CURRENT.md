@@ -1,7 +1,6 @@
-# Handoff — 23 December 2026, about 23:30 (Claude Desktop, Opus 5.6)
+# Handoff — 24 December 2026, about 06:00 UTC (Claude Desktop, Opus 5.6)
 
-Share to TV was brought up to date at 23:30, and the live version and the worktrees at 22:55. The rest is from 19:50: ask Toby whether
-a direction for the new look has been picked since.
+The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
 
 ## Two 5-hour sessions of building (started 24 December, 00:20). Start here
 
@@ -27,10 +26,8 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,524 tests, 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,535 tests (24 December, 06:00), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
-- **For the second session** (a reminder is set for 04:13 on 24 December): more bug hunting in older parts, polish on a phone, then
-  anything left in `../poker-mobile/FEATURE-GAPS.md` that needs no database change and wasn't passed on.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
 
@@ -66,7 +63,7 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
 - **All the server routes that take money, votes, invites and sign-ups were read through on 24 December.** The two reminder fixes
   above came out of it; nothing else did. `share/*`, `calendar.ics` and `tv/*` weren't read again.
 - **Joining with `table-tools`** will clash in five files: `LiveGameBootstrap.tsx`, `useBlindScheduleTimer.ts`, `GameSummaryFooter.tsx`,
-  `create/page.tsx` and `live-game-store.ts`.
+  `create/page.tsx` and `live-game-store.ts`. Likely more now that labels changed almost everywhere (below).
 - **The unpushed commits were scanned for anything private** (24 December, 03:37): clean, and `origin/main` hasn't moved.
 - A night's page: jobs left first (`AfterGameChecklist`), a story with faces, private notes below the results.
 - Polls: a night's pop-up shows seats up to the number needed, and no longer offers a vote once the night's gone.
@@ -80,8 +77,24 @@ The real SQL has never been run.
 
 **Toby said on 24 December: work through both 5-hour sessions, don't stop to ask questions.** Save questions for the write-up.
 
-**Testing at computer size:** headless Chrome gets stuck photographing the live table at exactly 1280 wide. The page itself is fine
-(60 frames a second, survives resizing). Resize it to 1300 and back before the photo.
+**Second session (24 December, from 04:13), all in 2.12.218 and committed, no database change:**
+- **Capitals are gone from small labels nearly everywhere.** Sentence case, 14px and up. On purpose they stay on: the main pages' big
+  titles, the logo, the bottom tabs, the vote pages opened from a link (`rsvp`), the clock and the watch page's scoreboard, and share
+  posters. The big sweep is in `9edabbe` and `53742f2`, so it can be undone without touching anything else.
+- **WhatsApp previews:** every link has its own picture and words. `og.tsx` has the frame and `StatTiles` (numbers shrink to fit),
+  `og-cards.tsx` the night and recap cards. A live game's preview gives no names or money, because that page needs a login.
+- **Two phones on one live table** (`live-game-join.ts`, `ClashSheet.tsx`): keep both sets of changes, or pick when they clash.
+- **Edit a past night** is a new sheet (`EditNightSheet.tsx`). Pay winners works with Monzo as well as PayPal.
+- **Reads that must not guess:** `fetchEffectiveGamesOrThrow` and `fetchAliasMapOrThrow`. Use them where wrong data is worse than none
+  (calendar feed, badge and personal best alerts, Admin's money). The ordinary ones fall back to old built-in nights.
+- **Nothing kept on the phone may show in a page's first draw**, or React redraws it all: gate it with `useIsMounted()`. Home's banners
+  use the page's own clock, which fixed Home flickering on New Year's Day.
+- **`KeepSpace`** now also holds room on Games for the live banner, on Me and on profiles.
+- **Bug fixed:** on a laptop, the live table's Events box was squeezed to nothing. The side column scrolls now.
+- Level players on a leaderboard go in order of profit, not the alphabet.
+
+**Testing at computer size:** Chrome freezes when a script photographs the live table at 1300 wide and double sharpness. The page
+is fine in use (120 frames a second in real Chrome, and resizing works). Photograph it at normal sharpness (`deviceScaleFactor: 1`).
 
 ## Went live on 23 December: Share to TV (5.19, 2.12.214)
 
