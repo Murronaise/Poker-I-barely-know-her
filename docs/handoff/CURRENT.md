@@ -27,12 +27,12 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,483 tests, 24 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,524 tests, 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **For the second session** (a reminder is set for 04:13 on 24 December): more bug hunting in older parts, polish on a phone, then
   anything left in `../poker-mobile/FEATURE-GAPS.md` that needs no database change and wasn't passed on.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
-- **Pictures for Toby:** `../ui-pictures/` 7, 8 and 9 (real names, so keep them out of the project).
+- **Pictures for Toby:** `../ui-pictures/` 7 to 14 (real names, so keep them out of the project).
 
 **Points nights (2.12.218), built 24 December, not pushed.** They live in their own table, `points_nights`
 (`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
@@ -56,6 +56,11 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
 - The seat draw is a round table on phones too. The live table's names and clock fit from 320 wide.
 - The yearly story has a points nights slide.
 - The watch page has a card for your own seat (`MySeat.tsx`), and on phones runs clock, seat, who's in, wire, side bets.
+- **Who owes you** (`/admin/owed`, `who-owes.ts`, `OwedBoard.tsx`): every player's debts on one card, one tap to tick off all their
+  nights, and a WhatsApp reminder with the host's payment link. Home's "Still to settle" and Admin's Money card open it. Merged names
+  share a card, but each night is ticked under the name saved on it. It sends one "Results are in" alert at most.
+- The weekly payment reminder opens Me when more than one night is owed; the host's vote reminder skips people who've said no to every
+  date. Admin, Pay winners and Add a player are out of capitals.
 - A night's page: jobs left first (`AfterGameChecklist`), a story with faces, private notes below the results.
 - Polls: a night's pop-up shows seats up to the number needed, and no longer offers a vote once the night's gone.
 - `ChipMismatchSheet` only shares out the gap now; its old "Who's wrong?" half was never opened since the count-up replaced it.
