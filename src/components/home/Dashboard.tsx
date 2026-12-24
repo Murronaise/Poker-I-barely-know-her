@@ -21,7 +21,7 @@ import type { PointsNight } from "@/lib/points-night";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
-import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
+import { getStoredPlayers } from "@/lib/local-store";
 import HomeHero from "@/components/home/HomeHero";
 import GameAlertsCard from "@/components/home/GameAlertsCard";
 import BalanceChip from "@/components/home/BalanceChip";
@@ -87,13 +87,7 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
   // Same clock as the server until mounted, then the real time.
   const now = useMemo(() => (mounted ? new Date() : new Date(renderedAt)), [mounted, renderedAt]);
 
-  // Legacy per-browser "deleted" list from before deletions were stored in
-  // the database; empty for almost everyone.
-  const rawGames = useMemo(() => {
-    if (!mounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [mounted, initialGames]);
+  const rawGames = initialGames;
 
   // Warm the browser-side games cache so other pages that still read it
   // (games list, history) open instantly. This gets the games with names as

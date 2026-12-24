@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Undo2 } from "lucide-react";
 import { restoreGame } from "@/lib/soft-delete-db";
-import { undeleteGame } from "@/lib/local-store";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";
@@ -19,9 +18,6 @@ export default function RestoreButton({ gameId }: { gameId: string }) {
     try {
       await restoreGame(gameId);
       clearGameStoreCache();
-      // Also clear the local fallback so it doesn't immediately
-      // re-shadow the now-restored game on next render.
-      undeleteGame(gameId);
       toast.success("Game restored.");
       router.refresh();
     } catch (err) {

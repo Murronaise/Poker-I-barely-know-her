@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { BadgeCheck, Edit2, Trash2, RotateCcw } from "lucide-react";
-import { deleteGame } from "@/lib/local-store";
 import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";
@@ -89,22 +88,20 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   const handleDelete = async () => {
     const sure = await askToConfirm({
       title: "Delete this game?",
-      body: "It comes out of the history, stats and leaderboards for everyone. You can bring it back from Admin Tools, under Restore Games.",
+      body: "It comes out of the history, stats and leaderboards for everyone. You can bring it back from Admin Tools, under Restore games.",
       confirmLabel: "Delete",
       tone: "danger",
     });
     if (!sure) return;
-    // Local fallback so the UI updates instantly even if the network call
-    // hiccups. The DB write is the authoritative copy that syncs across
-    // devices — if it fails, we surface a toast but keep the local hide.
-    deleteGame(gameId);
     try {
       await softDeleteGame(gameId);
       clearGameStoreCache();
     } catch (err) {
       console.error("[soft-delete] DB write failed", err);
-      toast.error("It's hidden on this phone, but deleting it for everyone didn't work. Try again when you have signal.");
+      toast.error(plainError(err, "That didn't delete it, so it's still there. Try again."));
+      return;
     }
+    toast.success("Night deleted.");
     router.push("/games");
   };
 

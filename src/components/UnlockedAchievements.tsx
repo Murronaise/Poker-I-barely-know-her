@@ -14,7 +14,6 @@ import { NEON } from "@/lib/neon";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
-import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
@@ -95,11 +94,8 @@ export default function UnlockedAchievements({
       if (!cancelled) setAliases(map);
     });
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
-      .then(([remoteDeleted, saved]) => {
-        const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
-        return getEffectiveHistoricalGamesWith(deleted, saved);
-      })
-      .catch(() => getEffectiveHistoricalGamesWith(getDeletedGameIds()))
+      .then(([deleted, saved]) => getEffectiveHistoricalGamesWith(deleted, saved))
+      .catch(() => getEffectiveHistoricalGamesWith(new Set()))
       .then((list) => {
         if (!cancelled) setGames(list);
       });

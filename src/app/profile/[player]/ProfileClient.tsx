@@ -38,7 +38,6 @@ import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { settlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
-import { getDeletedGameIds } from "@/lib/local-store";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
@@ -107,13 +106,7 @@ export default function ProfileClient({
   // Starts from the server's tagline; the editor updates it after a save.
   const [tagline, setTagline] = useState<string | null>(initialTagline);
 
-  // Legacy per-browser "deleted" list (empty for almost everyone), applied
-  // only after mount so the first render matches the server.
-  const rawGames = useMemo(() => {
-    if (!isMounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [isMounted, initialGames]);
+  const rawGames = initialGames;
   const loaded = true;
 
   // Warm the browser-side games cache (names as written on the night, since

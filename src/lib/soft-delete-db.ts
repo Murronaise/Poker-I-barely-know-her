@@ -101,7 +101,8 @@ export async function softDeleteGame(
     deleted_by: user?.id ?? null,
     reason: reason ?? null,
   });
-  if (error) throw error;
+  // 23505: another phone got there first, which is what was wanted.
+  if (error && error.code !== "23505") throw error;
   await refreshSharedDataSafely();
   // Best-effort audit. Fire-and-forget so a slow audit insert doesn't
   // delay the UI update.

@@ -17,8 +17,6 @@ import {
 import EmptyNote from "@/components/EmptyNote";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
-import { getDeletedGameIds } from "@/lib/local-store";
-import { useIsMounted } from "@/lib/use-hydration";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
@@ -56,16 +54,7 @@ type Props = {
 };
 
 export default function GamesClient({ initialGames, pointsNights, avatarMap, settlementPairs }: Props) {
-  // False for the server render and the first (hydrating) client render so
-  // both match; the per-browser extras apply from the next render.
-  const mounted = useIsMounted();
-  // Legacy per-browser "deleted" list from before deletions were stored in
-  // the database; empty for almost everyone.
-  const games = useMemo(() => {
-    if (!mounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [mounted, initialGames]);
+  const games = initialGames;
   const loaded = true;
   const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
   const [searchQuery, setSearchQuery] = useState("");

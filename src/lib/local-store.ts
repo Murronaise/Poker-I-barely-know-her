@@ -113,28 +113,12 @@ export function setVenue(venue: string) {
 // has paid — localStorage was per-browser, which made the data invisible to
 // anyone but the admin who marked it.
 
-// Game delete/patch overlay for localStorage. Per-browser fallback only: the
+// Game patch overlay for localStorage. (Deleted nights used to be kept here too, which hid them on one
+// phone after they'd been put back from another.) Per-browser fallback only: the
 // authoritative copies are `deleted_games` (soft-delete-db.ts) and the
 // `games` table (games-db.ts updateGameAndPlayers). Patches only apply to
 // seed games that have no DB row (see game-store.ts applyLocalPatch).
-const DELETED_GAME_IDS_KEY = "pt:deletedGameIds";
 const GAME_PATCHES_KEY = "pt:gamePatches";
-
-export function getDeletedGameIds(): Set<string> {
-  return new Set(readJSON<string[]>(DELETED_GAME_IDS_KEY, []));
-}
-
-export function deleteGame(id: string): void {
-  const existing = readJSON<string[]>(DELETED_GAME_IDS_KEY, []);
-  if (!existing.includes(id)) {
-    writeJSON(DELETED_GAME_IDS_KEY, [...existing, id]);
-  }
-}
-
-export function undeleteGame(id: string): void {
-  const existing = readJSON<string[]>(DELETED_GAME_IDS_KEY, []);
-  writeJSON(DELETED_GAME_IDS_KEY, existing.filter(gid => gid !== id));
-}
 
 function getGamePatches(): Record<string, Record<string, unknown>> {
   return readJSON<Record<string, Record<string, unknown>>>(GAME_PATCHES_KEY, {});
