@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 14:45 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 14:14 UTC (Claude Desktop, Opus 5.6)
 
 ## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
@@ -108,8 +108,7 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
   no-signal night in the second group; the usual checks in Toby's. **Not checked:** the real test database with the site, live updates under the new rules, a real phone.
 - **Left:** (1) links inside alerts (always the short address), timed jobs one group at a time, the calendar feed (step 7); (2) photo folders per group; (3) taking the
   default off `group_id` and `p_group`. Leave `tv_screens` out: a waiting TV belongs to nobody. **Waits for new screens (designs first):** invites, sign-up, answering for
-  someone with no login, scanning a TV when you host more than one group. **Step 5:** Toby's name and "Toby's House" are written in (`FOOD_PAYER`, `ADMIN_PLAYER` and
-  `DEFAULT_VENUE` in `src/lib/local-store.ts`, one line in `PasteLink.tsx`), so other groups' nights and payments still say them.
+  someone with no login, scanning a TV when you host more than one group.
 
 ## Groups, step 4: the database's own rules (built, NOT on the live database)
 
@@ -129,6 +128,23 @@ other three, before any `groups` code ships.
 - **Still to do from step 4:** take the default off `group_id` and `p_group`, once `ungrouped.test.ts` is empty. Photo folders per group. Player cards (photo
   and tagline) for other groups: the site still saves them to `players`, which is Toby's group's.
 - **Not checked:** live updates arriving under the new rules (the pretend database doesn't send any), and the site against the real test database.
+
+## Groups, step 5: each group's own settings (half built, on the `groups` branch only)
+
+On Toby's "Yes, start it", 24 December. `b999652`. No database change so far: it uses `groups.settings`, which step 2 made.
+
+- **`src/lib/groups/settings.ts`** has them all: who holds the money, who pays for food, venue, currency (8), bank holidays (UK places or none), days, first and
+  last weekends or every week, buy-in and blinds. Anything not chosen is what Toby's group has always had. Use `symbolHere()`, `bankerHere()`, `venueHere()` and so on,
+  never "£" or "Toby". Tests fail otherwise.
+- **How they get everywhere:** a page calls `drawForGroup(groupId)` first; an action gets them from `requireMember()`; a timer or calendar wraps its work in
+  `withGroup()` (`now.ts`); the phone gets them from `GroupSettings.tsx`; the TV is sent the currency.
+- **Checked:** 1,775 tests, types, lint, build. On the private copy, a second group in euros with a different money holder: 15 pages, a live table, watching and the TV, all
+  without a flash of pounds. Toby's group is still in pounds, with a whole night and its payments right. **Not checked:** the real test database, a real phone.
+- **Waiting on Toby:** the design of the settings page (`../ui-pictures/group-settings/design.html`). Don't build it before he's said yes.
+- **Must be built with it:** each night has to remember who held its money. Today everything unpaid follows the setting, so changing it would move old debts to
+  the new person. That needs a small database change. Saving must drop `GROUP_SETTINGS_TAG` and the shared data.
+- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
+  Bank holidays outside the UK. Currencies whose sign goes after the number.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
