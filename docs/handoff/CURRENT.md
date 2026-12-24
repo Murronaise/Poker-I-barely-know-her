@@ -15,7 +15,7 @@ Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", t
 - The originals and scripts are in `../ui-pictures/whatsapp/` (players' photos in there: never commit them).
 - **Not tried:** sending one from a real phone.
 - The `groups` branch changed these routes too (group picture, currency, host names), so expect to merge by hand.
-- The group screens are being built in another session ("Build the group screens"), from `groups` at `10b270b`.
+- The group screens are finished on the `groups` branch: see "Groups, step 6", below.
 
 ## What rivals have that we didn't: 2.12.221, LIVE
 
@@ -170,15 +170,24 @@ after the other four, before any `groups` code ships. It's on the test database 
 - **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
   Bank holidays outside the UK. Currencies whose sign goes after the number.
 
-## Groups, step 6: start, join, switch and leave (designed, NOT built)
+## Groups, step 6: start, join, switch and leave (built, NOT on the live database, on the `groups` branch only)
 
-On Toby's "Yes, design them", 24 December. 16 screens in `../ui-pictures/joining-groups/` (`design.html` and four pictures). **Don't build before he's said yes.**
-New in the design: a colour for each group, the group's name at the top only when you're in two or more, and place cards to pick your name from. The rules it
-suggests: the host says yes only to a name that's played before; the join page shows names but no money or results; a host must hand over before leaving, and
-the money moves only if they say so (use `save_group_settings`); closing a group takes 7 days and can be undone until then.
+On Toby's "Build them", 24 December. Finished at `a336fb2` on `groups` (not pushed, not merged). `20270104_groups_screens.sql` goes on after the other five,
+before any `groups` code ships. It's on the test database only, with its undo in `supabase/undo/`. The designs are in `../ui-pictures/joining-groups/`.
 
-**Pictures** (Toby asked about ComfyUI, then "Sure"): in `../ui-pictures/joining-groups/art/`. `gen.py` makes them, `finish.py` recolours the one green table into five
-group colours, `final/` is ready to use. A group has a colour and one of six gold emblems. The log in page's doors are reused, recoloured. A phone needs only its own group's.
+- **Pages:** `/start`, `/join`, `/join/<code>`, `/groups`, `/admin/people`, `/admin/people/host`, `/admin/group/close`, `/admin/starters` (Toby only), and the same
+  under `/g/<code>/`. Me is now per group too (`/g/<code>/account`). Screens in `src/components/groups/`, rules in `src/lib/groups/joining*.ts`, routes in
+  `src/app/api/groups/`, pictures in `public/group-art/`. `/api/cron/closed-groups` clears a closed group after its week; nothing calls it yet.
+- **Rules Toby was told about and hasn't objected to:** a name that has played before needs the host's yes, new names go straight in; the join page shows first names
+  but no money; leaving keeps your nights and what you owe, and a host hands over first; the money only changes hands if the host says so; closing takes
+  a week and can be undone; starting a group needs a code from Toby while it's being tried out.
+- **Different from the designs:** starting asks for the start code and the host's own name. Co-hosts are changed on the existing Co-hosts page. There's no "remove somebody" yet.
+- **Found and fixed on the way:** Stats broke in a group with no nights; a phone could take a minute to notice it had joined or been asked to host; a new group's
+  card said "first and last weekend" when it should say "every week".
+- **Checked:** 1,811 tests, types, lint, a build, and every screen in a browser at 412, 375 and 320 against pretend databases, plus the older group checks.
+- **Not checked:** the site against the real test database (it needs that project's secret key, which only Toby copies in), a real phone, alerts, the Android scanner.
+- **Joining it to `main`:** five files clash, all WhatsApp pictures from 2.12.222: `api/share/poll-poster`, `poll`, `game-poster/[id]`, `game/[id]`, `podium/[year]`.
+- **Next is step 7, and it needs Toby's yes:** the timed jobs, alert links and calendar feed for each group. Then step 8, trying to break it.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
