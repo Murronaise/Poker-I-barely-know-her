@@ -3,6 +3,16 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.223",
+    date: "December 24, 2026",
+    summary: "Room for more than one group",
+    items: [
+      { type: "feature", category: "Account", text: "Your groups, on Me: see which poker groups you're in, and join a friend's with their link or code. Each group's nights and money are kept apart" },
+      { type: "feature", category: "Admin", text: "Group settings: your group's name, where you play, your usual buy-in and blinds, and which nights you play", adminOnly: true },
+      { type: "feature", category: "Admin", text: "People: see who's in the group, say yes to somebody joining, and make somebody a co-host", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.222",
     date: "December 24, 2026",
     summary: "New pictures for the group chat",
