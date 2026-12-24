@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DELETE_ACCOUNT_ADMIN_BLOCKED, DELETE_ACCOUNT_GENERIC_FAILURE } from "./delete-account";
 import { NO_SIGNAL, plainError } from "./plain-error";
 
 const OOPS = "Couldn't save that. Try again.";
@@ -15,6 +16,10 @@ describe("plainError", () => {
     for (const m of ["Harry didn't play in this game.", "Too many tries. Give it ten minutes.", "For security purposes, you can only request this after 43 seconds."]) {
       expect(say(new Error(m))).toBe(m);
     }
+  });
+
+  it("keeps what deleting an account says", () => {
+    for (const m of [DELETE_ACCOUNT_ADMIN_BLOCKED, DELETE_ACCOUNT_GENERIC_FAILURE]) expect(say(m)).toBe(m);
   });
 
   it("never shows technical messages", () => {
