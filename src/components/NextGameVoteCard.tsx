@@ -8,6 +8,7 @@
 // logged in, exactly as it is on the polls page (see signed-out-vote.ts).
 
 import { useEffect, useRef, useState } from "react";
+import { formatStartTime } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -172,7 +173,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
   };
 
   const yes = next?.kind === "confirmed" ? next.yes : (leader?.yes ?? 0);
-  const time = night?.start_time.slice(0, 5);
+  const time = formatStartTime(night?.start_time);
   const title = !next
     ? "Nothing planned yet"
     : night

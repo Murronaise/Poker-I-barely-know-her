@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { formatStartTime } from "@/lib/format";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
@@ -134,7 +135,7 @@ function whosIn(voters: VoterAvatar[], yes: number): string {
 }
 
 function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }> }) {
-  const time = next.startTime.slice(0, 5);
+  const time = formatStartTime(next.startTime);
   const cta =
     next.myVote === "yes"
       ? "You're in"

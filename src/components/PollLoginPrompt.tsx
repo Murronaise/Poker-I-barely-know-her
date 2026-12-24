@@ -11,7 +11,7 @@ import {
   Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse,
   tallyPoll,
 } from "@/lib/polls";
-import { todayUk } from "@/lib/format";
+import { todayUk, formatStartTime } from "@/lib/format";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { saveRsvp } from "@/lib/rsvp-client";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
@@ -233,7 +233,7 @@ export default function PollLoginPrompt() {
                           {formatDateLong(opt.game_date)}
                         </p>
                         <p className="text-xs text-white/60">
-                          {opt.start_time.slice(0, 5)}
+                          {formatStartTime(opt.start_time)}
                           {opt.is_bank_holiday && " · Bank holiday weekend"}
                         </p>
                       </div>

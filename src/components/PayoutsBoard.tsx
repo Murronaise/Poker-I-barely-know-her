@@ -294,7 +294,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
         const openDebts = (debts[k] ?? []).filter((d) => !offsetDone.has(`${d.gameId}:${k}`));
         const plan = !allPaid && openDebts.length > 0 ? planPayoutNetting(unpaidPence, openDebts) : null;
         const netWays = plan && plan.netPence > 0 ? payButtons(k, plan.netPence) : [];
-        const dateList = (ds: NettingDebt[]) => ds.map((d) => d.date).join(", ");
+        const dateList = (ds: NettingDebt[]) => (ds.length > 3 ? `${ds.length} nights` : ds.map((d) => d.date).join(", "));
         return (
           <section
             key={k}

@@ -23,7 +23,7 @@ import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { hostsWillBeTold } from "@/lib/drop-out-words";
 import { saveRsvp, voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
-import { formatIsoDateShort, nightStarts, todayUk, todayUkIso } from "@/lib/format";
+import { formatIsoDateShort, nightStarts, todayUk, todayUkIso, formatStartTime } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 import {
   clearSignedOutVote,
@@ -543,7 +543,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const handleConfirmDate = async (option: PollOption) => {
     const sure = await askToConfirm({
       title: "Lock this night in?",
-      body: `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}. Everyone with alerts on gets a “Game on” message.`,
+      body: `${formatDateLong(option.game_date)} at ${formatStartTime(option.start_time)}. Everyone with alerts on gets a “Game on” message.`,
       confirmLabel: "Lock it in",
     });
     if (!sure) return;
