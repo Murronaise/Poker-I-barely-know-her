@@ -9,7 +9,8 @@ import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot,
   amountWords, useLiveGameFeed } from "@/lib/live-spectator";
-import { wonWords, type NightResult } from "@/lib/night-result";
+import { type NightResult } from "@/lib/night-result";
+import { wonWords } from "@/lib/winner-words";
 import { useNightResult } from "@/lib/use-night-result";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";

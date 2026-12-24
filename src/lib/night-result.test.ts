@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalGame } from "./historical-games";
-import { nameList, resultOfGame, resultOfPointsNight, wonWords } from "./night-result";
+import { resultOfGame, resultOfPointsNight } from "./night-result";
+import { nameList, wonWords } from "./winner-words";
 
 const game = (players: [string, number, number][], guests: [string, number, number][] = []) => {
   const list = (rows: [string, number, number][]) => rows.map(([name, buyIn, cashOut]) => ({ name, buyIn, cashOut, food: 5 }));

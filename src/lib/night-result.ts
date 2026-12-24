@@ -39,17 +39,11 @@ export function resultOfPointsNight(night: PointsNight): NightResult | null {
   return { winners, won: each(amount, winners), href: `/games/points/${night.id}` };
 }
 
+/** Throws if the night isn't saved, so the caller can look again: a phone can hear it's over just before it is. */
 export async function fetchNightResult(sb: SupabaseClient, id: string): Promise<NightResult | null> {
   const game = await fetchSavedGameOrThrow(sb, id);
   if (game) return resultOfGame(game);
   const night = await fetchPointsNight(sb, id);
-  return night && resultOfPointsNight(night);
+  if (!night) throw new Error("That night isn't saved yet");
+  return resultOfPointsNight(night);
 }
-
-/** "Kai", "Kai and Toby", "Kai, Toby and Harry". */
-export const nameList = (names: readonly string[]): string =>
-  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-
-/** "Kai won the night", "Kai and Toby shared it". */
-export const wonWords = (names: readonly string[]): string =>
-  `${nameList(names)} ${names.length > 1 ? "shared it" : "won the night"}`;

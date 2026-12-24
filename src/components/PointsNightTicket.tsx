@@ -1,7 +1,7 @@
 // A points night's row in Past Sessions: the same ticket as a money night, in
 // purple, with chips where the pot would be.
 
-import { nameList } from "@/lib/night-result";
+import { nameList } from "@/lib/winner-words";
 import Link from "next/link";
 import { Clock, Users } from "lucide-react";
 import Picture from "@/components/Picture";

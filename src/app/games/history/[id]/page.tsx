@@ -43,7 +43,7 @@ import {
 import Picture from "@/components/Picture";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
-import { wonWords } from "@/lib/night-result";
+import { wonWords } from "@/lib/winner-words";
 import { gameDateKey } from "@/lib/format";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 

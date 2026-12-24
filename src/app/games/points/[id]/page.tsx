@@ -1,4 +1,4 @@
-import { wonWords } from "@/lib/night-result";
+import { wonWords } from "@/lib/winner-words";
 import { notFound } from "next/navigation";
 import { ChevronRight, Clock, Layers, MapPin } from "lucide-react";
 import Link from "next/link";

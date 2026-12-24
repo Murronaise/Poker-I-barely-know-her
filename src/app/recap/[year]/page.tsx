@@ -6,7 +6,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatCurrency } from "@/lib/format";
 import Picture from "@/components/Picture";
 import StatTile from "@/components/StatTile";
-import { nameList } from "@/lib/night-result";
+import { nameList } from "@/lib/winner-words";
 import type { PictureName } from "@/lib/pictures";
 import { pointsNightDate, pointsYear } from "@/lib/points-night";
 import BackLink from "@/components/BackLink";

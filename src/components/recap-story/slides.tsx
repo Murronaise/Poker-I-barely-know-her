@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import type { Award, AwardId } from "@/lib/awards";
 import { formatCurrency, ordinal } from "@/lib/format";
-import { nameList } from "@/lib/night-result";
+import { nameList } from "@/lib/winner-words";
 import type { RecapStory, StoryPlayer } from "@/lib/recap-story";
 import Figure from "./figures";
 import styles from "./story.module.css";

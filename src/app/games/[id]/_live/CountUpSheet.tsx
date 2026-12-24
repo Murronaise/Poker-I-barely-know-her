@@ -217,7 +217,8 @@ export default function CountUpSheet({
                         Bust
                       </button>
                     )}
-                    <div className="relative w-24 max-[339px]:w-20 shrink-0">
+                    {/* Bust has gone once there's a figure, so the box takes its room. */}
+                    <div className={`relative shrink-0 ${blank ? "w-24 max-[339px]:w-20" : "w-28"}`}>
                       <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55 pointer-events-none">
                         £
                       </span>

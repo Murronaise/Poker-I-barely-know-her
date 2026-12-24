@@ -40,7 +40,7 @@ import {
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
-import { wonWords } from "@/lib/night-result";
+import { wonWords } from "@/lib/winner-words";
 import { useNightResult } from "@/lib/use-night-result";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";

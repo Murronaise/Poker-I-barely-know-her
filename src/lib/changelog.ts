@@ -13,6 +13,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Polls", text: "New Year's Eve now counts as part of the first weekend in January, so the Monday reminder leaves you alone if you've said yes to it." },
       { type: "improvement", category: "Games", text: "A night's page opens with who won and how much, and Payments says who's paid instead of who owed." },
       { type: "improvement", category: "Live game", text: "When a night ends, the big screen and anyone watching on their phone see who won and by how much." },
+      { type: "fix", category: "Live game", text: "On smaller phones, names and the clock are no longer cut short on the live table or when counting up.", adminOnly: true },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },
