@@ -69,6 +69,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Payments", text: "Paste the link PayPal or Monzo gives you and the app finds your name in it. Some PayPal links used to be refused, or saved wrong." },
       { type: "fix", category: "Admin", adminOnly: true, text: "A private note that didn't load says so. Before, it looked blank, and typing would have replaced it." },
       { type: "fix", category: "Admin", adminOnly: true, text: "If the app can't read your rule for locking in nights, it leaves them until the next day and tells you." },
+      { type: "fix", category: "Profiles", text: "Your profile picture can be any photo on your phone, straight off the camera. Bigger ones used to be turned away." },
+      { type: "fix", category: "Me", text: "Tapping outside Send feedback by accident keeps what you'd typed." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },

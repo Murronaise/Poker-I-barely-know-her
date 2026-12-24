@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
+import { DEFAULT_CROP, photoFileName, pickedPhotoProblem, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
@@ -31,6 +31,12 @@ export default function NewPlayerPage() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
+    const problem = pickedPhotoProblem(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
     const objectUrl = URL.createObjectURL(file);
     setAvatarUrl(objectUrl);
     setCropView(DEFAULT_CROP);
@@ -89,14 +95,14 @@ export default function NewPlayerPage() {
         const toUpload = await renderCrop(
           avatarUrl ?? URL.createObjectURL(selectedFile),
           cropView,
-          trimmed.replace(/ /g, "-").toLowerCase() || "avatar",
         );
-        const fileExt = toUpload.name.split(".").pop();
-        const fileName = `${trimmed.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${fileExt}`;
+        const fileName = photoFileName(trimmed, toUpload.name.split(".").pop() ?? "webp");
         const { error: uploadError } = await sb.storage
           .from("avatars")
-          .upload(fileName, toUpload);
-        if (!uploadError) {
+          .upload(fileName, toUpload, { contentType: toUpload.type });
+        if (uploadError) {
+          console.error("Error uploading photo:", uploadError);
+        } else {
           const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
           finalAvatarUrl = data.publicUrl;
           uploadedUrl = data.publicUrl;
@@ -136,13 +142,15 @@ export default function NewPlayerPage() {
       });
 
       toast.success(
-        dbSucceeded ? `${trimmed} added` : `${trimmed} added locally`,
+        dbSucceeded ? `${trimmed} added` : `${trimmed} added on this phone`,
         {
           description: dbSucceeded
-            ? undefined
+            ? selectedFile && !uploadedUrl
+              ? "Their photo didn't upload, though. You can add it on their page."
+              : undefined
             : dbDenied
-              ? "Only a host can add players for everyone, so this one's just on this phone."
-              : "That didn't reach the app, so this one's just on this phone.",
+              ? "Only a host can add players for everyone, so nobody else will see them."
+              : "That didn't get through, so nobody else will see them.",
         }
       );
 

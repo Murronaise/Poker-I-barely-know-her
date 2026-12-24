@@ -185,7 +185,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
 
           {!dims && (
             <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/55">
-              {failed ? "Couldn't load picture" : <span className="animate-pulse">Loading…</span>}
+              {failed ? "Can't open that photo. Try another." : <span className="animate-pulse">Loading…</span>}
             </div>
           )}
 

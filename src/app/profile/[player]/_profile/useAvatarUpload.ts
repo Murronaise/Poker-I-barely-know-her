@@ -13,20 +13,8 @@ import { toast } from "sonner";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { DEFAULT_CROP, renderCrop, type CropView } from "@/lib/avatar-crop";
+import { DEFAULT_CROP, photoFileName, pickedPhotoProblem, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { getStoredPlayers, setAvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
-
-// Storage bucket rejects anything outside this set, but doing the check
-// client-side gives users a fast error message and avoids burning their
-// upload quota on a doomed request.
-const AVATAR_MAX_BYTES = 4 * 1024 * 1024; // 4 MB
-const AVATAR_ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-]);
-const AVATAR_ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif"]);
 
 export function useAvatarUpload(params: {
   playerName: string;
@@ -123,19 +111,12 @@ export function useAvatarUpload(params: {
     // Validate before we kick off the upload. The bucket should reject the
     // same set of inputs server-side, but failing early avoids a hung
     // "uploading" state.
-    if (file.size > AVATAR_MAX_BYTES) {
-      toast.error(`That picture's too big. Keep it under ${Math.round(AVATAR_MAX_BYTES / (1024 * 1024))} MB.`);
-      return;
-    }
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    const mimeOk = AVATAR_ALLOWED_TYPES.has(file.type);
-    const extOk = AVATAR_ALLOWED_EXTENSIONS.has(ext);
-    if (!mimeOk || !extOk) {
-      toast.error("Avatar must be a JPG, PNG, WEBP, or GIF image.");
+    const problem = pickedPhotoProblem(file);
+    if (problem) {
+      toast.error(problem);
       return;
     }
 
-    // Open the crop step first; the upload happens when they confirm it.
     openCropper(URL.createObjectURL(file));
   };
 
@@ -156,7 +137,7 @@ export function useAvatarUpload(params: {
       const sb = createSupabaseBrowserClient();
       // The extension comes from our own rendered file, never from the
       // original filename.
-      const fileName = `${playerName.replace(/ /g, "-").toLowerCase()}-${Math.random()}.${uploadExt}`;
+      const fileName = photoFileName(playerName, uploadExt);
 
       const { error: uploadError } = await sb.storage
         .from("avatars")
@@ -176,7 +157,7 @@ export function useAvatarUpload(params: {
       void refreshSharedDataSafely();
       if (upsertError) {
         console.error("Error saving avatar URL:", upsertError);
-        toast.error("Avatar uploaded, but saving it to your profile failed.");
+        toast.error("Your photo didn't save. Try again.");
         return;
       }
       // The new file is already framed, so drop any older per-browser framing
@@ -185,10 +166,10 @@ export function useAvatarUpload(params: {
       setAvatarUrl(data.publicUrl);
       setPosBump((n) => n + 1);
       closeCropper();
-      toast.success("Profile picture updated");
+      toast.success("New photo saved.");
     } catch (error) {
       console.error("Error uploading avatar:", error);
-      toast.error("Something went wrong uploading your avatar.");
+      toast.error("Your photo didn't upload. Try again.");
     } finally {
       setIsUploading(false);
     }

@@ -19,6 +19,9 @@ const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
   other: MessageCircle,
 };
 
+/** What was typed and not sent, so a stray tap outside the box doesn't lose it. */
+let draft = "";
+
 /**
  * "Send feedback": a short bottom sheet (centred modal on desktop) opened
  * from the More / account menu. Free-text message (required) plus an optional
@@ -29,7 +32,7 @@ const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
  * otherwise make this `fixed` overlay position itself inside the bar.
  */
 export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(draft);
   const [category, setCategory] = useState<FeedbackCategory | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -75,6 +78,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? "That didn't send. Try again.");
+      draft = "";
       setSent(true);
     } catch (err) {
       // Keep what they typed so a flaky signal doesn't cost them the message.
@@ -138,7 +142,10 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               id="feedback-message"
               ref={textRef}
               value={message}
-              onChange={(e) => setMessage(e.target.value.slice(0, FEEDBACK_MAX_LENGTH))}
+              onChange={(e) => {
+                draft = e.target.value.slice(0, FEEDBACK_MAX_LENGTH);
+                setMessage(draft);
+              }}
               rows={5}
               maxLength={FEEDBACK_MAX_LENGTH}
               placeholder="What's on your mind?"
