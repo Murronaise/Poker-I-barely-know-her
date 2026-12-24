@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Coins, Minus, Plus, RotateCcw, Settings2, Trash2, X } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { AlertTriangle, CheckCircle2, ChevronDown, Plus, RotateCcw, Trash2 } from "lucide-react";
+import ToolSheet, { DO_IT } from "@/app/games/[id]/_live/ToolSheet";
+import ChipRows, { ChipSwatch } from "@/components/ChipRows";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import {
   CHIP_COLOURS,
@@ -12,7 +13,6 @@ import {
   cashOutFor,
   hasCounts,
   newDenomId,
-  hasRememberedChipSet,
   rememberChipSet,
   repriceCounts,
   stackPence,
@@ -23,10 +23,9 @@ import {
 import { playSound } from "@/lib/sound-pack";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
 
-// Chip counter for cash-outs (host only). Per player, the host enters chips
-// by colour; the parent turns each counted stack into that player's £
-// cash-out (see `onChange`). A running total of all cash-outs is shown
-// against the pot so a miscount is obvious before End Game.
+// Chip counter for cash-outs (host only), one player at a time. The parent turns
+// each counted stack into that player's £ cash-out (see `onChange`), and the total
+// is checked against the pot all the way through.
 
 type CounterPlayer = {
   name: string;
@@ -41,56 +40,6 @@ export function chipBalance(players: CounterPlayer[]) {
   const cashedPence = players.reduce((s, p) => s + toPence(p.cashOut ?? 0), 0);
   const uncounted = players.filter((p) => p.cashOut === null).length;
   return { potPence, cashedPence, diffPence: cashedPence - potPence, uncounted };
-}
-
-export function ChipSwatch({ color, size = 22 }: { color: string; size?: number }) {
-  return (
-    <span
-      aria-hidden
-      className="inline-block rounded-full shrink-0 border-2 border-dashed border-white/60 shadow-[0_0_0_2px_rgba(0,0,0,0.5)]"
-      style={{ width: size, height: size, backgroundColor: color }}
-    />
-  );
-}
-
-/** Pot vs counted, with the difference flagged. */
-function BalanceBar({ players }: { players: CounterPlayer[] }) {
-  const { potPence, cashedPence, diffPence, uncounted } = chipBalance(players);
-  const balanced = diffPence === 0 && uncounted === 0;
-  // Chime once when the count first comes out right (not on every render,
-  // and not when the counter opens already balanced).
-  const wasBalanced = useRef(balanced);
-  useEffect(() => {
-    if (balanced && !wasBalanced.current) playSound("balanced");
-    wasBalanced.current = balanced;
-  }, [balanced]);
-  const tone = balanced
-    ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14]"
-    : uncounted > 0
-      ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-300"
-      : "border-red-500/60 bg-red-500/10 text-red-400";
-  return (
-    // Phones: the difference gets a line of its own, so the amount never breaks in two.
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Buy-ins</p>
-        <p className="text-xl md:text-3xl font-black tabular-nums text-[#39FF14]">{formatPence(potPence)}</p>
-      </div>
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 md:px-4 md:py-3">
-        <p className="text-xs font-bold tracking-widest uppercase text-white/55">Counted</p>
-        <p className="text-xl md:text-3xl font-black tabular-nums">{formatPence(cashedPence)}</p>
-      </div>
-      <div className={`col-span-2 md:col-span-1 flex items-center justify-between gap-2 md:block rounded-2xl border px-3 py-2 md:px-4 md:py-3 ${tone}`} role="status" aria-live="polite">
-        <p className="text-xs font-bold tracking-widest uppercase opacity-80 flex items-center gap-1">
-          {balanced ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
-          {balanced ? "Balanced" : uncounted > 0 ? `${uncounted} to count` : diffPence > 0 ? "Over" : "Short"}
-        </p>
-        <p className="text-xl md:text-3xl font-black tabular-nums whitespace-nowrap">
-          {formatMoneyPence(diffPence, { signed: true })}
-        </p>
-      </div>
-    </div>
-  );
 }
 
 /** Small banner above End Game once chips have been counted. */
@@ -227,66 +176,6 @@ export function ChipSetEditor({
   );
 }
 
-/** Tap-to-count stepper for one chip denomination. Shared with the player-side
- * chip-count request sheet (ChipRequestSheet.tsx) and the host's independent
- * recount review of a request (ChipRequestReviewSheet.tsx) — same control,
- * same feel, wherever chips get counted. */
-export function CountInput({
-  denom,
-  value,
-  onChange,
-}: {
-  denom: ChipDenom;
-  value: number | undefined;
-  onChange: (n: number | undefined) => void;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-1 min-w-[92px]">
-      <span className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55 whitespace-nowrap">
-        <ChipSwatch color={denom.color} size={12} /> {denom.label}
-      </span>
-      <div className="flex items-center">
-        <button
-          tabIndex={-1}
-          onClick={() => {
-            playSound("count", { gain: 0.7 });
-            onChange(value && value > 1 ? value - 1 : undefined);
-          }}
-          className="w-7 h-10 inline-flex items-center justify-center rounded-l-lg bg-white/5 border border-white/10 text-white/60 hover:text-white"
-          aria-label={`One fewer ${denom.label}`}
-        >
-          <Minus size={12} />
-        </button>
-        <input
-          aria-label={`${denom.label} chips`}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          value={value === undefined ? "" : String(value)}
-          placeholder="0"
-          onChange={(e) => {
-            const digits = e.target.value.replace(/\D/g, "");
-            onChange(digits === "" ? undefined : Math.min(99_999, parseInt(digits, 10)));
-          }}
-          onFocus={(e) => e.target.select()}
-          className="w-12 h-10 bg-black/40 border-y border-white/10 text-center text-lg font-black tabular-nums focus:outline-none focus:bg-black/60 focus:border-[#39FF14]"
-        />
-        <button
-          tabIndex={-1}
-          onClick={() => {
-            playSound("count");
-            onChange((value ?? 0) + 1);
-          }}
-          className="w-7 h-10 inline-flex items-center justify-center rounded-r-lg bg-white/5 border border-white/10 text-white/60 hover:text-white"
-          aria-label={`One more ${denom.label}`}
-        >
-          <Plus size={12} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function ChipCounter({
   players,
   chips,
@@ -307,21 +196,34 @@ export default function ChipCounter({
   onClose: () => void;
 }) {
   const state: ChipCountState = chips ?? { set: initialSet, counts: {} };
-  // Chip values only need setting once; after that it opens on the players.
-  const [editingSet, setEditingSet] = useState(() => !chips && !hasRememberedChipSet());
+  const [picked, setPicked] = useState(() => (players.find((p) => p.cashOut === null) ?? players[0])?.name);
+  const [showValues, setShowValues] = useState(false);
+  const reduceMotion = !!useReducedMotion();
 
+  const at = Math.max(0, players.findIndex((p) => p.name === picked));
+  const player = players[at];
+  // Round the table from here, to whoever still needs counting.
+  const next = [...players.slice(at + 1), ...players.slice(0, at)].find((p) => p.cashOut === null);
+
+  const { potPence, cashedPence, diffPence, uncounted } = chipBalance(players);
+  const balanced = diffPence === 0 && uncounted === 0;
+  // Chime once when the count first comes out right, not when it opens that way.
+  const wasBalanced = useRef(balanced);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    if (balanced && !wasBalanced.current) playSound("balanced");
+    wasBalanced.current = balanced;
+  }, [balanced]);
 
-  const setCount = (name: string, id: string, n: number | undefined) => {
-    const row = { ...(state.counts[name] ?? {}) };
-    if (n === undefined) delete row[id];
-    else row[id] = n;
+  // Keep whoever's being counted in the middle of the row.
+  const strip = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const row = strip.current;
+    const seat = row?.children[at] as HTMLElement | undefined;
+    if (row && seat)
+      row.scrollTo({ left: seat.offsetLeft - (row.clientWidth - seat.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [at, reduceMotion]);
+
+  const setRow = (name: string, row: Record<string, number>) => {
     const counts = { ...state.counts, [name]: row };
     if (!hasCounts(row)) delete counts[name];
     onChange({ set: state.set, counts }, { [name]: cashOutFor(state.set, row) });
@@ -333,147 +235,113 @@ export default function ChipCounter({
     onChange(next.state, next.cashOuts);
   };
 
-  const clearPlayer = (name: string) => {
-    const counts = { ...state.counts };
-    delete counts[name];
-    onChange({ set: state.set, counts }, { [name]: null });
-  };
+  if (!player) return null;
+  const row = state.counts[player.name] ?? {};
+  const counted = hasCounts(row);
+  const stack = stackPence(state.set, row);
+  const net = stack - toPence(player.buyIn);
+  const wrong = diffPence > 0 || (uncounted === 0 && diffPence < 0);
+  const tone = balanced ? "text-[#39FF14]" : wrong ? "text-red-400" : "text-cyan-300";
 
-  // On <body>, or the live table's own layer puts the title and Close button
-  // under the app's header.
-  return createPortal(
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="chip-counter-title"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] flex items-start md:items-center justify-center p-3 md:p-6"
-      onClick={onClose}
+  return (
+    <ToolSheet
+      title="Count the chips"
+      onClose={onClose}
+      dock={
+        <button type="button" onClick={() => (next ? setPicked(next.name) : onClose())} className={DO_IT}>
+          {next ? `Next: ${next.name}` : "Done"}
+        </button>
+      }
     >
-      <motion.div
-        initial={{ scale: 0.96, y: 10 }}
-        animate={{ scale: 1, y: 0 }}
-        onClick={(e) => e.stopPropagation()}
-        className="bg-[#0E1117] border border-white/10 rounded-3xl w-full max-w-6xl max-h-full flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.6)] text-[#FAFAFA]"
+      <div role="status" className="flex items-baseline justify-between gap-3">
+        <p className={`text-lg max-[359px]:text-base font-black leading-tight tabular-nums ${tone}`}>
+          {balanced
+            ? "It all adds up"
+            : diffPence > 0
+              ? `${formatPence(diffPence)} too much`
+              : `${formatPence(-diffPence)} ${uncounted > 0 ? "still to count" : "missing"}`}
+        </p>
+        <p className="shrink-0 text-[13px] tabular-nums text-white/70">out of {formatPence(potPence)}</p>
+      </div>
+      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.7)]">
+        <div
+          className={`h-full rounded-full transition-[width] duration-300 ${balanced ? "bg-[#39FF14]" : wrong ? "bg-red-400" : "bg-cyan-400"}`}
+          style={{ width: `${potPence > 0 ? Math.min(100, (cashedPence / potPence) * 100) : 0}%` }}
+        />
+      </div>
+
+      <ul
+        ref={strip}
+        aria-label="Whose chips"
+        className="relative -mx-4 mt-2 flex gap-1 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="px-4 md:px-6 pt-4 md:pt-6 pb-3 flex flex-col gap-3 border-b border-white/10 shrink-0">
-          <div className="flex items-center justify-between gap-3">
-            <h2
-              id="chip-counter-title"
-              className="text-xl md:text-4xl font-black tracking-tight uppercase whitespace-nowrap flex items-center gap-2 md:gap-3"
-            >
-              <Coins className="text-[#39FF14] w-5 h-5 md:w-[30px] md:h-[30px]" aria-hidden="true" /> Chip Count
-            </h2>
-            <div className="flex items-center gap-2">
+        {players.map((p) => {
+          const on = p.name === player.name;
+          const done = p.cashOut !== null;
+          return (
+            <li key={p.name} className="shrink-0">
               <button
-                onClick={() => setEditingSet((v) => !v)}
-                aria-pressed={editingSet}
-                className={`inline-flex items-center gap-1.5 px-3 min-h-10 rounded-xl border font-bold text-xs md:text-sm uppercase tracking-wide md:tracking-widest whitespace-nowrap transition-colors ${
-                  editingSet
-                    ? "bg-[#39FF14]/15 border-[#39FF14]/50 text-[#39FF14]"
-                    : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
-                }`}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${p.name}, ${done ? "counted" : "not counted yet"}`}
+                onClick={() => setPicked(p.name)}
+                className="flex w-[4.25rem] flex-col items-center gap-1 rounded-xl py-1"
               >
-                <Settings2 size={14} aria-hidden="true" />
-                <span className="max-[399px]:sr-only">Chip values</span>
-              </button>
-              <button
-                onClick={onClose}
-                className="text-white/60 hover:text-white inline-flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/5 transition-colors"
-                aria-label="Close"
-              >
-                <X size={24} />
-              </button>
-            </div>
-          </div>
-          <BalanceBar players={players} />
-        </div>
-
-        <div className="overflow-y-auto px-4 md:px-6 py-4 flex flex-col gap-3">
-          {editingSet && <ChipSetEditor set={state.set} onChange={setChipSet} />}
-
-          {players.map((p) => {
-            const row = state.counts[p.name];
-            const counted = hasCounts(row);
-            const stack = stackPence(state.set, row);
-            const net = counted ? stack - toPence(p.buyIn) : null;
-            return (
-              <div
-                key={p.name}
-                className={`rounded-2xl border p-3 flex flex-col lg:flex-row lg:items-center gap-3 ${
-                  counted ? "bg-[#39FF14]/[0.04] border-[#39FF14]/25" : "bg-white/[0.03] border-white/10"
-                }`}
-              >
-                <div className="flex items-center gap-3 lg:w-56 shrink-0 min-w-0">
+                <span className="relative">
                   <PlayerAvatar
                     name={p.name}
                     avatarUrl={p.avatar_url}
-                    size={48}
-                    className="rounded-full border border-white/10 shrink-0"
+                    size={44}
+                    className={`rounded-full border border-white/10 ring-2 transition-shadow ${on ? "ring-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "ring-transparent"}`}
                   />
-                  <div className="min-w-0">
-                    <p className="text-lg md:text-xl font-black truncate">{p.name}</p>
-                    <p className="text-xs text-white/55 tabular-nums">
-                      {formatMoney(p.buyIn)} in
-                      {!counted && p.cashOut !== null && (
-                        <> · {p.cashOut === 0 ? "bust" : `out ${formatMoney(p.cashOut)}`}</>
-                      )}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 flex-1">
-                  {state.set.map((d) => (
-                    <CountInput
-                      key={d.id}
-                      denom={d}
-                      value={row?.[d.id]}
-                      onChange={(n) => setCount(p.name, d.id, n)}
-                    />
-                  ))}
-                </div>
-                <div className="flex items-center justify-between lg:flex-col lg:items-end gap-1 lg:w-36 shrink-0">
-                  <span
-                    className={`text-2xl md:text-3xl font-black tabular-nums ${counted ? "text-white" : "text-white/20"}`}
-                  >
-                    {formatPence(stack)}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {net !== null && (
-                      <span
-                        className={`text-sm font-black tabular-nums ${net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
-                      >
-                        {formatMoneyPence(net, { signed: true })}
-                      </span>
-                    )}
-                    {counted && (
-                      <button
-                        onClick={() => clearPlayer(p.name)}
-                        className="text-xs font-bold uppercase tracking-widest text-white/55 hover:text-red-400"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                  {done && (
+                    <CheckCircle2 size={18} aria-hidden="true" className="absolute -bottom-1 -right-1 rounded-full bg-[#0E1117] text-[#39FF14]" />
+                  )}
+                </span>
+                <span className={`w-full truncate text-center text-xs font-bold ${on ? "text-white" : "text-white/65"}`}>{p.name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
 
-        <div className="px-4 md:px-6 py-3 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
-          <p className="text-sm text-white/60">
-            Counts fill in each player&apos;s cash-out. Players you don&apos;t count keep what&apos;s typed on the table.
+      <div className="mb-2 mt-1 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-xl font-black leading-tight tracking-tight">{player.name}</p>
+          <p className="text-[13px] tabular-nums text-white/70">
+            {formatMoney(player.buyIn)} in
+            {!counted && player.cashOut !== null && (player.cashOut === 0 ? ", bust" : `, ${formatMoney(player.cashOut)} out`)}
           </p>
-          <button
-            onClick={onClose}
-            className="px-6 py-3 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base shrink-0"
-          >
-            Done
-          </button>
         </div>
-      </motion.div>
-    </motion.div>,
-    document.body,
+        <div className="shrink-0 text-right">
+          <p className={`text-3xl font-black leading-none tabular-nums ${counted ? "text-white" : "text-white/30"}`}>{formatPence(stack)}</p>
+          {counted && (
+            <p className={`mt-1 text-sm font-black tabular-nums ${net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+              {formatMoneyPence(net, { signed: true })}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <ChipRows label={`${player.name}'s chips`} set={state.set} counts={row} onChange={(r) => setRow(player.name, r)} />
+
+      <div className="mt-1 flex items-center justify-between gap-2 text-[13px] font-bold text-white/70">
+        <button
+          type="button"
+          onClick={() => setShowValues((v) => !v)}
+          aria-expanded={showValues}
+          className="inline-flex min-h-11 items-center gap-1.5 hover:text-white"
+        >
+          Change what they&apos;re worth
+          <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${showValues ? "rotate-180" : ""}`} />
+        </button>
+        {counted && (
+          <button type="button" onClick={() => setRow(player.name, {})} className="min-h-11 px-1 hover:text-red-400">
+            Start again
+          </button>
+        )}
+      </div>
+      {showValues && <ChipSetEditor set={state.set} onChange={setChipSet} />}
+    </ToolSheet>
   );
 }

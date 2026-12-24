@@ -7,9 +7,20 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { SHEET } from "./cardSheet";
+import { DOCK, SHEET } from "./cardSheet";
 
-export default function ToolSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export default function ToolSheet({
+  title,
+  onClose,
+  dock,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  /** Stays put along the bottom while the rest scrolls. */
+  dock?: ReactNode;
+  children: ReactNode;
+}) {
   const reduceMotion = !!useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   // Take a keyboard or a screen reader into the sheet, and back again afterwards.
@@ -59,7 +70,12 @@ export default function ToolSheet({ title, onClose, children }: { title: string;
             <X size={20} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">{children}</div>
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 ${dock ? "pb-4" : "pb-[calc(1.25rem+env(safe-area-inset-bottom))]"}`}
+        >
+          {children}
+        </div>
+        {dock && <div className={`${DOCK} pt-3`}>{dock}</div>}
       </motion.div>
     </motion.div>,
     document.body,
@@ -68,4 +84,4 @@ export default function ToolSheet({ title, onClose, children }: { title: string;
 
 /** The green button that finishes the job. */
 export const DO_IT =
-  "w-full min-h-14 rounded-2xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.07))] px-4 text-base font-black text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#39FF14]/20 active:translate-y-px disabled:border-white/10 disabled:bg-none disabled:bg-black/40 disabled:text-white/50";
+  "w-full min-h-14 rounded-2xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.07)),linear-gradient(#0a120c,#0a120c)] px-4 text-base font-black text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#39FF14]/20 active:translate-y-px disabled:border-white/10 disabled:bg-none disabled:bg-black/40 disabled:text-white/50";

@@ -52,7 +52,7 @@ import ChipsToHandOutSheet from "@/components/host-tools/ChipsToHandOutSheet";
 import TvCastButton, { TvCastSheet } from "@/components/host-tools/TvCast";
 import { SeatDrawReveal } from "@/components/host-tools/SeatDraw";
 import { drawSeats, type SeatDraw } from "@/lib/seat-draw";
-import { loadRememberedChipSet, rememberChipSet, repriceCounts, hasCounts, stackPence, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
+import { hasRememberedChipSet, loadRememberedChipSet, rememberChipSet, repriceCounts, hasCounts, stackPence, type ChipCountState, type ChipDenom } from "@/lib/chip-count";
 import { applyExchangeToRow, describeExchangeEvent, type ChipCountMap } from "@/lib/chip-requests";
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
@@ -529,7 +529,13 @@ export default function LiveGameBoard({
       },
       blinds,
       ...(seating ? { seating } : {}),
-      ...(chips ? { chips } : {}),
+      // Nothing counted yet, but the host has set what the chips are worth:
+      // players counting their own need the same values.
+      ...(chips
+        ? { chips }
+        : hasRememberedChipSet()
+          ? { chips: { set: loadRememberedChipSet(), counts: {} } }
+          : {}),
       ...(schedule ? { schedule } : {}),
       look,
     };
@@ -1418,7 +1424,7 @@ export default function LiveGameBoard({
         </div>
         </div>
 
-        {chips && (
+        {chips && Object.keys(chips.counts).length > 0 && (
           <ChipBalanceFlag
             players={players}
             onOpen={() => setHostTool({ kind: "chips", initialSet: chips.set })}

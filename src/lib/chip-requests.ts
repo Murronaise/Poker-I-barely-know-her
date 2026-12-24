@@ -135,12 +135,12 @@ export function applyExchangeToRow(
   return next;
 }
 
-/** "20 Red + 4 White", in the chip set's own order. Empty map -> "". */
+/** "4 white, 20 red", in the chip set's own order. Empty map -> "". */
 export function describeChipBreakdown(set: ChipDenom[], map: ChipCountMap): string {
   return set
     .filter((d) => (map[d.id] ?? 0) > 0)
-    .map((d) => `${map[d.id]} ${d.label}`)
-    .join(" + ");
+    .map((d) => `${map[d.id]} ${d.label.toLowerCase()}`)
+    .join(", ");
 }
 
 /** The live/history event-log line for a confirmed exchange. */
@@ -150,7 +150,7 @@ export function describeExchangeEvent(
   giving: ChipCountMap,
   receiving: ChipCountMap,
 ): string {
-  return `${playerName} exchanged ${describeChipBreakdown(set, giving)} for ${describeChipBreakdown(set, receiving)}`;
+  return `${playerName} swapped ${describeChipBreakdown(set, giving)} for ${describeChipBreakdown(set, receiving)}`;
 }
 
 /**

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, ChevronLeft, Coins, Repeat, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, Coins } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { CountInput } from "@/components/host-tools/ChipCounter";
+import ChipRows from "@/components/ChipRows";
 import { stackPence, type ChipDenom } from "@/lib/chip-count";
 import {
   claimsMatch,
@@ -23,6 +21,7 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useMyIdentity } from "@/lib/my-identity";
 import { formatMoneyPence } from "@/lib/money";
+import ToolSheet, { DO_IT } from "./ToolSheet";
 
 function ago(iso: string): string {
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
@@ -45,7 +44,7 @@ function RequestRow({
     row.kind === "final_count" && "counts" in row.claimed
       ? formatMoneyPence(row.claimedTotalPence)
       : "giving" in row.claimed
-        ? `swap for ${formatMoneyPence(row.claimedTotalPence)}`
+        ? `${formatMoneyPence(row.claimedTotalPence)} of chips`
         : "";
   return (
     <button
@@ -63,9 +62,9 @@ function RequestRow({
         <p className="text-sm font-bold truncate">{row.playerName}</p>
         <p className="text-xs text-white/60 truncate">
           <span className="font-bold uppercase tracking-wide text-xs text-cyan-300/80">
-            {row.kind === "final_count" ? "Final count" : "Exchange"}
+            {row.kind === "final_count" ? "Cashing out" : "Swap"}
           </span>{" "}
-          · <span className="tabular-nums text-white/70">{summary}</span>
+          <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
       <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-xs font-mono text-white/65 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
@@ -77,9 +76,8 @@ function RequestRow({
 
 /**
  * Host-side chip-count requests: a live badge for pending requests on this
- * game, and the review flow — see the claim, independently re-count the
- * same chips, then confirm (apply it) or decline. Mirrors ChipMismatchSheet's
- * red/green mismatch language and ChipCounter's CountInput stepper.
+ * game, and the recount: see what they said, count the same chips, then say yes
+ * or send it back.
  */
 export default function ChipRequestsPanel({
   requests,
@@ -159,9 +157,9 @@ export default function ChipRequestsPanel({
     setSelectedId(null);
     onOpenIdDone?.();
   };
-  /** Finished with one request: back to the list, or to the count-up if it was opened from there. */
+  /** Finished with one request: on to the others, or closed if that was the last or it was opened from the count-up. */
   const leaveRequest = () => {
-    if (openId !== null) close();
+    if (openId !== null || !requests.some((r) => r.id !== selectedId)) close();
     else setSelectedId(null);
   };
 
@@ -182,7 +180,10 @@ export default function ChipRequestsPanel({
         onApplyFinalCount(selected.playerName, hostCounts);
         navigator.vibrate?.(10);
       } else {
+        // Stay here, so the count isn't lost.
         toast.error(`Nothing was changed. ${result.error}`);
+        setBusy(false);
+        return;
       }
     } else {
       const resolved: ChipRequestClaim = { giving: hostGiving, receiving: hostReceiving };
@@ -192,7 +193,10 @@ export default function ChipRequestsPanel({
         onApplyExchange(selected.playerName, hostGiving, hostReceiving);
         navigator.vibrate?.(10);
       } else {
+        // Stay here, so the count isn't lost.
         toast.error(`Nothing was changed. ${result.error}`);
+        setBusy(false);
+        return;
       }
     }
     setBusy(false);
@@ -213,8 +217,11 @@ export default function ChipRequestsPanel({
     const resolvedTotalPence =
       selected.kind === "final_count" ? stackPence(chipSet, hostCounts) : stackPence(chipSet, hostGiving);
     const result = await rejectChipCountRequest(client, { id: selected.id, resolved, resolvedTotalPence, resolvedBy });
-    if (!result.ok) toast.error(`Couldn't decline it. ${result.error}`);
     setBusy(false);
+    if (!result.ok) {
+      toast.error(`That didn't send. ${result.error}`);
+      return;
+    }
     leaveRequest();
   };
 
@@ -233,219 +240,114 @@ export default function ChipRequestsPanel({
             <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
           </span>
           <Coins size={14} />
-          {requests.length} chip request{requests.length === 1 ? "" : "s"} waiting
+          {requests.length === 1 ? "1 count to check" : `${requests.length} counts to check`}
         </span>
         <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-black uppercase tracking-wide shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
-          Review
+          Check
         </span>
       </button>
 
-      {/* On <body>, so it opens above the count-up as well as the table. */}
-      {open && createPortal(
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="chip-requests-title"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
-          onClick={close}
-        >
-          <motion.div
-            initial={{ y: 40, opacity: 0.8 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full md:max-w-lg isolate table-cloth [--dim:0.5] border-[5px] border-b-0 md:border-b-[5px] table-rail rounded-t-[1.75rem] md:rounded-[1.75rem] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] [--rail-shadow:0_-10px_50px] relative max-h-[90vh] overflow-y-auto"
-          >
-            {/* Look: the same dark padded rail round a felt face as the
-                timer card and roster, so this sheet reads as part of the
-                table. Grab handle on phones, where it's a bottom sheet. */}
-            <div aria-hidden className="md:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-white/15" />
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Close"
-              className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-black/30 transition-colors"
-            >
-              <X size={20} />
-            </button>
-
-            {!selected ? (
-              <>
-                <h2 id="chip-requests-title" className="flex items-center gap-2 text-base font-black uppercase tracking-widest pr-10">
-                  <span
-                    aria-hidden
-                    className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-cyan-400/70 bg-cyan-400/20"
-                  />
-                  Chip requests
-                </h2>
-                <p className="mt-1 text-xs text-white/60">Tap one to recount their chips yourself.</p>
-                <div className="mt-4 flex flex-col gap-2">
-                  {requests.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-white/10 bg-black/30 px-3 py-4 text-center text-sm text-white/55">
-                      Nothing waiting right now.
-                    </p>
-                  ) : (
-                    requests.map((r) => (
-                      <RequestRow key={r.id} row={r} avatarUrl={avatarFor(r.playerName)} onSelect={() => selectRequest(r.id)} />
-                    ))
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={leaveRequest}
-                  className="inline-flex items-center gap-1 min-h-8 px-2.5 -ml-1 mb-3 rounded-lg border border-white/10 bg-black/40 text-xs font-bold text-white/60 hover:text-white hover:border-white/25 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
-                >
-                  <ChevronLeft size={14} /> Back
-                </button>
-                <div className="flex items-center gap-3 pr-10">
-                  <PlayerAvatar
-                    name={selected.playerName}
-                    avatarUrl={avatarFor(selected.playerName)}
-                    size={44}
-                    className="rounded-full border border-white/10 shrink-0 ring-2 ring-cyan-400/25 ring-offset-2 ring-offset-[#0a140e]"
-                  />
-                  <div className="min-w-0">
-                    <h2 id="chip-requests-title" className="text-base font-black truncate">
-                      {selected.playerName}
-                    </h2>
-                    <p className="text-xs text-cyan-300/80 uppercase tracking-widest font-bold flex items-center gap-1">
-                      {selected.kind === "exchange" && <Repeat size={11} />}
-                      {selected.kind === "final_count" ? "Final count" : "Chip exchange"}
-                    </p>
-                  </div>
-                </div>
-
-                {declinedCount !== null && declinedCount > 0 && (
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-2.5 py-1.5">
-                    <AlertTriangle size={12} /> {declinedCount} past miscount{declinedCount === 1 ? "" : "s"} — count extra carefully
+      {open && (
+        <ToolSheet
+          title={selected ? (selected.kind === "final_count" ? "Count their chips" : "Check the swap") : "Counts to check"}
+          onClose={close}
+          dock={
+            selected ? (
+              <div className="flex flex-col gap-2">
+                {hostHasCounted && (
+                  <p
+                    role="status"
+                    className={`flex items-center justify-center gap-2 text-base font-black ${matches ? "text-[#39FF14]" : "text-amber-300"}`}
+                  >
+                    {matches ? <CheckCircle2 size={18} aria-hidden="true" /> : <AlertTriangle size={18} aria-hidden="true" />}
+                    {matches ? "You both got the same" : "Not the same yet"}
                   </p>
                 )}
-
-                <div className="mt-3 rounded-xl bg-black/50 border border-white/[0.08] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] p-3 text-sm text-white/70">
-                  <p className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Their claim</p>
-                  {selected.kind === "final_count" && claimedCounts ? (
+                <button type="button" disabled={!matches || busy} onClick={() => void confirm()} className={DO_IT}>
+                  {selected.kind === "final_count"
+                    ? matches
+                      ? `Cash ${selected.playerName} out for ${formatMoneyPence(selected.claimedTotalPence)}`
+                      : "Cash them out"
+                    : "Swap them"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void decline()}
+                  className="min-h-11 w-full rounded-xl text-sm font-bold text-red-300 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-40"
+                >
+                  Ask them to count again
+                </button>
+              </div>
+            ) : undefined
+          }
+        >
+          {!selected ? (
+            <div className="flex flex-col gap-2">
+              <p className="mb-1 text-[15px] text-white/75">
+                {requests.length === 0 ? "Nothing waiting right now." : "Tap one, then count their chips yourself."}
+              </p>
+              {requests.map((r) => (
+                <RequestRow key={r.id} row={r} avatarUrl={avatarFor(r.playerName)} onSelect={() => selectRequest(r.id)} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-3">
+                <PlayerAvatar
+                  name={selected.playerName}
+                  avatarUrl={avatarFor(selected.playerName)}
+                  size={48}
+                  className="shrink-0 rounded-full border border-white/10 ring-2 ring-cyan-400/40"
+                />
+                <p className="min-w-0 flex-1 text-[15px] leading-snug text-white/75">
+                  {claimedCounts ? (
                     <>
-                      Claims{" "}
-                      <span className="font-bold text-white">{describeChipBreakdown(chipSet, claimedCounts)}</span> ={" "}
-                      <span className="font-bold text-[#39FF14]">{formatMoneyPence(selected.claimedTotalPence)}</span>
+                      <b className="font-black text-white">{selected.playerName}</b> says{" "}
+                      <b className="font-black tabular-nums text-[#39FF14]">{formatMoneyPence(selected.claimedTotalPence)}</b>
+                      <span className="block text-sm">{describeChipBreakdown(chipSet, claimedCounts)}</span>
                     </>
                   ) : claimedGiving && claimedReceiving ? (
                     <>
-                      Offers <span className="font-bold text-white">{describeChipBreakdown(chipSet, claimedGiving)}</span> for{" "}
-                      <span className="font-bold text-white">{describeChipBreakdown(chipSet, claimedReceiving)}</span>
+                      <b className="font-black text-white">{selected.playerName}</b> has{" "}
+                      <b className="text-white">{describeChipBreakdown(chipSet, claimedGiving)}</b> and wants{" "}
+                      <b className="text-white">{describeChipBreakdown(chipSet, claimedReceiving)}</b>
                     </>
                   ) : null}
-                </div>
-
-                <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-xs text-white/60">
-                  <span className="font-bold uppercase tracking-widest text-white/70">Your count</span> — count the same
-                  chips they handed over, independently.
                 </p>
+                <button
+                  type="button"
+                  onClick={leaveRequest}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-1 text-sm font-bold text-white/70 hover:text-white"
+                >
+                  <ChevronLeft size={16} aria-hidden="true" /> Back
+                </button>
+              </div>
 
-                {selected.kind === "final_count" ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {chipSet.map((d) => (
-                      <CountInput
-                        key={d.id}
-                        denom={d}
-                        value={hostCounts[d.id]}
-                        onChange={(n) => setHostCounts((m) => (n === undefined ? omit(m, d.id) : { ...m, [d.id]: n }))}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="mt-2 flex flex-col gap-3">
-                    {(
-                      [
-                        { label: "Giving", map: hostGiving, setMap: setHostGiving },
-                        { label: "Receiving", map: hostReceiving, setMap: setHostReceiving },
-                      ] as const
-                    ).map((side) => (
-                      <div key={side.label} className="flex flex-col gap-2">
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/65">
-                          <span
-                            aria-hidden
-                            className={`inline-block w-2 h-2 rounded-full ${
-                              side.label === "Giving" ? "bg-amber-300/80" : "bg-cyan-400/80"
-                            }`}
-                          />
-                          {side.label}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {chipSet.map((d) => (
-                            <CountInput
-                              key={d.id}
-                              denom={d}
-                              value={side.map[d.id]}
-                              onChange={(n) => side.setMap((m) => (n === undefined ? omit(m, d.id) : { ...m, [d.id]: n }))}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              {declinedCount !== null && declinedCount > 0 && (
+                <p className="flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[13px] font-bold text-amber-200">
+                  <AlertTriangle size={14} aria-hidden="true" className="shrink-0" />
+                  {declinedCount === 1 ? "They've miscounted once before." : `They've miscounted ${declinedCount} times before.`}
+                </p>
+              )}
 
-                {hostHasCounted && (
-                  <div
-                    role="status"
-                    className={`mt-3 rounded-xl border-2 p-2.5 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] ${
-                      matches
-                        ? "border-[#39FF14]/45 bg-[#39FF14]/10 text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.25)]"
-                        : "border-red-500/55 bg-red-500/10 text-red-400"
-                    }`}
-                  >
-                    {matches ? (
-                      <>
-                        <CheckCircle2 size={14} /> Matches their claim
-                      </>
-                    ) : (
-                      <>
-                        <AlertTriangle size={14} /> Doesn&apos;t match
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <div className="mt-4 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    disabled={!matches || busy}
-                    onClick={() => void confirm()}
-                    className={`w-full min-h-12 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
-                      matches && !busy
-                        ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
-                        : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pointer-events-none"
-                    }`}
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void decline()}
-                    className="w-full min-h-11 rounded-xl bg-red-500/10 border border-red-500/40 text-xs font-bold text-red-400 uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.5)] hover:bg-red-500/20 hover:border-red-500/60 active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none"
-                  >
-                    Decline — ask them to recount
-                  </button>
-                </div>
-              </>
-            )}
-          </motion.div>
-        </motion.div>,
-        document.body,
+              {selected.kind === "final_count" ? (
+                <>
+                  <h3 className="mt-1 text-base font-black">What do you make it?</h3>
+                  <ChipRows label="Your count" set={chipSet} counts={hostCounts} onChange={setHostCounts} />
+                </>
+              ) : (
+                <>
+                  <h3 className="mt-1 text-base font-black">They hand over</h3>
+                  <ChipRows label="They hand over" set={chipSet} counts={hostGiving} onChange={setHostGiving} />
+                  <h3 className="mt-1 text-base font-black">They get back</h3>
+                  <ChipRows label="They get back" set={chipSet} counts={hostReceiving} onChange={setHostReceiving} />
+                </>
+              )}
+            </div>
+          )}
+        </ToolSheet>
       )}
     </>
   );
-}
-
-function omit(map: ChipCountMap, id: string): ChipCountMap {
-  const next = { ...map };
-  delete next[id];
-  return next;
 }

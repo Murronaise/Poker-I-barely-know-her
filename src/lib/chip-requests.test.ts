@@ -167,8 +167,8 @@ describe("applyExchangeToRow", () => {
 });
 
 describe("describeChipBreakdown / describeExchangeEvent", () => {
-  it("lists chips in the set's own order, separated by ' + '", () => {
-    expect(describeChipBreakdown(SET, { blue: 1, white: 20, red: 4 })).toBe("20 White + 4 Red + 1 Blue");
+  it("lists chips in the set's own order, separated by commas", () => {
+    expect(describeChipBreakdown(SET, { blue: 1, white: 20, red: 4 })).toBe("20 white, 4 red, 1 blue");
   });
   it("omits zero/absent denoms", () => {
     expect(describeChipBreakdown(SET, { white: 20, red: 0 })).toBe("20 White");
@@ -178,7 +178,7 @@ describe("describeChipBreakdown / describeExchangeEvent", () => {
   });
   it("builds the full exchange sentence (set order: White, Red, Blue)", () => {
     expect(describeExchangeEvent("Toby", SET, { red: 20, white: 4 }, { blue: 2 })).toBe(
-      "Toby exchanged 4 White + 20 Red for 2 Blue",
+      "Toby swapped 4 white, 20 red for 2 blue",
     );
   });
 });
