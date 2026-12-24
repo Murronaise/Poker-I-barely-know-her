@@ -55,6 +55,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Players", text: "On phones, when somebody last played isn't cut off any more." },
       { type: "fix", category: "Live table", adminOnly: true, text: "If two phones disagree as you end a game and you play on, the night now gets its proper length." },
       { type: "improvement", category: "Live table", adminOnly: true, text: "Ending a points night: once every chip is counted you can finish, without typing 0 for everyone else." },
+      { type: "improvement", category: "Me", text: "Download my data: points nights are in there too, with where you finished and your points." },
+      { type: "fix", category: "Me", text: "Download my data: a night that ran past midnight in summer now has the right date." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },

@@ -16,6 +16,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { fetchPointsNights } from "@/lib/points-nights-db";
 import { buildMyDataCsv, fetchMyPaymentRecords, myDataFileName } from "@/lib/my-data-export";
 
 export const dynamic = "force-dynamic";
@@ -39,11 +40,12 @@ export async function GET() {
 
   let csv: string;
   try {
-    const [games, payments] = await Promise.all([
+    const [games, payments, pointsNights] = await Promise.all([
       fetchEffectiveGamesOrThrow(sb),
       fetchMyPaymentRecords(sb, acct.keys),
+      fetchPointsNights(sb),
     ]);
-    csv = buildMyDataCsv({ games, keys: acct.keys, payments });
+    csv = buildMyDataCsv({ games, keys: acct.keys, payments, pointsNights });
   } catch (err) {
     console.error("[account/export] build failed", err);
     return fail(500, "Couldn't build your data right now. Try again in a minute.");
