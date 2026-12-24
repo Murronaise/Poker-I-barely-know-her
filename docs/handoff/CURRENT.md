@@ -1,15 +1,12 @@
 # Handoff: 24 December 2026, about 11:15 UTC (Claude Desktop, Opus 5.6)
 
-## What rivals have that we didn't: 2.12.221, built and NOT PUSHED. Start here
+## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
 Toby, 24 December: "Work your way through all the things you mentioned including Others have these, but you passed on them / Only one to
-not do is the light look." All on `december-improvements`, ahead of `main` (`697aa99`, 2.12.220, live).
+not do is the light look." Live since about 11:50 UTC on 24 December, on Toby's "Yes, do both" (`8fbce7f`).
 
-**Waiting on Toby:** a yes for the push, and for two database changes. Both go in first; both are safe with the old site running.
-- `20261227_blind_alerts.sql`: a table, its own key in the vault, and a 15 second timer that only calls the site when somebody's following a game.
-- `20261228_night_photos.sql`: shuts the `game-photos` bucket (it was public, but empty) so only the site's server can reach it.
-
-Until each is in, its feature hides itself.
+Both database changes are in: `20261227_blind_alerts.sql` and `20261228_night_photos.sql`. The 10 nights were identical before and after.
+The next free version is 2.12.222.
 
 | Built | Where |
 |---|---|
@@ -27,7 +24,7 @@ saved in localStorage as well as sessionStorage, for 18 hours.
 
 **Not done:** separate groups, and currencies with them (a group's own setting, so it belongs there). Languages: not started; the wording is in
 several hundred files, so it wants a real group that needs one. A ticking clock on the lock screen needs the phone app and a real phone.
-**Next for groups:** step 1 of `poker-mobile/SEPARATE-GROUPS-PLAN.md`, a second free database, which needs Toby's yes. Release 2.12.221 first.
+**Next for groups:** step 1 of `poker-mobile/SEPARATE-GROUPS-PLAN.md`, a second free database, which needs Toby's yes.
 
 **Never checked:** a real phone, a real alert arriving, or the voice heard for real.
 
