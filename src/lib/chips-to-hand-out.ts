@@ -4,6 +4,7 @@
 // so nobody starts with a tower. The sheet is ChipsToHandOutSheet.tsx.
 
 import type { ChipDenom } from "./chip-count";
+import { keyHere } from "@/lib/groups/kept";
 
 /** denom id -> number of chips. */
 export type ChipMap = Record<string, number>;
@@ -96,7 +97,7 @@ const OWNED_KEY = "poker-tracker:chipsOwned";
 /** How many of each chip this device was told there are. */
 export function loadChipsOwned(): ChipMap {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(OWNED_KEY) ?? "{}");
+    const value: unknown = JSON.parse(localStorage.getItem(keyHere(OWNED_KEY)) ?? "{}");
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
     return Object.fromEntries(
       Object.entries(value).filter((e): e is [string, number] => Number.isInteger(e[1]) && (e[1] as number) >= 0),
@@ -108,7 +109,7 @@ export function loadChipsOwned(): ChipMap {
 
 export function rememberChipsOwned(owned: ChipMap): void {
   try {
-    localStorage.setItem(OWNED_KEY, JSON.stringify(owned));
+    localStorage.setItem(keyHere(OWNED_KEY), JSON.stringify(owned));
   } catch {
     // Private mode: it still works until the sheet's closed.
   }

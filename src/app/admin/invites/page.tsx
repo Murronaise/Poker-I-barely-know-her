@@ -1,16 +1,14 @@
 // Admin-only: send players their own link into the app (5.9). Who's been sent
 // one is only readable by the server, so it's worked out here.
 
-import { redirect } from "next/navigation";
 import { Send } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import InviteList, { type Invitee, type Member } from "@/components/admin/InviteList";
-import { isAdminDb } from "@/lib/auth";
 import { loadAppPeople } from "@/lib/app-people";
 import { inviteNote } from "@/lib/invite-words";
 import { inviteState, type InviteRow } from "@/lib/invites";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { GROUP_ONE } from "@/lib/groups/service";
+import { hostPage } from "@/lib/groups/page";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +19,10 @@ function noteFor(nights: number, link: InviteRow | null, now: Date): string {
 }
 
 export default async function AdminInvitesPage() {
-  const sb = await createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/invites");
+  const { user } = await hostPage(GROUP_ONE, "/admin/invites");
 
   const now = new Date();
-  const people = await loadAppPeople(sb, createSupabaseServiceClient()).catch((err) => {
+  const people = await loadAppPeople(GROUP_ONE).catch((err) => {
     console.error("[admin/invites] couldn't load the list", err);
     return null;
   });

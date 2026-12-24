@@ -1,7 +1,4 @@
-import { redirect } from "next/navigation";
 import { Bell, Clock, Eye, Users } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdminDb } from "@/lib/auth";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import BackLink from "@/components/BackLink";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -9,6 +6,7 @@ import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { describeDevice, isRealVisit } from "@/lib/visit-filter";
 import RawVisitLog, { type RawVisitRow } from "@/components/admin/RawVisitLog";
+import { ownerPage } from "@/lib/groups/page";
 
 // Who&apos;s about — backlog G4. This page's real use is "who hasn't opened
 // the app lately?", so it shows exactly that per known person: last seen,
@@ -51,10 +49,7 @@ function getCurrentTimestamp(): number {
 }
 
 export default async function AdminVisitsPage() {
-  const sb = await createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/visits");
+  const { sb } = await ownerPage("/admin/visits");
 
   const now = getCurrentTimestamp();
 
@@ -64,7 +59,7 @@ export default async function AdminVisitsPage() {
       .select("*")
       .order("visited_at", { ascending: false })
       .limit(RECENT_FETCH_LIMIT),
-    loadAdminAlertsStatus(sb),
+    loadAdminAlertsStatus(GROUP_ONE),
     getSharedData(GROUP_ONE),
   ]);
   if (visitsErr) {

@@ -17,9 +17,11 @@ import { GROUP_TABLES, PEOPLE_VIEWS } from "./wall";
  */
 const FOR_THE_WHOLE_APP = [
   "app/api/account/delete/route.ts",
+  "app/api/admin/answers/route.ts", // walled, but for making a login in Toby's group
   "app/api/client-error/route.ts",
   "app/api/cron/visit-cleanup/route.ts",
   "app/api/cron/weekly-backup/route.ts",
+  "app/api/feedback/route.ts",
   "app/api/keep-login/route.ts",
   "app/api/push/test/route.ts",
   "app/api/track-visit/route.ts",
@@ -30,6 +32,7 @@ const FOR_THE_WHOLE_APP = [
   "lib/auth.ts",
   "lib/cron-run.ts",
   "lib/groups/page.ts",
+  "lib/groups/roles.ts",
   "lib/groups/service.ts",
   "lib/groups/who.ts",
   "lib/push.ts",
@@ -40,42 +43,16 @@ const FOR_THE_WHOLE_APP = [
 ];
 
 const NOT_MOVED_YET = [
-  "app/admin/attendance/page.tsx",
-  "app/admin/auto-confirm/page.tsx",
-  "app/admin/feedback/page.tsx",
-  "app/admin/invites/page.tsx",
-  "app/admin/live-games/page.tsx",
-  "app/admin/merge/page.tsx",
-  "app/admin/owed/page.tsx",
-  "app/admin/page.tsx",
-  "app/admin/payouts/page.tsx",
-  "app/admin/restore/page.tsx",
-  "app/admin/roles/page.tsx",
-  "app/admin/test-games/page.tsx",
-  "app/admin/visits/page.tsx",
-  "app/api/admin/answers/route.ts",
-  "app/api/admin/export/route.ts",
-  "app/api/admin/feedback/route.ts",
   "app/api/admin/invites/route.ts",
-  "app/api/admin/old-nights/route.ts",
-  "app/api/admin/roles/route.ts",
   "app/api/calendar.ics/route.ts",
   "app/api/cron/blind-alerts/route.ts",
   "app/api/cron/drop-outs/route.ts",
   "app/api/cron/poll-housekeeping/route.ts",
   "app/api/cron/quarterly-wrap/route.ts",
   "app/api/cron/settlement-reminders/route.ts",
-  "app/api/feedback/route.ts",
   "app/api/invites/use/route.ts",
-  "app/api/players/tagline/route.ts",
   "app/api/signup/check-existing-player/route.ts",
-  "app/games/create/layout.tsx",
-  "app/games/create/page.tsx",
-  "app/players/new/layout.tsx",
   "app/tv/[code]/page.tsx",
-  "components/admin/AdminHomeCards.tsx",
-  "lib/admin-alerts-status.ts",
-  "lib/auto-confirm-settings.ts",
   "lib/delete-account.ts",
   "lib/game-day-reminders.ts",
   "lib/invite-page-data.ts",
@@ -86,15 +63,11 @@ const NOT_MOVED_YET = [
 
 /** These still show Toby's group whichever address they're opened at. */
 const ONLY_GROUP_ONE = [
-  "app/admin/attendance/page.tsx",
-  "app/admin/merge/page.tsx",
-  "app/admin/owed/page.tsx",
-  "app/admin/payouts/page.tsx",
-  "app/admin/roles/page.tsx",
-  "app/admin/visits/page.tsx",
+  "app/admin/invites/page.tsx",
+  // Only his group can answer for somebody with no login: names can only be used once across the app.
+  "app/api/admin/answers/route.ts",
   "app/api/admin/invites/route.ts",
   "app/in/[code]/page.tsx",
-  "lib/app-people.ts",
   "lib/invite-page-data.ts",
   // What it is unless it's told another.
   "lib/supabase/server.ts",
@@ -102,12 +75,24 @@ const ONLY_GROUP_ONE = [
 
 /** The short addresses are Toby's group's own. Each has a twin under app/g/[code] for everyone else. */
 const SHORT_ADDRESSES = [
+  "app/admin/attendance/page.tsx",
+  "app/admin/auto-confirm/page.tsx",
+  "app/admin/live-games/page.tsx",
+  "app/admin/merge/page.tsx",
+  "app/admin/owed/page.tsx",
+  "app/admin/page.tsx",
+  "app/admin/payouts/page.tsx",
+  "app/admin/restore/page.tsx",
+  "app/admin/roles/page.tsx",
+  "app/admin/test-games/page.tsx",
+  "app/games/create/page.tsx",
   "app/games/history/[id]/page.tsx",
   "app/games/page.tsx",
   "app/games/points/[id]/page.tsx",
   "app/games/poll/page.tsx",
   "app/leaderboards/page.tsx",
   "app/page.tsx",
+  "app/players/new/page.tsx",
   "app/players/page.tsx",
   "app/profile/[player]/page.tsx",
   "app/recap/[year]/[quarter]/page.tsx",
@@ -116,6 +101,12 @@ const SHORT_ADDRESSES = [
   "app/rivals/page.tsx",
   "app/stats/page.tsx",
 ];
+
+/** Nothing's asked for until they're on the phone, which goes by the address. They have twins too. */
+const ASK_ON_THE_PHONE = ["app/games/[id]/page.tsx", "app/games/[id]/watch/page.tsx"];
+
+/** What Toby's group has that isn't its own: the card store, the owner, and today's way of being a co-host. */
+const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/visits/page.tsx", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
 
 const src = join(__dirname, "../..");
 const files = (readdirSync(src, { recursive: true }) as string[])
@@ -128,7 +119,7 @@ it("nothing new sees every group at once", () => {
 });
 
 it("nothing new is fixed to the first group", () => {
-  expect(files.filter((f) => !f.name.startsWith("lib/groups/") && f.text.includes("GROUP_ONE")).map((f) => f.name).sort()).toEqual([...ONLY_GROUP_ONE, ...SHORT_ADDRESSES].sort());
+  expect(files.filter((f) => !f.name.startsWith("lib/groups/") && f.text.includes("GROUP_ONE")).map((f) => f.name).sort()).toEqual([...ONLY_GROUP_ONE, ...TOBYS_OWN_WAY, ...SHORT_ADDRESSES].sort());
 });
 
 /** Tables that are about the app or a person's own phone, never one group. */
@@ -142,8 +133,19 @@ it("the wall knows about every table the site uses", () => {
 
 it("every page under a group's address checks who's asking", () => {
   const pages = files.filter((f) => f.name.startsWith("app/g/[code]/") && f.name.endsWith("page.tsx"));
-  expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES].sort());
+  expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES, ...ASK_ON_THE_PHONE].sort());
   for (const f of pages) expect(f.text, f.name).toContain("await groupPage((await params).code);");
+});
+
+it("every host page checks it's a host, whichever address it's opened at", () => {
+  const pages = files.filter((f) => /^app\/(admin\/|games\/create\/page|players\/new\/page)/.test(f.name) && /(View|page)\.tsx$/.test(f.name));
+  expect(pages.length).toBeGreaterThan(20);
+  for (const f of pages) {
+    const has = (name: string) => files.find((x) => x.name === name)?.text ?? "";
+    const all = f.text + (f.text.includes('from "./View"') ? has(f.name.replace("page.tsx", "View.tsx")) : "");
+    expect(all, f.name).toMatch(/await (hostPage|ownerPage)\(/);
+  }
+  for (const f of ["app/g/[code]/games/create/page.tsx", "app/g/[code]/players/new/page.tsx"]) expect(files.find((x) => x.name === f)?.text).toContain("await hostPage(group.id");
 });
 
 it("links and actions stay in the group you're in", () => {

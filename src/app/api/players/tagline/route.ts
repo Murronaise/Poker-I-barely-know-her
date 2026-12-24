@@ -10,7 +10,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdminDb } from "@/lib/auth";
+import { changeCard } from "@/lib/groups/member-card";
+import { GROUP_ONE } from "@/lib/groups/service";
+import { requireMember } from "@/lib/groups/who";
 import { escapeIlike } from "@/lib/sql-escape";
 import { checkTagline } from "@/lib/player-tagline";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
@@ -24,10 +26,8 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "Log in to set a tagline.");
+  const who = await requireMember("Log in to set a tagline.");
+  if (who.no) return who.no;
 
   const body = (await req.json().catch(() => null)) as { name?: unknown; tagline?: unknown } | null;
   const name = typeof body?.name === "string" ? body.name.trim() : "";
@@ -36,18 +36,17 @@ export async function POST(req: NextRequest) {
   const check = checkTagline(body?.tagline);
   if (!check.ok) return fail(400, check.error);
 
-  // Who may edit: an admin (any player), or the signed-in account's own
-  // player name. Same rule as the database policy, checked first for a clear
-  // error message.
-  if (!(await isAdminDb(sb, user.email))) {
-    const { data: me } = await sb
-      .from("users")
-      .select("player_name")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    const mine = typeof me?.player_name === "string" && me.player_name.toLowerCase() === name.toLowerCase();
-    if (!mine) return fail(403, "You can only set your own tagline.");
+  // Who may edit: a host (any player), or somebody their own. Same rule as the
+  // database policy, checked first for a clear error message.
+  if (!who.isHost && who.name.toLowerCase() !== name.toLowerCase()) return fail(403, "You can only set your own tagline.");
+
+  if (who.group.id !== GROUP_ONE) {
+    const saved = await changeCard(who, name, { tagline: check.value });
+    if (!saved.ok) return fail(saved.status, saved.error);
+    revalidateTag(SHARED_DATA_TAG, { expire: 0 });
+    return NextResponse.json({ ok: true, tagline: check.value }, { headers: { "Cache-Control": "no-store" } });
   }
+  const sb = await createSupabaseServerClient();
 
   // Find the stored spelling of the name (the roster may differ in case) so we
   // update that row instead of creating a near-duplicate.

@@ -41,7 +41,7 @@ export function idHere(patience = PATIENCE_MS): Promise<string | null> {
 const PERSONAL_FUNCTIONS = new Set(["register_web_push", "unregister_web_push", "coming_up", "is_player_in_game"]);
 
 /** The app's own, not any group's. The database lets only the app's owner read them. */
-const THE_APPS_OWN = new Set(["feedback", "site_visits"]);
+const THE_APPS_OWN = new Set(["feedback", "site_visits", "cron_runs"]);
 
 /**
  * For reading your own login (`.setHeader(...OWN_LOGIN)`), which is there even if

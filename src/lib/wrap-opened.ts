@@ -8,11 +8,13 @@
 // Client-only; wrapped in try/catch for private-browsing/blocked storage,
 // same as every other localStorage read in this app.
 
+import { KEY_END, keyHere } from "@/lib/groups/kept";
+
 const PREFIX = "poker-wrap-opened:";
 
 export function isWrapOpened(seasonId: string): boolean {
   try {
-    return localStorage.getItem(PREFIX + seasonId) === "1";
+    return localStorage.getItem(keyHere(PREFIX + seasonId)) === "1";
   } catch {
     return false;
   }
@@ -20,12 +22,12 @@ export function isWrapOpened(seasonId: string): boolean {
 
 /** For a script in the page: hides an element if this wrap has been opened, before anything's drawn. */
 export function hideIfWrapOpened(seasonId: string, elementId: string): string {
-  return `try{if(localStorage.getItem("${PREFIX}${seasonId}")==="1")document.getElementById("${elementId}").style.display="none"}catch{}`;
+  return `try{if(localStorage.getItem("${PREFIX}${seasonId}"+${KEY_END})==="1")document.getElementById("${elementId}").style.display="none"}catch{}`;
 }
 
 export function markWrapOpened(seasonId: string): void {
   try {
-    localStorage.setItem(PREFIX + seasonId, "1");
+    localStorage.setItem(keyHere(PREFIX + seasonId), "1");
   } catch {
     // Private mode / blocked storage: the banner just keeps showing, same
     // fail-open behaviour as the other localStorage-backed dismiss flags.

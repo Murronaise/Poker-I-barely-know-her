@@ -1,16 +1,16 @@
-// PATCH /api/admin/feedback   (admin only)
+// PATCH /api/admin/feedback   (the app's owner only)
 // Body: { id: string, status?: "new" | "seen" | "planned" | "in_progress" | "done",
 //          publicNote?: string | null }   (at least one of status / publicNote)
 //
 // Moves one feedback message between statuses and/or edits its public "Coming
 // up" note from the admin inbox. Only these two columns can ever change.
 // The admin check happens here on the server, and the update runs on the
-// caller's own cookie session so the row-level security rule (admins only,
+// caller's own cookie session so the row-level security rule (the owner only,
 // status column only) backs it up.
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdminDb } from "@/lib/auth";
+import { ownsTheApp } from "@/lib/groups/who";
 import { isMissingFeedbackTable, validateFeedbackUpdate } from "@/lib/feedback";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function PATCH(req: NextRequest) {
   const { data: authData } = await sb.auth.getUser();
   const user = authData.user;
   if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
+  if (!(await ownsTheApp(user.id))) return fail(403, "admin only");
 
   const change = validateFeedbackUpdate(await req.json().catch(() => null));
   if (!change) return fail(400, "Pick a message and a status, or write a note of 200 characters or fewer.");

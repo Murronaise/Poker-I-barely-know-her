@@ -23,7 +23,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 const VIEWS: Record<string, () => Row[]> = {
-  group_directory: () => db.group_members.filter((m) => m.user_id).map((m) => ({ group_id: m.group_id, user_id: m.user_id, player_name: m.display_name })),
+  group_directory: () => db.group_members.filter((m) => m.user_id).map((m) => ({ group_id: m.group_id, user_id: m.user_id, player_name: m.display_name, is_admin: m.role !== "player" })),
 };
 VIEWS.group_people = VIEWS.group_directory;
 VIEWS.group_push_tokens = () => [];
@@ -106,6 +106,16 @@ const forget = async () => (await import("@/app/api/tv/screens/route")).DELETE(n
 const dropOuts = async () => (await import("@/app/api/admin/drop-outs/route")).GET(new NextRequest("https://site.example/api?date=2999-01-04"));
 const nudge = async () => (await import("@/app/api/push/vote-reminder/route")).POST(post({}));
 
+const cohost = async (userId: string, makeAdmin = true) => (await import("@/app/api/admin/roles/route")).POST(post({ userId, makeAdmin }));
+const oldNight = async () => (await import("@/app/api/admin/old-nights/route")).POST(post({ id: "old-abcdefghijkl", date: "2024-05-03", duration: "", players: [{ name: "Tom", buyIn: 10, cashOut: 20 }, { name: "Nadia", buyIn: 10, cashOut: 0 }], paidUp: true }));
+const everything = async () => (await import("@/app/api/admin/export/route")).GET(new NextRequest("https://site.example/api"));
+const json = (method: string, body: object) => new NextRequest("https://site.example/api", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const answers = async () => (await import("@/app/api/admin/answers/route")).GET();
+const answerFor = async (playerName: string, optionId: string) => (await import("@/app/api/admin/answers/route")).POST(json("POST", { playerName, answers: [{ optionId, seen: null, response: "yes" }] }));
+const tagline = async (name: string) => (await import("@/app/api/players/tagline/route")).POST(post({ name, tagline: "Hello" }));
+const newCard = async (name: string, avatarUrl?: string) => (await import("@/app/api/players/card/route")).POST(json("POST", { name, avatarUrl }));
+const newPicture = async (name: string) => (await import("@/app/api/players/card/route")).PUT(json("PUT", { name, avatarUrl: "https://db.example/storage/v1/object/public/avatars/x.webp" }));
+
 const river = () => JSON.stringify(Object.values(db).map((rows) => rows.filter((r) => r.group_id === A)).filter((rows) => rows.length > 0));
 
 describe("reaching into Riverside", () => {
@@ -174,6 +184,76 @@ describe("reaching into Riverside with alerts, votes and TVs", () => {
     expect(db.rsvps).toMatchObject([{ group_id: B, user_id: "marcus" }]);
     for (const [user, nights] of [["marcus", ["river-date"]], ["elin", ["river-date"]], ["priya", ["river-date", "hill-date"]]] as const) expect((await answer(user, [...nights])).status).toBe(410);
     expect(db.rsvps).toHaveLength(1);
+  });
+});
+
+describe("reaching into Riverside with the host's own tools", () => {
+  const TOM = "tom-0000000000";
+  const RIVER_DATE = "00000000-0000-4000-8000-0000000000cc";
+  beforeEach(() => {
+    db.group_members.find((m) => m.group_id === A && m.user_id === "tom")!.user_id = TOM;
+    db.poll_options.push({ id: RIVER_DATE, poll_id: "river-poll", group_id: A, game_date: "2999-01-06" });
+  });
+  for (const [who, user] of [["signed out", null], ["Hilltop's host", "marcus"], ["a Riverside player who hosts elsewhere", "priya"], ["someone who's left", "elin"]] as const) {
+    for (const group of [null, "riverside-code", "hilltop-code"]) {
+      it(`${who}, asking for ${group ?? "no group"}`, async () => {
+        [asking, code] = [user, group];
+        const before = river();
+        const hosts = user !== null && user !== "elin" && group === "hilltop-code";
+        // At Hilltop they may do these things, but never to Riverside's people or nights.
+        expect([401, 403, 404]).toContain((await cohost(TOM)).status);
+        expect([401, 403, 404]).toContain((await answerFor("Priya", RIVER_DATE)).status);
+        for (const res of [await everything(), await answers()]) {
+          if (hosts) expect(res.status).toBe(200);
+          else expect([401, 403, 404]).toContain(res.status);
+        }
+        if (!hosts) for (const res of [await oldNight(), await newCard("Nobody"), await newPicture("Nadia"), await tagline("Nadia")]) expect([400, 401, 403, 404]).toContain(res.status);
+        expect(river()).toBe(before);
+      });
+    }
+  }
+
+  it("a download only ever holds the one group", async () => {
+    [asking, code] = ["marcus", "hilltop-code"];
+    db.feedback = [{ id: 1, message: "to the app's owner" }];
+    const { default: Zip } = await import("jszip");
+    const zip = await Zip.loadAsync(await (await everything()).arrayBuffer());
+    const all = (await Promise.all(Object.values(zip.files).map((f) => f.async("string")))).join("\n");
+    expect(all).toContain("Marcus");
+    expect(all).not.toMatch(/Nadia|river|00000000-0000-4000-8000-000000000001|app's owner/);
+  });
+});
+
+describe("a second group's cards and co-hosts", () => {
+  const card = (name: string) => db.group_members.find((m) => m.group_id === B && m.display_name === name);
+
+  it("its host adds a player and changes their card, and Riverside's Tom is left alone", async () => {
+    [asking, code] = ["marcus", "hilltop-code"];
+    expect((await newCard("Wren")).status).toBe(200);
+    expect(card("Wren")).toMatchObject({ group_id: B, avatar_url: null });
+    expect((await newCard("Kit", "https://elsewhere.example/x.png")).status).toBe(400);
+    expect(card("Kit")).toBeUndefined();
+  });
+
+  it("a co-host can't take the host's place away, and a new co-host is one only there", async () => {
+    db.group_members.push({ id: "b-dana", group_id: B, user_id: "dana-000000000", display_name: "Dana", role: "player", left_at: null });
+    db.group_members.find((m) => m.group_id === B && m.user_id === "marcus")!.user_id = "marcus-0000000";
+    db.group_members.push({ id: "a-dana", group_id: A, user_id: "dana-000000000", display_name: "Dana", role: "player", left_at: null });
+    [asking, code] = ["priya", "hilltop-code"];
+    expect((await cohost("marcus-0000000", false)).status).toBe(403);
+    expect(card("Marcus")?.role).toBe("host");
+    expect((await cohost("dana-000000000")).status).toBe(200);
+    expect([card("Dana")?.role, db.group_members.find((m) => m.id === "a-dana")?.role]).toEqual(["cohost", "player"]);
+    expect((await cohost("dana-000000000", false)).status).toBe(200);
+    expect(card("Dana")?.role).toBe("player");
+  });
+
+  it("nobody's given a login by a host answering for them", async () => {
+    [asking, code] = ["marcus", "hilltop-code"];
+    db.poll_options.push({ id: "00000000-0000-4000-8000-0000000000bb", poll_id: "hill-poll", group_id: B, game_date: "2999-01-05" });
+    const res = await answerFor("Tom", "00000000-0000-4000-8000-0000000000bb");
+    expect([res.status, (await res.json()).error]).toEqual([409, "Tom needs to be on the app before you can answer for them."]);
+    expect(db.rsvps.filter((r) => r.group_id === B)).toEqual([]);
   });
 });
 

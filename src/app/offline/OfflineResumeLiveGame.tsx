@@ -14,8 +14,9 @@
 
 import { useSyncExternalStore } from "react";
 import { CircleCheck } from "lucide-react";
+import { siteAddress } from "@/lib/groups/ask-site";
 import { isTableOnPhone } from "@/lib/no-signal";
-import { getOfflineResumeGameIdIfFresh } from "@/lib/offline-resume";
+import { getOfflineResumePath } from "@/lib/offline-resume";
 
 const noopSubscribe = () => () => {};
 const serverSnapshot = () => null;
@@ -25,21 +26,21 @@ export default function OfflineResumeLiveGame() {
   // render and the SSR snapshot both stay `null` — this page is
   // static/server-rendered on purpose, so this component must render
   // nothing until the client has actually checked localStorage.
-  const gameId = useSyncExternalStore(
+  const table = useSyncExternalStore(
     noopSubscribe,
-    getOfflineResumeGameIdIfFresh,
+    getOfflineResumePath,
     serverSnapshot,
   );
 
   const canStart = useSyncExternalStore(noopSubscribe, isTableOnPhone, () => false);
 
   // No table to go back to, but a host's phone can start one without signal.
-  if (!gameId) {
+  if (!table) {
     return canStart ? (
       <div className="mt-5 flex flex-col gap-2">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load, so the phone's kept copy answers */}
+        {/* A full load, so the phone's kept copy answers. */}
         <a
-          href="/games/create"
+          href={siteAddress("/games/create")}
           className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
         >
           Start a game anyway
@@ -62,7 +63,7 @@ export default function OfflineResumeLiveGame() {
       </div>
 
       <a
-        href={`/games/${gameId}`}
+        href={table}
         className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
       >
         Resume live game

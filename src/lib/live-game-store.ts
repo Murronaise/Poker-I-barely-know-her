@@ -19,6 +19,7 @@ import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
 import { parseTableLook, type TableLook } from "./table-looks";
 import { parseTournament, type TournamentState } from "./tournament";
 import { parsePoints, type PointsState } from "./points-night";
+import { keyHere } from "@/lib/groups/kept";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -58,27 +59,27 @@ function isStale(startedAt: number): boolean {
  */
 export function setLiveGameId(id: string): void {
   if (typeof window === "undefined") return;
-  const existing = parse(sessionStorage.getItem(KEY));
+  const existing = parse(sessionStorage.getItem(keyHere(KEY)));
   const startedAt = existing?.id === id ? existing.startedAt : Date.now();
-  setSessionItem(KEY, `${id}|${startedAt}`);
+  setSessionItem(keyHere(KEY), `${id}|${startedAt}`);
 }
 
 /** Wipe the stored live game id AND its saved snapshot. */
 export function clearLiveGameId(): void {
   if (typeof window !== "undefined") {
-    const parsed = parse(sessionStorage.getItem(KEY));
+    const parsed = parse(sessionStorage.getItem(keyHere(KEY)));
     if (parsed) clearLiveGameState(parsed.id);
   }
-  setSessionItem(KEY, null);
+  setSessionItem(keyHere(KEY), null);
 }
 
 /** Imperative read — returns the id only if it's still inside the window. */
 export function getLiveGameIdIfFresh(): string | null {
   if (typeof window === "undefined") return null;
-  const parsed = parse(sessionStorage.getItem(KEY));
+  const parsed = parse(sessionStorage.getItem(keyHere(KEY)));
   if (!parsed) return null;
   if (isStale(parsed.startedAt)) {
-    setSessionItem(KEY, null);
+    setSessionItem(keyHere(KEY), null);
     clearLiveGameState(parsed.id);
     return null;
   }
@@ -103,7 +104,7 @@ const ssrNullSnapshot = () => null;
 export function useLiveGameId(): string | null {
   const raw = useSyncExternalStore(
     subscribeStorage,
-    () => sessionStorage.getItem(KEY),
+    () => sessionStorage.getItem(keyHere(KEY)),
     ssrNullSnapshot,
   );
   const parsed = parse(raw);
@@ -112,7 +113,7 @@ export function useLiveGameId(): string | null {
     if (typeof window !== "undefined") {
       const staleId = parsed.id;
       queueMicrotask(() => {
-        setSessionItem(KEY, null);
+        setSessionItem(keyHere(KEY), null);
         clearLiveGameState(staleId);
       });
     }
@@ -315,7 +316,7 @@ export function isTestSnapshot(s: LiveGameSnapshot | null | undefined): boolean 
 }
 
 function stateKey(id: string): string {
-  return `${STATE_KEY_PREFIX}${id}`;
+  return keyHere(`${STATE_KEY_PREFIX}${id}`);
 }
 
 /**
@@ -384,8 +385,8 @@ export function saveLiveGameSyncBase(id: string, base: LiveGameSyncBase | null):
   if (typeof window === "undefined") return;
   try {
     for (const store of [sessionStorage, localStorage]) {
-      if (base) store.setItem(`${SYNC_KEY_PREFIX}${id}`, JSON.stringify(base));
-      else store.removeItem(`${SYNC_KEY_PREFIX}${id}`);
+      if (base) store.setItem(keyHere(`${SYNC_KEY_PREFIX}${id}`), JSON.stringify(base));
+      else store.removeItem(keyHere(`${SYNC_KEY_PREFIX}${id}`));
     }
   } catch {
     // Same as saveLiveGameState: never break the game over storage.
@@ -397,7 +398,7 @@ export function loadLiveGameSyncBase(id: string): LiveGameSyncBase | null {
   try {
     // It goes with whichever copy of the table is used (see loadLiveGameState).
     const store = sessionStorage.getItem(stateKey(id)) === null ? localStorage : sessionStorage;
-    const raw = store.getItem(`${SYNC_KEY_PREFIX}${id}`);
+    const raw = store.getItem(keyHere(`${SYNC_KEY_PREFIX}${id}`));
     if (!raw) return null;
     const b = JSON.parse(raw) as Partial<LiveGameSyncBase> | null;
     if (!b || typeof b.updatedAtMs !== "number") return null;

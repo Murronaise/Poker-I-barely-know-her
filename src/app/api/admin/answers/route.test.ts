@@ -6,9 +6,13 @@ import { GET, POST } from "./route";
 
 const who = vi.hoisted(() => ({ user: null as { id: string; email: string } | null, isHost: false }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: who.user } }) } }) }));
+vi.mock("@/lib/groups/who", () => ({
+  requireHost: async (playersSee: string) =>
+    who.user && who.isHost
+      ? { group: { id: "00000000-0000-4000-8000-000000000001", name: "Home game" }, userId: who.user.id, isHost: true, sb: {} }
+      : { no: Response.json({ ok: false, error: playersSee }, { status: who.user ? 403 : 401 }) },
+}));
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: () => ({}) }));
-vi.mock("@/lib/auth", () => ({ isAdminDb: async () => who.isHost }));
 vi.mock("@/lib/audit-log-server", () => ({ recordAuditServer: vi.fn(async () => true) }));
 vi.mock("@/lib/host-answers", async (real) => ({ ...(await real<object>()), saveAnswers: vi.fn() }));
 vi.mock("@/lib/app-people", () => ({
@@ -49,8 +53,8 @@ describe("saving", () => {
   it("saves as the host who's logged in, and notes it down", async () => {
     const res = await send(good);
     expect(await res.json()).toMatchObject({ ok: true, userId: "b", playerName: "Ben" });
-    expect(saveAnswers).toHaveBeenCalledWith({}, expect.objectContaining({ playerName: "Ben", hostId: "t", changes: good.answers }));
-    expect(recordAuditServer).toHaveBeenCalledWith(expect.anything(), who.user, "player", "Ben", "add_answers", {
+    expect(saveAnswers).toHaveBeenCalledWith({}, expect.objectContaining({ playerName: "Ben", hostId: "t", changes: good.answers }), {});
+    expect(recordAuditServer).toHaveBeenCalledWith(expect.anything(), { id: "t" }, "player", "Ben", "add_answers", {
       player_name: "Ben", answers: [{ night: "2026-12-25", before: null, after: "yes" }],
     });
   });

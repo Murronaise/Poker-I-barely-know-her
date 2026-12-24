@@ -3,14 +3,12 @@
 //
 // Grants or revokes the admin flag on another player's account. The caller
 // must already be an admin (checked here on the server, not just by hiding the
-// page), and can't change their own flag. The write uses the service-role
-// client because players have no browser write access to `users.is_admin`.
+// page), and can't change their own. Where it's kept: src/lib/groups/roles.ts.
 // Logic and the lock-out guards live in src/lib/admin-roles.ts.
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
+import { setCohost } from "@/lib/groups/roles";
 import { recordAuditServer } from "@/lib/audit-log-server";
 import { changeAdminRole, ROLE_GENERIC_FAILURE, validateRoleChange } from "@/lib/admin-roles";
 
@@ -21,18 +19,15 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
 
   const change = validateRoleChange(await req.json().catch(() => null));
   if (!change) return fail(400, "Pick a player, then make them a co-host or take it away.");
 
   let result;
   try {
-    result = await changeAdminRole(createSupabaseServiceClient(), { id: user.id }, change);
+    result = await changeAdminRole(who.sb, { id: who.userId }, change, (userId, cohost) => setCohost(who.sb, who.group.id, userId, cohost));
   } catch (err) {
     console.error("[admin/roles] change failed", err);
     return fail(500, ROLE_GENERIC_FAILURE);
@@ -40,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (!result.ok) return fail(result.status, result.error);
 
   if (!result.unchanged) {
-    await recordAuditServer(sb, user, "player", change.userId, change.makeAdmin ? "grant_admin" : "revoke_admin", {
+    await recordAuditServer(who.sb, { id: who.userId }, "player", change.userId, change.makeAdmin ? "grant_admin" : "revoke_admin", {
       player_name: result.playerName,
     });
   }

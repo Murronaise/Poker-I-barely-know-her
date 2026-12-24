@@ -7,12 +7,12 @@ import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import type { AnswerPerson } from "@/app/games/poll/answers";
 import { loadAppPeople } from "@/lib/app-people";
 import { recordAuditServer } from "@/lib/audit-log-server";
-import { isAdminDb } from "@/lib/auth";
 import { readChanges, saveAnswers } from "@/lib/host-answers";
 import { inviteState } from "@/lib/invites";
 import { todayIsoLondon } from "@/lib/push-sends";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { GROUP_ONE } from "@/lib/groups/service";
+import { requireHost } from "@/lib/groups/who";
 import { validatePlayerName } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -20,20 +20,14 @@ export const dynamic = "force-dynamic";
 const reply = (status: number, body: object) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const FAILED = "That didn't work. Try again in a minute.";
 
-async function whoIsAsking() {
-  const sb = await createSupabaseServerClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return { refused: reply(401, { ok: false, error: "Log in first." }) };
-  if (!(await isAdminDb(sb, data.user.email))) return { refused: reply(403, { ok: false, error: "Only the host can add answers." }) };
-  return { sb, host: data.user };
-}
+const whoIsAsking = () => requireHost("Only the host can add answers.");
 
 export async function GET() {
   const who = await whoIsAsking();
-  if (who.refused) return who.refused;
+  if (who.no) return who.no;
   try {
     const now = new Date();
-    const people = await loadAppPeople(who.sb, createSupabaseServiceClient());
+    const people = await loadAppPeople(who.group.id);
     return reply(200, {
       ok: true,
       people: people.map(({ name, photo, userId, onApp, regular, link }): AnswerPerson => ({
@@ -50,7 +44,7 @@ export async function POST(req: NextRequest) {
   // Other sites can't send JSON here without the browser asking us first.
   if (!req.headers.get("content-type")?.startsWith("application/json")) return reply(415, { ok: false, error: FAILED });
   const who = await whoIsAsking();
-  if (who.refused) return who.refused;
+  if (who.no) return who.no;
 
   const body = await req.json().catch(() => null);
   const playerName = typeof body?.playerName === "string" ? body.playerName.trim() : "";
@@ -60,10 +54,12 @@ export async function POST(req: NextRequest) {
   if (!changes) return reply(400, { ok: false, error: FAILED });
 
   try {
-    const saved = await saveAnswers(createSupabaseServiceClient(), { playerName, hostId: who.host.id, changes, today: todayIsoLondon() });
+    // Answering for somebody with no login makes them one, and that puts them in Toby's group.
+    const logins = who.group.id === GROUP_ONE ? createSupabaseServiceClient() : null;
+    const saved = await saveAnswers(who.sb, { playerName, hostId: who.userId, changes, today: todayIsoLondon() }, logins);
     if (!saved.ok) return reply(saved.status, { ok: false, error: saved.error });
     revalidateTag(NEXT_GAME_TAG, { expire: 0 });
-    await recordAuditServer(who.sb, who.host, "player", saved.playerName, body.undo === true ? "undo_answers" : "add_answers", {
+    await recordAuditServer(who.sb, { id: who.userId }, "player", saved.playerName, body.undo === true ? "undo_answers" : "add_answers", {
       player_name: saved.playerName,
       answers: changes.map((c) => ({ night: saved.dates[c.optionId], before: c.seen?.response ?? null, after: c.response })),
     });

@@ -74,7 +74,7 @@ const JOB_NAME = "poll-housekeeping";
 async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
   const today = todayIsoLondon(now);
   // Admin-tunable (Admin > Auto-confirm); 4 votes / 7 days until it's been changed.
-  const { settings, available } = await loadAutoConfirmSettingsStatus();
+  const { settings, available } = await loadAutoConfirmSettingsStatus(createSupabaseServiceClient());
   const { quorum: threshold, windowDays } = settings;
   const cutoff = addDaysIso(today, windowDays);
   const out = {

@@ -2,12 +2,10 @@
 // and Polls always agree on who's on the app. Server only: who's been sent a
 // link is never shown to anyone but a host.
 
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { unusedInvites, type InviteRow } from "./invites";
 import { aliasMapFromPairs, canonicalisePlayerName } from "./player-aliases";
-import { GROUP_ONE } from "./groups/service";
+import { createGroupClient, loginsNeverUsed } from "./groups/service";
 import { getSharedData } from "./shared-data";
-import { unusedLogins } from "./unused-logins";
 import { nightsPlayed } from "./welcome-story";
 
 export type AppPerson = {
@@ -27,12 +25,13 @@ export type AppPerson = {
 };
 
 /** Everyone on the roster, in the results, with a login or sent a link, under one spelling each. */
-export async function loadAppPeople(sb: SupabaseClient, service: SupabaseClient): Promise<AppPerson[]> {
+export async function loadAppPeople(groupId: string): Promise<AppPerson[]> {
+  const sb = createGroupClient(groupId);
   const [{ statGames, avatarMap, aliasPairs, allPlayerNames }, directory, links, unused] = await Promise.all([
-    getSharedData(GROUP_ONE),
+    getSharedData(groupId),
     sb.from("user_directory").select("user_id, player_name, is_admin"),
-    unusedInvites(service),
-    unusedLogins(service),
+    unusedInvites(sb),
+    loginsNeverUsed(),
   ]);
   if (directory.error) throw new Error(`reading the accounts failed: ${directory.error.message}`);
   const accounts = new Map(

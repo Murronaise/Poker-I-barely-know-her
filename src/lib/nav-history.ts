@@ -11,6 +11,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "@/lib/groups/nav";
+import { keyHere } from "@/lib/groups/kept";
 
 const KEY = "pt_nav_stack";
 const EVENT = "poker-tracker:nav-stack";
@@ -18,7 +19,7 @@ const MAX = 30;
 
 function read(): string[] {
   try {
-    const raw = sessionStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(keyHere(KEY));
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string") : [];
   } catch {
@@ -28,7 +29,7 @@ function read(): string[] {
 
 function write(stack: string[]) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(stack.slice(-MAX)));
+    sessionStorage.setItem(keyHere(KEY), JSON.stringify(stack.slice(-MAX)));
   } catch {
     // Private mode / quota: back links just fall back to their default.
   }
@@ -82,7 +83,7 @@ export function usePreviousPath(): string | null {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(
     subscribe,
-    () => sessionStorage.getItem(KEY),
+    () => sessionStorage.getItem(keyHere(KEY)),
     () => null,
   );
   if (!snapshot || !pathname) return null;

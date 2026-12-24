@@ -3,6 +3,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadAppPeople } from "./app-people";
 import { unusedLogins } from "./unused-logins";
 
+let service: SupabaseClient;
+vi.mock("./groups/service", async () => {
+  const { unusedLogins } = await import("./unused-logins");
+  return { createGroupClient: () => sb, loginsNeverUsed: () => unusedLogins(service) };
+});
+
 const link = (player_name: string) => ({ player_name, used_at: null, cancelled_at: null, expires_at: "2026-01-01" });
 vi.mock("./invites", () => ({ unusedInvites: async () => new Map([["sam", link("Sam")], ["harry", link("Harry")]]) }));
 vi.mock("./shared-data", () => ({
@@ -25,8 +31,8 @@ const sb = { from: () => ({ select: async () => ({ data: directory, error: null 
 
 describe("who's who", () => {
   it("lists everyone once, and knows who's really been in", async () => {
-    const service = listUsers([{ id: "t", last_sign_in_at: "2026-12-01" }, { id: "k", last_sign_in_at: "2026-12-01" }, { id: "b", last_sign_in_at: null }]);
-    const people = await loadAppPeople(sb, service);
+    service = listUsers([{ id: "t", last_sign_in_at: "2026-12-01" }, { id: "k", last_sign_in_at: "2026-12-01" }, { id: "b", last_sign_in_at: null }]);
+    const people = await loadAppPeople("a-group");
     const short = Object.fromEntries(people.map((p) => [p.name, [p.userId, p.onApp, p.nights, p.regular, !!p.link]]));
     expect(short).toEqual({
       Toby: ["t", true, 0, true, false],
@@ -42,6 +48,7 @@ describe("who's who", () => {
   it("counts every login as used if that can't be read", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await unusedLogins(listUsers(null))).size).toBe(0);
-    expect((await loadAppPeople(sb, listUsers(null))).find((p) => p.name === "Ben")?.onApp).toBe(true);
+    service = listUsers(null);
+    expect((await loadAppPeople("a-group")).find((p) => p.name === "Ben")?.onApp).toBe(true);
   });
 });

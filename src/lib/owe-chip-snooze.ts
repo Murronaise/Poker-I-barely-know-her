@@ -1,6 +1,8 @@
 // "Remind me tomorrow" for the Home "You owe X" chip. The snooze is just a
 // timestamp kept in this device's localStorage: nothing server-side.
 
+import { keyHere } from "@/lib/groups/kept";
+
 const KEY_PREFIX = "poker-tracker:oweChipSnoozedUntil:";
 
 /** Start of the next day (00:00 local time) after `now`. */
@@ -15,7 +17,7 @@ export function isSnoozed(until: number | null, now: number = Date.now()): boole
 
 export function loadSnoozedUntil(userId: string): number | null {
   try {
-    const raw = localStorage.getItem(KEY_PREFIX + userId);
+    const raw = localStorage.getItem(keyHere(KEY_PREFIX + userId));
     if (!raw) return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : null;
@@ -26,7 +28,7 @@ export function loadSnoozedUntil(userId: string): number | null {
 
 export function saveSnoozedUntil(userId: string, until: number): void {
   try {
-    localStorage.setItem(KEY_PREFIX + userId, String(until));
+    localStorage.setItem(keyHere(KEY_PREFIX + userId), String(until));
   } catch {
     // Storage unavailable: the in-memory snooze still lasts until page reload.
   }

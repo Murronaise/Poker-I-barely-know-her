@@ -1,6 +1,8 @@
 // Client-side persistence layer for player data and avatar positioning.
 // Used as a graceful fallback when Supabase isn't configured.
 
+import { keyHere } from "@/lib/groups/kept";
+
 export type StoredPlayer = {
   name: string;
   avatarUrl?: string | null;
@@ -34,7 +36,7 @@ export const defaultAvatarPosition: AvatarPosition = { x: 50, y: 50, scale: 1 };
 const readJSON = <T,>(key: string, fallback: T): T => {
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = window.localStorage.getItem(keyHere(key));
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -45,7 +47,7 @@ const readJSON = <T,>(key: string, fallback: T): T => {
 const writeJSON = (key: string, value: unknown) => {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    window.localStorage.setItem(keyHere(key), JSON.stringify(value));
   } catch {
     // ignore quota / private mode failures
   }
@@ -92,7 +94,7 @@ export function setAvatarPosition(name: string, pos: AvatarPosition) {
 export function getVenue(): string {
   if (typeof window === "undefined") return DEFAULT_VENUE;
   try {
-    return window.localStorage.getItem(VENUE_KEY) || DEFAULT_VENUE;
+    return window.localStorage.getItem(keyHere(VENUE_KEY)) || DEFAULT_VENUE;
   } catch {
     return DEFAULT_VENUE;
   }
@@ -102,7 +104,7 @@ export function setVenue(venue: string) {
   if (typeof window === "undefined") return;
   try {
     const trimmed = venue.trim() || DEFAULT_VENUE;
-    window.localStorage.setItem(VENUE_KEY, trimmed);
+    window.localStorage.setItem(keyHere(VENUE_KEY), trimmed);
   } catch {
     // ignore
   }

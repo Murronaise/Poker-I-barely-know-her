@@ -50,12 +50,13 @@ async function makeLogin(sb: SupabaseClient, name: string): Promise<{ email: str
 
 /**
  * The login a player's votes go under, making one if they haven't got one, so a
- * host can answer for them. Nobody's in it until they use a link of their own.
+ * host can answer for them (null if it can't). Nobody's in it until they use a link of their own.
  */
-export async function loginToAnswerFor(sb: SupabaseClient, name: string): Promise<{ userId: string; playerName: string }> {
+export async function loginToAnswerFor(sb: SupabaseClient, name: string, logins: SupabaseClient | null = sb): Promise<{ userId: string; playerName: string } | null> {
   const account = await findAccount(sb, name);
   if (account) return { userId: account.user_id, playerName: account.player_name };
-  const made = await makeLogin(sb, name);
+  if (!logins) return null;
+  const made = await makeLogin(logins, name);
   if (made.userId && !made.problem) return { userId: made.userId, playerName: name };
   // Names are only used once, so someone else may have made it a moment ago.
   const theirs = await findAccount(sb, name);

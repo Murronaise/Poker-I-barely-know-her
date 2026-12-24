@@ -29,7 +29,7 @@ import {
   todayIsoLondon,
 } from "@/lib/push-sends";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { createGroupClient } from "@/lib/groups/service";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
@@ -177,16 +177,9 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
 // Y = total row count of `users` (an account, not the player roster — only
 // someone with an actual account can hold a push subscription).
 //
-// `sb` (the cookie-bound admin session) can read every `users` row under its
-// own RLS ("select own or admin"), but push_tokens/web_push_subscriptions
-// only grant SELECT on a user's own row — there is no admin-read-all policy
-// for either (see supabase/migrations/create_web_push_subscriptions.sql),
-// so reading every row needs the service-role client, same as the reminder
-// senders (src/lib/push.ts, src/lib/web-push.ts). This is read-only and
-// touches no other table.
 
-export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
-  const status = await loadAdminAlertsStatus(sb);
+export async function AlertsSection({ groupId }: { groupId: string }) {
+  const status = await loadAdminAlertsStatus(groupId);
   if (!status) {
     return (
       <div className="mb-8">
@@ -213,9 +206,7 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
 // here is expected, not a bug — show a neutral "not yet tracked" note
 // instead of the usual CardError, and never crash the admin page over it.
 //
-// Read via the service-role client: RLS on `cron_runs` is admin-read-only
-// at the DB level, and this mirrors AlertsSection's reasoning above for an
-// admin-only read that the cookie-bound client has no special access to.
+// They're the whole app's jobs, so only its owner sees them, here and in the database.
 
 const CRON_JOBS: { job: string; label: string }[] = [
   { job: "poll-housekeeping", label: "Locking in nights, and reminders" },
@@ -225,10 +216,9 @@ const CRON_JOBS: { job: string; label: string }[] = [
 
 type CronRunRow = { job: string; last_run_at: string; ok: boolean; error: string | null };
 
-async function loadCronRuns(): Promise<CronRunRow[] | null | "missing"> {
+async function loadCronRuns(sb: SupabaseClient): Promise<CronRunRow[] | null | "missing"> {
   try {
-    const service = createSupabaseServiceClient();
-    const { data, error } = await service.from("cron_runs").select("job, last_run_at, ok, error");
+    const { data, error } = await sb.from("cron_runs").select("job, last_run_at, ok, error");
     if (error) {
       // 42P01 = undefined_table — the migration hasn't been applied yet in
       // this environment. That's an expected state, not a failure.
@@ -243,10 +233,10 @@ async function loadCronRuns(): Promise<CronRunRow[] | null | "missing"> {
   }
 }
 
-export async function CronStatusSection() {
+export async function CronStatusSection({ sb }: { sb: SupabaseClient }) {
   const title = "Automatic jobs";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
-  const rows = await loadCronRuns();
+  const rows = await loadCronRuns(sb);
 
   if (rows === null) {
     return (
@@ -317,9 +307,9 @@ function fmtDate(iso: string): string {
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
-async function loadNextPollTile(): Promise<PollTile | null | "error"> {
+async function loadNextPollTile(groupId: string): Promise<PollTile | null | "error"> {
   try {
-    const result = await fetchPollTiles();
+    const result = await fetchPollTiles(createGroupClient(groupId));
     if (!result.ok) return "error";
     return result.tiles[0] ?? null;
   } catch {
@@ -327,10 +317,10 @@ async function loadNextPollTile(): Promise<PollTile | null | "error"> {
   }
 }
 
-export async function PollCard() {
+export async function PollCard({ groupId }: { groupId: string }) {
   const title = "Poll";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
-  const tile = await loadNextPollTile();
+  const tile = await loadNextPollTile(groupId);
   if (tile === "error") return <CardError title={title} icon={CalendarDays} tone={tone} />;
   if (!tile) {
     return (

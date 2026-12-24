@@ -11,19 +11,23 @@
 // lifecycle (NavBar on landing on a live game URL, LiveGameBoard when a
 // game actually ends).
 
+import { inGroup, isGroupCode } from "@/lib/groups/address";
+import { codeHere } from "@/lib/groups/here";
+
+// One for the whole phone, whichever group it was in: `id|started|group`.
 const KEY = "offlineResumeLiveGameId";
 // Same reasoning as live-game-store.ts's STALE_AFTER_MS: long enough to
 // cover a realistic single session (including a midnight rollover), short
 // enough that an abandoned game eventually stops being offered.
 const STALE_AFTER_MS = 18 * 60 * 60 * 1000;
 
-function parse(stored: string | null): { id: string; startedAt: number } | null {
+function parse(stored: string | null): { id: string; startedAt: number; code: string | null } | null {
   if (!stored) return null;
-  const [id, raw] = stored.split("|");
+  const [id, raw, code] = stored.split("|");
   if (!id) return null;
   const startedAt = Number(raw);
   if (!Number.isFinite(startedAt) || startedAt <= 0) return null;
-  return { id, startedAt };
+  return { id, startedAt, code: isGroupCode(code) ? code : null };
 }
 
 function isStale(startedAt: number): boolean {
@@ -40,7 +44,7 @@ export function setOfflineResumeGameId(id: string): void {
   try {
     const existing = parse(localStorage.getItem(KEY));
     const startedAt = existing?.id === id ? existing.startedAt : Date.now();
-    localStorage.setItem(KEY, `${id}|${startedAt}`);
+    localStorage.setItem(KEY, [id, startedAt, codeHere()].filter((x) => x !== null).join("|"));
   } catch {
     // Quota / private mode — nothing to fall back to here, just drop it.
   }
@@ -56,8 +60,8 @@ export function clearOfflineResumeGameId(): void {
   }
 }
 
-/** Imperative read — returns the id only if it's still inside the window. */
-export function getOfflineResumeGameIdIfFresh(): string | null {
+/** The table that was open, if it's still inside the window. */
+function fresh(): { id: string; code: string | null } | null {
   if (typeof window === "undefined") return null;
   try {
     const parsed = parse(localStorage.getItem(KEY));
@@ -66,8 +70,16 @@ export function getOfflineResumeGameIdIfFresh(): string | null {
       localStorage.removeItem(KEY);
       return null;
     }
-    return parsed.id;
+    return parsed;
   } catch {
     return null;
   }
+}
+
+export const getOfflineResumeGameIdIfFresh = (): string | null => fresh()?.id ?? null;
+
+/** Where that table is, in its own group. */
+export function getOfflineResumePath(): string | null {
+  const table = fresh();
+  return table && inGroup(table.code, `/games/${encodeURIComponent(table.id)}`);
 }

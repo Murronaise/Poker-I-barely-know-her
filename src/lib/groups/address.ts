@@ -7,8 +7,11 @@ export const GROUP_HEADER = "x-poker-group";
 
 const CODE = /^[A-Za-z0-9_-]{8,64}$/;
 const IN_GROUP = /^\/g\/([^/?#]*)(?=[/?#]|$)/;
-/** Pages about one group. The rest (your account, logging in, What's New) are the same whichever you're in. */
-const GROUP_PAGE = /^\/(games|stats|leaderboards|rivals|players|profile|recap|admin|api)(?=[/?#]|$)|^\/(?=[?#]|$)/;
+/**
+ * Pages about one group. The rest (your account, logging in, What's New, the app's own inbox) are the same
+ * whichever you're in. So is a TV's link: nobody's logged in on a TV, and its key says which night.
+ */
+const GROUP_PAGE = /^\/(?!games\/[^/?#]+\/tv(?=[/?#]|$)|admin\/(?:feedback|visits)(?=[/?#]|$))(games|stats|leaderboards|rivals|players|profile|recap|admin|api)(?=[/?#]|$)|^\/(?=[?#]|$)/;
 
 export const isGroupCode = (code: string | null | undefined): code is string => !!code && CODE.test(code);
 

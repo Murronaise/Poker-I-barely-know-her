@@ -2,6 +2,7 @@
 // "Same as last time" can refill the form in one tap. Per-browser only.
 
 import { parseScheduleConfig, type ScheduleConfig } from "./blind-schedule";
+import { keyHere } from "@/lib/groups/kept";
 
 export type LastGameSetup = {
   players: string[];
@@ -22,7 +23,7 @@ const KEY = "pt:lastGameSetup";
 export function getLastGameSetup(): LastGameSetup | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(keyHere(KEY));
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<LastGameSetup>;
     if (
@@ -55,7 +56,7 @@ export function getLastGameSetup(): LastGameSetup | null {
 export function saveLastGameSetup(setup: LastGameSetup): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(setup));
+    window.localStorage.setItem(keyHere(KEY), JSON.stringify(setup));
   } catch {
     // ignore quota / private mode
   }

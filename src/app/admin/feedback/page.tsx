@@ -2,10 +2,7 @@
 // feedback", newest first, with who sent it, a five-step status toggle and, for
 // planned / in-progress items, the public note shown on What's New.
 
-import { redirect } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdminDb } from "@/lib/auth";
 import BackLink from "@/components/BackLink";
 import AdminFeedbackList from "@/components/admin/AdminFeedbackList";
 import {
@@ -14,6 +11,7 @@ import {
   isMissingFeedbackTable,
   type FeedbackRow,
 } from "@/lib/feedback";
+import { ownerPage } from "@/lib/groups/page";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +28,7 @@ type DbRow = {
 };
 
 export default async function AdminFeedbackPage() {
-  const sb = await createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/feedback");
+  const { sb } = await ownerPage("/admin/feedback");
 
   // Row-level security limits this read to admins as well.
   const read = (columns: string) =>

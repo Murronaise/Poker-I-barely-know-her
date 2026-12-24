@@ -11,10 +11,8 @@
 // Y = how many people are on the app: every account that's been used at least
 // once (only someone who's been in can turn alerts on).
 
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { reachablePushUserIds } from "@/lib/push-sends";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { unusedLogins } from "@/lib/unused-logins";
+import { createGroupClient, loginsNeverUsed } from "@/lib/groups/service";
 
 export type AdminAlertsUser = {
   userId: string;
@@ -28,23 +26,17 @@ export type AdminAlertsStatus = {
   users: AdminAlertsUser[];
 };
 
-/**
- * `sb` (the cookie-bound admin session) can read every `users` row under its
- * own RLS ("select own or admin"), but push_tokens/web_push_subscriptions
- * only grant SELECT on a user's own row — there is no admin-read-all policy
- * for either, so reading every row needs the service-role client, same as
- * the reminder senders. This is read-only and touches no other table.
- */
-export async function loadAdminAlertsStatus(sb: SupabaseClient): Promise<AdminAlertsStatus | null> {
+/** For one group's hosts. Nobody can read other people's alert settings with their own login, so the server does. */
+export async function loadAdminAlertsStatus(groupId: string): Promise<AdminAlertsStatus | null> {
   try {
+    const sb = createGroupClient(groupId);
     const { data: users, error: usersErr } = await sb
       .from("users")
       .select("user_id, player_name")
       .order("player_name", { ascending: true });
     if (usersErr) return null;
 
-    const service = createSupabaseServiceClient();
-    const [reachable, unused] = await Promise.all([reachablePushUserIds(service), unusedLogins(service)]);
+    const [reachable, unused] = await Promise.all([reachablePushUserIds(sb), loginsNeverUsed()]);
     const onIds = new Set(reachable);
     const rows = ((users ?? []) as { user_id: string; player_name: string }[]).filter((u) => onIds.has(u.user_id) || !unused.has(u.user_id));
 

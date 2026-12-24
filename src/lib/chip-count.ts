@@ -1,4 +1,5 @@
 import { formatMoneyPence } from "./money";
+import { keyHere } from "@/lib/groups/kept";
 
 // Chip counting at cash-out. The host enters each player's chips by colour
 // and the £ cash-out is worked out from the game's chip values. The chip set
@@ -107,7 +108,7 @@ export function parseChipCountState(value: unknown): ChipCountState | null {
 /** Whether this device has a chip set of its own yet. */
 export function hasRememberedChipSet(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== null;
+    return localStorage.getItem(keyHere(STORAGE_KEY)) !== null;
   } catch {
     return false;
   }
@@ -117,7 +118,7 @@ export function hasRememberedChipSet(): boolean {
 export function loadRememberedChipSet(): ChipDenom[] {
   if (typeof window === "undefined") return DEFAULT_CHIP_SET;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(keyHere(STORAGE_KEY));
     if (!raw) return DEFAULT_CHIP_SET;
     return parseChipSet(JSON.parse(raw)) ?? DEFAULT_CHIP_SET;
   } catch {
@@ -128,7 +129,7 @@ export function loadRememberedChipSet(): ChipDenom[] {
 export function rememberChipSet(set: ChipDenom[]): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(set));
+    localStorage.setItem(keyHere(STORAGE_KEY), JSON.stringify(set));
   } catch {
     // Private mode / quota: the game still has its own copy.
   }

@@ -2,17 +2,16 @@
 // account — the logic behind POST /api/admin/roles, kept separate from the
 // route so it can be unit-tested with a fake Supabase client.
 //
-// Where the flag lives: `public.users.is_admin`. Players can't change it from
-// the browser (the RLS update policy pins it, and column-level UPDATE grants
-// leave it out), so the write uses the service-role client AFTER the route
-// has confirmed the caller is already an admin.
+// Reads go by the group (its `users` view, and group_members for who started
+// it). Where the flag's kept, and so how it's changed, is in groups/roles.ts.
 //
 // The footgun this guards against is locking the owner out of admin:
 //   1. You can't change your OWN flag from here. Without this, one slip on
 //      "Remove admin" on your own row and nobody could fix it without SQL.
 //   2. The last remaining admin can never be demoted (belt and braces — rule 1
 //      already makes it impossible for a lone admin, but the check is cheap).
-//   3. After a demotion we re-count admins. If two admins demoted each other at
+//   3. Whoever's the group's host can't be demoted by a co-host.
+//   4. After a demotion we re-count admins. If two admins demoted each other at
 //      the same instant and left zero, the demotion is rolled back.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -23,6 +22,7 @@ export const ROLE_SELF_BLOCKED =
   "You can't take your own access away, so you don't lock yourself out. Ask another co-host to do it.";
 export const ROLE_LAST_ADMIN_BLOCKED =
   "They're the only host left. Make someone else a co-host first.";
+export const ROLE_HOST_BLOCKED = "They're the host of this group, so that can't be taken away.";
 export const ROLE_GENERIC_FAILURE = "Couldn't change that player's access. Nothing was changed.";
 
 export type RoleChangeResult =
@@ -48,12 +48,13 @@ async function countAdmins(sb: SupabaseClient): Promise<number | null> {
 
 /**
  * Applies the change. `caller` must already have been verified as an admin by
- * the route; `sb` must be the service-role client.
+ * the route; `sb` is the group's own client.
  */
 export async function changeAdminRole(
   sb: SupabaseClient,
   caller: { id: string },
   change: RoleChange,
+  set: (userId: string, cohost: boolean) => Promise<{ changed: boolean; failed: boolean }>,
 ): Promise<RoleChangeResult> {
   const fail = (status: number, error: string): RoleChangeResult => ({ ok: false, status, error });
 
@@ -73,6 +74,9 @@ export async function changeAdminRole(
   }
 
   if (!change.makeAdmin) {
+    const place = await sb.from("group_members").select("role").eq("user_id", change.userId).maybeSingle();
+    if (place.error) return fail(500, ROLE_GENERIC_FAILURE);
+    if (place.data?.role === "host") return fail(403, ROLE_HOST_BLOCKED);
     const before = await countAdmins(sb);
     if (before === null) return fail(500, ROLE_GENERIC_FAILURE);
     if (before <= 1) return fail(409, ROLE_LAST_ADMIN_BLOCKED);
@@ -80,21 +84,16 @@ export async function changeAdminRole(
 
   // Only flip the row if it's still in the state we just read, so two admins
   // acting at once can't both "win".
-  const { data: updated, error: updateError } = await sb
-    .from("users")
-    .update({ is_admin: change.makeAdmin })
-    .eq("user_id", change.userId)
-    .eq("is_admin", !change.makeAdmin)
-    .select("user_id");
-  if (updateError) return fail(500, ROLE_GENERIC_FAILURE);
-  if (!updated || updated.length === 0) {
+  const { changed, failed } = await set(change.userId, change.makeAdmin);
+  if (failed) return fail(500, ROLE_GENERIC_FAILURE);
+  if (!changed) {
     return { ok: true, isAdmin: change.makeAdmin, playerName, unchanged: true };
   }
 
   if (!change.makeAdmin) {
     const after = await countAdmins(sb);
     if (after === 0) {
-      await sb.from("users").update({ is_admin: true }).eq("user_id", change.userId);
+      await set(change.userId, true);
       return fail(409, ROLE_LAST_ADMIN_BLOCKED);
     }
   }

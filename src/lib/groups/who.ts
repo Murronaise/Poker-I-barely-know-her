@@ -89,6 +89,13 @@ export async function requireMember(signedOut = "Log in first."): Promise<Who | 
   }
 }
 
+/** Whoever runs the app itself: they started the first group. Being its co-host isn't enough. */
+export async function ownsTheApp(userId: string): Promise<boolean> {
+  const { data, error } = await createGroupClient(GROUP_ONE).from("groups").select("created_by").eq("id", GROUP_ONE).maybeSingle();
+  if (error) throw error;
+  return data?.created_by === userId;
+}
+
 export async function requireHost(playersSee = "Only a host can do that.", signedOut?: string): Promise<Who | Refused> {
   const who = await requireMember(signedOut);
   if (who.no) return who;

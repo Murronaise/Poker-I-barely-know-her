@@ -8,7 +8,6 @@
 // Loading never throws.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { AUTO_CONFIRM_WINDOW_DAYS } from "@/lib/auto-confirm";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 
@@ -57,11 +56,10 @@ export type AutoConfirmSettingsLoad = {
   available: boolean;
 };
 
-/** Reads the saved settings (service-role client; pass one in or let it make one). */
-export async function loadAutoConfirmSettingsStatus(sb?: SupabaseClient): Promise<AutoConfirmSettingsLoad> {
+/** Reads one group's saved settings, with the server's client for that group. */
+export async function loadAutoConfirmSettingsStatus(sb: SupabaseClient): Promise<AutoConfirmSettingsLoad> {
   try {
-    const client = sb ?? createSupabaseServiceClient();
-    const { data, error } = await client
+    const { data, error } = await sb
       .from("app_settings")
       .select("value")
       .eq("key", AUTO_CONFIRM_SETTINGS_KEY)
@@ -77,7 +75,7 @@ export async function loadAutoConfirmSettingsStatus(sb?: SupabaseClient): Promis
   }
 }
 
-export async function loadAutoConfirmSettings(sb?: SupabaseClient): Promise<AutoConfirmSettings> {
+export async function loadAutoConfirmSettings(sb: SupabaseClient): Promise<AutoConfirmSettings> {
   return (await loadAutoConfirmSettingsStatus(sb)).settings;
 }
 

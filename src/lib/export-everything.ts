@@ -242,12 +242,15 @@ export function backupFileName(now: Date = new Date()): string {
  */
 export async function buildBackupZip(
   sb: SupabaseClient,
-  options: { avatars?: boolean; avatarLimits?: AvatarLimits } = {},
+  options: { avatars?: boolean; avatarLimits?: AvatarLimits; feedback?: SupabaseClient | null } = {},
 ): Promise<Buffer> {
   const zip = new JSZip();
   const missing: string[] = [];
   for (const table of BACKUP_TABLES) {
-    const rows = await fetchAllRows(sb, table);
+    // What people have sent in is for the app's owner, not a group's hosts.
+    const from = table === "feedback" && options.feedback !== undefined ? options.feedback : sb;
+    if (!from) continue;
+    const rows = await fetchAllRows(from, table);
     if (rows === null) missing.push(table);
     else zip.file(`${table}.csv`, rowsToCsv(rows));
   }

@@ -8,9 +8,9 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "../supabase/server";
 import { createSupabaseServiceClient } from "../supabase/service";
-import { isGroupCode } from "./address";
-import { createGroupClient } from "./service";
-import type { Group } from "./who";
+import { inGroup, isGroupCode } from "./address";
+import { createGroupClient, GROUP_ONE } from "./service";
+import { ownsTheApp, type Group } from "./who";
 
 export const groupPage = cache(async (code: string): Promise<Group> => {
   if (!isGroupCode(code)) notFound();
@@ -26,3 +26,35 @@ export const groupPage = cache(async (code: string): Promise<Group> => {
   if (!member) notFound();
   return { id: group.id, name: group.name };
 });
+
+/** Somebody who can't be here: to log in if they haven't, or that group's Home if they have. */
+async function turnAway(groupId: string, path: string, loggedIn: boolean): Promise<never> {
+  let code: string | null = null;
+  if (groupId !== GROUP_ONE) {
+    const { data, error } = await createGroupClient(groupId).from("groups").select("link_code").eq("id", groupId).maybeSingle();
+    if (error) throw error;
+    code = data?.link_code ?? null;
+  }
+  const home = path.startsWith("/games/") ? "/games" : path.startsWith("/players/") ? "/players" : "/";
+  redirect(loggedIn ? inGroup(code, home) : `/login?message=login-required&next=${encodeURIComponent(inGroup(code, path))}`);
+}
+
+/**
+ * The door on a page only a host or co-host of this group can open. `path` is
+ * the page's short address. The database's own rules check again.
+ */
+export async function hostPage(groupId: string, path: string) {
+  const sb = await createSupabaseServerClient(groupId);
+  const { data } = await sb.auth.getUser();
+  if (!data.user) return turnAway(groupId, path, false);
+  const { data: member, error } = await createGroupClient(groupId).from("group_members").select("role").eq("user_id", data.user.id).is("left_at", null).maybeSingle();
+  if (error) throw error;
+  if (member?.role !== "host" && member?.role !== "cohost") return turnAway(groupId, path, true);
+  return { sb, user: data.user };
+}
+
+/** The door on the pages about the whole app: what people have sent in, and who's opened it. */
+export async function ownerPage(path: string) {
+  const host = await hostPage(GROUP_ONE, path);
+  return (await ownsTheApp(host.user.id)) ? host : turnAway(GROUP_ONE, path, true);
+}

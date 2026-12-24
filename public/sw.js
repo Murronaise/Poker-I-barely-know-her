@@ -25,6 +25,10 @@ const CACHE_VERSION = "poker-tracker-v7";
 // The host's "Start a game" and live table, for nights with no signal. Only made
 // when the page asks (KEEP_TABLE, src/lib/no-signal.ts), and wiped at log out.
 const TABLE_CACHE = "poker-table-v1";
+// Each other group has one of its own, named after its code.
+const GROUP_CODE = /^[A-Za-z0-9_-]{8,64}$/;
+const tableCache = (code) => (code ? `${TABLE_CACHE}:${code}` : TABLE_CACHE);
+const isTableCache = (name) => name === TABLE_CACHE || name.startsWith(`${TABLE_CACHE}:`);
 const CREATE_URL = "/games/create";
 // Any game's table does for all of them: the page reads which game it is from the address.
 const TABLE_URL = "/games/no-signal";
@@ -118,7 +122,7 @@ self.addEventListener("activate", (event) => {
       // megabytes of dead assets after every deploy.
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_VERSION && k !== TABLE_CACHE).map((k) => caches.delete(k)),
+        keys.filter((k) => k !== CACHE_VERSION && !isTableCache(k)).map((k) => caches.delete(k)),
       );
       // Navigation preload starts the page request while this worker boots,
       // so routing navigations through it doesn't make them slower.
@@ -136,10 +140,12 @@ self.addEventListener("message", (event) => {
   if (data === "SKIP_WAITING" || (data && data.type === "SKIP_WAITING")) {
     self.skipWaiting();
   }
-  if (data && data.type === "FORGET_TABLE") event.waitUntil(caches.delete(TABLE_CACHE));
+  if (data && data.type === "FORGET_TABLE") {
+    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isTableCache).map((k) => caches.delete(k)))));
+  }
   if (data && data.type === "KEEP_TABLE") {
     event.waitUntil(
-      keepTable().then(
+      keepTable(typeof data.group === "string" && GROUP_CODE.test(data.group) ? data.group : null).then(
         (ok) => event.ports[0] && event.ports[0].postMessage({ ok }),
         () => event.ports[0] && event.ports[0].postMessage({ ok: false }),
       ),
@@ -149,16 +155,17 @@ self.addEventListener("message", (event) => {
 
 // Both pages and every build file they can lead to, however deep. Nothing the
 // phone already has is fetched again: a build file's name changes if it does.
-async function keepTable() {
+async function keepTable(code) {
+  const start = code ? `/g/${code}` : "";
   const pages = await Promise.all(
-    [CREATE_URL, TABLE_URL].map(async (url) => {
+    [start + CREATE_URL, start + TABLE_URL].map(async (url) => {
       const res = await fetch(new Request(url, { cache: "reload", credentials: "same-origin" }));
       // Sent somewhere else (logged out, or not a host): there's nothing to keep.
       if (!res.ok || res.redirected) throw new Error("not for this person");
       return [url, res, await res.clone().text()];
     }),
   );
-  const cache = await caches.open(TABLE_CACHE);
+  const cache = await caches.open(tableCache(code));
   const wanted = new Set();
   let next = pages.flatMap((p) => offlineAssetUrls(p[2]));
   while (next.length > 0 && wanted.size < MAX_TABLE_FILES) {
@@ -193,11 +200,12 @@ async function keepTable() {
 
 /** The kept page for this address, if there is one. */
 async function keptPage(url) {
-  const match = url.pathname.match(/^\/games\/([^/]+)\/?$/);
+  const match = url.pathname.match(/^(\/g\/([^/]+))?\/games\/([^/]+)\/?$/);
   if (!match) return null;
-  if (match[1] !== "create" && NOT_A_TABLE.has(match[1])) return null;
-  const cache = await caches.open(TABLE_CACHE);
-  return (await cache.match(match[1] === "create" ? CREATE_URL : TABLE_URL)) || null;
+  const [, start = "", code, page] = match;
+  if (code !== undefined && !GROUP_CODE.test(code)) return null;
+  if (page !== "create" && NOT_A_TABLE.has(page)) return null;
+  return (await caches.match(start + (page === "create" ? CREATE_URL : TABLE_URL), { cacheName: tableCache(code) })) || null;
 }
 
 async function networkFirstNavigation(event) {

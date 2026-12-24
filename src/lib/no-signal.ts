@@ -5,6 +5,9 @@
 // without a connection. This is the page's side of that, plus the few lists
 // those pages need. The night itself is kept by live-game-store.ts.
 
+import { codeHere } from "@/lib/groups/here";
+import { keyHere } from "@/lib/groups/kept";
+
 const MARK = "tableKeptAt";
 const LIST = "noSignal:";
 /** How long before the copy's made again, so it doesn't fall far behind the site. */
@@ -21,24 +24,24 @@ const read = (key: string): string | null => {
 /** Hosts only: have the phone keep a copy, if it hasn't lately. Never holds anything up. */
 export function keepTableOnPhone(): void {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || navigator.onLine === false) return;
-  if (Date.now() - Number(read(MARK) ?? 0) < REFRESH_AFTER_MS) return;
+  if (Date.now() - Number(read(keyHere(MARK)) ?? 0) < REFRESH_AFTER_MS) return;
   void navigator.serviceWorker.ready.then((reg) => {
     const answer = new MessageChannel();
     answer.port1.onmessage = (e) => {
       try {
-        if (e.data?.ok) localStorage.setItem(MARK, String(Date.now()));
+        if (e.data?.ok) localStorage.setItem(keyHere(MARK), String(Date.now()));
       } catch {
         /* storage is off: it's just made again next time */
       }
     };
-    reg.active?.postMessage({ type: "KEEP_TABLE" }, [answer.port2]);
+    reg.active?.postMessage({ type: "KEEP_TABLE", group: codeHere() }, [answer.port2]);
   });
 }
 
 /** Logged out: take it all off this phone. */
 export function forgetTableOnPhone(): void {
   try {
-    for (const key of Object.keys(localStorage)) if (key === MARK || key.startsWith(LIST)) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) if (key.startsWith(MARK) || key.startsWith(LIST)) localStorage.removeItem(key);
   } catch {
     /* nothing kept */
   }
@@ -46,12 +49,12 @@ export function forgetTableOnPhone(): void {
   navigator.serviceWorker.controller?.postMessage({ type: "FORGET_TABLE" });
 }
 
-export const isTableOnPhone = (): boolean => read(MARK) !== null;
+export const isTableOnPhone = (): boolean => read(keyHere(MARK)) !== null;
 
 /** Remember a list for a night with no signal. */
 export function keepList<T>(name: string, value: T): T {
   try {
-    localStorage.setItem(LIST + name, JSON.stringify(value));
+    localStorage.setItem(keyHere(LIST + name), JSON.stringify(value));
   } catch {
     /* full, or storage is off */
   }
@@ -60,7 +63,7 @@ export function keepList<T>(name: string, value: T): T {
 
 export function keptList<T>(name: string, otherwise: T): T {
   try {
-    const raw = read(LIST + name);
+    const raw = read(keyHere(LIST + name));
     return raw === null ? otherwise : (JSON.parse(raw) as T);
   } catch {
     return otherwise;

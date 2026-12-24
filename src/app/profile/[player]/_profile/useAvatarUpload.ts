@@ -16,6 +16,7 @@ import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DEFAULT_CROP, photoFileName, pickedPhotoProblem, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { getStoredPlayers, setAvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
+import { savePlayerPhoto } from "@/lib/player-card";
 
 export function useAvatarUpload(params: {
   playerName: string;
@@ -151,9 +152,7 @@ export function useAvatarUpload(params: {
       }
 
       const { data } = sb.storage.from("avatars").getPublicUrl(fileName);
-      const { error: upsertError } = await sb
-        .from("players")
-        .upsert({ name: playerName, avatar_url: data.publicUrl }, { onConflict: "name" });
+      const upsertError = await savePlayerPhoto(sb, playerName, data.publicUrl);
       clearPlayerAvatarsCache();
       void refreshSharedDataSafely();
       if (upsertError) {

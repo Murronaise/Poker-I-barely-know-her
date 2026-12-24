@@ -50,6 +50,8 @@ type Refused = { ok: false; status: number; error: string };
 export async function saveAnswers(
   sb: SupabaseClient,
   { playerName, hostId, changes, today }: { playerName: string; hostId: string; changes: AnswerChange[]; today: string },
+  /** Makes logins. Without it, only people who've got one can be answered for. */
+  logins: SupabaseClient | null = sb,
 ): Promise<Saved | Refused> {
   const ids = changes.map((c) => c.optionId);
   const found = await sb.from("poll_options").select("id, poll_id, game_date").in("id", ids);
@@ -58,7 +60,9 @@ export async function saveAnswers(
   if (nights.size !== ids.length) return { ok: false, status: 404, error: "That night isn't in the calendar any more." };
   if ([...nights.values()].some((n) => n.game_date < today)) return { ok: false, status: 410, error: "That night's already been." };
 
-  const { userId, playerName: name } = await loginToAnswerFor(sb, playerName);
+  const theirs = await loginToAnswerFor(sb, playerName, logins);
+  if (!theirs) return { ok: false, status: 409, error: `${playerName} needs to be on the app before you can answer for them.` };
+  const { userId, playerName: name } = theirs;
   const votes = await sb.from("rsvps").select("*").eq("user_id", userId).in("poll_option_id", ids);
   if (votes.error) throw new Error(`reading their votes failed: ${votes.error.message}`);
   const there = new Map((votes.data as Rsvp[]).map((r) => [r.poll_option_id, r]));

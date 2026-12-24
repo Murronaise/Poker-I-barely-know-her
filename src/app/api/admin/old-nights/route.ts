@@ -9,13 +9,12 @@
 // { ok: false, sameDay: true } until it's asked for again with `sure: true`.
 
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminDb } from "@/lib/auth";
 import { isGameSaved, saveOldNight } from "@/lib/games-db";
 import { gameDateKey } from "@/lib/format";
 import { paidTicks, readOldNight } from "@/lib/old-night";
 import { plainError } from "@/lib/plain-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { requireHost } from "@/lib/groups/who";
 
 export const dynamic = "force-dynamic";
 
@@ -23,16 +22,14 @@ const fail = (status: number, error: string, extra: object = {}) => NextResponse
 const DAY = 86_400_000;
 
 export async function POST(req: NextRequest) {
-  const host = await createSupabaseServerClient();
-  const { data: auth } = await host.auth.getUser();
-  if (!auth.user) return fail(401, "Log in first.");
-  if (!(await isAdminDb(host, auth.user.email))) return fail(403, "Only a host can add a night.");
+  const who = await requireHost("Only a host can add a night.");
+  if (who.no) return who.no;
+  const { sb } = who;
 
   const body = await req.json().catch(() => null);
   const night = readOldNight(body, new Date());
   if ("problem" in night) return fail(400, night.problem);
 
-  const sb = createSupabaseServiceClient();
   const already = await isGameSaved(sb, night.id);
   if (already === null) return fail(503, "Couldn't check your nights. Try again.");
   // Saved the first time, but the answer never got back to the phone.
@@ -45,14 +42,14 @@ export async function POST(req: NextRequest) {
     if ((data ?? []).some((g) => gameDateKey(g.played_at as string) === night.date)) return fail(409, "There's already a night on that date.", { sameDay: true });
   }
 
-  const ticks = night.paidUp ? paidTicks(night).map((t) => ({ ...t, game_id: night.id, settled_by: auth.user.id })) : [];
+  const ticks = night.paidUp ? paidTicks(night).map((t) => ({ ...t, game_id: night.id, settled_by: who.userId })) : [];
   try {
     if (ticks.length > 0) {
       const { error } = await sb.from("game_settlements").upsert(ticks, { onConflict: "game_id,player_key" });
       if (error) throw error;
     }
     // As the host, not the server: the database checks for itself that they're allowed.
-    await saveOldNight(host, night);
+    await saveOldNight(await createSupabaseServerClient(who.group.id), night);
   } catch (err) {
     console.error("[old-nights] didn't save", err);
     // Only when it's certain the night isn't there, or its ticks would go missing.
