@@ -38,7 +38,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
 (`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
 applied the app works as before and doesn't offer them. Order: apply the change, then push. Rules are in `points-night.ts`, storage in
 `points-nights-db.ts`, the table in `_live/PointsBoard.tsx`, the night's page at `/games/points/<id>`. They count towards Top of the
-League and Part of the Furniture; badges and the recap story don't know about them. The `table-tools` branch has its own
+League and Part of the Furniture; badges don't know about them. The `table-tools` branch has its own
 "cash or tournament" picker, so join the two when it's merged (`useBlindScheduleTimer`'s `blindWords` is the same in both).
 **Also in 2.12.218, none of it needing the database change:**
 - What's New rewritten, and the host pages in plain words. Poll answers always save (`656b1f5`).

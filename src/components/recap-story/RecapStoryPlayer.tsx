@@ -9,7 +9,7 @@ import { usePreviousPath } from "@/lib/nav-history";
 import type { RecapStory } from "@/lib/recap-story";
 import { shareImage } from "@/lib/share-image";
 import StoryPlayer, { type Slide } from "./StoryPlayer";
-import { AwardSlide, CoverSlide, MoneySlide, PodiumSlide, YourYearSlide, photoSrc, type Photos } from "./slides";
+import { AWARD_COLOR, AwardSlide, CoverSlide, MoneySlide, PodiumSlide, PointsSlide, YourYearSlide, photoSrc, type Photos } from "./slides";
 import styles from "./story.module.css";
 
 /**
@@ -28,8 +28,16 @@ export default function RecapStoryPlayer({ story, photos }: { story: RecapStory;
       id: a.id,
       ms: 7600,
       photo: photoSrc(photos, a.player, 828),
-      node: <AwardSlide award={a} photos={photos} />,
+      node: <AwardSlide award={a} photos={photos} color={AWARD_COLOR[a.id]} />,
     })),
+    ...(story.points
+      ? [{
+          id: "points",
+          ms: 7600,
+          photo: photoSrc(photos, story.points.best[0], 828),
+          node: <PointsSlide points={story.points} photos={photos} />,
+        }]
+      : []),
     ...(myYear
       ? [{
           id: "you",

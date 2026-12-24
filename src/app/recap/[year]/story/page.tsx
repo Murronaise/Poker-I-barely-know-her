@@ -20,15 +20,15 @@ export default async function RecapStoryPage({ params }: Props) {
   const year = /^\d{4}$/.test(yearParam) ? Number(yearParam) : NaN;
   if (!(year >= 2000 && year <= 2100)) notFound();
 
-  const { statGames, avatarMap } = await getSharedData();
-  const story = buildRecapStory(statGames, year, new Date());
+  const { statGames, pointsNights, avatarMap } = await getSharedData();
+  const story = buildRecapStory(statGames, year, new Date(), pointsNights);
   if (!story) notFound();
 
   const urlByLower = new Map(Object.entries(avatarMap).map(([name, url]) => [name.toLowerCase(), url]));
   const photos: Record<string, string> = {};
-  for (const p of story.players) {
-    const url = urlByLower.get(p.name.toLowerCase());
-    if (url) photos[p.name.toLowerCase()] = url;
+  for (const name of [...story.players.map((p) => p.name), ...(story.points?.best ?? [])]) {
+    const url = urlByLower.get(name.toLowerCase());
+    if (url) photos[name.toLowerCase()] = url;
   }
 
   return <RecapStoryPlayer story={story} photos={photos} />;
