@@ -1,8 +1,8 @@
 "use client";
 
-// Pay-winners list. One card per winner: total still owed, a "Pay with
-// PayPal" button pre-filled with that total, and one row per game with
-// "Mark paid". The app only opens PayPal; the host pays there, then marks it.
+// Pay-winners list. One card per winner: total still owed, a button for each
+// way they take money (PayPal, Monzo) with that total filled in, and one row per
+// game with "Mark paid". The app only opens the link; the host pays, then marks it.
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -12,8 +12,8 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { DrawnCheck, PAID_MOMENT_MS, PaidBurst, PaidRowGlow } from "@/components/PaidMoment";
 import {
   buildPaymentLink,
-  normaliseHandle,
   PROVIDER_LABEL,
+  PROVIDER_ACCENT,
   type PaymentHandles,
   type PaymentProvider,
 } from "@/lib/payment-links";
@@ -45,6 +45,9 @@ type Props = {
   singleGame: boolean;
   allGamesHref: string | null;
 };
+
+/** PayPal first: it's what most of the group use. */
+const WAYS: PaymentProvider[] = ["paypal", "monzo"];
 
 const itemKey = (i: PayoutItem) => `${i.gameId}:${i.playerName.toLowerCase()}`;
 
@@ -93,6 +96,26 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
     }, PAID_MOMENT_MS);
   };
 
+  // What the host opened to pay each winner, so the alert says where to look.
+  const [openedWith, setOpenedWith] = useState<Record<string, PaymentProvider>>({});
+  const payButtons = (playerKey: string, pence: number) =>
+    WAYS.map((way) => {
+      const href = buildPaymentLink(way, handles[playerKey]?.[way] ?? null, pence);
+      return href ? (
+        <a
+          key={way}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setOpenedWith((s) => ({ ...s, [playerKey]: way }))}
+          className={`inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 rounded-xl text-sm font-black border bg-gradient-to-br transition-colors ${PROVIDER_ACCENT[way]}`}
+        >
+          Pay {formatCurrency(pence / 100)} with {PROVIDER_LABEL[way]}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      ) : null;
+    }).filter(Boolean);
+
   const markPaid = async (item: PayoutItem): Promise<boolean> => {
     const k = itemKey(item);
     if (paid.has(k) || busy.has(k)) return true;
@@ -101,7 +124,11 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
       const res = await fetch("/api/payments/payouts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameId: item.gameId, playerName: item.playerName }),
+        body: JSON.stringify({
+          gameId: item.gameId,
+          playerName: item.playerName,
+          via: openedWith[item.playerName.toLowerCase()],
+        }),
       });
       const body = (await res.json().catch(() => null)) as
         | { ok: boolean; error?: string; gameFullySettled?: boolean }
@@ -137,6 +164,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
         body: JSON.stringify({
           playerName,
           expectedNetPence,
+          via: openedWith[pk],
           ...(scopeGameId ? { gameId: scopeGameId } : {}),
         }),
       });
@@ -242,7 +270,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
         <p className="text-xs text-white/60 mt-4 flex items-start gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
           <Info size={12} className="shrink-0 mt-0.5 text-[#39FF14]/80" aria-hidden="true" />
           <span>
-            The app doesn&apos;t send money. &ldquo;Pay with PayPal&rdquo; opens PayPal with the amount filled in; pay there, then come back and tap &ldquo;Mark paid&rdquo;.
+            The app doesn&apos;t send money. The Pay buttons open PayPal or Monzo with the amount filled in. Pay there, then come back and tap &ldquo;Mark paid&rdquo;.
           </span>
         </p>
         {allGamesHref && (
@@ -255,18 +283,16 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
 
       {groups.map((g, gi) => {
         const k = g.name.toLowerCase();
-        const h = handles[k];
         const unpaid = g.items.filter((i) => !paid.has(itemKey(i)));
         const unpaidPence = unpaid.reduce((n, i) => n + i.pence, 0);
         const allPaid = unpaid.length === 0;
-        const paypalHref = unpaidPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, unpaidPence) : null;
-        const others = (["monzo"] as PaymentProvider[]).filter((p) => normaliseHandle(h?.[p]));
+        const waysToPay = unpaidPence > 0 ? payButtons(k, unpaidPence) : [];
         const groupBusy = g.items.some((i) => busy.has(itemKey(i))) || netBusy.has(k);
         // B11: what they still owe you from other games, and what cancelling
         // those against this payout would leave you paying.
         const openDebts = (debts[k] ?? []).filter((d) => !offsetDone.has(`${d.gameId}:${k}`));
         const plan = !allPaid && openDebts.length > 0 ? planPayoutNetting(unpaidPence, openDebts) : null;
-        const netHref = plan && plan.netPence > 0 ? buildPaymentLink("paypal", h?.paypal ?? null, plan.netPence) : null;
+        const netWays = plan && plan.netPence > 0 ? payButtons(k, plan.netPence) : [];
         const dateList = (ds: NettingDebt[]) => ds.map((d) => d.date).join(", ");
         return (
           <section
@@ -306,40 +332,15 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
 
             {!allPaid && (
               <div className="mt-3 flex items-center gap-2 flex-wrap">
-                {paypalHref ? (
-                  <a
-                    href={paypalHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 rounded-lg text-sm font-black border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 hover:border-blue-400 hover:text-blue-200 shadow-[0_0_14px_rgba(59,130,246,0.18)] transition-colors"
-                  >
-                    Pay {formatCurrency(unpaidPence / 100)} with PayPal
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
-                    <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+                {waysToPay.length > 0 ? waysToPay : (
+                  <p className="text-sm text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2 flex items-start gap-1.5">
+                    <Info size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      No PayPal link for {g.name} yet. Ask them to open <strong>Me → Getting paid</strong>{" "}
-                      and add their PayPal.me username (the bit after paypal.me/).
+                      {g.name} hasn&apos;t said how to pay them. Ask them to open <strong>Me</strong>, then{" "}
+                      <strong>Getting paid</strong>, and add their PayPal or Monzo name.
                     </span>
                   </p>
                 )}
-                {others.map((p) => {
-                  const href = buildPaymentLink(p, h?.[p] ?? null, unpaidPence);
-                  if (!href) return null;
-                  return (
-                    <a
-                      key={p}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-black border bg-white/5 border-white/15 text-white/70 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                      {PROVIDER_LABEL[p]}
-                    </a>
-                  );
-                })}
                 {unpaid.length > 1 && (
                   <button
                     type="button"
@@ -368,17 +369,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                       </span>
                     </p>
                     <div className="mt-2.5 flex items-center gap-2 flex-wrap">
-                      {netHref && (
-                        <a
-                          href={netHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-sm font-black border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 hover:text-blue-200 transition-colors"
-                        >
-                          Pay {formatCurrency(plan.netPence / 100)} with PayPal
-                          <ExternalLink size={12} aria-hidden="true" />
-                        </a>
-                      )}
+                      {netWays}
                       <button
                         type="button"
                         onClick={() => settleDifference(g.name, plan.netPence)}
@@ -390,7 +381,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                       </button>
                     </div>
                     <p className="text-xs text-cyan-100/60 mt-2">
-                      Pay in PayPal first, then tap this. It marks their winnings as paid and the{" "}
+                      {netWays.length > 0 ? "Pay first, then tap this. It marks" : "It marks"} their winnings as paid and the{" "}
                       {plan.offsets.length === 1 ? "game they owed on" : "games they owed on"} as settled, in one go.
                     </p>
                   </div>

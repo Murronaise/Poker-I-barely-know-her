@@ -90,6 +90,11 @@ export function buildPaymentLink(
   }
 }
 
+/** "Check your Monzo.", when we know which one the host opened. Nothing otherwise: it could've been a bank transfer. */
+export function whereToLook(via: unknown): string {
+  return via === "monzo" || via === "paypal" ? ` Check your ${PROVIDER_LABEL[via]}.` : "";
+}
+
 /** Provider keys present + valid in a handles object. */
 export function activeProviders(handles: PaymentHandles): PaymentProvider[] {
   const out: PaymentProvider[] = [];

@@ -22,6 +22,7 @@ import { recordAuditServer } from "@/lib/audit-log-server";
 import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
+import { whereToLook } from "@/lib/payment-links";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { fetchSettledPlayers, restateSettlement } from "@/lib/settlements-db";
 import { sendPushToUsers } from "@/lib/push";
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
   if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
 
   const body = (await req.json().catch(() => null)) as
-    | { gameId?: unknown; playerName?: unknown }
+    | { gameId?: unknown; playerName?: unknown; via?: unknown }
     | null;
   const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
   const playerName = typeof body?.playerName === "string" ? body.playerName.trim() : "";
@@ -132,7 +133,7 @@ export async function POST(req: NextRequest) {
       const when = formatGameDateShort(game.date, game.id);
       const result = await sendPushToUsers(ids, {
         title: "You've been paid",
-        body: `${ADMIN_PLAYER} paid you ${formatPounds(owed.outstandingPence)} for ${when}. Check your PayPal.`,
+        body: `${ADMIN_PLAYER} paid you ${formatPounds(owed.outstandingPence)} for ${when}.${whereToLook(body?.via)}`,
         url: "/",
         webUrl: `/games/history/${encodeURIComponent(game.id)}`,
       });
