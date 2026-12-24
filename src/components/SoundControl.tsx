@@ -76,7 +76,7 @@ export default function SoundControl({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: side === "top" ? 6 : -6, scale: 0.97, transition: { duration: 0.12 } }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className={`absolute ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
+            className={`absolute text-left ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
               align === "right" ? "right-0" : "left-0"
             }`}
           >
