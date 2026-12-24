@@ -52,7 +52,7 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
   react as the site does now. Then Hilltop was split off, and the two Toms became two people. Also tried locally on awkward names
   (nicknames of nicknames, guests, capitals), with the undo.
 - **`rebuild_members()`** works the members out from names. New rows get a group but no member, so run it again just before step 3. It
-  refuses once there are two groups. **Step 3 must drop it.**
+  refuses once there are two groups. Step 3 drops it.
 - **Step 4 must remove the `group_id` default**, and add the rule that a child row's group matches its game's. The database already refuses to link a row
   to another group's member.
 - **Money stays under the name used on the night.** Two nicknames for one person can owe separately for one game, so step 3 can't simply key
@@ -60,6 +60,25 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
 - Group one is called "Home game" for now. Toby can pick the name in step 5.
 - Not done from the plan's step 2: `is_app_owner`. Logins can add their own `users` row, so it needs guarding first.
 - The weekly backup now includes both new tables, and skips them until they exist.
+
+## Groups, step 3: teaching the site (started, on the `groups` branch only)
+
+On Toby's "Yes, start it", 24 December. Work in `../wt-groups` (branch `groups`), so ordinary fixes can still ship from here. **Nothing is pushed or live.**
+
+- **Database:** `20261231_groups_site.sql` and its undo, on the test database only. It drops `rebuild_members()`, fills in `member_id` by itself, refuses
+  anything that crosses groups, and gives each group its own view of its people. **It and `20261230` must both be live before any of this code ships**
+  (the moved actions look people up in `group_members`).
+- **`src/lib/groups/wall.ts`:** sits between the server's database client and the network. Every read and write is kept to one group; anything it doesn't
+  know about is refused. New tables must be added there. **`who.ts`:** `requireMember()` / `requireHost()` start every server action.
+- **Moved so far (5):** mark paid, pay out, settle the difference, night photos, the lock-in rule.
+- **Still to move (65 files):** `NOT_MOVED_YET` in `src/lib/groups/ungrouped.test.ts`. That list may only shrink, and a new file fails the test. Add each
+  moved action to `break-in.test.ts`.
+- **The four built-in nights are gone** from `historical-games.ts` (all four are in the live database). If the nights can't be read, Create a night and Sign up now
+  start with an empty list instead of those four.
+- **Checked:** 1,685 tests, types, lint, a full build; the database change on the test database. **Not checked:** the moved actions against the real
+  test database (that needs its secret key, which only Toby may copy in), or the pages in a browser.
+- **Next:** the simple host actions, then the ones using `save_game` and `save_live_game_cas` (those functions need to be told the group first), then
+  `/g/<code>/` addresses in `src/proxy.ts` (it must remove any `x-poker-group` header that comes in from outside), then pages, caches and what phones keep.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
