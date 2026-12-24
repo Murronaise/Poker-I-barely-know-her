@@ -1,4 +1,4 @@
-# Handoff — 24 December 2026, about 08:35 UTC (Claude Desktop, Opus 5.6)
+# Handoff — 24 December 2026, about 08:45 UTC (Claude Desktop, Opus 5.6)
 
 The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
 
@@ -9,11 +9,10 @@ to live as I want to check what you've worked on before potentially pushing to l
 task list to keep yourself busy over 2 5 hour sessions". So: build on `december-improvements`, **push nothing**, change nothing in the
 live database, and leave pictures and a plain write-up for Toby to check.
 
-**Built, committed, waiting for Toby's "push it":** 2.12.216, 2.12.217 and 2.12.218. The next free version is 2.12.219.
+**All live since 08:42 UTC on 24 December, on Toby's yes:** 2.12.216, 2.12.217 and 2.12.218 (`5d2f5f4`). The `points_nights` table was
+added to the live database first. The next free version is 2.12.219. Where the notes below say "not pushed" or "NOT APPLIED", that's done.
 
-**Best pushed before 08:00 UTC on Monday 28 December.** The live reminder counts Thursday 31 December as a different weekend from
-Friday 1 and Saturday 2 January, so it would nag people who've already said yes to the Thursday, and the app could lock in both nights.
-2.12.218 fixes it (`weekendKeyOf` in `auto-confirm.ts`).
+**Checked live:** eight pages open with no errors, and the 10 games are untouched. No points night has been saved for real yet.
 
 - **2.12.216:** new chips on the graphs, the blind clock, night tickets and celebrations, and bigger page pictures.
 - **2.12.217:** no database change in any of it.
@@ -31,8 +30,8 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
 
-**Points nights (2.12.218), built 24 December, not pushed.** They live in their own table, `points_nights`
-(`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
+**Points nights (2.12.218), live since 24 December.** They live in their own table, `points_nights`
+(`supabase/migrations/20261226_points_nights.sql`, applied 24 December), so no money screen can count one. Until it's
 applied the app works as before and doesn't offer them. Order: apply the change, then push. Rules are in `points-night.ts`, storage in
 `points-nights-db.ts`, the table in `_live/PointsBoard.tsx`, the night's page at `/games/points/<id>`. They count towards Top of the
 League and Part of the Furniture; badges don't know about them. The `table-tools` branch has its own
@@ -73,7 +72,7 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
 **Points nights, added since:** slips can be undone (take a stack back, not playing after all), "Should be done around", and
 `isPointsNightSaved` gives up after 6 seconds so a bad signal can't hold up a live game. Home, Games, Attendance, profiles and the
 yearly recap count them as nights; money figures never do. A tie, the winner on the TV and the finish time are tested in a browser.
-The real SQL has never been run.
+
 
 **Toby said on 24 December: work through both 5-hour sessions, don't stop to ask questions.** Save questions for the write-up.
 
