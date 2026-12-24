@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 12:35 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 13:55 UTC (Claude Desktop, Opus 5.6)
 
 ## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
@@ -37,9 +37,11 @@ A second, free Supabase project. Same structure as the live one, none of its dat
   has. Two different people are called Tom, Priya is in both, and Elin has left Riverside.
 - **The `fixtures` schema** (test only, never copy it to the live one): `owns` says whose row is whose. `select * from fixtures.break_in('A')`
   tries to read, change and remove A's rows as people who shouldn't, and undoes it all. `fixtures.not_covered` lists tables with no test.
-- **It gets in for now, as expected until step 4.** Out of 21 tables, another group's host can read 19, change 10 and remove from 13. Another
+- **Since step 4 it doesn't get in** (see below). Before it: out of 21 tables, another group's host can read 19, change 10 and remove from 13. Another
   group's member can read 15, and somebody signed out 14. Members and signed-out people can't change or remove anything.
-- **Still to add before step 4:** the 13 tables in `not_covered`, adding rows, the functions, the website's own addresses, and Priya as an attacker.
+- **The `checks` schema** (test only too): `call checks.break_in()` tries every table and view as seven people, `checks.save_as()` tries saving nights and tables,
+  `checks.cross_over()` tries rows that point at the other group's night. Each ends in an "error" whose text is the result, so nothing is kept.
+  The four lines about Elin are right: she's left Riverside.
 - **`.env.local` still points at the live database.** Moving it needs the test project's secret key, which Toby has to copy in.
 
 ## Groups, step 2: the groundwork (built, NOT on the live database)
@@ -92,18 +94,36 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
 - **Share pictures** (`/api/share/…`) are wrapped in `groupPicture` (`pictures.ts`): another group's are for its members only and never cached. Shared links
   are built with `siteAddress`. The pictures chat apps show for a link are still only Toby's group's.
 - **The phone's own database reads** (`fetchHere`). Going from one group to another reloads the page, so nothing remembered in memory
-  carries over. Until step 4 lets phones read the group's own list of people, another group's pages can't tell who you are, so no "Your game" card or host
-  buttons there.
+  carries over. Since step 4, phones read the group's own list of people, so another group's pages can tell who you are.
 - **Decided by Toby, 24 December:** he can't see inside other people's groups unless he's invited. The app's owner gets no way in, in the pages or in the
   database rules (step 4). Crash reports and backups are still his.
 - **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
 - **Left, in order:** (1) the pages with no group address yet: New night, the live table, the host pages (links to
   them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); links inside alerts (always the short address); personal pages such as
-  Account always lead back to Toby's group; (2) timed jobs, one group at a time; the calendar feed. **Waits for step 4** (the database still thinks "host" means
-  Toby's group): saving nights and the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
+  Account always lead back to Toby's group; (2) timed jobs, one group at a time; the calendar feed. **No longer waiting, now step 4 is built:** saving nights and
+  the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
   because a name can only have one login across the whole app. **Step 5:** Toby's name is written in as the host and the one who holds the money
   (`FOOD_PAYER` and `ADMIN_PLAYER` in `src/lib/local-store.ts`, one line in `PasteLink.tsx`), so another group's payments say "Toby". **Needs an "app owner"** apart from "host": feedback, visits, and the full backup, which
   would otherwise give a co-host every group's data. When `group_id` becomes required, leave `tv_screens` out: a waiting TV belongs to nobody.
+
+## Groups, step 4: the database's own rules (built, NOT on the live database)
+
+On Toby's "Yes, start it", 24 December. `20270102_groups_doors.sql` and its undo; the site's half is on the `groups` branch (`3d9043d`). It goes on after the
+other three, before any `groups` code ships.
+
+- **The rules:** a group's members see it (or anyone, if it's open), its hosts change it, and players do their own things only in groups they're in. The
+  live table and chip counts are for members only. Every row must have a group, except a waiting TV. The app's owner (`i_own_the_app()`, whoever
+  made group one) has feedback, visits, job records and backups, and no way into another group.
+- **`save_game` and `save_live_game_cas` take `p_group`**, and won't save over another group's night. Leaving it out means Toby's group.
+- **Checked on the test database:** 1,106 tries as seven people, plus 441 from the older test: nobody got into the private group. In the open one, outsiders
+  read what signed-out visitors can, and change nothing. **Checked locally:** on, off and on again; Toby's group can do the same 36 things each time, with the
+  old site's save calls too. The undo refuses once there's a second group.
+- **On the site:** `users` means the group's people. To read your own login wherever you are, add `.setHeader(...OWN_LOGIN)` (Account and Send feedback do).
+  A new table that's the app's own goes in `THE_APPS_OWN` in `here.ts`.
+- **What changes for a co-host in Toby's group:** they'd open Feedback and Who's about and find them empty. Hide those two pages from co-hosts in step 6.
+- **Still to do from step 4:** take the default off `group_id` and `p_group`, once `ungrouped.test.ts` is empty. Photo folders per group. Player cards (photo
+  and tagline) for other groups: the site still saves them to `players`, which is Toby's group's.
+- **Not checked:** live updates arriving under the new rules (the pretend database doesn't send any), and the site against the real test database.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
