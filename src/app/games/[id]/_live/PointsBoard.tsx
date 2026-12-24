@@ -281,7 +281,7 @@ export default function PointsBoard({
         const ready = await withTimeout(sync.prepareFinalize(), 20_000);
         if (ready === "conflict") {
           setSaveState("not-yet");
-          toast.error("Not saved yet: another device changed this game. Choose which version to keep, then save again.", { duration: 10000 });
+          toast.error("Not saved yet. Choose what to keep, then save again.", { duration: 10000 });
           return;
         }
         if (ready === "unreachable") throw new Error("couldn't reach the cloud copy");

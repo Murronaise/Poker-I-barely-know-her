@@ -1134,7 +1134,7 @@ export default function LiveGameBoard({
         if (ready === "conflict") {
           // Back to the table, where the "which copy?" prompt is showing.
           setShowResults(false);
-          toast.error("Not saved yet: another device changed this game. Choose which version to keep, then tap End Game again.", {
+          toast.error("Not saved yet. Choose what to keep, then tap End Game again.", {
             duration: 10000,
           });
           return;
