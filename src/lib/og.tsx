@@ -93,6 +93,8 @@ export async function ogOptions() {
 
 const AVATAR_MAX_BYTES = 1_500_000;
 const AVATAR_PX = 200;
+/** For a photo drawn big, like the winner's. */
+export const WINNER_PX = 320;
 
 function toDataUrl(buf: ArrayBuffer, type: string): string {
   return `data:${type};base64,${Buffer.from(buf).toString("base64")}`;
@@ -114,13 +116,13 @@ async function tryFetchImage(url: string): Promise<string | null> {
   }
 }
 
-export async function loadAvatar(url: string | null | undefined): Promise<string | null> {
+export async function loadAvatar(url: string | null | undefined, px = AVATAR_PX): Promise<string | null> {
   if (!url) return null;
   const marker = "/storage/v1/object/public/";
   if (url.includes(marker)) {
     const resized =
       url.replace(marker, "/storage/v1/render/image/public/") +
-      `?width=${AVATAR_PX}&height=${AVATAR_PX}&resize=cover&quality=80`;
+      `?width=${px}&height=${px}&resize=cover&quality=80`;
     const small = await tryFetchImage(resized);
     if (small) return small;
   }
@@ -131,10 +133,11 @@ export async function loadAvatar(url: string | null | undefined): Promise<string
 export async function loadAvatars(
   rows: { name: string; avatar_url: string | null }[],
   names: string[],
+  px?: number,
 ): Promise<Record<string, string | null>> {
   const byName = new Map(rows.map((r) => [r.name.toLowerCase(), r.avatar_url]));
   const entries = await Promise.all(
-    names.map(async (n) => [n, await loadAvatar(byName.get(n.toLowerCase()))] as const),
+    names.map(async (n) => [n, await loadAvatar(byName.get(n.toLowerCase()), px)] as const),
   );
   return Object.fromEntries(entries);
 }

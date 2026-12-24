@@ -1,12 +1,28 @@
 # Handoff: 24 December 2026, about 14:35 UTC (Claude Desktop, Opus 5.6)
 
-## What rivals have that we didn't: 2.12.221, LIVE. Start here
+## The WhatsApp pictures: 2.12.222, built, NOT live. Start here
+
+Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". On `december-improvements`. **Pushing needs Toby's yes.**
+No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
+
+- **What changed:** the vote (`/api/share/poll-poster`), the vote link's preview (`/api/share/poll`), Winner Winner (`/api/share/game-poster/<id>`), results
+  (`/api/share/game/<id>`) and the podium (`/api/share/podium/<year>`). Awards, rivalry, wrap and the other link previews are as they were.
+- **How:** `src/lib/send-picture.tsx` and `src/lib/vote-picture.tsx`. The scenes are ready-made JPEGs in `src/lib/share-pictures/send-*`, with their fades
+  already in, so the server only adds words and faces. In the drawing library an `undefined` style throws, so leave it out instead.
+- **Speed, on this computer:** the vote 4.5 s to 0.6 s, its preview 2.5 s to 0.35 s, the rest 0.5 to 0.7 s, about as before. The podium file is twice the size (1.4 MB).
+- **Winner Winner grows** past 4:5 only when there are many winners or a long story of the night.
+- The originals and scripts are in `../ui-pictures/whatsapp/` (players' photos in there: never commit them).
+- **Not tried:** sending one from a real phone.
+- The `groups` branch changed these routes too (group picture, currency, host names), so expect to merge by hand.
+- The group screens are being built in another session ("Build the group screens"), from `groups` at `10b270b`.
+
+## What rivals have that we didn't: 2.12.221, LIVE
 
 Toby, 24 December: "Work your way through all the things you mentioned including Others have these, but you passed on them / Only one to
 not do is the light look." Live since about 11:50 UTC on 24 December, on Toby's "Yes, do both" (`8fbce7f`).
 
 Both database changes are in: `20261227_blind_alerts.sql` and `20261228_night_photos.sql`. The 10 nights were identical before and after.
-The next free version is 2.12.222.
+
 
 | Built | Where |
 |---|---|

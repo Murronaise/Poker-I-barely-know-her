@@ -1,26 +1,24 @@
 import { ImageResponse } from "next/og";
-import { Avatar, DefaultCard, OG, OgFrame, TALL_INNER, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
+import { DefaultCard, OG, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { Headline, fit } from "@/lib/poll-poster-ui";
+import { fit, loadPosterFonts } from "@/lib/poll-poster-ui";
+import { Face, SendPage, Title, Words, sendArt } from "@/lib/send-picture";
 
-// Shareable results card for a finished game: GET /api/share/game/<id>.
-//
-// 1080x1350 (4:5 portrait): WhatsApp / iMessage show portrait images nearly
-// full-width on a phone, and the extra height fits a full table of players
-// (a 1200x630 landscape card only has room for the top 3).
+// A finished night's results: GET /api/share/game/<id>. 1080x1350, the tallest
+// WhatsApp shows whole.
 //
 // Public on purpose: /games/history/[id] and its link-preview image are
-// readable without logging in, and this card only shows what that preview
-// and page already show (date, venue, nets, pot). Food and settlement
-// details are left off. Data comes from the same anon-client loader.
+// readable without logging in, and this only shows what they do (the date,
+// who won and lost, the pot). Food and who's paid are left off.
 export const dynamic = "force-dynamic";
 
 const MAX_ROWS = 14;
-/** What's left for the players between the heading and the pot. */
-const ROWS_H = 700;
-const ROW_GAP = 10;
+const SIDE = 52;
+/** The players' part of the page, between the table and the last line. */
+const ROWS = { top: 536, h: 690, gap: 12, tallest: 92 };
+const DAYS: Record<string, string> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,83 +34,59 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const shown = ranked.slice(0, MAX_ROWS);
   const hidden = ranked.length - shown.length;
   const pot = game.totalPot || game.players.reduce((s, p) => s + p.buyIn, 0);
-  const avatars = await loadAvatars(await fetchPlayerRows(), shown.map((p) => p.name));
-  const date = formatGameDate(game.date, { weekday: true }) || game.date;
+  const [fonts, avatars, scene] = await Promise.all([
+    loadPosterFonts(),
+    fetchPlayerRows().then((people) => loadAvatars(people, shown.map((p) => p.name))),
+    sendArt("results"),
+  ]);
+  const day = DAYS[formatGameDate(game.date, { weekday: true }).slice(0, 3)];
+  const words: [string, string] = [day ? `${day}'s` : "The", "results"];
   const rows = shown.length + (hidden ? 1 : 0);
-  const rowH = Math.min(108, Math.floor((ROWS_H + ROW_GAP) / rows) - ROW_GAP);
-  const av = Math.round(rowH * (rowH < 60 ? 0.84 : 0.64));
-  const fs = Math.round(rowH * (rowH < 60 ? 0.6 : 0.4)); // a full table still has to be readable
+  const gap = rows > 9 ? 8 : ROWS.gap;
+  const rowH = Math.min(ROWS.tallest, Math.floor((ROWS.h + gap) / rows) - gap);
+  const face = Math.round(rowH * (rowH < 60 ? 0.84 : 0.7));
+  const size = Math.round(rowH * (rowH < 60 ? 0.58 : 0.44)); // a full table still has to be readable
+  // The year only when it isn't this one.
+  const thisYear = new Date().getFullYear().toString();
+  const when = (formatGameDate(game.date) || game.date).replace(new RegExp(` ${thisYear}$`), "");
+  const where = `${when}, ${game.players.length} players`;
 
   return new ImageResponse(
     (
-      <OgFrame eyebrow="Game result" tall>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <Headline size={112} align="flex-start" top={date.replace(/ \d{4}$/, "").toUpperCase()} bottom="RESULTS" />
-          <div style={{ display: "flex", fontSize: 32, color: "rgba(250,250,250,0.75)", marginTop: 26 }}>
-            {[game.location, `${game.players.length} players`, game.duration].filter(Boolean).join(", ")}
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP, marginTop: 26 }}>
-            {shown.map((p, i) => {
-              const win = i === 0;
-              return (
-                <div
-                  key={`${p.name}-${i}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 18,
-                    height: rowH,
-                    padding: "0 24px",
-                    borderRadius: 22,
-                    background: win ? "linear-gradient(90deg, rgba(57,255,20,0.18), rgba(255,255,255,0.04))" : OG.glass,
-                    border: win ? "2px solid rgba(57,255,20,0.5)" : `2px solid ${OG.border}`,
-                  }}
-                >
-                  <div style={{ display: "flex", width: 44, alignItems: "center", justifyContent: "center", fontSize: fs, fontWeight: 800, color: win ? OG.neon : OG.muted }}>
-                    {win ? (
-                      <svg width={fs + 6} height={fs + 6} viewBox="0 0 24 24" fill={OG.neon}>
-                        <path d="M2 7l5 4 5-7 5 7 5-4-2 12H4L2 7z" />
-                      </svg>
-                    ) : (
-                      i + 1
-                    )}
-                  </div>
-                  <Avatar name={p.name} src={avatars[p.name]} size={av} ring={win ? OG.neon : OG.border} />
-                  <div style={{ display: "flex", flex: 1, fontSize: fit(p.name, TALL_INNER - av - 370, fs), fontWeight: 800 }}>{p.name}</div>
-                  <div style={{ display: "flex", fontSize: fs + 4, fontWeight: 900, letterSpacing: -1, color: netColor(p.net) }}>
-                    {money(p.net, true)}
-                  </div>
-                </div>
-              );
-            })}
-            {hidden > 0 ? (
-              <div style={{ display: "flex", justifyContent: "center", fontSize: 26, color: OG.muted, height: rowH, alignItems: "center" }}>
-                and {hidden} more
-              </div>
-            ) : null}
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginTop: "auto",
-              padding: "22px 30px",
-              borderRadius: 24,
-              background: OG.glass,
-              border: `2px solid ${OG.border}`,
-            }}
-          >
-            <div style={{ display: "flex", fontSize: 34, color: "rgba(250,250,250,0.75)", fontWeight: 800 }}>
-              In the pot
+      <SendPage scene={scene} right={game.duration}>
+        <Title words={words} size={fit(words.join(" "), 976, 117, 0.475)} top={126} />
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap, position: "absolute", left: SIDE, top: ROWS.top, width: 1080 - SIDE * 2, height: ROWS.h }}>
+          {shown.map((p, i) => (
+            <div
+              key={`${p.name}-${i}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 20,
+                height: rowH,
+                padding: "0 28px 0 20px",
+                borderRadius: 22,
+                background: i === 0 ? "#2b210b" : "#11161f",
+                border: i === 0 ? "2px solid #f5b301" : "2px solid #262c36",
+              }}
+            >
+              <div style={{ display: "flex", width: 44, justifyContent: "center", fontSize: size, fontWeight: 800, color: i === 0 ? "#FFD54A" : "rgba(255,255,255,0.7)" }}>{String(i + 1)}</div>
+              <Face name={p.name} src={avatars[p.name]} size={face} ring={i === 0 ? "#f5b301" : "#4b5563"} />
+              <div style={{ display: "flex", flex: 1, fontSize: fit(p.name, 560, size, 0.56), fontWeight: 800, whiteSpace: "nowrap" }}>{p.name}</div>
+              <div style={{ display: "flex", fontSize: size + 3, fontWeight: 900, letterSpacing: -1, color: netColor(p.net) }}>{money(p.net, true)}</div>
             </div>
-            <div style={{ display: "flex", fontSize: 60, fontWeight: 900, color: OG.cyan, letterSpacing: -2, lineHeight: 1.1 }}>{formatMoney(pot, { short: true })}</div>
-          </div>
+          ))}
+          {hidden > 0 ? (
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: rowH, fontSize: 28, fontWeight: 600 }}>{`and ${hidden} more`}</div>
+          ) : null}
         </div>
-      </OgFrame>
+        <Words left={SIDE} top={1244} h={70} size={fit(where, 600, 34, 0.55)} weight={600}>{where}</Words>
+        <Words right={SIDE} top={1244} h={70} size={34} weight={600} style={{ gap: 12 }}>
+          <div style={{ display: "flex", fontSize: 54, fontWeight: 900, letterSpacing: -2, color: OG.cyan }}>{formatMoney(pot, { short: true })}</div>
+          <div style={{ display: "flex" }}>in the pot</div>
+        </Words>
+      </SendPage>
     ),
-    { ...base, ...TALL_SIZE },
+    { ...base, ...TALL_SIZE, ...(fonts.length ? { fonts } : {}) },
   );
 }
