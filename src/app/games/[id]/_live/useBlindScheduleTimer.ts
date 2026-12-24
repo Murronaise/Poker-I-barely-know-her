@@ -25,6 +25,7 @@ import {
   decodeScheduleParam,
   isOnBreak,
   levelAt,
+  followingLevel,
   nextPlayingIndex,
   stepLabel,
   type BlindScheduleState,
@@ -308,7 +309,8 @@ export function useBlindScheduleTimer(params: {
 
   // The manual override. With a schedule it pre-fills the next scheduled
   // playing level (skipping a break); applying it jumps the schedule there.
-  // Once the schedule has run out, or with none, it pre-fills 2x blinds.
+  // Once the schedule has run out, or with none, it pre-fills 2x blinds
+  // (or the next step, when the schedule was going up steadily).
   const openConfig = () => {
     const target = schedule ? nextPlayingIndex(schedule.levels, schedule.index) : null;
     if (schedule && target !== null && target < schedule.levels.length) {
@@ -318,8 +320,11 @@ export function useBlindScheduleTimer(params: {
       setEditTimerMinutes(l.minutes);
       setEditScheduleIndex(target);
     } else {
-      setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
-      setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
+      // Past the end of a steady climb, carry on climbing rather than double.
+      const last = schedule && levelAt(schedule.levels, schedule.levels.length);
+      const next = last && last.sb === smallBlind && last.bb === bigBlind ? followingLevel(schedule.levels) : null;
+      setEditSmallBlind(next?.sb ?? Number((smallBlind * 2).toFixed(2)));
+      setEditBigBlind(next?.bb ?? Number((bigBlind * 2).toFixed(2)));
       setEditTimerMinutes(Math.round(maxTime / 60));
       setEditScheduleIndex(null);
     }

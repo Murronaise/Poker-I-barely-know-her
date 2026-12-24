@@ -78,7 +78,7 @@ export default function GameSummaryFooter({
           </SummaryChip>
           {!chipsEach && <SummaryChip>
             <ListOrdered size={11} className="text-cyan-400/70" />{" "}
-            {scheduleMode === "double" ? "Auto-double" : scheduleMode === "custom" ? "Custom schedule" : "Manual levels"}
+            {scheduleMode === "double" ? "Blinds double" : scheduleMode === "step" ? "Blinds step up" : scheduleMode === "custom" ? "Custom schedule" : "Manual levels"}
           </SummaryChip>}
         </div>
       </div>

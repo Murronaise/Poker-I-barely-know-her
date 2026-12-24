@@ -1,7 +1,7 @@
 "use client";
 
 // "Blind schedule" card on the create-game page: Off (manual levels, the
-// default), Auto-double, or a Custom list of levels and breaks, with a
+// default), Step up, Double, or a Custom list of levels and breaks, with a
 // compact preview of the levels the live clock will step through. The model
 // and generators live in src/lib/blind-schedule.ts.
 
@@ -10,16 +10,21 @@ import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "lucide-react";
 import NumberBox from "@/components/NumberBox";
 import SetupStep from "@/app/games/create/_components/SetupStep";
 import { formatMoney } from "@/lib/money";
-import { MAX_LEVELS, roundBlind, type BlindLevel } from "@/lib/blind-schedule";
+import { followingLevel, MAX_LEVELS, type BlindLevel } from "@/lib/blind-schedule";
 
-export type ScheduleMode = "off" | "double" | "custom";
+export type ScheduleMode = "off" | "step" | "double" | "custom";
 
 const MODES: { id: ScheduleMode; label: string; hint: string }[] = [
   { id: "off", label: "Off", hint: "Bump the blinds yourself when the timer ends." },
   {
+    id: "step",
+    label: "Step up",
+    hint: "Blinds go up by the same amount every level, from the starting blinds and timer above, until the top.",
+  },
+  {
     id: "double",
-    label: "Auto-double",
-    hint: "Blinds double every level, from the starting blinds and timer above, until the cap.",
+    label: "Double",
+    hint: "Blinds double every level, from the starting blinds and timer above, until the top.",
   },
   { id: "custom", label: "Custom", hint: "Your own levels and breaks. Replaces the starting blinds and timer above." },
 ];
@@ -67,12 +72,9 @@ export default function BlindScheduleEditor({
   const removeRow = (i: number) => onCustomLevels(customLevels.filter((_, j) => j !== i));
   const lastPlaying = [...customLevels].reverse().find((l) => !l.isBreak);
   const addLevel = () => {
-    const base = lastPlaying ?? { sb: 0.1, bb: 0.2, minutes: 15 };
     onCustomLevels([
       ...customLevels,
-      lastPlaying
-        ? { sb: roundBlind(base.sb * 2), bb: roundBlind(base.bb * 2), minutes: base.minutes }
-        : { sb: base.sb, bb: base.bb, minutes: base.minutes },
+      followingLevel(customLevels) ?? { sb: 0.1, bb: 0.2, minutes: 15 },
     ]);
   };
   const addBreak = () =>
@@ -101,7 +103,7 @@ export default function BlindScheduleEditor({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onMode(m.id)}
-                className={`relative text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-lg border transition-colors ${
+                className={`relative whitespace-nowrap text-sm font-bold min-h-11 sm:min-h-0 px-2.5 sm:px-3 sm:py-1.5 rounded-lg border transition-colors ${
                   active
                     ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
                     : "border-transparent text-white/60 hover:text-cyan-300"
@@ -136,10 +138,10 @@ export default function BlindScheduleEditor({
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            {mode === "double" && (
+            {(mode === "double" || mode === "step") && (
               <div className="mt-3 max-w-xs">
                 <label htmlFor="schedule-cap" className="block text-xs font-bold text-white/60 mb-1">
-                  Cap big blind at (£)
+                  Stop when the big blind reaches (£)
                 </label>
                 <NumberBox
                   id="schedule-cap"
@@ -293,7 +295,7 @@ export default function BlindScheduleEditor({
                 </div>
               ) : (
                 <p className="text-xs font-bold text-red-400/80">
-                  {mode === "double"
+                  {mode === "double" || mode === "step"
                     ? "Check the starting blinds and timer above: the big blind needs to be more than the small blind."
                     : "Add at least one level with a big blind greater than its small blind."}
                 </p>

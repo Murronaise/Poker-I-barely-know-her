@@ -215,8 +215,8 @@ export default function CreateGamePage() {
   );
 
   // Blind schedule (src/lib/blind-schedule.ts). Off by default: the live
-  // clock then works as it always has. Auto-double starts from the initial
-  // blinds and timer above; Custom is its own list. The cap and custom list
+  // clock then works as it always has. Step up and Double start from the
+  // initial blinds and timer above, each with its own top; Custom is its own list. The cap and custom list
   // come back from the last game started here, so switching to one of them
   // picks up where the host left off.
   const [scheduleMode, setScheduleMode] = useState<ScheduleMode>("off");
@@ -226,6 +226,9 @@ export default function CreateGamePage() {
   const [capBb, setCapBb] = useState<number>(() =>
     rememberedSchedule?.mode === "double" ? rememberedSchedule.capBb : 3.2,
   );
+  const [stepCapBb, setStepCapBb] = useState<number>(() =>
+    rememberedSchedule?.mode === "step" ? rememberedSchedule.capBb : 1,
+  );
   const [customLevels, setCustomLevels] = useState<BlindLevel[]>(() =>
     rememberedSchedule?.mode === "custom"
       ? rememberedSchedule.levels
@@ -234,14 +237,16 @@ export default function CreateGamePage() {
   const scheduleConfig: ScheduleConfig =
     scheduleMode === "double"
       ? { mode: "double", sb: smallBlind, bb: bigBlind, minutes: blindTimer, capBb }
-      : scheduleMode === "custom"
-        ? { mode: "custom", levels: customLevels }
-        : { mode: "off" };
+      : scheduleMode === "step"
+        ? { mode: "step", sb: smallBlind, bb: bigBlind, minutes: blindTimer, capBb: stepCapBb }
+        : scheduleMode === "custom"
+          ? { mode: "custom", levels: customLevels }
+          : { mode: "off" };
   const scheduleLevels = useMemo(
     () => buildScheduleLevels(scheduleConfig),
     // scheduleConfig is rebuilt every render; its inputs are the real deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, customLevels],
+    [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, stepCapBb, customLevels],
   );
   const [customSeeded, setCustomSeeded] = useState(false);
   const changeScheduleMode = (m: ScheduleMode) => {
@@ -329,6 +334,7 @@ export default function CreateGamePage() {
     setVenueState(lastSetup.venue);
     const sched = lastSetup.schedule;
     if (sched?.mode === "double") setCapBb(sched.capBb);
+    if (sched?.mode === "step") setStepCapBb(sched.capBb);
     if (sched?.mode === "custom") setCustomLevels(sched.levels);
     setScheduleMode(sched?.mode ?? "off");
     setLastLoaded(true);
@@ -512,7 +518,7 @@ export default function CreateGamePage() {
               <span className="text-sm text-white/70">
                 {shownSetup.players} players · {formatMoney(shownSetup.sb)}/{formatMoney(shownSetup.bb)} · {shownSetup.timer} min
                 {shownSetup.buyIn > 0 ? ` · ${formatMoney(shownSetup.buyIn)} buy-in` : ""}
-                {shownSetup.schedule === "double" ? " · auto-double" : shownSetup.schedule === "custom" ? " · custom schedule" : ""}
+                {shownSetup.schedule === "double" ? " · blinds double" : shownSetup.schedule === "step" ? " · blinds step up" : shownSetup.schedule === "custom" ? " · custom schedule" : ""}
                 {" · "}
                 {shownSetup.venue}
               </span>
@@ -593,8 +599,8 @@ export default function CreateGamePage() {
         step={6}
         mode={scheduleMode}
         onMode={changeScheduleMode}
-        capBb={capBb}
-        onCapBb={setCapBb}
+        capBb={scheduleMode === "step" ? stepCapBb : capBb}
+        onCapBb={scheduleMode === "step" ? setStepCapBb : setCapBb}
         customLevels={customLevels}
         onCustomLevels={setCustomLevels}
         preview={scheduleMode === "off" ? null : scheduleLevels}

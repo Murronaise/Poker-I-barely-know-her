@@ -10,7 +10,14 @@ task list to keep yourself busy over 2 5 hour sessions". So: build on `december-
 live database, and leave pictures and a plain write-up for Toby to check.
 
 **All live since 08:42 UTC on 24 December, on Toby's yes:** 2.12.216, 2.12.217 and 2.12.218 (`5d2f5f4`). The `points_nights` table was
-added to the live database first. The next free version is 2.12.219. Where the notes below say "not pushed" or "NOT APPLIED", that's done.
+added to the live database first. The next free version is 2.12.220. Where the notes below say "not pushed" or "NOT APPLIED", that's done.
+
+**Built, not pushed: 2.12.219, blinds that step up** (Toby: "need option for incremental so it goes 10/20 20/40 30/60 40/80 50/£1").
+"Step up" under Blind schedule on New game (`generateStepLevels`), with its own top (£1 big blind to start with). Played through on the
+private copy. 1,582 tests, build passes.
+
+**Next: finish tournament mode.** Toby asked where it was on 24 December. It's half built on `table-tools`, no session is working on it, and
+that branch's `docs/handoff/tournament/README.md` lists what's left. It's 130-odd commits behind, so bring it up to date first.
 
 **Checked live:** eight pages open with no errors, and the 10 games are untouched. No points night has been saved for real yet.
 

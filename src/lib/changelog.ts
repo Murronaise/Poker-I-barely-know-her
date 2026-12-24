@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.219",
+    date: "December 24, 2026",
+    summary: "Blinds that step up",
+    items: [
+      { type: "feature", category: "New game", text: "Blinds can go up by the same amount each time: 10p/20p, 20p/40p, 30p/60p, 40p/80p, 50p/£1. Pick Step up under Blind schedule", adminOnly: true },
+      { type: "improvement", category: "New game", text: "Adding a level to your own list of blinds carries on the pattern, instead of always doubling", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.218",
     date: "December 24, 2026",
     summary: "Points nights, and a fresh front page for the news",
