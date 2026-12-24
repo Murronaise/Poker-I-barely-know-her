@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anotherStack, blindsFor, chipsInPlay, finishPoints, isOut, parsePoints, placings, pointsNightFromRow, putBack, putOut,
-  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord, withoutPlayer, nightsInOrder, type PointsNight } from "./points-night";
+  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord, withoutPlayer, nightsInOrder, pointsYear, type PointsNight } from "./points-night";
 
 const names = ["Ann", "Bob", "Cat", "Dan"];
 
@@ -102,5 +102,20 @@ describe("nightsInOrder", () => {
   it("copes with only one kind", () => {
     expect(ids(nightsInOrder(games, []))).toEqual(["g2", "g1"]);
     expect(ids(nightsInOrder([], [night("p1", "2026-12-26T20:00:00Z")]))).toEqual(["p1"]);
+  });
+});
+
+describe("pointsYear", () => {
+  const night = (chips: Record<string, number>) =>
+    ({ id: "p", playedAt: "2026-12-26T20:00:00Z", startingChips: 1000, players: Object.entries(chips).map(([name, c]) => ({ name, stacks: 1, chips: c })) }) as unknown as PointsNight;
+  it("finds who won the most, and shares a level lead", () => {
+    const kai = night({ Kai: 2000, Toby: 0 });
+    const toby = night({ Kai: 0, Toby: 2000 });
+    expect(pointsYear([kai, kai, toby])).toEqual({ nights: 3, wins: 2, best: ["Kai"] });
+    expect(pointsYear([kai, toby])).toEqual({ nights: 2, wins: 1, best: ["Kai", "Toby"] });
+  });
+  it("counts a tied night for both, and nothing for none", () => {
+    expect(pointsYear([night({ Kai: 1000, Toby: 1000 })])).toEqual({ nights: 1, wins: 1, best: ["Kai", "Toby"] });
+    expect(pointsYear([])).toBeNull();
   });
 });

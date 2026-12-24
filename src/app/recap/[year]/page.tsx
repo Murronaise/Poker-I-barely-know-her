@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Trophy, Calendar, Coins, Crown,
-  TrendingUp, Pizza, Users, Activity, Zap, Play,
-} from "lucide-react";
+import { Crown, Play, Trophy } from "lucide-react";
 import { getSharedData } from "@/lib/shared-data";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatCurrency } from "@/lib/format";
+import Picture from "@/components/Picture";
+import StatTile from "@/components/StatTile";
+import { nameList } from "@/lib/night-result";
+import type { PictureName } from "@/lib/pictures";
+import { pointsNightDate, pointsYear } from "@/lib/points-night";
 import BackLink from "@/components/BackLink";
 import SeasonChampions from "@/components/SeasonChampions";
 import { yearChampions } from "@/lib/seasons";
@@ -40,7 +42,7 @@ export default async function YearlyRecapPage({
   const year = parseYear(yearParam);
   if (!year) notFound();
 
-  const { statGames: allGames, avatarMap } = await getSharedData();
+  const { statGames: allGames, pointsNights, avatarMap } = await getSharedData();
   const games = allGames.filter((g) => yearOfDate(g.date) === year);
   if (games.length === 0) notFound();
 
@@ -98,17 +100,17 @@ export default async function YearlyRecapPage({
 
   // Single-night superlatives.
   let biggestPotGame = games[0];
-  let biggestSingleWin: { player: string; net: number; date: string } | null = null;
-  let biggestSingleLoss: { player: string; net: number; date: string } | null = null;
+  let biggestSingleWin: { player: string; net: number; date: string; id: string } | null = null;
+  let biggestSingleLoss: { player: string; net: number; date: string; id: string } | null = null;
   for (const g of games) {
     if (g.totalPot > biggestPotGame.totalPot) biggestPotGame = g;
     for (const p of g.players) {
       const net = p.cashOut - p.buyIn;
       if (!biggestSingleWin || net > biggestSingleWin.net) {
-        biggestSingleWin = { player: p.name, net, date: g.date };
+        biggestSingleWin = { player: p.name, net, date: g.date, id: g.id };
       }
       if (!biggestSingleLoss || net < biggestSingleLoss.net) {
-        biggestSingleLoss = { player: p.name, net, date: g.date };
+        biggestSingleLoss = { player: p.name, net, date: g.date, id: g.id };
       }
     }
   }
@@ -118,6 +120,8 @@ export default async function YearlyRecapPage({
   // Quarter champions + the year champion (derived from all games; a season
   // is only "champion" once it's over, otherwise "leader").
   const champions = yearChampions(allGames, year, new Date());
+
+  const points = pointsYear(pointsNights.filter((n) => pointsNightDate(n).startsWith(`${year}-`)));
 
   const awardsNight = computeAwards(allGames, year, new Date());
 
@@ -167,44 +171,35 @@ export default async function YearlyRecapPage({
 
         {/* By the numbers */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-10">
-          <NumberSlide
-            className="col-span-2"
-            label="Pot moved"
-            value={formatCurrency(totalPot)}
-            icon={<Coins className="text-cyan-400" size={16} />}
-            tone="text-cyan-400"
-            bloom="bg-cyan-400/25"
-            big
-          />
-          <NumberSlide
-            label="Nights"
-            value={String(totalGames)}
-            icon={<Activity className="text-[#39FF14]" size={16} />}
-            tone="text-[#39FF14]"
-            bloom="bg-[#39FF14]/20"
-          />
-          <NumberSlide
-            label="Players"
-            value={String(uniquePlayers)}
-            icon={<Users className="text-yellow-400" size={16} />}
-            tone="text-yellow-400"
-            bloom="bg-yellow-400/20"
-          />
-          <NumberSlide
-            className="col-span-2 md:col-span-4"
-            label="Food eaten"
-            value={formatCurrency(totalFood)}
-            icon={<Pizza className="text-orange-400" size={16} />}
-            tone="text-orange-400"
-            bloom="bg-orange-500/20"
-            inline
-          />
+          <StatTile label="Total pot" value={formatCurrency(totalPot)} caption={`${formatCurrency(totalPot / totalGames)} a night`} picture="safe" hue="cyan" />
+          <StatTile label="Nights" value={String(totalGames)} caption={points ? "for money" : `in ${year}`} picture="lamp" hue="blue" />
+          <StatTile label="Players" value={String(uniquePlayers)} caption="took a seat" picture="shades" hue="violet" />
+          <StatTile label="Food bill" value={formatCurrency(totalFood)} caption={`${formatCurrency(totalFood / totalGames)} a night`} picture="pizza" hue="pink" />
+          {points && (
+            <Link
+              href="/leaderboards?category=the-league"
+              className="group relative col-span-2 flex items-center gap-3 overflow-hidden rounded-2xl border border-[#a78bfa]/30 bg-[linear-gradient(135deg,rgba(167,139,250,0.16),rgba(167,139,250,0.03)_60%,rgba(0,0,0,0.2))] py-3 pl-4 pr-3 transition-[border-color,box-shadow] hover:border-[#a78bfa]/60 hover:shadow-[0_0_20px_rgba(167,139,250,0.25)] md:col-span-4"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-[#c4b5fd]">Points nights</span>
+                <span className="block text-lg font-black leading-tight">
+                  {points.nights} {points.nights === 1 ? "night" : "nights"} for pride
+                </span>
+                <span className="block text-sm text-white/70">
+                  {nameList(points.best)} won {points.wins === points.nights && points.nights > 1 ? "the lot" : points.wins}
+                </span>
+              </span>
+              <span className="relative block h-16 w-16 shrink-0">
+                <Picture name="league" className="absolute inset-0 h-full w-full object-contain" />
+              </span>
+            </Link>
+          )}
         </div>
 
         <AwardsNight year={year} awards={awardsNight.awards} avatarMap={avatarMap} />
 
         {/* Player-of-the-year style cards */}
-        <ChapterHeading kicker="The superlatives" title="Players of the year" icon={<Crown className="text-[#39FF14]" size={18} />} />
+        <ChapterHeading title="Players of the year" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
           <RecapCard
             title={AWARDS["overall-leader"].title}
@@ -213,16 +208,16 @@ export default async function YearlyRecapPage({
             playerName={moneyPrinter.name}
             avatarUrl={avatarMap[moneyPrinter.name]}
             tone="green"
-            icon={<Crown size={16} />}
+            picture="printer"
           />
           <RecapCard
-            title="Biggest Donor"
+            title="Biggest donor"
             value={formatPence(biggestLoser.netLifetime)}
             caption="net for the year"
             playerName={biggestLoser.name}
             avatarUrl={avatarMap[biggestLoser.name]}
             tone="red"
-            icon={<TrendingUp className="rotate-180" size={16} />}
+            picture="fishtank"
           />
           <RecapCard
             title={AWARDS["the-grinder"].title}
@@ -231,7 +226,7 @@ export default async function YearlyRecapPage({
             playerName={ironStomach.name}
             avatarUrl={avatarMap[ironStomach.name]}
             tone="blue"
-            icon={<Calendar size={16} />}
+            picture="chair"
           />
           <RecapCard
             title={AWARDS["the-vacuum"].title}
@@ -240,7 +235,7 @@ export default async function YearlyRecapPage({
             playerName={foodie.name}
             avatarUrl={avatarMap[foodie.name]}
             tone="orange"
-            icon={<Pizza size={16} />}
+            picture="fryer"
           />
         </div>
 
@@ -251,43 +246,43 @@ export default async function YearlyRecapPage({
         />
 
         {/* Single-night peaks */}
-        <ChapterHeading kicker="One night only" title="Single-night peaks" icon={<Zap className="text-cyan-400" size={18} />} />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
-          {biggestSingleWin && (
-            <PeakCard
-              label="Biggest Single Win"
-              who={biggestSingleWin.player}
-              date={biggestSingleWin.date}
+        <ChapterHeading title="One night only" />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 mb-10">
+          {biggestSingleWin && biggestSingleWin.net > 0 && (
+            <StatTile
+              label="Best night"
               value={formatPence(biggestSingleWin.net)}
-              accent="text-[#39FF14]"
-              edge="border-[#39FF14]/30"
-              icon={<Zap className="text-[#39FF14]" size={14} />}
+              caption={`${biggestSingleWin.player}, ${biggestSingleWin.date}`}
+              picture="horseshoe"
+              hue="green"
+              href={`/games/history/${biggestSingleWin.id}`}
             />
           )}
-          {biggestSingleLoss && (
-            <PeakCard
-              label="Biggest Single Loss"
-              who={biggestSingleLoss.player}
-              date={biggestSingleLoss.date}
+          {biggestSingleLoss && biggestSingleLoss.net < 0 && (
+            <StatTile
+              label="Worst night"
               value={formatPence(biggestSingleLoss.net)}
-              accent="text-red-400"
-              edge="border-red-400/30"
-              icon={<Zap className="text-red-400" size={14} />}
+              caption={`${biggestSingleLoss.player}, ${biggestSingleLoss.date}`}
+              picture="beetroot"
+              hue="slate"
+              href={`/games/history/${biggestSingleLoss.id}`}
             />
           )}
-          <PeakCard
-            label="Biggest Pot"
-            date={biggestPotGame.date}
-            value={formatCurrency(biggestPotGame.totalPot)}
-            accent="text-cyan-400"
-            edge="border-cyan-400/30"
-            icon={<Coins className="text-cyan-400" size={14} />}
-          />
+          <div className="max-md:col-span-2">
+            <StatTile
+              label="Biggest pot"
+              value={formatCurrency(biggestPotGame.totalPot)}
+              caption={biggestPotGame.date}
+              picture="summit"
+              hue="orange"
+              href={`/games/history/${biggestPotGame.id}`}
+            />
+          </div>
         </div>
 
         {/* Full table — all players, sorted by net for the year. Kept as a
             plain list for scannability; only the podium gets a tint. */}
-        <ChapterHeading kicker="The final word" title="Year-end standings" icon={<Trophy className="text-yellow-400" size={18} />} />
+        <ChapterHeading title="How it finished" />
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
           <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.75rem] min-[360px]:grid-cols-[1.75rem_minmax(0,1fr)_3.5rem_4.75rem] sm:grid-cols-12 gap-2 sm:gap-3 px-4 py-2 border-b border-white/10 text-xs font-black tracking-wider uppercase text-white/50">
             <div className="sm:col-span-1 text-center">#</div>
@@ -369,56 +364,8 @@ export default async function YearlyRecapPage({
   );
 }
 
-function ChapterHeading({
-  kicker, title, icon,
-}: {
-  kicker: string;
-  title: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-3 mb-4">
-      <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0">{icon}</div>
-      <div className="min-w-0">
-        <p className="text-xs font-black tracking-[0.2em] uppercase text-white/60">{kicker}</p>
-        <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1">{title}</h2>
-      </div>
-    </div>
-  );
-}
-
-function NumberSlide({
-  label, value, icon, tone, bloom, big, inline, className = "",
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-  tone: string;
-  bloom: string;
-  big?: boolean;
-  inline?: boolean;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4 md:p-5 ${
-        inline ? "flex items-center justify-between gap-3" : "flex flex-col justify-between min-h-[8.5rem]"
-      } ${className}`}
-    >
-      <div aria-hidden className={`pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full blur-3xl ${bloom}`} />
-      <div className="relative flex items-center gap-2 min-w-0">
-        <span className="p-1.5 rounded-lg bg-black/30 border border-white/5 shrink-0">{icon}</span>
-        <p className="text-xs font-black tracking-widest uppercase text-white/60 truncate">{label}</p>
-      </div>
-      <p
-        className={`relative font-black tabular-nums leading-none tracking-tight break-words ${tone} ${
-          big ? "text-5xl md:text-6xl mt-4" : inline ? "text-3xl md:text-4xl" : "text-5xl mt-4"
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
+function ChapterHeading({ title }: { title: string }) {
+  return <h2 className="mb-3 text-xl md:text-3xl font-black tracking-tight leading-none">{title}</h2>;
 }
 
 const RECAP_TONES = {
@@ -429,7 +376,7 @@ const RECAP_TONES = {
 } as const;
 
 function RecapCard({
-  title, value, caption, playerName, avatarUrl, tone, icon,
+  title, value, caption, playerName, avatarUrl, tone, picture,
 }: {
   title: string;
   value: string;
@@ -437,7 +384,7 @@ function RecapCard({
   playerName: string;
   avatarUrl?: string;
   tone: keyof typeof RECAP_TONES;
-  icon: React.ReactNode;
+  picture: PictureName;
 }) {
   const t = RECAP_TONES[tone];
   return (
@@ -445,11 +392,11 @@ function RecapCard({
       href={`/profile/${encodeURIComponent(playerName.toLowerCase().replace(/ /g, "-"))}`}
       className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${t.grad} ${t.border} bg-white/5 backdrop-blur-xl p-4 md:p-5 flex flex-col transition-all hover:-translate-y-0.5 ${t.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40`}
     >
-      <div className={`flex items-center gap-1.5 ${t.text}`}>
-        {icon}
-        <p className="text-xs font-black tracking-widest uppercase truncate">{title}</p>
-      </div>
-      <p className={`mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
+      <span className="pointer-events-none absolute right-2 top-3 block h-24 w-24 md:h-28 md:w-28">
+        <Picture name={picture} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]" />
+      </span>
+      <p className={`relative text-sm font-black tracking-wider uppercase truncate ${t.text}`}>{title}</p>
+      <p className={`relative mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
         {value}
       </p>
       <p className="text-sm text-white/65 mt-1.5">{caption}</p>
@@ -463,34 +410,5 @@ function RecapCard({
         <p className="text-lg md:text-xl font-black text-white truncate">{playerName}</p>
       </div>
     </Link>
-  );
-}
-
-function PeakCard({
-  label, who, date, value, accent, edge, icon,
-}: {
-  label: string;
-  who?: string;
-  date: string;
-  value: string;
-  accent: string;
-  edge: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className={`relative overflow-hidden bg-white/5 backdrop-blur-xl border ${edge} rounded-2xl p-4`}>
-      <div className="flex items-center gap-1.5 mb-3">
-        {icon}
-        <p className="text-xs font-black tracking-widest uppercase text-white/60 truncate">
-          {label}
-        </p>
-      </div>
-      <p className={`text-4xl font-black tabular-nums leading-none tracking-tight break-words ${accent}`}>{value}</p>
-      <p className="text-xs text-white/65 truncate mt-2">
-        {who && <span className="font-bold text-white/80">{who}</span>}
-        {who && " · "}
-        {date}
-      </p>
-    </div>
   );
 }

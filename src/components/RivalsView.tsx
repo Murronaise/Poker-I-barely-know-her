@@ -14,7 +14,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition, type CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { Swords, ArrowLeftRight, Zap, Users, Trophy, ChevronRight, ChevronDown, Crown, Scale, LineChart } from "lucide-react";
+import { Swords, ArrowLeftRight, Users, Trophy, ChevronDown, Crown, LineChart } from "lucide-react";
+import StatTile from "@/components/StatTile";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RivalryChart from "@/components/LazyRivalryChart";
 import ShareRivalryButton from "@/components/ShareRivalryButton";
@@ -136,7 +137,7 @@ function Fighter({
   return (
     <Link href={`/profile/${profileSlug(name)}`} className="flex flex-col items-center gap-2 min-w-0 flex-1 group text-center">
       <span className="text-xs font-black tracking-wider md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
-        {corner}
+        {corner}<span className="max-[359px]:hidden"> corner</span>
       </span>
       <HatRoom className="h-2" />
       <span className="relative">
@@ -173,37 +174,6 @@ function Fighter({
         net<span className="hidden md:inline"> on shared nights</span>
       </span>
     </Link>
-  );
-}
-
-/** One "tale of the tape" tile. */
-function TapeTile({
-  icon,
-  label,
-  value,
-  sub,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: React.ReactNode;
-  sub?: React.ReactNode;
-  accent: string;
-}) {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-4 h-px"
-        style={{ background: `linear-gradient(to right, transparent, ${accent}, transparent)` }}
-      />
-      <p className={`${tileLabel} flex items-center gap-1.5`}>
-        {icon}
-        {label}
-      </p>
-      <p className="text-2xl md:text-3xl font-black tabular-nums mt-1.5 leading-none">{value}</p>
-      {sub && <div className="text-xs text-white/60 mt-1.5 truncate">{sub}</div>}
-    </>
   );
 }
 
@@ -329,7 +299,7 @@ export default function RivalsView({
               )}
             </div>
             <div className="relative flex items-start gap-1.5 md:gap-6">
-              <Fighter name={a} avatarUrl={avatarMap[a]} net={h2h.aNet} color={RIVAL_A_COLOR} corner="Green corner" leads={aLeads} />
+              <Fighter name={a} avatarUrl={avatarMap[a]} net={h2h.aNet} color={RIVAL_A_COLOR} corner="Green" leads={aLeads} />
               {/* VS medallion carrying the games-ahead score. */}
               <div className="flex flex-col items-center shrink-0 pt-7 md:pt-8">
                 <div
@@ -355,7 +325,7 @@ export default function RivalsView({
                   </span>
                 )}
               </div>
-              <Fighter name={b} avatarUrl={avatarMap[b]} net={h2h.bNet} color={RIVAL_B_COLOR} corner="Cyan corner" leads={bLeads} />
+              <Fighter name={b} avatarUrl={avatarMap[b]} net={h2h.bNet} color={RIVAL_B_COLOR} corner="Cyan" leads={bLeads} />
             </div>
             {/* Ahead-more-often bar: A's share of decided games, as a tug-of-war rope. */}
             <div className="relative mt-6" aria-hidden>
@@ -394,54 +364,25 @@ export default function RivalsView({
               <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-white/15 to-transparent" />
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
-              <div className={`${card} p-3 md:p-4`}>
-                <TapeTile
-                  icon={<Swords size={11} className="text-white/60" />}
-                  label="Shared nights"
-                  value={shared}
-                  sub={`${decided} decided`}
-                  accent="rgba(255,255,255,0.35)"
-                />
-              </div>
-              <div className={`${card} p-3 md:p-4`}>
-                <TapeTile
-                  icon={<Scale size={11} className="text-cyan-300" />}
-                  label="Gap in net"
-                  value={formatCurrency(Math.abs(h2h.aNet - h2h.bNet))}
-                  sub={
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      {!(Math.abs(h2h.aNet - h2h.bNet) < 0.005) && (
-                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: h2h.aNet > h2h.bNet ? RIVAL_A_COLOR : RIVAL_B_COLOR }} />
-                      )}
-                      <span className="truncate">
-                        {Math.abs(h2h.aNet - h2h.bNet) < 0.005 ? "level" : `${h2h.aNet > h2h.bNet ? a : b} up`}
-                      </span>
-                    </span>
-                  }
-                  accent="rgba(103,232,249,0.6)"
-                />
-              </div>
+              <StatTile label="Both played" value={String(shared)} caption={shared === 1 ? "night" : "nights"} picture="duel" hue="violet" />
+              <StatTile
+                label="The gap"
+                value={formatCurrency(Math.abs(netGap))}
+                caption={Math.abs(netGap) < 0.005 ? "dead level" : `${netGap > 0 ? a : b}'s ahead`}
+                picture="scales"
+                hue="cyan"
+              />
               {swing && (
-                <Link
-                  href={`/games/history/${swing.id}`}
-                  className={`${card} p-3 md:p-4 col-span-2 md:col-span-1 group hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow]`}
-                >
-                  <TapeTile
-                    icon={<Zap size={11} className="text-yellow-400" />}
+                <div className="max-md:col-span-2">
+                  <StatTile
                     label="Biggest swing"
                     value={formatCurrency(Math.abs(swing.diff))}
-                    sub={
-                      <span className="flex items-center gap-1 min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: swing.diff >= 0 ? RIVAL_A_COLOR : RIVAL_B_COLOR }} />
-                        <span className="truncate">
-                          {swingWinner} ahead · {swing.date}
-                        </span>
-                        <ChevronRight size={12} className="shrink-0 text-white/50 group-hover:text-[#39FF14]" />
-                      </span>
-                    }
-                    accent="rgba(250,204,21,0.6)"
+                    caption={`${swingWinner}'s night, ${swing.date}`}
+                    picture="jolt"
+                    hue="orange"
+                    href={`/games/history/${swing.id}`}
                   />
-                </Link>
+                </div>
               )}
             </div>
           </section>
@@ -453,7 +394,7 @@ export default function RivalsView({
               <SectionHeading
                 icon={<LineChart size={15} className="text-white/80" />}
                 title="Running net"
-                sub="Cumulative profit over shared nights only."
+                sub="Profit added up, over the nights they both played."
               />
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white/80">
                 {[

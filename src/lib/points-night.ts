@@ -219,7 +219,15 @@ export function pointsRecord(nights: readonly PointsNight[], player: string): Po
   return record.played > 0 ? record : null;
 }
 
-/** The night's London date, "2026-12-26", for putting it in a season. */
+/** Who won the most of some points nights, or null if there weren't any. A shared win counts for both. */
+export function pointsYear(nights: readonly PointsNight[]): { nights: number; wins: number; best: string[] } | null {
+  const wins = new Map<string, number>();
+  for (const night of nights)
+    for (const p of placings(night.players, night.startingChips)) if (p.place === 1) wins.set(p.name, (wins.get(p.name) ?? 0) + 1);
+  const most = Math.max(0, ...wins.values());
+  return most === 0 ? null : { nights: nights.length, wins: most, best: [...wins.keys()].filter((n) => wins.get(n) === most).sort() };
+}
+
 /** Money and points nights in one list, newest first. Both come newest first; the same day, points nights lead. */
 export function nightsInOrder<G extends { date: string }>(
   games: readonly G[],
@@ -234,4 +242,5 @@ export function nightsInOrder<G extends { date: string }>(
   return [...list, ...nights.slice(i).map((night) => ({ night }))];
 }
 
+/** The night's London date, "2026-12-26", for putting it in a season. */
 export const pointsNightDate = (n: PointsNight): string => gameDateKey(new Date(n.playedAt));
