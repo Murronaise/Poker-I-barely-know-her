@@ -46,22 +46,24 @@ function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "Fri 26 – Sun 28 Dec", or "Fri 30 Jan – Sun 1 Feb" across a month boundary. */
-function formatWeekendRange(friday: Date, sunday: Date): string {
-  const sameMonth = friday.getUTCMonth() === sunday.getUTCMonth();
-  const fri = friday.toLocaleDateString("en-GB", {
+/** "Fri 26 – Sun 28 Dec", or "Thu 31 Dec – Sun 3 Jan" across a month boundary. */
+function formatNights(firstIso: string, lastIso: string): string {
+  const first = new Date(`${firstIso}T00:00:00Z`);
+  const last = new Date(`${lastIso}T00:00:00Z`);
+  const sameMonth = first.getUTCMonth() === last.getUTCMonth();
+  const from = first.toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
     ...(sameMonth ? {} : { month: "short" }),
     timeZone: "UTC",
   });
-  const sun = sunday.toLocaleDateString("en-GB", {
+  const to = last.toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   });
-  return `${fri} – ${sun}`;
+  return firstIso === lastIso ? to : `${from} – ${to}`;
 }
 
 export async function sendGameWeekendReminders(
@@ -87,12 +89,12 @@ export async function sendGameWeekendReminders(
   const friday = utcDate(slot.friday.getFullYear(), slot.friday.getMonth(), slot.friday.getDate());
   const fridayIso = isoDate(friday);
 
-  // Fri, Sat, Sun, Mon (Mon covers bank-holiday weekends).
-  const weekendDates = [0, 1, 2, 3].map((i) =>
+  // Thu to Mon. Thursday is only a night before a bank holiday Friday, and
+  // Monday is for bank-holiday weekends.
+  const weekendDates = [-1, 0, 1, 2, 3].map((i) =>
     utcDate(friday.getUTCFullYear(), friday.getUTCMonth(), friday.getUTCDate() + i),
   );
   const weekendIsos = weekendDates.map(isoDate);
-  const sunday = weekendDates[2];
 
   const sb = createSupabaseServiceClient();
 
@@ -111,7 +113,7 @@ export async function sendGameWeekendReminders(
   }
 
   // ---- Yearly calendar poll(s) covering those dates ------------------------
-  // A Fri–Mon span can cross New Year, so look up every year involved.
+  // A Thu–Mon span can cross New Year, so look up every year involved.
   const yearIsos = Array.from(
     new Set(weekendDates.map((wd) => `${wd.getUTCFullYear()}-01-01`)),
   );
@@ -141,10 +143,12 @@ export async function sendGameWeekendReminders(
   }
   const options = (optionRows ?? []) as { id: string; game_date: string }[];
   const optionIds = options.map((o) => o.id);
-  const lastOptionDate = options.map((o) => o.game_date).sort().at(-1) ?? weekendIsos[3];
   if (optionIds.length === 0) {
     return { skipped: true, reason: "no calendar dates that weekend", target: fridayIso };
   }
+  const nights = options.map((o) => o.game_date).sort();
+  const lastOptionDate = nights[nights.length - 1];
+  const when = formatNights(nights[0], lastOptionDate);
 
   // ---- Admin nudge: remember to post this on WhatsApp too -----------------
   // Some players only ever see the WhatsApp group, not an app push, so Toby
@@ -159,7 +163,7 @@ export async function sendGameWeekendReminders(
     try {
       await alertAdmins(
         "Post the voting reminder on WhatsApp",
-        `${formatWeekendRange(friday, sunday)} — don't forget to nudge the group chat too.`,
+        `${when} — don't forget to nudge the group chat too.`,
       );
     } catch (err) {
       console.warn("[rsvp-reminders] whatsapp nudge failed:", err);
@@ -202,7 +206,7 @@ export async function sendGameWeekendReminders(
   // ---- Send ----------------------------------------------------------------
   const count = inCount;
   const countText = count === 0 ? "No one's in yet." : `${count} in so far.`;
-  const body = `${formatWeekendRange(friday, sunday)}. ${countText} Tap to pick your days.`;
+  const body = `${when}. ${countText} Tap to pick your days.`;
 
   // Opted-out players are dropped inside sendPushToUsers (type), so
   // `recipients` below is "reachable and not in yet", before preferences.

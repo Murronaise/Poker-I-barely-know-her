@@ -111,6 +111,7 @@ describe("weekendKeyOf", () => {
     expect(weekendKeyOf("2026-12-20")).toBe("2026-12-18"); // Sun
     expect(weekendKeyOf("2026-12-21")).toBe("2026-12-18"); // Mon
     expect(weekendKeyOf("2026-12-22")).toBe("2026-12-22"); // Tue
+    expect(weekendKeyOf("2026-12-31")).toBe("2027-01-01"); // Thu before a bank holiday Friday
   });
   it("crosses month and year ends", () => {
     expect(weekendKeyOf("2027-01-02")).toBe("2027-01-01"); // Sat
@@ -120,6 +121,14 @@ describe("weekendKeyOf", () => {
 });
 
 describe("selectAutoConfirmDates: one night per weekend", () => {
+  it("never locks in New Year's Eve as well as the Saturday after", () => {
+    const options = ["2026-12-31", "2027-01-01", "2027-01-02"].map((d) => ({ id: d, game_date: d }));
+    const rsvps = [...votes("2026-12-31", "yes", 4), ...votes("2027-01-02", "yes", 5)];
+    const base = { options, rsvps, today: "2026-12-28", threshold: 4 };
+    expect(selectAutoConfirmDates({ ...base, confirmedDates: new Set() }).map((p) => p.date)).toEqual(["2027-01-02"]);
+    expect(selectAutoConfirmDates({ ...base, confirmedDates: new Set(["2026-12-31"]) })).toEqual([]);
+  });
+
   // Monday 14 Dec 2026: the window covers Fri 18, Sat 19 and Sun 20 Dec.
   const monday = "2026-12-14";
   const fri = { id: "fri", game_date: "2026-12-18" };

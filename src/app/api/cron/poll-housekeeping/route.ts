@@ -88,11 +88,11 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     const sb = createSupabaseServiceClient();
 
     // The yearly poll(s) covering the window (it can cross New Year).
-    // One night per weekend: look at whole Fri-Mon weekends, including the
+    // One night per weekend: look at whole Thu-Mon weekends, including the
     // days just before today and just after the window, so a night that is
     // already confirmed (or still to come) is taken into account.
-    const rangeStart = addDaysIso(today, -3);
-    const rangeEnd = addDaysIso(cutoff, 3);
+    const rangeStart = addDaysIso(today, -4);
+    const rangeEnd = addDaysIso(cutoff, 4);
     const yearIsos = Array.from(
       new Set([rangeStart, today, cutoff, rangeEnd].map((d) => `${d.slice(0, 4)}-01-01`)),
     );

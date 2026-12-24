@@ -139,12 +139,12 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
     expect(pollsIn[0][1]).toEqual(["2027-01-01", "2028-01-01"]);
 
     // Both yearly polls' ids were used to find this weekend's options, and
-    // every day of the Fri-Mon span (crossing into 2028) was in scope.
+    // every day of the Thu-Mon span (crossing into 2028) was in scope.
     const optionsIn = argsFor(calls, "poll_options", "in");
     expect(optionsIn[0]).toEqual(["poll_id", ["poll-2027", "poll-2028"]]);
     expect(optionsIn[1]).toEqual([
       "game_date",
-      ["2027-12-31", "2028-01-01", "2028-01-02", "2028-01-03"],
+      ["2027-12-30", "2027-12-31", "2028-01-01", "2028-01-02", "2028-01-03"],
     ]);
 
     // The reminder went out, keyed on the whole merged option set.
@@ -152,6 +152,27 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
       ["u1", "u2"],
       expect.objectContaining({
         rsvp: { optionIds: ["opt-dec31", "opt-jan1"], lastDate: "2028-01-01" },
+      }),
+    );
+  });
+
+  it("counts New Year's Eve when it's the Thursday before a bank holiday", async () => {
+    const { from } = makeSb({
+      polls: ok([{ id: "p", notes: "Yearly Calendar 2026" }]),
+      poll_options: ok([{ id: "sun", game_date: "2027-01-03" }, { id: "eve", game_date: "2026-12-31" }]),
+      rsvps: ok([{ user_id: "u1", poll_option_id: "eve", response: "yes" }]),
+    });
+    mockedCreateClient.mockReturnValue({ from } as unknown as SupabaseClient);
+    mockedReachable.mockResolvedValue(["u1", "u2"]);
+    mockedSend.mockResolvedValue({ sent: 1, errors: [] });
+
+    await sendGameWeekendReminders(new Date(Date.UTC(2026, 11, 28, 8, 0)));
+
+    expect(mockedSend).toHaveBeenCalledWith(
+      ["u2"],
+      expect.objectContaining({
+        body: "Thu 31 Dec – Sun 3 Jan. 1 in so far. Tap to pick your days.",
+        rsvp: { optionIds: ["sun", "eve"], lastDate: "2027-01-03" },
       }),
     );
   });
