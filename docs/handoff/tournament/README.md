@@ -1,7 +1,7 @@
 # Tournament mode
 
-Toby approved the drawings on 23 December 2026 ("Build it"). Finished on 24 December as 2.12.220. Nothing is live or
-pushed. Going live needs Toby's yes for both the database change (`supabase/migrations/20261225_tournaments.sql`) and the push.
+Toby approved the drawings on 23 December 2026 ("Build it"). Finished on 24 December as 2.12.220. Live since then,
+with its database change.
 
 `tournament-1.png` to `-3.png` are the approved screens, `screens.html` made them, `art/` came from ComfyUI (`lastone` is spare).
 

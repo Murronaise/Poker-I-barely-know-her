@@ -14,9 +14,9 @@ added to the live database first.  Where the notes below say "not pushed" or "NO
 
 **2.12.219 (blinds that step up) is live too** (`d31796a`, on Toby's "Push it").
 
-**Built, waiting for Toby: 2.12.220, tournament nights.** Needs two yeses: the database change first
-(`supabase/migrations/20261225_tournaments.sql`, NOT APPLIED), then the push. What's built and checked:
-`docs/handoff/tournament/README.md`. The next free version is 2.12.221.
+**2.12.220 (tournament nights) is live too** (`697aa99`, on Toby's "Yes, do both"). The database change went in first, and the 10
+nights were identical before and after. What's built and checked: `docs/handoff/tournament/README.md`. No tournament has been
+saved for real yet. The next free version is 2.12.221. Branch `table-tools` is merged.
 
 **Checked live:** eight pages open with no errors, and the 10 games are untouched. No points night has been saved for real yet.
 
