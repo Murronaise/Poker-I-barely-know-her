@@ -77,23 +77,28 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
   one-tap answers, TV links and TVs. The shared cache is kept per group.
 - **`src/lib/groups/ungrouped.test.ts` is the to-do list:** `NOT_MOVED_YET` (43) and `ONLY_GROUP_ONE` (22 files, mostly pages). They may only shrink.
   Add each moved action to `break-in.test.ts`.
-- **Checked:** 1,739 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
+- **Checked:** 1,744 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
   the private copy (pretend database); the database changes on the test database. **Not checked:** the new site against the real test database (needs its
   secret key, which only Toby may copy in), a real phone.
-- **Addresses:** `/g/<code>/…` works for Home, Games, Stats, Leaderboards, Rivals, Players, a profile and the recaps. The short addresses are Toby's
+- **Addresses:** `/g/<code>/…` works for Home, Games, Stats, Leaderboards, Rivals, Players, a profile, the recaps, a night's
+  results, polls and points nights. The short addresses are Toby's
   group. `page.ts` (`groupPage`) is the door: logged out goes to log in, anyone who isn't a member gets "not found", and a made-up code looks the same.
   A page is now `View.tsx` (takes `groupId`) with a small `page.tsx` for each address. `src/proxy.ts` sends `/g/<code>/api/…` to the ordinary action and
   drops any `x-poker-group` from outside.
 - **In components, always use** `Link`, `useRouter` and `usePathname` from `src/lib/groups/nav.tsx`, and `askSite("/api/…")` from `ask-site.ts`. A test fails
   otherwise.
-- **The phone's own database reads** go through the wall too (`here.ts`). Going from one group to another reloads the page, so nothing remembered in memory
+- **Everybody's own login is behind the wall as well** (`loginFetch` in `here.ts`): the phone's client, the server's `createSupabaseServerClient(groupId)`
+  (Toby's group unless told otherwise) and the logged-out one in `src/lib/supabase.ts`. So a night can't be opened at another group's address.
+- **Share pictures** (`/api/share/…`) are wrapped in `groupPicture` (`pictures.ts`): another group's are for its members only and never cached. Shared links
+  are built with `siteAddress`. The pictures chat apps show for a link are still only Toby's group's.
+- **The phone's own database reads** (`fetchHere`). Going from one group to another reloads the page, so nothing remembered in memory
   carries over. Until step 4 lets phones read the group's own list of people, another group's pages can't tell who you are, so no "Your game" card or host
   buttons there.
 - **Decided by Toby, 24 December:** he can't see inside other people's groups unless he's invited. The app's owner gets no way in, in the pages or in the
   database rules (step 4). Crash reports and backups are still his.
 - **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
-- **Left, in order:** (1) the pages with no group address yet: a night's results, polls, points nights, New night, the live table, the host pages (links to
-  them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); share pictures; personal pages such as
+- **Left, in order:** (1) the pages with no group address yet: New night, the live table, the host pages (links to
+  them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); links inside alerts (always the short address); personal pages such as
   Account always lead back to Toby's group; (2) timed jobs, one group at a time; the calendar feed. **Waits for step 4** (the database still thinks "host" means
   Toby's group): saving nights and the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
   because a name can only have one login across the whole app. **Step 5:** Toby's name is written in as the host and the one who holds the money
