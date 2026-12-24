@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "lucide-react";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import { plainError } from "@/lib/plain-error";
 
 export type RoleRow = {
@@ -23,9 +24,11 @@ function joinedLabel(iso: string | null): string | null {
 
 export default function AdminRolesList({
   initial,
+  photos,
   currentUserId,
 }: {
   initial: RoleRow[];
+  photos: Record<string, string>;
   currentUserId: string;
 }) {
   const [rows, setRows] = useState<RoleRow[]>(initial);
@@ -108,7 +111,8 @@ export default function AdminRolesList({
                   }`}
                 />
                 <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
+                  <PlayerAvatar name={r.playerName} avatarUrl={photos[r.playerName]} size={44} className="shrink-0 rounded-full border border-white/20" />
+                  <div className="min-w-0 flex-1">
                     <p className="font-black truncate">
                       {r.playerName}
                       {isMe && (
@@ -117,18 +121,25 @@ export default function AdminRolesList({
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-white/55">{joined ? `Joined ${joined}` : "Player account"}</p>
+                    <p className="text-sm text-white/60">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
-                  <span
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border ${
-                      r.isAdmin
-                        ? "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/30"
-                        : "text-white/60 bg-white/5 border-white/15"
-                    }`}
-                  >
-                    {r.isAdmin ? <ShieldCheck size={13} aria-hidden="true" /> : null}
-                    {r.isAdmin ? "Host" : "Player"}
-                  </span>
+                  {r.isAdmin ? (
+                    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/30">
+                      <ShieldCheck size={13} aria-hidden="true" /> Host
+                    </span>
+                  ) : (
+                    !confirming && (
+                      <button
+                        type="button"
+                        onClick={() => setPending({ userId: r.userId, makeAdmin: true })}
+                        disabled={busy}
+                        aria-label={`Make ${r.playerName} a host`}
+                        className="shrink-0 min-h-11 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/5 px-4 text-sm font-black text-[#39FF14] transition-colors hover:bg-[#39FF14]/15"
+                      >
+                        Make a host
+                      </button>
+                    )
+                  )}
                 </div>
 
                 {isMe ? (
@@ -173,19 +184,17 @@ export default function AdminRolesList({
                     </div>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPending({ userId: r.userId, makeAdmin: !r.isAdmin })}
-                    disabled={busy}
-                    className={`mt-3 min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-black transition-colors ${
-                      r.isAdmin
-                        ? "border-red-400/30 text-red-300 bg-red-500/5 hover:bg-red-500/15"
-                        : "border-[#39FF14]/30 text-[#39FF14] bg-[#39FF14]/5 hover:bg-[#39FF14]/15"
-                    }`}
-                  >
-                    {r.isAdmin ? <ShieldOff size={15} aria-hidden="true" /> : <ShieldCheck size={15} aria-hidden="true" />}
-                    {r.isAdmin ? "Stop being a host" : "Make a host"}
-                  </button>
+                  r.isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setPending({ userId: r.userId, makeAdmin: false })}
+                      disabled={busy}
+                      className="mt-3 min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-black transition-colors border-red-400/30 text-red-300 bg-red-500/5 hover:bg-red-500/15"
+                    >
+                      <ShieldOff size={15} aria-hidden="true" />
+                      Stop being a host
+                    </button>
+                  )
                 )}
               </li>
             );

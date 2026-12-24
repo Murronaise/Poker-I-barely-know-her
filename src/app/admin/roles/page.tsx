@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { unusedLogins } from "@/lib/unused-logins";
+import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import AdminRolesList, { type RoleRow } from "@/components/admin/AdminRolesList";
 
@@ -17,9 +18,10 @@ export default async function AdminRolesPage() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/roles");
 
-  const [{ data, error }, unused] = await Promise.all([
+  const [{ data, error }, unused, { avatarMap }] = await Promise.all([
     sb.from("user_directory").select("user_id, player_name, is_admin, created_at"),
     unusedLogins(createSupabaseServiceClient()),
+    getSharedData(),
   ]);
 
   const rows: RoleRow[] = (data ?? []).map((r: { user_id: string; player_name: string; is_admin: boolean | null; created_at: string | null }) => ({
@@ -52,7 +54,7 @@ export default async function AdminRolesPage() {
         {error ? (
           <p className="text-sm text-red-400">Couldn&apos;t load the player list. Try refreshing.</p>
         ) : (
-          <AdminRolesList initial={rows} currentUserId={user.id} />
+          <AdminRolesList initial={rows} photos={avatarMap} currentUserId={user.id} />
         )}
       </div>
     </main>
