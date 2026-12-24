@@ -1,4 +1,5 @@
 import Dashboard from "@/components/home/Dashboard";
+import { pointsNightDate } from "@/lib/points-night";
 import { getSharedData } from "@/lib/shared-data";
 import { getNextGameData } from "@/lib/shared-next-game";
 
@@ -9,10 +10,12 @@ import { getNextGameData } from "@/lib/shared-next-game";
 export const revalidate = 300;
 
 export default async function Home() {
-  const [{ games, aliasPairs, avatarMap, directory }, nextGame] = await Promise.all([getSharedData(), getNextGameData()]);
+  const [{ games, pointsNights, aliasPairs, avatarMap, directory }, nextGame] = await Promise.all([getSharedData(), getNextGameData()]);
   return (
     <Dashboard
       initialGames={games}
+      pointsDates={pointsNights.map(pointsNightDate)}
+      recentPointsNights={pointsNights.slice(0, 4)}
       aliasPairs={aliasPairs}
       avatarMap={avatarMap}
       registeredNames={directory.map((d) => d.playerName)}

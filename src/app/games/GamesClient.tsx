@@ -29,8 +29,8 @@ import StatTile from "@/components/StatTile";
 import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
-import { formatCurrency, formatGameDate, gameDateKey } from "@/lib/format";
-import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
+import { formatCurrency, formatGameDate } from "@/lib/format";
+import { averageDuration, busiestWeekday, everyNight, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
 import {
@@ -41,8 +41,8 @@ import {
   sessionStory,
   winnerShare,
 } from "@/components/SessionTicket";
-import { pointsNightDate, type PointsNight } from "@/lib/points-night";
-import PointsNightTicket from "./PointsNightTicket";
+import { nightsInOrder, pointsNightDate, type PointsNight } from "@/lib/points-night";
+import PointsNightTicket from "@/components/PointsNightTicket";
 import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
@@ -114,13 +114,14 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
 
   const summary = useMemo(() => {
     const total = games.length;
-    const since = firstYear(games);
+    const nights = everyNight(games, pointsNights.map(pointsNightDate));
+    const since = firstYear(nights);
     const pot = games.reduce((sum, g) => sum + g.totalPot, 0);
-    const busiest = busiestWeekday(games);
+    const busiest = busiestWeekday(nights);
     return [
       {
         label: "Game nights",
-        value: String(total + pointsNights.length),
+        value: String(nights.length),
         caption: since ? `since ${since}` : "none yet",
         picture: "lamp" as const,
         hue: "blue" as const,
@@ -142,12 +143,15 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
       {
         label: "Usual night",
         value: busiest?.day ?? "–",
-        caption: busiest ? `${busiest.nights} of ${total} night${total === 1 ? "" : "s"}` : "none yet",
-        picture: <ChipRack nights={nightsByWeekday(games)} lit={busiest ? weekdayIndex(busiest.day) : -1} />,
+        caption: busiest ? `${busiest.nights} of ${nights.length} night${nights.length === 1 ? "" : "s"}` : "none yet",
+        picture: <ChipRack nights={nightsByWeekday(nights)} lit={busiest ? weekdayIndex(busiest.day) : -1} />,
         hue: "blue" as const,
       },
     ];
   }, [games, pointsNights]);
+
+  const newest = nightsInOrder(games.slice(0, 1), pointsNights.slice(0, 1))[0];
+  const newestId = newest && ("night" in newest ? newest.night.id : newest.game.id);
 
   const filteredGames = useMemo(() => games.filter(game => {
     if (!searchQuery) return true;
@@ -164,13 +168,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
     const forPoints = pointsNights.filter(
       (n) => !q || formatGameDate(new Date(n.playedAt)).toLowerCase().includes(q) || n.players.some((p) => p.name.toLowerCase().includes(q)),
     );
-    const list: ({ game: HistoricalGame } | { night: PointsNight })[] = [];
-    let i = 0;
-    for (const game of filteredGames) {
-      while (i < forPoints.length && pointsNightDate(forPoints[i]) >= gameDateKey(game.date)) list.push({ night: forPoints[i++] });
-      list.push({ game });
-    }
-    return [...list, ...forPoints.slice(i).map((night) => ({ night }))];
+    return nightsInOrder(filteredGames, forPoints);
   }, [filteredGames, pointsNights, searchQuery]);
 
   // Pot chip stacks are sized against the biggest pot of ALL games, not just
@@ -311,7 +309,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             <SkeletonList rows={4} />
           ) : rows.length > 0 ? (
             rows.map((row) => {
-            if ("night" in row) return <PointsNightTicket key={row.night.id} night={row.night} avatarMap={avatarMap} />;
+            if ("night" in row) return <PointsNightTicket key={row.night.id} night={row.night} avatarMap={avatarMap} latest={row.night.id === newestId} />;
             const { game } = row;
             const table = rankTable(game);
             const winner = table[0] ?? null;
@@ -320,7 +318,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             const story = sessionStory(table[0], table[1], share);
             const chips = potChipCount(game.totalPot, potScale);
             const unsettled = unsettledGameIds.has(game.id);
-            const latest = game.id === games[0]?.id;
+            const latest = game.id === newestId;
             const isSelected = game.id === selectId;
             // Deep-link target (?select=) gets a cyan ring + glow so it's
             // obvious which night the link pointed at.

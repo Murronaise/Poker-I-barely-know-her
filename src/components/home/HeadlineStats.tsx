@@ -4,11 +4,13 @@ import { useMemo, type CSSProperties } from "react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
 import { formatCurrency } from "@/lib/format";
-import { firstYear } from "@/lib/session-habits";
+import { everyNight, firstYear } from "@/lib/session-habits";
 import { ConsoleHeader } from "./console-kit";
 
 type Props = {
   games: HistoricalGame[];
+  /** Points nights, as "2026-12-05". They count as nights, but have no pot. */
+  pointsDates: string[];
   /** Games have been fetched (nights, total and biggest pot are real). */
   loaded: boolean;
   /** The Players count has been resolved (seed roster + registered extras). */
@@ -18,7 +20,7 @@ type Props = {
   riseDelayMs?: number;
 };
 
-export default function HeadlineStats({ games, loaded, playersLoaded, totalPlayerCount, riseDelayMs = 0 }: Props) {
+export default function HeadlineStats({ games, pointsDates, loaded, playersLoaded, totalPlayerCount, riseDelayMs = 0 }: Props) {
   const totalVolume = useMemo(() => games.reduce((sum, g) => sum + g.totalPot, 0), [games]);
   const biggestGame = useMemo(() => {
     if (games.length === 0) return null;
@@ -34,18 +36,19 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
   // A zero only appears once the data has loaded and is genuinely empty.
   const headlineStats = useMemo(() => {
     const biggest = biggestGame;
-    const since = firstYear(games);
+    const nights = everyNight(games, pointsDates);
+    const since = firstYear(nights);
     return [
       {
         label: "Game nights",
         caption: since ? `since ${since}` : "none yet",
         ready: loaded,
-        value: String(games.length),
+        value: String(nights.length),
         picture: "lamp" as const,
         hue: "blue" as const,
         href: "/games",
         ariaLabel: loaded
-          ? `${games.length} game nights${since ? ` since ${since}` : ""}. Open the list.`
+          ? `${nights.length} game nights${since ? ` since ${since}` : ""}. Open the list.`
           : "Game nights loading. Open the list.",
       },
       {
@@ -87,7 +90,7 @@ export default function HeadlineStats({ games, loaded, playersLoaded, totalPlaye
             : "No nights yet",
       },
     ];
-  }, [games, loaded, playersLoaded, totalVolume, totalPlayerCount, biggestGame]);
+  }, [games, pointsDates, loaded, playersLoaded, totalVolume, totalPlayerCount, biggestGame]);
 
   return (
       <div className="px-4 md:px-6 xl:px-12 shrink-0">

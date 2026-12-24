@@ -220,4 +220,18 @@ export function pointsRecord(nights: readonly PointsNight[], player: string): Po
 }
 
 /** The night's London date, "2026-12-26", for putting it in a season. */
+/** Money and points nights in one list, newest first. Both come newest first; the same day, points nights lead. */
+export function nightsInOrder<G extends { date: string }>(
+  games: readonly G[],
+  nights: readonly PointsNight[],
+): ({ game: G } | { night: PointsNight })[] {
+  const list: ({ game: G } | { night: PointsNight })[] = [];
+  let i = 0;
+  for (const game of games) {
+    while (i < nights.length && pointsNightDate(nights[i]) >= gameDateKey(game.date)) list.push({ night: nights[i++] });
+    list.push({ game });
+  }
+  return [...list, ...nights.slice(i).map((night) => ({ night }))];
+}
+
 export const pointsNightDate = (n: PointsNight): string => gameDateKey(new Date(n.playedAt));

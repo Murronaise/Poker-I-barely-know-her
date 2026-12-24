@@ -17,6 +17,7 @@ import { useIsMounted } from "@/lib/use-hydration";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import QuarterWrapBanner from "@/components/QuarterWrapBanner";
+import type { PointsNight } from "@/lib/points-night";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
@@ -48,6 +49,10 @@ export const rise = (delayMs: number): { className: string; style: CSSProperties
 type Props = {
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** When every points night was, as "2026-12-05". */
+  pointsDates: string[];
+  /** The last few points nights, newest first. */
+  recentPointsNights: PointsNight[];
   /** Admin name merges as [alias, canonical] pairs; applied to every stat below. */
   aliasPairs: [string, string][];
   avatarMap: Record<string, string>;
@@ -73,7 +78,7 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
+function DashboardContent({ initialGames, pointsDates, recentPointsNights, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.
@@ -210,6 +215,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
       {/* 3. Headline metric cards + superlatives carousel. */}
       <HeadlineStats
         games={games}
+        pointsDates={pointsDates}
         loaded
         playersLoaded
         totalPlayerCount={totalPlayerCount}
@@ -227,6 +233,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
         <LifetimeProfitPanel players={chartData} loaded riseDelayMs={360} />
         <RecentSessionsPanel
           games={games}
+          pointsNights={recentPointsNights}
           loaded
           avatarsLoading={false}
           avatarMap={avatarMap}

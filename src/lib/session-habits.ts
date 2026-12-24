@@ -1,4 +1,4 @@
-import { formatDuration, parseDurationMinutes, parseGameDate } from "@/lib/format";
+import { formatDuration, gameDateKey, parseDurationMinutes, parseGameDate } from "@/lib/format";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -15,6 +15,14 @@ export function averageDuration(games: { duration: string }[]): string | null {
 export function firstYear(games: { date: string }[]): number | null {
   const years = games.map((g) => parseGameDate(g.date)?.year).filter((y): y is number => y !== undefined);
   return years.length === 0 ? null : Math.min(...years);
+}
+
+/** Money and points nights together, newest first. `pointsDates` are "2026-12-05". */
+export function everyNight(games: { date: string }[], pointsDates: string[]): { date: string }[] {
+  if (pointsDates.length === 0) return games;
+  return [...games, ...pointsDates.map((date) => ({ date }))].sort((a, b) =>
+    gameDateKey(b.date).localeCompare(gameDateKey(a.date)),
+  );
 }
 
 /** How many nights fell on each day, Monday first. */

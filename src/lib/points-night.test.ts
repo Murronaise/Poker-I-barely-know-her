@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anotherStack, blindsFor, chipsInPlay, finishPoints, isOut, parsePoints, placings, pointsNightFromRow, putBack, putOut,
-  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord, withoutPlayer } from "./points-night";
+  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord, withoutPlayer, nightsInOrder, type PointsNight } from "./points-night";
 
 const names = ["Ann", "Bob", "Cat", "Dan"];
 
@@ -88,5 +88,19 @@ describe("when it'll be done", () => {
   it("says nothing once it could end any time, or with nothing to go on", () => {
     expect(likelyFinish(12_500, 800, at, 1200)).toBeNull();
     for (const [chips, bb] of [[0, 50], [1000, 0], [NaN, 5]]) expect(likelyFinish(chips, bb, at, 1200)).toBeNull();
+  });
+});
+
+describe("nightsInOrder", () => {
+  const night = (id: string, playedAt: string) => ({ id, playedAt }) as unknown as PointsNight;
+  const ids = (list: ReturnType<typeof nightsInOrder<{ id: string; date: string }>>) => list.map((n) => ("night" in n ? n.night.id : n.game.id));
+  const games = [{ id: "g2", date: "4 Dec 2026" }, { id: "g1", date: "1 May 2026" }];
+  it("mixes both kinds, newest first, points first on the same day", () => {
+    const nights = [night("p3", "2026-12-26T20:00:00Z"), night("p2", "2026-12-04T20:00:00Z"), night("p1", "2020-12-31T20:00:00Z")];
+    expect(ids(nightsInOrder(games, nights))).toEqual(["p3", "p2", "g2", "g1", "p1"]);
+  });
+  it("copes with only one kind", () => {
+    expect(ids(nightsInOrder(games, []))).toEqual(["g2", "g1"]);
+    expect(ids(nightsInOrder([], [night("p1", "2026-12-26T20:00:00Z")]))).toEqual(["p1"]);
   });
 });
