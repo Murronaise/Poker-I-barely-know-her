@@ -172,12 +172,12 @@ export default function NewPlayerPage() {
             </div>
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-[#39FF14]/70">
+            <p className="inline-flex items-center gap-1.5 text-xs font-black text-[#39FF14]/70">
               <Spade size={11} aria-hidden="true" />
               New to the table
             </p>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
-              Add New Player
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
+              Add a player
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-2">
               Give them a name and a photo, and their player card&apos;s made.
@@ -206,11 +206,11 @@ export default function NewPlayerPage() {
 
                 {/* Card strip */}
                 <div className="relative flex items-center justify-between gap-2 mb-4 pl-2 pr-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-black text-white/55">
                     <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
                     Player card
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
                     <Sparkles size={10} aria-hidden="true" />
                     Rookie
                   </span>
@@ -251,7 +251,7 @@ export default function NewPlayerPage() {
 
                     <div className="absolute inset-[3px] bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <Camera className="text-white mb-1" size={20} />
-                      <span className="text-xs font-bold tracking-widest uppercase text-white">
+                      <span className="text-xs font-bold text-white">
                         {avatarUrl ? "Replace" : "Upload"}
                       </span>
                     </div>
@@ -263,21 +263,21 @@ export default function NewPlayerPage() {
                       <Camera size={15} />
                     </span>
                   </div>
-                  <p className="text-xs text-white/55 mt-3 font-bold tracking-wider uppercase">
+                  <p className="text-xs text-white/55 mt-3 font-bold">
                     Tap to {avatarUrl ? "replace" : "upload"} photo
                   </p>
 
                   {/* Nameplate: prints the name as it's typed */}
                   <div className="mt-3 w-full border-t border-dashed border-white/10 pt-3 text-center">
                     <p
-                      className={`text-xl md:text-2xl font-black uppercase tracking-tight leading-tight break-words transition-colors ${
+                      className={`text-xl md:text-2xl font-black tracking-tight leading-tight break-words transition-colors ${
                         name.trim() ? "text-white" : "text-white/20"
                       }`}
                     >
-                      {name.trim() ? name.trim() : "Your name here"}
+                      {name.trim() ? name.trim() : "Their name here"}
                     </p>
-                    <p className="mt-1 text-xs font-black tracking-[0.14em] uppercase text-[#39FF14]/60">
-                      {name.trim() ? "Ready to print" : "Awaiting name"}
+                    <p className="mt-1 text-xs font-black text-[#39FF14]/60">
+                      {name.trim() ? "Ready to play" : "Needs a name"}
                     </p>
                   </div>
                 </div>
@@ -285,9 +285,9 @@ export default function NewPlayerPage() {
             </div>
 
             <div>
-              <label htmlFor="new-player-name" className="flex items-center gap-2 text-sm font-bold text-white/70 uppercase tracking-widest mb-2">
+              <label htmlFor="new-player-name" className="flex items-center gap-2 text-sm font-bold text-white/70 mb-2">
                 <User size={14} className="text-[#39FF14]" />
-                Player Name
+                Name
               </label>
               <input
                 id="new-player-name"
@@ -303,7 +303,7 @@ export default function NewPlayerPage() {
             <button
               type="submit"
               disabled={isUploading || !name.trim()}
-              className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all ${
+              className={`w-full py-3.5 rounded-xl font-black tracking-tight text-lg flex items-center justify-center gap-3 transition-all ${
                 name.trim() && !isUploading
                   ? "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
                   : "bg-white/10 text-white/50 cursor-not-allowed"
@@ -314,7 +314,7 @@ export default function NewPlayerPage() {
               ) : (
                 <>
                   <Save size={18} />
-                  Save Player
+                  Save player
                 </>
               )}
             </button>
@@ -329,7 +329,7 @@ export default function NewPlayerPage() {
               <div className="p-1.5 rounded-lg border shrink-0 bg-cyan-400/10 border-cyan-400/30">
                 <Crop size={14} className="text-cyan-400" />
               </div>
-              <h2 className="text-sm font-black tracking-widest uppercase">Frame the photo</h2>
+              <h2 className="text-sm font-black">Frame the photo</h2>
               <span aria-hidden="true" className="ml-1 h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
             </div>
             {avatarUrl ? (
@@ -354,7 +354,7 @@ export default function NewPlayerPage() {
                 <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/15 group-hover:border-[#39FF14]/50 transition-colors">
                   <ImagePlus size={28} className="text-white/50 group-hover:text-[#39FF14] transition-colors" />
                 </span>
-                <span className="text-sm font-black tracking-widest uppercase text-white/60 group-hover:text-white transition-colors">
+                <span className="text-sm font-black text-white/60 group-hover:text-white transition-colors">
                   Choose a photo
                 </span>
                 <span className="text-sm text-white/60 px-6">

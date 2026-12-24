@@ -27,6 +27,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Payments", text: "Owe for more than one night? The Me page has one button to pay the lot, instead of one for every night." },
       { type: "fix", category: "Install", text: "The steps for getting the app and its alerts sent you to \"Account\". That page is called Me, and now they say so." },
       { type: "feature", category: "Payments", adminOnly: true, text: "Who Owes You: everyone who still owes you, added up across every night. Remind them on WhatsApp, or tick off all their nights in one tap. It's on Admin, and Home's Still to settle card opens it." },
+      { type: "improvement", category: "Admin", adminOnly: true, text: "Admin, Pay winners and Add a player are easier to read, with bigger buttons and less shouting in capitals." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

@@ -59,21 +59,21 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
     tools: [
       {
         href: "/games/create",
-        title: "Start New Game",
+        title: "Start a new game",
         blurb: "Pick players, buy-in and blinds, then open the live table.",
         icon: Plus,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
       },
       {
         href: "/admin/owed",
-        title: "Who Owes You",
+        title: "Who owes you",
         blurb: "Everyone who owes you, with one tap when they've paid.",
         icon: HandCoins,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
       },
       {
         href: "/admin/payouts",
-        title: "Pay Winners",
+        title: "Pay winners",
         blurb: "Go through everyone you owe and pay them via PayPal.",
         icon: Banknote,
         tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
@@ -87,14 +87,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       },
       {
         href: "/players/new",
-        title: "Add Player",
+        title: "Add a player",
         blurb: "Put a new face at the table.",
         icon: UserPlus,
         tone: "text-yellow-400 bg-yellow-400/10 border-yellow-400/25",
       },
       {
         href: "/admin/test-games",
-        title: "Test Games",
+        title: "Test games",
         blurb: "Try new features on a practice table. Never touches stats.",
         icon: FlaskConical,
         tone: "text-amber-400 bg-amber-400/10 border-amber-400/25",
@@ -148,7 +148,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       },
       {
         href: "/admin/restore",
-        title: "Restore Games",
+        title: "Restore games",
         blurb: "Bring back a game that was deleted.",
         icon: Undo2,
         tone: "text-orange-400 bg-orange-400/10 border-orange-400/25",
@@ -162,7 +162,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       },
       {
         href: "/api/admin/export",
-        title: "Export Everything",
+        title: "Export everything",
         blurb: "Download games, players, payments, polls, notes, bets, feedback and logs as a zip.",
         icon: Download,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
@@ -193,16 +193,16 @@ export default async function AdminHubPage() {
             <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shadow-[0_0_18px_rgba(34,211,238,0.2)] shrink-0">
               <Shield className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight leading-none">
               Admin <span className="text-cyan-400">tools</span>
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3 max-w-2xl">
-            Everything only you can do, in one place. Settling up lives on each game&apos;s page.
+            Everything only you can do, in one place.
           </p>
         </header>
 
-        <h2 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
+        <h2 className="mb-3 flex items-center gap-3 text-base font-bold text-cyan-300/80">
           <span>Status</span>
           <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
         </h2>
@@ -228,7 +228,7 @@ export default async function AdminHubPage() {
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
-            <h2 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
+            <h2 className="mb-3 flex items-center gap-3 text-base font-bold text-cyan-300/80">
               <span>{section.title}</span>
               <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
             </h2>
@@ -256,7 +256,7 @@ export default async function AdminHubPage() {
                       <span className="block text-xs font-bold tracking-wider text-white/50 group-hover:text-cyan-300/80 transition-colors">
                         {code}
                       </span>
-                      <span className="block text-base font-black tracking-wide uppercase group-hover:text-cyan-300 transition-colors">
+                      <span className="block text-base font-black tracking-tight group-hover:text-cyan-300 transition-colors">
                         {tool.title}
                       </span>
                       <span className="block text-sm text-white/60">{tool.blurb}</span>

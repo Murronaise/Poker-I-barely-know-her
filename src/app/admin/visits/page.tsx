@@ -122,7 +122,7 @@ export default async function AdminVisitsPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <Eye className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Who&apos;s about</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Who&apos;s about</h1>
           </div>
           <p className="text-white/60 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
           {hiddenCount > 0 && (

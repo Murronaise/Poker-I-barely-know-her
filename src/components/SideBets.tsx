@@ -158,7 +158,7 @@ export default function SideBets({
         <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
           <Dices size={14} className="text-yellow-400" />
         </div>
-        <h2 className="text-sm md:text-base font-black tracking-widest uppercase text-yellow-400">
+        <h2 className="text-sm md:text-base font-black text-yellow-400">
           Side bets
         </h2>
       </div>
@@ -201,12 +201,12 @@ export default function SideBets({
                 {resolved && !isEditing && (
                   <div className="flex items-center justify-between gap-2 mt-2">
                     {bet.winnerName ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-md px-2 py-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-md px-2 py-1">
                         <Trophy size={12} aria-hidden="true" />
                         Won by {bet.winnerName}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold tracking-widest uppercase text-white/60 bg-white/5 border border-white/10 rounded-md px-2 py-1">
+                      <span className="text-xs font-bold text-white/60 bg-white/5 border border-white/10 rounded-md px-2 py-1">
                         No winner
                       </span>
                     )}
@@ -217,7 +217,7 @@ export default function SideBets({
                           setEditing(bet.id);
                           setPick(bet.winnerName ?? NO_WINNER);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white/55 hover:text-yellow-400 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-white/55 hover:text-yellow-400 transition-colors"
                       >
                         <Pencil size={11} /> Change
                       </button>
@@ -251,7 +251,7 @@ export default function SideBets({
                       type="button"
                       onClick={() => saveResult(bet)}
                       disabled={busy || editing !== bet.id || !pick}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase tracking-widest disabled:opacity-30 hover:bg-[#39FF14]/20 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs disabled:opacity-30 hover:bg-[#39FF14]/20 transition-colors"
                     >
                       <Check size={13} /> Save
                     </button>
@@ -297,7 +297,7 @@ export default function SideBets({
               <button
                 type="submit"
                 disabled={busy || draft.trim().length === 0}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-yellow-400/10 border border-yellow-400/40 text-yellow-400 font-bold text-xs uppercase tracking-widest disabled:opacity-30 hover:bg-yellow-400/20 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-yellow-400/10 border border-yellow-400/40 text-yellow-400 font-bold text-xs disabled:opacity-30 hover:bg-yellow-400/20 transition-colors shrink-0"
               >
                 <Plus size={14} /> Add
               </button>

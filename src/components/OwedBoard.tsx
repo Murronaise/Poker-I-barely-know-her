@@ -12,6 +12,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { whatsappShareUrl } from "@/lib/calendar-share";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { formatMoneyPence } from "@/lib/money";
+import { activeProviders, buildPaymentLink, type PaymentHandles } from "@/lib/payment-links";
 import { notifyGameSettled, togglePlayerSettledDb } from "@/lib/settlements-db";
 import { owedMessage, type Debtor } from "@/lib/who-owes";
 
@@ -20,11 +21,15 @@ const nights = (n: number) => `${n} ${n === 1 ? "night" : "nights"}`;
 export default function OwedBoard({
   debtors,
   avatarMap,
-  payUrl,
+  handles,
+  mePage,
 }: {
   debtors: Debtor[];
   avatarMap: Record<string, string>;
-  payUrl: string;
+  /** The host's own, so a reminder can go straight to paying. */
+  handles: PaymentHandles;
+  /** Where the reminder points if the host hasn't added any. Needs a login, so it's second best. */
+  mePage: string;
 }) {
   const router = useRouter();
   const reduceMotion = !!useReducedMotion();
@@ -38,6 +43,11 @@ export default function OwedBoard({
     return left.length > 0 ? [{ ...d, nights: left, owesPence: owes }] : [];
   });
   const total = open.reduce((sum, d) => sum + d.owesPence, 0);
+
+  const payLink = (pence: number) => {
+    const [provider] = activeProviders(handles);
+    return (provider && buildPaymentLink(provider, handles[provider], pence)) || mePage;
+  };
 
   const paid = async (d: Debtor) => {
     if (saving) return;
@@ -129,7 +139,7 @@ export default function OwedBoard({
                       {busy ? (saving.of > 1 ? `Saving ${saving.done + 1} of ${saving.of}` : "Saving…") : "They've paid"}
                     </button>
                     <a
-                      href={whatsappShareUrl(owedMessage(d, amount, payUrl))}
+                      href={whatsappShareUrl(owedMessage(d, amount, payLink(d.owesPence)))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-bold text-white/85 min-[360px]:text-[15px] transition-colors hover:border-white/40 hover:text-white"

@@ -33,7 +33,7 @@ export default async function AdminTestGamesPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-amber-400/10 border-amber-400/30">
               <FlaskConical className="text-amber-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Test Games</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Test games</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
             Practice games, started with &ldquo;Test game&rdquo; ticked. They never count towards

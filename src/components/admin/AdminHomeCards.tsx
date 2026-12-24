@@ -58,13 +58,13 @@ function CardShell({
         <span className={`p-2 rounded-xl border shrink-0 ${tone}`}>
           <Icon size={18} aria-hidden="true" />
         </span>
-        <h2 className="text-xs font-black tracking-widest uppercase text-white/60 flex-1">
+        <h2 className="flex-1 text-lg font-black tracking-tight">
           {title}
         </h2>
         {href && (
           <Link
             href={href}
-            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-xs font-bold uppercase tracking-wide text-white/60 hover:text-[#39FF14] transition-colors"
+            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-sm font-bold text-white/60 hover:text-[#39FF14] transition-colors"
           >
             {linkLabel}
             <ChevronRight size={14} aria-hidden="true" />
@@ -136,7 +136,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
+            <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
               They owe you
             </p>
@@ -148,7 +148,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
+            <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
               You owe
             </p>
@@ -253,7 +253,7 @@ function formatLondonTime(iso: string): string {
 }
 
 export async function CronStatusSection() {
-  const title = "Scheduled Jobs";
+  const title = "Automatic jobs";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
   const rows = await loadCronRuns();
 
@@ -284,7 +284,7 @@ export async function CronStatusSection() {
             const row = byJob.get(job);
             return (
               <p key={job} className="text-sm break-words">
-                <span className="font-black tracking-wide uppercase text-xs text-white/60">
+                <span className="font-black text-xs text-white/60">
                   {label}
                 </span>
                 <br />
@@ -435,7 +435,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
   const live = await fetchActiveLiveGame(sb).catch(() => undefined);
   if (live === undefined) return <CardError title={title} icon={Play} tone={tone} />;
   const btn =
-    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black uppercase tracking-wide text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
+    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
   if (live) {
     return (
       <CardShell title={title} icon={Play} tone={tone}>
@@ -462,7 +462,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
-            <p className="text-xs font-black uppercase tracking-widest text-[#39FF14]">Tonight</p>
+            <p className="text-xs font-black text-[#39FF14]">Tonight</p>
           </div>
           <p className="text-lg font-black text-white">{formatIsoDateShort(tonight.date)}</p>
           {tonight.time && <p className="text-sm text-white/60">{tonight.time}</p>}
@@ -470,11 +470,11 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
         <div className="flex items-center gap-4">
           <div>
             <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/55">In</p>
+            <p className="text-xs font-bold text-white/55">In</p>
           </div>
           <div>
             <p className="text-2xl font-black text-white/60 tabular-nums">{tonight.unansweredCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/55">
+            <p className="text-xs font-bold text-white/55">
               Haven&apos;t answered
             </p>
           </div>

@@ -127,7 +127,7 @@ export default function ShareGamePosterButton({ share, busy }: { share: () => vo
       type="button"
       onClick={share}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-sm transition-all disabled:opacity-50"
       title="Share the results poster to WhatsApp"
     >
       {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}

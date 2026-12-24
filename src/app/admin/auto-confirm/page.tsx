@@ -31,7 +31,7 @@ export default async function AutoConfirmSettingsPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-[#39FF14]/10 border-[#39FF14]/25">
               <CalendarCheck className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Locking in nights</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Locking in nights</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
             Every morning, any night coming up with enough people in is locked in for you.

@@ -61,7 +61,7 @@ export default async function AdminMergePage() {
             <div className="p-2.5 bg-purple-400/10 rounded-xl border border-purple-400/30 shrink-0">
               <GitMerge className="text-purple-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
               Merge names
             </h1>
           </div>

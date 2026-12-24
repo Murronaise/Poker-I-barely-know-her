@@ -43,7 +43,7 @@ export default async function AdminRolesPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <UserCog className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Co-hosts</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Co-hosts</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
             Choose who else can run the game. A host can start and edit games, pay winners and use everything in Admin tools.

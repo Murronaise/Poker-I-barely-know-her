@@ -129,7 +129,7 @@ export default async function PayoutsPage({
             <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0">
               <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
               Pay winners
             </h1>
           </div>

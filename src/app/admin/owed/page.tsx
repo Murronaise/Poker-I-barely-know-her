@@ -12,24 +12,27 @@ import OwedBoard from "@/components/OwedBoard";
 import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { ADMIN_PLAYER } from "@/lib/local-store";
 import { formatMoneyPence } from "@/lib/money";
 import { SITE_URL } from "@/lib/og";
+import { getHandlesFor, loadPaymentHandlesForPlayers } from "@/lib/payment-links";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { whoOwes } from "@/lib/who-owes";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Who owes you" };
+export const metadata: Metadata = { title: "Who owes you | Poker Tracker" };
 
 export default async function OwedPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!(await isAdminDb(sb, user?.email))) redirect("/");
 
-  const [avatarMap, games, settlements] = await Promise.all([
+  const [avatarMap, games, settlements, hostHandles] = await Promise.all([
     getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
+    loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
   ]);
   const ledger = computeLedger(games, settlements);
   let youOwe = 0;
@@ -41,7 +44,7 @@ export default async function OwedPage() {
     <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-3xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <OwedBoard debtors={whoOwes(ledger)} avatarMap={avatarMap} payUrl={`${SITE_URL}/account`} />
+        <OwedBoard debtors={whoOwes(ledger)} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, ADMIN_PLAYER)} mePage={`${SITE_URL}/account`} />
         {youOwe > 0 && (
           <Link
             href="/admin/payouts"

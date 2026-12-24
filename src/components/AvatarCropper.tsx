@@ -136,7 +136,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase text-white/55">
+      <div className="flex items-center justify-center gap-2 text-xs font-bold text-white/55">
         <Move size={11} className="text-[#39FF14]" />
         Drag to move · pinch or scroll to zoom
       </div>
@@ -184,7 +184,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           />
 
           {!dims && (
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold tracking-widest uppercase text-white/55">
+            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/55">
               {failed ? "Couldn't load picture" : <span className="animate-pulse">Loading…</span>}
             </div>
           )}
@@ -226,7 +226,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
       <div>
         <label
           htmlFor="avatar-cropper-zoom"
-          className="flex items-center justify-between gap-3 text-xs font-bold tracking-widest uppercase text-white/60 mb-2"
+          className="flex items-center justify-between gap-3 text-xs font-bold text-white/60 mb-2"
         >
           <span className="flex items-center gap-1.5">
             <ZoomIn size={12} className="text-[#39FF14]" /> Zoom
@@ -250,7 +250,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
         type="button"
         onClick={() => update(DEFAULT_CROP)}
         disabled={!dims || !dirty}
-        className="w-full flex items-center justify-center gap-2 text-sm font-bold tracking-widest uppercase px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-colors disabled:opacity-40 disabled:pointer-events-none"
+        className="w-full flex items-center justify-center gap-2 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-colors disabled:opacity-40 disabled:pointer-events-none"
       >
         <RotateCcw size={12} /> Reset
       </button>

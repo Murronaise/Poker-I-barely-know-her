@@ -67,7 +67,7 @@ export default async function AdminFeedbackPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <MessageSquareText className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Feedback</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Feedback</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
             What players have sent from &ldquo;Send feedback&rdquo;, newest first. Each one shows who sent it.

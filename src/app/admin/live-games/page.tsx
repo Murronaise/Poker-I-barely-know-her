@@ -32,7 +32,7 @@ export default async function AdminLiveGamesPage() {
             <div className="p-2.5 rounded-xl border shrink-0 bg-red-500/10 border-red-400/30">
               <AlertTriangle className="text-red-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Leftover games</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Leftover games</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
             Games that were started and never ended. Finish them, or throw away the ones that

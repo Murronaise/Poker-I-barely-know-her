@@ -62,8 +62,8 @@ export default async function AdminRestorePage() {
             <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shrink-0">
               <Undo2 className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Restore Games
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
+              Restore games
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3">
