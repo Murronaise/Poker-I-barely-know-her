@@ -37,14 +37,14 @@ export default function TableAudit({
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <Coins size={11} className="text-cyan-400/80" />
-          Table Audit
+          The money
         </h3>
         {showMostIn && mostIn && (
           <span
             title="Still in, with the biggest total buy-in"
-            className="min-w-0 flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-white/85"
+            className="min-w-0 flex items-center gap-1 text-sm font-bold text-white/85"
           >
             <span
               aria-hidden
@@ -57,22 +57,22 @@ export default function TableAudit({
 
       <div className="grid grid-cols-2 gap-2">
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Buy-ins</span>
+          <span className="text-xs font-bold text-white/65 mb-1">Buy-ins</span>
           <span className="text-sm font-black tabular-nums text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
         </div>
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
-          <span className="text-xs font-bold uppercase tracking-wide text-white/55 mb-1">Cashed Out</span>
+          <span className="text-xs font-bold text-white/65 mb-1">Cashed out</span>
           <span className="text-sm font-black tabular-nums text-white/90 truncate">{formatMoney(totalCashOuts)}</span>
         </div>
       </div>
 
       <div className={`${well} mt-2 px-3 py-2 flex justify-between items-center`}>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/65">
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white/75">
           <span
             aria-hidden
             className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-cyan-400/70 bg-cyan-400/20"
           />
-          Chips on Table
+          On the table
         </span>
         <span className="font-black text-lg text-cyan-400 tabular-nums drop-shadow-[0_0_10px_rgba(34,211,238,0.45)]">
           {formatMoney(totalBuyIns - totalCashOuts)}
@@ -80,8 +80,8 @@ export default function TableAudit({
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-dashed border-white/10 space-y-1.5">
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85">
-          <span>Still In</span>
+        <div className="flex justify-between items-center text-sm font-bold text-white/85">
+          <span>Still in</span>
           <span className="tabular-nums">
             <span className="text-[#39FF14]/90">{stillIn.length}</span> / {players.length}
           </span>
@@ -96,12 +96,12 @@ export default function TableAudit({
           />
         </div>
         {stillIn.length > 0 && (
-          <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
+          <div className="flex justify-between items-center text-sm font-bold text-white/85 pt-1">
             <span>Average stack</span>
             <span className="tabular-nums text-cyan-300">{formatMoney((totalBuyIns - totalCashOuts) / stillIn.length)}</span>
           </div>
         )}
-        <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
+        <div className="flex justify-between items-center text-sm font-bold text-white/85 pt-1">
           <span>Night so far</span>
           <span className="font-mono text-white/70">{formatSessionTime(sessionSeconds)}</span>
         </div>

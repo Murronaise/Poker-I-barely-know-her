@@ -1692,7 +1692,6 @@ export default function LiveGameBoard({
         {showChipMismatchSheet && (
           <ChipMismatchSheet
             players={players}
-            startWithSplit
             onResolved={(cashOuts, discrepancyPence) => {
               setPlayers((prev) =>
                 prev.map((p) => (p.name in cashOuts ? { ...p, cashOut: cashOuts[p.name] } : p)),
