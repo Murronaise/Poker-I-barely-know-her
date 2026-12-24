@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchHere, groupIs, loginFetch } from "./here";
+import { fetchHere, groupIs, loginFetch, OWN_LOGIN } from "./here";
 import { GROUP_ONE } from "./wall";
 
 const HILLTOP = "00000000-0000-4000-8000-000000000002";
@@ -33,13 +33,17 @@ describe("what the phone reads for itself", () => {
     expect([data, error?.code, sent]).toEqual([null, "GROUP_WALL", []]);
   });
 
-  it("uses the group's own people, and refuses what can't tell groups apart yet", async () => {
+  it("uses the group's own people, and saves its nights as its own", async () => {
     groupIs("hilltop-code", HILLTOP);
     const { sent, sb } = on("/g/hilltop-code");
     await sb.from("user_directory").select("player_name");
     await sb.from("rsvps").insert({ status: "yes" });
-    for (const fn of ["save_game", "save_live_game_cas"]) expect((await sb.rpc(fn, {})).error?.code).toBe("GROUP_WALL");
-    expect(sent).toEqual([`GET group_directory eq.${HILLTOP}`, `POST rsvps  {"status":"yes","group_id":"${HILLTOP}"}`]);
+    for (const fn of ["save_game", "save_live_game_cas"]) await sb.rpc(fn, {});
+    expect((await sb.rpc("brand_new_thing", {})).error?.code).toBe("GROUP_WALL");
+    expect(sent).toEqual([
+      `GET group_directory eq.${HILLTOP}`, `POST rsvps  {"status":"yes","group_id":"${HILLTOP}"}`,
+      `POST rpc/save_game  {"p_group":"${HILLTOP}"}`, `POST rpc/save_live_game_cas  {"p_group":"${HILLTOP}"}`,
+    ]);
   });
 
   it("leaves what's yours, not the group's, alone", async () => {
@@ -55,7 +59,22 @@ describe("what the phone reads for itself", () => {
     await sb.from("games").select("id");
     await sb.from("user_directory").select("player_name");
     await sb.rpc("save_game", { a: 1 });
-    expect(sent).toEqual([`GET games eq.${GROUP_ONE}`, "GET user_directory ", 'POST rpc/save_game  {"a":1}']);
+    expect(sent).toEqual([`GET games eq.${GROUP_ONE}`, `GET group_directory eq.${GROUP_ONE}`, `POST rpc/save_game  {"a":1,"p_group":"${GROUP_ONE}"}`]);
+  });
+
+  it("leaves feedback and visits to the database, which knows whose app it is", async () => {
+    const { sent, sb } = on("/admin/feedback");
+    await sb.from("feedback").select("id");
+    await sb.from("site_visits").select("id");
+    expect(sent).toEqual(["GET feedback ", "GET site_visits "]);
+  });
+
+  it("finds your own login even if you're not in this group, but only yours", async () => {
+    const { sent, sb } = on("/account");
+    await sb.from("users").select("player_name").eq("email", "me@example.com").setHeader(...OWN_LOGIN);
+    await sb.from("users").select("player_name").setHeader(...OWN_LOGIN);
+    await sb.from("users").select("player_name").eq("email", "me@example.com");
+    expect(sent).toEqual(["GET users ", `GET group_people eq.${GROUP_ONE}`, `GET group_people eq.${GROUP_ONE}`]);
   });
 });
 

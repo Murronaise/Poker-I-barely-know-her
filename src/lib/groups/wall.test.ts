@@ -82,7 +82,7 @@ describe("the wall between groups", () => {
     const { sent, sb } = client();
     const { data, error } = await sb.from("site_visits").select("id");
     expect([data, error?.code, sent.length]).toEqual([null, WALL_CODE, 0]);
-    expect((await sb.rpc("save_game")).error?.code).toBe(WALL_CODE);
+    expect((await sb.rpc("coming_up")).error?.code).toBe(WALL_CODE);
   });
 
   it("tells a function which group it's for, and won't be told otherwise", async () => {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
+import { OWN_LOGIN } from "@/lib/groups/here";
 import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
@@ -134,6 +135,7 @@ export default function AccountPage() {
           .from("users")
           .select("player_name, monzo_handle, paypal_handle")
           .eq("email", data.user.email)
+          .setHeader(...OWN_LOGIN)
           .single();
 
         if (error && error.code !== "PGRST116") {

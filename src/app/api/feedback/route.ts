@@ -21,6 +21,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { OWN_LOGIN } from "@/lib/groups/here";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { resolveAdminUserIds } from "@/lib/admin-alert";
 import { sendPushToUsers } from "@/lib/push";
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
     .from("users")
     .select("player_name")
     .eq("user_id", user.id)
+    .setHeader(...OWN_LOGIN)
     .maybeSingle();
   const playerName = typeof profile?.player_name === "string" ? profile.player_name : "";
   if (!playerName) return fail(403, "Your account isn't linked to a player name yet, so feedback can't be sent.");
