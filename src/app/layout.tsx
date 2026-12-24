@@ -16,6 +16,7 @@ import { FestiveSnow } from "@/components/festive/Festive";
 import SignInNudge from "@/components/SignInNudge";
 import ConfirmHost from "@/components/ConfirmDialog";
 import PullToRefresh from "@/components/PullToRefresh";
+import FreshOnReturn from "@/components/FreshOnReturn";
 import { SITE_URL } from "@/lib/og";
 import "./globals.css";
 
@@ -121,6 +122,7 @@ export default function RootLayout({
           <InstallPrompt />
           <SignInNudge />
           <PullToRefresh />
+          <FreshOnReturn />
           <ConfirmHost />
         </MotionProvider>
       </body>

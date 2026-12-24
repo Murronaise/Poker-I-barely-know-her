@@ -17,7 +17,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { computeLedger, loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
-import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { clearGameStoreCache, fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { useComeBack } from "@/lib/use-come-back";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
@@ -73,7 +74,7 @@ export function useMyBalance(userId: string | null): MyBalance {
   const [loadFailed, setLoadFailed] = useState(false);
   const [hostHandles, setHostHandles] = useState<Map<string, PaymentHandles>>(new Map());
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (again = false) => {
     if (!userId) return;
     const sb = createSupabaseBrowserClient();
     try {
@@ -91,9 +92,15 @@ export function useMyBalance(userId: string | null): MyBalance {
       setLoadFailed(false);
     } catch (err) {
       console.error("[use-my-balance] load failed", err);
-      setLoadFailed(true);
+      // Bringing it up to date: what's already there is better than an error.
+      if (!again) setLoadFailed(true);
     }
   }, [userId]);
+
+  useComeBack(() => {
+    clearGameStoreCache();
+    void load(true);
+  });
 
   const retry = useCallback(() => {
     setLoadFailed(false);

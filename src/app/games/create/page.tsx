@@ -346,7 +346,7 @@ export default function CreateGamePage() {
           schedule: scheduleMode,
           venue: venue.trim() || DEFAULT_VENUE,
         }
-      : { ...lastSetup, players: lastSetup.players.length, schedule: lastSetup.schedule?.mode ?? "off" };
+      : { ...lastSetup, players: matchRoster(lastSetup.players, availablePlayers).length, schedule: lastSetup.schedule?.mode ?? "off" };
 
   const togglePlayer = (player: string) =>
     pickByHand(
