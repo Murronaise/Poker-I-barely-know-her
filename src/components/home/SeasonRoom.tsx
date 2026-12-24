@@ -18,7 +18,7 @@ export default function SeasonRoom() {
   if (!room) return null;
   return (
     <span aria-hidden="true" className="season-room">
-      <Picture name={room} eager className="absolute -right-[62px] -top-[34px] w-[400px] max-w-none md:-top-[60px] md:right-0 md:w-[430px]" />
+      <Picture name={room} eager className="absolute -right-[62px] -top-[34px] w-[430px] max-w-none md:-top-[60px] md:right-0 md:w-[430px]" />
     </span>
   );
 }

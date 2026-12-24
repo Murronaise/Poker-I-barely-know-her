@@ -45,11 +45,19 @@ body {
   animation-play-state: paused;
 }
 
+/* A hanging stack is drawn upside down, so its "down" is up. */
+@keyframes chip-drop-under {
+  0%   { transform: translateY(320px); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
 .chip-drop {
   animation: chip-drop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-box: fill-box;
   transform-origin: center;
 }
+.chip-drop-under { animation-name: chip-drop-under; }
 
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 18px rgba(57, 255, 20, 0.20); }
@@ -165,14 +173,15 @@ a.stat-tile:focus-visible {
 }
 
 /* The top of a page: its picture runs off the right-hand side, behind the words. */
-.page-top { position: relative; min-height: 104px; width: 100%; display: flex; align-items: center; }
-.page-top > img { position: absolute; right: -1rem; bottom: -14px; height: 138px; width: auto; max-width: none; pointer-events: none; }
+.page-top { position: relative; min-height: 148px; width: 100%; display: flex; align-items: center; }
+.page-top > img { position: absolute; right: -1rem; bottom: -20px; height: 206px; width: auto; max-width: none; pointer-events: none; }
 @media (max-width: 359px) {
-  .page-top > img { height: 112px; }
+  .page-top > img { height: 168px; }
 }
 @media (min-width: 768px) {
-  .page-top { width: auto; padding-right: 250px; }
-  .page-top > img { right: 0; }
+  .page-top { width: auto; padding-right: 340px; }
+  /* No screen edge to run off here, so it fades out instead. */
+  .page-top > img { right: 0; mask-image: linear-gradient(270deg, transparent, #000 24%); }
 }
 
 /* The basement behind Home's next game card, darkest where the words are. */
@@ -190,7 +199,7 @@ a.stat-tile:focus-visible {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(14 17 23 / 0.88) 18%, rgb(14 17 23 / 0.5) 48%, transparent 74%),
+    linear-gradient(90deg, rgb(14 17 23 / 0.78) 14%, rgb(14 17 23 / 0.4) 46%, transparent 70%),
     linear-gradient(0deg, rgb(14 17 23 / 0.8), transparent 50%);
 }
 @keyframes room-in { from { opacity: 0; } }

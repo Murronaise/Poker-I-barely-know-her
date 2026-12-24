@@ -617,8 +617,7 @@
   .night {
     animation: pop 0.45s calc(var(--i, 0) * 0.09s) both;
   }
-  .stacks rect,
-  .stacks g {
+  .stacks g[style] {
     animation: drop 0.35s calc(var(--i, 0) * 0.05s) both;
   }
   .duel div {

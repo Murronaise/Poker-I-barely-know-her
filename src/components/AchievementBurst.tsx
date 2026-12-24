@@ -6,19 +6,11 @@
 // never blocks the unlock card underneath. Skipped for people who've asked
 // their device for reduced motion.
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChipGradientDefs, LoneChip, chipGradientIds, type ChipPalette } from "@/components/ChipStackShape";
+import { LoneChip, type LoneChipColour } from "@/components/ChipStackShape";
 
-const CHIP_PALETTES: ChipPalette[] = [
-  { base: "#39FF14", dark: "#15803d" },
-  { base: "#facc15", dark: "#713f12" },
-  { base: "#ef4444", dark: "#7f1d1d" },
-  { base: "#38bdf8", dark: "#0c4a6e" },
-  { base: "#c084fc", dark: "#581c87" },
-  // Grey rather than white, or it would vanish into the chip's white checks.
-  { base: "#94a3b8", dark: "#334155" },
-];
+const CHIP_COLOURS: LoneChipColour[] = ["neon", "gold", "red", "blue", "purple", "grey"];
 const CONFETTI_COLOURS = ["#39FF14", "#facc15", "#fb923c", "#22d3ee", "#c084fc", "#f472b6"];
 const CHIP_COUNT = 14;
 const CONFETTI_COUNT = 36;
@@ -29,8 +21,8 @@ type Piece = {
   kind: "chip" | "confetti";
   /** Confetti fill. */
   colour: string;
-  /** Chip colours. */
-  palette: ChipPalette;
+  /** Chip colour. */
+  chip: LoneChipColour;
   x: number; // sideways travel, px
   up: number; // how high it flies, px
   fall: number; // where it ends up below the start, px
@@ -51,22 +43,21 @@ function makePieces(amount: number): Piece[] {
       id: i,
       kind: chip ? "chip" : "confetti",
       colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
-      palette: CHIP_PALETTES[i % CHIP_PALETTES.length],
+      chip: CHIP_COLOURS[i % CHIP_COLOURS.length],
       x: rand(-170, 170) * (chip ? 1 : 1.3),
       up: rand(chip ? 140 : 90, chip ? 260 : 320),
       fall: rand(160, 340),
       spin: rand(-540, 540),
       delay: rand(0, 0.25),
       duration: rand(1.9, 2.8),
-      size: chip ? rand(22, 30) : rand(6, 11),
+      size: chip ? rand(26, 36) : rand(6, 11),
     });
   }
   return pieces;
 }
 
-/** One flying chip, side-on like every other chip in the app. */
-function BurstChip({ size, palette }: { size: number; palette: ChipPalette }) {
-  const ids = chipGradientIds(useId());
+/** One flying chip, the same as every other chip in the app. */
+function BurstChip({ size, colour }: { size: number; colour: LoneChipColour }) {
   return (
     <svg
       width={size}
@@ -74,8 +65,7 @@ function BurstChip({ size, palette }: { size: number; palette: ChipPalette }) {
       viewBox={`0 0 ${size} ${size}`}
       className="block drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]"
     >
-      <ChipGradientDefs ids={ids} palette={palette} />
-      <LoneChip cx={size / 2} cy={size / 2} width={size} height={size * 0.34} ids={ids} />
+      <LoneChip cx={size / 2} cy={size / 2} width={size} colour={colour} />
     </svg>
   );
 }
@@ -143,7 +133,7 @@ export default function AchievementBurst({
               ease: ["easeOut", "easeIn"],
             }}
           >
-            {p.kind === "chip" && <BurstChip size={p.size} palette={p.palette} />}
+            {p.kind === "chip" && <BurstChip size={p.size} colour={p.chip} />}
           </motion.span>
         ))}
       </div>

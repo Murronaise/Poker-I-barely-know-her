@@ -14,8 +14,8 @@ export default function EmptyNote({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto flex w-full max-w-md items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3.5 text-left ${className}`}>
-      <Picture name={picture} className="w-[104px] shrink-0" />
+    <div className={`mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-5 pb-5 pt-4 text-center ${className}`}>
+      <Picture name={picture} className="h-[150px] w-auto shrink-0" />
       <div className="min-w-0">
         <p className="text-lg font-black leading-tight text-white text-balance">{title}</p>
         <p className="mt-1 text-sm text-white/70">{children}</p>

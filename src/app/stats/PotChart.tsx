@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { niceAxis } from "@/components/LifetimeProfitChart";
-import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
+import { ChipStackShape } from "@/components/ChipStackShape";
 import { formatCurrency } from "@/lib/format";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
@@ -17,8 +17,6 @@ const MIN_SESSION_SLOT = 22;
 
 // Pot-size chips: cyan like the old flat bars, with the biggest pot in neon
 // green. Defined once so the chart doesn't rebuild them on every render.
-const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
-const BIGGEST_POT_CHIPS: ChipPalette = { base: "#39FF14", dark: "#14532d" };
 
 /** Track an element's width from a ResizeObserver callback (not an effect
  *  body); React 19 runs the returned cleanup when the node detaches. */
@@ -184,7 +182,7 @@ export default function PotChart({
                       // A long history means lots of chips; thicker ones
                       // keep the drawing light on a phone.
                       chipThickness={data.length > 40 ? 9 : 7}
-                      palette={(row) => (row.id === biggestId ? BIGGEST_POT_CHIPS : POT_CHIPS)}
+                      colour={(row) => (row.id === biggestId ? "neon" : "cyan")}
                     />
                   }
                   isAnimationActive={false}

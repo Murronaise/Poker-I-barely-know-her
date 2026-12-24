@@ -151,9 +151,9 @@ export function ClubDoor({
           className="mb-6 text-center"
         >
           {emblem === "keyhole" ? (
-            // The basement door itself, half open. The words sit over its foot.
-            <div className="relative -mt-2 h-[118px]">
-              <Picture name="door" eager className="pointer-events-none absolute -bottom-14 left-1/2 w-[210px] max-w-none -translate-x-1/2" />
+            // The basement door itself, wide open and as wide as the screen. The words sit over its foot.
+            <div className="relative -mt-14 h-[min(54vw,250px)]">
+              <Picture name="door" eager className="pointer-events-none absolute -bottom-20 left-1/2 w-[min(108vw,520px)] max-w-none md:w-[390px] -translate-x-1/2" />
             </div>
           ) : (
             <DoorMedallion emblem={emblem} tone={tone} />

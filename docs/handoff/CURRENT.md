@@ -3,7 +3,12 @@
 Share to TV was brought up to date at 23:30, and the live version and the worktrees at 22:55. The rest is from 19:50: ask Toby whether
 a direction for the new look has been picked since.
 
-## Just gone live: Share to TV (5.19, 2.12.214). Start here
+## Built, waiting for Toby's "push it": 2.12.216
+
+New chips on both graphs, the blind clock, night tickets and celebrations, and bigger page pictures with a new log-in door. All on
+`december-improvements`. 2.12.215 (page pictures) is live. The next free version is 2.12.217.
+
+## Went live on 23 December: Share to TV (5.19, 2.12.214). Start here
 
 Toby said "Yes to all" on 23 December, to the database change, the push, and letting an idle TV sleep. The database change
 (`20261223_tv_screens.sql`) went in at about 23:36 UTC and the push followed. How it works, and what was checked:
@@ -29,7 +34,7 @@ http://127.0.0.1:4545/tv.
 - **That session carries on by itself just after midnight on 24 December**, on the account it was started in. Ask Toby before
   picking it up anywhere else, or two sessions will be changing the same files.
 - The TV doesn't know about tournaments, and Share to TV went live first, so tournament nights has to teach it. Merge `main` first:
-  both change the live table. The next free version is 2.12.215.
+  both change the live table. The next free version is 2.12.217.
 
 ## What to build next
 

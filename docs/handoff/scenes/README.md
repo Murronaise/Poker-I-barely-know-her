@@ -8,7 +8,9 @@ elements so long as it doesn't slow the page down to much".
 - **Where they show:** `PageTitle` (Players, Game nights, Polls, Stats), `SceneScreen` (offline, page not found, page didn't load),
   `EmptyNote` (empty lists), `ClubDoor` (log in only), `home/SeasonRoom` with the dates in `src/lib/season-room.ts`.
 - **Black fades to see-through** by how bright each dot is, so the edges melt into any dark page.
-- **Weight:** 13 to 47 KB each. The see-through part was half of it until `alpha_quality` came down to 25.
+- **Made bigger in 2.12.216**, when Toby said some could be larger, "like the login page for example". The door is a new picture, as wide
+  as the screen (`door.txt` has its description). Page tops are half as tall again, empty lists have the picture above the words.
+- **Weight:** 13 to 66 KB each. The see-through part was half of it until `alpha_quality` came down to 25.
 - **Home's room comes in after the page is running**, because a saved page could be from another month. The words never wait for it.
 - **The offline picture is saved on the phone by `public/sw.js`.** Rename it and that list has to change, along with `CACHE_VERSION`.
 - **Don't put `isolate` on a page's `<main>`** to layer a picture: pop-ups inside it would then open underneath the menu bar.

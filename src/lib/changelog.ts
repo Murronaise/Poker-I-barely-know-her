@@ -27,6 +27,16 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.216",
+    date: "December 24, 2026",
+    summary: "Proper poker chips",
+    items: [
+      { type: "improvement", category: "Look and feel", text: "The graphs are stacked with real-looking poker chips now, and each stack stops exactly at its amount. If you're down, yours hangs underneath and shows its bottom chip." },
+      { type: "improvement", category: "Look and feel", text: "The blind clock and the pots on past nights use the same chips." },
+      { type: "improvement", category: "Look and feel", text: "The log-in page opens onto the poker room, right across the screen. The pictures on Players, Game nights, Polls, Stats and empty lists are bigger too." },
+    ],
+  },
+  {
     version: "2.12.215",
     date: "December 23, 2026",
     summary: "New pictures round the app",

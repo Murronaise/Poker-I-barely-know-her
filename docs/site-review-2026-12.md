@@ -146,9 +146,8 @@ Sizes: **S** = under an hour, **M** = a few hours, **L** = a day or more.
   code draws those sharper and faster. Best after 5.20, so pictures aren't made twice. Show Toby drafts first.
   How to make them: `docs/handoff/corner-icons/README.md`.
   **Live since 23 December as 2.12.215.** How it works, and the speed figures: `docs/handoff/scenes/README.md`.
-- [ ] **5.22 Better chips in the graphs (S, Toby's list, 24 December).** Drafts sent, nothing built. Real-looking chips cut from one
-  ComfyUI stack, still dropped one by one. Everything's in `../ui-pictures/chips`, with a working draft of `ChipStackShape`.
-  When building: line the top of each stack up with its value, and decide whether the blind clock and night cards match.
+- [x] **5.22 Better chips in the graphs, and bigger page pictures (Toby's list, 24 December).** Built as 2.12.216, waiting for a push.
+  Notes: `docs/handoff/chips/README.md` and `docs/handoff/scenes/README.md`.
 
 ---
 
