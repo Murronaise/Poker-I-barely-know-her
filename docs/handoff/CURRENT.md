@@ -3,12 +3,32 @@
 Share to TV was brought up to date at 23:30, and the live version and the worktrees at 22:55. The rest is from 19:50: ask Toby whether
 a direction for the new look has been picked since.
 
-## Built, waiting for Toby's "push it": 2.12.216
+## Two 5-hour sessions of building (started 24 December, 00:20). Start here
 
-New chips on both graphs, the blind clock, night tickets and celebrations, and bigger page pictures with a new log-in door. All on
-`december-improvements`. 2.12.215 (page pictures) is live. The next free version is 2.12.217.
+Toby, 24 December: "Keep working on the app until we hit the 5 hour limit. I authorise you to build as needed. Don't push any changes
+to live as I want to check what you've worked on before potentially pushing to live on the next 5 hour limit", then "make yourself a
+task list to keep yourself busy over 2 5 hour sessions". So: build on `december-improvements`, **push nothing**, change nothing in the
+live database, and leave pictures and a plain write-up for Toby to check.
 
-## Went live on 23 December: Share to TV (5.19, 2.12.214). Start here
+**Built, committed, waiting for Toby's "push it":** 2.12.216 and 2.12.217. The next free version is 2.12.218.
+
+- **2.12.216:** new chips on the graphs, the blind clock, night tickets and celebrations, and bigger page pictures.
+- **2.12.217:** no database change in any of it.
+  - The standings replay on The Rich List: `standings-replay.ts`, `StandingsReplay.tsx`.
+  - Two new boards, so there are 17: Top of the League (`the-league`) and Meter's Running (`the-hourly`).
+  - Table tools, all in `_live/`: shot clock, split the food, code to scan, bomb pots. Their sums are in `table-tools.ts`, with tests.
+  - A miscount can be shared by who won most. The database doesn't keep which way was used, so the results say "shared out".
+  - `MoreMenu.tsx` is now in groups and on every screen size. Side pots and Hand out chips left the computer's button row for it.
+  - Logging in from the live game's page comes back to it.
+- **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
+- **Pictures for Toby:** `../ui-pictures/` 7, 8 and 9 (real names, so keep them out of the project).
+
+**Waiting on Toby:** points-only nights. The drawing is `../ui-pictures/9-points-nights-drawing.jpg`. It needs a new column on `games`.
+
+**Testing at computer size:** headless Chrome gets stuck photographing the live table at exactly 1280 wide. The page itself is fine
+(60 frames a second, survives resizing). Resize it to 1300 and back before the photo.
+
+## Went live on 23 December: Share to TV (5.19, 2.12.214)
 
 Toby said "Yes to all" on 23 December, to the database change, the push, and letting an idle TV sleep. The database change
 (`20261223_tv_screens.sql`) went in at about 23:36 UTC and the push followed. How it works, and what was checked:
