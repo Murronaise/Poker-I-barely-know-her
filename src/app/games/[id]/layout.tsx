@@ -5,7 +5,7 @@ import SpectatorRedirect from "@/components/SpectatorRedirect";
 // Poker Tracker" via the root template). SpectatorRedirect sends signed-in
 // non-admins from the host screen to the read-only /games/<id>/watch.
 export const metadata: Metadata = {
-  title: "Live Game",
+  title: "Live game",
 };
 
 export default function LiveGameLayout({ children }: { children: React.ReactNode }) {

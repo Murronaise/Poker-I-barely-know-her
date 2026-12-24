@@ -163,7 +163,7 @@ export default function UnlockedAchievements({
             id="earned-tonight"
             className="text-xl md:text-2xl font-black tracking-tight leading-none"
           >
-            Earned Tonight
+            Earned tonight
           </h2>
           <p className="text-white/60 mt-1 text-sm md:text-base">New achievements from this game.</p>
         </div>

@@ -141,7 +141,7 @@ export default function ResetPasswordPage() {
       backHref="/login"
       backLabel="Back to log in"
       plaque={door.plaque}
-      title="New Password"
+      title="New password"
       subtitle="Choose a strong new password"
       emblem={door.emblem}
       tone={door.tone}
@@ -155,7 +155,7 @@ export default function ResetPasswordPage() {
             expired or was already used). Request a new link to continue.
           </p>
           <Link href="/forgot-password" className={`${doorPrimaryClass} !mt-5`}>
-            Request New Link
+            Ask for a new link
           </Link>
         </div>
       ) : done ? (
@@ -174,7 +174,7 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
             <label htmlFor="reset-password-new" className={doorLabelClass}>
-              New Password
+              New password
             </label>
             <input
               id="reset-password-new"
@@ -190,7 +190,7 @@ export default function ResetPasswordPage() {
 
           <div>
             <label htmlFor="reset-password-confirm" className={doorLabelClass}>
-              Confirm Password
+              Type it again
             </label>
             <input
               id="reset-password-confirm"

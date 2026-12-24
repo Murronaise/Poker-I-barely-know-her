@@ -216,7 +216,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
         <PageTitle
           picture="top-nights"
           eyebrow="The card room"
-          title="Game Nights"
+          title="Game nights"
           subtitle="Every night we've played, newest first."
         />
 

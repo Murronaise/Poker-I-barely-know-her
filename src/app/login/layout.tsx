@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // Metadata only: sets the browser-tab / home-screen title for this section
 // ("Log In | Poker Tracker" via the root template). Renders children as-is.
 export const metadata: Metadata = {
-  title: "Log In",
+  title: "Log in",
 };
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {

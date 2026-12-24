@@ -43,11 +43,11 @@ const links = [
 type MenuLink = { href: string; label: string; icon: LucideIcon };
 const secondaryLinks: MenuLink[] = [
   { href: "/rivals", label: "Rivals", icon: Swords },
-  { href: "/how-it-works", label: "How It Works", icon: BookOpen },
+  { href: "/how-it-works", label: "How it works", icon: BookOpen },
   { href: "/changelog", label: "What's New", icon: Sparkles },
   { href: "/install", label: "Install the App", icon: Download },
 ];
-const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin Tools", icon: Shield };
+const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin tools", icon: Shield };
 
 // On phones these destinations live in the <BottomTabBar>, so the hamburger
 // menu only lists the rest (plus the account items).
@@ -415,7 +415,7 @@ export default function NavBar() {
                           Profile
                         </Link>
                         {[
-                          { href: "/account", label: "Account Settings", icon: Settings },
+                          { href: "/account", label: "Me", icon: Settings },
                           ...(iAmAdmin ? [ADMIN_LINK] : []),
                           ...secondaryLinks,
                         ].map(({ href, label, icon: Icon }) => (

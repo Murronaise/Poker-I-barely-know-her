@@ -368,11 +368,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ year: yearToInit }),
       });
-      if (!res.ok) throw new Error("Failed to initialize");
-      toast.success(`Calendar for ${yearToInit} initialized!`);
+      if (!res.ok) throw new Error(`Couldn't add ${yearToInit}. Try again.`);
+      toast.success(`${yearToInit} is open for votes`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error initializing calendar");
+      toast.error(err instanceof Error ? err.message : `Couldn't add ${yearToInit}. Try again.`);
     } finally {
       setInitializing(false);
     }
@@ -959,10 +959,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
           <div>
             <h3 className="text-yellow-400 font-bold mb-1 flex items-center gap-2">
               <ShieldAlert size={18} />
-              Action Required
+              One thing to sort out
             </h3>
             <p className="text-yellow-400/70 text-sm font-semibold">
-              The calendar for {missingYears.join(" and ")} has not been initialized yet.
+              Nobody can vote on {missingYears.join(" and ")} until its dates are added.
             </p>
           </div>
           <div className="flex gap-2">
@@ -971,9 +971,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 key={y}
                 onClick={() => handleInitialize(y)}
                 disabled={initializing}
-                className="px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black text-sm transition-colors disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black text-sm transition-colors disabled:opacity-50"
               >
-                {initializing ? "Wait..." : `Init ${y}`}
+                {initializing ? "Adding…" : `Add ${y}`}
               </button>
             ))}
           </div>

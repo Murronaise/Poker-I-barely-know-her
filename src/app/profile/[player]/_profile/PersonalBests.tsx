@@ -1,4 +1,4 @@
-// The "Personal Bests" card on the profile page — split out of
+// The "Personal bests" card on the profile page — split out of
 // ProfileClient.tsx. Pure relocation: same JSX, now taking the already-
 // computed numbers as props instead of closing over them. Laid out as
 // engraved plaques; the biggest win is the gold one.
@@ -36,7 +36,7 @@ export default function PersonalBests({
       <SectionHead
         icon={<Crown size={14} className="text-yellow-400" />}
         tone="yellow"
-        title="Personal Bests"
+        title="Personal bests"
       />
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
         <Plaque label="Biggest win" gold>

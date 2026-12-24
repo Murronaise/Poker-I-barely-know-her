@@ -294,7 +294,7 @@ export default function SignupPage() {
 
           <div>
             <label htmlFor="signup-player-name" className={doorLabelClass}>
-              Player Name
+              Player name
             </label>
             <input
               id="signup-player-name"

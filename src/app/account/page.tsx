@@ -435,7 +435,7 @@ export default function AccountPage() {
             <div className="space-y-4 flex-1">
               <div>
                 <label htmlFor="account-player-name" className={LABEL}>
-                  Player Name
+                  Player name
                 </label>
                 <div className="relative">
                   <input

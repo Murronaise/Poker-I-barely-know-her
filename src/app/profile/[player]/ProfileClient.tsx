@@ -624,7 +624,7 @@ export default function ProfileClient({
         {!notPlayed && (
         <Reveal i={4}>
         <CollapsibleSection
-          title="Recent Nights"
+          title="Recent nights"
           icon={<Calendar className="text-[#39FF14]" size={18} />}
           rightSlot={
             <Link

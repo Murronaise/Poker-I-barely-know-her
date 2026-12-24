@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "New Game",
+  title: "New game",
 };
 
 // Server-side gate: even if a non-admin somehow opens /games/create, this
