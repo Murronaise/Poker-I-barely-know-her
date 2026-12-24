@@ -39,7 +39,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", adminOnly: true, category: "Games", text: "The new game page no longer redraws itself as it opens when you've saved a set-up, and saved set-ups are easier to tap and delete." },
       { type: "fix", category: "Home", text: "The first person to open the app on New Year's Day (or at the start of a new season) no longer sees Home flicker." },
       { type: "improvement", category: "Game Polls", text: "When a night locks in with four players, the alert names all four." },
-      { type: "improvement", category: "Speed", text: "Me and your own profile no longer shuffle down as they finish loading." },
+      { type: "improvement", category: "Speed", text: "Me, Games and your own profile no longer shuffle down as they finish loading." },
       { type: "fix", category: "Recap", text: "The end of season alert says who won, not who \"leads\"." },
       { type: "improvement", category: "Payments", text: "Paying winners works as well with Monzo as it does with PayPal, and the alert says which one to check.", adminOnly: true },
       { type: "improvement", category: "Sharing", text: "Links and pictures you send to WhatsApp have a new look. A live game, a points night, a season and a pair of rivals each get a picture of their own, and big amounts fit in their boxes." },

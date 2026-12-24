@@ -180,32 +180,37 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
     <main
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
+      <SignedInUserProvider>
       {/* Resume banner for a game already live — same copy/styling as the
           Home page's hero (HomeHero.tsx) so the message reads the same
           wherever a player sees it. Demotes "Start a new game" below. */}
-      {live && (
-        <Link
-          href={live.href}
-          className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all mb-4 shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
-        >
-          <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-[15px] md:text-lg font-black text-red-400">
-              {hosting ? "Your game's running" : "Game on now"}
-            </p>
-            <p className="text-xs md:text-sm text-white/60">
-              {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
-            </p>
+      <KeepSpace id="games-live" className="shrink-0">
+        {live && (
+          <div className="pb-4">
+          <Link
+            href={live.href}
+            className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
+          >
+            <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-[15px] md:text-lg font-black text-red-400">
+                {hosting ? "Your game's running" : "Game on now"}
+              </p>
+              <p className="text-xs md:text-sm text-white/60">
+                {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-black text-white/80 shrink-0">
+              {hosting ? "Open table" : "Watch"}
+              <ChevronRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-black text-white/80 shrink-0">
-            {hosting ? "Open table" : "Watch"}
-            <ChevronRight size={16} aria-hidden="true" />
-          </span>
-        </Link>
-      )}
+        )}
+      </KeepSpace>
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <PageTitle
@@ -215,7 +220,6 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           subtitle="Every night we've played, newest first."
         />
 
-        <SignedInUserProvider>
         <KeepSpace id="games-buttons" className="w-full md:w-auto">
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}
@@ -269,8 +273,8 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           ) : null}
         </div>
         </KeepSpace>
-        </SignedInUserProvider>
       </div>
+      </SignedInUserProvider>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 shrink-0">
