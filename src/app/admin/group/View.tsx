@@ -4,6 +4,7 @@
 import BackLink from "@/components/BackLink";
 import GroupSettingsForm from "@/components/admin/GroupSettingsForm";
 import { loadAutoConfirmSettingsStatus } from "@/lib/auto-confirm-settings";
+import Link from "@/lib/groups/nav";
 import { hostPage } from "@/lib/groups/page";
 import { createGroupClient, GROUP_ONE } from "@/lib/groups/service";
 import { drawForGroup, groupToEdit } from "@/lib/groups/settings-db";
@@ -42,11 +43,18 @@ export default async function View({ groupId }: { groupId: string }) {
             weeks: settings.weeks,
             holidays: settings.holidays,
             open: group.open,
+            colour: group.look.colour,
+            emblem: group.look.emblem,
           }}
           members={group.members.map((m) => ({ id: m.id, name: m.display_name, avatarUrl: avatarMap[m.display_name] }))}
           lockIn={lockIn.settings}
           canOpen={groupId !== GROUP_ONE && role === "host"}
         />
+        {groupId !== GROUP_ONE && role === "host" && !group.closes && (
+          <Link href="/admin/group/close" className="mx-auto -mt-16 mb-24 flex min-h-11 w-fit items-center px-4 text-base font-bold text-red-300/90 transition-colors hover:text-red-300">
+            Close this group for good
+          </Link>
+        )}
       </div>
     </main>
   );

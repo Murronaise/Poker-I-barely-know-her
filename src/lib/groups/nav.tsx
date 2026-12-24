@@ -7,17 +7,18 @@
 import NextLink from "next/link";
 import { usePathname as useNextPathname, useRouter as useNextRouter } from "next/navigation";
 import { useMemo, type ComponentProps } from "react";
-import { codeIn, inGroup, withoutGroup } from "./address";
+import { inGroup, withoutGroup } from "./address";
+import { useGroupOf } from "./last";
 
 export default function Link({ href, ...rest }: ComponentProps<typeof NextLink>) {
-  const code = codeIn(useNextPathname() ?? "/");
+  const code = useGroupOf(useNextPathname() ?? "/");
   const to = typeof href === "string" ? inGroup(code, href) : href.pathname ? { ...href, pathname: inGroup(code, href.pathname) } : href;
   return <NextLink href={to} {...rest} />;
 }
 
 export function useRouter() {
   const router = useNextRouter();
-  const code = codeIn(useNextPathname() ?? "/");
+  const code = useGroupOf(useNextPathname() ?? "/");
   return useMemo(
     () =>
       code === null
@@ -36,3 +37,6 @@ export function useRouter() {
 export function usePathname(): string {
   return withoutGroup(useNextPathname() ?? "/");
 }
+
+/** The address as it is, group and all. Only for choosing between groups. */
+export const useWholePath = (): string => useNextPathname() ?? "/";

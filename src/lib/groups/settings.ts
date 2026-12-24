@@ -13,6 +13,7 @@
 
 import * as React from "react";
 import { codeHere } from "./here";
+import { isColour, isEmblem, type Colour, type Emblem } from "./look";
 
 export const CURRENCIES = {
   GBP: { symbol: "£", name: "Pounds", one: "pound", many: "pounds", small: "pence" },
@@ -102,7 +103,7 @@ export function readSettings(raw: unknown): SavedSettings {
 export const GROUP_NAME_MAX = 40;
 
 /** One change to a group's settings. Only what's been changed is sent. */
-export type SettingsChange = SavedSettings & { name?: string; open?: boolean };
+export type SettingsChange = SavedSettings & { name?: string; open?: boolean; colour?: Colour; emblem?: Emblem };
 
 const WRONG: Record<keyof SavedSettings, string> = {
   banker: "Pick who holds the money.",
@@ -133,6 +134,14 @@ export function checkChange(raw: unknown): { change: SettingsChange; wrong?: und
   if (asked.open !== undefined) {
     if (typeof asked.open !== "boolean") return { wrong: "Pick who can look." };
     change.open = asked.open;
+  }
+  if (asked.colour !== undefined) {
+    if (!isColour(asked.colour)) return { wrong: "Pick a colour from the list." };
+    change.colour = asked.colour;
+  }
+  if (asked.emblem !== undefined) {
+    if (!isEmblem(asked.emblem)) return { wrong: "Pick an emblem from the list." };
+    change.emblem = asked.emblem;
   }
   return { change };
 }

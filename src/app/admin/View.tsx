@@ -20,6 +20,8 @@ import {
   Undo2,
   UserCog,
   UserPlus,
+  Users,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 import BackLink from "@/components/BackLink";
@@ -32,6 +34,7 @@ import {
   PollCard,
 } from "@/components/admin/AdminHomeCards";
 import { hostPage } from "@/lib/groups/page";
+import { askingToJoin } from "@/lib/groups/joining-db";
 import { ownsTheApp } from "@/lib/groups/who";
 import { GROUP_ONE } from "@/lib/groups/service";
 
@@ -110,6 +113,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
     title: "Tools",
     tools: [
       {
+        href: "/admin/people",
+        title: "People",
+        blurb: "Who's in the group, who's asking to be, and its link.",
+        icon: Users,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
         href: "/admin/group",
         title: "Group settings",
         blurb: "Who holds the money, where you play, and which nights.",
@@ -137,6 +147,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         blurb: "How many people it takes to lock a night in, and how far ahead.",
         icon: CalendarCheck,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        about: "the app",
+        href: "/admin/starters",
+        title: "Starting codes",
+        blurb: "Let somebody start a group of their own.",
+        icon: KeyRound,
+        tone: "text-yellow-400 bg-yellow-400/10 border-yellow-400/25",
       },
       {
         about: "the app",
@@ -191,6 +209,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const { sb, user } = await hostPage(groupId, "/admin");
   const itsTheFirst = groupId === GROUP_ONE;
   const owner = itsTheFirst && (await ownsTheApp(user.id));
+  const asking = await askingToJoin(groupId).catch(() => []);
   const sections = SECTIONS.map((s) => ({ ...s, tools: s.tools.filter((t) => (!t.about || owner) && (!t.firstGroupOnly || itsTheFirst)) }));
 
   return (
@@ -216,6 +235,14 @@ export default async function View({ groupId }: { groupId: string }) {
             Everything only you can do, in one place.
           </p>
         </header>
+
+        {asking.length > 0 && (
+          <Link href="/admin/people" className="mb-6 flex min-h-14 items-center gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-400/[0.08] px-4 py-3 text-base font-bold text-[#fde68a] transition-colors hover:border-yellow-400/70">
+            <Users size={20} aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0 flex-1">{asking.length === 1 ? `Somebody wants to join as ${asking[0].name}` : `${asking.length} people want to join`}</span>
+            <ChevronRight size={18} aria-hidden="true" className="shrink-0" />
+          </Link>
+        )}
 
         <h2 className="mb-3 flex items-center gap-3 text-base font-bold text-cyan-300/80">
           <span>Status</span>

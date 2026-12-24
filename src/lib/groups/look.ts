@@ -23,7 +23,7 @@ export const lookOf = (raw: { colour?: unknown; emblem?: unknown } | null | unde
   emblem: isEmblem(raw?.emblem) ? raw.emblem : "spade",
 });
 
-export const emblemPicture = (e: Emblem) => `/pictures/groups/${e}.webp`;
-export const doorPicture = (c: Colour) => `/pictures/groups/door-${COLOURS[c].art}.webp`;
-export const seatPicture = (c: Colour) => `/pictures/groups/seat-${COLOURS[c].art}.webp`;
-export const laidPicture = (c: Colour) => `/pictures/groups/laid-${COLOURS[c].art}.webp`;
+export const emblemPicture = (e: Emblem) => `/group-art/${e}.webp`;
+export const doorPicture = (c: Colour) => `/group-art/door-${COLOURS[c].art}.webp`;
+export const seatPicture = (c: Colour) => `/group-art/seat-${COLOURS[c].art}.webp`;
+export const laidPicture = (c: Colour) => `/group-art/laid-${COLOURS[c].art}.webp`;

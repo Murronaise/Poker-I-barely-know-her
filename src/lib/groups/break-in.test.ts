@@ -13,6 +13,9 @@ type Row = Record<string, unknown>;
 let db: Record<string, Row[]>;
 let asking: string | null;
 let code: string | null;
+/** What the database was asked to decide, and what it says back. */
+let decided: Row[] = [];
+let says: Record<string, unknown> = {};
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers(code ? { "x-poker-group": code } : {}) }));
 vi.mock("next/cache", () => ({ revalidateTag: () => {}, unstable_cache: (load: unknown) => load }));
@@ -40,6 +43,11 @@ const pretend = (async (address: string, init: RequestInit = {}) => {
     const { p_group, p_settings, p_name, p_open } = JSON.parse(String(init.body));
     Object.assign(db.groups.find((g) => g.id === p_group)!, { settings: p_settings, name: p_name, signed_out_can_view: p_open });
     return say(0);
+  }
+  if (table.startsWith("rpc/")) {
+    const args = JSON.parse(String(init.body));
+    decided.push({ fn: table.slice(4), ...args });
+    return say(says[table.slice(4)] ?? {});
   }
   if (VIEWS[table] === undefined && !db[table]) db[table] = [];
   const all = VIEWS[table]?.() ?? db[table];
@@ -69,6 +77,8 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.example");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "key");
   told.length = 0;
+  decided = [];
+  says = {};
   vi.stubGlobal("fetch", pretend);
   vi.spyOn(console, "error").mockImplementation(() => {});
   const member = (group_id: string, user_id: string | null, display_name: string, role: string, left_at: string | null = null) => ({ id: `${group_id}-${display_name}`, group_id, user_id, display_name, role, left_at });
@@ -320,5 +330,92 @@ describe("a group's settings", () => {
     expect(group(B).signed_out_can_view).toBe(true);
     [asking, code] = ["nadia", null];
     expect((await change({ open: false })).status).toBe(400);
+  });
+});
+
+describe("people coming, going and taking over", () => {
+  const ID = "11111111-1111-4111-8111-111111111111";
+  const ask = async (what: "answer" | "leave" | "host" | "close" | "link", body: object) => {
+    const { POST } = (await import(`@/app/api/groups/${what}/route.ts`)) as { POST: (r: NextRequest) => Promise<Response> };
+    return POST(json("POST", body));
+  };
+  const TOOLS = [["answer", { request: ID, yes: true }], ["close", { name: "Riverside" }], ["close", { keep: true }], ["link", {}]] as const;
+
+  for (const [who, user] of [["signed out", null], ["Hilltop's host", "marcus"], ["a Riverside player who's a co-host elsewhere", "priya"], ["a Riverside player", "tom"], ["someone who's left", "elin"]] as const) {
+    it(`${who} can't let people into Riverside, close it or change its link`, async () => {
+      for (const at of [null, "riverside-code"]) {
+        [asking, code] = [user, at];
+        const before = river() + JSON.stringify(db.groups[0]);
+        for (const [what, body] of TOOLS) expect([401, 403, 404], what).toContain((await ask(what, body)).status);
+        expect(river() + JSON.stringify(db.groups[0])).toBe(before);
+        expect(decided).toEqual([]);
+        expect(told).toEqual([]);
+      }
+    });
+  }
+
+  it("nobody can leave or answer for a group they're not in", async () => {
+    for (const user of [null, "marcus", "elin"]) {
+      [asking, code] = [user, "riverside-code"];
+      expect([401, 404]).toContain((await ask("leave", {})).status);
+      expect([401, 404]).toContain((await ask("host", { yes: true })).status);
+    }
+    expect(decided).toEqual([]);
+  });
+
+  it("the database is told who's really asking and which group, whatever's sent", async () => {
+    [asking, code] = ["priya", "hilltop-code"];
+    says = { answer_join: { user: "newcomer", name: "Tom" }, leave_group: { name: "Priya" }, offer_host: { no: "host-only" } };
+    const lies = { p_group: A, p_user: "marcus", group: A, user: "marcus" };
+    expect((await ask("answer", { request: ID, yes: true, ...lies })).status).toBe(200);
+    expect((await ask("host", { member: ID, money: true, ...lies })).status).toBe(403);
+    expect((await ask("leave", lies)).status).toBe(200);
+    expect(decided).toEqual([
+      { fn: "answer_join", p_group: B, p_user: "priya", p_request: ID, p_yes: true },
+      { fn: "offer_host", p_group: B, p_user: "priya", p_member: ID, p_money: true },
+      { fn: "leave_group", p_group: B, p_user: "priya" },
+    ]);
+  });
+
+  it("a new link is only that group's", async () => {
+    [asking, code] = ["marcus", "hilltop-code"];
+    const { join } = (await (await ask("link", {})).json()) as { join: string };
+    expect(join).toMatch(/^[2-9A-HJKMNP-TV-Z]{8}$/);
+    expect(db.groups.map((g) => g.join_code)).toEqual([undefined, join]);
+  });
+
+  it("starting and joining need a login, and go by it", async () => {
+    const start = async (body: object) => (await import("@/app/api/groups/start/route")).POST(json("POST", body));
+    const join = async (body: object) => (await import("@/app/api/groups/join/route")).POST(json("POST", body));
+    const nudge = async (body: object) => (await import("@/app/api/groups/nudge/route")).POST(json("POST", body));
+    [asking, code] = [null, null];
+    for (const res of [await start({}), await join({ code: "K7QM4XRT", name: "Kim" }), await nudge({ code: "K7QM4XRT" })]) expect(res.status).toBe(401);
+    expect(decided).toEqual([]);
+    asking = "kim";
+    says = { join_group: { waiting: ID, group: A, name: "Tom" } };
+    expect(await (await join({ code: "k7qm 4xrt", member: ID, user: "tom", p_user: "tom" })).json()).toEqual({ ok: true, waiting: true, name: "Tom" });
+    expect(decided).toEqual([{ fn: "join_group", p_code: "K7QM4XRT", p_user: "kim", p_member: ID, p_name: null }]);
+    expect(told).toEqual(["nadia"]);
+    expect((await join({ code: "nope", member: ID })).status).toBe(404);
+    // A form on another site can't do it for you.
+    const form = new NextRequest("https://site.example/api", { method: "POST", headers: { "content-type": "text/plain" }, body: "{}" });
+    expect((await (await import("@/app/api/groups/join/route")).POST(form)).status).toBe(415);
+  });
+
+  it("only the app's owner makes codes for starting a group", async () => {
+    const make = async () => (await import("@/app/api/groups/starters/route")).POST(json("POST", { note: "For Sam" }));
+    db.groups[0].created_by = "nadia";
+    for (const [user, status] of [[null, 401], ["marcus", 403], ["tom", 403], ["nadia", 200]] as const) {
+      asking = user;
+      code = null;
+      expect((await make()).status, String(user)).toBe(status);
+    }
+    expect(db.start_codes).toHaveLength(1);
+  });
+
+  it("the door shows names and when they play: no money, no results, nowhere to turn up", async () => {
+    says = { at_the_door: { id: A, name: "Riverside", colour: "blue", emblem: "club", closing: false, host: "Nadia", settings: { venue: "12 Mill Lane", buyIn: 50, banker: "m1", days: [4], weeks: "every" }, names: [{ id: ID, name: "Tom", taken: false, played: true, owes: 500 }] } };
+    const { atTheDoor } = await import("./joining-db");
+    expect(await atTheDoor("K7QM4XRT")).toEqual({ id: A, name: "Riverside", colour: "blue", emblem: "club", closing: false, host: "Nadia", days: [4], weeks: "every", names: [{ id: ID, name: "Tom", taken: false, played: true }] });
   });
 });

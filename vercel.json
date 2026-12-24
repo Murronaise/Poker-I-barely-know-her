@@ -20,6 +20,10 @@
     {
       "path": "/api/cron/quarterly-wrap",
       "schedule": "30 8 * * *"
+    },
+    {
+      "path": "/api/cron/closed-groups",
+      "schedule": "0 4 * * *"
     }
   ]
 }

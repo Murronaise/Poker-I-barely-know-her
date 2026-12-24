@@ -1,0 +1,35 @@
+"use client";
+
+// On Me: which groups you're in, and leaving this one.
+
+import { useState } from "react";
+import { ChevronRight, Users } from "lucide-react";
+import Link, { useWholePath } from "@/lib/groups/nav";
+import { codeIn } from "@/lib/groups/address";
+import LeaveSheet from "./LeaveSheet";
+import { useMyGroups } from "./use-my-groups";
+
+const ROW = "group mb-4 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:border-cyan-400/50";
+
+export default function GroupRows({ userId }: { userId: string }) {
+  const groups = useMyGroups(userId);
+  const code = codeIn(useWholePath());
+  const [leaving, setLeaving] = useState(false);
+  const here = groups?.find((g) => g.code === code);
+  return (
+    <>
+      <Link href="/groups" className={ROW}>
+        <Users size={18} className="shrink-0 text-cyan-300" aria-hidden="true" />
+        <span className="min-w-0 flex-1"><span className="block font-bold">Your groups</span><span className="block text-sm text-white/65">Join another, or start your own</span></span>
+        <ChevronRight size={18} className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      </Link>
+      {here && (
+        <button type="button" onClick={() => setLeaving(true)} className={ROW}>
+          <span className="min-w-0 flex-1 font-bold text-white/80 [overflow-wrap:anywhere]">Leave {here.name}</span>
+          <ChevronRight size={18} className="shrink-0 text-white/55" aria-hidden="true" />
+        </button>
+      )}
+      {leaving && here && <LeaveSheet group={here} userId={userId} close={() => setLeaving(false)} />}
+    </>
+  );
+}

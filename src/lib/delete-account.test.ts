@@ -19,6 +19,7 @@ import {
 function makeClient(opts: {
   isAdminRow?: { is_admin: boolean } | null;
   deleteUserError?: { message: string } | null;
+  hosts?: boolean;
 }) {
   const deleteUser = vi.fn(async (_id: string) => ({
     data: {},
@@ -34,8 +35,9 @@ function makeClient(opts: {
     };
     builder.select = chain();
     builder.eq = chain();
+    builder.is = chain();
     builder.limit = vi.fn(async () => ({
-      data: opts.isAdminRow ? [opts.isAdminRow] : [],
+      data: table === "group_members" ? (opts.hosts ? [{ id: "m" }] : []) : opts.isAdminRow ? [opts.isAdminRow] : [],
       error: null,
     }));
     builder.delete = () => ({
@@ -70,6 +72,12 @@ describe("deleteOwnAccount", () => {
     const stuck = makeClient({ deleteUserError: { message: "no" } });
     await deleteOwnAccount(stuck.client, { id: "u9", email: "a@example.com" });
     expect(stuck.wiped).toEqual([]);
+  });
+
+  it("won't leave a group with nobody to run it", async () => {
+    const { client, deleteUser } = makeClient({ hosts: true });
+    expect(await deleteOwnAccount(client, { id: "u9", email: "a@example.com" })).toMatchObject({ ok: false, status: 409 });
+    expect(deleteUser).not.toHaveBeenCalled();
   });
 
   it("blocks an admin account from self-deleting, and never calls deleteUser", async () => {
@@ -134,9 +142,7 @@ describe("deleteOwnAccount", () => {
     errSpy.mockRestore();
   });
 
-  it("fails closed (treats as non-admin, but still safe) when the admin lookup itself errors", async () => {
-    // isAdminDb/lookupIsAdmin already fails closed (returns false) on any
-    // thrown error — simulate that by making `from` throw.
+  it("deletes nothing when it can't tell whether they run a group", async () => {
     const deleteUser = vi.fn(async () => ({ data: {}, error: null }));
     const client = {
       from: vi.fn(() => {
@@ -146,9 +152,7 @@ describe("deleteOwnAccount", () => {
     } as unknown as SupabaseClient;
 
     const result = await deleteOwnAccount(client, { id: "player-1", email: "player@example.com" });
-    // Fails closed on the admin check (= not admin), so the delete still
-    // proceeds — it does not throw, and it does not falsely block a player.
-    expect(result).toEqual({ ok: true });
-    expect(deleteUser).toHaveBeenCalledWith("player-1");
+    expect(result).toEqual({ ok: false, status: 500, error: DELETE_ACCOUNT_GENERIC_FAILURE });
+    expect(deleteUser).not.toHaveBeenCalled();
   });
 });

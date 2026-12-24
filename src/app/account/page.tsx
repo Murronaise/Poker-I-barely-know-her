@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
-import { OWN_LOGIN } from "@/lib/groups/here";
+import { codeHere, OWN_LOGIN } from "@/lib/groups/here";
+import { siteAddress } from "@/lib/groups/ask-site";
+import GroupRows from "@/components/groups/GroupRows";
 import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
@@ -121,7 +123,7 @@ export default function AccountPage() {
       try {
         const { data } = await supabase.auth.getUser();
         if (!data.user || !data.user.email) {
-          router.replace(`/login?next=${encodeURIComponent(`/account${window.location.hash}`)}`);
+          router.replace(`/login?next=${encodeURIComponent(siteAddress(`/account${window.location.hash}`))}`);
           return;
         }
 
@@ -162,6 +164,8 @@ export default function AccountPage() {
           setPlayerName(fallbackName);
           setOriginalName(fallbackName);
         } else if (userProfile?.player_name) {
+          // In another group you can go by another name.
+          if (codeHere()) userProfile.player_name = (await accountPlayerKeys(supabase, data.user.id)).playerName ?? userProfile.player_name;
           setPlayerName(userProfile.player_name);
           setOriginalName(userProfile.player_name);
           // Pre-fill payment handles if they're set. We tolerate the columns
@@ -709,6 +713,8 @@ export default function AccountPage() {
           <span className="min-w-0 flex-1 font-bold">What the app knows about you</span>
           <ChevronRight size={18} className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
+
+        <GroupRows userId={user.id} />
 
         {/* Session info + logout: a ticket with the member-since date and a
             tear-off stub holding the logout button. */}

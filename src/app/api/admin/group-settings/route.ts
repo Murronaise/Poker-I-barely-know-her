@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   const checked = checkChange(await req.json().catch(() => null));
   if (checked.wrong !== undefined) return fail(400, checked.wrong);
-  const { name, open, ...settings } = checked.change;
+  const { name, open, colour, emblem, ...settings } = checked.change;
 
   if (open !== undefined) {
     // Toby's group stays open: its pages have no lock on them to turn.
@@ -44,6 +44,10 @@ export async function POST(req: NextRequest) {
     });
     if (error?.code === "23503") return fail(409, "They're not in the group any more. Refresh and pick somebody else.");
     if (error) throw error;
+    if (colour || emblem) {
+      const looks = await who.sb.from("groups").update({ ...(colour ? { colour } : {}), ...(emblem ? { emblem } : {}) }).eq("id", who.group.id);
+      if (looks.error) throw looks.error;
+    }
   } catch (err) {
     console.error("[admin/group-settings] save failed", err);
     return fail(500, "That didn't save. Try again in a minute.");

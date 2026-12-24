@@ -31,6 +31,7 @@ const FOR_THE_WHOLE_APP = [
   "lib/admin-alert.ts",
   "lib/auth.ts",
   "lib/cron-run.ts",
+  "lib/groups/joining-db.ts", // before you're in a group, and which ones you're in
   "lib/groups/page.ts",
   "lib/groups/roles.ts",
   "lib/groups/service.ts",
@@ -80,12 +81,15 @@ const ONLY_GROUP_ONE = [
 const SHORT_ADDRESSES = [
   "app/admin/attendance/page.tsx",
   "app/admin/auto-confirm/page.tsx",
+  "app/admin/group/close/page.tsx",
   "app/admin/group/page.tsx",
   "app/admin/live-games/page.tsx",
   "app/admin/merge/page.tsx",
   "app/admin/owed/page.tsx",
   "app/admin/page.tsx",
   "app/admin/payouts/page.tsx",
+  "app/admin/people/host/page.tsx",
+  "app/admin/people/page.tsx",
   "app/admin/restore/page.tsx",
   "app/admin/roles/page.tsx",
   "app/admin/test-games/page.tsx",
@@ -107,10 +111,10 @@ const SHORT_ADDRESSES = [
 ];
 
 /** Nothing's asked for until they're on the phone, which goes by the address. They have twins too. */
-const ASK_ON_THE_PHONE = ["app/games/[id]/page.tsx", "app/games/[id]/watch/page.tsx"];
+const ASK_ON_THE_PHONE = ["app/account/page.tsx", "app/games/[id]/page.tsx", "app/games/[id]/watch/page.tsx"];
 
 /** What Toby's group has that isn't its own: the card store, the owner, today's way of being a co-host, and being open to look at. */
-const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/group/View.tsx", "app/admin/visits/page.tsx", "app/api/admin/group-settings/route.ts", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
+const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/group/close/View.tsx", "app/admin/people/View.tsx", "app/admin/group/View.tsx", "app/admin/visits/page.tsx", "app/api/admin/group-settings/route.ts", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
 
 const src = join(__dirname, "../..");
 const files = (readdirSync(src, { recursive: true }) as string[])
@@ -127,7 +131,7 @@ it("nothing new is fixed to the first group", () => {
 });
 
 /** Tables that are about the app or a person's own phone, never one group. */
-const NOT_A_GROUPS = ["cron_runs", "feedback", "groups", "site_visits"];
+const NOT_A_GROUPS = ["cron_runs", "feedback", "groups", "site_visits", "start_codes"];
 
 it("the wall knows about every table the site uses", () => {
   const used = new Set(files.flatMap((f) => [...f.text.matchAll(/(?:\.from\(|TABLE\w* = )"([a-z_]+)"/g)].map((m) => m[1])));

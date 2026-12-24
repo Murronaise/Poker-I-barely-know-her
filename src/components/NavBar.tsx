@@ -18,6 +18,10 @@ import { onProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import FeedbackSheet from "@/components/FeedbackSheet";
+import GroupNotices from "@/components/groups/GroupNotices";
+import GroupSwitcher from "@/components/groups/GroupSwitcher";
+import { forgetMyGroups } from "@/components/groups/use-my-groups";
+import { forgetGroup } from "@/lib/groups/last";
 import { willSlide } from "@/components/PageMoves";
 import { askToConfirm, logOutQuestion } from "@/components/ConfirmDialog";
 import { hasNoRealEmail } from "@/lib/no-email";
@@ -139,6 +143,8 @@ export default function NavBar() {
         : null;
       if (!next) {
         forgetPages();
+        forgetMyGroups();
+        forgetGroup();
         forgetTableOnPhone();
       }
       setUser(next);
@@ -276,6 +282,7 @@ export default function NavBar() {
   return (
     // No entrance fade: the server would send the bar hidden, and it would stay
     // that way until the code arrived.
+    <>
     <nav
       ref={navRef}
       data-still="top-bar"
@@ -288,6 +295,7 @@ export default function NavBar() {
 
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
+        <GroupSwitcher userId={user?.id ?? null}>
         <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker, home">
           <span className="relative shrink-0">
             <PokerChip />
@@ -300,6 +308,7 @@ export default function NavBar() {
             <span aria-hidden="true">POKER&nbsp;TRACKER</span>
           </span>
         </Link>
+        </GroupSwitcher>
 
         {/* ---- Centre: nav links (desktop) ---- */}
         <div className="hidden md:flex flex-1 items-center justify-center gap-1">
@@ -601,6 +610,8 @@ export default function NavBar() {
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
       <FestiveLights />
     </nav>
+    <GroupNotices userId={user?.id ?? null} />
+    </>
   );
 }
 

@@ -11,6 +11,7 @@ const later = (days: number, ms = 0) => new Date(NOW.getTime() + days * 86_400_0
 // Just enough of Supabase for invites.ts: filters, one update at a time, and the
 // account calls. `users` rows stand in for both accounts and profiles.
 function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
+  users.forEach((u) => (u.outside ??= false));
   const tables: Record<string, Row[]> = { users, player_invites: [], players: [{ name: "Jake" }] };
   const from = (table: string) => {
     const tests: ((r: Row) => boolean)[] = [];
@@ -40,7 +41,7 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
     createUser: async (u: { email: string; user_metadata: { player_name: string } }) => {
       const name = u.user_metadata.player_name;
       if (users.some((x) => String(x.player_name).toLowerCase() === name.toLowerCase())) return { data: { user: null }, error: { message: "taken" } };
-      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: name, is_admin: false });
+      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: name, is_admin: false, outside: false });
       return { data: { user: { id: `u${users.length}` } }, error: null };
     },
     generateLink: async ({ email }: { email: string }) =>

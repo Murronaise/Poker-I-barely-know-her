@@ -1,0 +1,52 @@
+/* The felt, the name cards and the doors. Colours come from --f1/2/3 (look.ts). */
+
+.felt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  overflow: hidden;
+  padding: 17px 18px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--f1), #fff 28%);
+  background:
+    url("/group-art/felt.webp") 100% 0 / cover,
+    radial-gradient(circle at 82% 0, color-mix(in srgb, var(--f1), #fff 8%), var(--f2) 62%, var(--f3));
+  background-blend-mode: overlay;
+  box-shadow: 0 14px 36px #000a, inset 0 0 0 5px var(--f3), inset 0 0 0 6px #d9b45b90;
+}
+
+.emblem { flex: none; object-fit: contain; filter: drop-shadow(0 5px 6px #0009); }
+
+/* The whole screen, with a glow of the group's colour behind it. */
+.glow { background: radial-gradient(circle at 50% 24%, var(--f1) 0, var(--f3) 36%, #0e1117 68%); }
+
+.pill { background: linear-gradient(100deg, var(--f1), var(--f3)); border: 1px solid color-mix(in srgb, var(--f1), #fff 30%); }
+
+.swatch { background: radial-gradient(circle at 70% 15%, var(--f1), var(--f2) 65%); }
+
+/* A folded name card, standing on the table. */
+.place {
+  position: relative;
+  min-height: 80px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  text-align: left;
+  color: #13231a;
+  background: linear-gradient(#fffdf5, #e9e4d2);
+  box-shadow: 0 8px 18px #0008, inset 0 0 0 3px #fffdf5, inset 0 0 0 4px #d9b45b;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.place::before { content: ""; position: absolute; inset: -9px 7px auto; height: 10px; background: #cfc8b1; clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
+button.place:hover, button.place:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 24px #0009, 0 0 22px rgba(57, 255, 20, 0.35), inset 0 0 0 3px #fffdf5, inset 0 0 0 4px #d9b45b; }
+.newcomer { color: #fff; background: none; border: 2px dashed #ffffff4d; box-shadow: none; }
+.newcomer::before { display: none; }
+button.newcomer:hover, button.newcomer:focus-visible { box-shadow: none; border-color: #39ff14; }
+
+/* The bottom fades into the page. */
+.doors { mask-image: linear-gradient(#000 82%, #0000); }
+
+@media (prefers-reduced-motion: reduce) {
+  .place { transition: none; }
+  button.place:hover { transform: none; }
+}

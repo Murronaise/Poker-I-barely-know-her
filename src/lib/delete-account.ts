@@ -78,6 +78,8 @@ export const DELETE_ACCOUNT_GENERIC_FAILURE =
 export const DELETE_ACCOUNT_ADMIN_BLOCKED =
   "You're a host, so you can't delete your own account here. Ask another host to take you off the hosts list first.";
 
+export const DELETE_ACCOUNT_HOST_BLOCKED = "You host a group. Hand it to somebody else, or close it, then delete your account.";
+
 /**
  * Deletes the given user's own auth account (and, via DB cascades, the
  * things that are genuinely theirs — see the module doc above). Never
@@ -105,6 +107,18 @@ export async function deleteOwnAccount(
   if (admin) {
     return { ok: false, status: 403, error: DELETE_ACCOUNT_ADMIN_BLOCKED };
   }
+
+  // Nobody would be left to run it.
+  let hosting: unknown[] | null;
+  try {
+    const { data, error: unread } = await serviceClient.from("group_members").select("id").eq("user_id", user.id).eq("role", "host").is("left_at", null).limit(1);
+    if (unread) throw unread;
+    hosting = data;
+  } catch (err) {
+    console.error("[delete-account] couldn't tell if they host a group:", err);
+    return { ok: false, status: 500, error: DELETE_ACCOUNT_GENERIC_FAILURE };
+  }
+  if (hosting?.length) return { ok: false, status: 409, error: DELETE_ACCOUNT_HOST_BLOCKED };
 
   // If they're in for a locked-in night, the hosts need to know. Noted first, while there's still a
   // name to give them. If the deletion fails they're still in, so nothing's sent.

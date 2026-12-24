@@ -7,6 +7,7 @@
 
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
+import { PHOTO_BUCKET, smallPath } from "../night-photos";
 import { sendPushToUsers } from "../push";
 import { NEXT_GAME_TAG, SHARED_DATA_TAG } from "../shared-data-tag";
 import { createSupabaseServerClient } from "../supabase/server";
@@ -15,8 +16,9 @@ import { inGroup } from "./address";
 import { whyNot, type Start } from "./joining";
 import { lookOf, type Look } from "./look";
 import { createGroupClient, GROUP_ONE } from "./service";
-import { settingsFrom, type GroupSettings } from "./settings";
+import { settingsFrom, type Weeks } from "./settings";
 import { GROUP_SETTINGS_TAG } from "./settings-db";
+import { ownsTheApp } from "./who";
 
 const HEADERS = { "Cache-Control": "no-store" };
 export const say = (body: object, status = 200) => NextResponse.json(body, { status, headers: HEADERS });
@@ -60,7 +62,9 @@ export const joinGroup = (userId: string, code: string, memberId: string | null,
 export type AtTheDoor = Look & {
   name: string;
   host: string;
-  settings: GroupSettings;
+  /** When they play. Where, and for how much, are for people who are in. */
+  days: number[];
+  weeks: Weeks;
   closing: boolean;
   names: { id: string; name: string; taken: boolean; played: boolean }[];
 };
@@ -70,12 +74,11 @@ export async function atTheDoor(code: string): Promise<(AtTheDoor & { id: string
   const raw = (await ask("at_the_door", { p_code: code })) as unknown as { id: string; name: string; colour: string; emblem: string; settings: unknown; closing: boolean; host: string | null; names: AtTheDoor["names"] } | null;
   if (!raw) return null;
   const host = raw.host ?? "The host";
-  // Only how they play: ids of who holds the money mean nothing here.
-  const settings = settingsFrom(raw.settings, [{ id: "host", display_name: host, role: "host" }]);
-  return { id: raw.id, name: raw.name, host, settings, closing: raw.closing, names: raw.names, ...lookOf(raw) };
+  const { days, weeks } = settingsFrom(raw.settings, []);
+  return { id: raw.id, name: raw.name, host, days, weeks, closing: raw.closing, names: raw.names.map(({ id, name, taken, played }) => ({ id, name, taken, played })), ...lookOf(raw) };
 }
 
-export type MyGroup = Look & { code: string | null; name: string; me: string; role: "host" | "cohost" | "player"; voteWaiting: boolean; askedToHost: boolean; closes: string | null };
+export type MyGroup = Look & { code: string | null; name: string; me: string; role: "host" | "cohost" | "player"; voteWaiting: boolean; askedToHost: { by: string; money: boolean } | null; closes: string | null };
 
 /** Every group somebody's in. The one they joined first comes first. */
 export async function groupsOf(userId: string): Promise<MyGroup[]> {
@@ -85,21 +88,39 @@ export async function groupsOf(userId: string): Promise<MyGroup[]> {
   if (mine.length === 0) return [];
   const ids = mine.map((m) => m.group_id as string);
   const [groups, polls, votes] = await Promise.all([
-    sb.from("groups").select("id, name, link_code, colour, emblem, closes_at, next_host").in("id", ids),
+    sb.from("groups").select("id, name, link_code, colour, emblem, closes_at, next_host, next_host_gets_money").in("id", ids),
     sb.from("polls").select("id, group_id").eq("status", "open").in("group_id", ids),
     sb.from("rsvps").select("poll_id").eq("user_id", userId).in("group_id", ids).order("created_at", { ascending: false }).limit(200),
   ]);
   const wrong = groups.error ?? polls.error ?? votes.error;
   if (wrong) throw wrong;
+  const offers = groups.data!.filter((g) => mine.some((m) => m.id === g.next_host)).map((g) => g.id as string);
+  const hosts = new Map<string, string>();
+  if (offers.length > 0) {
+    const { data, error: unread } = await sb.from("group_members").select("group_id, display_name").eq("role", "host").is("left_at", null).in("group_id", offers);
+    if (unread) throw unread;
+    for (const h of data) hosts.set(h.group_id, h.display_name);
+  }
   const voted = new Set((votes.data ?? []).map((v) => v.poll_id));
   return mine.flatMap((m) => {
     const g = groups.data!.find((x) => x.id === m.group_id);
     if (!g) return [];
     return [{
-      code: codeFor(g.id, g.link_code), name: g.name, me: m.display_name, role: m.role, ...lookOf(g), closes: g.closes_at, askedToHost: g.next_host === m.id,
+      code: codeFor(g.id, g.link_code), name: g.name, me: m.display_name, role: m.role, ...lookOf(g), closes: g.closes_at, askedToHost: g.next_host === m.id ? { by: hosts.get(g.id) ?? "The host", money: g.next_host_gets_money === true } : null,
       voteWaiting: (polls.data ?? []).some((p) => p.group_id === g.id && !voted.has(p.id)),
     }];
   });
+}
+
+/** Where to send somebody who's in already. */
+export async function placeIn(userId: string, groupId: string): Promise<{ code: string | null } | null> {
+  const sb = createSupabaseServiceClient();
+  const { data, error } = await sb.from("group_members").select("id").eq("group_id", groupId).eq("user_id", userId).is("left_at", null).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { data: g, error: gone } = await sb.from("groups").select("link_code").eq("id", groupId).single();
+  if (gone) throw gone;
+  return { code: codeFor(groupId, g.link_code) };
 }
 
 /** Somebody's still waiting to hear, about this group. */
@@ -191,7 +212,7 @@ export async function removeClosedGroups(now = new Date()): Promise<number> {
       const { data: photos, error: unread } = await group.from("game_photos").select("id, storage_path").limit(100);
       if (unread) throw unread;
       if (photos.length === 0) break;
-      const { error: stuck } = await group.storage.from("game-photos").remove(photos.map((p) => p.storage_path));
+      const { error: stuck } = await group.storage.from(PHOTO_BUCKET).remove(photos.flatMap((p) => [p.storage_path, smallPath(p.storage_path)]));
       if (stuck) throw stuck;
       const { error: kept } = await group.from("game_photos").delete().in("id", photos.map((p) => p.id));
       if (kept) throw kept;
@@ -210,4 +231,25 @@ export function newJoinCode(): string {
   let code = "";
   while (code.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 240 && code.length < 8) code += letters[b % 30];
   return code;
+}
+
+/** Whether a code for starting a group still works. */
+export async function startCodeWorks(code: string): Promise<boolean> {
+  const { data, error } = await createSupabaseServiceClient().from("start_codes").select("code").eq("code", code).is("used_at", null).maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
+/** For the pages that come before a group: who's here, if anybody. */
+export async function whoIsAsking(): Promise<{ userId: string; name: string; owner: boolean } | null> {
+  const { data } = await (await createSupabaseServerClient()).auth.getUser();
+  if (!data.user) return null;
+  const [person, owner] = await Promise.all([
+    createSupabaseServiceClient().from("users").select("player_name").eq("user_id", data.user.id).maybeSingle(),
+    ownsTheApp(data.user.id),
+  ]);
+  if (person.error) throw person.error;
+  const name = (person.data?.player_name as string | undefined) ?? "";
+  // The name a login's given when it hasn't one yet isn't one to offer back.
+  return { userId: data.user.id, name: /^Player-[0-9a-f]{8}$/.test(name) ? "" : name, owner };
 }

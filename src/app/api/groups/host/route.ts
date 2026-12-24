@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     if (error) throw error;
     const done = data as Answer;
     if (done.no) return sayNo(done.no);
-    if (done.user) await tell(who.group.id, [done.user as string], { title: `Will you host ${who.group.name}?`, body: `${who.name} has asked you to take over. Say yes or no.`, path: "/admin/people", tag: "new-host" });
+    if (done.user) await tell(who.group.id, [done.user as string], { title: `Will you host ${who.group.name}?`, body: `${who.name} has asked you to take over. Say yes or no.`, path: "/", tag: "new-host" });
     return say({ ok: true });
   } catch (err) {
     return failed("handing over", err);

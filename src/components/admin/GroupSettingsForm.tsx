@@ -15,6 +15,10 @@ import { clearGameStoreCache } from "@/lib/game-store";
 import { askSite } from "@/lib/groups/ask-site";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { checkChange, CURRENCIES, GROUP_NAME_MAX, HOLIDAYS, VENUE_MAX, type CurrencyCode, type HolidayPlace, type SettingsChange, type Weeks } from "@/lib/groups/settings";
+import { DAYS, whenTheyPlay } from "@/lib/groups/words";
+import GroupCard from "@/components/groups/GroupCard";
+import { ColourPicker, EmblemPicker } from "@/components/groups/LookPicker";
+import { forgetMyGroups } from "@/components/groups/use-my-groups";
 import { plainError } from "@/lib/plain-error";
 
 type Now = Required<SettingsChange>;
@@ -22,10 +26,6 @@ type Member = { id: string; name: string; avatarUrl?: string };
 /** Money's kept as it's typed until it's saved. */
 type Draft = Omit<Now, "buyIn" | "smallBlind" | "bigBlind"> & { buyIn: string; smallBlind: string; bigBlind: string };
 
-const DAYS: [number, string, string][] = [
-  [1, "Mon", "Mondays"], [2, "Tue", "Tuesdays"], [3, "Wed", "Wednesdays"], [4, "Thu", "Thursdays"],
-  [5, "Fri", "Fridays"], [6, "Sat", "Saturdays"], [0, "Sun", "Sundays"],
-];
 const DOLLARS = (Object.keys(CURRENCIES) as CurrencyCode[]).filter((c) => CURRENCIES[c].symbol === "$");
 const KINDS: [CurrencyCode, string][] = [["GBP", "Pounds"], ["EUR", "Euros"], ["USD", "Dollars"], ["ZAR", "Rand"], ["INR", "Rupees"]];
 
@@ -40,7 +40,7 @@ function changesFrom(now: Now, d: Draft): SettingsChange {
   const put = <K extends keyof Now>(...keys: K[]) => {
     if (keys.some((k) => String(next[k]) !== String(now[k]))) for (const k of keys) out[k] = next[k];
   };
-  put("name"); put("venue"); put("banker", "foodPayer"); put("currency"); put("buyIn"); put("smallBlind", "bigBlind");
+  put("name"); put("colour"); put("emblem"); put("venue"); put("banker", "foodPayer"); put("currency"); put("buyIn"); put("smallBlind", "bigBlind");
   put("days"); put("weeks"); put("holidays"); put("open");
   return out;
 }
@@ -129,8 +129,6 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
     if (!Number.isFinite(n)) return "?";
     return d.currency === "GBP" && n > 0 && n < 1 ? `${Math.round(n * 100)}p` : `${symbol}${typed(n)}`;
   };
-  const days = DAYS.filter(([n]) => d.days.includes(n)).map(([, , name]) => name);
-  const when = days.length === 7 ? "Any day" : days.length > 1 ? `${days.slice(0, -1).join(", ")} and ${days.at(-1)}` : days[0];
 
   const save = async () => {
     if (saving || !changed) return;
@@ -153,6 +151,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
       setKept(next);
       setD(draftOf(next));
       clearGameStoreCache();
+      forgetMyGroups();
       toast.success("Saved");
       router.refresh();
     } catch (err) {
@@ -164,27 +163,25 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
 
   return (
     <>
-      <div className="relative mt-5 overflow-hidden rounded-[1.35rem] border border-[#39FF14]/40 bg-[radial-gradient(circle_at_80%_0,#1f7a4a,#0b3d25_58%,#07281a)] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.6),inset_0_0_0_5px_#07281a,inset_0_0_0_6px_rgba(217,180,91,0.5)]">
-        <span aria-hidden="true" className="absolute -bottom-16 -right-2 select-none text-[12rem] leading-none text-black/20">♠</span>
-        <div className="relative">
-          <p className="break-words text-2xl font-black leading-tight tracking-tight"><Words>{d.name.trim() || "Your group"}</Words></p>
-          <p className="mt-1 text-base font-bold leading-snug"><Words>{`${when}, ${d.weeks === "every" ? "every week" : "first and last weekend"}`}</Words></p>
-          <p className="break-words text-base font-bold leading-snug"><Words>{d.venue.trim() || "Your place"}</Words></p>
-          <dl className="mt-4 flex flex-wrap gap-2">
+      <GroupCard look={d} name={<Words>{d.name.trim() || "Your group"}</Words>} className="mt-5 flex-wrap">
+        <p><Words>{whenTheyPlay(d.days, d.weeks)}</Words></p>
+        <p className="[overflow-wrap:anywhere]"><Words>{d.venue.trim() || "Your place"}</Words></p>
+      </GroupCard>
+          <dl className="mt-3 flex flex-wrap gap-2">
             {[["Buy-in", cash(d.buyIn)], ["Blinds", `${cash(d.smallBlind)} / ${cash(d.bigBlind)}`], ["Pay", nameOf(d.banker)]].map(([label, value]) => (
-              <div key={label} className="min-w-0 max-w-full grow rounded-xl bg-black/30 px-2.5 py-2">
-                <dt className="whitespace-nowrap text-sm text-[#bfe6cd]">{label}</dt>
+              <div key={label} className="min-w-0 max-w-full grow rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                <dt className="whitespace-nowrap text-sm text-white/65">{label}</dt>
                 <dd className="truncate text-base font-black tabular-nums"><Words>{value}</Words></dd>
               </div>
             ))}
           </dl>
-        </div>
-      </div>
 
       <Part title="The group" dot="text-cyan-400">
         <Question title="What's it called?" why="Everyone in it sees this.">
           {(id) => <input aria-labelledby={id} value={d.name} maxLength={GROUP_NAME_MAX} onChange={(e) => set({ name: e.target.value })} className={BOX} />}
         </Question>
+        <Question title="Its colour">{(id) => <ColourPicker labelledBy={id} picked={d.colour} pick={(colour) => set({ colour })} />}</Question>
+        <Question title="Its emblem">{(id) => <EmblemPicker labelledBy={id} picked={d.emblem} pick={(emblem) => set({ emblem })} />}</Question>
         <Question title="Where do you play?" why="New nights start with this place filled in.">
           {(id) => <input aria-labelledby={id} value={d.venue} maxLength={VENUE_MAX} onChange={(e) => set({ venue: e.target.value })} className={BOX} />}
         </Question>

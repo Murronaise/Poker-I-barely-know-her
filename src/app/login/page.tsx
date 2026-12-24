@@ -204,6 +204,7 @@ export default function LoginPage() {
         </button>
       </form>
       <PasteLink />
+      <Link href="/join" className="mt-1 flex min-h-11 items-center justify-center text-sm font-bold text-cyan-300 hover:text-cyan-200">Got a group&apos;s code? Join it here</Link>
     </ClubDoor>
   );
 }

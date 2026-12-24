@@ -27,16 +27,18 @@ export const groupPage = cache(async (code: string): Promise<Group> => {
   return { id: group.id, name: group.name };
 });
 
+/** A group's own address for a page. */
+export async function pageIn(groupId: string, path: string): Promise<string> {
+  if (groupId === GROUP_ONE) return path;
+  const { data, error } = await createGroupClient(groupId).from("groups").select("link_code").eq("id", groupId).maybeSingle();
+  if (error) throw error;
+  return inGroup(data?.link_code ?? null, path);
+}
+
 /** Somebody who can't be here: to log in if they haven't, or that group's Home if they have. */
 async function turnAway(groupId: string, path: string, loggedIn: boolean): Promise<never> {
-  let code: string | null = null;
-  if (groupId !== GROUP_ONE) {
-    const { data, error } = await createGroupClient(groupId).from("groups").select("link_code").eq("id", groupId).maybeSingle();
-    if (error) throw error;
-    code = data?.link_code ?? null;
-  }
   const home = path.startsWith("/games/") ? "/games" : path.startsWith("/players/") ? "/players" : "/";
-  redirect(loggedIn ? inGroup(code, home) : `/login?message=login-required&next=${encodeURIComponent(inGroup(code, path))}`);
+  redirect(loggedIn ? await pageIn(groupId, home) : `/login?message=login-required&next=${encodeURIComponent(await pageIn(groupId, path))}`);
 }
 
 /**

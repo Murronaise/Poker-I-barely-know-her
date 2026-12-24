@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { createGroupClient, GROUP_ONE } from "./service";
+import { lookOf } from "./look";
 import { drawWith, readSettings, settingsFrom, THE_USUAL, type GroupSettings, type SettingsMember } from "./settings";
 
 export const GROUP_SETTINGS_TAG = "group-settings";
@@ -25,7 +26,7 @@ async function read(groupId: string): Promise<GroupSettings> {
 /** The group as it is this minute, for changing it. */
 export async function groupToEdit(sb: SupabaseClient, groupId: string) {
   const [group, members] = await Promise.all([
-    sb.from("groups").select("name, settings, signed_out_can_view").eq("id", groupId).maybeSingle(),
+    sb.from("groups").select("name, settings, signed_out_can_view, colour, emblem, closes_at").eq("id", groupId).maybeSingle(),
     sb.from("group_members").select("id, display_name, role").is("left_at", null).order("display_name"),
   ]);
   if (group.error) throw group.error;
@@ -38,6 +39,8 @@ export async function groupToEdit(sb: SupabaseClient, groupId: string) {
   return {
     name: group.data.name as string,
     open: group.data.signed_out_can_view === true,
+    look: lookOf(group.data),
+    closes: (group.data.closes_at ?? null) as string | null,
     saved,
     settings,
     bankerId: idOf(settings.banker),

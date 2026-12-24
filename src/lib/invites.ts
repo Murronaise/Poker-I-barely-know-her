@@ -53,19 +53,21 @@ async function makeLogin(sb: SupabaseClient, name: string): Promise<{ email: str
  * host can answer for them (null if it can't). Nobody's in it until they use a link of their own.
  */
 export async function loginToAnswerFor(sb: SupabaseClient, name: string, logins: SupabaseClient | null = sb): Promise<{ userId: string; playerName: string } | null> {
-  const account = await findAccount(sb, name);
+  const account = await findAccount(sb, name, true);
   if (account) return { userId: account.user_id, playerName: account.player_name };
   if (!logins) return null;
   const made = await makeLogin(logins, name);
   if (made.userId && !made.problem) return { userId: made.userId, playerName: name };
   // Names are only used once, so someone else may have made it a moment ago.
-  const theirs = await findAccount(sb, name);
+  const theirs = await findAccount(sb, name, true);
   if (theirs) return { userId: theirs.user_id, playerName: theirs.player_name };
   throw new Error(`making the account failed: ${made.problem ?? "nothing came back"}`);
 }
 
-async function findAccount(sb: SupabaseClient, name: string): Promise<Account | null> {
-  const { data, error } = await sb.from("users").select("user_id, player_name, is_admin").ilike("player_name", escapeIlike(name.trim())).maybeSingle();
+/** `sb` can see everybody unless `walled`. Logins made for other groups can have the same name, so they're passed over. */
+async function findAccount(sb: SupabaseClient, name: string, walled = false): Promise<Account | null> {
+  const named = sb.from("users").select("user_id, player_name, is_admin").ilike("player_name", escapeIlike(name.trim()));
+  const { data, error } = await (walled ? named : named.eq("outside", false)).maybeSingle();
   if (error) throw new Error(`looking up the account failed: ${error.message}`);
   return data as Account | null;
 }
