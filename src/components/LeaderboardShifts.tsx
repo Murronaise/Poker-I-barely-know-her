@@ -12,7 +12,9 @@ import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { isNegativeFormatted } from "@/lib/money";
-import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
+import type { PointsNight } from "@/lib/points-night";
+import { fetchPointsNights } from "@/lib/points-nights-db";
+import { applyAliasesToGames, applyAliasesToPointsNights, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
   headlineMoves,
@@ -46,6 +48,7 @@ export default function LeaderboardShifts({
 }) {
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
   const [aliases, setAliases] = useState<AliasMap>(() => new Map());
+  const [pointsNights, setPointsNights] = useState<PointsNight[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +58,10 @@ export default function LeaderboardShifts({
     fetchAliasMap(sb).then((map) => {
       if (!cancelled) setAliases(map);
     });
+    // They count towards the league, so its places depend on them.
+    fetchPointsNights(sb)
+      .then((nights) => !cancelled && setPointsNights(nights))
+      .catch(() => {});
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
       .then(([remoteDeleted, saved]) => {
         const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
@@ -88,8 +95,8 @@ export default function LeaderboardShifts({
       })),
     };
     const [merged] = applyAliasesToGames([thisGame], aliases);
-    return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged);
-  }, [games, aliases, gameId, players, location]);
+    return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged, applyAliasesToPointsNights(pointsNights, aliases));
+  }, [games, pointsNights, aliases, gameId, players, location]);
 
   const headlines = useMemo(() => (boards ? headlineMoves(boards) : []), [boards]);
   // Fifteen boards is a lot of scrolling for the end of a night, so they stay

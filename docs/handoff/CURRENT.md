@@ -30,7 +30,13 @@ live database, and leave pictures and a plain write-up for Toby to check.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7, 8 and 9 (real names, so keep them out of the project).
 
-**Waiting on Toby:** points-only nights. The drawing is `../ui-pictures/9-points-nights-drawing.jpg`. It needs a new column on `games`.
+**Points nights (2.12.218), built 24 December, not pushed.** They live in their own table, `points_nights`
+(`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
+applied the app works as before and doesn't offer them. Order: apply the change, then push. Rules are in `points-night.ts`, storage in
+`points-nights-db.ts`, the table in `_live/PointsBoard.tsx`, the night's page at `/games/points/<id>`. They count towards Top of the
+League and Part of the Furniture only: badges, profiles and recaps don't know about them. The `table-tools` branch has its own
+"cash or tournament" picker, so join the two when it's merged (`useBlindScheduleTimer`'s `blindWords` is the same in both).
+**Toby said on 24 December: work through both 5-hour sessions, don't stop to ask questions.** Save questions for the write-up.
 
 **Testing at computer size:** headless Chrome gets stuck photographing the live table at exactly 1280 wide. The page itself is fine
 (60 frames a second, survives resizing). Resize it to 1300 and back before the photo.

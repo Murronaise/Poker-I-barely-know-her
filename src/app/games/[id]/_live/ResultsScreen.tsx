@@ -61,7 +61,7 @@ export function NoPlayersScreen() {
 }
 
 /** Opened a live link for a game that has already been saved to history. */
-export function FinishedGameScreen({ gameId }: { gameId: string }) {
+export function FinishedGameScreen({ gameId, points = false }: { gameId: string; points?: boolean }) {
   return (
     <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
       <div className={`${RAIL} max-w-md w-full text-center p-8`}>
@@ -72,7 +72,7 @@ export function FinishedGameScreen({ gameId }: { gameId: string }) {
         <h2 className="text-2xl font-black tracking-tight uppercase mb-2">Game Finished</h2>
         <p className="text-white/60 mb-6 text-base">This game has ended and its results are saved.</p>
         <Link
-          href={`/games/history/${encodeURIComponent(gameId)}`}
+          href={`/games/${points ? "points" : "history"}/${encodeURIComponent(gameId)}`}
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <History size={18} />

@@ -17,6 +17,7 @@ import { parseSeatDraw, type SeatDraw } from "./seat-draw";
 import { parseChipCountState, type ChipCountState } from "./chip-count";
 import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
 import { parseTableLook, type TableLook } from "./table-looks";
+import { parsePoints, type PointsState } from "./points-night";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -30,7 +31,7 @@ const STALE_AFTER_MS = 18 * 60 * 60 * 1000;
 // these slipped through the navbar's URL-watcher in an older build it still
 // lives in sessionStorage today; we drop it on read so the dashboard doesn't
 // keep showing "Join Live Game" linking to /games/poll.
-const RESERVED_IDS = new Set(["create", "poll", "history"]);
+const RESERVED_IDS = new Set(["create", "poll", "history", "points"]);
 
 function parse(stored: string | null): { id: string; startedAt: number } | null {
   if (!stored) return null;
@@ -258,6 +259,12 @@ export type LiveGameSnapshot = {
    * games from older builds, which get the look a new game would start with.
    */
   look?: TableLook;
+  /**
+   * Set when the night is for points, not money (src/lib/points-night.ts).
+   * Blinds are then in chips, and every buy-in is 0. Optional and additive
+   * within v3.
+   */
+  points?: PointsState;
 };
 
 /** The version this build writes. */
@@ -269,7 +276,7 @@ export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
  * v3 extras are dropped rather than crashing the board.
  */
 export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
-  const { seating, chips, schedule, look, ...rest } = s;
+  const { seating, chips, schedule, look, points, ...rest } = s;
   const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
   const seat = seating === undefined ? null : parseSeatDraw(seating);
   if (seat) out.seating = seat;
@@ -279,6 +286,8 @@ export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
   if (sched) out.schedule = sched;
   const tableLook = parseTableLook(look);
   if (tableLook) out.look = tableLook;
+  const forPoints = parsePoints(points);
+  if (forPoints) out.points = forPoints;
   return out;
 }
 

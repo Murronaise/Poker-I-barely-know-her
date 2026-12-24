@@ -34,10 +34,10 @@ import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
   spectatorTimeLeft,
   summarizeSnapshot,
+  amountWords,
   useLiveGameFeed,
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
-import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
@@ -47,7 +47,6 @@ import { useWearLook } from "@/lib/use-festive";
 // removed. Data comes from useLiveGameFeed (Supabase `live_games` +
 // Realtime); nothing here writes.
 
-const money = (n: number) => formatMoney(n);
 
 const clock = (seconds: number) => {
   const m = Math.floor(seconds / 60);
@@ -205,7 +204,7 @@ function Notice({
   );
 }
 
-function StatusPill({ p }: { p: SpectatorPlayer }) {
+function StatusPill({ p, money }: { p: SpectatorPlayer; money: (n: number) => string }) {
   if (p.status === "in") {
     return (
       <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
@@ -336,6 +335,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
     );
   }
 
+  const forPoints = !!snapshot.points;
+  const money = amountWords(snapshot);
   const { seconds, running } = spectatorTimeLeft(snapshot, now);
   const maxTime = snapshot.timer.maxTime || 1;
   const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
@@ -349,7 +350,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const venue = snapshot.meta?.venue;
   // Only for someone who's playing tonight and hasn't cashed out.
   const canRebuy =
-    !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
+    !forPoints && !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
 
   const fade = (i: number) =>
     reduceMotion
@@ -362,8 +363,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
 
   const stats = [
     { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users, tone: "text-white" },
-    { label: "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
-    { label: "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
+    { label: forPoints ? "Chips" : "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
+    { label: forPoints ? "Extra stacks" : "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
     { label: "Busts", value: String(summary.busts), icon: Skull, tone: "text-white" },
   ];
 
@@ -421,13 +422,13 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             updated {ago(now - lastChange)}
           </span>
         </div>
-        <button
+        {!forPoints && <button
           type="button"
           onClick={() => setShowChipRequest(true)}
           className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
         >
           <Coins size={13} /> Count chips
-        </button>
+        </button>}
         {canRebuy && (
           <button
             type="button"
@@ -661,12 +662,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-base font-bold truncate">{p.name}</p>
                   <p className="text-xs text-white/55 tabular-nums">
-                    {p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
+                    {forPoints
+                      ? p.rebuys === 0 ? "One stack" : `${p.rebuys + 1} stacks`
+                      : p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className="text-base md:text-lg font-black tabular-nums text-white">{money(p.buyIn)}</span>
-                  <StatusPill p={p} />
+                  <StatusPill p={p} money={money} />
                 </div>
               </motion.li>
             ))}

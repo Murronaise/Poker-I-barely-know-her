@@ -12,6 +12,7 @@
 // they were written on the night, because what people owe is recorded per
 // roster name; renaming those would split or lose debts.
 
+import type { PointsNight, PointsPlayer } from "./points-night";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 
 /** lowercase alias -> canonical display name */
@@ -55,6 +56,20 @@ export function canonicalisePlayerName(name: string, aliases: AliasMap): string 
     current = next;
   }
   return current;
+}
+
+/** The same for points nights. Two names for one person in one night add up, like money does. */
+export function applyAliasesToPointsNights(nights: PointsNight[], aliases: AliasMap): PointsNight[] {
+  if (aliases.size === 0) return nights;
+  return nights.map((n) => {
+    const merged = new Map<string, PointsPlayer>();
+    for (const p of n.players) {
+      const name = canonicalisePlayerName(p.name, aliases);
+      const same = merged.get(name.toLowerCase());
+      merged.set(name.toLowerCase(), same ? { ...same, stacks: same.stacks + p.stacks, chips: same.chips + p.chips, out: undefined } : { ...p, name });
+    }
+    return { ...n, players: [...merged.values()] };
+  });
 }
 
 /**

@@ -29,6 +29,7 @@ export default function GameSummaryFooter({
   bigBlind,
   blindTimer,
   defaultBuyIn,
+  chipsEach,
   scheduleMode,
   isAdminUser,
   testMode,
@@ -41,6 +42,8 @@ export default function GameSummaryFooter({
   bigBlind: number;
   blindTimer: number;
   defaultBuyIn: number;
+  /** Set on a points night: "1,000". */
+  chipsEach: string | null;
   scheduleMode: ScheduleMode;
   isAdminUser: boolean;
   testMode: boolean;
@@ -63,20 +66,20 @@ export default function GameSummaryFooter({
           <SummaryChip>
             <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || DEFAULT_VENUE}
           </SummaryChip>
-          <SummaryChip>
+          {!chipsEach && <SummaryChip>
             <CircleDollarSign size={11} className="text-cyan-400/70" /> {formatMoney(smallBlind)}/{formatMoney(bigBlind)}
-          </SummaryChip>
+          </SummaryChip>}
           <SummaryChip>
             <Timer size={11} className="text-yellow-400/70" /> {blindTimer}m
           </SummaryChip>
           <SummaryChip>
             <Coins size={11} className="text-[#39FF14]/70" />{" "}
-            {defaultBuyIn > 0 ? `${formatMoney(defaultBuyIn)} buy-in` : "Blank buy-in"}
+            {chipsEach ? `${chipsEach} chips each` : defaultBuyIn > 0 ? `${formatMoney(defaultBuyIn)} buy-in` : "Blank buy-in"}
           </SummaryChip>
-          <SummaryChip>
+          {!chipsEach && <SummaryChip>
             <ListOrdered size={11} className="text-cyan-400/70" />{" "}
             {scheduleMode === "double" ? "Auto-double" : scheduleMode === "custom" ? "Custom schedule" : "Manual levels"}
-          </SummaryChip>
+          </SummaryChip>}
         </div>
       </div>
       {/* Perforation */}

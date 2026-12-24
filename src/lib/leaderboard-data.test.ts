@@ -46,3 +46,21 @@ describe("Meter's Running", () => {
     ]);
   });
 });
+
+describe("points nights on the boards", () => {
+  const money: HistoricalGame[] = [
+    { id: "m", date: "1 Dec 2026", duration: "2h 00m", blinds: "", location: "", totalPot: 40, players: [
+      { name: "Ann", buyIn: 20, cashOut: 30, food: 0 }, { name: "Bob", buyIn: 20, cashOut: 10, food: 0 },
+    ] },
+  ];
+  const night = { id: "p", playedAt: "2026-12-05T20:00:00Z", minutes: 60, location: "", startingChips: 1000, players: [
+    { name: "Cat", stacks: 1, chips: 2000 }, { name: "Bob", stacks: 1, chips: 1000 }, { name: "Ann", stacks: 1, chips: 0, out: 1 },
+  ] };
+  it("add to the league and nights played, and to nothing else", () => {
+    const before = computeLeaderboardCategories(money);
+    const after = computeLeaderboardCategories(money, [night]);
+    expect(after["the-league"].rows.map((r) => [r.player, r.value])).toEqual([["Ann", "3 pts"], ["Cat", "3 pts"], ["Bob", "3 pts"]]);
+    expect(after["the-grinder"].rows.map((r) => [r.player, r.value])).toEqual([["Ann", "2"], ["Bob", "2"], ["Cat", "1"]]);
+    for (const slug of Object.keys(before)) if (slug !== "the-league" && slug !== "the-grinder") expect(after[slug]).toEqual(before[slug]);
+  });
+});

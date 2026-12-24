@@ -27,7 +27,7 @@ import StatTile from "@/components/StatTile";
 import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatGameDate, gameDateKey } from "@/lib/format";
 import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
@@ -39,17 +39,21 @@ import {
   sessionStory,
   winnerShare,
 } from "@/components/SessionTicket";
+import { pointsNightDate, type PointsNight } from "@/lib/points-night";
+import PointsNightTicket from "./PointsNightTicket";
 import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** Newest first. */
+  pointsNights: PointsNight[];
   avatarMap: Record<string, string>;
   /** [game_id, player_key] pairs ticked off as paid. */
   settlementPairs: [string, string, number | null][];
 };
 
-export default function GamesClient({ initialGames, avatarMap, settlementPairs }: Props) {
+export default function GamesClient({ initialGames, pointsNights, avatarMap, settlementPairs }: Props) {
   // False for the server render and the first (hydrating) client render so
   // both match; the per-browser extras apply from the next render.
   const mounted = useIsMounted();
@@ -114,7 +118,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     return [
       {
         label: "Game nights",
-        value: String(total),
+        value: String(total + pointsNights.length),
         caption: since ? `since ${since}` : "none yet",
         picture: "lamp" as const,
         hue: "blue" as const,
@@ -141,7 +145,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
         hue: "blue" as const,
       },
     ];
-  }, [games]);
+  }, [games, pointsNights]);
 
   const filteredGames = useMemo(() => games.filter(game => {
     if (!searchQuery) return true;
@@ -151,6 +155,21 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     if (withGuests(game).players.some(p => p.name.toLowerCase().includes(q))) return true;
     return false;
   }), [games, searchQuery]);
+
+  // Money nights and points nights in one list, newest first.
+  const rows = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    const forPoints = pointsNights.filter(
+      (n) => !q || formatGameDate(new Date(n.playedAt)).toLowerCase().includes(q) || n.players.some((p) => p.name.toLowerCase().includes(q)),
+    );
+    const list: ({ game: HistoricalGame } | { night: PointsNight })[] = [];
+    let i = 0;
+    for (const game of filteredGames) {
+      while (i < forPoints.length && pointsNightDate(forPoints[i]) >= gameDateKey(game.date)) list.push({ night: forPoints[i++] });
+      list.push({ game });
+    }
+    return [...list, ...forPoints.slice(i).map((night) => ({ night }))];
+  }, [filteredGames, pointsNights, searchQuery]);
 
   // Pot chip stacks are sized against the biggest pot of ALL games, not just
   // the ones a search leaves visible: a night's stack then means the same
@@ -274,7 +293,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
               />
             </div>
             <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">
-              {filteredGames.length} night{filteredGames.length === 1 ? "" : "s"}
+              {rows.length} night{rows.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -284,8 +303,10 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
         <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4 grid auto-rows-max gap-3">
           {!loaded ? (
             <SkeletonList rows={4} />
-          ) : filteredGames.length > 0 ? (
-            filteredGames.map((game) => {
+          ) : rows.length > 0 ? (
+            rows.map((row) => {
+            if ("night" in row) return <PointsNightTicket key={row.night.id} night={row.night} avatarMap={avatarMap} />;
+            const { game } = row;
             const table = rankTable(game);
             const winner = table[0] ?? null;
             const share = winnerShare(winner?.cashOut, game.totalPot);

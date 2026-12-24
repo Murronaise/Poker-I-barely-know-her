@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import {
+  anotherStack, blindsFor, chipsInPlay, finishPoints, isOut, parsePoints, placings, pointsNightFromRow, putBack, putOut,
+  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved,
+} from "./points-night";
+
+const names = ["Ann", "Bob", "Cat", "Dan"];
+
+describe("a points night", () => {
+  it("deals everyone the same, 50 big blinds deep", () => {
+    const s = startPoints(1000, names);
+    expect(chipsInPlay(s, names)).toBe(4000);
+    expect(blindsFor(1000)).toEqual({ sb: 10, bb: 20 });
+    expect(blindsFor(2500)).toEqual({ sb: 25, bb: 50 });
+  });
+
+  it("places people by chips, then by who lasted longer", () => {
+    const s = putOut(putOut(startPoints(1000, names), "Dan"), "Bob");
+    expect(stillPlaying(s, names)).toEqual(["Ann", "Cat"]);
+    const end = placings(finishPoints(s, names.map((name) => ({ name })), { Ann: 1500, Cat: 2500 }), 1000);
+    expect(end.map((p) => [p.name, p.place, p.points])).toEqual([["Cat", 1, 4], ["Ann", 2, 3], ["Bob", 3, 2], ["Dan", 4, 1]]);
+  });
+
+  it("counts an extra stack against you", () => {
+    let s = anotherStack(putOut(startPoints(1000, names), "Ann"), "Ann");
+    expect(isOut(s, "Ann")).toBe(false);
+    expect(chipsInPlay(s, names)).toBe(5000);
+    const players = finishPoints(s, names.map((name) => ({ name })), { Ann: 2100, Bob: 1500, Cat: 900, Dan: 500 });
+    expect(whyNotSaved(players, 1000)).toBeNull();
+    expect(placings(players, 1000).map((p) => p.name)).toEqual(["Bob", "Ann", "Cat", "Dan"]);
+    s = takeStackBack(s, "Ann", 1);
+    expect(isOut(s, "Ann")).toBe(true);
+    expect(chipsInPlay(putBack(s, "Ann"), names)).toBe(4000);
+  });
+
+  it("shares a place when level, and nobody beats someone level", () => {
+    const level = placings([{ name: "Ann", stacks: 1, chips: 1000 }, { name: "Bob", stacks: 1, chips: 1000 }], 1000);
+    expect(level.map((p) => [p.place, p.points])).toEqual([[1, 1], [1, 1]]);
+  });
+
+  it("leaves guests out of the league", () => {
+    const end = placings([{ name: "Gus", stacks: 1, chips: 1500, guest: true }, { name: "Ann", stacks: 1, chips: 900 }, { name: "Bob", stacks: 1, chips: 600 }], 1000);
+    expect(end.map((p) => p.points)).toEqual([null, 2, 1]);
+  });
+
+  it("won't save chips that don't add up", () => {
+    expect(whyNotSaved([{ name: "Ann", stacks: 1, chips: 1500 }, { name: "Bob", stacks: 1, chips: 600 }], 1000)).toBe("The chips are 100 over.");
+    expect(whyNotSaved([{ name: "Ann", stacks: 1, chips: 2000 }, { name: "ann ", stacks: 1, chips: 0 }], 1000)).toMatch(/name/);
+    expect(whyNotSaved([{ name: "Ann", stacks: 1, chips: 1000 }], 1000)).toMatch(/two/);
+  });
+
+  it("reads back what it wrote, and nothing that's broken", () => {
+    const s = putOut(startPoints(1000, names), "Bob");
+    expect(parsePoints(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    for (const bad of [null, {}, { chips: 0, seats: {} }, { chips: 1000, seats: [] }, { chips: 1000, seats: { Ann: { stacks: 0 } } }]) expect(parsePoints(bad)).toBeNull();
+    expect(stackFromParam("2500")).toBe(2500);
+    for (const bad of [null, "", "0", "-5", "1e3", "99999999"]) expect(stackFromParam(bad)).toBeNull();
+    const row = { id: "x", played_at: "2026-12-26T20:00:00Z", minutes: 90, location: "Home", starting_chips: 1000, players: [{ name: "Ann", stacks: 1, chips: 2000 }, { name: "Bob", stacks: 1, chips: 0, out: 1 }] };
+    expect(pointsNightFromRow(row)?.players).toHaveLength(2);
+    expect(pointsNightFromRow({ ...row, players: [{ name: "Ann" }] })).toBeNull();
+  });
+});

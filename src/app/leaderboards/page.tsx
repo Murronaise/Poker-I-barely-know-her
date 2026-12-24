@@ -16,6 +16,7 @@ import {
   parseSeasonId,
 } from "@/lib/seasons";
 import { replayNights } from "@/lib/standings-replay";
+import { pointsNightDate } from "@/lib/points-night";
 import Boards from "./Boards";
 
 /** The two buttons beside Back. */
@@ -30,7 +31,7 @@ export default async function LeaderboardsPage({
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
   // statGames = games with admin name merges applied, so a merged player is one row.
-  const { statGames: effectiveGames, avatarMap, taglineMap } = await getSharedData();
+  const { statGames: effectiveGames, pointsNights, avatarMap, taglineMap } = await getSharedData();
 
   const resolvedParams = searchParams ? await searchParams : {};
 
@@ -48,7 +49,12 @@ export default async function LeaderboardsPage({
   const thisYearId = currentSeasonIds(now).year;
   const awardsYear = now.getFullYear();
   const hasAwardsYear = seasons.some((s) => s.id === String(awardsYear));
-  const categories = computeLeaderboardCategories(allGames);
+  const categories = computeLeaderboardCategories(
+    allGames,
+    activeSeason
+      ? pointsNights.filter((n) => pointsNightDate(n) >= activeSeason.start && pointsNightDate(n) <= activeSeason.end)
+      : pointsNights,
+  );
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">

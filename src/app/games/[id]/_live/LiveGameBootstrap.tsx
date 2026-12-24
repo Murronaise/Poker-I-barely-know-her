@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   clearLiveGameId,
@@ -21,17 +23,22 @@ import {
 import { isGameSaved } from "@/lib/games-db";
 import { clearOfflineResumeGameId, getOfflineResumeGameIdIfFresh } from "@/lib/offline-resume";
 import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
+import { stackFromParam, startPoints } from "@/lib/points-night";
+import { isPointsNightSaved } from "@/lib/points-nights-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
 import LoadingSession from "./LoadingSession";
 import { FinishedGameScreen } from "./ResultsScreen";
+
+// Only fetched on a points night, so a money game loads no more than before.
+const PointsBoard = dynamic(() => import("./PointsBoard"), { loading: () => <LoadingSession /> });
 
 const CONFLICT_TOAST_ID = "live-game-conflict";
 
 type Boot =
   | { phase: "loading" }
   /** Already in history: show that, never a table that could overwrite it. */
-  | { phase: "finished" }
+  | { phase: "finished"; points: boolean }
   | { phase: "ready"; snapshot: LiveGameSnapshot | null; key: number };
 
 /**
@@ -92,10 +99,12 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     const client = createSupabaseBrowserClient();
     void (async () => {
       const base = initialLocal ? loadLiveGameSyncBase(gameId) : null;
-      const [res, saved] = await Promise.all([
+      const [res, savedForMoney, savedForPoints] = await Promise.all([
         loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000),
         isGameSaved(client, gameId),
+        isPointsNightSaved(client, gameId),
       ]);
+      const saved = savedForMoney || savedForPoints;
       if (cancelled) return;
       // The host may have kept editing while we waited.
       const local = sync.getLocalSnapshot() ?? initialLocal;
@@ -113,7 +122,7 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
           clearLiveGameState(gameId);
           if (getLiveGameIdIfFresh() === gameId) clearLiveGameId();
           if (getOfflineResumeGameIdIfFresh() === gameId) clearOfflineResumeGameId();
-          setBoot({ phase: "finished" });
+          setBoot({ phase: "finished", points: !!savedForPoints });
           return;
         }
       }
@@ -184,8 +193,13 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     };
   }, [gameId, sync]);
 
+  const searchParams = useSearchParams();
   if (boot.phase === "loading") return <LoadingSession />;
-  if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} />;
+  if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} points={boot.points} />;
+  // A points night has a table of its own, on the same saving and syncing.
+  const stack = boot.snapshot ? null : stackFromParam(searchParams.get("points"));
+  const points = boot.snapshot ? boot.snapshot.points : stack ? startPoints(stack, searchParams.getAll("players")) : null;
+  if (points) return <PointsBoard key={boot.key} gameId={gameId} setup={points} restored={boot.snapshot} sync={sync} />;
   return (
     <LiveGameBoard
       key={boot.key}

@@ -1,3 +1,4 @@
+import { placings, type PointsNight } from "./points-night";
 import { type HistoricalGame } from "./historical-games";
 import { formatCurrency, parseDurationMinutes } from "./format";
 import { isWin, isLoss } from "./win-rule";
@@ -73,7 +74,14 @@ function longestRun(sessions: Session[], pred: (s: Session) => boolean): number 
 // most-recent-first. "Net" everywhere is poker net only (cash-out minus
 // buy-in) — food is settled separately to the food payer (see local-store.ts
 // FOOD_PAYER) and never folded into a player's headline numbers.
-export function computeLeaderboardCategories(games: HistoricalGame[] = []): Record<string, LeaderboardCategory> {
+/**
+ * `pointsNights` count towards the two boards that aren't about money: the
+ * league, and how many nights somebody has played.
+ */
+export function computeLeaderboardCategories(
+  games: HistoricalGame[] = [],
+  pointsNights: readonly PointsNight[] = [],
+): Record<string, LeaderboardCategory> {
   const safeGames = games ?? [];
   const byPlayer = new Map<string, Session[]>();
   // Reverse games so we walk oldest first (chronological order)
@@ -166,6 +174,28 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   });
   type PlayerStat = (typeof playerStats)[number];
 
+  // Points nights on top, including anyone who's never played for money.
+  const forPoints = new Map<string, { name: string; points: number; nights: number }>();
+  for (const n of pointsNights) {
+    for (const p of placings(n.players, n.startingChips)) {
+      if (p.points === null) continue;
+      const so = forPoints.get(p.name.toLowerCase()) ?? { name: p.name, points: 0, nights: 0 };
+      forPoints.set(p.name.toLowerCase(), { ...so, points: so.points + p.points, nights: so.nights + 1 });
+    }
+  }
+  const everyNight: PlayerStat[] = playerStats.map((p) => {
+    const extra = forPoints.get(p.name.toLowerCase());
+    return extra ? { ...p, points: p.points + extra.points, sessions: p.sessions + extra.nights } : p;
+  });
+  for (const [lower, extra] of forPoints) {
+    if (byPlayer.has(lower)) continue;
+    everyNight.push({
+      name: extra.name, points: extra.points, sessions: extra.nights,
+      netLifetime: 0, totalBuyIn: 0, totalFood: 0, winRate: 0, worstSingleNet: 0, bestSingleNet: 0, swing: 0, lastSessionNet: 0,
+      avgNet: 0, stdDev: 0, roi: 0, perHour: 0, timedSessions: 0, comeback: 0, formNet: 0, winStreak: 0, lossStreak: 0,
+    });
+  }
+
   const winRateLabel = (p: PlayerStat) => `${Math.round(p.winRate)}%`;
   const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(Math.round(v))}%`;
   const plural = (v: number, word: string) => `${v} ${word}${v === 1 ? "" : "s"}`;
@@ -225,7 +255,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   const vacuumRows = rankBy(playerStats, desc((p) => p.totalFood), (p) => formatCurrency(p.totalFood));
 
   // 6. Part of the Furniture (the-grinder)
-  const grinderRows = rankBy(playerStats, desc((p) => p.sessions), (p) => String(p.sessions));
+  const grinderRows = rankBy(everyNight, desc((p) => p.sessions), (p) => String(p.sessions));
 
   // 7. Cardiac Episode (the-maniac)
   const maniacRows = rankBy(playerStats, desc((p) => p.swing), (p) => formatCurrency(p.swing));
@@ -241,7 +271,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
 
   // Top of the League — points for finishing places, whatever the stakes (ties → more profit)
   const leagueRows = rankBy(
-    playerStats,
+    everyNight,
     (a, b) => b.points - a.points || b.netLifetime - a.netLifetime,
     (p) => plural(p.points, "pt"),
   );
@@ -349,10 +379,11 @@ export type CategoryPositionChanges = {
 export function computeLeaderboardPositionChanges(
   games: HistoricalGame[],
   game: HistoricalGame,
+  pointsNights: readonly PointsNight[] = [],
 ): CategoryPositionChanges[] {
   const others = games.filter((g) => g && g.id !== game.id);
-  const before = computeLeaderboardCategories(others);
-  const after = computeLeaderboardCategories([game, ...others]);
+  const before = computeLeaderboardCategories(others, pointsNights);
+  const after = computeLeaderboardCategories([game, ...others], pointsNights);
   const playedSet = new Set(game.players.map((p) => p.name.toLowerCase()));
 
   return leaderboardCategoryOrder

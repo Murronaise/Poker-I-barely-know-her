@@ -178,7 +178,7 @@ export default function NavBar() {
     // children share the prefix and would otherwise get stored as a fake live
     // game id (which then made the dashboard show "Join Live Game" linking to
     // /games/poll when the user only opened a poll, not a game).
-    const RESERVED = new Set(["create", "poll", "history"]);
+    const RESERVED = new Set(["create", "poll", "history", "points"]);
     return RESERVED.has(match[1]) ? null : match[1];
   })();
 

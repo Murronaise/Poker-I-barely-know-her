@@ -8,6 +8,7 @@ import { computePosterResult } from "./game-poster-data";
 import { fetchSavedGameOrThrow } from "./games-db";
 import type { HistoricalGame } from "./historical-games";
 import type { LiveGameSnapshot } from "./live-game-store";
+import { chipCount, parsePoints, stacksOf } from "./points-night";
 import { formatMoney } from "./money";
 import { pickNextGame, workOutNextGame, type NextGame } from "./next-game";
 import { readNights } from "./next-game-data";
@@ -37,6 +38,7 @@ export type LiveRow = {
   blinds?: unknown;
   schedule?: unknown;
   look?: unknown;
+  points?: unknown;
 };
 
 type Raw<T> = { [K in keyof T]?: unknown };
@@ -103,6 +105,9 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
   if (!small || !big || !length) return null;
 
   const look = parseTableLook(row.look) ?? startingLook(now, null);
+  // A points night: everything's in chips, and nobody's put any money in.
+  const points = parsePoints(row.points);
+  const words = points ? chipCount : shortMoney;
 
   let pot = 0;
   const players: TvPlayer[] = [];
@@ -110,13 +115,13 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     const p = obj<LiveGameSnapshot["players"][number]>(raw);
     if (!p || typeof p.name !== "string" || !p.name.trim()) continue;
     const name = p.name;
-    const buyIn = amount(Number(p.buyIn)) ?? 0;
+    const buyIn = points ? stacksOf(points, name) * points.chips : (amount(Number(p.buyIn)) ?? 0);
     const cashOut = amount(p.cashOut);
     pot += pence(buyIn);
     players.push({
       name,
       photo: photoSrc(p.avatar_url) ?? listPhoto(name, avatars),
-      money: shortMoney(buyIn),
+      money: words(buyIn),
       is: cashOut === null ? "in" : cashOut === 0 ? "out" : "left",
       ...(cashOut ? { took: shortMoney(cashOut) } : {}),
       ...(look.star === name ? { star: true as const } : {}),
@@ -141,7 +146,8 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     big = after.bb;
   }
 
-  const pair = (sb: number, bb: number) => `${blindText(sb)} / ${blindText(bb)}`;
+  const blind = points ? chipCount : blindText;
+  const pair = (sb: number, bb: number) => `${blind(sb)} / ${blind(bb)}`;
   let next: string | null = pair(small * 2, big * 2);
   if (schedule) {
     const coming = describeNext(schedule);
@@ -163,10 +169,10 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     counting: obj<NonNullable<LiveGameSnapshot["meta"]>>(row.meta)?.counting === true,
     level: level ? Math.floor(level) : 1,
     bigBlind: pence(big),
-    blinds: [blindText(small), blindText(big)],
+    blinds: [blind(small), blind(big)],
     next,
     lasts: lastsText(Math.max(1, Math.round(length / 60))),
-    pot: shortMoney(pot / 100),
+    pot: words(pot / 100),
     players,
   };
 }
@@ -265,7 +271,7 @@ async function liveGame(sb: SupabaseClient, now: Date): Promise<TvGame | null> {
   const { data, error } = await sb
     .from("live_games")
     .select(
-      "id, meta:state->meta, players:state->players, timer:state->timer, blinds:state->blinds, schedule:state->schedule, look:state->look",
+      "id, meta:state->meta, players:state->players, timer:state->timer, blinds:state->blinds, schedule:state->schedule, look:state->look, points:state->points",
     )
     .gte("updated_at", new Date(now.getTime() - LIVE_FOR).toISOString())
     .order("updated_at", { ascending: false })

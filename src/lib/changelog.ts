@@ -27,6 +27,15 @@ export type ChangelogEntry = {
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.218",
+    date: "December 24, 2026",
+    summary: "Points nights",
+    items: [
+      { type: "feature", category: "Games", text: "Points nights: play for nothing but pride. Everyone gets the same chips, nobody owes anybody, and it counts towards Top of the League. The Rich List doesn't move." },
+      { type: "feature", category: "Games", text: "Pick Points when you set up a game. The table has the blind clock, who's still in and a chip count at the end, with no pounds anywhere.", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.217",
     date: "December 24, 2026",
     summary: "Watch it unfold, and new tools for the table",

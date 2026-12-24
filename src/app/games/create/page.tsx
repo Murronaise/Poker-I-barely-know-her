@@ -21,6 +21,9 @@ import { loadRememberedChipSet, rememberChipSet, type ChipDenom } from "@/lib/ch
 import { formatMoney } from "@/lib/money";
 import { gameDateKey, todayUk } from "@/lib/format";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
+import PlayingFor, { type Stakes } from "./_components/PlayingFor";
+import { blindsFor, chipCount, USUAL_STACK } from "@/lib/points-night";
+import { pointsNightsReady } from "@/lib/points-nights-db";
 import SetupRail from "./_components/SetupRail";
 import PlayerPickerStep from "./_components/PlayerPickerStep";
 import { VenueStep, BlindsStep, TimerStep, BuyInStep } from "./_components/GameConfigSteps";
@@ -103,10 +106,16 @@ export default function CreateGamePage() {
   // Admin-only "test game": full live flow, never saved to stats/history.
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [testMode, setTestMode] = useState(false);
+  // Money, unless the host says otherwise. Not offered until there's somewhere to save one.
+  const [stakes, setStakes] = useState<Stakes>("money");
+  const [stack, setStack] = useState(USUAL_STACK);
+  const [canPlayForPoints, setCanPlayForPoints] = useState(false);
+  const forPoints = stakes === "points";
 
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
+    pointsNightsReady(sb).then((ready) => !cancelled && setCanPlayForPoints(ready));
     sb.auth.getUser().then(async ({ data }) => {
       const admin = await isAdminDb(sb, data.user?.email);
       if (!cancelled) setIsAdminUser(admin);
@@ -348,9 +357,28 @@ export default function CreateGamePage() {
     setBigBlind(bb);
   };
 
+  const startPointsNight = () => {
+    const isTest = testMode && isAdminUser;
+    if (!isTest) setVenue(venue);
+    const { sb, bb } = blindsFor(stack);
+    const params = new URLSearchParams();
+    selectedPlayers.forEach((p) => params.append("players", p));
+    params.set("sb", String(sb));
+    params.set("bb", String(bb));
+    params.set("timer", String(blindTimer));
+    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("points", String(stack));
+    if (isTest) params.set(TEST_GAME_PARAM, "1");
+    router.push(`/games/${Math.random().toString(36).substring(2, 9)}?${params.toString()}`);
+  };
+
   const startGame = () => {
     if (selectedPlayers.length < 2) {
       toast.error("Pick at least 2 players to start a game.");
+      return;
+    }
+    if (forPoints) {
+      startPointsNight();
       return;
     }
     if (bigBlind <= smallBlind) {
@@ -441,7 +469,11 @@ export default function CreateGamePage() {
             Work down the sheet: seat the table, set the blinds and the clock, then deal.
           </p>
           <SetupRail
-            steps={[
+            steps={forPoints ? [
+              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
+              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
+              { label: "Timer", accent: "yellow", ready: blindTimer > 0 },
+            ] : [
               { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
               { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
               { label: "Blinds", accent: "cyan", ready: smallBlind > 0 && bigBlind > smallBlind },
@@ -453,7 +485,9 @@ export default function CreateGamePage() {
         </div>
       </header>
 
-      {shownSetup && (
+      {canPlayForPoints && <PlayingFor stakes={stakes} onStakes={setStakes} stack={stack} onStack={setStack} />}
+
+      {shownSetup && !forPoints && (
         <div
           className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
             lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#39FF14]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
@@ -515,7 +549,7 @@ export default function CreateGamePage() {
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
         <VenueStep venue={venue} onVenueChange={setVenueState} />
 
-        <BlindsStep
+        {!forPoints && <BlindsStep
           smallBlind={smallBlind}
           bigBlind={bigBlind}
           setSmallBlind={setSmallBlind}
@@ -525,15 +559,15 @@ export default function CreateGamePage() {
           applyBlindPreset={applyBlindPreset}
           templates={templates}
           setTemplates={setTemplates}
-        />
+        />}
 
         <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />
 
-        <BuyInStep
+        {!forPoints && <BuyInStep
           defaultBuyIn={defaultBuyIn}
           setDefaultBuyIn={setDefaultBuyIn}
           onHandOut={() => setHandOutSet(loadRememberedChipSet())}
-        />
+        />}
       </div>
 
       <AnimatePresence>
@@ -551,7 +585,7 @@ export default function CreateGamePage() {
         )}
       </AnimatePresence>
 
-      <BlindScheduleEditor
+      {!forPoints && <BlindScheduleEditor
         step={6}
         mode={scheduleMode}
         onMode={changeScheduleMode}
@@ -560,7 +594,7 @@ export default function CreateGamePage() {
         customLevels={customLevels}
         onCustomLevels={setCustomLevels}
         preview={scheduleMode === "off" ? null : scheduleLevels}
-      />
+      />}
 
       <GameSummaryFooter
         selectedPlayers={selectedPlayers}
@@ -569,6 +603,7 @@ export default function CreateGamePage() {
         bigBlind={bigBlind}
         blindTimer={blindTimer}
         defaultBuyIn={defaultBuyIn}
+        chipsEach={forPoints ? chipCount(stack) : null}
         scheduleMode={scheduleMode}
         isAdminUser={isAdminUser}
         testMode={testMode}

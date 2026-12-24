@@ -6,12 +6,12 @@ import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "l
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { newestFirst } from "@/lib/live-game-store";
-import { spectatorTimeLeft, summarizeSnapshot, useLiveGameFeed } from "@/lib/live-spectator";
+import { spectatorTimeLeft, summarizeSnapshot,
+  amountWords, useLiveGameFeed } from "@/lib/live-spectator";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
@@ -24,7 +24,6 @@ import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 //   * /games/<id>/tv                 signed-in players and the admin, via the
 //     normal spectator feed (Realtime + slow poll)
 
-const money = (n: number) => formatMoney(n);
 /** Whole pounds without the ".00": the TV column is narrow and read from across a room. */
 const trimPennies = (text: string) => text.replace(/\.00\b/g, "");
 
@@ -294,6 +293,8 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     return <Message title="Can't reach the table" body="It'll keep trying. Check the connection." />;
 
   const summary = summarizeSnapshot(snapshot);
+  const money = amountWords(snapshot);
+  const potName = snapshot.points ? "Chips" : "Pot";
   const potText = trimPennies(money(summary.pot));
   const { seconds, running } = time;
   const maxTime = snapshot.timer.maxTime || 1;
@@ -331,7 +332,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
-    { key: "pot", text: `Pot ${money(summary.pot)}`, tone: "text-cyan-300" },
+    { key: "pot", text: `${potName} ${money(summary.pot)}`, tone: "text-cyan-300" },
     ...events.slice(0, 4).map((ev) => ({ key: `ev-${ev.id}`, text: ev.label, tone: eventColor(ev.type) })),
   ];
 
@@ -451,7 +452,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 ),
                 tone: "",
               },
-              { label: "Pot", icon: Wallet, value: potText, tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
+              { label: potName, icon: Wallet, value: potText, tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
             ].map((s, i) => (
               <motion.div
                 key={s.label}
