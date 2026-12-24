@@ -21,12 +21,13 @@ const table = (patch: Record<string, unknown> = {}) =>
 describe("where the clock's got to while the host's phone is asleep", () => {
   const at = (mins: number, s = table()) => blindsNow(s, START + mins * MIN);
   it("knows the level it's on", () => expect(at(5)).toMatchObject({ key: "1:0.1:0.2", dueAt: START + 20 * MIN }));
-  it("moves on by itself", () => expect(at(21)).toEqual({ key: "2:0.2:0.4", title: "Blinds are up: £0.20 / £0.40", body: "Level 2 until 8:40pm", dueAt: START + 40 * MIN }));
-  it("says when a break ends", () => expect(at(41)).toMatchObject({ key: "2:break", title: "Break time", body: "Back at 8:50pm" }));
+  it("moves on by itself", () => expect(at(21)).toEqual({ key: "2:0.2:0.4", title: "Blinds are up: £0.20 / £0.40", body: "Level 2 until 8:40pm, then a break", dueAt: START + 40 * MIN }));
+  it("says when a break ends", () => expect(at(41)).toMatchObject({ key: "2:break", title: "Break time", body: "Back at 8:50pm, at £0.50 / £1" }));
   it("skips to where it really is", () => expect(at(55)).toMatchObject({ title: "Blinds are up: £0.50 / £1", body: "Level 3 until 9:10pm" }));
   it("agrees with the host's phone once that catches up", () =>
     expect(at(21, table({ timer: { maxTime: 1200, endsAt: START + 40 * MIN }, blinds: { smallBlind: 0.2, bigBlind: 0.4, blindLevel: 2 }, schedule: { levels, index: 1 } })).key).toBe(at(21).key));
   it("keeps the same level through a pause", () => expect(at(90, table({ timer: { maxTime: 1200, endsAt: null } }))).toMatchObject({ key: "1:0.1:0.2", dueAt: null }));
+  it("says what's next", () => expect(at(5).body).toBe("Level 1 until 8:20pm, then £0.20 / £0.40"));
   it("asks for the blinds to go up when there's no plan", () => expect(at(21, table({ schedule: undefined }))).toMatchObject({ title: "That's the level done", dueAt: null }));
   it("writes chips, not pounds, in a tournament", () =>
     expect(at(21, table({ tournament: {}, schedule: { levels: [{ sb: 25, bb: 50, minutes: 20 }, { sb: 500, bb: 1000, minutes: 20 }], index: 0 } })).title).toBe("Blinds are up: 500 / 1,000"));
@@ -78,6 +79,6 @@ describe("telling people", () => {
     await followBlinds(sb, "g", "kai", true, START);
     await followBlinds(sb, "g", "kai", false, START);
     expect((await checkBlindAlerts(sb, START + 21 * MIN)).told).toBe(0);
-    expect(await followBlinds(sb, "gone", "kai", true, START)).toBe(false);
+    expect(await followBlinds(sb, "gone", "kai", true, START)).toBeNull();
   });
 });

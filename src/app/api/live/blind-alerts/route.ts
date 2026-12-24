@@ -1,5 +1,5 @@
 // GET  /api/live/blind-alerts?gameId=…     → { ok, on }
-// POST /api/live/blind-alerts { gameId, on } → { ok, on }
+// POST /api/live/blind-alerts { gameId, on } → { ok, on, now: { title, body } }
 //
 // A player asking to be buzzed when the blinds go up at one game. Only ever for
 // the person logged in: the browser can't read or write the table itself.
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (!goodId(body?.gameId) || typeof body.on !== "boolean") return fail(400, "Which game?");
   try {
     const found = await followBlinds(createSupabaseServiceClient(), body.gameId, user, body.on);
-    return found ? NextResponse.json({ ok: true, on: body.on }) : fail(404, "That game's finished.");
+    return found ? NextResponse.json({ ok: true, on: body.on, now: found }) : fail(404, "That game's finished.");
   } catch (err) {
     console.error("[blind-alerts] couldn't save", err);
     return fail(500, "That didn't save. Try again.");

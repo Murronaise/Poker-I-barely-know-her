@@ -248,7 +248,7 @@ export function nextPlayingIndex(levels: readonly BlindLevel[], index: number): 
  * "level" event and a level number)? Only the repeating tail can produce a
  * "no": repeating the same final blinds is just more of the same level.
  */
-function isNewLevel(levels: readonly BlindLevel[], from: number, to: number): boolean {
+export function isNewLevel(levels: readonly BlindLevel[], from: number, to: number): boolean {
   if (to < levels.length) return true;
   if (from >= levels.length) return false;
   const a = levels[from];

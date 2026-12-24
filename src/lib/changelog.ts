@@ -3,6 +3,22 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.221",
+    date: "December 24, 2026",
+    summary: "Photos, blinds alerts and nights with no signal",
+    items: [
+      { type: "feature", category: "Games", text: "Photos from the night: add yours on the night's page and swipe through everyone's. Only people who are logged in can see them, and where a photo was taken is wiped off before it leaves your phone" },
+      { type: "feature", category: "Live table", text: "Tell me when the blinds go up: turn it on while you're watching a game and your phone buzzes, even when it's locked. The blinds, when they change and what's next stay on your lock screen" },
+      { type: "feature", category: "Live table", text: "The blinds can be called out loud, with a warning at one minute. Turn it on in Sound settings" },
+      { type: "feature", category: "Live table", text: "Run a night with no signal. You can start a game, play it, close the app and end it without a connection, and it saves when you're back online", adminOnly: true },
+      { type: "feature", category: "Games", text: "Add an old night: type in a night from before the app, and it counts towards everybody's stats", adminOnly: true },
+      { type: "feature", category: "Games", text: "Pay each other instead: under Payments, see the fewest payments that square a night if players pay each other and not you", adminOnly: true },
+      { type: "feature", category: "New game", text: "Tournaments can have antes, and one top-up each at the break", adminOnly: true },
+      { type: "fix", category: "Live table", text: "On tournament and points nights, the sound settings no longer open behind the top of the screen" },
+      { type: "fix", category: "Live table", text: "Bad signal can no longer send you from your own table to the watch page", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.220",
     date: "December 24, 2026",
     summary: "Tournament nights",

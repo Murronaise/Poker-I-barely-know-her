@@ -13,6 +13,18 @@ import { subscribeToPush } from "@/lib/web-push-client";
 
 const ADDRESS = "/api/live/blind-alerts";
 
+/** Where the blinds are, on the lock screen from the off. Each alert takes the last one's place, by its tag. */
+async function putOnLockScreen(gameId: string, now: { title: string; body: string } | null) {
+  const tag = `blinds:${gameId}`;
+  try {
+    const worker = await navigator.serviceWorker.ready;
+    if (now) await worker.showNotification(now.title, { body: now.body, tag, silent: true, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { url: `/games/${encodeURIComponent(gameId)}/watch` } });
+    else (await worker.getNotifications({ tag })).forEach((n) => n.close());
+  } catch {
+    /* it'll be there from the next level */
+  }
+}
+
 export default function BlindAlertSwitch({ gameId, compact = false }: { gameId: string; compact?: boolean }) {
   const { status, setStatus } = usePushStatus();
   const [on, setOn] = useState<boolean | null>(null);
@@ -50,9 +62,10 @@ export default function BlindAlertSwitch({ gameId, compact = false }: { gameId: 
         }
       }
       const res = await fetch(ADDRESS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gameId, on: !on }) });
-      const r = (await res.json()) as { ok?: boolean; error?: string };
+      const r = (await res.json()) as { ok?: boolean; error?: string; now?: { title: string; body: string } };
       if (!r.ok) throw new Error(r.error);
       setOn(!on);
+      void putOnLockScreen(gameId, on ? null : (r.now ?? null));
     } catch (err) {
       toast.error(err instanceof Error && err.message && !(err instanceof TypeError) && !(err instanceof SyntaxError) ? err.message : "That didn't save. Try again.");
     } finally {
@@ -72,7 +85,7 @@ export default function BlindAlertSwitch({ gameId, compact = false }: { gameId: 
       {!compact && <BellRing size={20} aria-hidden className={`shrink-0 ${on ? "text-[#39FF14]" : "text-white/60"}`} />}
       <span className="min-w-0 flex-1">
         <b className={`block leading-tight ${compact ? "text-[15px]" : "text-base"}`}>{compact ? "Buzz this phone too" : "Tell me when the blinds go up"}</b>
-        <span className="mt-0.5 block text-sm leading-snug text-white/65">{on ? "It'll buzz when they go up, even if it's locked" : "Works even when it's locked. This game only."}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-white/65">{on ? "They're on your lock screen, and it buzzes when they go up" : "Works even when it's locked. This game only."}</span>
       </span>
       <span aria-hidden className={`relative shrink-0 rounded-full border transition-colors ${compact ? "h-6 w-10" : "h-7 w-12"} ${on ? "border-[#39FF14]/60 bg-[#39FF14]/30" : "border-white/15 bg-white/10"}`}>
         <span className={`absolute top-0.5 rounded-full transition-all ${compact ? "h-4.5 w-4.5" : "h-5.5 w-5.5"} ${on ? `${compact ? "left-[18px]" : "left-[1.35rem]"} bg-[#39FF14]` : "left-0.5 bg-white/50"}`} />
