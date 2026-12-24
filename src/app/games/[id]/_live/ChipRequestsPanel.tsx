@@ -83,6 +83,7 @@ export default function ChipRequestsPanel({
   requests,
   openId = null,
   onOpenIdDone,
+  onAnswered,
   chipSet,
   players,
   onApplyFinalCount,
@@ -94,6 +95,8 @@ export default function ChipRequestsPanel({
    *  Read once on mount: give the panel a new `key` to open a different one. */
   openId?: string | null;
   onOpenIdDone?: () => void;
+  /** Said yes to, or sent back. */
+  onAnswered: (id: string) => void;
   chipSet: ChipDenom[];
   players: { name: string; avatar_url?: string }[];
   /** Host's independent count matched the claim: set this player's cashOut (ChipCounter's applyChipCounts shape). */
@@ -200,6 +203,7 @@ export default function ChipRequestsPanel({
       }
     }
     setBusy(false);
+    onAnswered(selected.id);
     leaveRequest();
   };
 
@@ -222,6 +226,7 @@ export default function ChipRequestsPanel({
       toast.error(`That didn't send. ${result.error}`);
       return;
     }
+    onAnswered(selected.id);
     leaveRequest();
   };
 

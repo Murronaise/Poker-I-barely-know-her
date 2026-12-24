@@ -171,7 +171,7 @@ describe("describeChipBreakdown / describeExchangeEvent", () => {
     expect(describeChipBreakdown(SET, { blue: 1, white: 20, red: 4 })).toBe("20 white, 4 red, 1 blue");
   });
   it("omits zero/absent denoms", () => {
-    expect(describeChipBreakdown(SET, { white: 20, red: 0 })).toBe("20 White");
+    expect(describeChipBreakdown(SET, { white: 20, red: 0 })).toBe("20 white");
   });
   it("empty map yields an empty string", () => {
     expect(describeChipBreakdown(SET, {})).toBe("");

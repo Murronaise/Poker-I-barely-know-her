@@ -312,7 +312,7 @@ export default function LiveGameBoard({
   // Read once here for both the requests panel and the count-up, which can
   // open one of them directly (reviewRequestId).
   // Rebuys are answered at the top of the table instead (RebuyAsks).
-  const { requests: allRequests } = usePendingChipRequests(gameId);
+  const { requests: allRequests, answered } = usePendingChipRequests(gameId);
   const chipRequests = useMemo(() => allRequests.filter((r) => r.kind !== "rebuy"), [allRequests]);
   const rebuyAsks = useMemo(() => allRequests.filter((r) => r.kind === "rebuy"), [allRequests]);
   const [reviewRequestId, setReviewRequestId] = useState<string | null>(null);
@@ -1435,6 +1435,7 @@ export default function LiveGameBoard({
           // recount never starts with the last player's numbers in it.
           key={reviewRequestId ?? "list"}
           requests={chipRequests}
+          onAnswered={answered}
           openId={reviewRequestId}
           onOpenIdDone={() => setReviewRequestId(null)}
           chipSet={chips?.set ?? loadRememberedChipSet()}
