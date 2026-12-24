@@ -5,7 +5,7 @@
 // going through the host, so it says how to tick the night off afterwards.
 
 import { useState } from "react";
-import { ArrowRight, ChevronDown, Shuffle, Share2 } from "lucide-react";
+import { ChevronDown, Shuffle, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { fewestPayments, unpaidBalances } from "@/lib/direct-payments";
@@ -50,14 +50,14 @@ export default function PayEachOther({ host, night, owing, owed, avatarMap }: { 
         <div className="border-t border-dashed border-white/15 px-4 pb-4 pt-1">
           <ul className="divide-y divide-dashed divide-white/10">
             {payments.map((p) => (
-              <li key={`${p.from}-${p.to}`} className="flex min-h-14 items-center gap-2 py-2">
-                {[p.from, p.to].map((name, i) => (
-                  <span key={name} className="flex min-w-0 flex-1 items-center gap-2">
-                    {i === 1 && <ArrowRight size={16} aria-label="pays" className="shrink-0 text-white/50" />}
-                    <PlayerAvatar name={name} avatarUrl={avatarMap[name]} size={30} className="shrink-0 rounded-full max-[359px]:hidden" />
-                    <b className="truncate text-[15px]">{name}</b>
-                  </span>
-                ))}
+              <li key={`${p.from}-${p.to}`} className="flex min-h-14 items-center gap-3 py-2">
+                <span className="flex shrink-0 -space-x-2.5">
+                  <PlayerAvatar name={p.from} avatarUrl={avatarMap[p.from]} size={32} className="rounded-full" />
+                  <PlayerAvatar name={p.to} avatarUrl={avatarMap[p.to]} size={32} className="rounded-full" />
+                </span>
+                <span className="min-w-0 flex-1 text-[15px] leading-snug text-white/65 [overflow-wrap:anywhere]">
+                  <b className="text-white">{p.from}</b> pays <b className="text-white">{p.to}</b>
+                </span>
                 <span className="shrink-0 text-base font-black tabular-nums text-[#39FF14]">{formatMoneyPence(p.pence)}</span>
               </li>
             ))}
