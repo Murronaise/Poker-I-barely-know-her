@@ -69,7 +69,7 @@ export default function SeasonRace({
         />
         <div className="relative flex items-center gap-2 mb-2">
           <span aria-hidden className="-my-2 -ml-1.5 w-14 min-[400px]:w-[68px] shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            <Picture name="flag" className="w-full h-auto" />
+            <Picture name="flag" small className="w-full h-auto" />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-black truncate">Season race</p>

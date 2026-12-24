@@ -93,7 +93,7 @@ export default function StatTile({
           } as CSSProperties
         }
       >
-        <span>{typeof picture === "string" ? <Picture name={picture} eager={!below} /> : picture}</span>
+        <span>{typeof picture === "string" ? <Picture name={picture} small eager={!below} /> : picture}</span>
       </span>
       <div className="over-picture relative">
         <p className="text-sm font-bold text-[var(--tile)] truncate">{label}</p>
