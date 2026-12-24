@@ -17,6 +17,7 @@
 //   3. useResumableLiveGameId(): the hook the navbar / dashboard use to find
 //      a game to resume when this tab's sessionStorage has nothing.
 
+import { makeSureLoggedIn } from "./really-gone";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
@@ -215,6 +216,13 @@ export async function deleteLiveGame(
 ): Promise<void> {
   const { error } = await client.from(TABLE).delete().eq("id", gameId);
   if (error) throw error;
+}
+
+/** The host throwing a leftover game away. Throws if the login's run out, which the database wouldn't mention. */
+export async function discardLiveGame(client: SupabaseClient, gameId: string): Promise<void> {
+  const { data: removed, error } = await client.from(TABLE).delete().eq("id", gameId).select("id");
+  if (error) throw error;
+  await makeSureLoggedIn(client, removed);
 }
 
 /**
@@ -474,6 +482,8 @@ export type LiveSyncStatus =
   | { kind: "conflict"; reason: LiveSyncConflictReason };
 
 export type LiveSyncConflict = {
+  /** This screen had nothing unsaved, so it can simply catch up. */
+  idle?: boolean;
   reason: LiveSyncConflictReason;
   /**
    * The other device's current state, when it could be fetched (best
@@ -526,6 +536,8 @@ export class LiveGameSyncController {
 
   /** Newest snapshot pushed by the page. */
   private latest: LiveGameSnapshot | null = null;
+  /** The last table this screen and the cloud had in common, for joining two phones' changes. */
+  private shared: LiveGameSnapshot | null = null;
   /** Stamp of the newest content known to be in the cloud. */
   private lastWrittenAt = -Infinity;
   /** Row's updated_at as this tab last saw or wrote it; null = no row. */
@@ -653,6 +665,16 @@ export class LiveGameSyncController {
     this.conflictHandler = fn;
   }
 
+  /** Still waiting on a clash with nothing unsaved on this screen. */
+  isIdleClash(): boolean {
+    return this.blocked === "conflict" && !!this.conflict?.idle && !this.isDirty();
+  }
+
+  /** The last table this screen and the cloud had in common, if it's known. */
+  getSharedSnapshot(): LiveGameSnapshot | null {
+    return this.shared;
+  }
+
   /** This screen's own current snapshot, for diffing against a conflict's `remoteState`. */
   getLocalSnapshot(): LiveGameSnapshot | null {
     return this.latest;
@@ -677,9 +699,12 @@ export class LiveGameSyncController {
     remoteVersion: number | null;
     diverged?: boolean;
     adopted?: boolean;
+    /** The table the cloud held, when this screen is in step with it. */
+    shared?: LiveGameSnapshot | null;
   }): void {
     this.baselineKnown = opts.known;
     this.diverged = opts.diverged === true;
+    this.shared = this.diverged ? null : (opts.shared ?? null);
     this.remoteMs = opts.remoteMs;
     this.remoteVersion = opts.remoteVersion;
     this.lastWrittenAt = opts.remoteMs ?? -Infinity;
@@ -747,6 +772,7 @@ export class LiveGameSyncController {
         if (this.remoteVersion === null || written.version > this.remoteVersion) {
           this.remoteMs = written.updatedAtMs;
           this.remoteVersion = written.version;
+          this.shared = snapshot;
           this.rememberBase();
         }
         this.lastSavedAt = Date.now();
@@ -995,6 +1021,7 @@ export class LiveGameSyncController {
         this.remoteVersion = cas.row?.version ?? null;
         this.baselineKnown = true;
         this.diverged = false;
+        this.shared = snap;
         this.rememberBase();
         this.force = false;
         this.retryCount = 0;
@@ -1100,11 +1127,11 @@ export class LiveGameSyncController {
       this.diverged = false;
       return;
     }
-    await this.raiseConflict(reason);
+    await this.raiseConflict(reason, true);
   }
 
   /** Stop saving and ask the host which copy to keep. */
-  private async raiseConflict(reason: LiveSyncConflictReason): Promise<void> {
+  private async raiseConflict(reason: LiveSyncConflictReason, idle = false): Promise<void> {
     this.blocked = "conflict";
     // Meta has no `state`; fetch the full row so the prompt can list
     // per-player differences. Best effort — a failed fetch still surfaces the
@@ -1115,7 +1142,8 @@ export class LiveGameSyncController {
     } catch {
       // Ignored — see comment above.
     }
-    this.conflict = { reason, remoteState };
+    // Something may have been tapped while that was fetched.
+    this.conflict = { reason, remoteState, idle: idle && !this.isDirty() };
     this.saving = false;
     this.emit();
     this.conflictHandler?.(this.conflict);

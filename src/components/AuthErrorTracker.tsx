@@ -4,52 +4,34 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
+/**
+ * Says so when a link from an email didn't work: the sign-in service sends
+ * people back with the error in the address. Only ever shows our own words. The
+ * address comes with a description too, but anyone could make a link with
+ * anything written in it, and it'd look like it came from us.
+ */
 export default function AuthErrorTracker() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    // 1. Check search parameters
-    const errorCode = searchParams.get("error_code") || searchParams.get("error");
-    const errorDesc = searchParams.get("error_description");
+    // It can be in the ordinary part of the address or after the #.
+    const inHash = new URLSearchParams(window.location.hash.slice(1));
+    const code =
+      searchParams.get("error_code") ||
+      searchParams.get("error") ||
+      inHash.get("error_code") ||
+      inHash.get("error");
+    if (!code) return;
 
-    // 2. Check hash parameters (Supabase places errors in hash when using redirects)
-    let hashErrorCode = "";
-    let hashErrorDesc = "";
-
-    if (typeof window !== "undefined" && window.location.hash) {
-      try {
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        hashErrorCode = hashParams.get("error_code") || hashParams.get("error") || "";
-        hashErrorDesc = hashParams.get("error_description") || "";
-      } catch (e) {
-        console.error("Failed to parse URL hash for auth errors:", e);
-      }
-    }
-
-    const finalErrorCode = errorCode || hashErrorCode;
-    const finalErrorDesc = errorDesc || hashErrorDesc;
-
-    if (finalErrorCode) {
-      let friendlyMessage = finalErrorDesc 
-        ? decodeURIComponent(finalErrorDesc).replace(/\+/g, " ") 
-        : "Authentication error occurred.";
-      
-      if (finalErrorCode === "otp_expired" || finalErrorCode === "access_denied") {
-        friendlyMessage = "The password reset or confirmation link is invalid or has expired. Please request a new one.";
-      }
-
-      toast.error(friendlyMessage, {
-        duration: 8000,
-        id: "auth-error-toast",
-      });
-
-      // Clear the query parameters and hash so the error doesn't trigger again on reload
-      if (typeof window !== "undefined") {
-        const cleanUrl = window.location.pathname;
-        router.replace(cleanUrl);
-      }
-    }
+    toast.error(
+      code === "otp_expired" || code === "access_denied"
+        ? "That link has run out or been used already. Ask for a new one."
+        : "That link didn't work. Try logging in, or ask for a new one.",
+      { duration: 8000, id: "auth-error-toast" },
+    );
+    // So it isn't said again if they reload.
+    router.replace(window.location.pathname.replace(/^\/+/, "/"));
   }, [searchParams, router]);
 
   return null;

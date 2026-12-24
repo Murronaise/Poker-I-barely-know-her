@@ -1,3 +1,4 @@
+import { pointsNightDate, pointsYear, type PointsNight } from "./points-night";
 import { gamesInYear, computeAwards, yearStandings, type Award, type AwardId } from "./awards";
 import { gameDateKey, parseGameDate } from "./format";
 import type { HistoricalGame } from "./historical-games";
@@ -46,6 +47,8 @@ export type RecapStory = {
   bestNight: (StoryResult & { player: string }) | null;
   worstNight: (StoryResult & { player: string }) | null;
   awards: Award[];
+  /** Null when there weren't any points nights. */
+  points: { nights: number; wins: number; best: string[] } | null;
   /** Best net first. */
   players: StoryPlayer[];
 };
@@ -57,7 +60,12 @@ export function shortGameDate(date: string): string {
 }
 
 /** Null when nobody played that year. */
-export function buildRecapStory(allGames: HistoricalGame[], year: number, now: Date): RecapStory | null {
+export function buildRecapStory(
+  allGames: HistoricalGame[],
+  year: number,
+  now: Date,
+  pointsNights: readonly PointsNight[] = [],
+): RecapStory | null {
   const games = gamesInYear(allGames, year);
   const standings = yearStandings(allGames, year);
   if (games.length === 0 || standings.length === 0) return null;
@@ -94,6 +102,7 @@ export function buildRecapStory(allGames: HistoricalGame[], year: number, now: D
     bestNight: top.best.net > 0 ? { ...top.best, player: top.name } : null,
     worstNight: bottom.worst.net < 0 ? { ...bottom.worst, player: bottom.name } : null,
     awards: [...awards].sort((a, b) => STORY_ORDER.indexOf(a.id) - STORY_ORDER.indexOf(b.id)),
+    points: pointsYear(pointsNights.filter((n) => pointsNightDate(n).startsWith(`${year}-`))),
     players,
   };
 }

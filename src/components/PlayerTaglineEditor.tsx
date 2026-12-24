@@ -5,8 +5,10 @@
 // server re-checks who may save, and the length, in /api/players/tagline.
 
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { TAGLINE_MAX } from "@/lib/player-tagline";
+import { plainError } from "@/lib/plain-error";
 
 export default function PlayerTaglineEditor({
   playerName,
@@ -39,14 +41,14 @@ export default function PlayerTaglineEditor({
       });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; tagline?: string | null; error?: string } | null;
       if (!res.ok || !body?.ok) {
-        setError(body?.error ?? "Couldn't save the tagline.");
+        setError(plainError(body?.error, "Couldn't save the tagline."));
         return;
       }
       onSaved(body.tagline ?? null);
       setEditing(false);
       toast.success(body.tagline ? "Tagline saved." : "Tagline removed.");
     } catch {
-      setError("Couldn't reach the server. Try again.");
+      setError("No signal. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -54,21 +56,19 @@ export default function PlayerTaglineEditor({
 
   if (!editing) {
     return (
-      <div className="mt-3">
         <button
           type="button"
           onClick={open}
-          className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
         >
-          {tagline ? "Edit tagline" : "Add a tagline"}
+          <Pencil size={14} aria-hidden="true" /> Tagline
         </button>
-      </div>
     );
   }
 
   return (
-    <div className="mt-3 max-w-md">
-      <label className="block text-xs font-bold tracking-widest uppercase text-white/60 mb-1.5" htmlFor="player-tagline">
+    <div className="w-full max-w-md">
+      <label className="block text-sm font-bold text-white/70 mb-1.5" htmlFor="player-tagline">
         Tagline
       </label>
       <input
@@ -96,7 +96,7 @@ export default function PlayerTaglineEditor({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] disabled:opacity-50"
+          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save"}
         </button>
@@ -104,7 +104,7 @@ export default function PlayerTaglineEditor({
           type="button"
           onClick={() => setEditing(false)}
           disabled={saving}
-          className="min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70"
+          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70"
         >
           Cancel
         </button>

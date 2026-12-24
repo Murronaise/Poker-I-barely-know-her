@@ -22,6 +22,7 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { buildResultsCaption } from "@/lib/game-share";
 import { posterVersion } from "@/lib/poster-version";
+import { plainError } from "@/lib/plain-error";
 
 type MadePoster = { file: File; fingerprint: string };
 
@@ -67,7 +68,7 @@ export function useResultsPosterShare(
     window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
     try {
       await navigator.clipboard.writeText(caption);
-      toast.success("Poster saved and link copied — paste both into WhatsApp");
+      toast.success("Poster saved and link copied. Paste both into WhatsApp");
     } catch {
       toast.warning("Poster saved, but couldn't copy the link. Share this page's link yourself.");
     }
@@ -84,9 +85,9 @@ export function useResultsPosterShare(
       setPosterBusy(true);
       try {
         await loadPoster();
-        toast.success("Poster ready — tap Share results again");
+        toast.success("Poster ready. Tap Share results again");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
+        toast.error(plainError(err, "Couldn't make the poster."));
       } finally {
         setPosterBusy(false);
       }
@@ -106,7 +107,7 @@ export function useResultsPosterShare(
         try {
           await navigator.share({ files: [posterFile] });
           await navigator.clipboard.writeText(caption).then(
-            () => toast.success("Link copied — paste it under the poster"),
+            () => toast.success("Link copied. Paste it under the poster"),
             () => {},
           );
           return;
@@ -127,7 +128,7 @@ export default function ShareGamePosterButton({ share, busy }: { share: () => vo
       type="button"
       onClick={share}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-sm transition-all disabled:opacity-50"
       title="Share the results poster to WhatsApp"
     >
       {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}

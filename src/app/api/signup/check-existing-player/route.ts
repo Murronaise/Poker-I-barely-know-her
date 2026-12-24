@@ -79,7 +79,7 @@ export async function POST(_req: NextRequest) {
 
   await alertAdmins(
     "New signup claimed an existing player",
-    `"${playerName}" has ${gameCount} game${gameCount === 1 ? "" : "s"} of history. If this isn't the same person, ask them to pick a different name.`,
+    `"${playerName}" has played ${gameCount} night${gameCount === 1 ? "" : "s"}. If this isn't the same person, ask them to pick a different name.`,
   );
 
   return NextResponse.json({ ok: true, alerted: true });

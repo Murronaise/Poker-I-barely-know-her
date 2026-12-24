@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "./session-habits";
+import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex, everyNight } from "./session-habits";
 
 describe("averageDuration", () => {
   it("averages the recorded lengths", () => {
@@ -47,5 +47,13 @@ describe("busiestWeekday", () => {
   });
   it("returns null with nothing to count", () => {
     expect(busiestWeekday([])).toBeNull();
+  });
+});
+
+describe("everyNight", () => {
+  it("puts points nights in among the money ones, newest first", () => {
+    const games = [{ date: "4 Dec 2026" }, { date: "1 May 2026" }];
+    expect(everyNight(games, ["2026-12-26", "2026-08-29"]).map((n) => n.date)).toEqual(["2026-12-26", "4 Dec 2026", "2026-08-29", "1 May 2026"]);
+    expect(everyNight(games, [])).toBe(games);
   });
 });

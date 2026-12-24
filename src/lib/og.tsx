@@ -9,8 +9,11 @@
 import type { ReactNode } from "react";
 import { formatMoney } from "./money";
 import { loadLocalFonts, type LoadedFont } from "./local-fonts";
+import { BrandBar, CardsArt, Headline, PosterShell, fit } from "./poll-poster-ui";
 
 export const OG_SIZE = { width: 1200, height: 630 };
+/** 4:5, the tallest picture WhatsApp shows whole. For the ones people send. */
+export const TALL_SIZE = { width: 1080, height: 1350 };
 export const OG_CONTENT_TYPE = "image/png";
 
 /** Production origin; used for metadataBase so og:image URLs are absolute. */
@@ -33,7 +36,7 @@ export const OG = {
 // Fonts
 // ---------------------------------------------------------------------------
 // next/og only bundles Geist Regular, and passing `fonts` replaces that
-// default, so both weights are loaded from the vendored local files
+// default, so the weights used are loaded from the vendored local files
 // (src/lib/local-fonts.ts) instead of fetching from Google at request time.
 // Read once per server instance and kept in a module-level promise.
 // If the read fails we pass no fonts and the image still renders in the
@@ -45,7 +48,10 @@ let fontsPromise: Promise<OgFont[]> | null = null;
 
 export async function loadOgFonts(): Promise<OgFont[]> {
   if (!fontsPromise) {
-    fontsPromise = loadLocalFonts([{ family: "Geist", weights: [400, 800] }]).catch((err) => {
+    fontsPromise = loadLocalFonts([
+      { family: "Geist", weights: [400, 800, 900] },
+      { family: "Geist Mono", weights: [700] },
+    ]).catch((err) => {
       console.warn("[og] font load failed, using default font:", err);
       fontsPromise = null; // retry on the next request
       return [];
@@ -197,127 +203,75 @@ export function Avatar({
   );
 }
 
-/** The dark, glowing canvas every card sits on, with the brand bar on top. */
-export function OgFrame({ eyebrow, children }: { eyebrow?: string; children: ReactNode }) {
+/** Space round the edge, and what's left across for the card itself. */
+const PAD = { wide: 44, tall: 66 };
+export const WIDE_INNER = OG_SIZE.width - PAD.wide * 2;
+export const TALL_INNER = TALL_SIZE.width - PAD.tall * 2;
+
+/** The page every card sits on, with the logo along the top: the same one the posters use. */
+export function OgFrame({ eyebrow, tall = false, children }: { eyebrow?: string; tall?: boolean; children: ReactNode }) {
+  const { width, height } = tall ? TALL_SIZE : OG_SIZE;
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        background: OG.bg,
-        backgroundImage:
-          "radial-gradient(circle at 12% 0%, rgba(57,255,20,0.22), transparent 45%), radial-gradient(circle at 100% 100%, rgba(34,211,238,0.18), transparent 50%)",
-        color: OG.text,
-        fontFamily: "Geist",
-        padding: "48px 60px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+    <PosterShell w={width} h={height} pad={tall ? PAD.tall : PAD.wide} frameInset={tall ? 28 : 18}>
+      <BrandBar right={eyebrow?.toUpperCase()} />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", marginTop: tall ? 34 : 24 }}>{children}</div>
+    </PosterShell>
+  );
+}
+
+const TILE_GAP = 18;
+
+/** A row of glass tiles right across a card. Every value is shrunk to stay on one line. */
+export function StatTiles({ tiles }: { tiles: { label: string; value: string; color?: string }[] }) {
+  const w = Math.floor((WIDE_INNER - TILE_GAP * (tiles.length - 1)) / tiles.length);
+  return (
+    <div style={{ display: "flex", gap: TILE_GAP, marginTop: "auto" }}>
+      {tiles.map((t) => (
+        <div
+          key={t.label}
+          style={{
+            width: w,
+            display: "flex",
+            flexDirection: "column",
+            padding: "16px 24px 18px",
+            borderRadius: 26,
+            background: OG.glass,
+            border: `2px solid ${OG.border}`,
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 24, color: "rgba(250,250,250,0.7)", fontWeight: 800 }}>{t.label}</div>
           <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 44,
-              border: `5px dashed ${OG.neon}`,
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 0 24px rgba(57,255,20,0.6)",
+              fontSize: fit(t.value, w - 52, 54, 0.6),
+              fontWeight: 900,
+              color: t.color ?? OG.text,
+              letterSpacing: -1.5,
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
             }}
           >
-            <div style={{ width: 14, height: 14, borderRadius: 14, background: OG.neon }} />
+            {t.value}
           </div>
-          <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: -0.5 }}>Poker Tracker</div>
         </div>
-        {eyebrow ? (
-          <div
-            style={{
-              display: "flex",
-              fontSize: 24,
-              fontWeight: 800,
-              color: OG.neon,
-              textTransform: "uppercase",
-              letterSpacing: 3,
-              padding: "8px 18px",
-              borderRadius: 999,
-              border: `2px solid rgba(57,255,20,0.45)`,
-              background: "rgba(57,255,20,0.08)",
-            }}
-          >
-            {eyebrow}
-          </div>
-        ) : null}
-      </div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", marginTop: 32 }}>{children}</div>
+      ))}
     </div>
   );
 }
 
-/** Small glass stat tile: label over value. */
-export function StatTile({ label, value, color = OG.text }: { label: string; value: string; color?: string }) {
+/** The site's own card, and the one shown when a page's data is missing. */
+export function DefaultCard({ tall = false }: { tall?: boolean }) {
+  const size = tall ? 118 : 108;
   return (
-    <div
-      style={{
-        flex: 1,
-        display: "flex",
-        flexDirection: "column",
-        padding: "20px 26px",
-        borderRadius: 24,
-        background: OG.glass,
-        border: `2px solid ${OG.border}`,
-      }}
-    >
-      <div style={{ fontSize: 20, color: OG.muted, textTransform: "uppercase", letterSpacing: 2, fontWeight: 800 }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 46, fontWeight: 800, color, marginTop: 6, letterSpacing: -1 }}>{value}</div>
-    </div>
-  );
-}
-
-// Drawn as little white playing cards: the suit glyphs come from the emoji
-// font, and the black spade/club would vanish on a dark tile.
-const SUITS = ["♠", "♥", "♣", "♦"];
-
-/** The site-wide branded card; also the fallback when a page's data is missing. */
-export function DefaultCard() {
-  return (
-    <OgFrame>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-        <div style={{ display: "flex", gap: 18, marginBottom: 28 }}>
-          {SUITS.map((s, i) => (
-            <div
-              key={s}
-              style={{
-                width: 76,
-                height: 100,
-                borderRadius: 12,
-                background: "#F5F5F4",
-                border: "2px solid rgba(255,255,255,0.6)",
-                boxShadow: "0 0 24px rgba(57,255,20,0.25)",
-                transform: `rotate(${(i - 1.5) * 5}deg)`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 46,
-              }}
-            >
-              {s}
-            </div>
-          ))}
+    <OgFrame tall={tall}>
+      <div style={{ display: "flex", flex: 1, flexDirection: tall ? "column" : "row", alignItems: "center", justifyContent: tall ? "center" : "space-between" }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <Headline size={size} align="flex-start" top="Poker? I barely" bottom="know her." />
+          <div style={{ display: "flex", fontSize: 32, color: "rgba(250,250,250,0.75)", marginTop: 34 }}>
+            Game nights, results and leaderboards
+          </div>
         </div>
-        <div style={{ display: "flex", fontSize: 92, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02 }}>
-          Poker I barely
-        </div>
-        <div style={{ display: "flex", fontSize: 92, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02, color: OG.neon }}>
-          know her.
-        </div>
-        <div style={{ display: "flex", fontSize: 32, color: OG.muted, marginTop: 28 }}>
-          Live games · results · leaderboards · who owes who
-        </div>
+        <CardsArt width={330} height={330} cardW={164} />
       </div>
     </OgFrame>
   );

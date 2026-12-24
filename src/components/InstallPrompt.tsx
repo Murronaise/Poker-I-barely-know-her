@@ -107,7 +107,7 @@ if (typeof window !== "undefined") {
     deferredPrompt = null;
     emitPrompt();
     toast.success("Poker Tracker installed", {
-      description: "Open it from your home screen, then turn on notifications on your Account page.",
+      description: "Open it from your home screen, then turn on notifications on the Me page.",
     });
   });
 }
@@ -151,6 +151,7 @@ export async function runInstallPrompt() {
 function isQuietRoute(pathname: string) {
   if (pathname === "/install") return true; // the page already says it all
   if (isInvitePath(pathname)) return true; // one thing at a time
+  if (pathname.startsWith("/tv/")) return true; // behind the TV's QR code
   return isLiveGameRoute(pathname);
 }
 
@@ -169,13 +170,13 @@ const IOS_SAFARI_STEPS: Step[] = [
   // Home Screen is behind View More in the share sheet.
   { icon: Menu, title: "Menu, then Share", hint: "☰ or ••• by the address bar" },
   { icon: SquarePlus, title: "Add to Home Screen", hint: "Tap View More first" },
-  { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
+  { icon: BellRing, title: "Open it from Home", hint: "Me → Notifications" },
 ];
 
 const IOS_BROWSER_STEPS: Step[] = [
   { icon: Share, title: "Tap Share", hint: "Address bar, or the ••• menu" },
   { icon: SquarePlus, title: "Add to Home Screen", hint: "View More if it's hidden" },
-  { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
+  { icon: BellRing, title: "Open it from Home", hint: "Me → Notifications" },
 ];
 
 const IOS_IN_APP_STEPS: Step[] = [
@@ -301,7 +302,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               className="shrink-0 rounded-xl border border-white/10 shadow-[0_0_18px_rgba(57,255,20,0.35)]"
             />
             <div className="min-w-0">
-              <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
+              <p className="text-sm font-black text-[#39FF14]">
                 {eyebrow}
               </p>
               <h2 id={titleId} className="text-sm sm:text-base font-black tracking-tight leading-tight text-white">
@@ -321,7 +322,7 @@ function InstallCard({ variant }: { variant: Variant }) {
                   animate={{ opacity: 1, y: 0, transition: { delay: 1.35 + i * 0.08 } }}
                   className="relative flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-1.5 pt-2.5 pb-2 text-center"
                 >
-                  <span className="absolute top-1 left-1.5 font-mono text-xs font-black text-white/60">
+                  <span className="absolute top-1 left-1.5 font-mono text-sm font-black text-white/70">
                     {i + 1}
                   </span>
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
@@ -337,7 +338,7 @@ function InstallCard({ variant }: { variant: Variant }) {
           <div className="mt-2.5 flex items-center justify-between gap-3">
             <Link
               href="/install"
-              className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
+              className="inline-flex items-center gap-1 text-sm font-black text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
             >
               Full instructions
               <ArrowRight size={12} />
@@ -347,7 +348,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={runInstallPrompt}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
                 <Download size={14} />
                 Install app
@@ -358,7 +359,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={onOpenSafari}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
                 <Compass size={14} />
                 Open in Safari

@@ -1,3 +1,5 @@
+import { typedNumber } from "./money";
+
 // Side pots: who can win what when people are all in for different amounts.
 // Pure and in whole pence. The sheet that uses it is SidePotsSheet.tsx.
 
@@ -87,9 +89,10 @@ export function payOut({ pots, back }: SidePots, chosen: Record<string, string[]
   return { each, oddPence, done };
 }
 
-/** "12.50" or "12,5" to pence; null when it isn't an amount. */
+/** "12.50", "12,5" or "1,250" to pence; null when it isn't an amount, or has part-pennies. */
 export function penceFromText(text: string): number | null {
-  const clean = text.trim().replace(/^£/, "").replace(",", ".");
-  if (!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(clean)) return null;
-  return Math.round(parseFloat(clean) * 100);
+  const pounds = typedNumber(text);
+  if (Number.isNaN(pounds)) return null;
+  const pence = Math.round(pounds * 100);
+  return Math.abs(pounds * 100 - pence) < 1e-6 ? pence : null;
 }

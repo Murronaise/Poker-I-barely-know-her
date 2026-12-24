@@ -14,6 +14,8 @@ import {
   sessionStory,
   winnerShare,
 } from "@/components/SessionTicket";
+import PointsNightTicket from "@/components/PointsNightTicket";
+import { nightsInOrder, type PointsNight } from "@/lib/points-night";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { rankTable } from "@/lib/guests";
@@ -21,6 +23,7 @@ import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
   games: HistoricalGame[];
+  pointsNights: PointsNight[];
   loaded: boolean;
   avatarsLoading: boolean;
   avatarMap: Record<string, string>;
@@ -33,11 +36,13 @@ type Props = {
 // is scaled to the biggest pot of the four shown, so the stacks (and the
 // winner's share bar) make one recent night look different from the next.
 
-export default function RecentSessionsPanel({ games, loaded, avatarsLoading, avatarMap, riseDelayMs = 0 }: Props) {
+export default function RecentSessionsPanel({ games, pointsNights, loaded, avatarsLoading, avatarMap, riseDelayMs = 0 }: Props) {
   const recentSessions = useMemo(() => {
-    const shown = games.slice(0, 4);
-    const maxPot = Math.max(0, ...shown.map((g) => g.totalPot));
-    return shown.map((g) => {
+    const shown = nightsInOrder(games.slice(0, 4), pointsNights).slice(0, 4);
+    const maxPot = Math.max(0, ...shown.map((n) => ("game" in n ? n.game.totalPot : 0)));
+    return shown.map((n) => {
+      if ("night" in n) return n;
+      const g = n.game;
       const ranked = rankTable(g);
       const winner = ranked[0];
       const runnerUp = ranked[1];
@@ -58,7 +63,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
         winner: winner ? { name: winner.name, net: winner.net, cashOut: winner.cashOut, buyIn: winner.buyIn } : null,
       };
     });
-  }, [games]);
+  }, [games, pointsNights]);
 
   return (
     <aside
@@ -69,13 +74,13 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
       <div className="flex items-center justify-between mb-3 shrink-0">
         <div className="flex items-center gap-3">
           <History className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" size={18} />
-          <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Recent</h2>
+          <h2 className="text-lg md:text-xl font-black tracking-tight">Recent</h2>
         </div>
         <Link
           href="/games"
-          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-sm font-bold text-white/70 hover:text-[#39FF14] transition-colors"
         >
-          View All
+          View all
           <ChevronRight size={12} />
         </Link>
       </div>
@@ -89,6 +94,12 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
               />
             ))
           : recentSessions.map((s, i) => {
+              if ("night" in s)
+                return (
+                  <div key={s.night.id} className={`rise-in ${i === 3 ? "max-md:hidden" : ""}`} style={{ "--rise-delay": `${riseDelayMs + 80 + i * 70}ms` } as CSSProperties}>
+                    <PointsNightTicket night={s.night} avatarMap={avatarMap} latest={i === 0} />
+                  </div>
+                );
               if (!s.winner) return null;
               const positive = s.winner.net >= 0;
               const latest = i === 0;
@@ -138,7 +149,7 @@ export default function RecentSessionsPanel({ games, loaded, avatarsLoading, ava
                           <p className="text-[13px] font-bold text-white/90 truncate">{s.winner.name}</p>
                           {s.story && (
                             <span
-                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-xs font-black uppercase ${s.story.className}`}
+                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-xs font-black ${s.story.className}`}
                             >
                               {s.story.label}
                             </span>

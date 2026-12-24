@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { History } from "lucide-react";
 import CollapsibleSection from "@/components/CollapsibleSection";
+import { clockTime } from "@/lib/format";
 import { formatMoneyPence } from "@/lib/money";
 import { describeGameEventRow, type GameEventRow } from "@/lib/game-events-db";
 
@@ -20,17 +20,6 @@ import { describeGameEventRow, type GameEventRow } from "@/lib/game-events-db";
  * whether that's worth a card at all.
  */
 export default function GameLog({ rows }: { rows: GameEventRow[] }) {
-  // Timestamps are rendered in the viewer's own local time (per the design:
-  // "local to whoever's viewing is fine"). Computed at mount, not during
-  // SSR, so a server running in a different time zone than the viewer's
-  // browser never causes a hydration mismatch — same trick
-  // GameHistoryDetails.tsx uses for its "Xm ago" payment timestamps.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setMounted(true), 0);
-    return () => clearTimeout(t);
-  }, []);
-
   const items = rows
     .map((row) => ({ row, desc: describeGameEventRow(row, rows) }))
     .filter(
@@ -39,12 +28,6 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
     );
 
   if (items.length === 0) return null;
-
-  const hhmm = (iso: string) => {
-    if (!mounted) return "··:··";
-    const d = new Date(iso);
-    return `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
-  };
 
   return (
     <CollapsibleSection
@@ -60,8 +43,8 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
               desc.dimmed ? "opacity-50" : ""
             }`}
           >
-            <span className="text-xs font-mono text-white/60 tabular-nums w-12 shrink-0">
-              {hhmm(row.occurred_at)}
+            <span className="text-sm text-white/60 tabular-nums w-16 shrink-0">
+              {clockTime(row.occurred_at)}
             </span>
             <span className={`text-sm flex-1 ${desc.dimmed ? "italic" : ""}`}>
               <span className="font-bold">{desc.boldText}</span>

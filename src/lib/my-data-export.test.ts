@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMyDataCsv, MY_DATA_HEADERS, type MyPaymentRecord } from "./my-data-export";
+import { buildMyDataCsv, MY_DATA_HEADERS, POINTS_HEADERS, type MyPaymentRecord } from "./my-data-export";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 
 const game = (id: string, playedAt: string, players: HistoricalPlayer[]): HistoricalGame => ({
@@ -63,6 +63,29 @@ describe("buildMyDataCsv", () => {
     const out = lines(buildMyDataCsv({ games: aliasGames, keys: ["sam", "samuel"], payments }));
     expect(out).toHaveLength(2);
     expect(cells(out[1])[8]).toBe("Not paid yet - owed to you");
+  });
+
+  it("puts points nights in with the rest, and ignores a guest with the same name", () => {
+    const night = (id: string, playedAt: string, guest: boolean) => ({
+      id, playedAt, minutes: 90, location: "Test house", startingChips: 1000,
+      players: [
+        { name: "Toby", stacks: 1, chips: 3000 },
+        { name: "Sam", stacks: 1, chips: 0, out: 2, ...(guest && { guest }) },
+        { name: "Alex", stacks: 1, chips: 0, out: 1 },
+      ],
+    });
+    const pointsNights = [night("p1", "2026-11-08T19:30:00Z", false), night("p2", "2026-11-09T19:30:00Z", true)];
+    const out = lines(buildMyDataCsv({ games, keys: ["sam"], payments: [], pointsNights }));
+    expect(out[0]).toBe([...MY_DATA_HEADERS, ...POINTS_HEADERS].join(","));
+    expect(out.slice(1).map((l) => cells(l)[0])).toEqual(["2026-11-15", "2026-11-08", "2026-11-01"]);
+    expect(out[2]).toContain("no money");
+    expect(out[2].endsWith(",2 of 3,2")).toBe(true);
+    expect(out[1].endsWith(",,")).toBe(true);
+  });
+
+  it("gives a night after midnight in summer its date here, not the one in UTC", () => {
+    const late = [game("g5", "2026-07-03T23:30:00Z", [P("Sam", 20, 30)])];
+    expect(cells(lines(buildMyDataCsv({ games: late, keys: ["sam"], payments: [] }))[1])[0]).toBe("2026-07-04");
   });
 
   it("returns just the header when the account has no games", () => {

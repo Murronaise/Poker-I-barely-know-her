@@ -39,7 +39,7 @@ export async function remindUnfinishedGames(sb: SupabaseClient, now: Date = new 
     }
     const result = await alertAdmins(
       "The last game isn't finished",
-      "Put in the cash-outs and tap End Game, so everyone's results count.",
+      "Put in what everyone finished with and end it, so the results count.",
       `/games/${encodeURIComponent(game.id)}`,
     );
     out.games.push(game.id);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { whoWillBeTold } from "./rsvp-client";
+import { saveRsvp, whoWillBeTold } from "./rsvp-client";
 
 type Row = Record<string, unknown>;
 
@@ -49,5 +49,36 @@ describe("whoWillBeTold", () => {
   it("says nothing if it can't find out", async () => {
     expect(await whoWillBeTold(makeSb({ user_directory }), "ben", [friday], monday)).toBeNull();
     expect(await whoWillBeTold(makeSb({ push_sends }), "ben", [friday], monday)).toBeNull();
+  });
+});
+
+describe("saving an answer", () => {
+  const fake = (error: { message: string } | null = null, stillThere = false) => {
+    const calls: unknown[] = [];
+    let looks = 0;
+    const q = {
+      upsert: (row: unknown, how: unknown) => (calls.push(["upsert", row, how]), q),
+      delete: () => (calls.push(["delete"]), q),
+      eq: (col: string, v: string) => (calls.push([col, v]), q),
+      select: () => q,
+      single: async () => ({ data: error ? null : { id: "r1" }, error }),
+      then: (done: (v: unknown) => unknown) => done({ data: stillThere && looks++ > 0 ? [{ id: "r1" }] : [], error }),
+    };
+    return { calls, sb: { from: () => q } as unknown as SupabaseClient };
+  };
+  const vote = { pollId: "p", optionId: "o", userId: "u" };
+  it("goes by night and player, so an answer from another phone can't get in the way", async () => {
+    const yes = fake();
+    expect(await saveRsvp(yes.sb, { ...vote, response: "yes" })).toBe("r1");
+    expect(yes.calls).toEqual([["upsert", { poll_id: "p", poll_option_id: "o", user_id: "u", response: "yes" }, { onConflict: "poll_option_id,user_id" }]]);
+    const none = fake();
+    expect(await saveRsvp(none.sb, { ...vote, response: null })).toBeNull();
+    expect(none.calls.slice(0, 3)).toEqual([["delete"], ["poll_option_id", "o"], ["user_id", "u"]]);
+  });
+  it("says so when it didn't save", async () => {
+    for (const response of ["no", null] as const) await expect(saveRsvp(fake({ message: "down" }).sb, { ...vote, response })).rejects.toBeTruthy();
+  });
+  it("says so when the answer is still there after taking it away", async () => {
+    await expect(saveRsvp(fake(null, true).sb, { ...vote, response: null })).rejects.toThrow("logged out");
   });
 });

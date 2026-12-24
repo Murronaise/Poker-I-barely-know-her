@@ -252,7 +252,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
   const group = (label: string, list: AnswerRow[]) =>
     list.length > 0 && (
       <>
-        <h3 className="mx-0.5 mb-1.5 mt-2.5 flex items-center gap-[7px] text-xs font-black uppercase tracking-[0.13em] text-white/60">
+        <h3 className="mx-0.5 mb-1.5 mt-2.5 flex items-center gap-[7px] text-xs font-black tracking-tight text-white/60">
           {label}
           <span className="rounded-full bg-white/10 px-[7px] py-px tracking-normal tabular-nums text-white">{list.length}</span>
         </h3>
@@ -293,7 +293,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
 
         <div className="flex items-center gap-[13px]">
           <div aria-hidden="true" className="min-w-[66px] shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-center">
-            <span className="block text-xs font-black uppercase tracking-wider text-cyan-300/85">{span({ month: "short" })}</span>
+            <span className="block text-sm font-black text-cyan-300/85">{span({ month: "short" })}</span>
             <span className="block whitespace-nowrap text-[21px] font-black leading-tight tracking-tight tabular-nums">{span({ day: "numeric" })}</span>
           </div>
           <div className="min-w-0">
@@ -316,7 +316,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
             <div className={`${COLUMNS} shrink-0 px-[11px] pb-2`}>
               <span />
               {nights.map((n, i) => (
-                <span key={n.id} className="whitespace-nowrap text-center text-xs font-black uppercase leading-[1.3] tracking-wide text-white/75">
+                <span key={n.id} className="whitespace-nowrap text-center text-sm font-black leading-[1.3] text-white/75">
                   {nightPart(n.game_date, { weekday: "short" })}
                   {nights.length < 4 && <span className="max-[359px]:hidden"> {nightPart(n.game_date, { day: "numeric" })}</span>}
                   <span className="block normal-case tabular-nums text-[#39FF14]">{counts[i]} in</span>

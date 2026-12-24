@@ -27,7 +27,7 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
         <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
           <Spade className="text-[#39FF14]" size={20} aria-hidden="true" />
         </div>
-        <h2 id="welcome-heading" className="text-lg md:text-xl font-black uppercase tracking-tight">
+        <h2 id="welcome-heading" className="text-lg md:text-xl font-black tracking-tight">
           Welcome, {playerName}
         </h2>
       </div>
@@ -45,7 +45,7 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
           >
             <Link
               href={a.href}
-              className={`min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs md:text-sm font-black uppercase tracking-widest border transition-colors ${
+              className={`min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-black border transition-colors ${
                 a.tone === "primary"
                   ? "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border-[#39FF14]/50 text-[#39FF14]"
                   : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/30 text-white/80"

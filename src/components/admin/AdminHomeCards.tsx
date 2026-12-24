@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLedger } from "@/lib/ledger";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { fetchPollTiles, type PollTile } from "@/lib/poll-og-data";
@@ -33,6 +33,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import AlertsStatusCard, { type AlertsPlayerView } from "@/components/admin/AlertsStatusCard";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
+import { clockTime } from "@/lib/format";
 
 const CARD =
   "rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 flex flex-col gap-3 min-w-0";
@@ -58,13 +59,13 @@ function CardShell({
         <span className={`p-2 rounded-xl border shrink-0 ${tone}`}>
           <Icon size={18} aria-hidden="true" />
         </span>
-        <h2 className="text-xs font-black tracking-widest uppercase text-white/60 flex-1">
+        <h2 className="flex-1 text-lg font-black tracking-tight">
           {title}
         </h2>
         {href && (
           <Link
             href={href}
-            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-xs font-bold uppercase tracking-wide text-white/60 hover:text-[#39FF14] transition-colors"
+            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-sm font-bold text-white/60 hover:text-[#39FF14] transition-colors"
           >
             {linkLabel}
             <ChevronRight size={14} aria-hidden="true" />
@@ -103,7 +104,7 @@ export function CardSkeleton({ className = "" }: { className?: string }) {
 
 async function loadMoney(sb: SupabaseClient) {
   try {
-    const games = await fetchEffectiveGames(sb, true);
+    const games = await fetchEffectiveGamesOrThrow(sb, true);
     const ledger = await loadLedger(sb, games);
     let owedToYou = 0;
     let youOwe = 0;
@@ -130,13 +131,13 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
   if (!m) return <CardError title="Money" icon={Banknote} tone={tone} />;
   const { owedToYou, youOwe, owedCount, oweCount } = m;
   return (
-    <CardShell title="Money" icon={Banknote} tone={tone} href="/admin/payouts" linkLabel="Payouts">
+    <CardShell title="Money" icon={Banknote} tone={tone} href={owedToYou > 0 ? "/admin/owed" : "/admin/payouts"} linkLabel={owedToYou > 0 ? "Who owes you" : "Pay winners"}>
       {owedToYou === 0 && youOwe === 0 ? (
         <p className="text-sm text-white/60">All square. Nobody owes anything.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
+            <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
               They owe you
             </p>
@@ -148,7 +149,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-white/55">
+            <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
               You owe
             </p>
@@ -217,8 +218,8 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
 // admin-only read that the cookie-bound client has no special access to.
 
 const CRON_JOBS: { job: string; label: string }[] = [
-  { job: "poll-housekeeping", label: "Auto-confirm & reminders" },
-  { job: "settlement-reminders", label: "Settlement reminders" },
+  { job: "poll-housekeeping", label: "Locking in nights, and reminders" },
+  { job: "settlement-reminders", label: "Payment reminders" },
   { job: "weekly-backup", label: "Weekly backup" },
 ];
 
@@ -242,18 +243,8 @@ async function loadCronRuns(): Promise<CronRunRow[] | null | "missing"> {
   }
 }
 
-/** "2026-12-13T08:00:03Z" → "08:00", read in UK local time. */
-function formatLondonTime(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
-}
-
 export async function CronStatusSection() {
-  const title = "Scheduled Jobs";
+  const title = "Automatic jobs";
   const tone = "text-cyan-400 bg-cyan-400/10 border-cyan-400/25";
   const rows = await loadCronRuns();
 
@@ -269,7 +260,7 @@ export async function CronStatusSection() {
     return (
       <div className="mb-8">
         <CardShell title={title} icon={Timer} tone={tone}>
-          <p className="text-sm text-white/60">Not yet tracked — run-history migration is pending.</p>
+          <p className="text-sm text-white/60">Not being tracked yet.</p>
         </CardShell>
       </div>
     );
@@ -284,7 +275,7 @@ export async function CronStatusSection() {
             const row = byJob.get(job);
             return (
               <p key={job} className="text-sm break-words">
-                <span className="font-black tracking-wide uppercase text-xs text-white/60">
+                <span className="font-black text-xs text-white/60">
                   {label}
                 </span>
                 <br />
@@ -293,12 +284,12 @@ export async function CronStatusSection() {
                 ) : row.ok ? (
                   <span className="text-white/70">
                     Last run: <span className="text-[#39FF14] font-bold">OK</span>,{" "}
-                    {formatLondonTime(row.last_run_at)}
+                    {clockTime(row.last_run_at)}
                   </span>
                 ) : (
                   <span className="text-amber-400">
-                    Last run: <span className="font-bold">FAILED</span>, {formatLondonTime(row.last_run_at)}
-                    {row.error ? ` — ${row.error.slice(0, 140)}` : ""}
+                    Last run: <span className="font-bold">failed</span>, {clockTime(row.last_run_at)}
+                    {row.error ? `: ${row.error.slice(0, 140)}` : ""}
                   </span>
                 )}
               </p>
@@ -435,7 +426,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
   const live = await fetchActiveLiveGame(sb).catch(() => undefined);
   if (live === undefined) return <CardError title={title} icon={Play} tone={tone} />;
   const btn =
-    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black uppercase tracking-wide text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
+    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
   if (live) {
     return (
       <CardShell title={title} icon={Play} tone={tone}>
@@ -462,7 +453,7 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
-            <p className="text-xs font-black uppercase tracking-widest text-[#39FF14]">Tonight</p>
+            <p className="text-xs font-black text-[#39FF14]">Tonight</p>
           </div>
           <p className="text-lg font-black text-white">{formatIsoDateShort(tonight.date)}</p>
           {tonight.time && <p className="text-sm text-white/60">{tonight.time}</p>}
@@ -470,11 +461,11 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
         <div className="flex items-center gap-4">
           <div>
             <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/55">In</p>
+            <p className="text-xs font-bold text-white/55">In</p>
           </div>
           <div>
             <p className="text-2xl font-black text-white/60 tabular-nums">{tonight.unansweredCount}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/55">
+            <p className="text-xs font-bold text-white/55">
               Haven&apos;t answered
             </p>
           </div>

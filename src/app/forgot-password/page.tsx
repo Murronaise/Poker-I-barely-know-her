@@ -11,6 +11,7 @@ import {
   doorPrimaryClass,
 } from "@/app/(auth)/_components/ClubDoor";
 import { validateEmail } from "@/lib/validation";
+import { plainError } from "@/lib/plain-error";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
       );
 
       if (resetError) {
-        setError(resetError.message || "Could not send reset email.");
+        setError(plainError(resetError, "That didn't send. Try again in a minute."));
         setLoading(false);
         return;
       }
@@ -46,7 +47,7 @@ export default function ForgotPasswordPage() {
       setSent(true);
       setLoading(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(plainError(err, "That didn't send. Try again in a minute."));
       setLoading(false);
     }
   };
@@ -56,8 +57,8 @@ export default function ForgotPasswordPage() {
       backHref="/login"
       backLabel="Back to log in"
       plaque={sent ? "Spare key on its way" : "Lost your key?"}
-      title={sent ? "Check your email" : "Reset Password"}
-      subtitle={sent ? "We sent you a reset link" : "Enter your email to receive a reset link"}
+      title={sent ? "Check your email" : "Reset your password"}
+      subtitle={sent ? "We sent you a reset link" : "We'll email you a link to set a new one"}
       emblem={sent ? "mail" : "key"}
       tone={sent ? "green" : "amber"}
       slot={sent ? "Check the letterbox" : "Knock knock"}
@@ -100,7 +101,7 @@ export default function ForgotPasswordPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <Mail size={16} aria-hidden="true" />
-            {loading ? "Sending..." : "Send Reset Link"}
+            {loading ? "Sending..." : "Send reset link"}
           </button>
         </form>
       )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -23,21 +24,26 @@ import {
 import { isGameSaved } from "@/lib/games-db";
 import { clearOfflineResumeGameId, getOfflineResumeGameIdIfFresh } from "@/lib/offline-resume";
 import { summarizeLiveGameDiff } from "@/lib/live-game-diff";
+import { joinLiveGames } from "@/lib/live-game-join";
+import { stackFromParam, startPoints } from "@/lib/points-night";
+import { isPointsNightSaved } from "@/lib/points-nights-db";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import LiveGameBoard from "./LiveGameBoard";
 import LoadingSession from "./LoadingSession";
 import { decodeTournamentParam } from "@/lib/tournament";
+import type { Clash } from "./ClashSheet";
 import { FinishedGameScreen } from "./ResultsScreen";
 
-// Only fetched on a tournament night, so a cash game loads no more than before.
+// Only fetched when two phones disagree.
+const ClashSheet = dynamic(() => import("./ClashSheet"));
+// Only fetched on a points or tournament night, so a cash game loads no more than before.
+const PointsBoard = dynamic(() => import("./PointsBoard"), { loading: () => <LoadingSession /> });
 const TournamentBoard = dynamic(() => import("./TournamentBoard"), { loading: () => <LoadingSession /> });
-
-const CONFLICT_TOAST_ID = "live-game-conflict";
 
 type Boot =
   | { phase: "loading" }
   /** Already in history: show that, never a table that could overwrite it. */
-  | { phase: "finished" }
+  | { phase: "finished"; points: boolean }
   | { phase: "ready"; snapshot: LiveGameSnapshot | null; key: number };
 
 /**
@@ -72,18 +78,20 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     return () => sync.stop();
   }, [sync]);
 
-  // Swap the board onto a cloud snapshot (restore or "Load latest").
+  // Swap the board onto a cloud snapshot (restore, or the other phone's after a
+  // clash). `shared` is what the cloud holds, when the board gets more than that.
   const adoptRef = useRef<
-    (row: { state: LiveGameSnapshot; updatedAtMs: number; version: number }) => void
+    (row: { state: LiveGameSnapshot; updatedAtMs: number; version: number }, shared?: LiveGameSnapshot) => void
   >(() => {});
   useEffect(() => {
-    adoptRef.current = (row) => {
+    adoptRef.current = (row, shared = row.state) => {
       saveLiveGameState(gameId, row.state);
       sync.setBaseline({
         known: true,
         remoteMs: row.updatedAtMs,
         remoteVersion: row.version,
         adopted: true,
+        shared,
       });
       setBoot((b) => ({
         phase: "ready",
@@ -99,10 +107,12 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     const client = createSupabaseBrowserClient();
     void (async () => {
       const base = initialLocal ? loadLiveGameSyncBase(gameId) : null;
-      const [res, saved] = await Promise.all([
+      const [res, savedForMoney, savedForPoints] = await Promise.all([
         loadLiveGameFromCloud(client, gameId, initialLocal ? 8000 : 6000),
         isGameSaved(client, gameId),
+        isPointsNightSaved(client, gameId),
       ]);
+      const saved = savedForMoney || savedForPoints;
       if (cancelled) return;
       // The host may have kept editing while we waited.
       const local = sync.getLocalSnapshot() ?? initialLocal;
@@ -120,7 +130,7 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
           clearLiveGameState(gameId);
           if (getLiveGameIdIfFresh() === gameId) clearLiveGameId();
           if (getOfflineResumeGameIdIfFresh() === gameId) clearOfflineResumeGameId();
-          setBoot({ phase: "finished" });
+          setBoot({ phase: "finished", points: !!savedForPoints });
           return;
         }
       }
@@ -128,10 +138,12 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
       const plan = reconcileOnOpen({ localUpdatedAt, base, cloud: res, deviceId: getLiveGameDeviceId() });
       if (plan.action === "adopt" && res.status === "found") {
         adoptRef.current(res.row);
-        toast.success("Restored your game from the cloud");
+        toast.success("Picked up where you left off");
         return;
       }
-      if (plan.action === "keep") sync.setBaseline(plan.baseline);
+      if (plan.action === "keep") {
+        sync.setBaseline({ ...plan.baseline, shared: res.status === "found" ? res.row.state : null });
+      }
       setBoot((b) => (b.phase === "loading" ? { phase: "ready", snapshot: null, key: 0 } : b));
     })();
     return () => {
@@ -139,69 +151,93 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
     };
   }, [gameId, initialLocal, sync]);
 
-  // Another device changed or ended this game: ask, never overwrite silently.
+  // Another phone changed or ended this game: ask, never overwrite silently.
+  const [clash, setClash] = useState<Clash | null>(null);
   useEffect(() => {
-    const client = createSupabaseBrowserClient();
-    const loadLatest = async () => {
-      toast.dismiss(CONFLICT_TOAST_ID);
-      const res = await loadLiveGameFromCloud(client, gameId, 8000);
-      if (res.status === "found") {
+    const ask = (c: LiveSyncConflict) => {
+      if (c.reason === "ended-elsewhere") return setClash({ kind: "ended" });
+      const mine = sync.getLocalSnapshot();
+      const base = sync.getSharedSnapshot();
+      setClash({
+        kind: "changed",
+        lines: mine && c.remoteState ? summarizeLiveGameDiff(mine, c.remoteState) : [],
+        canJoin: !!(mine && base && c.remoteState && joinLiveGames(base, mine, c.remoteState)),
+      });
+    };
+    sync.setConflictHandler((c: LiveSyncConflict) => {
+      // Nothing here to lose, and nobody halfway through a pop-up: catch up.
+      if (!c.idle || c.reason === "ended-elsewhere" || document.querySelector("[role=dialog]")) return ask(c);
+      void loadLiveGameFromCloud(createSupabaseBrowserClient(), gameId, 8000).then((res) => {
+        if (res.status !== "found" || !sync.isIdleClash()) return ask({ ...c, idle: false });
         adoptRef.current(res.row);
-        toast.success("Loaded the latest version from the cloud");
-      } else if (res.status === "none") {
-        toast.error("There's no cloud copy to load. It was ended on another device.");
-      } else {
-        toast.error("Couldn't reach the cloud. Try again in a moment.");
-      }
-    };
-    const prompt = (c: LiveSyncConflict) => {
-      if (c.reason === "changed-elsewhere") {
-        // Backlog B5 part 2: say what's actually different, not just that
-        // something is, so the choice isn't a guess. Best effort — a
-        // snapshot that failed to fetch, or that happens to match, just
-        // falls back to the plain description.
-        const local = sync.getLocalSnapshot();
-        const diff = local && c.remoteState ? summarizeLiveGameDiff(local, c.remoteState) : [];
-        const description =
-          diff.length > 0
-            ? `Different here vs the other device: ${diff.map((d) => `${d.player} (${d.detail})`).join("; ")}.`
-            : "Load the latest version, or keep this screen's version and overwrite the cloud copy.";
-        toast.warning("This game was updated on another device", {
-          id: CONFLICT_TOAST_ID,
-          duration: Infinity,
-          description,
-          action: { label: "Load latest", onClick: () => void loadLatest() },
-          cancel: { label: "Keep mine", onClick: () => sync.resolveKeepLocal() },
-        });
-      } else {
-        toast.warning("This game was ended on another device", {
-          id: CONFLICT_TOAST_ID,
-          duration: Infinity,
-          description:
-            "Keep saving here to bring it back, or carry on with a copy on this device only.",
-          action: { label: "Keep saving", onClick: () => sync.resolveKeepLocal() },
-          cancel: { label: "Not now", onClick: () => {} },
-        });
-      }
-    };
-    sync.setConflictHandler(prompt);
-    return () => {
-      sync.setConflictHandler(null);
-      toast.dismiss(CONFLICT_TOAST_ID);
-    };
+        toast.success("Up to date with your other phone");
+      });
+    });
+    return () => sync.setConflictHandler(null);
   }, [gameId, sync]);
 
+  /** The other phone's table, as it is now. Says so if it can't be had. */
+  const fetchTheirs = async () => {
+    const res = await loadLiveGameFromCloud(createSupabaseBrowserClient(), gameId, 8000);
+    if (res.status === "found") return res.row;
+    if (res.status === "none") setClash({ kind: "ended" });
+    else toast.error("No signal just now. Nothing's changed, so try again in a moment.");
+    return null;
+  };
+  const takeTheirs = async () => {
+    const row = await fetchTheirs();
+    if (!row) return;
+    adoptRef.current(row);
+    setClash(null);
+    toast.success("Using the other phone's table");
+  };
+  const keepBoth = async () => {
+    const row = await fetchTheirs();
+    if (!row) return;
+    // Worked out again: either phone may have moved on while this was open.
+    const mine = sync.getLocalSnapshot();
+    const base = sync.getSharedSnapshot();
+    const state = mine && base ? joinLiveGames(base, mine, row.state) : null;
+    if (!state) {
+      setClash({ kind: "changed", lines: mine ? summarizeLiveGameDiff(mine, row.state) : [], canJoin: false });
+      return;
+    }
+    adoptRef.current({ ...row, state }, row.state);
+    setClash(null);
+    toast.success("Both phones' changes are in");
+  };
+
+  const searchParams = useSearchParams();
   if (boot.phase === "loading") return <LoadingSession />;
-  if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} />;
-  // A tournament has a table of its own, on the same saving and syncing.
+  if (boot.phase === "finished") return <FinishedGameScreen gameId={gameId} points={boot.points} />;
+  // Points and tournament nights have tables of their own, on the same saving and syncing.
+  const stack = boot.snapshot ? null : stackFromParam(searchParams.get("points"));
+  const points = boot.snapshot ? boot.snapshot.points : stack ? startPoints(stack, searchParams.getAll("players")) : null;
   const cup = boot.snapshot ? boot.snapshot.tournament : decodeTournamentParam(tournamentParam);
-  if (cup) return <TournamentBoard key={boot.key} gameId={gameId} setup={cup} restored={boot.snapshot} sync={sync} />;
   return (
-    <LiveGameBoard
-      key={boot.key}
-      gameId={gameId}
-      restored={boot.snapshot}
-      sync={sync}
-    />
+    <>
+      {cup ? (
+        <TournamentBoard key={`t${boot.key}`} gameId={gameId} setup={cup} restored={boot.snapshot} sync={sync} />
+      ) : points ? (
+        <PointsBoard key={`p${boot.key}`} gameId={gameId} setup={points} restored={boot.snapshot} sync={sync} />
+      ) : (
+        <LiveGameBoard key={boot.key} gameId={gameId} restored={boot.snapshot} sync={sync} />
+      )}
+      <AnimatePresence>
+        {clash && (
+          <ClashSheet
+            key={clash.kind}
+            clash={clash}
+            onJoin={keepBoth}
+            onKeepMine={() => {
+              sync.resolveKeepLocal();
+              setClash(null);
+            }}
+            onTakeTheirs={takeTheirs}
+            onClose={() => setClash(null)}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }

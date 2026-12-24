@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildScheduleLevels,
+  followingLevel,
+  generateStepLevels,
   defaultCustomLevels,
   MAX_LEVELS,
   catchUpSchedule,
@@ -10,6 +13,7 @@ import {
   nextIndex,
   nextPlayingIndex,
   normalizeLevels,
+  parseScheduleConfig,
   type BlindLevel,
 } from "./blind-schedule";
 
@@ -117,6 +121,47 @@ describe("catchUpSchedule", () => {
     const r = catchUpSchedule(levels, 0, 1, t0, now, 7);
     expect(r.endsAt).toBeGreaterThan(now);
     expect(r.endsAt - now).toBeLessThanOrEqual(7 * MIN);
+  });
+});
+
+describe("generateStepLevels", () => {
+  const pairs = (l: { sb: number; bb: number }[] | null) => l!.map((x) => [x.sb, x.bb]);
+  it("goes up by the starting blinds until the top", () => {
+    expect(pairs(generateStepLevels({ sb: 0.1, bb: 0.2, minutes: 20, capBb: 1 }))).toEqual([
+      [0.1, 0.2], [0.2, 0.4], [0.3, 0.6], [0.4, 0.8], [0.5, 1],
+    ]);
+  });
+  it("lands on a top that falls between two levels", () => {
+    expect(pairs(generateStepLevels({ sb: 0.1, bb: 0.2, minutes: 20, capBb: 0.5 }))).toEqual([
+      [0.1, 0.2], [0.2, 0.4], [0.25, 0.5],
+    ]);
+  });
+  it("copes with odd blinds, silly tops and bad ones", () => {
+    expect(pairs(generateStepLevels({ sb: 0.05, bb: 0.15, minutes: 20, capBb: 0.45 }))).toEqual([
+      [0.05, 0.15], [0.1, 0.3], [0.15, 0.45],
+    ]);
+    expect(generateStepLevels({ sb: 0.1, bb: 0.2, minutes: 20, capBb: NaN })).toHaveLength(1);
+    expect(generateStepLevels({ sb: 0.1, bb: 0.2, minutes: 20, capBb: 0.1 })).toHaveLength(1);
+    expect(generateStepLevels({ sb: 0.1, bb: 0.2, minutes: 20, capBb: 1e9 })).toHaveLength(MAX_LEVELS);
+    expect(generateStepLevels({ sb: 0, bb: 0.2, minutes: 20, capBb: 1 })).toBeNull();
+  });
+  it("is remembered and rebuilt", () => {
+    const cfg = { mode: "step", sb: 0.1, bb: 0.2, minutes: 20, capBb: 1 };
+    expect(parseScheduleConfig(cfg)).toEqual(cfg);
+    expect(buildScheduleLevels(parseScheduleConfig(cfg)!)).toHaveLength(5);
+  });
+});
+
+describe("followingLevel", () => {
+  it("carries on a steady climb, ignoring breaks", () => {
+    const l = defaultCustomLevels(30);
+    expect(followingLevel([...l, { sb: 0.5, bb: 1, minutes: 10, isBreak: true }])).toEqual({ sb: 0.6, bb: 1.2, minutes: 30 });
+  });
+  it("otherwise doubles", () => {
+    const at = (sb: number) => ({ sb, bb: sb * 2, minutes: 15 });
+    expect(followingLevel([at(0.1), at(0.2), at(0.4)])).toEqual({ sb: 0.8, bb: 1.6, minutes: 15 });
+    expect(followingLevel([at(0.1), at(0.2)])?.sb).toBe(0.4);
+    expect(followingLevel([])).toBeNull();
   });
 });
 

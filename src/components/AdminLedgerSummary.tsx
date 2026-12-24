@@ -59,7 +59,6 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
   // someone may have paid since.
   const [totals, setTotals] = useRemembered<Totals | null>("open balances", null);
   const [checked, setChecked] = useState(false);
-  const [targetGameId, setTargetGameId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +72,6 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       if (cancelled) return;
       if (!admin) {
         setTotals(null);
-        setTargetGameId(null);
         return;
       }
       const [settlements, finalGames] = await Promise.all([
@@ -85,15 +83,6 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
       if (cancelled) return;
       setTotals(totalsFromLedger(ledger));
       setChecked(true);
-
-      const unsettledIds = new Set<string>();
-      ledger.forEach((entry) => {
-        entry.unsettled.forEach((s) => {
-          unsettledIds.add(s.gameId);
-        });
-      });
-      const targetGame = finalGames.find((g) => unsettledIds.has(g.id));
-      setTargetGameId(targetGame?.id ?? null);
     };
 
     // Couldn't check: show nothing rather than "everyone still owes you".
@@ -114,7 +103,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
 
   return (
     <Link
-      href={targetGameId ? `/games/history/${targetGameId}` : "/games"}
+      href={owedToYouPence > 0 ? "/admin/owed" : "/admin/payouts"}
       className="block rounded-2xl border border-cyan-400/30 bg-cyan-400/5 hover:border-cyan-400/60 hover:bg-cyan-400/10 backdrop-blur-xl p-4 mb-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -123,11 +112,9 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <Wallet size={18} className="text-cyan-400" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-black tracking-widest uppercase text-cyan-400/90">
-              Outstanding Settlements
-            </p>
+            <p className="text-lg font-black leading-tight tracking-tight">Still to settle</p>
             <p className={`text-sm text-white/60 ${hidden}`}>
-              {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} with open balances.
+              {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} to square up with
             </p>
           </div>
         </div>
@@ -137,7 +124,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft size={14} className="text-[#39FF14]" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
+                <p className="text-sm font-bold text-white/70">
                   They owe you
                 </p>
                 <p className="text-base md:text-lg font-black text-[#39FF14] tabular-nums">
@@ -153,7 +140,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowUpRight size={14} className="text-red-400" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
+                <p className="text-sm font-bold text-white/70">
                   You owe
                 </p>
                 <p className="text-base md:text-lg font-black text-red-400 tabular-nums">

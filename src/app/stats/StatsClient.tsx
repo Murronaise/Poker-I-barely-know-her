@@ -3,23 +3,17 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  TrendingUp,
   ChevronRight,
   Users,
-  Trophy,
-  Clock,
-  Flame,
-  Lock,
 } from "lucide-react";
-import { useEffect, useMemo, type CSSProperties, type ComponentType, type ReactNode } from "react";
+import PageTitle from "@/components/PageTitle";
+import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
-import CountUpNumber from "@/components/CountUpNumber";
 import StatTile from "@/components/StatTile";
 import PotBucket from "@/components/icons/PotBucket";
-import PotBucketFull from "@/components/icons/PotBucketFull";
 import BackLink from "@/components/BackLink";
 import { withGuests } from "@/lib/guests";
 import { seatsPicture } from "@/lib/pictures";
@@ -29,7 +23,7 @@ import { seatsPicture } from "@/lib/pictures";
 const PotChart = dynamic(() => import("./PotChart"), {
   ssr: false,
   loading: () => (
-    <div className="h-[260px] w-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
+    <div className="h-[260px] w-full flex items-center justify-center text-sm font-bold text-cyan-300/50">
       Counting the till…
     </div>
   ),
@@ -209,28 +203,13 @@ export default function StatsClient({
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
         <BackLink fallbackHref="/" fallbackLabel="Home" />
 
-        {/* Header: a vault-dial badge over the ledger title */}
-        <header className="flex items-center gap-3.5">
-          <div className="relative shrink-0 grid place-items-center w-14 h-14 md:w-16 md:h-16 rounded-full border border-cyan-400/40 bg-[radial-gradient(circle_at_32%_28%,rgba(34,211,238,0.28),rgba(14,17,23,0.92)_72%)] shadow-[0_0_26px_rgba(34,211,238,0.22),inset_0_0_14px_rgba(34,211,238,0.14)]">
-            <span aria-hidden className="absolute inset-[5px] rounded-full border border-dashed border-cyan-300/30" />
-            {/* Dial notches at 12, 3, 6 and 9 o'clock */}
-            <span aria-hidden className="absolute top-[3px] left-1/2 -translate-x-1/2 w-0.5 h-1.5 rounded-full bg-cyan-300/70" />
-            <span aria-hidden className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-0.5 h-1.5 rounded-full bg-cyan-300/40" />
-            <span aria-hidden className="absolute left-[3px] top-1/2 -translate-y-1/2 h-0.5 w-1.5 rounded-full bg-cyan-300/40" />
-            <span aria-hidden className="absolute right-[3px] top-1/2 -translate-y-1/2 h-0.5 w-1.5 rounded-full bg-cyan-300/40" />
-            <PotBucket className="relative text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.6)]" size={24} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/70">
-              The Vault · Money Ledger
-            </p>
-            <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Pot Breakdown
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-1.5">
-              How much money has changed hands over {sessionCount} night{sessionCount === 1 ? "" : "s"}.
-            </p>
-          </div>
+        <header>
+          <PageTitle
+            picture="top-stats"
+            eyebrow="Follow the money"
+            title="Stats"
+            subtitle={`How much money has changed hands over ${sessionCount} night${sessionCount === 1 ? "" : "s"}.`}
+          />
         </header>
 
         {!loaded ? (
@@ -265,8 +244,7 @@ export default function StatsClient({
           <LedgerSheen />
           <div className="relative flex items-end justify-between mb-3 gap-3">
             <LedgerHeading
-              entry="01"
-              title="Pot Size Per Night"
+              title="Every pot so far"
               icon={<PotBucket size={15} className="text-cyan-300" aria-hidden="true" />}
               subtitle={
                 <>
@@ -278,7 +256,7 @@ export default function StatsClient({
             />
             <Link
               href="/games"
-              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold tracking-wider uppercase text-white/65 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
             >
               All nights
               <ChevronRight size={12} aria-hidden="true" />
@@ -295,7 +273,7 @@ export default function StatsClient({
               an edge fade plus a "Swipe →" pill until the end is reached. */}
           <PotChart data={chartData} meta={chartMeta} multiYear={multiYear} biggestId={biggestGame?.id} />
           {/* Legend: what the two chip colours mean */}
-          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs font-bold tracking-wider uppercase text-white/60">
+          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-white/70">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]" />
               One night&apos;s pot
@@ -307,102 +285,66 @@ export default function StatsClient({
           </div>
         </section>
 
-        {/* Highlights row */}
-        <div className="grid grid-cols-2 gap-2 md:gap-3">
-          <StatTile
-            label="Biggest pot"
-            value={formatCurrency(biggestGame.totalPot)}
-            caption={`${biggestGame.date}, ${withGuests(biggestGame).players.length} players`}
-            picture="summit"
-            hue="orange"
-            href={`/games/history/${biggestGame.id}`}
-          />
-          <StatTile
-            label="Smallest pot"
-            value={formatCurrency(smallestGame.totalPot)}
-            caption={`${smallestGame.date}, ${withGuests(smallestGame).players.length} players`}
-            picture="moth"
-            hue="slate"
-            href={`/games/history/${smallestGame.id}`}
-          />
-        </div>
-
-        {/* Hall of Records (F9): biggest pot, longest game, biggest single-night win,
-            drawn as a row of safe-deposit boxes */}
-        <section
-          aria-label="Hall of Records"
-          className={`${LEDGER_CARD} rise-in p-4 md:p-5`}
-          style={{ "--rise-delay": "140ms" } as CSSProperties}
-        >
-          <LedgerSheen />
-          <div className="relative mb-4">
-            <LedgerHeading
-              entry="02"
-              title="Hall of Records"
-              icon={<Trophy size={15} className="text-yellow-400" aria-hidden="true" />}
-              subtitle="The all-time records, locked in the vault."
-            />
-          </div>
-          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <RecordBox
-              box="01"
-              color="#fb923c"
-              label="Biggest Pot"
-              icon={PotBucketFull}
-              href={`/games/history/${biggestGame.id}`}
-              value={<CountUpNumber text={formatCurrency(biggestGame.totalPot)} />}
-              meta={biggestGame.date}
-            />
-
-            {longestGame ? (
-              <RecordBox
-                box="02"
-                color="#22d3ee"
-                label="Longest Night"
-                icon={Clock}
-                href={`/games/history/${longestGame.game.id}`}
-                value={longestGame.game.duration}
-                meta={longestGame.game.date}
-              />
-            ) : (
-              <RecordBox box="02" color="#22d3ee" label="Longest Night" icon={Clock} />
-            )}
-
-            {biggestSingleWin ? (
-              <RecordBox
-                box="03"
-                color="#39FF14"
-                label="Biggest Single-Night Win"
-                icon={Flame}
+        <section aria-label="Record nights" className="rise-in" style={{ "--rise-delay": "140ms" } as CSSProperties}>
+          <h2 className="mb-2 mt-1 text-lg md:text-xl font-black tracking-tight leading-tight">Record nights</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+            {biggestSingleWin && biggestSingleWin.net > 0 && (
+              <StatTile
+                label="Best night"
+                value={formatCurrency(biggestSingleWin.net, true)}
+                caption={`${biggestSingleWin.player}, ${formatGameDate(biggestSingleWin.game.date)}`}
+                picture="horseshoe"
+                hue="green"
                 href={`/games/history/${biggestSingleWin.game.id}`}
-                value={<CountUpNumber text={formatCurrency(biggestSingleWin.net, true)} />}
-                meta={`${biggestSingleWin.player} · ${biggestSingleWin.game.date}`}
               />
-            ) : (
-              <RecordBox box="03" color="#39FF14" label="Biggest Single-Night Win" icon={Flame} />
             )}
+            {longestGame && (
+              <StatTile
+                label="Longest night"
+                value={longestGame.game.duration}
+                caption={formatGameDate(longestGame.game.date)}
+                picture="hourglass"
+                hue="blue"
+                href={`/games/history/${longestGame.game.id}`}
+              />
+            )}
+            <StatTile
+              label="Biggest pot"
+              value={formatCurrency(biggestGame.totalPot)}
+              caption={`${formatGameDate(biggestGame.date)}, ${withGuests(biggestGame).players.length} players`}
+              picture="summit"
+              hue="orange"
+              href={`/games/history/${biggestGame.id}`}
+            />
+            <StatTile
+              label="Smallest pot"
+              value={formatCurrency(smallestGame.totalPot)}
+              caption={`${formatGameDate(smallestGame.date)}, ${withGuests(smallestGame).players.length} players`}
+              picture="moth"
+              hue="slate"
+              href={`/games/history/${smallestGame.id}`}
+            />
           </div>
         </section>
 
         {/* Volume per player, as a ruled ledger with a double-underlined total */}
         <section
-          aria-label="Volume per player"
+          aria-label="Who's put the most in"
           className={`${LEDGER_CARD} rise-in`}
           style={{ "--rise-delay": "200ms" } as CSSProperties}
         >
           <LedgerSheen />
           <div className="relative flex items-end justify-between gap-3 px-4 md:px-5 pt-4 md:pt-5 pb-3">
             <LedgerHeading
-              entry="03"
-              title="Volume by Player"
+              title="Who's put the most in"
               icon={<Users size={15} className="text-yellow-400" aria-hidden="true" />}
-              subtitle="Lifetime buy-ins, biggest first."
+              subtitle="Every buy-in and rebuy, added up."
             />
           </div>
           {/* Column headings */}
           <div
             aria-hidden
-            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] font-mono text-xs font-bold tracking-[0.12em] uppercase text-cyan-200/50"
+            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] text-sm font-bold text-cyan-200/50"
           >
             <span>#</span>
             <span>Player</span>
@@ -435,7 +377,7 @@ export default function StatsClient({
                       <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#39FF14] transition-colors">
                         <span className="truncate">{p.name}</span>
                         {top ? (
-                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px font-mono text-xs font-bold tracking-wide uppercase text-[#39FF14]">
+                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px text-xs font-bold text-[#39FF14]">
                             High roller
                           </span>
                         ) : null}
@@ -466,7 +408,7 @@ export default function StatsClient({
           {/* Ledger total, accountant-style double underline */}
           <div className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-3 border-t border-cyan-400/25 bg-cyan-400/[0.04] rounded-b-2xl">
             <span aria-hidden className="font-mono text-xs text-cyan-300/60">Σ</span>
-            <span className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-white/60">
+            <span className="text-sm font-bold text-white/70">
               Total bought in
             </span>
             <span className="font-black text-sm md:text-base text-white tabular-nums text-right border-b-[3px] border-double border-cyan-300/70 pb-0.5">
@@ -476,15 +418,6 @@ export default function StatsClient({
           </div>
         </section>
 
-        {/* Footer hint: the torn-off end of the till roll */}
-        <div className="flex items-center gap-3 pt-1">
-          <span aria-hidden className="h-px flex-1 border-t border-dashed border-white/15" />
-          <span className="flex items-center gap-2 text-center font-mono text-xs text-white/60 font-bold tracking-wider uppercase">
-            <TrendingUp size={12} className="shrink-0 text-[#39FF14]/60" aria-hidden="true" />
-            Volume = sum of pot sizes across {sessionCount} {sessionCount === 1 ? "night" : "nights"}.
-          </span>
-          <span aria-hidden className="h-px flex-1 border-t border-dashed border-white/15" />
-        </div>
           </>
         )}
       </div>
@@ -507,24 +440,19 @@ function LedgerSheen() {
   );
 }
 
-/** Section heading: a numbered ledger-entry tag over an icon + title. */
+/** Section heading: an icon and a title. */
 function LedgerHeading({
-  entry,
   title,
   icon,
   subtitle,
 }: {
-  entry: string;
   title: string;
   icon: ReactNode;
   subtitle?: ReactNode;
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/60">
-        Ledger · {entry}
-      </p>
-      <h2 className="mt-1 flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase leading-tight">
+      <h2 className="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight leading-tight">
         <span className="grid place-items-center w-7 h-7 shrink-0 rounded-lg border border-white/10 bg-white/[0.04]">
           {icon}
         </span>
@@ -532,93 +460,5 @@ function LedgerHeading({
       </h2>
       {subtitle ? <p className="text-sm text-white/55 mt-1.5">{subtitle}</p> : null}
     </div>
-  );
-}
-
-/**
- * One Hall of Records entry, drawn as a safe-deposit box: a numbered plate,
- * corner rivets and a coloured dial. With an `href` it's an open box linking
- * to the game; without one it's a sealed box showing "—" (no record yet).
- */
-function RecordBox({
-  box,
-  color,
-  label,
-  icon: Icon,
-  href,
-  value,
-  meta,
-}: {
-  box: string;
-  color: string;
-  label: string;
-  icon: ComponentType<{ size?: number; className?: string }>;
-  href?: string;
-  value?: ReactNode;
-  meta?: ReactNode;
-}) {
-  const sealed = !href;
-  const body = (
-    <>
-      {/* Corner rivets */}
-      {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map((pos) => (
-        <span
-          key={pos}
-          aria-hidden
-          className={`absolute ${pos} w-1 h-1 rounded-full bg-white/20 shadow-[inset_0_0_1px_rgba(0,0,0,0.8)]`}
-        />
-      ))}
-      <div className="flex items-center justify-between gap-2">
-        <span className="rounded-md border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono text-xs font-bold tracking-[0.16em] text-white/60">
-          BOX {box}
-        </span>
-        <span
-          className="grid place-items-center w-8 h-8 rounded-full border bg-black/30 border-[color-mix(in_srgb,var(--box)_45%,transparent)] shadow-[0_0_12px_color-mix(in_srgb,var(--box)_25%,transparent)]"
-        >
-          {sealed ? (
-            <Lock size={13} className="text-white/50" aria-hidden="true" />
-          ) : (
-            <Icon size={14} className="text-[var(--box)]" aria-hidden="true" />
-          )}
-        </span>
-      </div>
-      <span className="mt-3 text-xs font-bold tracking-widest uppercase text-white/60">{label}</span>
-      {sealed ? (
-        <span className="text-2xl font-black text-white/25 leading-tight">—</span>
-      ) : (
-        <span className="text-2xl font-black tabular-nums leading-tight text-[var(--box)] [text-shadow:0_0_16px_color-mix(in_srgb,var(--box)_45%,transparent)]">
-          {value}
-        </span>
-      )}
-      <span className="mt-2 pt-2 border-t border-dashed border-white/10 flex items-center justify-between gap-2 text-xs text-white/55 group-hover:text-white/65 transition-colors">
-        <span className="truncate">{sealed ? "Sealed · no record yet" : meta}</span>
-        {sealed ? null : (
-          <ChevronRight
-            size={13}
-            className="shrink-0 text-white/50 group-hover:text-[var(--box)] group-hover:translate-x-0.5 transition-[color,transform]"
-            aria-hidden="true"
-          />
-        )}
-      </span>
-    </>
-  );
-  const shell =
-    "relative rounded-xl px-4 pt-3.5 pb-3 flex flex-col bg-[linear-gradient(160deg,rgba(255,255,255,0.05),rgba(0,0,0,0.25))]";
-  const style = { "--box": color } as CSSProperties;
-  if (sealed) {
-    return (
-      <div className={`${shell} border border-dashed border-white/15 opacity-80`} style={style}>
-        {body}
-      </div>
-    );
-  }
-  return (
-    <Link
-      href={href}
-      className={`${shell} group border border-[color-mix(in_srgb,var(--box)_28%,transparent)] hover:border-[color-mix(in_srgb,var(--box)_65%,transparent)] hover:shadow-[0_0_20px_color-mix(in_srgb,var(--box)_30%,transparent)] focus-visible:border-[color-mix(in_srgb,var(--box)_65%,transparent)] transition-[border-color,box-shadow]`}
-      style={style}
-    >
-      {body}
-    </Link>
   );
 }

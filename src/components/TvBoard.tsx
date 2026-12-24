@@ -3,16 +3,21 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "lucide-react";
+import Picture from "@/components/Picture";
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { newestFirst } from "@/lib/live-game-store";
-import { spectatorTimeLeft, summarizeSnapshot, useLiveGameFeed } from "@/lib/live-spectator";
+import { spectatorTimeLeft, summarizeSnapshot,
+  amountWords, useLiveGameFeed } from "@/lib/live-spectator";
+import { type NightResult } from "@/lib/night-result";
+import { wonWords } from "@/lib/winner-words";
+import { useNightResult } from "@/lib/use-night-result";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { clockTime } from "@/lib/format";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
 // the latest events, readable from across the room. Landscape first; stacks
@@ -24,7 +29,6 @@ import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
 //   * /games/<id>/tv                 signed-in players and the admin, via the
 //     normal spectator feed (Realtime + slow poll)
 
-const money = (n: number) => formatMoney(n);
 /** Whole pounds without the ".00": the TV column is narrow and read from across a room. */
 const trimPennies = (text: string) => text.replace(/\.00\b/g, "");
 
@@ -33,9 +37,6 @@ const clock = (seconds: number) => {
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
-
-const hhmm = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 // Same cues the spectator board plays for what the host just did.
 const EVENT_CUES: Partial<Record<string, SoundCue>> = {
@@ -146,6 +147,29 @@ function Message({ title, body }: { title: string; body: string }) {
             <h1 className="text-[min(6vw,9vh)] font-black tracking-widest uppercase leading-tight">{title}</h1>
             <p className="text-[min(2.6vw,4vh)] text-white/65 max-w-[26ch] sm:max-w-[40ch] leading-snug">{body}</p>
           </div>
+        </div>
+      </div>
+    </Stage>
+  );
+}
+
+/** The last thing on the screen: who won. */
+function Winner({ result }: { result: NightResult }) {
+  return (
+    <Stage>
+      <div className="flex flex-1 min-h-0 flex-col items-center justify-center gap-[2.5vh] px-[5vw] text-center landscape:flex-row landscape:gap-[4vw] landscape:text-left">
+        <span className="rise-in relative block h-[min(46vw,40vh)] w-[min(46vw,40vh)] shrink-0 landscape:h-[min(30vw,56vh)] landscape:w-[min(30vw,56vh)]">
+          <span aria-hidden className="absolute -inset-[20%] bg-[radial-gradient(circle,_rgba(250,204,21,0.22)_0%,_transparent_65%)]" />
+          <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2vh_4vh_rgba(0,0,0,0.6)]" />
+        </span>
+        <div className="rise-in min-w-0" style={{ ["--rise-delay" as string]: "120ms" }}>
+          <h1 className="text-balance text-[min(9vw,13vh)] font-black leading-[1.05] tracking-tight landscape:text-[min(6.5vw,13vh)]">
+            {wonWords(result.winners)}
+          </h1>
+          <p className="mt-[2vh] text-[min(12vw,15vh)] font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_30px_rgba(57,255,20,0.4)] landscape:text-[min(8vw,15vh)]">
+            {result.won}
+          </p>
+          <p className="mt-[3vh] text-[min(4vw,3.6vh)] text-white/65">Everyone&apos;s results are in the app.</p>
         </div>
       </div>
     </Stage>
@@ -270,6 +294,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   useTvSounds(snapshot?.events, time?.seconds ?? null, time?.running ?? false);
   // The felt the host picked.
   useWearLook(snapshot ? snapshot.look : null);
+  const result = useNightResult(gameId, feed.status === "ended");
 
   if (feed.status === "loading") return <Message title="Finding the table…" body="One moment." />;
   if (feed.status === "bad-link")
@@ -287,13 +312,19 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
       />
     );
   if (feed.status === "ended")
-    return <Message title="Game over" body="The host has ended this game. The final results are in the app." />;
+    return result ? (
+      <Winner result={result} />
+    ) : (
+      <Message title="Game over" body="The host has ended this game. The final results are in the app." />
+    );
   if (feed.status === "missing")
     return <Message title="No live game" body="This game isn't running right now. It may not have started yet." />;
   if (feed.status === "error" || !snapshot || !time)
     return <Message title="Can't reach the table" body="It'll keep trying. Check the connection." />;
 
   const summary = summarizeSnapshot(snapshot);
+  const money = amountWords(snapshot);
+  const potName = snapshot.points ? "Chips" : "Pot";
   const potText = trimPennies(money(summary.pot));
   const { seconds, running } = time;
   const maxTime = snapshot.timer.maxTime || 1;
@@ -331,7 +362,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
-    { key: "pot", text: `Pot ${money(summary.pot)}`, tone: "text-cyan-300" },
+    { key: "pot", text: `${potName} ${money(summary.pot)}`, tone: "text-cyan-300" },
     ...events.slice(0, 4).map((ev) => ({ key: `ev-${ev.id}`, text: ev.label, tone: eventColor(ev.type) })),
   ];
 
@@ -345,7 +376,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           </h1>
           {summary.startedAtMs && (
             <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold tracking-widest uppercase text-white/60 tabular-nums">
-              Started {hhmm(summary.startedAtMs)}
+              Started {clockTime(summary.startedAtMs)}
             </span>
           )}
         </div>
@@ -451,7 +482,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 ),
                 tone: "",
               },
-              { label: "Pot", icon: Wallet, value: potText, tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
+              { label: potName, icon: Wallet, value: potText, tone: "text-cyan-300 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" },
             ].map((s, i) => (
               <motion.div
                 key={s.label}
@@ -523,7 +554,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                       {ev.type === "level" ? ev.label : trimPennies(ev.label)}
                     </p>
                     <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/60"}`}>
-                      {Number.isFinite(ts) ? hhmm(ts) : ""}
+                      {clockTime(ts)}
                     </span>
                   </motion.li>
                 );

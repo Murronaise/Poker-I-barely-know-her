@@ -47,8 +47,14 @@ describe("workOutNextGame", () => {
     rsvps: [vote("sat", "b"), vote("sat", "a", "yes", "host"), vote("fri", "a", "no")],
     lockedDates: [],
     voters: [person("b", "Zed"), person("a", "Amy"), person("host", "Hal")],
+    lastPointsNight: "",
   };
   const today = { todayIso: "2026-12-23" };
+
+  it("counts a points night as played", () => {
+    const next = workOutNextGame({ ...data, lockedDates: ["2027-01-01", "2027-01-02"], lastPointsNight: "2027-01-01" }, { userId: null, todayIso: "2027-01-01" });
+    expect(next).toMatchObject({ kind: "confirmed", dateIso: "2027-01-02" });
+  });
 
   it("shows the night in front, with faces in name order and nothing of my own while signed out", () => {
     const next = workOutNextGame(data, { userId: null, ...today });

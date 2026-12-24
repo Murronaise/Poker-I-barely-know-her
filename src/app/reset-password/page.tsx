@@ -14,6 +14,7 @@ import {
   type DoorTone,
 } from "@/app/(auth)/_components/ClubDoor";
 import { validatePassword } from "@/lib/validation";
+import { plainError } from "@/lib/plain-error";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -105,7 +106,7 @@ export default function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(updateError.message || "Could not update password.");
+        setError(plainError(updateError, "Couldn't change your password. Try again in a minute."));
         setLoading(false);
         return;
       }
@@ -120,7 +121,7 @@ export default function ResetPasswordPage() {
       setLoading(false);
       setTimeout(() => router.push("/login?message=password-updated"), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(plainError(err, "Couldn't change your password. Try again in a minute."));
       setLoading(false);
     }
   };
@@ -141,7 +142,7 @@ export default function ResetPasswordPage() {
       backHref="/login"
       backLabel="Back to log in"
       plaque={door.plaque}
-      title="New Password"
+      title="New password"
       subtitle="Choose a strong new password"
       emblem={door.emblem}
       tone={door.tone}
@@ -155,14 +156,14 @@ export default function ResetPasswordPage() {
             expired or was already used). Request a new link to continue.
           </p>
           <Link href="/forgot-password" className={`${doorPrimaryClass} !mt-5`}>
-            Request New Link
+            Ask for a new link
           </Link>
         </div>
       ) : done ? (
         <div className="space-y-2 text-center py-2">
           <div className="inline-flex items-center gap-2 text-[#39FF14]">
             <CheckCircle size={18} aria-hidden="true" />
-            <span className="text-sm font-black uppercase tracking-wider">All set</span>
+            <span className="text-sm font-black">All set</span>
           </div>
           <p className="text-white/70 text-sm">
             Password updated. Redirecting to login…
@@ -174,7 +175,7 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
             <label htmlFor="reset-password-new" className={doorLabelClass}>
-              New Password
+              New password
             </label>
             <input
               id="reset-password-new"
@@ -190,7 +191,7 @@ export default function ResetPasswordPage() {
 
           <div>
             <label htmlFor="reset-password-confirm" className={doorLabelClass}>
-              Confirm Password
+              Type it again
             </label>
             <input
               id="reset-password-confirm"
@@ -212,7 +213,7 @@ export default function ResetPasswordPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-            {loading ? "Updating..." : "Update Password"}
+            {loading ? "Saving..." : "Save new password"}
           </button>
         </form>
       )}

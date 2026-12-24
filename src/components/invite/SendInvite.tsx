@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Check, Copy, MessageCircle, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { whatsappShareUrl } from "@/lib/calendar-share";
+import { plainError } from "@/lib/plain-error";
 
 export type SentInvite = { playerName: string; url: string; message: string; expiresAt: string };
 
@@ -34,7 +35,7 @@ export function useSendInvite() {
       });
       const json = (await res.json().catch(() => null)) as (SentInvite & { ok?: boolean; error?: string }) | null;
       if (!res.ok || !json?.ok) {
-        toast.error(json?.error ?? "Couldn't make the link. Try again in a minute.");
+        toast.error(plainError(json?.error, "Couldn't make the link. Try again in a minute."));
         return null;
       }
       setSent(json);

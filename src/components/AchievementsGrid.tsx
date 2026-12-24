@@ -50,8 +50,8 @@ export default function AchievementsGrid({
         <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
           <Award size={14} className="text-yellow-400" />
         </div>
-        <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Achievements</h2>
-        <span className="text-xs font-bold tracking-widest uppercase text-white/60 ml-1 tabular-nums">
+        <h2 className="text-lg md:text-xl font-black tracking-tight">Achievements</h2>
+        <span className="text-sm font-bold text-white/70 ml-1 tabular-nums">
           {earned} / {badges.length}
         </span>
       </div>
@@ -86,7 +86,7 @@ export default function AchievementsGrid({
           type="button"
           onClick={() => setShowAll((v) => !v)}
           aria-expanded={showAll}
-          className="sm:hidden mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-black/20 text-xs font-black tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+          className="sm:hidden mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-black/20 text-sm font-black text-white/60 hover:text-[#39FF14] transition-colors"
         >
           {showAll ? "Show fewer" : `Show all ${badges.length}`}
         </button>

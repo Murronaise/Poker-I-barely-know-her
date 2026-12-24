@@ -23,7 +23,7 @@ function noteFor(nights: number, link: InviteRow | null, now: Date): string {
 export default async function AdminInvitesPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect("/");
+  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/invites");
 
   const now = new Date();
   const people = await loadAppPeople(sb, createSupabaseServiceClient()).catch((err) => {
@@ -59,7 +59,7 @@ export default async function AdminInvitesPage() {
             <div className="shrink-0 rounded-xl border border-cyan-400/25 bg-cyan-400/10 p-2.5">
               <Send className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-3xl md:text-4xl font-black uppercase leading-none tracking-tight">Invites</h1>
+            <h1 className="text-3xl md:text-4xl font-black leading-none tracking-tight">Invites</h1>
           </div>
           <p className="mt-3 text-base text-white/65">Send someone their own way in. They tap it once and they&apos;re in.</p>
         </header>

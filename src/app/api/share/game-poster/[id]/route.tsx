@@ -9,6 +9,7 @@ import { boxGlow, circleGlow } from "@/lib/soft-glow";
 import { supabase } from "@/lib/supabase";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { computeStoryOfTheNight, hasStory, type StoryOfTheNight as StoryData } from "@/lib/story-of-night";
+import { howManyTimes } from "@/lib/story-words";
 
 // Results poster for the group chat after a game (shared by the admin's
 // "Share results on WhatsApp" button on /games/history/<id>):
@@ -366,7 +367,7 @@ function StoryOfTheNight({ story }: { story: StoryData }) {
         key="most-rebuys"
         parts={[
           { text: player, bold: true, color: C.text },
-          { text: `rebought the most — ${rebuys}×` },
+          { text: `rebought the most: ${howManyTimes(rebuys).toLowerCase()}` },
         ]}
       />,
     );

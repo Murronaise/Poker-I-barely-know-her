@@ -24,6 +24,7 @@ import JSZip from "jszip";
 export const BACKUP_TABLES = [
   "games",
   "game_players",
+  "points_nights",
   "players",
   "users",
   "game_settlements",
@@ -51,6 +52,7 @@ export type BackupTable = (typeof BACKUP_TABLES)[number];
 const ORDER_BY: Record<BackupTable, string[]> = {
   games: ["id"],
   game_players: ["game_id", "player_name"],
+  points_nights: ["id"],
   players: ["name"],
   users: ["user_id"],
   game_settlements: ["game_id", "player_key"],

@@ -1,6 +1,6 @@
 "use client";
 
-// Auto-surfacing banner that links to the quarterly "Season Wrap" (backlog
+// Auto-surfacing banner that links to the quarterly "Season wrap" (backlog
 // F10) — same component family as YearlyRecapBanner.tsx, just scoped to a
 // quarter instead of a year, and dismissible once opened instead of showing
 // on a fixed calendar window.
@@ -21,8 +21,8 @@ import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";
 import { hideIfWrapOpened, isWrapOpened } from "@/lib/wrap-opened";
 import InlineScript from "@/components/InlineScript";
 
-export default function QuarterWrapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
-  const season = useMemo(() => mostRecentFinishedQuarter(games, new Date()), [games]);
+export default function QuarterWrapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
+  const season = useMemo(() => mostRecentFinishedQuarter(games, now), [games, now]);
 
   // localStorage only exists client-side: treat it as "not opened" for the
   // server render and the first (hydrating) client render (both match, no
@@ -42,11 +42,11 @@ export default function QuarterWrapBanner({ games = historicalGames }: { games?:
       >
         <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
         <span className="flex-1 min-w-0 text-sm font-bold truncate">
-          <span className="text-yellow-400/90">Season Wrap</span>
+          <span className="text-yellow-400/90">Season wrap</span>
           <span className="text-white/50"> · </span>
           {season.label} in Poker
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
+        <span className="inline-flex items-center gap-1 text-sm font-black text-yellow-400 shrink-0">
           Open
           <ArrowRight size={11} />
         </span>

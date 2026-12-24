@@ -7,12 +7,14 @@
 // Not logged in? The answer is kept on this phone and saved once they've
 // logged in, exactly as it is on the polls page (see signed-out-vote.ts).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { formatStartTime } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 import AddedForYou from "@/components/AddedForYou";
 import { Skeleton } from "@/components/Skeleton";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,6 +24,7 @@ import { saveRsvp, voteSavedMessage, whoWillBeTold } from "@/lib/rsvp-client";
 import { saveSignedOutVote, signedOutVotePath } from "@/lib/signed-out-vote";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "@/components/home/console-kit";
 import { DateStub, nightPart, VoterStack } from "@/components/home/night-bits";
+import { lastHeight, remember } from "@/components/home/KeepSpace";
 import { SignedInUserProvider, useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { useNextGame } from "@/components/home/use-next-game";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
@@ -103,10 +106,23 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
     if (signedOut) router.prefetch("/login");
   }, [signedOut, router]);
 
+  // The card's height depends on what's in it, so hold as much room as last time.
+  const card = useRef<HTMLElement>(null);
+  const [room] = useState(() => (keepWhenEmpty ? lastHeight("next-game") : 0));
+  useEffect(() => {
+    const el = card.current;
+    if (!keepWhenEmpty || !el) return;
+    const watcher = new ResizeObserver(() => {
+      if (el.offsetHeight) remember("next-game", el.offsetHeight);
+    });
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, [keepWhenEmpty, loading]);
+
   if (loading) {
     // Only holds its place where the card is always there; elsewhere it would
     // push the page down and then vanish.
-    return keepWhenEmpty ? <Skeleton className={`h-[232px] w-full rounded-2xl ${className}`} /> : null;
+    return keepWhenEmpty ? <Skeleton style={{ height: room || 286 }} className={`w-full rounded-2xl ${className}`} /> : null;
   }
   if (!next && !keepWhenEmpty) return null;
 
@@ -142,15 +158,15 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       if (error) throw error;
       const existing: Rsvp | undefined = (data as Rsvp[])[0];
       if ((existing?.response ?? null) !== after || existing?.added_by) {
-        await saveRsvp(sb, { existing, pollId: night.poll_id, optionId: night.id, userId: user.id, response: after });
+        await saveRsvp(sb, { pollId: night.poll_id, optionId: night.id, userId: user.id, response: after });
         void refreshNextGameSafely();
       }
       const pulledOut = existing?.response === "yes" && after !== "yes";
       const description = await whoWillBeTold(sb, user.id, pulledOut ? [night] : []);
       toast.success(voteSavedMessage(after, night.game_date), { description });
       reload();
-    } catch {
-      toast.error("Couldn't save your answer. Try again.");
+    } catch (err) {
+      toast.error(plainError(err, "Couldn't save your answer. Try again."));
       setTapped(null);
     } finally {
       setBusy(false);
@@ -158,7 +174,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
   };
 
   const yes = next?.kind === "confirmed" ? next.yes : (leader?.yes ?? 0);
-  const time = night?.start_time.slice(0, 5);
+  const time = formatStartTime(night?.start_time);
   const title = !next
     ? "Nothing planned yet"
     : night
@@ -173,13 +189,14 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         ? `${yes} in`
         : "Nobody's said yes yet"
       : !leader
-        ? "No votes yet. Be the first."
+        ? "Nobody's in yet. Be the first."
         : night
           ? `${yes} in so far`
           : `${yes} in for each`;
 
   return (
     <section
+      ref={card}
       id={id}
       aria-label="Next game"
       className={`${CONSOLE_PANEL} scroll-mt-20 p-4 pl-5 md:p-5 md:pl-6 ${next ? SHELL[tone] : "border-white/12 bg-white/5"} ${className}`}
@@ -188,7 +205,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       <div className="flex items-center justify-between gap-3">
         <ConsoleTag tone={next ? tone : "grey"}>Next game</ConsoleTag>
         {next && (
-          <span className="font-mono text-xs font-bold tracking-wide text-white/75">
+          <span className="text-sm font-bold text-white/75">
             {next.kind === "confirmed" ? next.countdown : "Not locked in yet"}
           </span>
         )}

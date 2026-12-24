@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Add Player",
+  title: "Add a player",
 };
 
 // Server-side gate: only admins can add players to the shared roster (the
@@ -21,10 +21,10 @@ export default async function NewPlayerLayout({
   } = await sb.auth.getUser();
 
   if (!user) {
-    redirect("/login?message=login-required");
+    redirect("/login?message=login-required&next=/players/new");
   }
   if (!(await isAdminDb(sb, user.email))) {
-    redirect("/players?message=Admin+access+required.");
+    redirect("/players");
   }
 
   return <>{children}</>;

@@ -25,6 +25,7 @@ import {
   decodeScheduleParam,
   isOnBreak,
   levelAt,
+  followingLevel,
   nextPlayingIndex,
   stepLabel,
   type BlindScheduleState,
@@ -41,7 +42,7 @@ export function useBlindScheduleTimer(params: {
   initialMinutes: number;
   addEvent: (ev: Omit<GameEvent, "id" | "ts">, ts?: Date) => number;
   showUndoBanner: (message: string, onUndo: () => void) => void;
-  /** How to write a blind: pounds, unless it's a tournament, where they're chips. */
+  /** How to write a blind: pounds, unless the night is played in chips. */
   blindWords?: (n: number) => string;
 }) {
   const { restored, scheduleParam, sbQuery, bbQuery, initialMinutes, addEvent, showUndoBanner, blindWords = formatMoney } = params;
@@ -150,7 +151,7 @@ export function useBlindScheduleTimer(params: {
     if (r.steps.length === 0) {
       // The schedule has run out: the level on the table (blinds and length
       // as they are now) just goes round again. Nothing new to log.
-      toast(`Final level again — blinds stay ${blindWords(smallBlind)} / ${blindWords(bigBlind)}`, {
+      toast(`Final level again. Blinds stay ${blindWords(smallBlind)} / ${blindWords(bigBlind)}`, {
         duration: 6000,
       });
       return;
@@ -170,14 +171,14 @@ export function useBlindScheduleTimer(params: {
       const n = r.steps.length;
       toast.success(
         level.isBreak
-          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — on a break`
-          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — blinds now ${blinds}`,
+          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while you were away. It's break time`
+          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while you were away. Blinds now ${blinds}`,
         { duration: 8000 },
       );
     } else if (level.isBreak) {
-      toast.success(`Break — ${level.minutes} min`, { duration: 6000 });
+      toast.success(`Break time: ${level.minutes} ${level.minutes === 1 ? "minute" : "minutes"}`, { duration: 6000 });
     } else {
-      toast.success(`Level up — blinds now ${blinds}`);
+      toast.success(`Blinds up: ${blinds}`);
     }
   };
 
@@ -230,8 +231,8 @@ export function useBlindScheduleTimer(params: {
       const lateMin = Math.floor((t - endsAt) / 60_000);
       toast.warning(
         lateMin >= 1
-          ? `Blind level expired ${lateMin} min ago — bump the blinds!`
-          : "Blind level expired — bump the blinds!",
+          ? `That level ended ${lateMin} min ago. Put the blinds up!`
+          : "That's the level done. Put the blinds up!",
         { duration: 6000 },
       );
     };
@@ -274,7 +275,7 @@ export function useBlindScheduleTimer(params: {
     setBigBlind(nextBb);
     loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
-    toast.success(`Level up — blinds now ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
+    toast.success(`Blinds up: ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
     addEvent({
       type: "level",
       label: `Level ${blindLevel + 1} · ${blindWords(nextSb)}/${blindWords(nextBb)}`,
@@ -308,7 +309,8 @@ export function useBlindScheduleTimer(params: {
 
   // The manual override. With a schedule it pre-fills the next scheduled
   // playing level (skipping a break); applying it jumps the schedule there.
-  // Once the schedule has run out, or with none, it pre-fills 2x blinds.
+  // Once the schedule has run out, or with none, it pre-fills 2x blinds
+  // (or the next step, when the schedule was going up steadily).
   const openConfig = () => {
     const target = schedule ? nextPlayingIndex(schedule.levels, schedule.index) : null;
     if (schedule && target !== null && target < schedule.levels.length) {
@@ -318,8 +320,11 @@ export function useBlindScheduleTimer(params: {
       setEditTimerMinutes(l.minutes);
       setEditScheduleIndex(target);
     } else {
-      setEditSmallBlind(Number((smallBlind * 2).toFixed(2)));
-      setEditBigBlind(Number((bigBlind * 2).toFixed(2)));
+      // Past the end of a steady climb, carry on climbing rather than double.
+      const last = schedule && levelAt(schedule.levels, schedule.levels.length);
+      const next = last && last.sb === smallBlind && last.bb === bigBlind ? followingLevel(schedule.levels) : null;
+      setEditSmallBlind(next?.sb ?? Number((smallBlind * 2).toFixed(2)));
+      setEditBigBlind(next?.bb ?? Number((bigBlind * 2).toFixed(2)));
       setEditTimerMinutes(Math.round(maxTime / 60));
       setEditScheduleIndex(null);
     }
@@ -331,12 +336,16 @@ export function useBlindScheduleTimer(params: {
     const bb = parseFloat(editBigBlind as string) || 0;
     const tm = parseInt(editTimerMinutes as string) || 0;
 
+    if (sb <= 0) {
+      toast.error("Put in a small blind first.");
+      return;
+    }
     if (bb <= sb) {
-      toast.error("Big blind must be greater than the small blind.");
+      toast.error("The big blind needs to be more than the small one.");
       return;
     }
     if (tm < 1) {
-      toast.error("The level needs to last at least 1 minute.");
+      toast.error("The level needs to last at least a minute.");
       return;
     }
 
@@ -358,7 +367,7 @@ export function useBlindScheduleTimer(params: {
       });
     }
     setShowConfig(false);
-    toast.success(`Level advanced — now ${blindWords(sb)} / ${blindWords(bb)}`);
+    toast.success(`Blinds up: ${blindWords(sb)} / ${blindWords(bb)}`);
     addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${blindWords(sb)}/${blindWords(bb)}` });
   };
 

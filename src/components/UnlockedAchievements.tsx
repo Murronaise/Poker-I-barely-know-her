@@ -14,7 +14,6 @@ import { NEON } from "@/lib/neon";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
-import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
@@ -65,7 +64,7 @@ function UnlockCard({
           <PlayerAvatar name={player} avatarUrl={avatarUrl} size={26} className="shrink-0 rounded-full" />
           <span className="truncate">{player}</span>
         </div>
-        <p className="mt-1.5 text-lg leading-tight font-black uppercase break-words">{badge.name}</p>
+        <p className="mt-1.5 text-lg leading-tight font-black tracking-tight break-words">{badge.name}</p>
         <p className="mt-1 text-sm leading-snug text-pretty text-white/70">{badge.description}</p>
       </div>
     </motion.li>
@@ -95,11 +94,8 @@ export default function UnlockedAchievements({
       if (!cancelled) setAliases(map);
     });
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
-      .then(([remoteDeleted, saved]) => {
-        const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
-        return getEffectiveHistoricalGamesWith(deleted, saved);
-      })
-      .catch(() => getEffectiveHistoricalGamesWith(getDeletedGameIds()))
+      .then(([deleted, saved]) => getEffectiveHistoricalGamesWith(deleted, saved))
+      .catch(() => getEffectiveHistoricalGamesWith(new Set()))
       .then((list) => {
         if (!cancelled) setGames(list);
       });
@@ -161,9 +157,9 @@ export default function UnlockedAchievements({
         <div>
           <h2
             id="earned-tonight"
-            className="text-xl md:text-2xl font-black tracking-tight uppercase leading-none"
+            className="text-xl md:text-2xl font-black tracking-tight leading-none"
           >
-            Earned Tonight
+            Earned tonight
           </h2>
           <p className="text-white/60 mt-1 text-sm md:text-base">New achievements from this game.</p>
         </div>
@@ -200,7 +196,7 @@ export function EarnedThatNight({
     >
       <div className="flex items-center gap-2 mb-2.5">
         <Award size={14} className="text-yellow-400" aria-hidden="true" />
-        <h2 id="earned-that-night" className="text-xs font-black tracking-widest uppercase text-white/60">
+        <h2 id="earned-that-night" className="text-sm font-black text-white/70">
           Earned that night
         </h2>
       </div>
@@ -225,7 +221,7 @@ export function EarnedThatNight({
                     <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={20} className="shrink-0 rounded-full" />
                     <span className="truncate">{player}</span>
                   </span>
-                  <span className="block text-[13px] leading-[1.15] font-black tracking-[0.02em] uppercase">
+                  <span className="block text-[13px] leading-[1.15] font-black">
                     {badge.name}
                   </span>
                 </span>

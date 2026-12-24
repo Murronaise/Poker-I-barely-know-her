@@ -1,6 +1,7 @@
 import { ScrollText } from "lucide-react";
 import type { GameEvent } from "./types";
 import { eventState } from "./corrections";
+import { clockTime } from "@/lib/format";
 
 const COLOR: Partial<Record<GameEvent["type"], string>> = {
   rebuy: "text-[#39FF14]",
@@ -38,9 +39,6 @@ const ICON: Partial<Record<GameEvent["type"], string>> = {
   hand: "★",
 };
 
-const hhmm = (d: Date) =>
-  `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
-
 /**
  * Newest-first log of what happened at the table. Tap a row to correct it
  * (see EventCorrectionSheet).
@@ -64,11 +62,11 @@ export default function EventLog({
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 shrink-0">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold tracking-widest uppercase text-xs shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <ScrollText size={11} className="text-cyan-400/80" />
           Events
         </h3>
-        <span className="text-xs font-bold uppercase tracking-wider text-white/85">
+        <span className="text-sm font-bold text-white/85">
           {onSelect ? "tap to fix · " : ""}
           <span className="font-mono text-white/85 tabular-nums">{events.length}</span>
         </span>
@@ -103,7 +101,7 @@ export default function EventLog({
               </div>
               {state !== "active" && (
                 <span
-                  className={`text-xs font-black uppercase tracking-wide shrink-0 rounded-full px-1.5 py-px border ${
+                  className={`text-xs font-black shrink-0 rounded-full px-1.5 py-px border ${
                     state === "removed"
                       ? "border-dashed border-white/20 text-white/85"
                       : "border-yellow-400/40 bg-yellow-400/10 text-yellow-400/90"
@@ -112,7 +110,7 @@ export default function EventLog({
                   {state === "removed" ? "undone" : "edited"}
                 </span>
               )}
-              <span className="text-xs font-mono text-white/85 shrink-0 tabular-nums">{hhmm(ev.ts)}</span>
+              <span className="text-xs text-white/85 shrink-0 tabular-nums">{clockTime(ev.ts)}</span>
             </>
           );
           const stripe =

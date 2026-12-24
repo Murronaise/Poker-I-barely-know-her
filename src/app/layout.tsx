@@ -16,6 +16,7 @@ import { FestiveSnow } from "@/components/festive/Festive";
 import SignInNudge from "@/components/SignInNudge";
 import ConfirmHost from "@/components/ConfirmDialog";
 import PullToRefresh from "@/components/PullToRefresh";
+import FreshOnReturn from "@/components/FreshOnReturn";
 import { SITE_URL } from "@/lib/og";
 import "./globals.css";
 
@@ -33,11 +34,11 @@ export const metadata: Metadata = {
   // Makes og:image / twitter:image URLs absolute, which WhatsApp needs.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Poker Tracker — Live Game Nights",
+    default: "Poker Tracker: live game nights",
     template: "%s | Poker Tracker",
   },
   description:
-    "A premium live tracker for home poker games — buy-ins, blinds, payouts, and player superlatives.",
+    "Game nights, results and leaderboards for our home poker game.",
   applicationName: "Poker Tracker",
   keywords: ["poker", "tracker", "game night", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Poker Tracker",
     description:
-      "Track your home poker games. Live timers, buy-ins, audits, leaderboards.",
+      "Game nights, results and leaderboards for our home poker game.",
     type: "website",
     siteName: "Poker Tracker",
   },
@@ -121,6 +122,7 @@ export default function RootLayout({
           <InstallPrompt />
           <SignInNudge />
           <PullToRefresh />
+          <FreshOnReturn />
           <ConfirmHost />
         </MotionProvider>
       </body>

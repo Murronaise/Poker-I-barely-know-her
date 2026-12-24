@@ -374,7 +374,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "clean-sweep",
     name: "Clean Sweep",
-    description: "Win every night you play in a year, at least three.",
+    description: "Win three or more nights in a year, and never slip up.",
     picture: "broom",
     colour: "green",
     evaluate: evalCleanSweep,

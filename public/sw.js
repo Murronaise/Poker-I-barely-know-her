@@ -21,9 +21,9 @@
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v5";
+const CACHE_VERSION = "poker-tracker-v6";
 const OFFLINE_URL = "/offline";
-const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico"];
+const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico", "/pictures/scene-offline.webp"];
 
 // Build files (`/_next/static/...`) named in the offline page's HTML, both in
 // tags and inside the inline RSC payload (`static/chunks/...` without the

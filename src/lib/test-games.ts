@@ -18,6 +18,7 @@
 // No migration: `live_games` already exists and its RLS (admin-only writes)
 // covers these rows.
 
+import { makeSureLoggedIn } from "./really-gone";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   isLiveGameSnapshot,
@@ -82,6 +83,7 @@ export async function deleteTestGames(
     .eq("state->meta->>test", "true")
     .select("id");
   if (error) throw error;
+  await makeSureLoggedIn(client, data);
   notifyLiveGamesChanged();
   return (data ?? []).length;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-// Confirmation shown when "Start New Game" is tapped while another live game
+// Confirmation shown when "Start a new game" is tapped while another live game
 // is already running (B9: guard against a second/abandoned live game).
 // Styling matches the live game page's own dialogs (LiveGameDialog in
 // src/app/games/[id]/_live/dialogs.tsx) — a fresh copy here instead of an
@@ -61,28 +61,27 @@ export default function StartNewGameConfirm({
           <AlertTriangle className="text-amber-400" size={22} aria-hidden="true" />
         </div>
 
-        <h2 id="start-new-game-dialog-title" className="text-xl font-black tracking-tight mb-2 uppercase pr-10">
+        <h2 id="start-new-game-dialog-title" className="text-xl font-black tracking-tight mb-2 pr-10">
           Start another game?
         </h2>
-        <p className="text-white/60 text-base mb-6">
-          A game is already running &mdash; starting a new one won&apos;t end it, you&apos;ll
-          have two live tables going at once.
+        <p className="text-white/70 text-base leading-snug mb-5">
+          There&apos;s one on already. It would carry on, so you&apos;d have two tables running at once.
         </p>
 
         <div className="flex flex-col gap-2.5">
           <button
             type="button"
             onClick={() => router.push(`/games/${resumableId}`)}
-            className="w-full py-3 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
+            className="w-full min-h-12 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
           >
-            Resume that one
+            Back to the one that&apos;s on
           </button>
           <button
             type="button"
             onClick={() => router.push("/games/create")}
-            className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 font-bold tracking-widest uppercase transition-colors"
+            className="w-full min-h-12 rounded-xl bg-white/5 border border-white/10 text-white/75 hover:text-white hover:bg-white/10 font-bold transition-colors"
           >
-            Start new anyway
+            Start another anyway
           </button>
         </div>
       </motion.div>

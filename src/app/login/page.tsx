@@ -24,22 +24,7 @@ import {
   signedOutVotePath,
   type SignedOutVote,
 } from "@/lib/signed-out-vote";
-
-// Map Supabase's terse error strings into something the user can act on.
-// Anything we don't recognise falls back to the original message.
-function friendlyAuthError(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes("invalid login credentials")) {
-    return "Email or password doesn't match our records.";
-  }
-  if (lower.includes("email not confirmed")) {
-    return "Please confirm your email first — check your inbox for the link.";
-  }
-  if (lower.includes("rate limit")) {
-    return "Too many attempts. Please wait a minute and try again.";
-  }
-  return message;
-}
+import { plainError } from "@/lib/plain-error";
 
 function nextTarget(raw: string | null): string {
   return safeNext(raw, window.location.origin);
@@ -90,13 +75,13 @@ export default function LoginPage() {
       });
 
       if (authError) {
-        setError(friendlyAuthError(authError.message || "That didn't work. Please try again."));
+        setError(plainError(authError, "That didn't work. Please try again."));
         setLoading(false);
         return;
       }
 
       if (!data.session) {
-        setError("No session returned. Please try again.");
+        setError("That didn't work. Please try again.");
         setLoading(false);
         return;
       }
@@ -118,7 +103,7 @@ export default function LoginPage() {
       // extra refresh occasionally double-renders the dashboard.
       router.replace(nextTarget(next));
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
+      const errorMsg = plainError(err, "That didn't work. Please try again.");
       setError(errorMsg);
       setLoading(false);
     }

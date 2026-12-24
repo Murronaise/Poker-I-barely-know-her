@@ -23,8 +23,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
-import { fetchEffectiveGames, compareGamesNewestFirst } from "@/lib/game-store";
-import { fetchAliasMap } from "@/lib/aliases-db";
+import { fetchEffectiveGamesOrThrow, compareGamesNewestFirst } from "@/lib/game-store";
+import { fetchAliasMapOrThrow } from "@/lib/aliases-db";
 import { applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGameOrThrow } from "@/lib/games-db";
@@ -173,11 +173,11 @@ export async function POST(req: NextRequest) {
     // Badges are stats: merged names ("Tobby" -> "Toby") count as one player.
     // `messages` is keyed by the name as written in this game, so both sides
     // are canonicalised before matching a badge to the people to notify.
-    const aliases = await fetchAliasMap(sb);
+    const aliases = await fetchAliasMapOrThrow(sb);
     const canon = (n: string) => canonicalisePlayerName(n, aliases).toLowerCase();
     const [statGame] = applyAliasesToGames([game], aliases);
     const all = applyAliasesToGames(
-      (await fetchEffectiveGames(sb)).filter((g) => g.id !== game.id),
+      (await fetchEffectiveGamesOrThrow(sb)).filter((g) => g.id !== game.id),
       aliases,
     );
     const upToHere = [statGame, ...all.filter((g) => compareGamesNewestFirst(g, statGame) > 0)];
@@ -197,7 +197,7 @@ export async function POST(req: NextRequest) {
             if (!names) return [];
             return [
               sendPushToUsers(m.userIds, {
-                title: names.length === 1 ? "Achievement unlocked" : "Achievements unlocked",
+                title: names.length === 1 ? "You've got a new badge" : "You've got new badges",
                 body: `${names.join(", ")} (${when}). Tap to see the game.`,
                 url: "/",
                 webUrl,

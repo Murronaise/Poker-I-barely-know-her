@@ -52,7 +52,7 @@ import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
-import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
+import { loadAutoConfirmSettingsStatus } from "@/lib/auto-confirm-settings";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
 import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
@@ -73,8 +73,9 @@ const JOB_NAME = "poll-housekeeping";
 // Never changes any poll's status. Never throws.
 async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
   const today = todayIsoLondon(now);
-  // Admin-tunable (Admin > Auto-confirm); falls back to 4 votes / 7 days.
-  const { quorum: threshold, windowDays } = await loadAutoConfirmSettings();
+  // Admin-tunable (Admin > Auto-confirm); 4 votes / 7 days until it's been changed.
+  const { settings, available } = await loadAutoConfirmSettingsStatus();
+  const { quorum: threshold, windowDays } = settings;
   const cutoff = addDaysIso(today, windowDays);
   const out = {
     dryRun,
@@ -84,15 +85,21 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     results: [] as ConfirmDateResult[],
     errors: [] as string[],
   };
+  // The host may need more people than the defaults, and everybody's told once a night's
+  // locked in. Better to leave it until tomorrow than to do it by the wrong rule.
+  if (!available) {
+    out.errors.push("couldn't read the rule for locking in nights, so none were");
+    return out;
+  }
   try {
     const sb = createSupabaseServiceClient();
 
     // The yearly poll(s) covering the window (it can cross New Year).
-    // One night per weekend: look at whole Fri-Mon weekends, including the
+    // One night per weekend: look at whole Thu-Mon weekends, including the
     // days just before today and just after the window, so a night that is
     // already confirmed (or still to come) is taken into account.
-    const rangeStart = addDaysIso(today, -3);
-    const rangeEnd = addDaysIso(cutoff, 3);
+    const rangeStart = addDaysIso(today, -4);
+    const rangeEnd = addDaysIso(cutoff, 4);
     const yearIsos = Array.from(
       new Set([rangeStart, today, cutoff, rangeEnd].map((d) => `${d.slice(0, 4)}-01-01`)),
     );

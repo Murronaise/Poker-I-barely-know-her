@@ -6,6 +6,7 @@
 // December for the current year (so it's hot off the press as you play
 // the last sessions of the year).
 //
+// `now` comes from Home: its page can be a saved copy from before midnight.
 // Self-suppresses when there's nothing to recap to avoid a dead link.
 
 import Link from "next/link";
@@ -13,9 +14,8 @@ import { useMemo } from "react";
 import { Trophy, Play } from "lucide-react";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 
-export default function YearlyRecapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
+export default function YearlyRecapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
   const target = useMemo<{ year: number; subtitle: string } | null>(() => {
-    const now = new Date();
     const thisYear = now.getFullYear();
     const lastYear = thisYear - 1;
 
@@ -29,13 +29,13 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
     // sessions appear right next to it. Otherwise show last year's recap
     // for January-November.
     if (now.getMonth() === 11 && has(thisYear)) {
-      return { year: thisYear, subtitle: "Awards Night" };
+      return { year: thisYear, subtitle: "awards night" };
     }
     if (has(lastYear)) {
       return { year: lastYear, subtitle: "year in review" };
     }
     return null;
-  }, [games]);
+  }, [games, now]);
 
   if (!target) return null;
 
@@ -48,7 +48,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
       <span className="flex-1 min-w-0 text-sm font-bold truncate">
         <span className="text-yellow-400/90">{target.year}</span> {target.subtitle}
       </span>
-      <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
+      <span className="inline-flex items-center gap-1 text-sm font-black text-yellow-400 shrink-0">
         Play
         <Play size={11} fill="currentColor" aria-hidden="true" />
       </span>

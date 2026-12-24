@@ -13,7 +13,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGamesOrThrow, hasGameStoreCache } from "@/lib/game-store";
 import NotificationSettings from "@/components/NotificationSettings";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
-import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
+import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles, type PaymentProvider } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
@@ -30,6 +30,7 @@ import { AccountSkeleton } from "./_components/AccountSkeleton";
 import MemberDashboard from "./_components/MemberDashboard";
 import SessionCard from "./_components/SessionCard";
 import { FoilEdge, IconTile, PanelHeading, LockedTag, LABEL, HINT, LOCKED_INPUT, CYAN_INPUT, HANDLE_FIELD, ERROR_BOX, SUCCESS_BOX } from "./_components/cardChrome";
+import { NO_SIGNAL, plainError } from "@/lib/plain-error";
 
 type AccountUser = {
   id: string;
@@ -99,9 +100,8 @@ export default function AccountPage() {
   const [rosterRow, setRosterRow] = useState<boolean | null>(null);
 
   // Owing drives the Balance-card reorder below (E4) — called once here so
-  // the page knows the ordering before AccountBalance mounts and runs the
-  // same hook itself for its own rendering.
-  const { owes: owesMoney } = useMyBalance(user?.id ?? null);
+  // the page knows the ordering before AccountBalance mounts, then handed to it.
+  const balance = useMyBalance(user?.id ?? null);
 
   const lowerName = (originalName || playerName).toLowerCase();
   const sessionCount = useMemo(() => {
@@ -121,7 +121,7 @@ export default function AccountPage() {
       try {
         const { data } = await supabase.auth.getUser();
         if (!data.user || !data.user.email) {
-          router.push("/login");
+          router.replace(`/login?next=${encodeURIComponent(`/account${window.location.hash}`)}`);
           return;
         }
 
@@ -237,7 +237,7 @@ export default function AccountPage() {
       });
 
       if (verifyError) {
-        setPwError("Current password is incorrect.");
+        setPwError(plainError(verifyError, "") === NO_SIGNAL ? NO_SIGNAL : "Current password is incorrect.");
         setPwSaving(false);
         return;
       }
@@ -247,7 +247,7 @@ export default function AccountPage() {
       });
 
       if (updateError) {
-        setPwError(updateError.message || "Failed to update password.");
+        setPwError(plainError(updateError, "Your password didn't change. Try again."));
         setPwSaving(false);
         return;
       }
@@ -258,7 +258,7 @@ export default function AccountPage() {
       setPwSuccess("Password updated.");
       setTimeout(() => setPwSuccess(""), 3000);
     } catch (err) {
-      setPwError(err instanceof Error ? err.message : "Something went wrong.");
+      setPwError(plainError(err, "Your password didn't change. Try again."));
     } finally {
       setPwSaving(false);
     }
@@ -275,14 +275,14 @@ export default function AccountPage() {
     setPmError("");
     setPmSuccess("");
 
-    const toCheck: { value: string; label: string }[] = [
-      { value: monzoHandle, label: PROVIDER_LABEL.monzo },
-      { value: paypalHandle, label: PROVIDER_LABEL.paypal },
+    const toCheck: { value: string; provider: PaymentProvider }[] = [
+      { value: monzoHandle, provider: "monzo" },
+      { value: paypalHandle, provider: "paypal" },
     ];
     for (const f of toCheck) {
       if (!f.value.trim()) continue;
-      if (normaliseHandle(f.value) === null) {
-        setPmError(`${f.label} handle looks invalid — letters, numbers, dots, dashes, and underscores only.`);
+      if (normaliseHandle(f.value, f.provider) === null) {
+        setPmError(`That doesn't look like a ${PROVIDER_LABEL[f.provider]} name. Type just the name, or paste your ${f.provider}.me link.`);
         return;
       }
     }
@@ -290,40 +290,46 @@ export default function AccountPage() {
     setPmSaving(true);
     try {
       const update: Partial<PaymentHandles> & { updated_at: string } = {
-        monzo: monzoHandle.trim() ? normaliseHandle(monzoHandle) : null,
-        paypal: paypalHandle.trim() ? normaliseHandle(paypalHandle) : null,
+        monzo: monzoHandle.trim() ? normaliseHandle(monzoHandle, "monzo") : null,
+        paypal: paypalHandle.trim() ? normaliseHandle(paypalHandle, "paypal") : null,
         updated_at: new Date().toISOString(),
       };
       // The DB columns are snake_case; the in-memory shape is camelCase.
-      const { error } = await supabase
+      const { data: saved, error } = await supabase
         .from("users")
         .update({
           monzo_handle: update.monzo,
           paypal_handle: update.paypal,
           updated_at: update.updated_at,
         })
-        .eq("email", user.email);
+        .eq("user_id", user.id)
+        .select("user_id");
       if (error) {
         // The most likely failure is the migration not being applied yet.
         // That's a Toby-only, pre-launch state, so don't name it to a
         // player — log the real reason for whoever's debugging, and show
         // everyone else the same friendly message either way.
-        const msg = error.message || "Couldn't save payment handles.";
+        const msg = error.message || "Couldn't save those. Try again.";
         const looksLikeMissingColumn = /column .* does not exist/i.test(msg);
         if (looksLikeMissingColumn) console.error("[account] payment handle columns missing:", msg);
         setPmError(
           looksLikeMissingColumn
-            ? "Couldn't save your payment details right now — please try again, or tell Toby if it keeps happening."
-            : msg,
+            ? "That didn't save. Try again, and tell Toby if it keeps happening."
+            : plainError(msg, "Couldn't save those. Try again."),
         );
+        return;
+      }
+      // The database doesn't call it an error when it changes nothing.
+      if (!saved?.length) {
+        setPmError("That didn't save. Log out and back in, then try again.");
         return;
       }
       setMonzoHandle(update.monzo ?? "");
       setPaypalHandle(update.paypal ?? "");
-      setPmSuccess("Payment handles saved.");
+      setPmSuccess(update.monzo || update.paypal ? "Saved. People can pay you with a tap." : "Saved. Your payment details are gone.");
       setTimeout(() => setPmSuccess(""), 3000);
     } catch (err) {
-      setPmError(err instanceof Error ? err.message : "Something went wrong.");
+      setPmError(plainError(err, "Couldn't save those. Try again."));
     } finally {
       setPmSaving(false);
     }
@@ -400,8 +406,7 @@ export default function AccountPage() {
           gamesLoaded={gamesLoaded}
           sessionCount={sessionCount}
           firstRun={firstRun}
-          owesMoney={owesMoney}
-          userId={user.id}
+          balance={balance}
           games={games}
           keys={keys}
         />
@@ -411,13 +416,13 @@ export default function AccountPage() {
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-2 shrink-0">
             <Settings size={15} className="text-[#39FF14]/70" aria-hidden="true" />
-            <h2 className="text-xs font-black tracking-[0.25em] uppercase text-white/65">Settings</h2>
+            <h2 className="text-xs font-black tracking-tight text-white/65">Settings</h2>
           </div>
           <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/40 via-white/10 to-transparent" />
         </div>
 
         <CollapsibleSection
-          title={linkOnly ? "Profile & Logging in" : "Profile & Password"}
+          title={linkOnly ? "Logging in" : "Your details"}
           icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
           subtitle={<span className="text-xs text-white/60">{linkOnly ? "Your name and how you get in" : "Your name, email and password"}</span>}
           defaultOpen={unlinked}
@@ -435,7 +440,7 @@ export default function AccountPage() {
             <div className="space-y-4 flex-1">
               <div>
                 <label htmlFor="account-player-name" className={LABEL}>
-                  Player Name
+                  Player name
                 </label>
                 <div className="relative">
                   <input
@@ -468,7 +473,7 @@ export default function AccountPage() {
                   />
                   <LockedTag />
                 </div>
-                <p id="account-email-hint" className={HINT}>Email cannot be changed</p>
+                <p id="account-email-hint" className={HINT}>You can&apos;t change your email</p>
               </div>
               )}
             </div>
@@ -496,13 +501,13 @@ export default function AccountPage() {
           >
             <FoilEdge tone="cyan" />
             <PanelHeading icon={<KeyRound size={15} className="text-cyan-300" aria-hidden="true" />} tone="cyan">
-              Change Password
+              Change your password
             </PanelHeading>
 
             <div className="space-y-4 flex-1">
               <div>
                 <label htmlFor="account-current-password" className={LABEL}>
-                  Current Password
+                  Current password
                 </label>
                 <input
                   id="account-current-password"
@@ -516,7 +521,7 @@ export default function AccountPage() {
               <div aria-hidden="true" className="h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.14)_0_4px,transparent_4px_8px)]" />
               <div>
                 <label htmlFor="account-new-password" className={LABEL}>
-                  New Password
+                  New password
                 </label>
                 <input
                   id="account-new-password"
@@ -529,7 +534,7 @@ export default function AccountPage() {
               </div>
               <div>
                 <label htmlFor="account-confirm-password" className={LABEL}>
-                  Confirm New Password
+                  New password again
                 </label>
                 <input
                   id="account-confirm-password"
@@ -559,10 +564,10 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={pwSaving}
-              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black uppercase tracking-widest text-sm py-3 rounded-xl shadow-[0_0_14px_rgba(34,211,238,0.12)] hover:shadow-[0_0_22px_rgba(34,211,238,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
+              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black text-base py-3 rounded-xl shadow-[0_0_14px_rgba(34,211,238,0.12)] hover:shadow-[0_0_22px_rgba(34,211,238,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
             >
               <Lock size={16} aria-hidden="true" />
-              {pwSaving ? "Updating..." : "Update Password"}
+              {pwSaving ? "Saving…" : "Change it"}
             </button>
           </form>
           )}
@@ -573,9 +578,9 @@ export default function AccountPage() {
             settlement row. All three providers are optional; the buttons
             only render for the ones we've got. */}
         <CollapsibleSection
-          title="Payment handles"
+          title="Getting paid"
           icon={<IconTile><Wallet className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">Tap-to-pay links on settle-ups</span>}
+          subtitle={<span className="text-xs text-white/60">Your Monzo and PayPal</span>}
           className="mb-4"
         >
         <form
@@ -583,9 +588,8 @@ export default function AccountPage() {
           className="flex flex-col"
           noValidate
         >
-          <p className="text-xs text-white/60 mb-4">
-            Settlement rows show a tap-to-pay button for each handle you fill in.
-            Paste your username or the full link — we&apos;ll clean it up.
+          <p className="mb-4 text-[15px] leading-snug text-white/70">
+            Add your username or paste the whole link, and people get a button that pays you.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -595,7 +599,7 @@ export default function AccountPage() {
               <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#FF4F40]/60 to-transparent" />
               <div className="flex items-center gap-2 mb-2.5">
                 <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#FF4F40] to-[#14233C] border border-white/20" />
-                <label htmlFor="account-monzo-handle" className="text-xs font-black text-white/70 uppercase tracking-widest">
+                <label htmlFor="account-monzo-handle" className="text-sm font-bold text-white/85">
                   Monzo
                 </label>
               </div>
@@ -606,9 +610,11 @@ export default function AccountPage() {
                   type="text"
                   value={monzoHandle}
                   onChange={(e) => { setMonzoHandle(e.target.value); setPmError(""); }}
-                  placeholder="handle"
-                  maxLength={64}
+                  placeholder="username"
+                  maxLength={200}
                   autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>
@@ -618,7 +624,7 @@ export default function AccountPage() {
               <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#3B9BFF]/60 to-transparent" />
               <div className="flex items-center gap-2 mb-2.5">
                 <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#0070E0] to-[#003087] border border-white/20" />
-                <label htmlFor="account-paypal-handle" className="text-xs font-black text-white/70 uppercase tracking-widest">
+                <label htmlFor="account-paypal-handle" className="text-sm font-bold text-white/85">
                   PayPal
                 </label>
               </div>
@@ -629,9 +635,11 @@ export default function AccountPage() {
                   type="text"
                   value={paypalHandle}
                   onChange={(e) => { setPaypalHandle(e.target.value); setPmError(""); }}
-                  placeholder="handle"
-                  maxLength={64}
+                  placeholder="username"
+                  maxLength={200}
                   autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>
@@ -654,10 +662,10 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={pmSaving || profileFailed}
-            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black uppercase tracking-widest text-sm py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
+            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black text-base py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
           >
             <Save size={16} aria-hidden="true" />
-            {pmSaving ? "Saving..." : "Save Payment Handles"}
+            {pmSaving ? "Saving..." : "Save"}
           </button>
         </form>
         </CollapsibleSection>
@@ -684,12 +692,21 @@ export default function AccountPage() {
             <BookOpen className="text-cyan-300" size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-base md:text-lg font-black uppercase tracking-tight group-hover:text-[#39FF14] transition-colors">How it works</h2>
+            <h2 className="text-lg font-black tracking-tight group-hover:text-[#39FF14] transition-colors">How it works</h2>
             <p className="text-sm text-white/60">
               A plain-English guide to voting, the live table, settling up and the stats.
             </p>
           </div>
           <ChevronRight size={18} className="text-white/55 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/privacy"
+          className="group mb-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition-colors hover:border-cyan-400/50"
+        >
+          <Lock size={18} className="shrink-0 text-cyan-300" aria-hidden="true" />
+          <span className="min-w-0 flex-1 font-bold">What the app knows about you</span>
+          <ChevronRight size={18} className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
 
         {/* Session info + logout: a ticket with the member-since date and a

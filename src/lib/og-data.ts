@@ -50,14 +50,6 @@ export async function fetchAllGamesForOg(): Promise<HistoricalGame[]> {
   return applyAliasesToGames(games, aliases);
 }
 
-/** Same year test the recap page uses. */
-export function yearOfGame(g: HistoricalGame): number | null {
-  const d = new Date(g.playedAt ?? g.date);
-  if (Number.isFinite(d.getTime())) return d.getFullYear();
-  const d2 = new Date(g.date);
-  return Number.isFinite(d2.getTime()) ? d2.getFullYear() : null;
-}
-
 export type PlayerAgg = {
   name: string;
   games: number;

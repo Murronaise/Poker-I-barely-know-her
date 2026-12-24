@@ -172,7 +172,7 @@ export default async function RsvpTokenPage({
         }
       />
       <p className="rise-in mt-5 text-center text-sm text-white/60" style={{ "--rise-delay": "350ms" } as React.CSSProperties}>
-        No account needed — this link is just for you.
+        No account needed. This link is just for you.
       </p>
     </TicketShell>
   );

@@ -10,7 +10,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso } from "@/lib/auto-confirm";
-import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
+import { loadAutoConfirmSettingsOrThrow } from "@/lib/auto-confirm-settings";
 import { gapFilledAlert, hostAlert, isNight, maybeAlert, type DropOuts, type Maybes, type NightNow } from "@/lib/drop-out-words";
 import { londonWallTimeToDate, nightStarts, parseGameDate } from "@/lib/format";
 import { optedOutUserIds } from "@/lib/notification-prefs";
@@ -51,7 +51,7 @@ async function readNight(sb: SupabaseClient, date: string, now: Date) {
     read<{ user_id: string; player_name: string; is_admin: boolean }>("players", sb.from("users").select("user_id, player_name, is_admin")),
     read<{ kind: string; ref: string; sent_at: string }>("alerts sent", sb.from("push_sends").select("kind, ref, sent_at").like("ref", `${date}%`)),
     read<Change>("changes", sb.from("night_changes").select("*").eq("night", date).order("id")),
-    loadAutoConfirmSettings(sb),
+    loadAutoConfirmSettingsOrThrow(sb),
   ]);
   const optionIds = options.map((o) => o.id);
   const votes =

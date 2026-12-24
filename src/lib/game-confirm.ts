@@ -186,7 +186,8 @@ export async function confirmDate(
   const time = formatStartTime(startTime);
   const when = time ? `${day} at ${time}` : day;
   const webUrl = `/games/poll?date=${date}`;
-  const preview = namesPreview(yesNames);
+  // Four is what locks a night in, so name all four rather than "and 1 other".
+  const preview = namesPreview(yesNames, yesNames.length === 4 ? 4 : 3);
 
   const empty: PushResult = { sent: 0, errors: [] };
   const [yesResult, othersResult] = await Promise.all([
@@ -383,7 +384,7 @@ export async function cancelDate(
       recipients.length > 0
         ? await sendPushToUsers(recipients, {
             title: `Game's off: ${day}`,
-            body: "Sorry — that one's cancelled.",
+            body: "Sorry, that one's cancelled.",
             url: "/",
             webUrl: `/games/poll?date=${date}`,
             type: "game-confirmed",

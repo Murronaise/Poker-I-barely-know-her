@@ -151,10 +151,10 @@ export default function BottomTabBar() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
             </span>
-            <span className="text-xs font-black tracking-widest uppercase text-red-400">
+            <span className="text-sm font-black text-red-400">
               Live game on
             </span>
-            <span className="ml-auto inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase text-white/80">
+            <span className="ml-auto inline-flex items-center gap-1 text-sm font-black text-white/85">
               {strip.role === "host" ? "Open table" : "Watch"}
               <ChevronRight size={14} aria-hidden="true" className="text-red-400" />
             </span>

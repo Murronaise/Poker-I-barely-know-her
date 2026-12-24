@@ -9,6 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
 import { recordAudit } from "./audit-log";
+import { makeSureGone } from "./really-gone";
 
 const TABLE = "game_settlements";
 
@@ -194,6 +195,7 @@ export async function togglePlayerSettledDb(
       .eq("player_key", playerKey)
       .select("settled_at, settled_by");
     if (error) throw error;
+    await makeSureGone(removed, () => sb.from(TABLE).select("player_key").eq("game_id", gameId).eq("player_key", playerKey));
     await refreshSharedDataSafely();
     const was = removed?.[0] as { settled_at?: string; settled_by?: string | null } | undefined;
     await recordAudit("settlement", gameId, "unmark", {
@@ -262,6 +264,7 @@ export async function clearGameSettlementDb(gameId: string): Promise<void> {
     .eq("game_id", gameId)
     .select("player_name");
   if (error) throw error;
+  await makeSureGone(removed, () => sb.from(TABLE).select("player_key").eq("game_id", gameId));
   await refreshSharedDataSafely();
   const players = (removed ?? []).map((r: { player_name: string }) => r.player_name);
   await recordAudit("settlement", gameId, "reset", { players, count: players.length });

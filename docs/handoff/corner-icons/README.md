@@ -174,6 +174,8 @@ So it's **glossy 3D, tied to the app's neon**, and that answer covers how it loo
 - `parts.py seats`, `stamps`, `chip 1` and `moth` put separately made parts together: exactly 2 to 10 chairs round a
   table, 0 to 10 chips on a loyalty card, one clean chip for the "Usual night" stacks, and a wallet with the paper
   taken out.
+- `small.py <project folder>` runs after it and makes `public/pictures/small`, the lighter copies tiles and badges use
+  (`<Picture small>`). A test fails if one's missing.
 - `export.py neon <project folder>` saves them all as small WebP files and writes their sizes down. It also saves PNG copies of
   the eight award pictures, because the pictures people share to WhatsApp are drawn by the server, which can't show WebP.
 - The full-size originals are in `E:\ComfyUI\ComfyUI_windows_portable\ComfyUI\output\tiles`, named by look, picture and seed.

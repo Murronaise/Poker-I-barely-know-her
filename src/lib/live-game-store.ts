@@ -18,6 +18,7 @@ import { parseChipCountState, type ChipCountState } from "./chip-count";
 import { parseScheduleState, type BlindScheduleState } from "./blind-schedule";
 import { parseTableLook, type TableLook } from "./table-looks";
 import { parseTournament, type TournamentState } from "./tournament";
+import { parsePoints, type PointsState } from "./points-night";
 
 const KEY = "liveGameId";
 const STATE_KEY_PREFIX = "liveGameState:";
@@ -31,7 +32,7 @@ const STALE_AFTER_MS = 18 * 60 * 60 * 1000;
 // these slipped through the navbar's URL-watcher in an older build it still
 // lives in sessionStorage today; we drop it on read so the dashboard doesn't
 // keep showing "Join Live Game" linking to /games/poll.
-const RESERVED_IDS = new Set(["create", "poll", "history"]);
+const RESERVED_IDS = new Set(["create", "poll", "history", "points"]);
 
 function parse(stored: string | null): { id: string; startedAt: number } | null {
   if (!stored) return null;
@@ -171,6 +172,12 @@ export type LiveGameSnapshot = {
      * leftover and never opened as a table again.
      */
     reopened?: boolean;
+    /**
+     * Set while the host has the End Game list open. Chips are saved as
+     * they're typed, so without it a TV would announce everyone leaving one
+     * by one. Never read back into the table.
+     */
+    counting?: boolean;
   };
   players: {
     name: string;
@@ -259,6 +266,12 @@ export type LiveGameSnapshot = {
    * with it. Optional and additive within v3.
    */
   tournament?: TournamentState;
+  /**
+   * Set when the night is for points, not money (src/lib/points-night.ts).
+   * Blinds are then in chips, and every buy-in is 0. Optional and additive
+   * within v3.
+   */
+  points?: PointsState;
 };
 
 /** The version this build writes. */
@@ -270,7 +283,7 @@ export const LIVE_GAME_SNAPSHOT_VERSION = 3 as const;
  * v3 extras are dropped rather than crashing the board.
  */
 export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
-  const { seating, chips, schedule, look, tournament, ...rest } = s;
+  const { seating, chips, schedule, look, points, tournament, ...rest } = s;
   const out: LiveGameSnapshot = { ...rest, v: LIVE_GAME_SNAPSHOT_VERSION };
   const seat = seating === undefined ? null : parseSeatDraw(seating);
   if (seat) out.seating = seat;
@@ -282,6 +295,8 @@ export function migrateLiveGameSnapshot(s: LiveGameSnapshot): LiveGameSnapshot {
   if (tableLook) out.look = tableLook;
   const cup = parseTournament(tournament);
   if (cup) out.tournament = cup;
+  const forPoints = parsePoints(points);
+  if (forPoints) out.points = forPoints;
   return out;
 }
 

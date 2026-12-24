@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
-import { Avatar, DefaultCard, OG, OgFrame, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
+import { Avatar, DefaultCard, OG, OgFrame, TALL_INNER, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
+import { Headline, fit } from "@/lib/poll-poster-ui";
 
 // Shareable results card for a finished game: GET /api/share/game/<id>.
 //
@@ -15,15 +17,17 @@ import { formatGameDate } from "@/lib/format";
 // details are left off. Data comes from the same anon-client loader.
 export const dynamic = "force-dynamic";
 
-const SIZE = { width: 1080, height: 1350 };
 const MAX_ROWS = 14;
+/** What's left for the players between the heading and the pot. */
+const ROWS_H = 700;
+const ROW_GAP = 10;
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const base = await ogOptions();
   const game = await fetchGameForOg(id).catch(() => null);
   if (!game || game.players.length === 0) {
-    return new ImageResponse(<DefaultCard />, { ...base, ...SIZE, status: 404 });
+    return new ImageResponse(<DefaultCard tall />, { ...base, ...TALL_SIZE, status: 404 });
   }
 
   const ranked = game.players
@@ -34,20 +38,21 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const pot = game.totalPot || game.players.reduce((s, p) => s + p.buyIn, 0);
   const avatars = await loadAvatars(await fetchPlayerRows(), shown.map((p) => p.name));
   const date = formatGameDate(game.date, { weekday: true }) || game.date;
-  const rowH = Math.min(92, Math.floor(760 / (shown.length + (hidden ? 1 : 0))));
-  const av = Math.round(rowH * 0.64);
-  const fs = Math.round(rowH * 0.4);
+  const rows = shown.length + (hidden ? 1 : 0);
+  const rowH = Math.min(108, Math.floor((ROWS_H + ROW_GAP) / rows) - ROW_GAP);
+  const av = Math.round(rowH * (rowH < 60 ? 0.84 : 0.64));
+  const fs = Math.round(rowH * (rowH < 60 ? 0.6 : 0.4)); // a full table still has to be readable
 
   return new ImageResponse(
     (
-      <OgFrame eyebrow="Game result">
+      <OgFrame eyebrow="Game result" tall>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 64, fontWeight: 800, letterSpacing: -2, lineHeight: 1.1 }}>{date}</div>
-          <div style={{ display: "flex", fontSize: 30, color: OG.muted, marginTop: 10 }}>
-            {[game.location, `${game.players.length} players`, game.duration].filter(Boolean).join(" · ")}
+          <Headline size={112} align="flex-start" top={date.replace(/ \d{4}$/, "").toUpperCase()} bottom="RESULTS" />
+          <div style={{ display: "flex", fontSize: 32, color: "rgba(250,250,250,0.75)", marginTop: 26 }}>
+            {[game.location, `${game.players.length} players`, game.duration].filter(Boolean).join(", ")}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 36 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP, marginTop: 26 }}>
             {shown.map((p, i) => {
               const win = i === 0;
               return (
@@ -64,9 +69,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
                     border: win ? "2px solid rgba(57,255,20,0.5)" : `2px solid ${OG.border}`,
                   }}
                 >
-                  <div style={{ display: "flex", width: 44, alignItems: "center", justifyContent: "center", fontSize: fs, fontWeight: 800, color: win ? OG.gold : OG.faint }}>
+                  <div style={{ display: "flex", width: 44, alignItems: "center", justifyContent: "center", fontSize: fs, fontWeight: 800, color: win ? OG.neon : OG.muted }}>
                     {win ? (
-                      <svg width={fs + 6} height={fs + 6} viewBox="0 0 24 24" fill={OG.gold}>
+                      <svg width={fs + 6} height={fs + 6} viewBox="0 0 24 24" fill={OG.neon}>
                         <path d="M2 7l5 4 5-7 5 7 5-4-2 12H4L2 7z" />
                       </svg>
                     ) : (
@@ -74,8 +79,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
                     )}
                   </div>
                   <Avatar name={p.name} src={avatars[p.name]} size={av} ring={win ? OG.neon : OG.border} />
-                  <div style={{ display: "flex", flex: 1, fontSize: fs, fontWeight: 800 }}>{p.name}</div>
-                  <div style={{ display: "flex", fontSize: fs + 4, fontWeight: 800, color: netColor(p.net) }}>
+                  <div style={{ display: "flex", flex: 1, fontSize: fit(p.name, TALL_INNER - av - 370, fs), fontWeight: 800 }}>{p.name}</div>
+                  <div style={{ display: "flex", fontSize: fs + 4, fontWeight: 900, letterSpacing: -1, color: netColor(p.net) }}>
                     {money(p.net, true)}
                   </div>
                 </div>
@@ -83,7 +88,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
             })}
             {hidden > 0 ? (
               <div style={{ display: "flex", justifyContent: "center", fontSize: 26, color: OG.muted, height: rowH, alignItems: "center" }}>
-                +{hidden} more
+                and {hidden} more
               </div>
             ) : null}
           </div>
@@ -100,14 +105,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
               border: `2px solid ${OG.border}`,
             }}
           >
-            <div style={{ display: "flex", fontSize: 24, color: OG.muted, textTransform: "uppercase", letterSpacing: 2, fontWeight: 800 }}>
-              Total pot
+            <div style={{ display: "flex", fontSize: 34, color: "rgba(250,250,250,0.75)", fontWeight: 800 }}>
+              In the pot
             </div>
-            <div style={{ display: "flex", fontSize: 54, fontWeight: 800, color: OG.cyan, letterSpacing: -1 }}>{money(pot)}</div>
+            <div style={{ display: "flex", fontSize: 60, fontWeight: 900, color: OG.cyan, letterSpacing: -2, lineHeight: 1.1 }}>{formatMoney(pot, { short: true })}</div>
           </div>
         </div>
       </OgFrame>
     ),
-    { ...base, ...SIZE },
+    { ...base, ...TALL_SIZE },
   );
 }

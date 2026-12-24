@@ -3,6 +3,7 @@
 import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { askToConfirm } from "@/components/ConfirmDialog";
+import { readAll } from "@/lib/read-all";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -12,6 +13,7 @@ import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
   X, Star, ChevronDown, Info,
 } from "lucide-react";
+import PageTitle from "@/components/PageTitle";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote } from "@/lib/polls";
@@ -19,9 +21,9 @@ import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { hostsWillBeTold } from "@/lib/drop-out-words";
-import { voteSavedMessage } from "@/lib/rsvp-client";
+import { saveRsvp, voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
-import { formatIsoDateShort, nightStarts, todayUk, todayUkIso } from "@/lib/format";
+import { formatIsoDateShort, nightStarts, todayUk, todayUkIso, formatStartTime } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
 import {
   clearSignedOutVote,
@@ -39,6 +41,7 @@ import { AnswersSheet } from "./AnswersSheet";
 import { useDropOuts } from "./use-drop-outs";
 import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
+import { plainError } from "@/lib/plain-error";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -52,7 +55,7 @@ function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp |
 
 const POSTER_REGEN_DEBOUNCE_MS = 2000;
 const POSTER_MAX_AGE_MS = 60_000;
-const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
+const POSTER_LOAD_FAILED = "The poll didn't load. Try again";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null; is_host?: boolean }>;
 
@@ -211,9 +214,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     const seq = ++rsvpSeqRef.current;
     const pollIds = [...new Set(current.options.map((o) => o.poll_id))];
     try {
-      const { data } = await supabase.from("rsvps").select("*").in("poll_id", pollIds);
+      const { data } = await readAll<Rsvp>((from, to) => supabase.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to));
       if (!data || seq !== rsvpSeqRef.current) return;
-      const rsvps = overlayPendingVotes(data as Rsvp[], pendingVotesRef.current);
+      const rsvps = overlayPendingVotes(data, pendingVotesRef.current);
       setPollsAggregated((p) => (p ? { ...p, rsvps } : p));
       // Someone who's joined, or been answered for, since the names were read.
       if (rsvps.some((r) => !usersRef.current[r.user_id])) {
@@ -262,7 +265,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
       const [{ data: optionsData, error: optionsError }, { data: rsvpsData, error: rsvpsError }, everyone, { data: confirmedData, error: confirmedError }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
-        supabase.from("rsvps").select("*").in("poll_id", pollIds),
+        readAll<Rsvp>((from, to) => supabase.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to)),
         readUsers(),
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
@@ -277,7 +280,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       // A vote tapped while this load was in flight must survive it: keep what's on screen when a newer
       // vote started, and put back any vote that hasn't reached the database yet.
       const votedMeanwhile = rsvpSeqRef.current !== seqAtStart;
-      const freshRsvps = overlayPendingVotes((rsvpsData as Rsvp[]) ?? [], pendingVotesRef.current);
+      const freshRsvps = overlayPendingVotes(rsvpsData ?? [], pendingVotesRef.current);
       setPollsAggregated((prev) => ({
         ...(pollsData[0] as Poll),
         id: "aggregated",
@@ -366,11 +369,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ year: yearToInit }),
       });
-      if (!res.ok) throw new Error("Failed to initialize");
-      toast.success(`Calendar for ${yearToInit} initialized!`);
+      if (!res.ok) throw new Error(`Couldn't add ${yearToInit}. Try again.`);
+      toast.success(`${yearToInit} is open for votes`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error initializing calendar");
+      toast.error(plainError(err, `Couldn't add ${yearToInit}. Try again.`));
     } finally {
       setInitializing(false);
     }
@@ -431,27 +434,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, optimistic) } : p));
 
     try {
-      if (plan.action === "delete" && existing) {
-        const { error } = await supabase.from("rsvps").delete().eq("id", existing.id);
-        if (error) throw error;
-      } else if (plan.action === "update" && existing && response) {
-        const { error } = await supabase.from("rsvps").update({ response }).eq("id", existing.id);
-        if (error) throw error;
-      } else if (response) {
-        const { data, error } = await supabase
-          .from("rsvps")
-          .insert({ poll_id: targetPollId, poll_option_id: optionId, user_id: myId, response })
-          .select("id")
-          .maybeSingle();
-        if (error) throw error;
-        // Swap the temporary id for the real one so the next tap on this day updates/deletes the right row.
-        if (data?.id && optimistic) {
-          const saved: Rsvp = { ...optimistic, id: data.id as string };
-          setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
-        }
+      const id = await saveRsvp(supabase, { pollId: targetPollId, optionId, userId: myId, response });
+      // Swap the temporary id for the real one, so the next tap on this day isn't ignored.
+      if (id && optimistic) {
+        const saved: Rsvp = { ...optimistic, id };
+        setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
       }
-    } catch {
-      toast.error("Failed to save vote");
+    } catch (err) {
+      toast.error(plainError(err, "Your answer didn't save. Try again."));
       // Undo just this day; other votes still in flight are left alone.
       setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, existing) } : p));
       pendingVotesRef.current.delete(optionId);
@@ -553,7 +543,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const handleConfirmDate = async (option: PollOption) => {
     const sure = await askToConfirm({
       title: "Lock this night in?",
-      body: `${formatDateLong(option.game_date)} at ${option.start_time.slice(0, 5)}. Everyone with alerts on gets a “Game on” message.`,
+      body: `${formatDateLong(option.game_date)} at ${formatStartTime(option.start_time)}. Everyone with alerts on gets a “Game on” message.`,
       confirmLabel: "Lock it in",
     });
     if (!sure) return;
@@ -583,12 +573,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         return;
       }
       const sent = (json.yes?.sent ?? 0) + (json.others?.sent ?? 0);
-      toast.success(`Game on! ${sent} notification${sent === 1 ? "" : "s"} sent.`);
+      toast.success(`Game on! ${sent} alert${sent === 1 ? "" : "s"} sent.`);
       if (json.errors && json.errors.length > 0) {
-        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+        toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't confirm that date.");
+      toast.error(plainError(err, "Couldn't confirm that date."));
     }
   };
 
@@ -632,14 +622,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       setCancelSheet(null);
       toast.success(
         json.notified
-          ? `Game's off. ${json.notified.sent} notification${json.notified.sent === 1 ? "" : "s"} sent.`
-          : "Game's off — the night was cancelled.",
+          ? `Game's off. ${json.notified.sent} alert${json.notified.sent === 1 ? "" : "s"} sent.`
+          : "The game's off.",
       );
       if (json.errors && json.errors.length > 0) {
-        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+        toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't cancel that date.");
+      toast.error(plainError(err, "Couldn't cancel that date."));
     } finally {
       setCancelBusy(false);
     }
@@ -715,7 +705,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
     try {
       await navigator.clipboard.writeText(caption);
-      toast.success("Poster saved and link copied — paste both into WhatsApp");
+      toast.success("Poster saved and link copied. Paste both into WhatsApp");
     } catch {
       toast.warning("Poster saved, but couldn't copy the link. Share /games/poll yourself.");
     }
@@ -733,9 +723,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       setPosterBusy(true);
       try {
         await loadPoster(posterSig);
-        toast.success("Poster ready — tap Remind on WhatsApp again");
+        toast.success("Poster ready. Tap Remind on WhatsApp again");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
+        toast.error(plainError(err, "Couldn't make the poster."));
       } finally {
         setPosterBusy(false);
       }
@@ -755,7 +745,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         try {
           await navigator.share({ files: [posterFile] });
           await navigator.clipboard.writeText(caption).then(
-            () => toast.success("Link copied — paste it under the poster"),
+            () => toast.success("Link copied. Paste it under the poster"),
             () => {},
           );
           return;
@@ -789,7 +779,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       }
       setPushConfirm({ toSend: json.toSend, recentlySentAt: json.recentlySentAt ?? null });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't check who to remind.");
+      toast.error(plainError(err, "Couldn't check who to remind."));
     } finally {
       setPushBusy(false);
     }
@@ -803,11 +793,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       const { res, json } = await callVoteReminder({ force });
       if (!res.ok) throw new Error(json.error ?? "Couldn't send the reminder.");
       toast.success(
-        `Reminder sent to ${json.sent} device${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
+        `Reminder sent to ${json.sent} phone${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
       );
-      if (json.errors?.length) toast.warning(`Some notifications failed: ${json.errors[0]}`);
+      if (json.errors?.length) toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't send the reminder.");
+      toast.error(plainError(err, "Couldn't send the reminder."));
     } finally {
       setPushBusy(false);
     }
@@ -853,31 +843,13 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     >
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
-        <div className="flex items-center gap-3.5">
-          {/* A tiny desk-calendar block: neon binding rings on a glass page. */}
-          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
-            <span aria-hidden="true" className="absolute -top-1 left-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
-            <span aria-hidden="true" className="absolute -top-1 right-3 w-1 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]" />
-            <CalendarIcon className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-black tracking-[0.2em] uppercase text-cyan-300/80 mb-1">
-              Game night planner
-            </p>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
-              Polls
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-1.5">
-              Plan and vote on upcoming games
-            </p>
-          </div>
-        </div>
+        <PageTitle picture="top-polls" eyebrow="Game night planner" title="Polls" subtitle="Plan and vote on upcoming games" />
         {iAmAdmin && pollsAggregated && (
           <div className="self-start md:self-auto flex flex-wrap gap-2">
             <button
               onClick={shareReminder}
               disabled={posterBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-sm transition-all disabled:opacity-50"
             >
               {posterBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
               {posterBusy ? "Making poster…" : "Remind on WhatsApp"}
@@ -885,7 +857,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <button
               onClick={startPushReminder}
               disabled={pushBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs uppercase transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-sm transition-all disabled:opacity-50"
             >
               <Send size={13} />
               Send push reminder
@@ -903,7 +875,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Confirm push reminder"
           >
             <FoilEdge />
-            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14] mb-2">
+            <p className="flex items-center gap-1.5 text-sm font-black text-[#39FF14] mb-2">
               <Send size={11} aria-hidden="true" />
               Push reminder
             </p>
@@ -918,13 +890,13 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => setPushConfirm(null)}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={sendPushReminder}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-sm"
               >
                 Send
               </button>
@@ -942,7 +914,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Cancel this game night"
           >
             <FoilEdge tone="red" />
-            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-red-400 mb-2">
+            <p className="flex items-center gap-1.5 text-sm font-black text-red-400 mb-2">
               <X size={11} aria-hidden="true" />
               Call it off
             </p>
@@ -965,14 +937,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               <button
                 onClick={() => setCancelSheet(null)}
                 disabled={cancelBusy}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase disabled:opacity-50"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm disabled:opacity-50"
               >
                 Never mind
               </button>
               <button
                 onClick={handleCancelNight}
                 disabled={cancelBusy}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-xs uppercase disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-sm disabled:opacity-50"
               >
                 {cancelBusy && <Loader2 size={13} className="animate-spin" />}
                 Cancel the night
@@ -986,12 +958,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         <div className="relative mb-8 bg-gradient-to-r from-yellow-500/15 via-yellow-500/5 to-transparent border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
           <FoilEdge tone="amber" />
           <div>
-            <h3 className="text-yellow-400 font-bold tracking-widest uppercase mb-1 flex items-center gap-2">
+            <h3 className="text-yellow-400 font-bold mb-1 flex items-center gap-2">
               <ShieldAlert size={18} />
-              Action Required
+              One thing to sort out
             </h3>
             <p className="text-yellow-400/70 text-sm font-semibold">
-              The calendar for {missingYears.join(" and ")} has not been initialized yet.
+              Nobody can vote on {missingYears.join(" and ")} until its dates are added.
             </p>
           </div>
           <div className="flex gap-2">
@@ -1000,9 +972,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 key={y}
                 onClick={() => handleInitialize(y)}
                 disabled={initializing}
-                className="px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black uppercase text-xs tracking-widest transition-colors disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black text-sm transition-colors disabled:opacity-50"
               >
-                {initializing ? "Wait..." : `Init ${y}`}
+                {initializing ? "Adding…" : `Add ${y}`}
               </button>
             ))}
           </div>
@@ -1023,9 +995,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
           <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#39FF14]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
             <CalendarIcon className="text-white/50" size={40} />
           </div>
-          <h2 className="text-2xl font-black uppercase mb-2">No Calendar Data</h2>
+          <h2 className="text-2xl font-black tracking-tight mb-2">No nights to show yet</h2>
           <p className="text-white/60 text-base mb-6">
-            There are no initialized polls for this 6-month window.
+            The next dates to vote on will turn up here.
           </p>
         </div>
       ) : (
@@ -1042,8 +1014,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             stillToAnswer={(nights) => (answers.people ? stillToAnswer(answers.rowsFor(nights)) : null)}
           />
 
-          <h2 className="flex items-center gap-1.5 mb-3 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14]">
-            <CalendarIcon size={12} aria-hidden="true" />
+          <h2 className="flex items-center gap-2 mb-3 text-lg md:text-xl font-black tracking-tight">
+            <CalendarIcon size={18} className="text-[#39FF14]" aria-hidden="true" />
             Full calendar
           </h2>
           <VoteLegend />
@@ -1084,7 +1056,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               <button
                 type="button"
                 onClick={() => setVisibleMonths(6)}
-                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/60 hover:text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-black text-sm transition-colors"
               >
                 <ChevronDown size={14} aria-hidden="true" />
                 Show the next {6 - visibleMonths} months too
@@ -1094,7 +1066,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 <button
                   type="button"
                   onClick={() => setVisibleMonths(DEFAULT_VISIBLE_MONTHS)}
-                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/55 hover:text-white/70 font-black uppercase text-xs tracking-widest transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white/70 font-black text-sm transition-colors"
                 >
                   <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                   Show fewer months
@@ -1116,6 +1088,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         users={users}
         isSignedIn={me !== null}
         isAdmin={iAmAdmin}
+        quorum={quorum}
         short={isShort ? { night: { date: open.game_date, startTime: open.start_time, today, inCount, quorum }, dropOuts } : null}
         onAddAnswer={hostId && voteSheet ? () => openAnswers(voteSheet.option) : undefined}
         onVote={(response) => {

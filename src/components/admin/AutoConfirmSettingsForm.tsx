@@ -8,9 +8,10 @@ import {
   WINDOW_RANGE,
   type AutoConfirmSettings,
 } from "@/lib/auto-confirm-settings";
+import { plainError } from "@/lib/plain-error";
 
 const INPUT =
-  "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 font-mono text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(34,211,238,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(34,211,238,0.15),0_0_12px_rgba(34,211,238,0.2)] transition-[border-color,box-shadow]";
+  "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(34,211,238,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(34,211,238,0.15),0_0_12px_rgba(34,211,238,0.2)] transition-[border-color,box-shadow]";
 
 const ROW = "flex items-center justify-between gap-4 rounded-xl border border-white/5 bg-black/20 p-3 sm:p-4";
 
@@ -47,14 +48,14 @@ export default function AutoConfirmSettingsForm({
       setSaved({ quorum: q, windowDays: w });
       toast.success("Saved. The next daily check will use these numbers.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save.");
+      toast.error(plainError(err, "Couldn't save."));
     } finally {
       setBusy(false);
     }
   }
 
   // Console status light for the panel header: unsaved edits vs in sync.
-  const status = !valid ? "invalid" : changed ? "unsaved" : "in sync";
+  const status = !valid ? "Check the numbers" : changed ? "Not saved" : "Saved";
   const statusTone = !valid
     ? "text-red-400 border-red-400/30 bg-red-500/10"
     : changed
@@ -64,11 +65,11 @@ export default function AutoConfirmSettingsForm({
   return (
     <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5 sm:px-5">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
-          Config · auto_confirm
+        <span className="text-sm font-bold text-white/80">
+          The rule
         </span>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wide ${statusTone}`}
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${statusTone}`}
         >
           <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
           {status}
@@ -78,11 +79,11 @@ export default function AutoConfirmSettingsForm({
       <div className="p-4 sm:p-5 flex flex-col gap-4">
         <label className={ROW}>
           <span>
-            <span className="block font-black uppercase tracking-wide">Yes votes needed</span>
+            <span className="block font-black">People needed</span>
             <span className="block text-sm text-white/60">
               A night is locked in once this many people say yes ({QUORUM_RANGE.min}-{QUORUM_RANGE.max}).
             </span>
-            <span className="mt-1 block font-mono text-xs text-white/50">saved: {saved.quorum}</span>
+            <span className="mt-1 block text-xs text-white/50">Now: {saved.quorum}</span>
           </span>
           <input
             type="number"
@@ -97,11 +98,11 @@ export default function AutoConfirmSettingsForm({
 
         <label className={ROW}>
           <span>
-            <span className="block font-black uppercase tracking-wide">Days ahead to look</span>
+            <span className="block font-black">How far ahead</span>
             <span className="block text-sm text-white/60">
-              Only nights within this many days are confirmed ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
+              Only nights this many days away or less are locked in ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
             </span>
-            <span className="mt-1 block font-mono text-xs text-white/50">saved: {saved.windowDays}</span>
+            <span className="mt-1 block text-xs text-white/50">Now: {saved.windowDays} {saved.windowDays === 1 ? "day" : "days"}</span>
           </span>
           <input
             type="number"
@@ -116,13 +117,12 @@ export default function AutoConfirmSettingsForm({
 
         {!valid && (
           <p className="rounded-xl border border-red-400/25 bg-red-500/5 px-3 py-2 text-sm text-red-400">
-            Use whole numbers: votes {QUORUM_RANGE.min}-{QUORUM_RANGE.max}, days {WINDOW_RANGE.min}-{WINDOW_RANGE.max}.
+            Use whole numbers: people {QUORUM_RANGE.min}-{QUORUM_RANGE.max}, days {WINDOW_RANGE.min}-{WINDOW_RANGE.max}.
           </p>
         )}
         {!canSave && (
           <p className="rounded-xl border border-amber-400/25 bg-amber-400/5 px-3 py-2 text-sm text-amber-400">
-            The settings drawer isn&apos;t set up in the database yet, so saving won&apos;t work until it is.
-            The app is using the standard numbers meanwhile.
+            This can&apos;t be saved yet, so the usual numbers are being used.
           </p>
         )}
 
@@ -131,7 +131,7 @@ export default function AutoConfirmSettingsForm({
             type="button"
             onClick={save}
             disabled={!valid || !changed || busy}
-            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black uppercase tracking-wide shadow-[0_0_18px_rgba(34,211,238,0.35)] hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
+            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black shadow-[0_0_18px_rgba(34,211,238,0.35)] hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
           >
             {busy ? "Saving…" : "Save"}
           </button>
@@ -143,7 +143,7 @@ export default function AutoConfirmSettingsForm({
             }}
             className="min-h-11 px-4 py-3 rounded-xl border border-white/15 text-white/70 hover:text-white hover:border-cyan-400/40 font-bold transition-colors"
           >
-            Standard ({AUTO_CONFIRM_DEFAULTS.quorum} votes, {AUTO_CONFIRM_DEFAULTS.windowDays} days)
+            Back to usual ({AUTO_CONFIRM_DEFAULTS.quorum} votes, {AUTO_CONFIRM_DEFAULTS.windowDays} days)
           </button>
         </div>
       </div>

@@ -27,6 +27,8 @@ import { escapeIlike } from "@/lib/sql-escape";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { findNearMissName } from "@/lib/name-similarity";
 import { safeNext } from "@/lib/safe-next";
+import { useIsMounted } from "@/lib/use-hydration";
+import { plainError } from "@/lib/plain-error";
 
 // Whoever has the name may never have been in: a host can answer for someone who
 // hasn't joined yet, and that keeps their name for them.
@@ -48,7 +50,9 @@ export default function SignupPage() {
   const supabase = createSupabaseBrowserClient();
 
   // Dynamic state for effective games (initialized to sync local overlays + seed)
-  const [games, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const mounted = useIsMounted();
+  const [latest, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const games = useMemo(() => (mounted ? latest : getEffectiveHistoricalGames(true)), [mounted, latest]);
 
   // Load latest effective games asynchronously on mount
   useEffect(() => {
@@ -215,14 +219,14 @@ export default function SignupPage() {
         setError(
           isDuplicateName
             ? NAME_TAKEN
-            : raw || "That didn't work. Please try again.",
+            : plainError(raw, "That didn't work. Please try again."),
         );
         setLoading(false);
         return;
       }
 
       if (!data.user) {
-        setError("Failed to create account. Please try again.");
+        setError("That didn't work. Try again.");
         setLoading(false);
         return;
       }
@@ -230,6 +234,13 @@ export default function SignupPage() {
       // Supabase returns no session when email confirmation is required.
       // Show the "check your inbox" view rather than dropping the user at a
       // login page that would just reject them.
+      // An email that already has an account gets a made-up answer with nothing behind it, and no email is sent.
+      if (!data.session && data.user.identities?.length === 0) {
+        setError("There's already an account with that email. Log in instead.");
+        setLoading(false);
+        return;
+      }
+
       if (!data.session) {
         setConfirmationSent(true);
         setLoading(false);
@@ -247,7 +258,7 @@ export default function SignupPage() {
       router.push(next ? safeNext(next, window.location.origin) : "/account");
       router.refresh();
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
+      const errorMsg = plainError(err, "That didn't work. Please try again.");
       setError(errorMsg);
       setLoading(false);
     }
@@ -262,7 +273,7 @@ export default function SignupPage() {
       backHref="/"
       backLabel="Back to Home"
       plaque={confirmationSent ? "Your key's in the post" : "New member"}
-      title={confirmationSent ? "Check your email" : "Create Account"}
+      title={confirmationSent ? "Check your email" : "Create your account"}
       subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and see your nights"}
       emblem={confirmationSent ? "mail" : "key"}
       slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
@@ -291,7 +302,7 @@ export default function SignupPage() {
 
           <div>
             <label htmlFor="signup-player-name" className={doorLabelClass}>
-              Player Name
+              Player name
             </label>
             <input
               id="signup-player-name"
@@ -308,7 +319,7 @@ export default function SignupPage() {
               nameHasHistory ? (
                 <p className="mt-2 text-xs text-[#39FF14] flex items-start gap-1.5">
                   <BadgeCheck size={12} className="mt-0.5 shrink-0" />
-                  <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
+                  <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo;. Your stats will link automatically.</span>
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-white/55 flex items-start gap-1.5">
@@ -385,7 +396,7 @@ export default function SignupPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-            {loading ? "Creating Account..." : "Create Account"}
+            {loading ? "Creating it…" : "Create my account"}
           </button>
         </form>
       )}

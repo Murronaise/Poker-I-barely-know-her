@@ -21,6 +21,7 @@ import { subscribeToPush } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
 import { useRemembered } from "@/lib/use-remembered";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, ConsoleTile } from "./console-kit";
+import { plainError } from "@/lib/plain-error";
 
 const DISMISS_KEY = "pt:gameAlertsCardDismissed";
 
@@ -78,7 +79,7 @@ export default function GameAlertsCard() {
       const result = await subscribeToPush(supabase);
       setStatus(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't turn on alerts.");
+      setError(plainError(err, "Couldn't turn on alerts."));
       setStatus("off");
     } finally {
       setBusy(false);
@@ -111,9 +112,9 @@ export default function GameAlertsCard() {
           <ConsoleTag tone="grey">
             Alerts <span className="text-white/60">· off</span>
           </ConsoleTag>
-          <h2 className="mt-1 font-black uppercase tracking-wide text-base">Turn on game alerts</h2>
+          <h2 className="mt-1 font-black tracking-tight text-base">Turn on game alerts</h2>
           <p className="text-sm text-white/60 mt-1 leading-relaxed">
-            Get told the moment a night&apos;s confirmed, plus reminders and RSVP prompts — no more chasing
+            Get told the moment a night&apos;s confirmed, plus reminders to vote. No more chasing
             people on WhatsApp.
           </p>
         </div>
@@ -124,7 +125,7 @@ export default function GameAlertsCard() {
           type="button"
           onClick={() => void turnOn()}
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 w-full min-h-11 px-4 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)] text-[#39FF14] font-mono font-bold tracking-[0.18em] uppercase text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 w-full min-h-11 px-4 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)] text-[#39FF14] font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Bell size={16} aria-hidden="true" />
           {busy ? "Turning on..." : "Turn on alerts"}
@@ -146,12 +147,12 @@ export default function GameAlertsCard() {
 
       {showSteps && (
         <div className="mt-3 pt-3 border-t border-dashed border-white/10 text-xs text-white/60 space-y-1.5">
-          <p className="flex items-center gap-1.5 font-mono font-bold tracking-[0.18em] uppercase text-white/55 mb-1">
+          <p className="flex items-center gap-1.5 font-bold text-white/70 mb-1">
             <Smartphone size={12} className="text-[#39FF14]" aria-hidden="true" />
             iPhone needs the app installed first
           </p>
           <p>
-            1. Tap <span className="text-white/70 font-bold">Share</span> (in Safari&apos;s toolbar — top or
+            1. Tap <span className="text-white/70 font-bold">Share</span> (in Safari&apos;s toolbar, top or
             bottom, wherever your address bar is), then{" "}
             <span className="text-white/70 font-bold">Add to Home Screen</span>.
           </p>
@@ -169,7 +170,7 @@ export default function GameAlertsCard() {
       )}
 
       <p className="text-xs text-white/60 mt-3">
-        Dismissing hides it, and it won&apos;t come back — you can still turn alerts on later from your
+        Dismissing hides it, and it won&apos;t come back. You can still turn alerts on later from your
         profile.
       </p>
     </motion.div>

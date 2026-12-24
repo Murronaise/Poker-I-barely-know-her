@@ -5,7 +5,7 @@
 // locked in automatically by the daily poll-housekeeping cron, exactly as if
 // the admin had pressed "Confirm this date" (see src/lib/game-confirm.ts).
 //
-// Only ONE night per game weekend (Fri-Sun, plus a Monday) is ever confirmed:
+// Only ONE night per game weekend (Thu-Mon) is ever confirmed:
 // a weekend that already has a confirmed night is skipped, and otherwise the
 // night with the most yes votes wins (ties: the later night — answered I7).
 //
@@ -37,10 +37,10 @@ export function addDaysIso(iso: string, days: number): string {
 
 /**
  * The game weekend a date belongs to, as its Friday (YYYY-MM-DD).
- * Fri, Sat, Sun and the Monday after (a bank-holiday Monday) all share the
- * Friday's weekend, the same Fri-Mon span the weekend reminder uses
- * (src/lib/rsvp-reminders.ts). Tue-Thu dates are not part of a game weekend
- * and are their own group (the date itself).
+ * Thursday (only a night when the Friday's a bank holiday, like New Year's Day)
+ * to Monday all share the Friday's weekend, the same span the polls page
+ * (playable-weekends.ts) and the weekend reminder (rsvp-reminders.ts) use.
+ * Tuesdays and Wednesdays are their own group (the date itself).
  */
 export function weekendKeyOf(iso: string): string {
   const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
@@ -48,7 +48,8 @@ export function weekendKeyOf(iso: string): string {
   if (dow === 6) return addDaysIso(iso, -1);
   if (dow === 0) return addDaysIso(iso, -2);
   if (dow === 1) return addDaysIso(iso, -3);
-  return iso; // Fri = itself; Tue-Thu = own group
+  if (dow === 4) return addDaysIso(iso, 1);
+  return iso; // Fri = itself; Tue and Wed = own group
 }
 
 /**
@@ -58,7 +59,7 @@ export function weekendKeyOf(iso: string): string {
  * are already confirmed (manually or automatically); it should include the
  * dates of the whole weekend, including days before `today`. A weekend with
  * any confirmed date is skipped. Otherwise the night with the most yes votes
- * wins, ties going to the EARLIER night, and it is returned only if it has
+ * wins (see below for a tie), and it is returned only if it has
  * at least `threshold` yes votes and falls inside the window
  * (today .. today + windowDays). Nights before `today` are never candidates.
  * If the best night of a weekend is still beyond the window it waits for a

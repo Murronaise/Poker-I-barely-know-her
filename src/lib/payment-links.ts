@@ -41,23 +41,27 @@ export const PROVIDER_ACCENT: Record<PaymentProvider, string> = {
 
 const HANDLE_REGEX = /^[A-Za-z0-9._-]{1,48}$/;
 
+// The addresses each one's own Share button gives out, up to the person's name.
+const LINK_START: Record<PaymentProvider, RegExp> = {
+  monzo: /^(?:https?:\/\/)?(?:www\.)?monzo\.me\//i,
+  paypal: /^(?:https?:\/\/)?(?:www\.)?(?:paypal\.me|paypal\.com(?:\/[a-z]{2})?\/paypalme)\//i,
+};
+
 /**
- * Strip @ prefix, https://*, and trailing slashes from whatever the user
- * pastes in so we always store the canonical handle. Returns null when the
- * input is empty or doesn't look like a username.
+ * The bare name out of whatever got pasted in: "@sam", or a whole link with an
+ * amount or a country on the end. Null when it's empty, isn't a name, or is a
+ * link to somewhere else, such as the other provider.
  */
-export function normaliseHandle(input: string | null | undefined): string | null {
-  if (!input) return null;
-  let h = input.trim();
-  if (!h) return null;
-  // Drop common URL prefixes / paths.
-  h = h
-    .replace(/^https?:\/\//i, "")
-    .replace(/^(?:monzo\.me|paypal\.me)\//i, "")
-    .replace(/^@/, "")
-    .replace(/\/.*$/, "");
-  if (!HANDLE_REGEX.test(h)) return null;
-  return h;
+export function normaliseHandle(input: string | null | undefined, provider?: PaymentProvider): string | null {
+  const pasted = input?.trim();
+  if (!pasted) return null;
+  const starts = provider ? [LINK_START[provider]] : Object.values(LINK_START);
+  const link = starts.find((start) => start.test(pasted));
+  const name = (link ? pasted.replace(link, "").replace(/[/?#].*$/, "") : pasted.replace(/\/+$/, "")).replace(/^@/, "");
+  if (!HANDLE_REGEX.test(name)) return null;
+  // Half a link, like "monzo.me" with nobody after it.
+  if (/^(?:www\.)?(?:monzo|paypal)\.(?:me|com)$/i.test(name)) return null;
+  return name;
 }
 
 /**
@@ -73,7 +77,7 @@ export function buildPaymentLink(
   handle: string | null,
   amountPence?: number,
 ): string | null {
-  const cleaned = normaliseHandle(handle);
+  const cleaned = normaliseHandle(handle, provider);
   if (!cleaned) return null;
   const amount = amountPence && amountPence > 0 ? (amountPence / 100).toFixed(2) : null;
   switch (provider) {
@@ -90,11 +94,16 @@ export function buildPaymentLink(
   }
 }
 
+/** "Check your Monzo.", when we know which one the host opened. Nothing otherwise: it could've been a bank transfer. */
+export function whereToLook(via: unknown): string {
+  return via === "monzo" || via === "paypal" ? ` Check your ${PROVIDER_LABEL[via]}.` : "";
+}
+
 /** Provider keys present + valid in a handles object. */
 export function activeProviders(handles: PaymentHandles): PaymentProvider[] {
   const out: PaymentProvider[] = [];
-  if (normaliseHandle(handles.monzo)) out.push("monzo");
-  if (normaliseHandle(handles.paypal)) out.push("paypal");
+  if (normaliseHandle(handles.monzo, "monzo")) out.push("monzo");
+  if (normaliseHandle(handles.paypal, "paypal")) out.push("paypal");
   return out;
 }
 

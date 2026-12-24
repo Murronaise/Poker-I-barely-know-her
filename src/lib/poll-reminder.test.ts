@@ -32,7 +32,7 @@ describe("buildWhatsAppReminder", () => {
 describe("push copy", () => {
   it("uses the given threshold", () => {
     expect(voteReminderPushBody(5)).toBe("Tap the dates you can make. 5+ votes = game on.");
-    expect(VOTE_REMINDER_TITLE).toBe("🃏 Poker night — get your votes in");
+    expect(VOTE_REMINDER_TITLE).toBe("🃏 Poker night: get your votes in");
   });
 });
 
@@ -46,6 +46,11 @@ describe("collectVoters / splitByVoted", () => {
       upcoming,
     );
     expect([...voted].sort()).toEqual(["a", "b"]);
+  });
+
+  it("counts someone who's said no to every date, but not to only some", () => {
+    const voted = collectVoters([r("o1", "a", "no"), r("o2", "a", "no"), r("o1", "b", "no"), r("old", "b", "no")], upcoming);
+    expect([...voted]).toEqual(["a"]);
   });
 
   it("splits reachable users into recipients and skipped", () => {

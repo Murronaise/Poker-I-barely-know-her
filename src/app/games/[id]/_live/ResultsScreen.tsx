@@ -17,6 +17,7 @@ import { formatMoney, formatMoneyPence } from "@/lib/money";
 import { posterVersion } from "@/lib/poster-version";
 import { isWin } from "@/lib/win-rule";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
+import { useBackOnline } from "@/lib/use-back-online";
 import { OffSeason } from "@/components/festive/Festive";
 
 // Felt-and-rail pieces shared with the live table (see TableAudit): a dark
@@ -30,7 +31,7 @@ const NOTE =
   "relative mt-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pl-5 pr-4 py-3 before:absolute before:left-0 before:inset-y-2.5 before:w-[3px] before:rounded-r-full";
 /** Tactile button that presses down into the rail. */
 const BTN =
-  "min-h-11 px-5 py-3 rounded-xl font-bold tracking-widest uppercase text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
+  "min-h-11 px-5 py-3 rounded-xl font-bold text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
 
 /** The look of every button that isn't the main one. */
 const QUIET =
@@ -46,14 +47,14 @@ export function NoPlayersScreen() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
           <Users className="text-[#39FF14]" size={26} />
         </div>
-        <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
+        <h2 className="text-2xl font-black tracking-tight mb-2">No players</h2>
         <p className="text-white/85 mb-6 text-base">This game has no players yet. Set up a new one to start tracking.</p>
         <Link
           href="/games/create"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
-          Set Up a Game
+          Set up a game
         </Link>
       </div>
     </main>
@@ -61,7 +62,7 @@ export function NoPlayersScreen() {
 }
 
 /** Opened a live link for a game that has already been saved to history. */
-export function FinishedGameScreen({ gameId }: { gameId: string }) {
+export function FinishedGameScreen({ gameId, points = false }: { gameId: string; points?: boolean }) {
   return (
     <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
       <div className={`${RAIL} max-w-md w-full text-center p-8`}>
@@ -69,11 +70,11 @@ export function FinishedGameScreen({ gameId }: { gameId: string }) {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
           <Check className="text-[#39FF14]" size={26} />
         </div>
-        <h2 className="text-2xl font-black tracking-tight uppercase mb-2">Game Finished</h2>
+        <h2 className="text-2xl font-black tracking-tight mb-2">This night&apos;s finished</h2>
         <p className="text-white/60 mb-6 text-base">This game has ended and its results are saved.</p>
         <Link
-          href={`/games/history/${encodeURIComponent(gameId)}`}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          href={`/games/${points ? "points" : "history"}/${encodeURIComponent(gameId)}`}
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <History size={18} />
           See the results
@@ -91,13 +92,13 @@ export type ResultsSaveState = "saving" | "saved" | "failed" | "already-saved";
 
 /** Headline for each state. Practice games are never saved, so always "done". */
 const HEADLINES: Record<ResultsSaveState, { eyebrow: string; title: string; sub: string }> = {
-  saving: { eyebrow: "Closing the table", title: "Saving Game", sub: "Keep this page open for a moment." },
-  saved: { eyebrow: "Table closed", title: "Game Finalized", sub: "Final settlement report." },
-  failed: { eyebrow: "Table still open", title: "Not Saved Yet", sub: "The game isn't in history yet." },
+  saving: { eyebrow: "Closing the table", title: "Saving the night", sub: "Keep this page open for a moment." },
+  saved: { eyebrow: "Table closed", title: "Night saved", sub: "Here's how everyone did." },
+  failed: { eyebrow: "Table still open", title: "Not saved yet", sub: "The game isn't in history yet." },
   "already-saved": {
     eyebrow: "Nothing overwritten",
-    title: "Already Saved",
-    sub: "This game was already ended on another device.",
+    title: "Already saved",
+    sub: "This night was already ended on another phone.",
   },
 };
 
@@ -127,7 +128,7 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
         </OffSeason>
       </span>
       <span className="min-w-0">
-        <span className="block text-xs font-black uppercase tracking-[0.14em] text-yellow-300">
+        <span className="block text-xs font-black text-yellow-300">
           {shared ? "Joint winners" : "Tonight's winner"}
         </span>
         <h1 className="mt-1 text-2xl md:text-3xl font-black tracking-tight leading-tight [overflow-wrap:anywhere]">
@@ -167,6 +168,7 @@ export default function ResultsScreen({
 }) {
   // In `games` now, which is where the share image and reactions read from.
   const saved = saveState === "saved";
+  useBackOnline(saveState === "failed", onRetry);
   const shown: ResultsSaveState = isTest ? "saved" : saveState;
   const headline = HEADLINES[shown];
   const alarm = shown === "failed" || shown === "already-saved";
@@ -225,9 +227,9 @@ export default function ResultsScreen({
                 </div>
               </div>
               <div className="min-w-0" role="status">
-                <p className="text-xs font-bold uppercase tracking-wider text-white/60">{headline.eyebrow}</p>
+                <p className="text-xs font-bold text-white/60">{headline.eyebrow}</p>
                 <h1
-                  className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
+                  className={`text-2xl md:text-3xl font-black tracking-tight leading-none mt-0.5 ${
                     alarm ? "text-yellow-400" : ""
                   }`}
                 >
@@ -242,8 +244,8 @@ export default function ResultsScreen({
         {shown === "failed" && (
           <div className={`${NOTE} mt-0 mb-5 flex-wrap items-center before:bg-yellow-400/80`} role="alert">
             <p className="text-sm text-white/70 flex-1 min-w-[12rem]">
-              The save didn&apos;t go through. Your numbers are still on this phone, so don&apos;t close the app:
-              check your signal (and that you&apos;re still logged in), then save again.
+              The save didn&apos;t go through. Your numbers are still on this phone, so keep the app open. It&apos;ll
+              try again by itself when your signal&apos;s back. If it won&apos;t, check you&apos;re still logged in.
             </p>
             <button
               type="button"
@@ -279,7 +281,7 @@ export default function ResultsScreen({
             { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#39FF14]" },
           ].map((s) => (
             <div key={s.label} className="min-w-0 px-2 py-2.5 text-center">
-              <dt className="text-xs font-bold uppercase tracking-wider text-white/60">{s.label}</dt>
+              <dt className="text-xs font-bold text-white/60">{s.label}</dt>
               <dd className={`mt-0.5 text-lg font-black tabular-nums truncate ${s.tone}`}>{s.value}</dd>
             </div>
           ))}
@@ -311,9 +313,8 @@ export default function ResultsScreen({
                   </span>{" "}
                   short of the buy-ins
                 </>
-              )}{" "}
-              — split evenly across all {players.length} players (about{" "}
-              {formatMoneyPence(Math.abs(chipDiscrepancyPence!) / players.length)} each).
+              )}
+              , so the difference was shared out between the cash-outs.
             </p>
           </div>
         )}

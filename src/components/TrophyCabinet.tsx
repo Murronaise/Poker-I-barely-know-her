@@ -25,8 +25,8 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
         <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
           <Trophy size={14} className="text-yellow-400" />
         </div>
-        <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Trophy cabinet</h2>
-        <span className="ml-auto text-xs font-bold tracking-widest uppercase text-white/55">
+        <h2 className="text-lg md:text-xl font-black tracking-tight">Trophy cabinet</h2>
+        <span className="ml-auto text-sm font-bold text-white/70">
           {years > 0 && `${years} year${years === 1 ? "" : "s"}`}
           {years > 0 && quarters > 0 && " · "}
           {quarters > 0 && `${quarters} quarter${quarters === 1 ? "" : "s"}`}

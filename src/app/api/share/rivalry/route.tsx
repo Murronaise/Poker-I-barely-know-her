@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
-import { Avatar, DefaultCard, OG, OgFrame, StatTile, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
+import { Avatar, DefaultCard, OG, OgFrame, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchAllGamesForOg, fetchPlayerRows } from "@/lib/og-data";
+import { fit } from "@/lib/poll-poster-ui";
 import { computeRivalryCardData, type RivalryCardData } from "@/lib/rivalry-poster-data";
 
 // Shareable "You vs <rival>" head-to-head card (F9's 1st sub-pick):
@@ -21,44 +22,54 @@ const EMPTY_HEADERS = { "Cache-Control": "no-store", "x-poster-empty": "1" };
 const CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400";
 
 function RivalryCard({ data, avatars }: { data: RivalryCardData; avatars: Record<string, string | null> }) {
-  const { a, b, aNetPence, bNetPence, sharedGames, aAhead, bAhead, netLeadPence, leader, gamesLeader } = data;
-  const aNet = aNetPence / 100;
-  const bNet = bNetPence / 100;
+  const { a, b, aNetPence, bNetPence, sharedGames, aAhead, bAhead, netLeadPence, leader } = data;
+  const sides = [
+    { name: a, net: aNetPence / 100, ahead: aAhead, other: bAhead },
+    { name: b, net: bNetPence / 100, ahead: bAhead, other: aAhead },
+  ];
+  // Each on their own side, like a scoreboard.
+  const score = ({ ahead, other }: (typeof sides)[number]) => (
+    <div style={{ display: "flex", width: 150, justifyContent: "center", fontSize: ahead > 9 ? 120 : 150, fontWeight: 900, letterSpacing: -6, lineHeight: 1, color: ahead >= other ? OG.neon : "rgba(250,250,250,0.6)" }}>
+      {ahead}
+    </div>
+  );
+  const [left, right] = sides.map((s) => (
+    <div key={s.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 340 }}>
+      <Avatar name={s.name} src={avatars[s.name]} size={206} ring={netColor(s.net)} />
+      <div style={{ display: "flex", fontSize: fit(s.name, 330, 50), fontWeight: 900, marginTop: 12, letterSpacing: -1 }}>{s.name}</div>
+      <div style={{ display: "flex", fontSize: 46, fontWeight: 900, color: netColor(s.net), letterSpacing: -1.5, lineHeight: 1.1 }}>
+        {money(s.net, true)}
+      </div>
+    </div>
+  ));
 
   return (
     <OgFrame eyebrow="Head to head">
-      <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 64 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 280 }}>
-            <Avatar name={a} src={avatars[a]} size={128} ring={netColor(aNet)} />
-            <div style={{ display: "flex", fontSize: 38, fontWeight: 800, marginTop: 18, letterSpacing: -0.5 }}>{a}</div>
-            <div style={{ display: "flex", fontSize: 46, fontWeight: 800, color: netColor(aNet), marginTop: 6 }}>
-              {money(aNet, true)}
-            </div>
+      <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between" }}>
+        {left}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {score(sides[0])}
+            <div style={{ display: "flex", width: 34, height: 12, borderRadius: 6, background: "rgba(250,250,250,0.35)" }} />
+            {score(sides[1])}
           </div>
-          <div style={{ display: "flex", fontSize: 32, fontWeight: 800, color: OG.faint, letterSpacing: 2 }}>VS</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 280 }}>
-            <Avatar name={b} src={avatars[b]} size={128} ring={netColor(bNet)} />
-            <div style={{ display: "flex", fontSize: 38, fontWeight: 800, marginTop: 18, letterSpacing: -0.5 }}>{b}</div>
-            <div style={{ display: "flex", fontSize: 46, fontWeight: 800, color: netColor(bNet), marginTop: 6 }}>
-              {money(bNet, true)}
-            </div>
-          </div>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 800, color: "rgba(250,250,250,0.75)", marginTop: 10 }}>nights finished ahead</div>
         </div>
-
-        <div style={{ display: "flex", gap: 22, marginTop: 56 }}>
-          <StatTile label="Nights together" value={String(sharedGames)} />
-          {/* The leader's number first, whichever side they're on: "Toby leads 4–3", never "3–4". */}
-          <StatTile
-            label={gamesLeader ? `${gamesLeader} leads` : "Dead even"}
-            value={`${Math.max(aAhead, bAhead)}–${Math.min(aAhead, bAhead)}`}
-          />
-          <StatTile
-            label={leader ? `${leader}'s net lead` : "Net lead"}
-            value={money(netLeadPence / 100)}
-            color={leader ? OG.neon : OG.text}
-          />
-        </div>
+        {right}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          padding: "18px 24px",
+          borderRadius: 26,
+          background: OG.glass,
+          border: `2px solid ${OG.border}`,
+          fontSize: 34,
+          fontWeight: 800,
+        }}
+      >
+        {leader ? `${leader}'s ${money(netLeadPence / 100)} better off` : "Dead level on money"} after {sharedGames === 1 ? "one night" : `${sharedGames} nights`} together
       </div>
     </OgFrame>
   );

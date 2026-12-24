@@ -1,58 +1,94 @@
-# Share to TV (5.19): why it fails, and what would work
+# Share to TV (5.19)
 
-Toby, 23 December 2026: "We need to think about how we can get share to tv working". **Nothing below is built yet**, apart
-from the small fixes marked done. It needs Toby's yes: there's a new screen and a new table in the database.
+A TV opens `/tv` in its own web browser and deals five spades. A host taps the same five on their phone, or scans the big
+card, and from then on the TV follows every game: the clock, the blinds, the pot, who's in and who's out, then the winner, and
+the next night in between. It stays connected until a host presses **Forget this TV**.
 
-## Why it doesn't work today
+Toby approved the look on 23 December 2026 ("Build it"). A paused clock, a break, cashing out, a big crowd, counting up and no
+signal weren't in those pictures, and keep to the same style. The pictures, the film and how they were made are in
+`share-to-tv-design`, beside this project and outside it, because they have players' portraits in them. **Never move them in.**
 
-- **The Cast button never could.** Chrome on Android only sends special Cast apps to a TV, not an ordinary web page, and
-  iPhones never show the option. Removed in 2.12.211; the sheet now lists only what works.
-- **The page is too new for most TVs.** It needs about Chrome 111. By the makers' own tables that's a blank page on
-  Samsung sets from 2017 to 2022 and LG sets from 2016 to 2022, no styling on 2023 sets, and fine from 2024.
-- **The link is 113 letters long**, with capitals, typed with a remote.
-- Google TV, Roku and PlayStation 5 have no web browser at all.
+## The pieces
 
-This comes from the makers' tables and a pretend old browser. No real TV has been tried.
+| What | Where |
+|---|---|
+| The page a TV opens | `src/app/tv/route.ts`, `src/lib/tv-page.ts` |
+| How everything looks, on the TV and in the phone's little picture of it | `public/tv-art/draw.js` |
+| Asking the server, the clock, staying awake, sleeping, reloading | `public/tv-art/tv.js` |
+| What's changed since the last answer, and which big moments that means | `public/tv-art/changes.js` |
+| The big moments, step by step | `public/tv-art/moments.js` |
+| Its artwork and letters | the rest of `public/tv-art` |
+| What the TV asks | `src/app/api/tv/screen/route.ts` |
+| What a host's phone asks | `src/app/api/tv/screens/route.ts` |
+| Dealing, connecting, limits, forgetting | `src/lib/tv-screens.ts`, table `tv_screens` |
+| What to show, as ready-made words | `src/lib/tv-show.ts` |
+| What the server and both ends agree on | `src/lib/tv-types.ts`, `src/lib/tv-code.ts` |
+| The sheet at the live table | `src/components/host-tools/TvCast.tsx` and the files beside it |
+| The page behind the QR code | `src/app/tv/[code]/` |
 
-## What would work: turn it round
+## Rules to keep
 
-1. Open a short address, `/tv`, in the TV's browser. Once, then bookmark it.
-2. The TV shows a big QR code and a five-character code.
-3. The host scans it, or types the code into the app, and taps **Connect this TV**.
-4. That's it for good. The TV follows whatever game is live, and shows the next night in between.
+- **The TV page is old-style on purpose.** Many TVs have a browser from years ago, and it shows a blank page for anything too
+  new. ES5 script only, and no `@layer`, CSS variables, grid, `gap`, `min()`, `clamp()`, `inset`, `aspect-ratio` or blur.
+  `src/lib/tv-art.test.ts` checks. No React, no Tailwind, none of the site's layout.
+- **Nothing is drawn again for every frame.** Layers are built once and moved with `transform` and `opacity`. TVs are slow.
+- **The server does the thinking.** The TV gets words and numbers, and counts the clock down itself from "time left".
+- **The five cards alone show nothing.** The TV makes a secret key, sends it only in a header, and only its hash is stored.
+  Hosts are checked on the server. Test games never show.
+- **Limits:** 30 deals an hour for each home, 200 TVs waiting at once, 10 wrong tries in ten minutes for each host. Cards
+  last ten minutes. The 200 keeps a mistyped card from ever landing on a stranger's screen.
+- **A game says when its End Game list is open** (`meta.counting`). Chips are saved as they're typed, so without it the TV
+  would announce everyone leaving, one by one.
+- **`/tv`, `/api/tv/screen` and `/tv-art/` skip `src/proxy.ts`**, because a TV never logs in. `/tv/<cards>` doesn't.
+- A TV can sit on the page for weeks, so every answer carries the release (`src/lib/tv-version.ts`) and the page reloads
+  itself when that changes.
 
-It costs nothing. If a TV has no browser, an old laptop and an HDMI cable does the same job. A real Cast app costs $5 once
-and only helps Android phones with Cast TVs, so it's worth a look only if that's what the house has.
+- **A new cloth or card back needs TV artwork:** `table-<name>.webp`, `room-<name>.jpg` and `back-<name>.svg` in
+  `public/tv-art`, and a colour in `LIGHT` in `draw.js`. `tv-art.test.ts` fails until they're there.
+- **Never call `live-game-store.ts` or `live-spectator.ts` from the server.** They're "use client", and doing it once took down
+  /admin. `tv-show.ts` has small server versions.
 
-**Needed from Toby:** the make and year of the TV (or a photo of its "About" screen), and whether the phone running the
-game is an iPhone or Android.
+## How it behaves
 
-## How to build it
+- **The cards** are five spades of five different ranks. In code a ten is `T`. After three hands with nobody there the TV turns
+  them over, stops asking and lets itself sleep until someone presses OK.
+- **How often it asks:** every 2 seconds in a game or while it's waiting for a host, every 5 between games, and once a minute
+  after half an hour of nothing, unless there's a game tonight. With no answer it backs off to every 30 seconds, keeps what's
+  on screen, and says "No signal" after 20.
+- **Staying awake:** Google TV's screensaver comes on after a few minutes without a button. The page asks for a wake lock, and
+  also plays a tiny silent video right at the back, because not every TV has the first. Toby, 23 December: after two hours with no game on it stops doing both, so the TV can sleep.
+  Never on a game night. A new game, a button, or switching the TV back on starts them again. If the TV has gone to sleep by
+  itself, the page can't wake it: someone has to press a button.
+- **Someone's out** once two answers in a row say so. Cashing out waits 6 seconds, while the amount's typed. Nothing plays when
+  the page has only just opened, or after half a minute without an answer: it just shows how things are.
+- **The winner** stays up for two hours after the game's saved.
+- **Screen burn:** the whole picture shifts a few pixels every few minutes.
+- **"Seconds left" is only as right as the host's phone clock,** because that's what sets when a level ends.
+- **It doesn't know about tournaments.** Whichever goes live second has to teach it.
 
-- **The page:** a route handler, `src/app/tv/route.ts`, that sends one plain HTML page, not a `page.tsx` (that brings in
-  React, Tailwind and the site's layout). Old-style script only (ES5, tested with acorn in vitest). No `@layer`, CSS variables,
-  grid, `gap`, `min()`, `clamp()`, `inset`, `aspect-ratio` or blur. A fixed 1920x1080 stage, scaled once, with a 5% safe edge.
-- **The server does the thinking:** it sends ready-made words and numbers every 2 seconds in a game and every minute
-  otherwise. The TV works the clock out from "seconds left", so a slow one stays right.
-- **Pairing:** a `tv_screens` table (code, when it runs out, a hash of the TV's secret, who confirmed it, last seen,
-  forgotten). Row security on and no policies, so only the server reads it. Codes last 10 minutes and are limited per
-  address. The secret goes in a header, never in the address. The code alone shows nothing. Hosts only, checked on the server.
-- **Forget this TV** in the sheet, and "only connect a code you can see on your own TV".
-- An iPhone's home-screen app doesn't share its login with Safari, so scanning may ask the host to log in. Typing the code in
-  the app avoids that, so offer both.
-- Leave `/tv` and its data out of `src/proxy.ts`: they need no login.
-- Keep today's long link working for one release.
+## What's been checked
 
-**Try on the real TV:** whether its screensaver comes on (old sets have nothing to stop it), and whether its browser remembers
-the pairing after being switched off.
+On a pretend copy with made-up answers, a pretend old TV browser and a pretend phone, on 23 December 2026: a whole night from the
+five cards to the winner, the QR code read from a 1280x720 screen, logging in on the way, the End Game list (nobody's announced,
+then the winner), losing the signal, reloading, forgetting a TV, a new version arriving, and the phone's sheet at 412 and 320
+wide. **Not checked: any real TV, or a real phone.**
+
+## Which TVs
+
+- **Toby's** is a TCL with Google TV. It has no browser of its own; TCL's free app
+  [BrowseHere](https://support.tcl.com/en_US/browsehere-on-tcl-google-tv) is the way in.
+- Samsung and LG sets have a browser built in. Roku and PlayStation 5 have none. If a TV's is no good, a laptop and an HDMI
+  cable shows the same page.
+- A phone can't send this page to a TV by itself: Chrome on Android only sends special Cast apps, and iPhones don't offer it.
+- An iPhone's home-screen app doesn't share its login with Safari, so scanning may ask a host to log in. Tapping the cards
+  in the app avoids that.
+
+The old page (`/games/<id>/tv`, `api/tv/[id]`, `api/tv/link`, `TvBoard.tsx`, `use-tv-feed.ts`, `tv-token.ts`) still works, for
+links people already have. It can go in the release after this one.
 
 ## Where this comes from
 
-[Chromium's list of what Android can cast](https://raw.githubusercontent.com/chromium/chromium/main/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastMediaSource.java),
+[What Android can cast](https://raw.githubusercontent.com/chromium/chromium/main/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastMediaSource.java),
 [Samsung's browser versions](https://developer.samsung.com/tv/develop/specifications/web-engine-specifications),
 [LG's browser versions](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine),
-[what Tailwind needs](https://tailwindcss.com/docs/compatibility),
-[Cast for web pages](https://developers.google.com/cast/docs/web_sender),
-[registering a Cast app](https://developers.google.com/cast/docs/registration),
-[Sony on browsers](https://www.sony.ca/en/electronics/support/televisions-projectors-lcd-tvs-android-/kd-85x91j/articles/00014209),
-[new Fire TV sticks](https://www.aftvnews.com/amazon-confirms-all-future-fire-tv-sticks-will-run-vega-os-no-more-android-or-sideloading-on-new-models/).
+[what Tailwind needs](https://tailwindcss.com/docs/compatibility).

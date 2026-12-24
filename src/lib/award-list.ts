@@ -24,6 +24,12 @@ export const AWARDS = {
     picture: "printer",
     rgb: "250,204,21",
   },
+  "the-league": {
+    title: "Top of the League",
+    line: "A point for turning up, and one for everyone you finish above. Money can't buy it.",
+    picture: "league",
+    rgb: "167,139,250",
+  },
   "the-shark": {
     title: "Probably Cheating",
     line: "Highest win rate. Funny how they always wear long sleeves.",
@@ -47,6 +53,12 @@ export const AWARDS = {
     line: "Highest average profit per night. Puts food on the table, with our money.",
     picture: "loaf",
     rgb: "251,146,60",
+  },
+  "the-hourly": {
+    title: "Meter's Running",
+    line: "Most profit for every hour played. Dearer than a black cab.",
+    picture: "meter",
+    rgb: "34,211,238",
   },
   "the-heater": {
     title: "On a Heater",

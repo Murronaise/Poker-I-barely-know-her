@@ -8,11 +8,12 @@ import type { HistoricalGame } from "@/lib/historical-games";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
 import { fetchDeletedGameIds } from "@/lib/soft-delete-db";
-import { getDeletedGameIds } from "@/lib/local-store";
 import { getEffectiveHistoricalGamesWith } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { isNegativeFormatted } from "@/lib/money";
-import { applyAliasesToGames, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
+import type { PointsNight } from "@/lib/points-night";
+import { fetchPointsNights } from "@/lib/points-nights-db";
+import { applyAliasesToGames, applyAliasesToPointsNights, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
   headlineMoves,
@@ -46,6 +47,7 @@ export default function LeaderboardShifts({
 }) {
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
   const [aliases, setAliases] = useState<AliasMap>(() => new Map());
+  const [pointsNights, setPointsNights] = useState<PointsNight[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,12 +57,13 @@ export default function LeaderboardShifts({
     fetchAliasMap(sb).then((map) => {
       if (!cancelled) setAliases(map);
     });
+    // They count towards the league, so its places depend on them.
+    fetchPointsNights(sb)
+      .then((nights) => !cancelled && setPointsNights(nights))
+      .catch(() => {});
     Promise.all([fetchDeletedGameIds(sb), fetchSavedGames(sb)])
-      .then(([remoteDeleted, saved]) => {
-        const deleted = new Set<string>([...remoteDeleted, ...getDeletedGameIds()]);
-        return getEffectiveHistoricalGamesWith(deleted, saved);
-      })
-      .catch(() => getEffectiveHistoricalGamesWith(getDeletedGameIds()))
+      .then(([deleted, saved]) => getEffectiveHistoricalGamesWith(deleted, saved))
+      .catch(() => getEffectiveHistoricalGamesWith(new Set()))
       .then((list) => {
         if (!cancelled) setGames(list);
       });
@@ -88,8 +91,8 @@ export default function LeaderboardShifts({
       })),
     };
     const [merged] = applyAliasesToGames([thisGame], aliases);
-    return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged);
-  }, [games, aliases, gameId, players, location]);
+    return computeLeaderboardPositionChanges(applyAliasesToGames(games, aliases), merged, applyAliasesToPointsNights(pointsNights, aliases));
+  }, [games, pointsNights, aliases, gameId, players, location]);
 
   const headlines = useMemo(() => (boards ? headlineMoves(boards) : []), [boards]);
   // Fifteen boards is a lot of scrolling for the end of a night, so they stay
@@ -105,9 +108,9 @@ export default function LeaderboardShifts({
         <div>
           <h2
             id="leaderboard-shifts-title"
-            className="text-xl md:text-2xl font-black tracking-tight uppercase leading-none"
+            className="text-xl md:text-2xl font-black tracking-tight leading-none"
           >
-            Leaderboard Shake-up
+            Leaderboard shake-up
           </h2>
           <p className="text-white/60 mt-1 text-sm md:text-base">
             Tonight&apos;s biggest climbs.
@@ -185,10 +188,10 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
         href={`/leaderboards?category=${board.slug}`}
         className="flex items-baseline justify-between gap-3 px-4 py-2.5 border-b border-white/10 bg-black/30 hover:bg-black/40 transition-colors"
       >
-        <h3 className="font-black uppercase tracking-widest text-sm text-white/80 truncate">
+        <h3 className="font-black text-sm text-white/80 truncate">
           {board.title}
         </h3>
-        <span className="text-xs font-bold uppercase tracking-widest text-white/60 shrink-0">
+        <span className="text-sm font-bold text-white/70 shrink-0">
           {board.metricLabel}
         </span>
       </Link>

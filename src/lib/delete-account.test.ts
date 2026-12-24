@@ -25,7 +25,8 @@ function makeClient(opts: {
     error: opts.deleteUserError ?? null,
   }));
 
-  const from = vi.fn((_table: string) => {
+  const wiped: string[] = [];
+  const from = vi.fn((table: string) => {
     const builder: Record<string, unknown> = {};
     const chain = () => {
       const fn = vi.fn(() => builder);
@@ -37,6 +38,12 @@ function makeClient(opts: {
       data: opts.isAdminRow ? [opts.isAdminRow] : [],
       error: null,
     }));
+    builder.delete = () => ({
+      eq: async (column: string, value: string) => {
+        wiped.push(`${table}.${column}=${value}`);
+        return { error: null };
+      },
+    });
     return builder;
   });
 
@@ -45,7 +52,7 @@ function makeClient(opts: {
     auth: { admin: { deleteUser } },
   } as unknown as SupabaseClient;
 
-  return { client, deleteUser };
+  return { client, deleteUser, wiped };
 }
 
 describe("deleteOwnAccount", () => {
@@ -54,6 +61,15 @@ describe("deleteOwnAccount", () => {
     const result = await deleteOwnAccount(client, { id: "", email: "a@example.com" });
     expect(result).toEqual({ ok: false, status: 400, error: "missing user id" });
     expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("takes their visits out of the log too, but only once the account's gone", async () => {
+    const gone = makeClient({});
+    expect(await deleteOwnAccount(gone.client, { id: "u9", email: "a@example.com" })).toEqual({ ok: true });
+    expect(gone.wiped).toEqual(["site_visits.visitor_key=u:u9"]);
+    const stuck = makeClient({ deleteUserError: { message: "no" } });
+    await deleteOwnAccount(stuck.client, { id: "u9", email: "a@example.com" });
+    expect(stuck.wiped).toEqual([]);
   });
 
   it("blocks an admin account from self-deleting, and never calls deleteUser", async () => {

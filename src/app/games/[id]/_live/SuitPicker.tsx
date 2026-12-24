@@ -374,14 +374,14 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
         transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 700 }}
       >
         {cancel ? (
-          <span className="mt-6 whitespace-nowrap text-xs font-black uppercase tracking-wide text-white/70">
+          <span className="mt-6 whitespace-nowrap text-xs font-black text-white/70">
             {drag.moved ? "Cancel" : "Slide up"}
           </span>
         ) : (
           <>
             <PlayingCard card={{ rank: RANKS[hover], suit }} size="lg" still disabled={hoverUsed} />
             <span
-              className={`whitespace-nowrap text-xs font-black uppercase tracking-wide ${hoverUsed ? "text-[#e24d6a]" : "text-[#39FF14]"}`}
+              className={`whitespace-nowrap text-xs font-black ${hoverUsed ? "text-[#e24d6a]" : "text-[#39FF14]"}`}
             >
               {hoverUsed ? "In use" : "Let go"}
             </span>

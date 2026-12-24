@@ -70,7 +70,7 @@ export default function BalanceChip() {
       <ConsoleRail tone={owes ? "red" : "green"} />
       {/* Phones: the words and the figure need the room more than the tag does. */}
       <span className="hidden sm:flex shrink-0 items-center gap-3">
-        <ConsoleTag tone={owes ? "red" : "green"}>Ledger</ConsoleTag>
+        <ConsoleTag tone={owes ? "red" : "green"}>Money</ConsoleTag>
         <span aria-hidden="true" className="h-4 w-px bg-white/15" />
       </span>
       {/* Only the name can shorten; the figure always shows in full. */}
@@ -99,7 +99,7 @@ export default function BalanceChip() {
         className="shrink-0 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 border border-white/10 bg-white/5 backdrop-blur-xl text-white/60 hover:text-white hover:border-white/30 transition-colors"
       >
         <BellOff size={15} aria-hidden="true" />
-        <span className="font-mono text-xs font-bold uppercase tracking-widest hidden sm:inline">Tomorrow</span>
+        <span className="text-sm font-bold hidden sm:inline">Tomorrow</span>
       </button>
     </div>
   );

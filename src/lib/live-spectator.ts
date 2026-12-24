@@ -21,11 +21,14 @@ import {
   fetchLiveGame,
   type LiveGameRemoteRow,
 } from "./live-games-db";
+import { formatMoney } from "./money";
+import { chipCount, chipsInPlay, stacksOf } from "./points-night";
 import {
   isLiveGameSnapshot,
   migrateLiveGameSnapshot,
   type LiveGameSnapshot,
 } from "./live-game-store";
+import { isPointsNightSaved } from "./points-nights-db";
 
 const TABLE = "live_games";
 
@@ -54,7 +57,7 @@ export type SpectatorFeed =
 async function isFinished(client: SupabaseClient, gameId: string): Promise<boolean> {
   const { data, error } = await client.from("games").select("id").eq("id", gameId).maybeSingle();
   if (error) throw error;
-  return !!data;
+  return !!data || !!(await isPointsNightSaved(client, gameId));
 }
 
 type RowPayload = {
@@ -276,6 +279,11 @@ export type SpectatorSummary = {
   startedAtMs: number | null;
 };
 
+/** How to write an amount at this table: pounds, or plain chips on a points night. */
+export function amountWords(s: LiveGameSnapshot): (n: number) => string {
+  return s.points ? chipCount : (n) => formatMoney(n);
+}
+
 export function summarizeSnapshot(s: LiveGameSnapshot): SpectatorSummary {
   const rebuysBy = new Map<string, number>();
   // A rebuy the host removed from the log afterwards (an "undo" event that
@@ -289,7 +297,8 @@ export function summarizeSnapshot(s: LiveGameSnapshot): SpectatorSummary {
   const players: SpectatorPlayer[] = s.players.map((p) => ({
     name: p.name,
     avatarUrl: p.avatar_url,
-    buyIn: p.buyIn,
+    // The chips they've had, on a points night.
+    buyIn: s.points ? stacksOf(s.points, p.name) * s.points.chips : p.buyIn,
     rebuys: rebuysBy.get(p.name) ?? 0,
     cashOut: p.cashOut,
     status: p.cashOut === null ? "in" : p.cashOut === 0 ? "busted" : "cashed-out",
@@ -302,7 +311,7 @@ export function summarizeSnapshot(s: LiveGameSnapshot): SpectatorSummary {
   return {
     players,
     inCount: players.filter((p) => p.status === "in").length,
-    pot: s.players.reduce((sum, p) => sum + p.buyIn, 0),
+    pot: s.points ? chipsInPlay(s.points, s.players.map((p) => p.name)) : s.players.reduce((sum, p) => sum + p.buyIn, 0),
     rebuys: players.reduce((sum, p) => sum + p.rebuys, 0),
     busts: players.filter((p) => p.status === "busted").length,
     startedAtMs: Number.isFinite(startMs) ? startMs : null,

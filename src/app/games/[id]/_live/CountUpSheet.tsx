@@ -175,7 +175,7 @@ export default function CountUpSheet({
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduceMotion ? 0 : Math.min(i, 8) * 0.03 }}
-                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
+                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 max-[339px]:gap-x-1.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
                   bust ? "before:bg-red-500/70" : blank ? "before:bg-cyan-400/80" : "before:bg-[#39FF14]/80"
                 }`}
               >
@@ -190,7 +190,7 @@ export default function CountUpSheet({
                     <span className={`text-base font-bold truncate ${bust ? "text-white/65" : ""}`}>{p.name}</span>
                     {p.guest && <GuestBadge />}
                   </p>
-                  <p className="text-xs text-white/60 tabular-nums">{formatMoney(p.buyIn)} in</p>
+                  <p className="text-xs text-white/60 tabular-nums whitespace-nowrap">{formatMoney(p.buyIn)} in</p>
                 </div>
 
                 {bust ? (
@@ -212,12 +212,13 @@ export default function CountUpSheet({
                         type="button"
                         onClick={() => handlers.bustPlayer(p.name)}
                         aria-label={`Mark ${p.name} as bust`}
-                        className="shrink-0 min-h-11 px-3 rounded-lg border border-white/10 bg-black/30 text-sm font-bold text-white/65 hover:text-red-400 hover:border-red-500/30 active:bg-red-500/20 transition-colors"
+                        className="shrink-0 min-h-11 px-3 max-[339px]:px-2 rounded-lg border border-white/10 bg-black/30 text-sm font-bold text-white/65 hover:text-red-400 hover:border-red-500/30 active:bg-red-500/20 transition-colors"
                       >
                         Bust
                       </button>
                     )}
-                    <div className="relative w-24 shrink-0">
+                    {/* Bust has gone once there's a figure, so the box takes its room. */}
+                    <div className={`relative shrink-0 ${blank ? "w-24 max-[339px]:w-20" : "w-28"}`}>
                       <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55 pointer-events-none">
                         £
                       </span>
@@ -288,7 +289,7 @@ export default function CountUpSheet({
             type="button"
             onClick={onDone}
             disabled={totals.state !== "balanced"}
-            className={`w-full min-h-12 rounded-xl border-2 text-sm font-black uppercase tracking-widest transition-all ${
+            className={`w-full min-h-12 rounded-xl border-2 text-sm font-black transition-all ${
               totals.state === "balanced"
                 ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
                 : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]"
@@ -302,7 +303,7 @@ export default function CountUpSheet({
               onClick={onSplit}
               className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 px-3 text-sm font-bold text-white/65 hover:text-white/80 hover:border-white/30 active:translate-y-px transition-colors"
             >
-              Can&apos;t find it? Split {formatMoneyPence(Math.abs(totals.leftPence))} evenly
+              Can&apos;t find it? Share out the {formatMoneyPence(Math.abs(totals.leftPence))}
             </button>
           ) : (
             totals.state !== "balanced" && (

@@ -71,7 +71,7 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={onToggle}
-          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 max-[359px]:min-w-0 max-[359px]:px-2 max-[359px]:tracking-normal rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm uppercase tracking-widest transition-[background-color,transform,box-shadow] ${TACTILE} ${toggleStyle}`}
+          className={`shrink-0 min-h-12 min-w-[6.25rem] px-3 max-[359px]:min-w-0 max-[359px]:px-2 max-[359px]:tracking-normal rounded-xl border inline-flex items-center justify-center gap-1.5 font-black text-sm transition-[background-color,transform,box-shadow] ${TACTILE} ${toggleStyle}`}
         >
           {isRunning ? <Pause size={16} /> : expired ? <ArrowUp size={16} /> : <Play size={16} fill="currentColor" />}
           {isRunning ? "Pause" : expired ? "Next" : "Start"}
@@ -86,7 +86,7 @@ export default function MobileActionBar({
             {clock}
           </span>
           {/* The blinds matter most, so the level goes first when it's tight. */}
-          <span className="block text-xs font-bold uppercase min-[412px]:tracking-widest whitespace-nowrap">
+          <span className="block text-xs font-bold whitespace-nowrap">
             {onBreak ? (
               <span className="text-amber-300/80">Break</span>
             ) : (

@@ -5,20 +5,18 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { niceAxis } from "@/components/LifetimeProfitChart";
-import { ChipStackShape, type ChipPalette } from "@/components/ChipStackShape";
+import { ChipStackShape } from "@/components/ChipStackShape";
 import { formatCurrency } from "@/lib/format";
 
 // Narrowest slot (px per session) before the pot chart stops squeezing bars
 // and falls back to a horizontal scroller with a visible swipe hint.
-const MIN_SESSION_SLOT = 22;
+const MIN_SESSION_SLOT = 27;
 
 // Pot-size chips: cyan like the old flat bars, with the biggest pot in neon
 // green. Defined once so the chart doesn't rebuild them on every render.
-const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
-const BIGGEST_POT_CHIPS: ChipPalette = { base: "#39FF14", dark: "#14532d" };
 
 /** Track an element's width from a ResizeObserver callback (not an effect
  *  body); React 19 runs the returned cleanup when the node detaches. */
@@ -59,7 +57,12 @@ export default function PotChart({
 }) {
   const router = useRouter();
   const [chartBoxRef, chartBoxWidth] = useElementWidth<HTMLDivElement>();
-  const [chartScrolledToEnd, setChartScrolledToEnd] = useState(false);
+  const [olderToTheLeft, setOlderToTheLeft] = useState(true);
+  const [swiped, setSwiped] = useState(false);
+  // A long history opens on the latest nights. Swipe back for the older ones.
+  const startAtLatest = useCallback((el: HTMLDivElement | null) => {
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
 
   const chartCompact = chartBoxWidth > 0 && chartBoxWidth < 520;
   const chartTickFont = chartCompact ? 12 : 13;
@@ -86,6 +89,8 @@ export default function PotChart({
     <div ref={chartBoxRef} className="relative h-[260px]">
       {chartBoxWidth > 0 || typeof ResizeObserver === "undefined" ? (
         <div
+          key={chartNeedsScroll ? "long" : "fits"}
+          ref={chartNeedsScroll ? startAtLatest : undefined}
           className={
             chartNeedsScroll
               ? "h-full overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -95,7 +100,8 @@ export default function PotChart({
             chartNeedsScroll
               ? (e) => {
                   const el = e.currentTarget;
-                  setChartScrolledToEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+                  setOlderToTheLeft(el.scrollLeft > 4);
+                  if (el.scrollLeft + el.clientWidth < el.scrollWidth - 12) setSwiped(true);
                 }
               : undefined
           }
@@ -106,7 +112,7 @@ export default function PotChart({
                 data={data}
                 // Chips drop in from above the plot; don't clip them.
                 style={{ overflow: "visible" }}
-                margin={{ top: 12, right: chartCompact ? 8 : 16, bottom: 0, left: 0 }}
+                margin={{ top: 12, right: chartNeedsScroll ? 0 : chartCompact ? 8 : 16, bottom: 0, left: chartNeedsScroll ? 8 : 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
                 <XAxis
@@ -150,12 +156,14 @@ export default function PotChart({
                   tickLine={false}
                 />
                 <YAxis
+                  // Beside the latest nights when there's more to swipe back to.
+                  orientation={chartNeedsScroll ? "right" : "left"}
                   stroke="#ffffff40"
                   tick={{ fill: "#ffffff80", fontSize: chartTickFont }}
                   tickFormatter={(val: number) => `£${val}`}
                   axisLine={false}
                   tickLine={false}
-                  dx={chartCompact ? -2 : -6}
+                  dx={(chartCompact ? 2 : 6) * (chartNeedsScroll ? 1 : -1)}
                   width={chartYAxisWidth}
                   domain={[0, potAxisMax]}
                   ticks={potAxisTicks}
@@ -184,7 +192,7 @@ export default function PotChart({
                       // A long history means lots of chips; thicker ones
                       // keep the drawing light on a phone.
                       chipThickness={data.length > 40 ? 9 : 7}
-                      palette={(row) => (row.id === biggestId ? BIGGEST_POT_CHIPS : POT_CHIPS)}
+                      colour={(row) => (row.id === biggestId ? "neon" : "cyan")}
                     />
                   }
                   isAnimationActive={false}
@@ -199,7 +207,7 @@ export default function PotChart({
           </div>
         </div>
       ) : (
-        <div className="w-full h-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
+        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-cyan-300/50">
           Counting the till…
         </div>
       )}
@@ -207,19 +215,18 @@ export default function PotChart({
         <>
           <div
             aria-hidden
-            className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
-              chartScrolledToEnd ? "opacity-0" : "opacity-100"
+            className={`pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
+              olderToTheLeft ? "opacity-100" : "opacity-0"
             }`}
           />
           <div
             aria-hidden
-            className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 font-mono text-xs font-bold tracking-[0.12em] uppercase text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
-              chartScrolledToEnd ? "opacity-0" : "opacity-100"
+            className={`pointer-events-none absolute top-0 left-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
+              swiped ? "opacity-0" : "opacity-100"
             }`}
           >
-            <span className="pointer-fine:hidden">Swipe</span>
-            <span className="hidden pointer-fine:inline">Scroll</span>
-            <ArrowRight size={10} />
+            <ArrowLeft size={12} />
+            <span>Older nights</span>
           </div>
         </>
       ) : null}

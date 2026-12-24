@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, RefreshCw, ChevronLeft } from "lucide-react";
+import SceneScreen, { sceneMainAction, sceneOtherAction } from "@/components/SceneScreen";
 import { reportClientError } from "@/lib/report-client-error";
+import { freshStart, isMissingPart } from "@/lib/stale-app";
+import { useBackOnline } from "@/lib/use-back-online";
 
 export default function GlobalError({
   error,
@@ -17,40 +19,65 @@ export default function GlobalError({
   unstable_retry?: () => void;
 }) {
   const pathname = usePathname();
+  const missingPart = isMissingPart(error);
+  const [outcome, setOutcome] = useState<Awaited<ReturnType<typeof freshStart>> | null>(null);
+  const noSignal = outcome === "no-signal";
+  const newest = (asked: boolean) => void freshStart(asked).then(setOutcome);
   useEffect(() => {
+    let gone = false;
     console.error(error);
-    reportClientError(error, pathname);
+    if (!isMissingPart(error)) return reportClientError(error, pathname);
+    void freshStart().then((what) => {
+      if (gone) return;
+      setOutcome(what);
+      // A new page didn't help, so it isn't an update: that's worth telling a host.
+      if (what === "just-did") reportClientError(error, pathname);
+    });
+    return () => {
+      gone = true;
+    };
   }, [error, pathname]);
+  useBackOnline(missingPart, () => newest(false));
+
+  // "just-did": a new page didn't help, so own up to it being broken.
+  if (missingPart && outcome !== "just-did") {
+    return (
+      <SceneScreen
+        picture={noSignal ? "scene-offline" : "scene-broken"}
+        eyebrow={noSignal ? "No signal" : "One moment"}
+        title={noSignal ? "You're offline" : "Getting the newest version"}
+        actions={
+          <button type="button" onClick={() => newest(true)} className={sceneMainAction}>
+            Try now
+          </button>
+        }
+      >
+        <p>
+          {noSignal
+            ? "That needs a signal to open. It'll carry on by itself when yours is back."
+            : "The app's been updated since you opened it. It'll carry on by itself in a moment."}
+        </p>
+      </SceneScreen>
+    );
+  }
 
   return (
-    <div className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 bg-[radial-gradient(circle_at_top,_rgba(239,68,68,0.08)_0%,_rgba(14,17,23,1)_60%)] overflow-auto">
-      <div className="max-w-lg w-full text-center bg-white/5 backdrop-blur-xl border border-red-500/20 rounded-3xl p-10 shadow-[0_0_50px_rgba(239,68,68,0.15)]">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 mb-6">
-          <AlertTriangle size={28} className="text-red-400" />
-        </div>
-
-        <h1 className="text-3xl font-black uppercase tracking-widest text-white/90 mb-2">
-          Hand Misdealt
-        </h1>
-        <p className="text-white/60 mb-8">Couldn&apos;t load this page. Tap Try Again to retry.</p>
-
-        <div className="flex gap-3 justify-center flex-wrap">
-          <button
-            onClick={() => (unstable_retry ?? reset)()}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-black tracking-widest uppercase rounded-2xl hover:bg-[#39FF14]/20 transition-all"
-          >
-            <RefreshCw size={18} />
-            Try Again
+    <SceneScreen
+      picture="scene-broken"
+      eyebrow="Something went wrong"
+      title="Well, that's broken"
+      actions={
+        <>
+          <button type="button" onClick={() => (missingPart ? newest(true) : (unstable_retry ?? reset)())} className={sceneMainAction}>
+            Try again
           </button>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white/70 hover:text-white font-black tracking-widest uppercase rounded-2xl hover:bg-white/10 transition-all"
-          >
-            <ChevronLeft size={18} />
+          <Link href="/" className={sceneOtherAction}>
             Home
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p>This page didn&apos;t load. Try it again, and if it keeps happening, tell the host.</p>
+    </SceneScreen>
   );
 }

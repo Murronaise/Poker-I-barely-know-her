@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect } from "react";
 import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -28,7 +29,10 @@ export default function SpectatorRedirect() {
         const user = data.session?.user;
         if (!user || cancelled) return;
         const admin = await isAdminDb(client, user.email);
-        if (!admin && !cancelled) router.replace(`/games/${encodeURIComponent(gameId)}/watch`);
+        if (admin || cancelled) return;
+        // Anything the host's table said on the way past isn't meant for them.
+        toast.dismiss();
+        router.replace(`/games/${encodeURIComponent(gameId)}/watch`);
       } catch {
         // Can't tell: leave the page as it is.
       }

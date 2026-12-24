@@ -49,10 +49,11 @@ export function rebuyPresetsFor(buyIn: number): number[] {
   return [round(buyIn / 2), round(buyIn), round(buyIn * 2)];
 }
 
-export function calculateSessionDuration(events: { type: string; ts: Date | string }[]): number {
+/** Minutes from the first deal to `end`. */
+export function calculateSessionDuration(events: { type: string; ts: Date | string }[], end = Date.now()): number {
   const startEvent = events.find((e) => e.type === "start");
-  const startedAt = startEvent ? new Date(startEvent.ts).getTime() : Date.now();
-  return Math.max(1, Math.round((Date.now() - startedAt) / 60_000));
+  const startedAt = startEvent ? new Date(startEvent.ts).getTime() : end;
+  return Math.max(1, Math.round((end - startedAt) / 60_000));
 }
 
 export function formatSessionTime(s: number): string {

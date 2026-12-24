@@ -5,7 +5,7 @@ import { evaluatePlayerAchievements } from "./achievements";
 import { AWARDS } from "./award-list";
 import { AWARD_LOOKS } from "./award-looks";
 import { leaderboardCategoryOrder } from "./leaderboard-data";
-import { picture, seatsPicture, stampsPicture, type PictureName } from "./pictures";
+import { FULL_ONLY, picture, seatsPicture, stampsPicture, type PictureName } from "./pictures";
 import sizes from "./picture-sizes.json";
 
 const folder = path.join(process.cwd(), "public", "pictures");
@@ -20,15 +20,25 @@ function webpSize(file: string): [number, number] {
 describe("the pictures", () => {
   it("has a file of the stated size for every name, and no spare files", () => {
     const names = Object.keys(sizes) as PictureName[];
-    expect(readdirSync(folder).sort()).toEqual(names.map((n) => `${n}.webp`).sort());
+    expect(readdirSync(folder).sort()).toEqual(["small", ...names.map((n) => `${n}.webp`)].sort());
     for (const name of names) {
       const { src, width, height } = picture(name);
       expect([name, ...webpSize(path.join(process.cwd(), "public", src))]).toEqual([name, width, height]);
     }
   });
   it("keeps every file small enough for a phone", () => {
-    for (const file of readdirSync(folder)) {
+    for (const file of readdirSync(folder).filter((f) => f !== "small")) {
       expect(readFileSync(path.join(folder, file)).length, file).toBeLessThan(70 * 1024);
+    }
+  });
+  it("has a lighter copy, the same shape, of everything that goes on a tile", () => {
+    const names = (Object.keys(sizes) as PictureName[]).filter((n) => !FULL_ONLY.test(n));
+    expect(readdirSync(path.join(folder, "small")).sort()).toEqual(names.map((n) => `${n}.webp`).sort());
+    for (const name of names) {
+      const { width, height } = picture(name);
+      const [w, h] = webpSize(path.join(folder, "small", `${name}.webp`));
+      expect(Math.abs(w / h - width / height), name).toBeLessThan(0.02);
+      expect(w, name).toBeLessThanOrEqual(width);
     }
   });
   it("shows the real number of seats, from 2 to 10", () => {

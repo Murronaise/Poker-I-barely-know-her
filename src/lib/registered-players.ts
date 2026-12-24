@@ -90,8 +90,15 @@ export function resolvePlayerNameFromSlug(
   slug: string,
   knownNames: readonly string[],
 ): string | null {
-  for (const name of knownNames) {
-    if (profileSlug(name) === slug) return name;
+  const exact = knownNames.find((name) => profileSlug(name) === slug);
+  if (exact) return exact;
+  // Typed by hand: capitals, or a space where the app would put a hyphen.
+  const plain = (s: string) => s.trim().toLowerCase().replace(/[ -]+/g, "-");
+  let typed = slug;
+  try {
+    typed = decodeURIComponent(slug);
+  } catch {
+    // Not a proper address; compare it as it is.
   }
-  return null;
+  return knownNames.find((name) => plain(name) === plain(typed)) ?? null;
 }

@@ -6,6 +6,7 @@ import { Loader2, Trash2, ArrowRight } from "lucide-react";
 import { deleteAlias, type AliasRecord } from "@/lib/aliases-db";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
+import { plainError } from "@/lib/plain-error";
 
 export default function AliasRow({ alias }: { alias: AliasRecord }) {
   const [pending, setPending] = useState(false);
@@ -23,10 +24,10 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
     setPending(true);
     try {
       await deleteAlias(alias.aliasLower);
-      toast.success("Alias removed.");
+      toast.success("They're separate again.");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't remove alias.");
+      toast.error(plainError(err, "Couldn't separate them."));
       setPending(false);
     }
   };
@@ -40,24 +41,24 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       />
       <div className="min-w-0 flex flex-col gap-1">
         <div className="min-w-0 flex items-center gap-2 flex-wrap">
-          <code className="font-mono text-xs text-white/60 bg-black/30 border border-white/5 rounded px-1.5 py-0.5">
+          <span className="text-sm font-bold text-white/60">
             {alias.aliasLower}
-          </code>
+          </span>
           <ArrowRight size={12} className="text-purple-400/50 shrink-0" aria-hidden="true" />
           <span className="text-sm font-bold text-purple-400 truncate">
             {alias.canonicalName}
           </span>
         </div>
-        <span className="font-mono text-xs font-bold text-white/50 tracking-[0.12em] uppercase tabular-nums">
-          {new Date(alias.createdAt).toLocaleDateString()}
-          {alias.createdByName ? ` · ${alias.createdByName}` : ""}
+        <span className="text-xs text-white/55 tabular-nums">
+          {new Date(alias.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" })}
+          {alias.createdByName ? `, by ${alias.createdByName}` : ""}
         </span>
       </div>
       <button
         onClick={remove}
         disabled={pending}
-        aria-label={`Remove the ${alias.aliasLower} alias`}
-        className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/55 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
+        aria-label={`Stop counting ${alias.aliasLower} as ${alias.canonicalName}`}
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/70 hover:text-red-400 text-sm font-bold transition-colors disabled:opacity-50 shrink-0"
       >
         {pending ? <Loader2 size={10} className="animate-spin" /> : <Trash2 size={10} />}
         Remove

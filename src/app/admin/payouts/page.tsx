@@ -14,6 +14,8 @@ import { formatGameDateShort } from "@/lib/push-sends";
 import type { NettingDebt } from "@/lib/payout-netting";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
+import { formatGameDate } from "@/lib/format";
+import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import PayoutsBoard, { type PayoutItem } from "@/components/PayoutsBoard";
 
@@ -26,10 +28,11 @@ export default async function PayoutsPage({
 }) {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/payouts");
 
   const { game: gameParam } = await searchParams;
-  const [allGames, settlements] = await Promise.all([
+  const [avatarMap, allGames, settlements] = await Promise.all([
+    getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
   ]);
@@ -56,7 +59,7 @@ export default async function PayoutsPage({
       if (paid && !singleGame) return;
       items.push({
         gameId: g.id,
-        gameLabel: `${g.date} · ${g.location}`,
+        gameLabel: formatGameDate(g.date, { weekday: true }),
         playerName: p.name,
         pence: paid ? live : open,
         paid,
@@ -122,15 +125,11 @@ export default async function PayoutsPage({
         />
 
         <header className="mb-6 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#39FF14]">
-            <span className="size-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" aria-hidden="true" />
-            Admin · Money out
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0">
               <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
               Pay winners
             </h1>
           </div>
@@ -138,13 +137,14 @@ export default async function PayoutsPage({
             {singleGame
               ? `${singleGame.date} · ${singleGame.location}`
               : gameParam
-                ? "That game wasn't found."
-                : "Everyone you still owe, across every unsettled game."}
+                ? "That night wasn't found."
+                : "Everyone you still owe, from every night that isn't settled."}
           </p>
         </header>
 
         <PayoutsBoard
           items={items}
+          avatarMap={avatarMap}
           handles={handles}
           debts={debts}
           scopeGameId={singleGame?.id ?? null}

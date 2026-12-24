@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatMoneyPence, isNegativeFormatted } from "./money";
+import { formatMoney, formatMoneyPence, isNegativeFormatted, typedNumber } from "./money";
 
 const M = "\u2212";
 
@@ -67,5 +67,16 @@ describe("isNegativeFormatted", () => {
     expect(isNegativeFormatted("+8%")).toBe(false);
     expect(isNegativeFormatted("")).toBe(false);
     expect(isNegativeFormatted(undefined)).toBe(false);
+  });
+});
+
+describe("typedNumber", () => {
+  it("reads amounts however they're typed", () => {
+    expect(["20", "£20", "£ 5", "12,50", "12,5", "1,250", "1,250.50", "12,345,678", ".5", "0."].map(typedNumber)).toEqual([
+      20, 20, 5, 12.5, 12.5, 1250, 1250.5, 12345678, 0.5, 0,
+    ]);
+  });
+  it("isn't fooled by anything else", () => {
+    for (const text of ["", ".", "abc", "-5", "1.2.3", "20x"]) expect(typedNumber(text)).toBeNaN();
   });
 });

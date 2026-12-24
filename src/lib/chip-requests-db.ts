@@ -10,7 +10,7 @@
 // pattern game-events-db.ts and test-games.ts already use, so this feature
 // simply doesn't appear rather than crashing the watch or live pages.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import type { ChipDenom } from "./chip-count";
@@ -137,9 +137,11 @@ export async function submitRebuyRequest(
   return { ok: true };
 }
 
-/** Withdraw your own still-pending request. No-op (not an error) if it's already resolved. */
-export async function cancelChipCountRequest(client: SupabaseClient, id: string): Promise<void> {
-  await client.from(TABLE).update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
+/** Withdraw your own still-pending request. Already answered counts as fine; false only if it didn't get through. */
+export async function cancelChipCountRequest(client: SupabaseClient, id: string): Promise<boolean> {
+  const { error } = await client.from(TABLE).update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
+  if (error) console.error("[chip-requests] cancel failed:", error.message);
+  return !error;
 }
 
 /**
@@ -151,9 +153,12 @@ function updateOutcome(
   data: unknown[] | null,
   error: { message: string } | null,
 ): { ok: true } | { ok: false; error: string } {
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    console.error("[chip-requests] update failed:", error.message);
+    return { ok: false, error: "Check your signal and try again." };
+  }
   if (!data || data.length === 0) {
-    return { ok: false, error: "That request was already dealt with or cancelled." };
+    return { ok: false, error: "They took it back, or it's already been done." };
   }
   return { ok: true };
 }
@@ -297,8 +302,11 @@ function useGameRowsSubscription(gameId: string, refresh: () => void): boolean {
 export function usePendingChipRequests(gameId: string): {
   requests: ChipCountRequestRow[];
   realtime: boolean;
+  /** This one's been answered here: drop it now, rather than at the next refresh. */
+  answered: (id: string) => void;
 } {
   const [requests, setRequests] = useState<ChipCountRequestRow[]>([]);
+  const [gone, setGone] = useState<readonly string[]>([]);
 
   const refresh = () => {
     void (async () => {
@@ -311,7 +319,7 @@ export function usePendingChipRequests(gameId: string): {
         .order("created_at", { ascending: true });
       if (error) {
         if (!isMissingRelation(error)) console.error("[chip-requests] fetch pending failed:", error.message);
-        setRequests([]);
+        // Keep what's there: a moment without signal mustn't shut a count half way through.
         return;
       }
       setRequests(((data ?? []) as RawRow[]).map(fromRaw));
@@ -319,7 +327,9 @@ export function usePendingChipRequests(gameId: string): {
   };
 
   const realtime = useGameRowsSubscription(gameId, refresh);
-  return { requests, realtime };
+  const answered = useCallback((id: string) => setGone((ids) => [...ids, id]), []);
+  const left = useMemo(() => (gone.length > 0 ? requests.filter((r) => !gone.includes(r.id)) : requests), [requests, gone]);
+  return { requests: left, realtime, answered };
 }
 
 /** Player side: my own active (pending) request for this game, if any. */
@@ -350,7 +360,7 @@ export function useMyChipRequest(
       .maybeSingle();
     if (error) {
       if (!isMissingRelation(error)) console.error("[chip-requests] fetch mine failed:", error.message);
-      setRequest(null);
+      // Keep what's there: back to an empty form, and they'd send it twice.
       return;
     }
     setRequest(data ? fromRaw(data as RawRow) : null);

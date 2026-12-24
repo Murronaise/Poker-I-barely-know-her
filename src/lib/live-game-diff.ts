@@ -1,55 +1,39 @@
-// Per-player differences between two live-game snapshots — backlog B5's
-// second half: the "Load latest / Keep mine" conflict prompt used to just
-// say "this was changed elsewhere" with no idea what would actually be
-// thrown away. This turns two LiveGameSnapshots into short, named lines so
-// the admin can see before picking.
+// Backlog B5 (docs/site-review-2026-12.md), second half: when two phones have
+// different versions of one live table, say who's different and how, so the
+// choice isn't a guess. Pure and unit-testable; the pop-up is ClashSheet.tsx.
 
 import type { LiveGameSnapshot } from "./live-game-store";
 import { formatMoney } from "./money";
 
-export type LiveGameDiffLine = { player: string; detail: string };
+export type LiveGameDiffLine = { player: string; here: string; there: string; photo?: string };
 
-const fmtCashOut = (v: number | null): string => (v === null ? "still playing" : formatMoney(v));
+type Player = LiveGameSnapshot["players"][number];
+
+/** "£50 in, £4 food, out with £80". Food only when that's what's different. */
+function say(p: Player | undefined, food: boolean): string {
+  if (!p) return "Not playing";
+  const money = (v: number) => formatMoney(v, { short: true });
+  const parts = [`${money(p.buyIn)} in`];
+  if (food) parts.push(`${money(p.foodSpend)} food`);
+  if (p.cashOut !== null) parts.push(p.cashOut === 0 ? "bust" : `out with ${money(p.cashOut)}`);
+  return parts.join(", ");
+}
 
 /**
- * Compares player rosters and each player's buy-in/cash-out between the
- * screen's own unsaved snapshot and the other device's current one.
- * Case-insensitive name matching, same as the rest of the live-game code.
- * Silent on anything that matches — only differences are reported.
+ * Everyone whose money isn't the same on this phone and the other one. Names
+ * match whatever the capitals, like the rest of the live table.
  */
-export function summarizeLiveGameDiff(
-  local: LiveGameSnapshot,
-  remote: LiveGameSnapshot,
-): LiveGameDiffLine[] {
-  const byName = (list: LiveGameSnapshot["players"]) =>
-    new Map(list.map((p) => [p.name.toLowerCase(), p] as const));
-  const localByName = byName(local.players);
-  const remoteByName = byName(remote.players);
-  const names = new Set([...localByName.keys(), ...remoteByName.keys()]);
-
+export function summarizeLiveGameDiff(local: LiveGameSnapshot, remote: LiveGameSnapshot): LiveGameDiffLine[] {
+  const byName = (list: Player[]) => new Map(list.map((p) => [p.name.toLowerCase(), p] as const));
+  const here = byName(local.players);
+  const there = byName(remote.players);
   const lines: LiveGameDiffLine[] = [];
-  for (const key of names) {
-    const a = localByName.get(key);
-    const b = remoteByName.get(key);
-    const player = (a ?? b)!.name;
-
-    if (!a) {
-      lines.push({ player, detail: "only on the other device" });
-      continue;
-    }
-    if (!b) {
-      lines.push({ player, detail: "only on this screen" });
-      continue;
-    }
-
-    const parts: string[] = [];
-    if (a.buyIn !== b.buyIn) {
-      parts.push(`buy-in ${formatMoney(a.buyIn)} here, ${formatMoney(b.buyIn)} there`);
-    }
-    if (a.cashOut !== b.cashOut) {
-      parts.push(`cash-out ${fmtCashOut(a.cashOut)} here, ${fmtCashOut(b.cashOut)} there`);
-    }
-    if (parts.length > 0) lines.push({ player, detail: parts.join("; ") });
+  for (const key of new Set([...here.keys(), ...there.keys()])) {
+    const a = here.get(key);
+    const b = there.get(key);
+    const food = !!a && !!b && a.foodSpend !== b.foodSpend;
+    if (a && b && !food && a.buyIn === b.buyIn && a.cashOut === b.cashOut) continue;
+    lines.push({ player: (a ?? b)!.name, here: say(a, food), there: say(b, food), photo: a?.avatar_url ?? b?.avatar_url });
   }
   return lines;
 }

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { togglePlayerSettledDb } from "@/lib/settlements-db";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -49,19 +50,19 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   // Read-only badge for non-admins — they should still see who's paid.
   if (!isAdmin) {
     return settled ? (
-      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
         <Check size={10} />
         Paid
       </span>
     ) : (
-      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black tracking-widest uppercase text-white/55 bg-white/5 border border-white/10 shrink-0">
+      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black text-white/55 bg-white/5 border border-white/10 shrink-0">
         Owing
       </span>
     );
   }
 
   if (!isMounted) {
-    return <div aria-hidden="true" className="w-[108px] min-h-10 shrink-0" />;
+    return <div aria-hidden="true" className="w-[118px] min-h-11 shrink-0" />;
   }
 
   const handleClick = async () => {
@@ -97,11 +98,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
       setSettled(previous);
       stop();
       console.error("[settlement] toggle failed", err);
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : "Couldn't update settlement — please try again.";
-      toast.error(message);
+      toast.error(plainError(err, "That didn't save. Check your signal and try again."));
     } finally {
       setPending(false);
     }
@@ -115,8 +112,8 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
           onClick={handleClick}
           disabled={pending}
           aria-pressed={settled}
-          aria-label={settled ? `Mark ${playerName} as not settled` : `Mark ${playerName} as settled`}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-xl text-xs font-black tracking-widest uppercase border transition-colors shrink-0 ${
+          aria-label={settled ? `Mark ${playerName} as not paid` : `Mark ${playerName} as paid`}
+          className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-xl text-sm font-black border transition-colors shrink-0 ${
             playing ? "" : "disabled:opacity-60"
           } ${
             settled
@@ -131,7 +128,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
           ) : (
             <Check size={14} className={settled ? "" : "opacity-40"} />
           )}
-          {settled ? "Paid" : "Mark Paid"}
+          {settled ? "Paid" : "Mark paid"}
         </button>
         {playing && <PaidBurst />}
       </span>

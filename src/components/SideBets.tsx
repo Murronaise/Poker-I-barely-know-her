@@ -16,8 +16,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Dices, Pencil, Plus, Trash2, Trophy, X } from "lucide-react";
+import { Dices, Plus, Trash2, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRemembered } from "@/lib/use-remembered";
 import {
@@ -30,6 +31,7 @@ import {
   sortSideBets,
   type SideBet,
 } from "@/lib/side-bets-db";
+import { plainError } from "@/lib/plain-error";
 
 type Viewer = { name: string; isAdmin: boolean } | null;
 
@@ -39,13 +41,12 @@ const SUGGESTIONS = [
   "Biggest rebuyer buys the first round",
 ];
 
-const NO_WINNER = "__none__";
-
 export default function SideBets({
   gameId,
   mode,
   initialBets,
   playerNames = [],
+  avatarMap = {},
 }: {
   gameId: string;
   mode: "live" | "history";
@@ -53,6 +54,7 @@ export default function SideBets({
   initialBets?: SideBet[];
   /** Who can be picked as a winner (the game's players). */
   playerNames?: string[];
+  avatarMap?: Record<string, string>;
 }) {
   const [bets, setBets] = useState<SideBet[]>(initialBets ?? []);
   const [viewer, setViewer] = useRemembered<Viewer>("side bets viewer", null);
@@ -63,7 +65,6 @@ export default function SideBets({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const [pick, setPick] = useState<string>("");
 
   useEffect(() => {
     let cancelled = false;
@@ -116,22 +117,20 @@ export default function SideBets({
       setBets((prev) => [...prev, bet]);
       setDraft("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't add the bet.");
+      toast.error(plainError(err, "Couldn't add the bet."));
     } finally {
       setBusy(false);
     }
   };
 
-  const saveResult = async (bet: SideBet) => {
-    if (!pick) return;
+  const saveResult = async (bet: SideBet, winner: string | null) => {
     setBusy(true);
     try {
-      const updated = await resolveSideBet(bet.id, pick === NO_WINNER ? null : pick);
+      const updated = await resolveSideBet(bet.id, winner);
       setBets((prev) => prev.map((b) => (b.id === bet.id ? updated : b)));
       setEditing(null);
-      setPick("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save the result.");
+      toast.error(plainError(err, "Couldn't save the result."));
     } finally {
       setBusy(false);
     }
@@ -143,7 +142,7 @@ export default function SideBets({
       await deleteSideBet(bet.id);
       setBets((prev) => prev.filter((b) => b.id !== bet.id));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't remove the bet.");
+      toast.error(plainError(err, "Couldn't remove the bet."));
     } finally {
       setBusy(false);
     }
@@ -152,18 +151,14 @@ export default function SideBets({
   return (
     <section
       aria-label="Side bets"
-      className="bg-white/5 backdrop-blur-xl border border-yellow-400/20 rounded-2xl p-4 mb-4 shrink-0"
+      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 mb-4 shrink-0"
     >
       <div className="flex items-center gap-2 mb-1">
-        <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
-          <Dices size={14} className="text-yellow-400" />
-        </div>
-        <h2 className="text-sm md:text-base font-black tracking-widest uppercase text-yellow-400">
-          Side bets
-        </h2>
+        <Dices size={20} className="shrink-0 text-cyan-300" aria-hidden="true" />
+        <h2 className="text-lg font-black tracking-tight">Side bets</h2>
       </div>
       <p className="text-sm text-white/60 mb-3">
-        Just for fun, bragging rights only. No money involved.
+        For bragging rights. No money involved.
       </p>
 
       {sorted.length === 0 ? (
@@ -180,10 +175,10 @@ export default function SideBets({
               >
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm md:text-base font-bold text-white break-words">
+                    <p className="text-base font-bold text-white break-words">
                       {bet.description}
                     </p>
-                    <p className="text-xs text-white/55 mt-0.5">Set by {bet.proposedByName}</p>
+                    <p className="text-sm text-white/65 mt-0.5">Set by {bet.proposedByName}</p>
                   </div>
                   {isHost && mode === "live" && (
                     <button
@@ -191,83 +186,61 @@ export default function SideBets({
                       onClick={() => remove(bet)}
                       disabled={busy}
                       aria-label={`Remove bet: ${bet.description}`}
-                      className="p-1.5 rounded-lg text-white/55 hover:text-red-400 hover:bg-red-400/10 transition-colors shrink-0"
+                      className="-mr-2 -mt-1.5 grid size-11 shrink-0 place-items-center rounded-lg text-white/60 transition-colors hover:bg-red-400/10 hover:text-red-400"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={17} />
                     </button>
                   )}
                 </div>
 
                 {resolved && !isEditing && (
-                  <div className="flex items-center justify-between gap-2 mt-2">
+                  <div className="mt-2 flex items-center justify-between gap-2">
                     {bet.winnerName ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-md px-2 py-1">
-                        <Trophy size={12} aria-hidden="true" />
-                        Won by {bet.winnerName}
+                      <span className="inline-flex min-w-0 items-center gap-2 text-[15px] font-black text-[#39FF14]">
+                        <PlayerAvatar name={bet.winnerName} avatarUrl={avatarMap[bet.winnerName]} size={28} className="shrink-0 rounded-full" />
+                        <span className="truncate">{bet.winnerName} won</span>
+                        <Trophy size={15} className="shrink-0" aria-hidden="true" />
                       </span>
                     ) : (
-                      <span className="text-xs font-bold tracking-widest uppercase text-white/60 bg-white/5 border border-white/10 rounded-md px-2 py-1">
-                        No winner
-                      </span>
+                      <span className="text-[15px] font-bold text-white/70">Nobody won</span>
                     )}
                     {isHost && mode === "history" && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditing(bet.id);
-                          setPick(bet.winnerName ?? NO_WINNER);
-                        }}
-                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white/55 hover:text-yellow-400 transition-colors"
+                        onClick={() => setEditing(bet.id)}
+                        aria-label={`Change who won: ${bet.description}`}
+                        className="min-h-11 shrink-0 px-2 text-sm font-bold text-white/70 underline underline-offset-4 transition-colors hover:text-white"
                       >
-                        <Pencil size={11} /> Change
+                        Change
                       </button>
                     )}
                   </div>
                 )}
 
                 {isHost && mode === "history" && (!resolved || isEditing) && (
-                  <div className="flex flex-wrap items-center gap-2 mt-2">
-                    <label className="sr-only" htmlFor={`winner-${bet.id}`}>
+                  <div className="mt-3" role="group" aria-label={`Who won: ${bet.description}`}>
+                    <p className="mb-2 flex items-center justify-between text-sm font-bold text-white/70">
                       Who won?
-                    </label>
-                    <select
-                      id={`winner-${bet.id}`}
-                      value={editing === bet.id ? pick : ""}
-                      onChange={(e) => {
-                        setEditing(bet.id);
-                        setPick(e.target.value);
-                      }}
-                      className="flex-1 min-w-[10rem] bg-black/30 border border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-yellow-400/50"
-                    >
-                      <option value="">Who won?</option>
-                      {playerNames.map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
+                      {resolved && (
+                        <button type="button" onClick={() => setEditing(null)} className="-my-3 min-h-11 px-2 underline underline-offset-4 hover:text-white">
+                          Cancel
+                        </button>
+                      )}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {[...playerNames, null].map((n) => (
+                        <button
+                          key={n ?? "nobody"}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void saveResult(bet, n)}
+                          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1.5 pr-4 text-[15px] font-bold transition-colors hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-50"
+                        >
+                          {n && <PlayerAvatar name={n} avatarUrl={avatarMap[n]} size={32} festiveHat="none" className="shrink-0 rounded-full" />}
+                          <span className={`truncate ${n ? "" : "pl-2.5"}`}>{n ?? "Nobody"}</span>
+                        </button>
                       ))}
-                      <option value={NO_WINNER}>No winner</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => saveResult(bet)}
-                      disabled={busy || editing !== bet.id || !pick}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase tracking-widest disabled:opacity-30 hover:bg-[#39FF14]/20 transition-colors"
-                    >
-                      <Check size={13} /> Save
-                    </button>
-                    {resolved && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(null);
-                          setPick("");
-                        }}
-                        aria-label="Cancel"
-                        className="p-1.5 rounded-lg text-white/55 hover:text-white transition-colors"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
+                    </div>
                   </div>
                 )}
               </li>
@@ -292,14 +265,14 @@ export default function SideBets({
                 maxLength={SIDE_BET_MAX}
                 placeholder="e.g. first to bust buys pizza"
                 aria-label="Describe a side bet"
-                className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-yellow-400/50"
+                className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-3 min-h-11 text-base text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/60"
               />
               <button
                 type="submit"
                 disabled={busy || draft.trim().length === 0}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-yellow-400/10 border border-yellow-400/40 text-yellow-400 font-bold text-xs uppercase tracking-widest disabled:opacity-30 hover:bg-yellow-400/20 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-4 min-h-11 rounded-lg bg-cyan-400/10 border border-cyan-400/40 text-cyan-300 font-black text-[15px] disabled:opacity-40 hover:bg-cyan-400/20 transition-colors shrink-0"
               >
-                <Plus size={14} /> Add
+                <Plus size={16} aria-hidden="true" /> Add
               </button>
             </form>
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -308,7 +281,7 @@ export default function SideBets({
                   key={s}
                   type="button"
                   onClick={() => setDraft(s)}
-                  className="text-xs text-white/60 hover:text-yellow-400 bg-white/5 hover:bg-yellow-400/10 border border-white/10 hover:border-yellow-400/30 rounded-full px-2.5 py-1 transition-colors"
+                  className="min-h-10 rounded-full border border-white/10 bg-white/5 px-3.5 text-left text-sm text-white/75 transition-colors hover:border-cyan-400/40 hover:text-white"
                 >
                   {s}
                 </button>
@@ -319,7 +292,7 @@ export default function SideBets({
           <p className="text-sm text-white/60">Only players in this game can add side bets.</p>
         ) : viewerLoaded ? (
           <p className="text-sm text-white/60">
-            <Link href="/login" className="text-yellow-400 font-bold hover:underline">
+            <Link href={`/login?next=${encodeURIComponent(`/games/history/${gameId}`)}`} className="font-bold text-cyan-300 hover:underline">
               Log in
             </Link>{" "}
             to add a side bet.

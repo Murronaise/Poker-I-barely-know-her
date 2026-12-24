@@ -181,9 +181,12 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
     const when = formatGameDateShort(oldest.date, oldest.gameId, now);
     const body =
       debts.length === 1
-        ? `You owe ${amount} from ${when} — tap to pay.`
-        : `You owe ${amount} from ${debts.length} games, oldest ${when} — tap to pay.`;
-    const webUrl = `/games/history/${encodeURIComponent(oldest.gameId)}?tab=payments`;
+        ? `You owe ${amount} from ${when}. Tap to pay.`
+        : `You owe ${amount} from ${debts.length} nights, the oldest from ${when}. Tap to pay.`;
+    // A night's own page only asks for that night. With more than one open, the
+    // amount above is only on Me, which has one button for the lot.
+    const webUrl =
+      balance.sessions.length === 1 ? `/games/history/${encodeURIComponent(oldest.gameId)}?tab=payments` : "/account";
     due.push({
       balance,
       title: "Poker settle-up",
@@ -311,13 +314,13 @@ async function postWebhookSummary(
   if (debtors.length > 0) {
     lines.push("", `**Owe ${ADMIN_PLAYER}:**`);
     for (const d of debtors.slice(0, maxPlayers)) {
-      lines.push(`• ${d.name} — ${formatPounds(d.pence)} (since ${d.oldestDate})`);
+      lines.push(`• ${d.name}: ${formatPounds(d.pence)} (since ${d.oldestDate})`);
     }
   }
   if (creditors.length > 0) {
     lines.push("", `**${ADMIN_PLAYER} still owes:**`);
     for (const c of creditors.slice(0, maxPlayers)) {
-      lines.push(`• ${c.name} — ${formatPounds(c.pence)} (since ${c.oldestDate})`);
+      lines.push(`• ${c.name}: ${formatPounds(c.pence)} (since ${c.oldestDate})`);
     }
   }
 

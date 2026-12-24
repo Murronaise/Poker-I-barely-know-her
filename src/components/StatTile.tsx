@@ -56,6 +56,8 @@ type Props = {
   ariaLabel?: string;
   /** False while the data is still loading: shows a skeleton, never a zero. */
   ready?: boolean;
+  /** Well down the page, so its picture can wait behind the ones on screen. */
+  below?: boolean;
   className?: string;
 };
 
@@ -69,6 +71,7 @@ export default function StatTile({
   href,
   ariaLabel,
   ready = true,
+  below = false,
   className = "",
 }: Props) {
   const style = { "--tile": HUES[hue] } as CSSProperties;
@@ -90,10 +93,10 @@ export default function StatTile({
           } as CSSProperties
         }
       >
-        <span>{typeof picture === "string" ? <Picture name={picture} eager /> : picture}</span>
+        <span>{typeof picture === "string" ? <Picture name={picture} small eager={!below} /> : picture}</span>
       </span>
       <div className="over-picture relative">
-        <p className="text-xs font-bold tracking-wider uppercase text-[var(--tile)] truncate">{label}</p>
+        <p className="text-sm font-bold text-[var(--tile)] truncate">{label}</p>
         {ready ? (
           <p className="mt-1 text-[clamp(1.25rem,6vw,1.75rem)] font-black leading-tight text-white tabular-nums whitespace-nowrap animate-count-pop">
             <CountUpNumber text={value} />

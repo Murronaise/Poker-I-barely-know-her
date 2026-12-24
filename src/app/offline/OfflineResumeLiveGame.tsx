@@ -33,20 +33,20 @@ export default function OfflineResumeLiveGame() {
   if (!gameId) return null;
 
   return (
-    <div className="flex flex-col gap-3 mb-6">
+    <div className="flex flex-col gap-3 mt-5">
       <div className="rounded-2xl bg-[#39FF14]/10 border border-[#39FF14]/30 p-4 text-left flex items-center gap-3">
         <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#39FF14]/15 shrink-0">
           <CircleCheck size={16} className="text-[#39FF14]" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-white">Your live game is still running</p>
-          <p className="text-xs text-white/60">Saved — it&apos;ll be right where you left it.</p>
+          <p className="text-xs text-white/60">It&apos;s saved, right where you left it.</p>
         </div>
       </div>
 
       <a
         href={`/games/${gameId}`}
-        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
       >
         Resume live game
       </a>

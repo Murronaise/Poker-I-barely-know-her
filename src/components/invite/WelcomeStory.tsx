@@ -1,5 +1,6 @@
 "use client";
 
+import { ChipPile, pileHeight, type ChipColour } from "@/components/ChipStackShape";
 import type { CSSProperties, ReactNode } from "react";
 import { Picture, WORDS, photoSrc, spelled, type Photos } from "@/components/recap-story/slides";
 import StoryPlayer, { useStoryNav, type Slide } from "@/components/recap-story/StoryPlayer";
@@ -82,21 +83,11 @@ function NightsPage({ story }: { story: Story }) {
   );
 }
 
-function ChipStack({ chips, color }: { chips: number; color: string }) {
-  const height = chips * 13 + 14;
+function ChipStack({ chips, colour }: { chips: number; colour: ChipColour }) {
+  const height = chips > 0 ? Math.ceil(pileHeight(chips, 13)) : 0;
   return (
     <svg width="96" height={height} viewBox={`0 0 96 ${height}`} aria-hidden="true">
-      {Array.from({ length: chips }, (_, i) => {
-        const x = [0, 2, -1, 1, -2][i % 5] + 4;
-        const y = (chips - 1 - i) * 13 + 8;
-        return (
-          <g key={i} style={css({ "--i": i })}>
-            <rect x={x} y={y} width="88" height="12" rx="4" fill={color} />
-            {[10, 38, 66].map((at) => <rect key={at} x={x + at} y={y} width="12" height="12" fill="#fff" opacity="0.85" />)}
-            <rect x={x} y={y + 8} width="88" height="4" rx="2" opacity="0.28" />
-          </g>
-        );
-      })}
+      <ChipPile x={2} y={height} width={92} thickness={13} count={chips} colour={colour} chipStyle={(i) => css({ "--i": i })} />
     </svg>
   );
 }
@@ -111,9 +102,9 @@ function BestPage({ story }: { story: Story }) {
     <Page
       art={
         <div className={styles.stacks}>
-          <div><ChipStack chips={chips(best.buyIn)} color="#8b95a7" />{pounds(best.buyIn)} in</div>
+          <div><ChipStack chips={chips(best.buyIn)} colour="grey" />{pounds(best.buyIn)} in</div>
           <div className={tone(best.net)}>
-            <ChipStack chips={chips(best.cashOut)} color={isWin(best.net) ? "#39c21a" : "#d9535f"} />
+            <ChipStack chips={chips(best.cashOut)} colour={isWin(best.net) ? "green" : "red"} />
             {pounds(best.cashOut)} out
           </div>
         </div>

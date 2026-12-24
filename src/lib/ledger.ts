@@ -17,8 +17,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
-import { fetchEffectiveGames } from "./game-store";
+import { fetchEffectiveGamesOrThrow } from "./game-store";
 import { formatMoneyPence } from "./money";
+import { readAll } from "./read-all";
 
 
 export type LedgerSessionEntry = {
@@ -70,15 +71,15 @@ export async function loadAllSettlements(
 ): Promise<SettlementsByGame> {
   const strict = options?.throwOnError === true;
   try {
-    const { data, error } = await client
-      .from("game_settlements")
-      .select("game_id, player_key, settled_amount_pence");
+    const { data, error } = await readAll<{ game_id: string; player_key: string; settled_amount_pence: number | null }>((from, to) =>
+        client.from("game_settlements").select("game_id, player_key, settled_amount_pence").order("game_id").order("player_key").range(from, to),
+    );
     if (error) {
       if (strict) throw new Error(`settlements read: ${error.message}`);
       return new Map();
     }
     return settlementsByGame(
-      ((data ?? []) as { game_id: string; player_key: string; settled_amount_pence: number | null }[]).map(
+      (data ?? []).map(
         (r) => [r.game_id, r.player_key, r.settled_amount_pence] as const,
       ),
     );
@@ -165,14 +166,15 @@ export function ledgerEntryFor(
 
 /**
  * Server-side helper that bundles the fetch + compute so callers don't
- * have to assemble both halves themselves.
+ * have to assemble both halves themselves. Throws if either can't be read:
+ * a guess at who owes what is worse than none.
  */
 export async function loadLedger(
   client: SupabaseClient,
   games?: HistoricalGame[],
 ): Promise<Map<string, LedgerEntry>> {
-  const settlements = await loadAllSettlements(client);
-  const gamesList = games ?? await fetchEffectiveGames(client);
+  const settlements = await loadAllSettlements(client, { throwOnError: true });
+  const gamesList = games ?? await fetchEffectiveGamesOrThrow(client);
   return computeLedger(gamesList, settlements);
 }
 

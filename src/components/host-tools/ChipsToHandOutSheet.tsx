@@ -14,7 +14,8 @@ import { DOCK, PILL, PILL_OFF, PILL_ON, SHEET } from "@/app/games/[id]/_live/car
 import type { ChipDenom } from "@/lib/chip-count";
 import { chipsToHandOut, loadChipsOwned, rememberChipsOwned, type ChipMap } from "@/lib/chips-to-hand-out";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
-import { ChipSetEditor, ChipSwatch, CountInput } from "./ChipCounter";
+import ChipRows, { ChipSwatch } from "@/components/ChipRows";
+import { ChipSetEditor } from "./ChipCounter";
 
 export default function ChipsToHandOutSheet({
   chipSet,
@@ -45,10 +46,7 @@ export default function ChipsToHandOutSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const setOwnedCount = (id: string, n: number | undefined) => {
-    const next = { ...owned };
-    if (n === undefined) delete next[id];
-    else next[id] = n;
+  const changeOwned = (next: ChipMap) => {
     setOwned(next);
     rememberChipsOwned(next);
   };
@@ -151,11 +149,7 @@ export default function ChipsToHandOutSheet({
                   <p className="mb-2 px-1 text-[13px] text-white/70">
                     Put in how many you own altogether, and it&apos;ll share them between {players}. Leave a colour blank if you&apos;ve plenty.
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {chipSet.map((d) => (
-                      <CountInput key={d.id} denom={d} value={owned[d.id]} onChange={(n) => setOwnedCount(d.id, n)} />
-                    ))}
-                  </div>
+                  <ChipRows label="How many you own" set={chipSet} counts={owned} onChange={changeOwned} />
                 </div>
               )}
             </div>

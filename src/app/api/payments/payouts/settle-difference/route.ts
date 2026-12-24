@@ -29,6 +29,7 @@ import { computeLedger, loadAllSettlements } from "@/lib/ledger";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
 import { ADMIN_PLAYER } from "@/lib/local-store";
 import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
+import { whereToLook } from "@/lib/payment-links";
 import { sendPushToUsers } from "@/lib/push";
 import { formatGameDateShort, formatPounds, resolvePlayerUserIds } from "@/lib/push-sends";
 
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
 
   const body = (await req.json().catch(() => null)) as
-    | { playerName?: unknown; expectedNetPence?: unknown; gameId?: unknown }
+    | { playerName?: unknown; expectedNetPence?: unknown; gameId?: unknown; via?: unknown }
     | null;
   const playerName = typeof body?.playerName === "string" ? body.playerName.trim() : "";
   const scopeGameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
@@ -181,7 +182,7 @@ export async function POST(req: NextRequest) {
         title: plan.netPence > 0 ? "You've been paid" : "You're squared up",
         body:
           plan.netPence > 0
-            ? `${ADMIN_PLAYER} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.`
+            ? `${ADMIN_PLAYER} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.${whereToLook(body?.via)}`
             : `Your ${formatPounds(plan.grossPence)} winnings cancel out what you owed from ${owedOn}. Nothing to pay either way.`,
         url: "/",
         webUrl: "/",

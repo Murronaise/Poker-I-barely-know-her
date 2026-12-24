@@ -79,17 +79,20 @@ export default function Footer() {
               click away for signed-out visitors too. */}
           <Link
             href="/changelog"
-            className="text-white/60 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="text-white/70 hover:text-[#39FF14] font-bold transition-colors"
           >
             What&apos;s new
+          </Link>
+          <Link href="/privacy" className="text-white/70 hover:text-[#39FF14] font-bold transition-colors">
+            Your privacy
           </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}
-            className="hidden md:inline-flex items-center gap-2 text-white/60 hover:text-[#39FF14] font-mono tracking-widest uppercase transition-colors"
+            className="hidden md:inline-flex items-center gap-2 text-white/70 hover:text-[#39FF14] font-bold transition-colors"
             aria-label="Show keyboard shortcuts"
           >
-            press
+            Press
             <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">?</kbd>
             for shortcuts
           </button>

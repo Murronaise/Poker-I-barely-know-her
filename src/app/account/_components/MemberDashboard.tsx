@@ -14,6 +14,7 @@ import { FormCard } from "@/components/MeDashboard";
 import NextGameVoteCard from "@/components/NextGameVoteCard";
 import { gameDateKey } from "@/lib/format";
 import { type HistoricalGame } from "@/lib/historical-games";
+import type { MyBalance } from "@/lib/use-my-balance";
 import { FoilEdge } from "./cardChrome";
 
 type MemberDashboardProps = {
@@ -24,8 +25,7 @@ type MemberDashboardProps = {
   gamesLoaded: boolean;
   sessionCount: number;
   firstRun: boolean;
-  owesMoney: boolean;
-  userId: string;
+  balance: MyBalance;
   games: HistoricalGame[];
   keys: string[] | null;
 };
@@ -38,11 +38,11 @@ export default function MemberDashboard({
   gamesLoaded,
   sessionCount,
   firstRun,
-  owesMoney,
-  userId,
+  balance,
   games,
   keys,
 }: MemberDashboardProps) {
+  const owesMoney = balance.owes;
   return (
     <>
       {/* Your Profile — links the auth account to the historical player
@@ -59,10 +59,10 @@ export default function MemberDashboard({
               <UserX size={22} className="text-amber-300" />
             </div>
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-full text-xs font-black tracking-wider uppercase text-amber-300 bg-amber-400/10 border border-amber-400/30">
+              <span className="inline-flex items-center gap-1 mb-1.5 px-2 py-0.5 rounded-full text-xs font-black text-amber-300 bg-amber-400/10 border border-amber-400/30">
                 Unclaimed
               </span>
-              <h2 id="unlinked-heading" className="text-lg md:text-xl font-black uppercase tracking-tight leading-tight">Not linked to a player yet</h2>
+              <h2 id="unlinked-heading" className="text-lg md:text-xl font-black tracking-tight leading-tight">Not linked to a player yet</h2>
               <p className="text-sm text-white/60 mt-1.5 max-w-xl">
                 You&apos;re logged in, but there&apos;s no player called{" "}
                 <span className="font-bold text-white">{displayName || "your name"}</span>{" "}
@@ -100,7 +100,7 @@ export default function MemberDashboard({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                     <BadgeCheck size={11} aria-hidden="true" />
                     Verified
                   </span>
@@ -112,8 +112,8 @@ export default function MemberDashboard({
                 {gamesLoaded ? (
                   <p className="text-sm text-white/65 mt-0.5">
                     {sessionCount > 0
-                      ? `${sessionCount} night${sessionCount === 1 ? "" : "s"} on record`
-                      : "No history yet — your stats will appear after your first night"}
+                      ? "Your stats, badges and rivals"
+                      : "This fills in after your first night"}
                   </p>
                 ) : (
                   <span className="mt-1.5 block h-4 w-44 rounded bg-white/10 animate-pulse [contain:paint]" />
@@ -129,16 +129,16 @@ export default function MemberDashboard({
                   <span className="text-2xl md:text-3xl font-black leading-none text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)] tabular-nums">
                     {sessionCount}
                   </span>
-                  <span className="text-xs font-black tracking-wide uppercase text-white/60">
+                  <span className="text-sm font-black text-white/70">
                     {sessionCount === 1 ? "Night" : "Nights"}
                   </span>
                 </>
               ) : gamesLoaded ? (
-                <span className="text-sm font-black tracking-widest uppercase text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
+                <span className="text-sm font-black text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
               ) : (
-                <span className="text-xs font-black tracking-wider uppercase text-white/60 text-center">Profile</span>
+                <span className="text-sm font-black text-white/70 text-center">Profile</span>
               )}
-              <span className="inline-flex items-center text-xs font-black tracking-wide uppercase text-white/50 group-hover:text-[#39FF14] transition-colors mt-1">
+              <span className="inline-flex items-center text-sm font-black text-white/70 group-hover:text-[#39FF14] transition-colors mt-1">
                 View
                 <ChevronRight size={12} aria-hidden="true" />
               </span>
@@ -179,7 +179,7 @@ export default function MemberDashboard({
               }`}
             >
               {/* Running balance across every unsettled game. */}
-              <AccountBalance userId={userId} games={games} gamesLoaded={gamesLoaded} />
+              <AccountBalance balance={balance} />
               <FormCard games={games} gamesLoaded={gamesLoaded} keys={keys} />
             </div>
           )}

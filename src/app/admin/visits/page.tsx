@@ -4,10 +4,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import BackLink from "@/components/BackLink";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { getSharedData } from "@/lib/shared-data";
 import { describeDevice, isRealVisit } from "@/lib/visit-filter";
 import RawVisitLog, { type RawVisitRow } from "@/components/admin/RawVisitLog";
 
-// Site Activity — backlog G4. This page's real use is "who hasn't opened
+// Who&apos;s about — backlog G4. This page's real use is "who hasn't opened
 // the app lately?", so it shows exactly that per known person: last seen,
 // a clear flag once that's 30+ days ago, and whether they have game alerts
 // on (reusing the same "reachable by push" logic as the admin home's Alerts
@@ -51,17 +53,18 @@ export default async function AdminVisitsPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect("/");
+  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/visits");
 
   const now = getCurrentTimestamp();
 
-  const [{ data: rowsRaw, error: visitsErr }, alertsStatus] = await Promise.all([
+  const [{ data: rowsRaw, error: visitsErr }, alertsStatus, shared] = await Promise.all([
     sb
       .from("site_visits")
       .select("*")
       .order("visited_at", { ascending: false })
       .limit(RECENT_FETCH_LIMIT),
     loadAdminAlertsStatus(sb),
+    getSharedData(),
   ]);
   if (visitsErr) {
     console.error("[admin/visits] fetch failed", visitsErr);
@@ -118,19 +121,15 @@ export default async function AdminVisitsPage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Site activity
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <Eye className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Site Activity</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Who&apos;s about</h1>
           </div>
           <p className="text-white/60 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
           {hiddenCount > 0 && (
-            <p className="mt-1 font-mono text-xs tabular-nums text-white/55">
+            <p className="mt-1 text-xs tabular-nums text-white/55">
               {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
             </p>
           )}
@@ -139,7 +138,7 @@ export default async function AdminVisitsPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <Stat
             icon={Users}
-            label="People tracked"
+            label="People"
             value={people.length.toLocaleString()}
             accent="text-white/80"
             tone="border-white/10 bg-white/5"
@@ -155,12 +154,12 @@ export default async function AdminVisitsPage() {
             icon={Bell}
             label="Alerts on"
             value={alertsStatus ? `${alertsStatus.onCount} of ${alertsStatus.totalCount}` : "—"}
-            accent="text-[#39FF14]"
+            accent={alertsStatus?.onCount ? "text-[#39FF14]" : "text-white/80"}
             tone="border-white/10 bg-white/5"
           />
           <Stat
             icon={Eye}
-            label="Visits (24h)"
+            label="Visits, last 24h"
             value={last24h.toLocaleString()}
             accent="text-cyan-400"
             tone="border-cyan-400/20 bg-cyan-400/5"
@@ -169,22 +168,22 @@ export default async function AdminVisitsPage() {
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Last seen</span>
+            <span className="text-sm font-bold text-white/80">Last seen</span>
             {staleCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-amber-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-xs font-bold tabular-nums text-amber-300">
                 {staleCount} overdue
               </span>
             ) : (
-              <span className="font-mono text-xs font-bold tabular-nums text-white/50">{people.length} people</span>
+              <span className="text-xs font-bold tabular-nums text-white/50">{people.length === 1 ? "1 person" : `${people.length} people`}</span>
             )}
           </div>
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 font-mono text-xs font-bold text-white/50 uppercase tracking-wider">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 text-sm font-bold text-white/70">
             <div className="col-span-5">Person</div>
             <div className="col-span-4 text-right">Seen</div>
             <div className="col-span-3 text-right">Alerts</div>
           </div>
           {people.length === 0 ? (
-            <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
+            <p className="px-4 py-8 text-center text-sm font-bold text-white/80">
               No accounts yet
             </p>
           ) : (
@@ -201,24 +200,25 @@ export default async function AdminVisitsPage() {
                       aria-hidden="true"
                       className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${stale ? "bg-amber-400/80" : "bg-transparent"}`}
                     />
-                    <div className="col-span-5 min-w-0">
-                      <p className="text-sm font-bold text-white truncate">{p.name}</p>
+                    <div className="col-span-5 flex min-w-0 items-center gap-2.5">
+                      <PlayerAvatar name={p.name} avatarUrl={shared.avatarMap[p.name]} size={36} className="shrink-0 rounded-full border border-white/20" />
+                      <p className="min-w-0 text-[15px] font-bold text-white truncate">{p.name}</p>
                     </div>
                     <div className="col-span-4 text-right">
                       <span
-                        className={`font-mono text-xs tabular-nums ${stale ? "text-amber-400 font-bold" : "text-white/60"}`}
+                        className={`text-sm tabular-nums ${stale ? "text-amber-400 font-bold" : "text-white/60"}`}
                       >
                         {p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}
                       </span>
                       {stale && (
-                        <span className="block font-mono text-xs font-bold uppercase tracking-wide text-amber-400/80">
+                        <span className="block text-xs font-bold text-amber-400/80">
                           {STALE_DAYS}+ days
                         </span>
                       )}
                     </div>
                     <div className="col-span-3 text-right">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${
                           p.alertsOn
                             ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]"
                             : "border-white/15 bg-white/5 text-white/60"
@@ -258,11 +258,11 @@ function Stat({
 }) {
   return (
     <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white/55">
+      <p className="flex items-center gap-1.5 text-xs font-bold text-white/65">
         <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
         <span className="truncate">{label}</span>
       </p>
-      <p className={`mt-1 font-mono text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
+      <p className={`mt-1 text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
     </div>
   );
 }
@@ -271,11 +271,11 @@ function formatRelative(iso: string, now: number): string {
   const ms = now - new Date(iso).getTime();
   if (ms < 60_000) return "just now";
   const min = Math.floor(ms / 60_000);
-  if (min < 60) return `${min}m ago`;
+  if (min < 60) return min === 1 ? "1 min ago" : `${min} mins ago`;
   const hrs = Math.floor(min / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return hrs === 1 ? "1 hour ago" : `${hrs} hours ago`;
   const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return days === 1 ? "1 day ago" : `${days} days ago`;
   const months = Math.floor(days / 30);
-  return `${months}mo ago`;
+  return months === 1 ? "1 month ago" : `${months} months ago`;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { plainError } from "@/lib/plain-error";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -93,7 +94,7 @@ export default function WelcomeVote({ state }: { state: WelcomeNights }) {
       setDone(answer);
     } catch (err) {
       console.error("[welcome] couldn't save the vote", err);
-      toast.error("Couldn't save that. Check your signal, then try again.");
+      toast.error(plainError(err, "Couldn't save that. Check your signal, then try again."));
     } finally {
       setSaving(false);
     }

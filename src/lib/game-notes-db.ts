@@ -6,6 +6,7 @@
 // pre-populated on first render; writes happen client-side from the
 // edit modal.
 
+import { makeSureLoggedIn } from "./really-gone";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 
@@ -19,27 +20,31 @@ export type GameNote = {
 
 /**
  * Server-side read. Returns null for non-admins (RLS filters them out) and
- * for games that have never had a note saved.
+ * for games that have never had a note saved. "failed" when it couldn't be
+ * read: shown as no note, the next thing typed would write over the real one.
  */
 export async function fetchGameNote(
   client: SupabaseClient,
   gameId: string,
-): Promise<GameNote | null> {
+): Promise<GameNote | null | "failed"> {
   try {
     const { data, error } = await client
       .from(TABLE)
       .select("note, updated_at, updated_by")
       .eq("game_id", gameId)
       .maybeSingle();
-    if (error || !data) return null;
+    if (error) {
+      console.error("[game-notes] read failed:", error.message);
+      return "failed";
+    }
+    if (!data) return null;
     return {
       note: data.note ?? "",
       updatedAt: data.updated_at,
       updatedBy: data.updated_by,
     };
   } catch {
-    // Migration may not be applied yet — fail safe.
-    return null;
+    return "failed";
   }
 }
 
@@ -58,8 +63,9 @@ export async function saveGameNote(
   const sb = createSupabaseBrowserClient();
   const trimmed = note.trim();
   if (trimmed.length === 0) {
-    const { error } = await sb.from(TABLE).delete().eq("game_id", gameId);
+    const { data: removed, error } = await sb.from(TABLE).delete().eq("game_id", gameId).select("game_id");
     if (error) throw error;
+    await makeSureLoggedIn(sb, removed);
     return true;
   }
   const { data: { user } } = await sb.auth.getUser();

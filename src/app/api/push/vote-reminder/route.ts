@@ -3,7 +3,8 @@
 // Admin "Send push reminder" on /games/poll: a general "go vote" push to
 // everyone who has the app (phone-app token or website push subscription)
 // and has NOT voted (yes/maybe) on any of the next four dates shown on the
-// poll poster (the same dates as the WhatsApp poster).
+// poll poster (the same dates as the WhatsApp poster). Anyone who's said no to
+// all of them has answered, so they're left alone too.
 //
 // dryRun returns the counts without sending or recording anything.
 // Double-send guard: refuses with 409 if one went out in the last 12 hours,
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   const recentlySentAt = (lastRows?.[0] as { sent_at: string } | undefined)?.sent_at ?? null;
 
   // ---- The dates the poster shows ------------------------------------------------
-  // "Has voted" means a yes/maybe on one of the next four dates on the poster
+  // "Has voted" means a yes/maybe on one of the next four dates on the poster, or a no to them all
   // (src/lib/poll-og-data.ts), not on any future date of any open poll.
   const tilesRes = await fetchPollTiles(sb);
   if (!tilesRes.ok) return fail(500, "poll dates fetch failed");

@@ -58,7 +58,9 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip static files too: sounds, the service worker and the web manifest
-    // never need the session or a visitor cookie.
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|sounds/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3)$).*)",
+    // never need the session or a visitor cookie. Nor do the TV's page, what it
+    // asks every couple of seconds, and its files: a TV never logs in. The page
+    // behind its QR code (/tv/<code>) does.
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|sounds/|tv$|api/tv/screen$|tv-art/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3)$).*)",
   ],
 };

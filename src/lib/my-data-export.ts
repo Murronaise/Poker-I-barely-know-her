@@ -19,7 +19,9 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { computeLedger } from "@/lib/ledger";
+import { gameDateKey } from "@/lib/format";
 import type { HistoricalGame } from "@/lib/historical-games";
+import { nightsInOrder, placings, pointsNightDate, type PointsNight } from "@/lib/points-night";
 import { csvField } from "@/lib/export-everything";
 
 /** One `game_settlements` row, as read for the signed-in player. */
@@ -44,13 +46,11 @@ export const MY_DATA_HEADERS = [
   "Amount when marked paid (£)",
 ] as const;
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
+/** Added on the end once they've played a points night. */
+export const POINTS_HEADERS = ["Finished", "Points"] as const;
 
 /** Plain `YYYY-MM-DD` for a game, falling back to the display date. */
-function gameDay(game: HistoricalGame): string {
-  const iso = game.playedAt ?? "";
-  return ISO_DAY.test(iso) ? iso.slice(0, 10) : game.date;
-}
+const gameDay = (game: HistoricalGame): string => gameDateKey(game.playedAt ?? game.date) || game.date;
 
 /** Pence → a pounds string with two decimals, e.g. 1350 → "13.50". */
 function pounds(pence: number): string {
@@ -74,6 +74,7 @@ export function buildMyDataCsv(input: {
   games: readonly HistoricalGame[];
   keys: readonly string[];
   payments: readonly MyPaymentRecord[];
+  pointsNights?: readonly PointsNight[];
 }): string {
   const keySet = new Set(input.keys.map((k) => k.trim().toLowerCase()).filter(Boolean));
   const isMine = (name: string) => keySet.has(name.toLowerCase());
@@ -81,6 +82,9 @@ export function buildMyDataCsv(input: {
   const mine = input.games
     .filter((g) => g.players.some((p) => isMine(p.name)))
     .sort(newestFirst);
+
+  // Guests aren't players, even one with the same name.
+  const myPoints = (input.pointsNights ?? []).filter((n) => n.players.some((p) => !p.guest && isMine(p.name)));
 
   // Balance per game, using the same rules as the app's ledger. Passing an
   // empty settlements map keeps every game in the result, paid or not; paid
@@ -101,9 +105,22 @@ export function buildMyDataCsv(input: {
     .sort((a, b) => a.settled_at.localeCompare(b.settled_at))
     .forEach((p) => paymentByGame.set(p.game_id, p));
 
-  const lines: string[] = [MY_DATA_HEADERS.map((h) => csvField(h)).join(",")];
+  const headers = myPoints.length > 0 ? [...MY_DATA_HEADERS, ...POINTS_HEADERS] : MY_DATA_HEADERS;
+  const lines: string[] = [headers.map((h) => csvField(h)).join(",")];
+  // Money nights stop short of the points columns, so they're filled in blank.
+  const write = (row: string[]) => lines.push(headers.map((_, i) => csvField(row[i] ?? "")).join(","));
 
-  for (const game of mine) {
+  for (const row of nightsInOrder(mine, myPoints)) {
+    if ("night" in row) {
+      const { night } = row;
+      const me = placings(night.players, night.startingChips).find((p) => !p.guest && isMine(p.name))!;
+      write([
+        pointsNightDate(night), night.location, "", "", "", "", "", "", "Points night, no money", "", "",
+        `${me.place} of ${night.players.length}`, String(me.points ?? ""),
+      ]);
+      continue;
+    }
+    const { game } = row;
     // Sum this account's own rows in the game (normally just one).
     let buyIn = 0;
     let cashOut = 0;
@@ -124,7 +141,7 @@ export function buildMyDataCsv(input: {
     else if (balance > 0) status = "Not paid yet - owed to you";
     else status = "Nothing to pay";
 
-    const row = [
+    write([
       gameDay(game),
       game.location,
       game.blinds,
@@ -134,10 +151,9 @@ export function buildMyDataCsv(input: {
       (cashOut - buyIn).toFixed(2),
       pounds(balance),
       status,
-      payment ? payment.settled_at.slice(0, 10) : "",
+      payment ? gameDateKey(new Date(payment.settled_at)) : "",
       payment && payment.settled_amount_pence !== null ? pounds(payment.settled_amount_pence) : "",
-    ];
-    lines.push(row.map((v) => csvField(v)).join(","));
+    ]);
   }
 
   return lines.join("\r\n") + "\r\n";

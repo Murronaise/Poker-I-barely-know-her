@@ -25,6 +25,8 @@ import {
   Spade,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import KeepSpace from "@/components/home/KeepSpace";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import PlayerTagline from "@/components/PlayerTagline";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
 import AvatarCropper from "@/components/AvatarCropper";
@@ -36,7 +38,6 @@ import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { settlementsByGame } from "@/lib/ledger";
 import { useIsMounted } from "@/lib/use-hydration";
-import { getDeletedGameIds } from "@/lib/local-store";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
@@ -48,15 +49,19 @@ import WelcomeCard from "@/components/WelcomeCard";
 import { InviteButton } from "@/components/invite/SendInvite";
 import ProfileRivals from "@/components/ProfileRivals";
 import { compareNets } from "@/lib/rivalries";
+import { ordinal } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
 import { useViewerPermissions } from "./_profile/useViewerPermissions";
 import { useAvatarUpload } from "./_profile/useAvatarUpload";
+import NotPlayedYet from "./_profile/NotPlayedYet";
+import PointsRecordCard from "./_profile/PointsRecordCard";
 import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
 import { HatRoom, NightHat } from "@/components/festive/Festive";
 import { stampsPicture } from "@/lib/pictures";
+import type { PointsRecord } from "@/lib/points-night";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -80,6 +85,8 @@ type Props = {
   initialTagline: string | null;
   /** False until the tagline migration is applied: the editor stays hidden. */
   taglinesAvailable: boolean;
+  /** Their points nights, or null if they've not played one. */
+  points: PointsRecord | null;
 };
 
 export default function ProfileClient({
@@ -93,18 +100,13 @@ export default function ProfileClient({
   renderedAt,
   initialTagline,
   taglinesAvailable,
+  points,
 }: Props) {
   const isMounted = useIsMounted();
   // Starts from the server's tagline; the editor updates it after a save.
   const [tagline, setTagline] = useState<string | null>(initialTagline);
 
-  // Legacy per-browser "deleted" list (empty for almost everyone), applied
-  // only after mount so the first render matches the server.
-  const rawGames = useMemo(() => {
-    if (!isMounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [isMounted, initialGames]);
+  const rawGames = initialGames;
   const loaded = true;
 
   // Warm the browser-side games cache (names as written on the night, since
@@ -189,6 +191,8 @@ export default function ProfileClient({
   }, [playerSessions]);
 
   const showWelcome = loaded && isMine && playerSessions.length === 0;
+
+  const notPlayed = loaded && playerSessions.length === 0;
 
   const formatNet = (n: number) =>
     formatMoney(n, { signed: true });
@@ -305,7 +309,7 @@ export default function ProfileClient({
 
           {/* Card strip: series label on the left, credentials on the right */}
           <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black text-white/55">
               <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
               Player card
             </span>
@@ -313,7 +317,7 @@ export default function ProfileClient({
               <div className="flex items-center gap-1.5">
                 {isVerified && (
                   <span
-                    className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
+                    className="inline-flex items-center gap-1 text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
                     title="Linked to a registered account"
                   >
                     <BadgeCheck size={11} />
@@ -321,7 +325,7 @@ export default function ProfileClient({
                   </span>
                 )}
                 {isMine && (
-                  <span className="inline-flex items-center text-xs font-black tracking-wider uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
+                  <span className="inline-flex items-center text-xs font-black text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
                     You
                   </span>
                 )}
@@ -392,7 +396,7 @@ export default function ProfileClient({
             {canEdit && (
               <div className="absolute inset-[3px] bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="text-white mb-1" size={20} />
-                <span className="text-xs font-bold tracking-widest uppercase text-white">
+                <span className="text-xs font-bold text-white">
                   {avatarUrl ? "Edit" : "Upload"}
                 </span>
               </div>
@@ -441,19 +445,20 @@ export default function ProfileClient({
               )
             )}
             {!showWelcome && loaded && (
-              <p aria-hidden="true" className="mt-0.5 text-xs font-black tracking-[0.14em] uppercase text-white/50">
-                Lifetime
+              <p aria-hidden="true" className="mt-0.5 text-xs font-black text-white/50">
+                All time
               </p>
             )}
           </div>
         </div>
 
             {(allTimeRank || showWinStreak || attendance) && (
-              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-xs font-black uppercase">
+              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-xs font-black">
                 {allTimeRank && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-1 text-yellow-400">
-                    <Crown size={12} aria-hidden="true" />
-                    #{allTimeRank} all time
+                  // Gold is for the top three.
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 ${allTimeRank <= 3 ? "border-yellow-400/35 bg-yellow-400/10 text-yellow-400" : "border-white/15 bg-white/5 text-white/70"}`}>
+                    {allTimeRank <= 3 && <Crown size={12} aria-hidden="true" />}
+                    {ordinal(allTimeRank)} all time
                   </span>
                 )}
                 {showWinStreak && (
@@ -471,53 +476,53 @@ export default function ProfileClient({
               </div>
             )}
 
-          {canEdit && taglinesAvailable && (
-            <div className="relative">
-              <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
-            </div>
-          )}
+          <SignedInUserProvider>
+          <KeepSpace id={`profile-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
           {canEdit && (
-            <div className="relative mt-3 flex flex-wrap items-center gap-2">
+            <div className="relative pt-3 flex flex-wrap items-center gap-2">
+              {taglinesAvailable && <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />}
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
-                className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-3 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
               >
-                <Camera size={14} aria-hidden="true" /> {avatarUrl ? "Change Picture" : "Upload Picture"}
+                <Camera size={14} aria-hidden="true" /> Photo
               </button>
               {isMine && (
                 <Link
                   href="/account"
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
                 >
-                  <Settings size={14} aria-hidden="true" /> Account Settings
+                  <Settings size={14} aria-hidden="true" /> Settings
                 </Link>
               )}
               {isMine && iAmAdmin && (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                  title="Admin only — game setup, site activity, merges and restores"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                  title="Everything only a host can do"
                 >
-                  <Shield size={14} aria-hidden="true" /> Admin Tools
+                  <Shield size={14} aria-hidden="true" /> Host tools
                 </Link>
               )}
               {!isMine && iAmAdmin && (
                 <InviteButton
                   playerName={playerName}
                   hasAccount={ownerUserId !== null}
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-3 py-2.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] transition-colors disabled:opacity-60"
                 />
               )}
             </div>
           )}
+          </KeepSpace>
+          </SignedInUserProvider>
 
-        {!showWelcome && (
+        {!notPlayed && (
           <div className="relative mt-4">
             {/* Stat-sheet divider */}
             <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
-              <span className="text-xs font-black tracking-[0.14em] uppercase text-white/50">Career stats</span>
+              <span className="text-xs font-black text-white/50">Career stats</span>
               <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
@@ -563,6 +568,8 @@ export default function ProfileClient({
         {/* First-run state: the signed-in owner of an empty profile gets a
             welcome instead of a wall of zeros and an empty chart. */}
         {showWelcome && <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />}
+        {notPlayed && !isMine && <NotPlayedYet name={playerName} played={points !== null} />}
+        {points && <PointsRecordCard record={points} />}
 
         {/* Running balance tile — only renders for non-admin players with an
             actual outstanding balance. Self-suppresses for the admin and
@@ -607,26 +614,22 @@ export default function ProfileClient({
 
         {/* Recent Sessions — collapsible, links to history. Each night is a
             ticket stub: the date on a torn-off stub, the money on the body. */}
+        {!notPlayed && (
         <Reveal i={4}>
         <CollapsibleSection
-          title="Recent Nights"
+          title="Recent nights"
           icon={<Calendar className="text-[#39FF14]" size={18} />}
           rightSlot={
             <Link
               href="/games"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-sm font-bold text-white/60 hover:text-[#39FF14] transition-colors"
             >
               <span className="hidden sm:inline">View </span>All →
             </Link>
           }
           collapseUnderHeight={900}
         >
-          {playerSessions.length === 0 ? (
-            <div className="py-8 text-center text-white/60 text-xs font-bold tracking-widest uppercase">
-              No nights yet
-            </div>
-          ) : (
             <ul className="flex flex-col gap-2">
               {playerSessions.map((s) => {
                 const positive = s.net >= 0;
@@ -645,7 +648,7 @@ export default function ProfileClient({
                       <div className="flex w-14 md:w-16 shrink-0 flex-col items-center justify-center rounded-l-xl bg-black/25 py-2">
                         {day && month ? (
                           <>
-                            <span className="text-xs font-black tracking-wider uppercase text-white/60">{month}</span>
+                            <span className="text-xs font-black text-white/60">{month}</span>
                             <span className="text-xl leading-none font-black tabular-nums text-white my-0.5">{day}</span>
                             <span className="text-xs font-bold tracking-wide text-white/50 tabular-nums">{year}</span>
                           </>
@@ -664,11 +667,11 @@ export default function ProfileClient({
                           <p className="sr-only">{s.date}</p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs md:text-sm tabular-nums">
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-xs font-black tracking-wider uppercase text-white/50">In</span>
+                              <span className="text-xs font-black text-white/50">In</span>
                               <span className="font-bold text-white/75">{formatMoney(s.buyIn)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-xs font-black tracking-wider uppercase text-white/50">Out</span>
+                              <span className="text-xs font-black text-white/50">Out</span>
                               <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -696,9 +699,9 @@ export default function ProfileClient({
                 );
               })}
             </ul>
-          )}
         </CollapsibleSection>
         </Reveal>
+        )}
         {/* Rivals — best opponent / nemesis, links to /rivals */}
         {playerSessions.length > 0 && (
           <Reveal i={5}>
@@ -743,14 +746,14 @@ export default function ProfileClient({
             >
               <X size={20} />
             </button>
-            <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-white/55 mb-1">
+            <p className="inline-flex items-center gap-1.5 text-xs font-black text-white/55 mb-1">
               <Spade size={10} className="text-[#39FF14]/70" aria-hidden="true" /> Card portrait
             </p>
-            <h3 className="text-xl font-black tracking-tight uppercase mb-1 pr-10">
-              Crop Picture
+            <h3 className="text-xl font-black tracking-tight mb-1 pr-10">
+              Crop your picture
             </h3>
             <p className="text-sm text-white/60 mb-4">
-              Line your face up inside the circle — that&apos;s exactly what everyone will see.
+              Line your face up inside the circle. That&apos;s exactly what everyone will see.
             </p>
             <AvatarCropper
               src={cropSrc}
@@ -767,7 +770,7 @@ export default function ProfileClient({
                 type="button"
                 onClick={closeCropper}
                 disabled={isUploading}
-                className="px-3 py-3 rounded-xl text-sm font-bold tracking-widest uppercase bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition-colors disabled:opacity-40"
+                className="px-3 py-3 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition-colors disabled:opacity-40"
               >
                 Cancel
               </button>
@@ -775,7 +778,7 @@ export default function ProfileClient({
                 type="button"
                 onClick={handleCropSave}
                 disabled={isUploading || !cropReady}
-                className="px-3 py-3 rounded-xl text-sm font-black tracking-widest uppercase bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
+                className="px-3 py-3 rounded-xl text-sm font-black bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
               >
                 {isUploading ? <span className="animate-pulse">Saving…</span> : "Save"}
               </button>

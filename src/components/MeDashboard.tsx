@@ -51,7 +51,7 @@ export function FormCard({
     <section aria-labelledby="form-heading" className={CARD}>
       <div className="flex items-center gap-2 mb-1">
         <Activity size={18} className="text-cyan-400" aria-hidden="true" />
-        <h2 id="form-heading" className="text-lg font-black uppercase">Form</h2>
+        <h2 id="form-heading" className="text-lg font-black tracking-tight">Form</h2>
       </div>
 
       {loading ? (
@@ -68,7 +68,7 @@ export function FormCard({
             className="group mt-2 flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <p className="text-xs font-black tracking-widest uppercase text-white/55">Last result</p>
+              <p className="text-sm font-bold text-white/55">Last result</p>
               <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
                 {formatMoney(last.net, { signed: true })}
               </p>
@@ -79,7 +79,7 @@ export function FormCard({
 
           <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-black tracking-widest uppercase text-white/55 mb-1.5">
+              <p className="text-sm font-bold text-white/55 mb-1.5">
                 Last {recent.length} night{recent.length === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-1.5">

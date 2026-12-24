@@ -7,6 +7,7 @@
 
 import { useEffect } from "react";
 import { reportClientError } from "@/lib/report-client-error";
+import { freshStart, isMissingPart } from "@/lib/stale-app";
 
 export default function GlobalError({
   error,
@@ -19,7 +20,10 @@ export default function GlobalError({
     console.error(error);
     // No router context here (this replaces the root layout entirely), so
     // read the path straight off the browser instead of usePathname.
-    reportClientError(error, window.location.pathname);
+    const report = () => reportClientError(error, window.location.pathname);
+    // Part of the app couldn't be fetched, most likely after an update: a new page puts it right.
+    if (isMissingPart(error)) void freshStart().then((what) => what === "just-did" && report());
+    else report();
   }, [error]);
 
   return (
@@ -57,13 +61,13 @@ export default function GlobalError({
               marginBottom: "0.5rem",
             }}
           >
-            Hand Misdealt
+            Well, that&apos;s broken
           </h1>
           <p style={{ color: "rgba(255,255,255,0.5)", marginBottom: "2rem" }}>
-            Something went wrong loading Poker Tracker. Tap below to retry.
+            Poker Tracker didn&apos;t load. Try it again, and if it keeps happening, tell the host.
           </p>
           <button
-            onClick={() => reset()}
+            onClick={() => (isMissingPart(error) ? void freshStart(true) : reset())}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -79,7 +83,7 @@ export default function GlobalError({
               cursor: "pointer",
             }}
           >
-            Try Again
+            Try again
           </button>
         </div>
       </body>

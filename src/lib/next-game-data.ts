@@ -6,6 +6,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Poll, PollOption, Rsvp } from "./polls";
 import type { VoterAvatar } from "./player-avatars";
+import { lastPointsNightDate } from "./points-nights-db";
+import { readAll } from "./read-all";
 
 export type NextGameVote = Pick<Rsvp, "poll_option_id" | "user_id" | "response" | "added_by">;
 
@@ -20,6 +22,8 @@ export type NextGameData = {
   lockedDates: string[];
   /** Name and photo of everyone who's in, and of any host who answered for someone. */
   voters: VoterAvatar[];
+  /** Date of the last points night, or "". It isn't in the games list, but its night's over too. */
+  lastPointsNight: string;
 };
 
 /** How far ahead open nights are kept: comfortably past the three weekends the card looks at. */
@@ -35,13 +39,14 @@ export async function readNights(sb: SupabaseClient, todayIso: string): Promise<
     .order("weekend_start_date");
   if (polls.error) throw polls.error;
   const found = (polls.data ?? []) as Poll[];
-  if (found.length === 0) return { confirmedOptionIds: [], options: [], rsvps: [], lockedDates: [] };
+  if (found.length === 0) return { confirmedOptionIds: [], options: [], rsvps: [], lockedDates: [], lastPointsNight: "" };
 
   const pollIds = found.map((p) => p.id);
-  const [opts, votes, locks] = await Promise.all([
+  const [opts, votes, locks, lastPointsNight] = await Promise.all([
     sb.from("poll_options").select("*").in("poll_id", pollIds).gte("game_date", todayIso).order("game_date"),
-    sb.from("rsvps").select("*").in("poll_id", pollIds),
+    readAll<Rsvp>((from, to) => sb.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to)),
     sb.from("push_sends").select("ref").eq("kind", "game-confirmed"),
+    lastPointsNightDate(sb),
   ]);
   const error = opts.error ?? votes.error ?? locks.error;
   if (error) throw error;
@@ -54,10 +59,10 @@ export async function readNights(sb: SupabaseClient, todayIso: string): Promise<
     (o, i) => i === 0 || o.game_date <= until || lockedDates.includes(o.game_date) || confirmedOptionIds.includes(o.id),
   );
   const kept = new Set(options.map((o) => o.id));
-  const rsvps = ((votes.data ?? []) as Rsvp[])
+  const rsvps = (votes.data ?? [])
     .filter((r) => kept.has(r.poll_option_id))
     .map(({ poll_option_id, user_id, response, added_by }) => ({ poll_option_id, user_id, response, added_by }));
-  return { confirmedOptionIds, options, rsvps, lockedDates };
+  return { confirmedOptionIds, options, rsvps, lockedDates, lastPointsNight };
 }
 
 /** Whose names the card can show. */

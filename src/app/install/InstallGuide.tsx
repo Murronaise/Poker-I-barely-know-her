@@ -89,7 +89,7 @@ const IPHONE_STEPS: Step[] = [
         <Ui>•••</Ui> on iOS 26), then <Ui>Share</Ui>. If the address bar has shrunk, tap it
         first. If the toolbar shows the Share button itself (a square with an up arrow), tap
         that instead. Safari can show this toolbar at the top or the bottom of the screen
-        (your choice, under <Ui>Settings → Safari → Tab Bar</Ui>) — either way, the button
+        (your choice, under <Ui>Settings → Safari → Tab Bar</Ui>). Either way, the button
         you want sits right next to the address bar itself.
       </>
     ),
@@ -197,7 +197,7 @@ const ANDROID_STEPS: Step[] = [
 ];
 
 const NOTIFICATION_FLOW = [
-  { icon: CircleUser, label: "Account" },
+  { icon: CircleUser, label: "Me" },
   { icon: BellRing, label: "Turn on notifications" },
   { icon: CircleCheck, label: "Allow" },
 ];
@@ -205,8 +205,8 @@ const NOTIFICATION_FLOW = [
 type Platform = "iphone" | "android";
 
 const PLATFORMS: { id: Platform; label: string; hint: string; icon: ComponentType<LucideProps> }[] = [
-  { id: "iphone", label: "iPhone", hint: "Safari or iPad", icon: Smartphone },
-  { id: "android", label: "Android", hint: "Chrome", icon: TabletSmartphone },
+  { id: "iphone", label: "iPhone", hint: "Or iPad, in Safari", icon: Smartphone },
+  { id: "android", label: "Android", hint: "In Chrome", icon: TabletSmartphone },
 ];
 
 export default function InstallGuide() {
@@ -244,10 +244,10 @@ export default function InstallGuide() {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
+            <p className="text-sm font-black text-[#39FF14]">
               Install
             </p>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
               Get <span className="text-shimmer">the app</span>
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-2 leading-relaxed">
@@ -309,12 +309,9 @@ export default function InstallGuide() {
                 <BellRing className="text-[#39FF14]" size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black tracking-widest uppercase text-[#39FF14]">
-                  {pushOn ? "All set" : "Then"}
-                </p>
                 <h2
                   id="install-notifications"
-                  className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight"
+                  className="text-xl md:text-2xl font-black tracking-tight leading-tight"
                 >
                   {pushOn ? "Notifications are on" : "Turn on notifications"}
                 </h2>
@@ -325,12 +322,12 @@ export default function InstallGuide() {
               <>
                 <p className="text-sm md:text-base text-white/60 leading-relaxed">
                   This phone will get a nudge when a game weekend is coming up. You can switch
-                  them off any time from your <Ui>Account</Ui> page.
+                  them off any time on the <Ui>Me</Ui> page.
                 </p>
                 <div className="mt-5">
                   <Link
                     href="/account"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                   >
                     Notification settings
                     <ArrowRight size={14} />
@@ -342,13 +339,13 @@ export default function InstallGuide() {
             <p className="text-sm md:text-base text-white/60 leading-relaxed">
               {pushStatus === "denied" ? (
                 <>
-                  Notifications are blocked for this site on this phone. Allow them in your
-                  phone&apos;s or browser&apos;s site settings, then go to <Ui>Account</Ui> and
-                  tap <Ui>Turn on notifications</Ui>.
+                  This phone is blocking them. Allow notifications for this site in your
+                  browser&apos;s settings, then come back to the <Ui>Me</Ui> page and tap{" "}
+                  <Ui>Turn on notifications</Ui>.
                 </>
               ) : (
                 <>
-                  Open the app from your home screen, go to <Ui>Account</Ui> and tap{" "}
+                  Open the app from your home screen, go to <Ui>Me</Ui> and tap{" "}
                   <Ui>Turn on notifications</Ui>, then <Ui>Allow</Ui>. You&apos;ll get a nudge
                   when a game weekend is coming up.
                 </>
@@ -378,9 +375,9 @@ export default function InstallGuide() {
             <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
               <Link
                 href="/account"
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-xs tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
-                Go to Account
+                Go to Me
                 <ArrowRight size={14} />
               </Link>
               <p className="text-sm text-white/60 leading-relaxed">
@@ -411,7 +408,7 @@ function PlatformSwitch({
   return (
     <div className="rise-in mb-4" style={{ "--rise-delay": "100ms" } as CSSProperties}>
       {!compact && (
-        <p className="mb-3 text-sm text-white/60">Which phone do you have?</p>
+        <p className="mb-3 text-lg font-black tracking-tight">Which phone do you have?</p>
       )}
       <div role="group" aria-label="Choose your phone" className="grid grid-cols-2 gap-3">
         {PLATFORMS.map((p) => {
@@ -422,7 +419,7 @@ function PlatformSwitch({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(p.id)}
-              className={`relative flex items-center justify-center gap-2 rounded-2xl border backdrop-blur-xl font-black uppercase tracking-tight transition-[border-color,box-shadow,background-color,padding] duration-300 ${
+              className={`relative flex items-center justify-center gap-2 rounded-2xl border font-black tracking-tight transition-[border-color,box-shadow,background-color,padding] duration-300 ${
                 compact ? "min-h-14 px-3 py-3 text-base" : "min-h-32 flex-col px-3 py-6 text-xl"
               } ${
                 active
@@ -433,11 +430,11 @@ function PlatformSwitch({
               <p.icon size={compact ? 20 : 32} className="text-[#39FF14]" aria-hidden="true" />
               <span>{p.label}</span>
               {!compact && (
-                <span className="text-xs font-bold tracking-widest text-white/55">{p.hint}</span>
+                <span className="text-sm font-semibold text-white/65">{p.hint}</span>
               )}
               {detected === p.id && !compact && (
-                <span className="absolute top-2 right-2 text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
-                  This device
+                <span className="absolute top-2 right-2 text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                  This one
                 </span>
               )}
             </button>
@@ -458,7 +455,7 @@ function OneTapInstall() {
       onClick={runInstallPrompt}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm tracking-widest transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
     >
       <Download size={18} aria-hidden="true" />
       Install app
@@ -499,15 +496,15 @@ function PlatformPanel({
     >
       <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-black tracking-widest uppercase text-white/55">
+          <p className="text-sm font-black text-white/55">
             {eyebrow}
           </p>
-          <h2 className="text-lg md:text-xl font-black tracking-tight uppercase leading-tight">
+          <h2 className="text-xl md:text-2xl font-black tracking-tight leading-tight">
             {title}
           </h2>
         </div>
         {thisDevice && (
-          <span className="text-xs font-black tracking-widest uppercase text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
+          <span className="text-sm font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
             This device
           </span>
         )}
@@ -562,7 +559,7 @@ function PinTip() {
     <div className="mt-5 rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-3.5">
       <div className="flex items-center gap-2">
         <Pin size={14} className="text-cyan-400 shrink-0" aria-hidden="true" />
-        <p className="text-xs font-black tracking-widest uppercase text-cyan-400">
+        <p className="text-sm font-black text-cyan-400">
           Make it quicker next time
         </p>
       </div>
@@ -657,7 +654,7 @@ function StatusBanner({
   };
 
   const buttonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-black tracking-widest uppercase shrink-0 transition-colors";
+    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-black shrink-0 transition-colors";
 
   return (
     <motion.div
@@ -669,7 +666,7 @@ function StatusBanner({
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <Icon size={20} className={`shrink-0 ${banner.iconTone}`} />
         <div className="min-w-0">
-          <p className="text-xs font-black tracking-widest uppercase text-white/80">
+          <p className="text-sm font-black text-white/80">
             {banner.title}
           </p>
           <p className="text-sm text-white/60">{body}</p>
@@ -684,7 +681,7 @@ function StatusBanner({
       {env === "installed" ? (
         <Link
           href="/account"
-          className="inline-flex items-center justify-center gap-1 text-xs font-black tracking-widest uppercase text-[#39FF14] shrink-0"
+          className="inline-flex items-center justify-center gap-1 text-sm font-black text-[#39FF14] shrink-0"
         >
           Account
           <ArrowRight size={14} />

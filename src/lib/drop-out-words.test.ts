@@ -233,15 +233,15 @@ describe("shortBox", () => {
   it("says who pulled out and when, and who's been asked", () => {
     const asked = { l: "2027-01-25T18:44:05Z", j: "2027-01-25T18:44:06Z" };
     expect(shortBox({ ...none, left: [left("b", "2027-01-25T18:42:10Z")], asked }, { yes: [], maybe: ["l", "j"] }, nameOf, now)).toEqual({
-      text: "Ben pulled out at 18:42. Liam and Jake said maybe, and they've been asked.",
-      notes: { l: "asked 18:44", j: "asked 18:44" },
+      text: "Ben pulled out at 6:42pm. Liam and Jake said maybe, and they've been asked.",
+      notes: { l: "asked 6:44pm", j: "asked 6:44pm" },
     });
   });
 
   it("uses the UK clock, then the day, then the date", () => {
     const box = (at: string, then: string) =>
       shortBox({ ...none, left: [left("b", at)] }, { yes: [], maybe: [] }, nameOf, new Date(then)).text;
-    expect(box("2027-06-14T17:42:00Z", "2027-06-14T19:00:00Z")).toBe("Ben pulled out at 18:42. Nobody said maybe.");
+    expect(box("2027-06-14T17:42:00Z", "2027-06-14T19:00:00Z")).toBe("Ben pulled out at 6:42pm. Nobody said maybe.");
     expect(box("2027-01-24T23:59:00Z", "2027-01-25T00:05:00Z")).toBe("Ben pulled out on Sunday. Nobody said maybe.");
     expect(box("2027-01-05T12:00:00Z", "2027-01-25T12:00:00Z")).toBe("Ben pulled out on 5 Jan. Nobody said maybe.");
   });
@@ -249,10 +249,10 @@ describe("shortBox", () => {
   it("puts several people in one sentence", () => {
     const two = [left("b", "2027-01-25T18:42:00Z"), left("k", "2027-01-25T19:05:00Z")];
     expect(shortBox({ ...none, left: two }, { yes: [], maybe: [] }, nameOf, now).text).toBe(
-      "Ben pulled out at 18:42 and Kai at 19:05. Nobody said maybe.",
+      "Ben pulled out at 6:42pm and Kai at 7:05pm. Nobody said maybe.",
     );
     expect(shortBox({ ...none, left: two }, { yes: [], maybe: ["k", "l"] }, nameOf, now)).toEqual({
-      text: "Ben pulled out at 18:42 and Kai changed to maybe at 19:05. Liam said maybe too.",
+      text: "Ben pulled out at 6:42pm and Kai changed to maybe at 7:05pm. Liam said maybe too.",
       notes: {},
     });
   });
@@ -262,7 +262,7 @@ describe("shortBox", () => {
     const text = (ids: (keyof typeof at)[], maybe: string[] = []) =>
       shortBox({ ...none, left: ids.map((id) => left(id, at[id])) }, { yes: [], maybe }, nameOf, new Date("2027-01-28T19:00:00Z")).text;
     expect(text(["b", "k"])).toBe("Ben and Kai pulled out on Tuesday. Nobody said maybe.");
-    expect(text(["b", "k", "l", "j"])).toBe("Ben and Kai pulled out on Tuesday and Liam and Jake at 18:42. Nobody said maybe.");
+    expect(text(["b", "k", "l", "j"])).toBe("Ben and Kai pulled out on Tuesday and Liam and Jake at 6:42pm. Nobody said maybe.");
     expect(text(["b", "k"], ["k"])).toBe("Ben pulled out on Tuesday and Kai changed to maybe on Tuesday. Nobody else said maybe.");
   });
 
@@ -275,7 +275,7 @@ describe("shortBox", () => {
     expect(
       shortBox({ ...none, left: [left("b", "2027-01-25T22:42:00Z")], later: ["l"], noAlerts: ["j"] }, { yes: [], maybe: ["l", "j"] }, nameOf, new Date("2027-01-25T22:50:00Z")),
     ).toEqual({
-      text: "Ben pulled out at 22:42. Liam said maybe. They'll be asked in the morning. Jake said maybe too, but hasn't got alerts on.",
+      text: "Ben pulled out at 10:42pm. Liam said maybe. They'll be asked in the morning. Jake said maybe too, but hasn't got alerts on.",
       notes: { j: "no alerts on" },
     });
   });
@@ -283,7 +283,7 @@ describe("shortBox", () => {
   it("still says who said maybe when the rest couldn't be read, and copes with an account that's gone", () => {
     expect(shortBox(null, { yes: [], maybe: ["l"] }, nameOf, now)).toEqual({ text: "Liam said maybe.", notes: {} });
     expect(shortBox({ ...none, left: [left("gone", "2027-01-25T18:42:00Z")] }, { yes: [], maybe: [] }, nameOf, now).text).toBe(
-      "Old name pulled out at 18:42. Nobody said maybe.",
+      "Old name pulled out at 6:42pm. Nobody said maybe.",
     );
   });
 });

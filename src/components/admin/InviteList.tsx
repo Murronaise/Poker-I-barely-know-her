@@ -18,7 +18,7 @@ export type Invitee = {
 };
 export type Member = { name: string; photo: string | null };
 
-const LABEL = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-cyan-400";
+const LABEL = "mb-2.5 text-base font-black tracking-tight text-white";
 const SEND = "min-h-11 shrink-0 rounded-xl px-4 text-sm font-black whitespace-nowrap transition-all active:scale-95 disabled:opacity-50";
 const GREEN = "bg-[#39FF14] text-black hover:bg-[#5BFF3D] shadow-[0_0_16px_rgba(57,255,20,0.25)]";
 const GHOST = "border border-white/15 bg-white/5 text-white hover:bg-white/10";

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { formatStartTime } from "@/lib/format";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
@@ -11,6 +12,7 @@ import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame, type NextGameStart } from "./use-next-game";
 import KeepSpace from "./KeepSpace";
+import SeasonRoom, { PageMadeAt } from "./SeasonRoom";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
@@ -33,8 +35,8 @@ const STUB: Record<ConsoleTone, string> = {
 /** One solid button per card. Green means "do this"; red is only ever a live game. */
 const CTA = {
   go: "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
-  live: "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
-  quiet: "border border-white/20 bg-white/5 text-white/85 group-hover:border-white/40",
+  live: "bg-red-600 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
+  quiet: "border border-white/25 bg-[#141921]/90 text-white/90 group-hover:border-white/40",
 };
 
 /**
@@ -69,15 +71,17 @@ function HeroCard({
 }) {
   return (
     <section aria-label={tag} className={`${CONSOLE_PANEL} ${SHELL[tone]}`}>
+      {/* The basement, except behind a live game: that card stays red. */}
+      {tone !== "red" && <SeasonRoom />}
       <ConsoleRail tone={tone} />
       <SnowCap />
       <Link
         href={href}
-        className="group block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+        className="over-picture group relative block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
       >
         <span className="flex items-center justify-between gap-3">
           <ConsoleTag tone={tone}>{tag}</ConsoleTag>
-          {when && <span className="font-mono text-xs font-bold tracking-wide text-white/75">{when}</span>}
+          {when && <span className="rounded-lg bg-[#0E1117]/75 px-2 py-0.5 -mr-2 font-mono text-xs font-bold tracking-wide text-white/85">{when}</span>}
         </span>
         <span className="mt-3 flex flex-col gap-4 md:flex-row md:items-center">
           <span className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -90,21 +94,21 @@ function HeroCard({
             </span>
             <span className="min-w-0">
               <span className="block text-[22px] md:text-2xl font-black leading-tight text-white">{title}</span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/65">
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/80">
                 <VoterStack voters={voters} />
                 <span>{detail}</span>
               </span>
             </span>
           </span>
           <span
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black uppercase tracking-wider transition-shadow ${CTA[ctaStyle]}`}
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black [text-shadow:none] transition-shadow ${CTA[ctaStyle]}`}
           >
             {cta}
             <ChevronRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
           </span>
         </span>
       </Link>
-      {footer && <div className="ml-5 mr-4 border-t border-white/10 md:mx-6">{footer}</div>}
+      {footer && <div className="relative ml-5 mr-4 border-t border-white/10 md:mx-6">{footer}</div>}
     </section>
   );
 }
@@ -131,7 +135,7 @@ function whosIn(voters: VoterAvatar[], yes: number): string {
 }
 
 function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }> }) {
-  const time = next.startTime.slice(0, 5);
+  const time = formatStartTime(next.startTime);
   const cta =
     next.myVote === "yes"
       ? "You're in"
@@ -180,7 +184,7 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
             ? `${nameNights(nights, { weekday: "short", joiner: "or" })}?`
             : `${nameNights(nights)}'s in front`
       }
-      detail={!leader ? "No votes yet. Be the first." : tied ? `${leader.yes} in for each` : whosIn(leader.voters, leader.yes)}
+      detail={!leader ? "Nobody's in yet. Be the first." : tied ? `${leader.yes} in for each` : whosIn(leader.voters, leader.yes)}
       voters={leader?.voters}
       href="/games/poll"
       cta={next.voted ? "See the votes" : "Pick your nights"}
@@ -195,7 +199,15 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
  * renders: a live game (join or watch), the next confirmed night, an open poll
  * to vote on, or a quiet "no game planned".
  */
-export default function HomeHero({ playedThrough, start }: { playedThrough?: string; start?: NextGameStart | null }) {
+export default function HomeHero({
+  playedThrough,
+  start,
+  renderedAt,
+}: {
+  playedThrough?: string;
+  start?: NextGameStart | null;
+  renderedAt: string;
+}) {
   const live = useLiveGameLink();
   const isAdmin = useIsAdmin();
   const { loading, next } = useNextGame(playedThrough, start);
@@ -258,7 +270,7 @@ export default function HomeHero({ playedThrough, start }: { playedThrough?: str
 
   return (
     <div>
-      {body}
+      <PageMadeAt value={renderedAt}>{body}</PageMadeAt>
       {/* Hosts only, hidden while a game is live. */}
       <KeepSpace id="start" notNow={!!live}>
         {isAdmin && !live && (
@@ -267,10 +279,10 @@ export default function HomeHero({ playedThrough, start }: { playedThrough?: str
               <motion.span
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
+                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl text-sm font-bold text-white hover:text-[#39FF14] transition-all"
               >
                 <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
-                Start New Game
+                Start a new game
               </motion.span>
             </Link>
           </div>

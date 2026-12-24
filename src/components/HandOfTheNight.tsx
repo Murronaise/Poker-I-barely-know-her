@@ -36,7 +36,7 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
       <div aria-hidden className="pointer-events-none absolute inset-1.5 -z-10 rounded-xl border border-dashed border-white/[0.08]" />
       <h2
         id="hand-of-the-night"
-        className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-amber-200 md:text-base"
+        className="flex items-center gap-2 text-sm font-black tracking-tight text-amber-200 md:text-base"
       >
         <Star size={16} fill="currentColor" aria-hidden /> Hand of the Night
       </h2>

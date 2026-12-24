@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { DefaultCard, ogOptions } from "@/lib/og";
+import { DefaultCard, TALL_SIZE, ogOptions } from "@/lib/og";
 import { fetchAllGamesForOg } from "@/lib/og-data";
 import { computeAwards } from "@/lib/awards";
 import { awardsPoster } from "@/lib/awards-poster";
@@ -8,14 +8,13 @@ import { awardsPoster } from "@/lib/awards-poster";
 // Public on purpose: it only shows what the public recap page shows.
 export const dynamic = "force-dynamic";
 
-const SIZE = { width: 1080, height: 1350 };
 const MAX_AWARDS = 8;
 
 export async function GET(_req: Request, { params }: { params: Promise<{ year: string }> }) {
   const { year: yearParam } = await params;
   const year = /^\d{4}$/.test(yearParam) ? parseInt(yearParam, 10) : NaN;
   const notFound = async () =>
-    new ImageResponse(<DefaultCard />, { ...(await ogOptions()), ...SIZE, status: 404 });
+    new ImageResponse(<DefaultCard tall />, { ...(await ogOptions()), ...TALL_SIZE, status: 404 });
   if (!Number.isFinite(year) || year < 2000 || year > 2100) return notFound();
 
   const games = await fetchAllGamesForOg().catch(() => null);

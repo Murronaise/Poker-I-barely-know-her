@@ -58,14 +58,14 @@ export default function SeasonStandings({
             <Trophy size={18} className="text-yellow-300" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm md:text-base font-black tracking-widest uppercase truncate">
+            <h2 className="text-sm md:text-base font-black truncate">
               Season standings
             </h2>
             <p className="text-xs text-white/60 truncate">
               {season.label}{season.months ? ` · ${season.months}` : ""} · {gameCount} night{gameCount === 1 ? "" : "s"}
             </p>
-            <p className="hidden sm:block text-xs font-bold tracking-wider uppercase text-white/50 mt-0.5">
-              Net profit · min {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"}
+            <p className="hidden sm:block text-xs text-white/60 mt-0.5">
+              You need {MIN_NIGHTS_FOR_CHAMPION} nights to {finished ? "win" : "lead"} it
             </p>
           </div>
         </div>
@@ -79,10 +79,10 @@ export default function SeasonStandings({
           <span className="text-xl md:text-2xl font-black leading-none text-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">
             {season.quarter ? `Q${season.quarter}` : season.year}
           </span>
-          <span className="mt-1 text-xs font-black tracking-[0.12em] uppercase text-white/60">
+          <span className="mt-1 text-xs font-black text-white/60">
             {season.quarter ? season.year : "Season"}
           </span>
-          <span className={`mt-1 text-xs font-black tracking-wide uppercase ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
+          <span className={`mt-1 text-xs font-black ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
             {finished ? "Final" : "Live"}
           </span>
         </div>
@@ -98,14 +98,14 @@ export default function SeasonStandings({
           {champion && <TitlePlate champion={champion} badge={badge} avatarUrl={avatarMap[champion.player]} />}
           <div
             role="row"
-            className="hidden md:grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 bg-black/20 text-xs font-bold text-white/55 uppercase tracking-widest"
+            className="hidden md:grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 bg-black/20 text-xs font-bold text-white/55"
           >
             <div className="col-span-1 text-center">#</div>
             <div className="col-span-5">Player</div>
             <div className="col-span-1 text-center">Nights</div>
             <div className="col-span-1 text-center">Wins</div>
             <div className="col-span-2 text-right">Best night</div>
-            <div className="col-span-2 text-right">Net</div>
+            <div className="col-span-2 text-right">Profit</div>
           </div>
           <div className="divide-y divide-white/5">
             {standings.map((row, i) => {
@@ -139,7 +139,7 @@ export default function SeasonStandings({
                   )}
                   <Link
                     href={href}
-                    aria-label={`Rank ${row.rank}: ${row.player}, net ${formatMoney(row.net, { signed: true })}, ${row.nights} nights${isChampion ? `, ${badge}` : ""}`}
+                    aria-label={`Rank ${row.rank}: ${row.player}, net ${formatMoney(row.net, { signed: true })}, ${row.nights} ${row.nights === 1 ? "night" : "nights"}${isChampion ? `, ${badge}` : ""}`}
                     className={`group block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60 hover:bg-white/[0.06] transition-colors ${
                       isChampion ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.09),rgba(250,204,21,0.015)_60%,transparent)]" : ""
                     }`}
@@ -234,10 +234,10 @@ function TitlePlate({
         <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" festiveHat="gold" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-black tracking-[0.16em] uppercase text-yellow-300/80">
+        <p className="text-xs font-black text-yellow-300/80">
           {badge === "Champion" ? "Season champion" : "Leading the season"}
         </p>
-        <p className="text-lg md:text-xl font-black uppercase tracking-tight truncate">{champion.player}</p>
+        <p className="text-lg md:text-xl font-black tracking-tight truncate">{champion.player}</p>
         <p className="text-xs text-white/60 tabular-nums">
           {champion.nights} night{champion.nights === 1 ? "" : "s"} · {champion.wins} win{champion.wins === 1 ? "" : "s"}
         </p>
@@ -251,12 +251,12 @@ function TitlePlate({
 
 function Badge({ label, finished }: { label: string; finished: boolean }) {
   return finished ? (
-    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-yellow-300/70 bg-[linear-gradient(135deg,rgba(253,230,138,0.3),rgba(250,204,21,0.12))] px-2 py-0.5 text-xs font-black tracking-widest uppercase text-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.35)]">
+    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-yellow-300/70 bg-[linear-gradient(135deg,rgba(253,230,138,0.3),rgba(250,204,21,0.12))] px-2 py-0.5 text-xs font-black text-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.35)]">
       <Trophy size={10} aria-hidden="true" />
       {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#39FF14]/50 bg-[#39FF14]/10 px-2 py-0.5 text-xs font-black tracking-widest uppercase text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
+    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#39FF14]/50 bg-[#39FF14]/10 px-2 py-0.5 text-xs font-black text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
       <Trophy size={10} aria-hidden="true" />
       {label}
     </span>

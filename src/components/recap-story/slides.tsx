@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import type { Award, AwardId } from "@/lib/awards";
 import { formatCurrency, ordinal } from "@/lib/format";
+import { nameList } from "@/lib/winner-words";
 import type { RecapStory, StoryPlayer } from "@/lib/recap-story";
 import Figure from "./figures";
 import styles from "./story.module.css";
@@ -9,7 +10,7 @@ import styles from "./story.module.css";
 /** Lower-case player name -> photo URL; players without one are left out. */
 export type Photos = Record<string, string>;
 
-const AWARD_COLOR: Record<AwardId, string> = {
+export const AWARD_COLOR: Record<AwardId, string> = {
   "most-rebuys": "#FF8A1F",
   "felt-collector": "#FF6467",
   "iron-man": "#5B9DFF",
@@ -140,11 +141,40 @@ function Row({ label, net = 0, children }: { label: string; net?: number; childr
   );
 }
 
-export function AwardSlide({ award, photos }: { award: Award; photos: Photos }) {
+/** Points nights, told like an award. A shared lead names them all, with the first one's photo. */
+export function PointsSlide({ points, photos }: { points: NonNullable<RecapStory["points"]>; photos: Photos }) {
   return (
-    <div className={styles.award} style={css({ "--c": AWARD_COLOR[award.id] })}>
+    <AwardSlide
+      photos={photos}
+      color="#A78BFA"
+      photoOf={points.best[0]}
+      award={{
+        title: "Played for pride",
+        player: nameList(points.best),
+        stat: `${points.wins} ${points.wins === 1 ? "win" : "wins"}${points.best.length > 1 ? " each" : ""}`,
+        detail: `from ${spelled(points.nights, "points night")}`,
+        figure: { kind: "count", on: points.wins, of: points.nights },
+        quip: "Not a penny in it. Still not letting it go.",
+      }}
+    />
+  );
+}
+
+export function AwardSlide({
+  award,
+  photos,
+  color,
+  photoOf = award.player,
+}: {
+  award: Pick<Award, "title" | "player" | "stat" | "detail" | "figure" | "quip">;
+  photos: Photos;
+  color: string;
+  photoOf?: string;
+}) {
+  return (
+    <div className={styles.award} style={css({ "--c": color })}>
       <div className={styles.photo}>
-        <Picture name={award.player} photos={photos} width={828} />
+        <Picture name={photoOf} photos={photos} width={828} />
       </div>
       <div className={styles.tint} />
       <div className={styles.copy}>

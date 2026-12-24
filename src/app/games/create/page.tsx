@@ -16,17 +16,21 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import BackLink from "@/components/BackLink";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
+import { useIsMounted } from "@/lib/use-hydration";
 import { getLastGameSetup, matchRoster, saveLastGameSetup, type LastGameSetup } from "@/lib/last-game-setup";
 import { loadRememberedChipSet, rememberChipSet, type ChipDenom } from "@/lib/chip-count";
 import { formatMoney } from "@/lib/money";
 import { gameDateKey, todayUk } from "@/lib/format";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
+import PlayingFor, { type Stakes } from "./_components/PlayingFor";
+import { blindsFor, chipCount, USUAL_STACK } from "@/lib/points-night";
+import { pointsNightsReady } from "@/lib/points-nights-db";
+import { tournamentsReady } from "@/lib/games-db";
 import SetupRail from "./_components/SetupRail";
 import PlayerPickerStep from "./_components/PlayerPickerStep";
 import { VenueStep, BlindsStep, TimerStep, BuyInStep } from "./_components/GameConfigSteps";
 import GameSummaryFooter from "./_components/GameSummaryFooter";
 import StartButton from "./_components/StartButton";
-import GameKindPicker, { type GameKind } from "./_components/GameKindPicker";
 import TournamentStep, { USUAL_TOURNAMENT, type TournamentSetup } from "./_components/TournamentStep";
 import { encodeTournamentParam, entryPence, levelsForNight } from "@/lib/tournament";
 import {
@@ -50,7 +54,9 @@ export default function CreateGamePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Dynamic state for effective games (initialized to sync local overlays + seed)
-  const [games, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const mounted = useIsMounted();
+  const [latest, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const games = useMemo(() => (mounted ? latest : getEffectiveHistoricalGames(true)), [mounted, latest]);
 
   // Load latest effective games asynchronously on mount
   useEffect(() => {
@@ -106,10 +112,21 @@ export default function CreateGamePage() {
   // Admin-only "test game": full live flow, never saved to stats/history.
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [testMode, setTestMode] = useState(false);
+  // A cash game, unless the host says otherwise. The others aren't offered until there's somewhere to save one.
+  const [stakes, setStakes] = useState<Stakes>("money");
+  const [stack, setStack] = useState(USUAL_STACK);
+  const [canPlayForPoints, setCanPlayForPoints] = useState(false);
+  const [canPlayTournament, setCanPlayTournament] = useState(false);
+  const choices: Stakes[] = ["money", ...(canPlayForPoints ? ["points" as const] : []), ...(canPlayTournament ? ["tournament" as const] : [])];
+  const forPoints = stakes === "points";
+  const forTournament = stakes === "tournament";
+  const forCash = stakes === "money";
 
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
+    pointsNightsReady(sb).then((ready) => !cancelled && setCanPlayForPoints(ready));
+    tournamentsReady(sb).then((ready) => !cancelled && setCanPlayTournament(ready));
     sb.auth.getUser().then(async ({ data }) => {
       const admin = await isAdminDb(sb, data.user?.email);
       if (!cancelled) setIsAdminUser(admin);
@@ -197,7 +214,7 @@ export default function CreateGamePage() {
   /** The chip values while "Chips to hand out" is open. */
   const [handOutSet, setHandOutSet] = useState<ChipDenom[] | null>(null);
   // Venue defaults to whatever the user last saved (or "Toby's House" on first
-  // run). Read lazily so SSR markup matches client.
+  // run). Shown once mounted, so the first draw matches the server's.
   const [venue, setVenueState] = useState<string>(() =>
     typeof window === "undefined" ? DEFAULT_VENUE : getVenue(),
   );
@@ -206,8 +223,8 @@ export default function CreateGamePage() {
   );
 
   // Blind schedule (src/lib/blind-schedule.ts). Off by default: the live
-  // clock then works as it always has. Auto-double starts from the initial
-  // blinds and timer above; Custom is its own list. The cap and custom list
+  // clock then works as it always has. Step up and Double start from the
+  // initial blinds and timer above, each with its own top; Custom is its own list. The cap and custom list
   // come back from the last game started here, so switching to one of them
   // picks up where the host left off.
   const [scheduleMode, setScheduleMode] = useState<ScheduleMode>("off");
@@ -217,6 +234,9 @@ export default function CreateGamePage() {
   const [capBb, setCapBb] = useState<number>(() =>
     rememberedSchedule?.mode === "double" ? rememberedSchedule.capBb : 3.2,
   );
+  const [stepCapBb, setStepCapBb] = useState<number>(() =>
+    rememberedSchedule?.mode === "step" ? rememberedSchedule.capBb : 1,
+  );
   const [customLevels, setCustomLevels] = useState<BlindLevel[]>(() =>
     rememberedSchedule?.mode === "custom"
       ? rememberedSchedule.levels
@@ -225,14 +245,16 @@ export default function CreateGamePage() {
   const scheduleConfig: ScheduleConfig =
     scheduleMode === "double"
       ? { mode: "double", sb: smallBlind, bb: bigBlind, minutes: blindTimer, capBb }
-      : scheduleMode === "custom"
-        ? { mode: "custom", levels: customLevels }
-        : { mode: "off" };
+      : scheduleMode === "step"
+        ? { mode: "step", sb: smallBlind, bb: bigBlind, minutes: blindTimer, capBb: stepCapBb }
+        : scheduleMode === "custom"
+          ? { mode: "custom", levels: customLevels }
+          : { mode: "off" };
   const scheduleLevels = useMemo(
     () => buildScheduleLevels(scheduleConfig),
     // scheduleConfig is rebuilt every render; its inputs are the real deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, customLevels],
+    [scheduleMode, smallBlind, bigBlind, blindTimer, capBb, stepCapBb, customLevels],
   );
   const [customSeeded, setCustomSeeded] = useState(false);
   const changeScheduleMode = (m: ScheduleMode) => {
@@ -251,7 +273,7 @@ export default function CreateGamePage() {
   // venue, with the usual blinds. A saved game only knows the blinds it ENDED
   // on, which is no place to start the next one.
   const lastSetup = useMemo<LastGameSetup | null>(() => {
-    const stored = typeof window === "undefined" ? null : getLastGameSetup();
+    const stored = mounted ? getLastGameSetup() : null;
     if (stored) return stored;
     const latest = games[0];
     if (!latest || latest.players.length < 2) return null;
@@ -260,7 +282,7 @@ export default function CreateGamePage() {
       players: latest.players.map((p) => p.name),
       venue: latest.location || DEFAULT_VENUE,
     };
-  }, [games]);
+  }, [games, mounted]);
 
   // Poll pre-tick: once, and never over a choice the host has already made.
   useEffect(() => {
@@ -320,6 +342,7 @@ export default function CreateGamePage() {
     setVenueState(lastSetup.venue);
     const sched = lastSetup.schedule;
     if (sched?.mode === "double") setCapBb(sched.capBb);
+    if (sched?.mode === "step") setStepCapBb(sched.capBb);
     if (sched?.mode === "custom") setCustomLevels(sched.levels);
     setScheduleMode(sched?.mode ?? "off");
     setLastLoaded(true);
@@ -337,7 +360,7 @@ export default function CreateGamePage() {
           schedule: scheduleMode,
           venue: venue.trim() || DEFAULT_VENUE,
         }
-      : { ...lastSetup, players: lastSetup.players.length, schedule: lastSetup.schedule?.mode ?? "off" };
+      : { ...lastSetup, players: matchRoster(lastSetup.players, availablePlayers).length, schedule: lastSetup.schedule?.mode ?? "off" };
 
   const togglePlayer = (player: string) =>
     pickByHand(
@@ -351,7 +374,6 @@ export default function CreateGamePage() {
     setBigBlind(bb);
   };
 
-  const [kind, setKind] = useState<GameKind>("cash");
   const [cup, setCup] = useState<TournamentSetup>(USUAL_TOURNAMENT);
 
   const startTournament = () => {
@@ -375,27 +397,47 @@ export default function CreateGamePage() {
     router.push(`/games/${Math.random().toString(36).substring(2, 9)}?${params.toString()}`);
   };
 
+  const startPointsNight = () => {
+    const isTest = testMode && isAdminUser;
+    if (!isTest) setVenue(venue);
+    const { sb, bb } = blindsFor(stack);
+    const params = new URLSearchParams();
+    selectedPlayers.forEach((p) => params.append("players", p));
+    params.set("sb", String(sb));
+    params.set("bb", String(bb));
+    params.set("timer", String(blindTimer));
+    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("points", String(stack));
+    if (isTest) params.set(TEST_GAME_PARAM, "1");
+    router.push(`/games/${Math.random().toString(36).substring(2, 9)}?${params.toString()}`);
+  };
+
   const startGame = () => {
     if (selectedPlayers.length < 2) {
-      toast.error("Pick at least 2 players to start a game.");
+      toast.error("Pick at least two players first.");
       return;
     }
-    if (kind === "tournament") {
+    if (forTournament) {
       startTournament();
       return;
     }
-    if (bigBlind <= smallBlind) {
-      toast.error("Big blind must be greater than the small blind.");
+    if (forPoints) {
+      startPointsNight();
+      return;
+    }
+    // A custom schedule has blinds of its own, checked below.
+    if (scheduleMode !== "custom" && !(smallBlind > 0 && bigBlind > smallBlind)) {
+      toast.error(smallBlind > 0 ? "The big blind needs to be more than the small one." : "Put in a small blind first.");
       return;
     }
     if (scheduleMode !== "off" && !scheduleLevels) {
-      toast.error("The blind schedule has no valid levels. Fix it or switch it off.");
+      toast.error("The blind schedule has no levels in it. Add one, or switch it off.");
       return;
     }
     if (scheduleMode === "custom") {
       const bad = customLevels.findIndex((l) => !l.isBreak && !(l.sb > 0 && l.bb > l.sb && l.minutes > 0));
       if (bad >= 0) {
-        toast.error(`Schedule row ${bad + 1}: big blind must be greater than the small blind, with at least 1 minute.`);
+        toast.error(`Row ${bad + 1} of the blind schedule isn't right. The big blind needs to be more than the small one, and it needs at least a minute.`);
         return;
       }
     }
@@ -460,22 +502,26 @@ export default function CreateGamePage() {
               <ClipboardList className="text-[#39FF14]" size={22} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#39FF14]/70">
-                TD Setup Sheet
+              <p className="text-xs font-bold text-[#39FF14]/70">
+                Deal them in
               </p>
-              <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
-                Configure Game
+              <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
+                New game
               </h1>
             </div>
           </div>
           <p className="text-white/60 text-sm md:text-base mt-3">
-            Work down the sheet: seat the table, set the blinds and the clock, then deal.
+            Pick who&apos;s playing, set the blinds and the clock, then deal.
           </p>
           <SetupRail
-            steps={kind === "tournament" ? [
+            steps={forTournament ? [
               { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
               { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
               { label: "Tournament", accent: "yellow", ready: true },
+            ] : forPoints ? [
+              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
+              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
+              { label: "Timer", accent: "yellow", ready: blindTimer > 0 },
             ] : [
               { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
               { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
@@ -488,9 +534,11 @@ export default function CreateGamePage() {
         </div>
       </header>
 
-      <GameKindPicker kind={kind} onKind={setKind} />
+      {choices.length > 1 && (
+        <PlayingFor choices={choices} stakes={stakes} onStakes={setStakes} stack={stack} onStack={setStack} />
+      )}
 
-      {shownSetup && kind === "cash" && (
+      {shownSetup && forCash && (
         <div
           className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
             lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#39FF14]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
@@ -511,7 +559,7 @@ export default function CreateGamePage() {
               <span className="text-sm text-white/70">
                 {shownSetup.players} players · {formatMoney(shownSetup.sb)}/{formatMoney(shownSetup.bb)} · {shownSetup.timer} min
                 {shownSetup.buyIn > 0 ? ` · ${formatMoney(shownSetup.buyIn)} buy-in` : ""}
-                {shownSetup.schedule === "double" ? " · auto-double" : shownSetup.schedule === "custom" ? " · custom schedule" : ""}
+                {shownSetup.schedule === "double" ? " · blinds double" : shownSetup.schedule === "step" ? " · blinds step up" : shownSetup.schedule === "custom" ? " · custom schedule" : ""}
                 {" · "}
                 {shownSetup.venue}
               </span>
@@ -550,14 +598,11 @@ export default function CreateGamePage() {
 
       {/* Steps 2–5 — Venue, Blinds, Timer, Buy-in: 2x2 grid on tablets and up */}
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
-        <VenueStep venue={venue} onVenueChange={setVenueState} />
+        <VenueStep venue={mounted ? venue : DEFAULT_VENUE} onVenueChange={setVenueState} />
 
-        {kind === "tournament" && (
-          <TournamentStep setup={cup} onSetup={setCup} players={selectedPlayers.length} />
-        )}
+        {forTournament && <TournamentStep setup={cup} onSetup={setCup} players={selectedPlayers.length} />}
 
-        {kind === "cash" && (<>
-        <BlindsStep
+        {forCash && <BlindsStep
           smallBlind={smallBlind}
           bigBlind={bigBlind}
           setSmallBlind={setSmallBlind}
@@ -565,18 +610,17 @@ export default function CreateGamePage() {
           blindTimer={blindTimer}
           setBlindTimer={setBlindTimer}
           applyBlindPreset={applyBlindPreset}
-          templates={templates}
+          templates={mounted ? templates : []}
           setTemplates={setTemplates}
-        />
+        />}
 
-        <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />
+        {!forTournament && <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />}
 
-        <BuyInStep
+        {forCash && <BuyInStep
           defaultBuyIn={defaultBuyIn}
           setDefaultBuyIn={setDefaultBuyIn}
           onHandOut={() => setHandOutSet(loadRememberedChipSet())}
-        />
-        </>)}
+        />}
       </div>
 
       <AnimatePresence>
@@ -594,12 +638,12 @@ export default function CreateGamePage() {
         )}
       </AnimatePresence>
 
-      {kind === "cash" && <BlindScheduleEditor
+      {forCash && <BlindScheduleEditor
         step={6}
         mode={scheduleMode}
         onMode={changeScheduleMode}
-        capBb={capBb}
-        onCapBb={setCapBb}
+        capBb={scheduleMode === "step" ? stepCapBb : capBb}
+        onCapBb={scheduleMode === "step" ? setStepCapBb : setCapBb}
         customLevels={customLevels}
         onCustomLevels={setCustomLevels}
         preview={scheduleMode === "off" ? null : scheduleLevels}
@@ -607,13 +651,14 @@ export default function CreateGamePage() {
 
       <GameSummaryFooter
         selectedPlayers={selectedPlayers}
-        venue={venue}
+        venue={mounted ? venue : DEFAULT_VENUE}
         smallBlind={smallBlind}
         bigBlind={bigBlind}
         blindTimer={blindTimer}
         defaultBuyIn={defaultBuyIn}
+        chipsEach={forPoints ? chipCount(stack) : null}
         scheduleMode={scheduleMode}
-        tournament={kind === "tournament" ? cup : null}
+        tournament={forTournament ? cup : null}
         isAdminUser={isAdminUser}
         testMode={testMode}
         onTestModeChange={setTestMode}

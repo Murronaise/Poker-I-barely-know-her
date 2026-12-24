@@ -1,16 +1,18 @@
 import type { NextConfig } from "next";
 
+// One value per release, so a TV left on the page can tell there's a newer one
+// (src/lib/tv-version.ts). Kept in the environment so that the build's workers,
+// which each load this file, agree on it.
+const build = (process.env.APP_BUILD ??= String(Date.now()));
+
 const nextConfig: NextConfig = {
+  env: { APP_BUILD: build },
   images: {
     // Avatar uploads get a unique random filename, so an optimized copy never
     // goes stale: cache it for 31 days instead of the 4-hour default (the
     // originals are ~1-2 MB, so re-optimizing them often is wasted work).
     minimumCacheTTL: 2678400,
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'ui-avatars.com',
-      },
       {
         protocol: 'https',
         hostname: '*.supabase.co',
@@ -50,6 +52,11 @@ const nextConfig: NextConfig = {
       {
         // The 3D pictures on tiles and award cards.
         source: "/pictures/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
+      },
+      {
+        // The TV page's script and artwork.
+        source: "/tv-art/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
       },
     ];

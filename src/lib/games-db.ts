@@ -608,11 +608,13 @@ export async function updateGameAndPlayers(
   // editing metadata here (not a live table — there's no in-progress
   // auto-balance to report) doesn't wipe out a chip-discrepancy note an
   // earlier live finalize already recorded for this game.
-  const { data: existingGame } = await client
+  const { data: existingGame, error } = await client
     .from(GAMES_TABLE)
     .select("played_at, chip_discrepancy_pence")
     .eq("id", gameId)
     .maybeSingle();
+  // Saving anyway would lose the start time and the note.
+  if (error) throw new Error(`Couldn't read the night first: ${error.message}`);
 
   const playedAt = resolveEditedPlayedAt(input.date, existingGame?.played_at);
 
@@ -630,4 +632,10 @@ export async function updateGameAndPlayers(
   });
 
   await refreshSharedDataSafely();
+}
+
+/** Whether there's somewhere to save a tournament yet (20261225_tournaments.sql). */
+export async function tournamentsReady(sb: SupabaseClient): Promise<boolean> {
+  const { error } = await sb.from("games").select(TOURNAMENT_COLUMN).limit(1);
+  return !error;
 }

@@ -6,22 +6,13 @@
 // winner in the middle, and the pot drawn as a little stack of cyan chips
 // whose height is that night's pot against a reference pot.
 
-import {
-  ChipContactShadow,
-  ChipGradientDefs,
-  ChipShade,
-  SideChip,
-  chipGradientIds,
-  type ChipPalette,
-} from "@/components/ChipStackShape";
-import { useIsMounted } from "@/lib/use-hydration";
+import { ChipPile, pileHeight } from "@/components/ChipStackShape";
 
-const POT_CHIPS: ChipPalette = { base: "#22d3ee", dark: "#155e75" };
 const MIN_CHIPS = 2;
 const MAX_CHIPS = 7;
 const CHIP_W = 30;
 const CHIP_H = 5;
-const STACK_SVG_H = MAX_CHIPS * CHIP_H + 6;
+const STACK_SVG_H = Math.ceil(pileHeight(MAX_CHIPS, CHIP_H)) + 1;
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -126,18 +117,8 @@ export function TicketPerforation() {
   );
 }
 
-/** Isometric cyan chip stack; `chips` from potChipCount. `id` must be unique
- * on the page (it namespaces the SVG gradients). */
+/** A cyan chip stack; `chips` from potChipCount. */
 export function PotStack({ id, chips }: { id: string; chips: number }) {
-  // SideChip places its edge marks with trig, and the server and browser can
-  // disagree on the last digit of those floats — a hydration mismatch. The
-  // stack is decoration, so draw it on the client only (same-size box on the
-  // server so nothing shifts).
-  const mounted = useIsMounted();
-  if (!mounted) return <div aria-hidden="true" style={{ width: CHIP_W + 6, height: STACK_SVG_H }} />;
-  const ids = chipGradientIds(`pot-${id}`);
-  const x = 3;
-  const base = STACK_SVG_H - 3;
   return (
     <svg
       width={CHIP_W + 6}
@@ -146,21 +127,7 @@ export function PotStack({ id, chips }: { id: string; chips: number }) {
       aria-hidden="true"
       className="overflow-visible drop-shadow-[0_0_6px_rgba(34,211,238,0.25)]"
     >
-      <ChipGradientDefs ids={ids} palette={POT_CHIPS} />
-      {Array.from({ length: chips }, (_, i) => (
-        <SideChip
-          key={i}
-          x={x}
-          y={base - CHIP_H * (i + 1)}
-          width={CHIP_W}
-          height={CHIP_H}
-          index={i}
-          topExposed={i === chips - 1}
-          ids={ids}
-        />
-      ))}
-      <ChipShade x={x} y={base - CHIP_H * chips} width={CHIP_W} height={CHIP_H * chips} ids={ids} />
-      <ChipContactShadow cx={x + CHIP_W / 2} y={base} width={CHIP_W} ids={ids} />
+      <ChipPile x={3} y={STACK_SVG_H - 1} width={CHIP_W} thickness={CHIP_H} count={chips} colour="cyan" start={id.charCodeAt(0) || 0} />
     </svg>
   );
 }

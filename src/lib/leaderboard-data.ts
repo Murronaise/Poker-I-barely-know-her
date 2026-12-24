@@ -1,5 +1,6 @@
+import { placings, type PointsNight } from "./points-night";
 import { type HistoricalGame } from "./historical-games";
-import { formatCurrency } from "./format";
+import { formatCurrency, parseDurationMinutes } from "./format";
 import { isWin, isLoss } from "./win-rule";
 import { AWARDS, FORM_WINDOW, type AwardSlug } from "./award-list";
 
@@ -36,10 +37,12 @@ export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 
 export const leaderboardCategoryOrder: AwardSlug[] = [
   "overall-leader",
+  "the-league",
   "the-shark",
   "the-jackpot",
   "the-hedge-fund",
   "the-bread-winner",
+  "the-hourly",
   "the-heater",
   "the-in-form",
   "the-lazarus",
@@ -55,7 +58,7 @@ export const leaderboardCategoryOrder: AwardSlug[] = [
 /** A sliver either side of zero counts as breaking even, not a win/loss. */
 const EPS = 0.005;
 
-type Session = { net: number; buyIn: number; food: number };
+type Session = { points: number; net: number; buyIn: number; food: number; minutes: number | null };
 
 function longestRun(sessions: Session[], pred: (s: Session) => boolean): number {
   let best = 0;
@@ -71,19 +74,30 @@ function longestRun(sessions: Session[], pred: (s: Session) => boolean): number 
 // most-recent-first. "Net" everywhere is poker net only (cash-out minus
 // buy-in) — food is settled separately to the food payer (see local-store.ts
 // FOOD_PAYER) and never folded into a player's headline numbers.
-export function computeLeaderboardCategories(games: HistoricalGame[] = []): Record<string, LeaderboardCategory> {
+/**
+ * `pointsNights` count towards the two boards that aren't about money: the
+ * league, and how many nights somebody has played.
+ */
+export function computeLeaderboardCategories(
+  games: HistoricalGame[] = [],
+  pointsNights: readonly PointsNight[] = [],
+): Record<string, LeaderboardCategory> {
   const safeGames = games ?? [];
   const byPlayer = new Map<string, Session[]>();
   // Reverse games so we walk oldest first (chronological order)
   const chronoGames = [...safeGames].reverse();
   chronoGames.forEach((g) => {
     if (!g || !g.players) return;
+    // Zero means nobody noted when it ended, not a very short night.
+    const minutes = parseDurationMinutes(g.duration) || null;
     g.players.forEach((p) => {
       if (!p || !p.name) return;
       const net = (p.cashOut ?? 0) - (p.buyIn ?? 0);
       const lower = p.name.toLowerCase();
       if (!byPlayer.has(lower)) byPlayer.set(lower, []);
-      byPlayer.get(lower)!.push({ net, buyIn: p.buyIn ?? 0, food: p.food ?? 0 });
+      // One for turning up, and one for everybody they finished above. Level isn't above.
+      const points = 1 + g.players.filter((o) => o?.name && net - ((o.cashOut ?? 0) - (o.buyIn ?? 0)) > EPS).length;
+      byPlayer.get(lower)!.push({ points, net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
     });
   });
 
@@ -115,6 +129,12 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       n > 0 ? Math.sqrt(sessions.reduce((sum, s) => sum + (s.net - avgNet) ** 2, 0) / n) : 0;
     const roi = totalBuyIn > 0 ? (netLifetime / totalBuyIn) * 100 : 0;
 
+    // Per hour counts only nights we know the length of. It's the whole night's
+    // length for everyone: when somebody left early isn't kept.
+    const timed = sessions.filter((s) => s.minutes !== null);
+    const hours = timed.reduce((sum, s) => sum + s.minutes!, 0) / 60;
+    const perHour = hours > 0 ? timed.reduce((sum, s) => sum + s.net, 0) / hours : 0;
+
     // Biggest comeback: the largest climb in running lifetime net from a
     // point where the player was down overall to any later point. Players
     // who were never in the red score £0.
@@ -143,6 +163,9 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       avgNet,
       stdDev,
       roi,
+      perHour,
+      points: sessions.reduce((sum, s) => sum + s.points, 0),
+      timedSessions: timed.length,
       comeback,
       formNet,
       winStreak: longestRun(sessions, (s) => isWin(s.net)),
@@ -151,8 +174,33 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   });
   type PlayerStat = (typeof playerStats)[number];
 
+  // Points nights on top, including anyone who's never played for money.
+  const forPoints = new Map<string, { name: string; points: number; nights: number }>();
+  for (const n of pointsNights) {
+    for (const p of placings(n.players, n.startingChips)) {
+      if (p.points === null) continue;
+      const so = forPoints.get(p.name.toLowerCase()) ?? { name: p.name, points: 0, nights: 0 };
+      forPoints.set(p.name.toLowerCase(), { ...so, points: so.points + p.points, nights: so.nights + 1 });
+    }
+  }
+  const everyNight: PlayerStat[] = playerStats.map((p) => {
+    const extra = forPoints.get(p.name.toLowerCase());
+    return extra ? { ...p, points: p.points + extra.points, sessions: p.sessions + extra.nights } : p;
+  });
+  for (const [lower, extra] of forPoints) {
+    if (byPlayer.has(lower)) continue;
+    everyNight.push({
+      name: extra.name, points: extra.points, sessions: extra.nights,
+      netLifetime: 0, totalBuyIn: 0, totalFood: 0, winRate: 0, worstSingleNet: 0, bestSingleNet: 0, swing: 0, lastSessionNet: 0,
+      avgNet: 0, stdDev: 0, roi: 0, perHour: 0, timedSessions: 0, comeback: 0, formNet: 0, winStreak: 0, lossStreak: 0,
+    });
+  }
+
   const winRateLabel = (p: PlayerStat) => `${Math.round(p.winRate)}%`;
-  const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(Math.round(v))}%`;
+  const pct = (v: number) => {
+    const whole = Math.round(v);
+    return `${whole > 0 ? "+" : whole < 0 ? "−" : ""}${Math.abs(whole)}%`;
+  };
   const plural = (v: number, word: string) => `${v} ${word}${v === 1 ? "" : "s"}`;
   const rankBy = (
     pool: PlayerStat[],
@@ -160,10 +208,10 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     value: (p: PlayerStat) => string,
     extra?: (p: PlayerStat) => Partial<LeaderboardRow>,
   ): LeaderboardRow[] =>
-    // Name is the final tie-break so equal players always come out in the
+    // Level players go in order of profit, then name, so they always come out in the
     // same order — the end-game position diff relies on that.
     [...pool]
-      .sort((a, b) => compare(a, b) || a.name.localeCompare(b.name))
+      .sort((a, b) => compare(a, b) || b.netLifetime - a.netLifetime || a.name.localeCompare(b.name))
       .map((p, idx) => ({
         rank: idx + 1,
         player: p.name,
@@ -210,7 +258,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   const vacuumRows = rankBy(playerStats, desc((p) => p.totalFood), (p) => formatCurrency(p.totalFood));
 
   // 6. Part of the Furniture (the-grinder)
-  const grinderRows = rankBy(playerStats, desc((p) => p.sessions), (p) => String(p.sessions));
+  const grinderRows = rankBy(everyNight, desc((p) => p.sessions), (p) => String(p.sessions));
 
   // 7. Cardiac Episode (the-maniac)
   const maniacRows = rankBy(playerStats, desc((p) => p.swing), (p) => formatCurrency(p.swing));
@@ -223,6 +271,20 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
 
   // 10. Breadwinner — average net per session
   const breadRows = rankBy(rated, desc((p) => p.avgNet), (p) => formatCurrency(p.avgNet, true));
+
+  // Top of the League — points for finishing places, whatever the stakes (ties → more profit)
+  const leagueRows = rankBy(
+    everyNight,
+    (a, b) => b.points - a.points || b.netLifetime - a.netLifetime,
+    (p) => plural(p.points, "pt"),
+  );
+
+  // Meter's Running — profit for every hour at the table
+  const hourlyRows = rankBy(
+    playerStats.filter((p) => p.timedSessions >= MIN_SESSIONS_FOR_RATE_AWARDS),
+    desc((p) => p.perHour),
+    (p) => formatCurrency(p.perHour, true),
+  );
 
   // 11. On a Heater — longest run of winning sessions (ties → more profit)
   const heaterRows = rankBy(
@@ -267,18 +329,20 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       title: "The Rich List",
       subtitle: `Total profit, top to bottom. Whoever's number one is the ${AWARDS["overall-leader"].title}.`,
     },
-    board("the-shark", "Win Rate", sharkRows, { rated: true }),
-    board("the-jackpot", "Best Night", jackpotRows, { signed: true }),
+    board("the-league", "Points", leagueRows),
+    board("the-shark", "Win rate", sharkRows, { rated: true }),
+    board("the-jackpot", "Best night", jackpotRows, { signed: true }),
     board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),
-    board("the-bread-winner", "Avg / Night", breadRows, { signed: true, rated: true }),
-    board("the-heater", "Win Streak", heaterRows),
+    board("the-bread-winner", "A night", breadRows, { signed: true, rated: true }),
+    board("the-hourly", "An hour", hourlyRows, { signed: true, rated: true }),
+    board("the-heater", "Win streak", heaterRows),
     board("the-in-form", `Last ${FORM_WINDOW}`, formRows, { signed: true }),
     board("the-lazarus", "Comeback", lazarusRows, { signed: true }),
     board("the-rock", "Spread", rockRows, { rated: true }),
-    board("the-whale", "Bought In", whaleRows),
-    board("the-tank", "Worst Loss", tankRows, { signed: true }),
-    board("the-cursed", "Loss Streak", cursedRows),
-    board("the-vacuum", "Food Spend", vacuumRows),
+    board("the-whale", "Bought in", whaleRows),
+    board("the-tank", "Worst loss", tankRows, { signed: true }),
+    board("the-cursed", "Loss streak", cursedRows),
+    board("the-vacuum", "Food", vacuumRows),
     board("the-grinder", "Nights", grinderRows),
     board("the-maniac", "Swing", maniacRows),
   ];
@@ -318,10 +382,11 @@ export type CategoryPositionChanges = {
 export function computeLeaderboardPositionChanges(
   games: HistoricalGame[],
   game: HistoricalGame,
+  pointsNights: readonly PointsNight[] = [],
 ): CategoryPositionChanges[] {
   const others = games.filter((g) => g && g.id !== game.id);
-  const before = computeLeaderboardCategories(others);
-  const after = computeLeaderboardCategories([game, ...others]);
+  const before = computeLeaderboardCategories(others, pointsNights);
+  const after = computeLeaderboardCategories([game, ...others], pointsNights);
   const playedSet = new Set(game.players.map((p) => p.name.toLowerCase()));
 
   return leaderboardCategoryOrder

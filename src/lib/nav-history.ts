@@ -107,9 +107,9 @@ export function labelForPath(path: string): string {
       if (seg[1] === "poll") return seg.length === 2 ? "Polls" : "Poll";
       if (seg[1] === "history") return "Game";
       if (seg[1] === "create") return "New Game";
-      return "Live Table";
+      return "Live table";
     case "players":
-      return seg[1] === "new" ? "New Player" : "Players";
+      return seg[1] === "new" ? "New player" : "Players";
     case "profile":
       return seg[1] ? titleCase(seg[1]) : "Profile";
     case "leaderboards":
@@ -119,16 +119,18 @@ export function labelForPath(path: string): string {
     case "rivals":
       return "Rivals";
     case "account":
-      return "Account";
+      return "Me";
     case "admin":
-      return seg[1] === "visits" ? "Site Activity" : "Admin";
+      return seg[1] === "visits" ? "Who's about" : "Admin";
     case "changelog":
-      return "Changelog";
+      return "What's New";
     case "recap":
       if (!seg[1]) return "Recap";
       return seg[2] === "story" ? `${seg[1]} Story` : `${seg[1]} Recap`;
     case "install":
       return "Install Guide";
+    case "privacy":
+      return "Your privacy";
     case "how-it-works":
       return "How It Works";
     default:

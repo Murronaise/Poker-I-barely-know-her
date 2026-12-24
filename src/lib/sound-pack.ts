@@ -189,22 +189,30 @@ function getContext(): AudioContext | null {
     master = ctx.createGain();
     master.gain.value = effectiveVolume();
     master.connect(ctx.destination);
-    unlockOnGesture(ctx);
+    keepAwake(ctx);
   } catch {
     ctx = null;
   }
   return ctx;
 }
 
-// Browsers (iOS especially) start an AudioContext suspended until the user
-// interacts with the page. Resume it on the first tap / key press.
-function unlockOnGesture(c: AudioContext) {
-  const events = ["pointerdown", "touchend", "keydown"] as const;
-  const unlock = () => {
-    void c.resume().catch(() => {});
-    if (c.state === "running") events.forEach((e) => window.removeEventListener(e, unlock, true));
-  };
-  events.forEach((e) => window.addEventListener(e, unlock, true));
+/** Starts sound if it isn't running. Never throws. */
+async function wake(c: AudioContext): Promise<void> {
+  try {
+    if (c.state !== "running") await c.resume();
+  } catch {
+    // Not allowed yet: the next tap tries again.
+  }
+}
+
+// Browsers keep sound off until the page is tapped. An iPhone also cuts it for a
+// call or the lock screen, and doesn't always bring it back by itself
+// (webkit.org/b/283419), so this listens for as long as the page is open.
+function keepAwake(c: AudioContext) {
+  for (const e of ["pointerdown", "touchend", "keydown", "pageshow"]) window.addEventListener(e, () => void wake(c), true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void wake(c);
+  });
 }
 
 function loadFile(name: string): Promise<AudioBuffer | null> {
@@ -250,7 +258,6 @@ export function playSound(cue: SoundCue, opts: { delay?: number; gain?: number }
   if (readSettings().muted) return;
   const c = getContext();
   if (!c || !master) return;
-  if (c.state === "suspended") void c.resume().catch(() => {});
   const files = FILES[cue];
   const name = files[Math.floor(Math.random() * files.length)];
   const fire = (buf: AudioBuffer, late = 0) => {
@@ -266,10 +273,11 @@ export function playSound(cue: SoundCue, opts: { delay?: number; gain?: number }
     }
   };
   const ready = buffers.get(name);
-  if (ready) return fire(ready);
-  // Not loaded yet (first play): load, then play if it's still timely.
+  if (ready && c.state === "running") return fire(ready);
+  // First play, or sound's still off: wait, then play if it's still timely.
+  // Played while it's off, they'd pile up and all go off at the next tap.
   const asked = performance.now();
-  void loadFile(name).then((buf) => {
+  void Promise.all([loadFile(name), wake(c)]).then(([buf]) => {
     const late = (performance.now() - asked) / 1000;
     if (buf && late < 1.5) fire(buf, late);
   });

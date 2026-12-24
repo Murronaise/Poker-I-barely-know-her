@@ -1,0 +1,5 @@
+The wide-open door on the log-in page: seed 1, 832 by 1216, saved as out/open-1.png for finish.py.
+
+D=("A cinematic premium 3D render, a tall picture. {w} Rich dark wood and old brick, warm golden light, deep shadows, sharp focus, smooth glossy materials. The door fills the width of the upper two thirds of the picture, "
+ "and the bottom third fades to pure black. The left and right edges fade to near-black brick. No people, no words, no letters, no numbers, no logo, no border.")
+"open":(D,T,"Looking straight at a big heavy wooden basement door, standing wide open, and through the wide doorway we clearly see a cosy poker room: a round table with bright green felt under a low brass lamp, stacks of chips, cards dealt and empty leather chairs."),

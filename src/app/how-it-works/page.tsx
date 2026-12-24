@@ -107,7 +107,7 @@ export default function HowItWorksPage() {
               <Go href="/games/poll">Vote on the next game</Go>
             </Part>
 
-            <Part id="table" when="Friday, 8pm" chip="#ef4444" title="At the table">
+            <Part id="table" when="Friday, 7:30pm" chip="#ef4444" title="At the table">
               <p>
                 The host runs the game from their phone. Buy-ins, rebuys and busts are a tap each, so nobody has to do
                 sums at the end.
@@ -119,6 +119,7 @@ export default function HowItWorksPage() {
                   "Every tap goes in a log, so a slip can be fixed afterwards.",
                   "Your result is what you cashed out, minus what you put in.",
                   "Not sure who won a hand? The host taps in the cards people have shown, and the app names the winner and says why. The best one can be saved as Hand of the Night.",
+                  "Not in the mood for money? The host can run a points night: everyone gets the same chips, and where you finish is worth league points.",
                   "Brought a mate? The host can add them as a guest for the night.",
                   "The clock can go on the TV, so the whole table can see the blinds.",
                   "When the host ends the game, the last screen names the winner, and everyone can react with an emoji.",
@@ -181,7 +182,7 @@ export default function HowItWorksPage() {
                   "If the host has added Monzo or PayPal, a button opens the right payment with the amount filled in.",
                   "Owe for one night and owed for another? The host can settle just the difference.",
                   "The host ticks you off as Paid, and everyone can see who’s settled up.",
-                  "Your Account page adds up every night into one line.",
+                  "The Me page adds up every night into one line.",
                 ]}
               />
               <Go href="/account#balance">Check your balance</Go>

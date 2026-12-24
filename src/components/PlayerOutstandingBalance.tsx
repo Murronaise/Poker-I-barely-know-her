@@ -111,7 +111,7 @@ export default function PlayerOutstandingBalance({
           <div className={`p-1.5 rounded-lg bg-black/30 border border-white/10 shrink-0`}>
             <Coins size={14} className={labelColor} />
           </div>
-          <h2 className="text-sm md:text-base font-black tracking-widest uppercase">
+          <h2 className="text-sm md:text-base font-black tracking-tight">
             Running balance
           </h2>
         </div>
@@ -119,10 +119,9 @@ export default function PlayerOutstandingBalance({
           {formatLedgerPence(entry.outstandingPence)}
         </p>
       </div>
-      <p className="text-xs text-white/60 mt-2">
-        {owesAdmin
-          ? `${entry.displayName} still owes ${ADMIN_PLAYER} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`
-          : `${ADMIN_PLAYER} still owes ${entry.displayName} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`}
+      <p className="mt-2 text-[15px] leading-snug text-white/70">
+        {owesAdmin ? `${entry.displayName} owes ${ADMIN_PLAYER}` : `${ADMIN_PLAYER} owes ${entry.displayName}`} this
+        {entry.unsettled.length === 1 ? " for one night." : `, with all ${entry.unsettled.length} nights added up.`}
       </p>
 
       {entry.unsettled.length > 0 && (
@@ -131,20 +130,20 @@ export default function PlayerOutstandingBalance({
             <li key={s.gameId}>
               <Link
                 href={`/games/history/${s.gameId}`}
-                className="flex items-center justify-between gap-2 text-xs text-white/60 hover:text-white hover:bg-white/5 rounded-md px-2 py-1.5 transition-colors group"
+                className="flex items-center justify-between gap-2 min-h-11 text-[15px] text-white/70 hover:text-white hover:bg-white/5 rounded-lg px-2 transition-colors group"
               >
                 <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <Receipt size={11} className="opacity-50 shrink-0" />
+                  <Receipt size={15} className="opacity-50 shrink-0" />
                   <span className="truncate">{s.date}</span>
                 </span>
-                <span className={`font-bold tabular-nums shrink-0 ${labelColor}`}>
+                <span className={`font-bold tabular-nums shrink-0 ${s.pence < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
                   {formatLedgerPence(s.pence)}
                 </span>
               </Link>
             </li>
           ))}
           {entry.unsettled.length > 6 && (
-            <li className="text-xs text-white/60 px-2 py-1 col-span-full">
+            <li className="text-sm text-white/60 px-2 py-1 col-span-full">
               + {entry.unsettled.length - 6} more night
               {entry.unsettled.length - 6 === 1 ? "" : "s"} unsettled.
             </li>

@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
 import {
-  Calendar,
   Clock,
   CircleDollarSign,
   Users,
   AlertTriangle,
-  MapPin,
 } from "lucide-react";
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
@@ -42,8 +40,10 @@ import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
+import Picture from "@/components/Picture";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
+import { wonWords } from "@/lib/winner-words";
 import { gameDateKey } from "@/lib/format";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
@@ -100,6 +100,19 @@ export default async function HistoricalGamePage({
     console.error("[games/history] deleted-game check failed", err);
     return false;
   });
+  // Without these the page would say nobody's paid, so it has a second go and
+  // then gives up, to the "try again" page.
+  const readPayments = () => fetchSettlementRecords(sb, game.id, { throwOnError: true });
+  const paymentsP = readPayments().catch(readPayments);
+  // viewerKeys = the roster names this account plays under. Without them the
+  // page still shows the night, just not what's theirs.
+  const nobody = { playerName: null, keys: [] as string[] };
+  const viewerP = user
+    ? accountPlayerKeys(sb, user.id).catch((err) => {
+        console.error("[games/history] viewer's names failed", err);
+        return nobody;
+      })
+    : nobody;
   const [
     userIsAdmin,
     isDeleted,
@@ -110,9 +123,8 @@ export default async function HistoricalGamePage({
   ] = await Promise.all([
     adminP,
     isDeletedP,
-    fetchSettlementRecords(sb, game.id),
-    // viewerKeys = the roster names this account plays under.
-    user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
+    paymentsP,
+    viewerP,
     // Payment handles for every player on the roster. The helper tolerates the
     // Phase A migration not being applied yet (returns an empty map).
     adminP.then((isAdmin) =>
@@ -164,6 +176,14 @@ export default async function HistoricalGamePage({
   const ranked = [...game.players]
     .map((p) => ({ ...p, net: p.cashOut - p.buyIn }))
     .sort((a, b) => b.net - a.net);
+
+  // Level to the penny shares it.
+  const best = Math.round((ranked[0]?.net ?? 0) * 100);
+  const winners = best > 0 ? ranked.filter((p) => Math.round(p.net * 100) === best) : [];
+  const nightKey = gameDateKey(game.date);
+  const nightName = nightKey
+    ? new Date(`${nightKey}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })
+    : "Poker";
 
   const totalBuyIn = game.players.reduce((s, p) => s + p.buyIn, 0);
   const totalFood = game.players.reduce((s, p) => s + p.food, 0);
@@ -263,8 +283,7 @@ export default async function HistoricalGamePage({
   );
 
   const facts = [
-    { label: "Date", value: game.date, icon: Calendar, color: "text-blue-400" },
-    { label: "Duration", value: game.duration, icon: Clock, color: "text-blue-400" },
+    { label: "Lasted", value: game.duration, icon: Clock, color: "text-blue-400" },
     {
       label: "Players",
       value:
@@ -303,14 +322,13 @@ export default async function HistoricalGamePage({
         >
           <AlertTriangle size={16} className="text-red-400 shrink-0" aria-hidden="true" />
           <p className="text-sm text-white/70">
-            This game was deleted — you can still view it, but no payments can be made or changed.
+            This night was deleted. You can still look at it, but payments can&apos;t be made or changed.
           </p>
         </div>
       )}
 
-      {/* Report header: this night's "case file". A ticket stub carries the
-          date (same stub as the Past Sessions list), the body the headline,
-          and a stat strip runs along the bottom like a box-score footer. */}
+      {/* Who won, first. A ticket stub carries the date (same stub as the Past
+          Sessions list), and a strip along the bottom has the night's figures. */}
       <div className="rise-in relative mb-4 shrink-0 rounded-2xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.08)_65%,rgba(34,211,238,0.45))] shadow-[0_0_36px_rgba(57,255,20,0.08)]">
         <div className="relative overflow-hidden rounded-[14.5px] bg-[linear-gradient(160deg,#15211b,#10141b_60%)]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
@@ -320,26 +338,32 @@ export default async function HistoricalGamePage({
               <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#0E1117] border-b border-white/10" />
             </div>
             <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
-              <p className="font-mono text-xs tracking-[0.14em] uppercase text-[#39FF14]/80 truncate">
-                Post-game report<span className="max-[374px]:hidden"> · #{game.id}</span>
+              <p className="text-sm leading-snug text-white/70">
+                {nightName} at {game.location}
               </p>
-              <h1 className="mt-1 text-2xl md:text-4xl font-black tracking-tight uppercase leading-none truncate">
-                {game.date}
+              <h1 className="mt-1 text-[1.4rem] md:text-4xl font-black tracking-tight leading-[1.1] text-balance">
+                <span className="sr-only">{game.date}: </span>
+                {winners.length === 0 ? "Everyone broke even" : wonWords(winners.map((w) => w.name))}
               </h1>
-              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/65 min-w-0">
-                <MapPin size={13} className="shrink-0 text-cyan-300/70" aria-hidden="true" />
-                <span className="truncate">{game.location}</span>
-              </p>
+              {winners.length > 0 && (
+                <p className="mt-1 text-2xl md:text-3xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
+                  {formatMoney(winners[0].net, { signed: true })}
+                  {winners.length > 1 && <span className="text-base text-white/70"> each</span>}
+                </p>
+              )}
             </div>
+            {winners.length > 0 && (
+              <span className="relative my-3 mr-3 block w-[56px] min-[375px]:w-[72px] shrink-0 md:mr-6 md:w-[92px]">
+                <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.6)]" />
+              </span>
+            )}
           </div>
 
-          {/* Stat strip (the date already sits on the stub) */}
+          {/* Figures */}
           <dl className="relative grid grid-cols-3 border-t border-dashed border-white/15 divide-x divide-white/10 bg-black/25">
-            {facts
-              .filter((f) => f.label !== "Date")
-              .map((f) => (
+            {facts.map((f) => (
                 <div key={f.label} className="min-w-0 px-2.5 py-2.5 md:px-4 md:py-3">
-                  <dt className="flex items-center gap-1 text-xs font-black tracking-wider uppercase text-white/55">
+                  <dt className="flex items-center gap-1 text-sm font-black text-white/70">
                     <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
                     {f.label}
                   </dt>
@@ -351,12 +375,6 @@ export default async function HistoricalGamePage({
           </dl>
         </div>
       </div>
-
-      {/* Admin-only notes — private context for this session. RLS gates the
-          server-side fetch, this conditional gates the render. */}
-      {userIsAdmin && (
-        <AdminGameNotes gameId={game.id} initialNote={adminNote} />
-      )}
 
       {/* Tabbed Standing/Results & Payments/Settlements Control */}
       <GameHistoryDetails
@@ -382,6 +400,8 @@ export default async function HistoricalGamePage({
         reactions={reactions}
         afterResults={
           <>
+            {/* Private to admins: RLS gates the server-side fetch, this gates the render. */}
+            {userIsAdmin && <AdminGameNotes gameId={game.id} initialNote={adminNote} />}
             {!isDeleted && (
               // Tonight's game being saved means tonight's night is done with.
               <NextGameVoteCard

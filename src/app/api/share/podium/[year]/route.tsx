@@ -1,20 +1,20 @@
 import { ImageResponse } from "next/og";
-import { Avatar, DefaultCard, OG, OgFrame, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
+import { Avatar, DefaultCard, OgFrame, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchAllGamesForOg, fetchPlayerRows } from "@/lib/og-data";
 import { gamesInYear, yearStandings, type YearStanding } from "@/lib/awards";
-import { formatCurrency } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
+import { Headline, fit } from "@/lib/poll-poster-ui";
 
 // Shareable podium card: GET /api/share/podium/<year>. 1080x1350 (4:5).
 // Public on purpose: it only shows what the public recap page shows.
 export const dynamic = "force-dynamic";
 
-const SIZE = { width: 1080, height: 1350 };
-const COLUMN_WIDTH = 300;
+const COLUMN_WIDTH = 296;
 
 const PLACES = [
-  { color: "#FFC400", avatar: 250, block: 550 },
-  { color: "#C8D0DC", avatar: 190, block: 410 },
-  { color: "#E08A4F", avatar: 190, block: 310 },
+  { color: "#FFC400", avatar: 240, block: 385 },
+  { color: "#C8D0DC", avatar: 190, block: 285 },
+  { color: "#E08A4F", avatar: 190, block: 205 },
 ];
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -29,8 +29,8 @@ function Column({ standing, place, avatar }: { standing: YearStanding; place: nu
           style={{
             display: "block",
             maxWidth: COLUMN_WIDTH,
-            fontSize: 46,
-            fontWeight: 800,
+            fontSize: fit(standing.name, COLUMN_WIDTH, 50),
+            fontWeight: 900,
             lineHeight: 1.2,
             whiteSpace: "nowrap",
             overflow: "hidden",
@@ -40,7 +40,7 @@ function Column({ standing, place, avatar }: { standing: YearStanding; place: nu
           {standing.name}
         </div>
       </div>
-      <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: netColor(standing.net), marginTop: 4 }}>
+      <div style={{ display: "flex", fontSize: 44, fontWeight: 900, letterSpacing: -1.5, color: netColor(standing.net), marginTop: 4 }}>
         {money(standing.net, true)}
       </div>
       <div
@@ -57,7 +57,7 @@ function Column({ standing, place, avatar }: { standing: YearStanding; place: nu
           borderTop: `6px solid ${color}`,
           backgroundImage: `linear-gradient(180deg, ${color}73, ${color}00)`,
           fontSize: place === 0 ? 170 : 130,
-          fontWeight: 800,
+          fontWeight: 900,
           lineHeight: 1,
           color,
         }}
@@ -72,7 +72,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
   const { year: yearParam } = await params;
   const base = await ogOptions();
   const year = /^\d{4}$/.test(yearParam) ? parseInt(yearParam, 10) : NaN;
-  const notFound = () => new ImageResponse(<DefaultCard />, { ...base, ...SIZE, status: 404 });
+  const notFound = () => new ImageResponse(<DefaultCard tall />, { ...base, ...TALL_SIZE, status: 404 });
   if (!Number.isFinite(year) || year < 2000 || year > 2100) return notFound();
 
   const games = await fetchAllGamesForOg().catch(() => null);
@@ -95,13 +95,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
 
   return new ImageResponse(
     (
-      <OgFrame eyebrow={`${year} Podium`}>
+      <OgFrame eyebrow={plural(nights.length, "night")} tall>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 84, fontWeight: 800, letterSpacing: -3, lineHeight: 1.1 }}>
-            {year} in Poker
-          </div>
-          <div style={{ display: "flex", fontSize: 32, color: OG.muted, marginTop: 8 }}>
-            {`${plural(nights.length, "night")} · ${plural(standings.length, "player")} · ${formatCurrency(onTheTable).replace(/\.00$/, "")} on the table`}
+          <Headline size={138} align="flex-start" top={String(year)} bottom="PODIUM" />
+          <div style={{ display: "flex", fontSize: 34, color: "rgba(250,250,250,0.75)", marginTop: 28 }}>
+            {`${plural(standings.length, "player")}, ${formatMoney(onTheTable, { short: true })} on the table`}
           </div>
 
           <div style={{ display: "flex", flex: 1, alignItems: "flex-end", justifyContent: "center", gap: 30 }}>
@@ -112,6 +110,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
         </div>
       </OgFrame>
     ),
-    { ...base, ...SIZE },
+    { ...base, ...TALL_SIZE },
   );
 }

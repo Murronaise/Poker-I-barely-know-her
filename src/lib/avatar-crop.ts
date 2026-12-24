@@ -65,6 +65,24 @@ export function viewLayout(width: number, height: number, view: CropView, boxSiz
   return { left: -sx * scale, top: -sy * scale, width: width * scale, height: height * scale };
 }
 
+/**
+ * What's wrong with a picked file, or null. Only the little square is ever sent, so a big
+ * photo straight off the camera is fine, and so is any kind this phone can open: the
+ * cropper says so if it can't.
+ */
+export function pickedPhotoProblem(file: { size: number; type: string }): string | null {
+  if (file.type && !file.type.startsWith("image/")) return "That isn't a picture. Pick a photo.";
+  if (file.size === 0) return "That photo's empty. Pick another.";
+  if (file.size > 60 * 1024 * 1024) return "That photo's too big for the app to open. Pick a smaller one.";
+  return null;
+}
+
+/** A new file name for somebody's photo. The store takes plain letters only, so "Zoë B" is "zoe-b". */
+export function photoFileName(playerName: string, ext: string): string {
+  const plain = playerName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `${plain || "player"}-${Math.random()}.${ext}`;
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();

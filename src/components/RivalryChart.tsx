@@ -40,6 +40,11 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
       bNet: g.bNet,
     })),
   ];
+  // Across more than one year, "Nov 2024" says more than "11 Nov".
+  const yearOf = (d: string) => formatGameDate(d).split(" ")[2];
+  const oneYear = games.length < 2 || yearOf(games[0].date) === yearOf(games[games.length - 1].date);
+  const dateTick = (d: string | undefined) =>
+    oneYear ? formatGameDate(d, { year: false }) : formatGameDate(d).split(" ").slice(1).join(" ");
   const showDots = games.length <= 24;
 
   // Concise screen-reader summary standing in for the line shapes a sighted
@@ -58,7 +63,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
     <>
       <p className="sr-only">{chartSummary}</p>
       <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <LineChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
         <defs>
           {/* Soft neon bloom under each rival's line (static, no animation). */}
           {/* userSpaceOnUse: a flat line has a zero-height bounding box, which would blank an objectBoundingBox filter. */}
@@ -74,7 +79,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
         <XAxis
           dataKey="n"
           tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
-          tickFormatter={(n: number) => (n === 0 ? "" : formatGameDate(data[n]?.date, { year: false }))}
+          tickFormatter={(n: number) => (n === 0 ? "" : dateTick(data[n]?.date))}
           axisLine={false}
           tickLine={false}
           minTickGap={24}
@@ -86,7 +91,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           tickLine={false}
           width={52}
         />
-        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" label={{ value: "EVEN", position: "insideTopLeft", fill: "#ffffff55", fontSize: 12, fontWeight: 900, letterSpacing: 1 }} />
+        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" />
         <Tooltip
           cursor={{ stroke: "rgba(255,255,255,0.3)", strokeWidth: 1, strokeDasharray: "3 3" }}
           content={({ active, payload }) => {
@@ -112,8 +117,8 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
                   className="pointer-events-none absolute top-0 inset-x-3 h-px"
                   style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
                 />
-                <p className="text-xs font-black tracking-widest uppercase text-white/60 mb-2">
-                  {p.n === 0 ? "Start" : `Night ${p.n} · ${p.date}`}
+                <p className="text-sm font-black text-white/75 mb-2">
+                  {p.n === 0 ? "Start" : `Night ${p.n}, ${p.date}`}
                 </p>
                 <div className="flex flex-col gap-1">
                   {row(a, RIVAL_A_COLOR, p.a, p.aNet)}

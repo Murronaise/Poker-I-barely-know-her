@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Coins, Repeat, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { CountInput } from "@/components/host-tools/ChipCounter";
+import ToolSheet, { DO_IT } from "@/app/games/[id]/_live/ToolSheet";
+import { PILL, PILL_OFF, PILL_ON } from "@/app/games/[id]/_live/cardSheet";
+import ChipRows from "@/components/ChipRows";
 import { stackPence, type ChipDenom } from "@/lib/chip-count";
 import {
   canSubmitExchange,
@@ -34,8 +35,10 @@ function outcomeWords(kind: ChipCountRequestKind, yes: boolean, pence: number): 
       ? `You're back in. ${formatMoneyPence(pence, { short: true })} has gone on your buy-in.`
       : "The host said not now. Have a word with them.";
   }
-  if (!yes) return "Declined — please recount and resend.";
-  return kind === "final_count" ? "Confirmed — your cash-out is set." : "Confirmed — your chips have been swapped.";
+  if (!yes) return "The host got a different number. Count them again, and send it again.";
+  return kind === "final_count"
+    ? `The host got the same. You're cashing out ${formatMoneyPence(pence)}.`
+    : "Done. Your chips have been swapped.";
 }
 
 function dismissedKey(gameId: string): string {
@@ -55,16 +58,13 @@ function loadDismissedId(gameId: string): string | null {
 }
 
 /**
- * Player-side "Count your chips": send a claimed chip count to the host as a
- * request, instead of the host doing all the counting by hand. The host
- * independently re-counts and confirms or declines — this sheet never
- * writes the live game itself, only this request (see
- * src/lib/chip-requests-db.ts / supabase/migrations/20261214_chip_count_requests.sql).
+ * A player counts their own chips and sends the number to the host. The host
+ * counts them too, and it only goes through once the two match. This never
+ * writes the live game itself, only the request (see src/lib/chip-requests-db.ts
+ * and supabase/migrations/20261214_chip_count_requests.sql).
  *
- * Two modes:
- *  - Final count: one set of counts — your claimed end-of-night cash-out.
- *  - Exchange: trade small chips in for bigger ones through the host/bank.
- *    The two sides must balance in £ before Send is enabled.
+ *  - Cashing out: what they've got at the end of the night.
+ *  - Swapping: small chips for bigger ones. Both sides have to be worth the same.
  *
  * "Ask for a rebuy" opens the same sheet with a third mode of its own.
  */
@@ -112,27 +112,12 @@ export default function ChipRequestSheet({
     !oldRebuy;
   const composing = !waiting && !showOutcome;
 
-  const { balanced } = exchangeBalance(chipSet, giving, receiving);
+  const { balanced, givingPence, receivingPence } = exchangeBalance(chipSet, giving, receiving);
   const wasBalanced = useRef(false);
   useEffect(() => {
     if (mode === "exchange" && balanced && !wasBalanced.current) playSound("balanced");
     wasBalanced.current = balanced;
   }, [mode, balanced]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  const setCount = (map: ChipCountMap, setMap: (m: ChipCountMap) => void, id: string, n: number | undefined) => {
-    const next = { ...map };
-    if (n === undefined) delete next[id];
-    else next[id] = n;
-    setMap(next);
-  };
 
   const resetDrafts = () => {
     setCounts({});
@@ -182,7 +167,8 @@ export default function ChipRequestSheet({
     if (!request || cancelling) return;
     setCancelling(true);
     const client = createSupabaseBrowserClient();
-    await cancelChipCountRequest(client, request.id);
+    const through = await cancelChipCountRequest(client, request.id);
+    if (!through) toast.error("That's still with the host. Check your signal and try again.");
     await refresh();
     setCancelling(false);
   };
@@ -201,259 +187,179 @@ export default function ChipRequestSheet({
 
   const canSend = mode === "rebuy" ? rebuyPounds > 0 : mode === "final" ? canSubmitFinalCount(counts) : canSubmitExchange(chipSet, giving, receiving);
 
+  const linked = !!identity?.playerName;
+  const counting = linked && composing && mode !== "rebuy";
+  const pence = mode === "final" ? stackPence(chipSet, counts) : givingPence;
+
   return (
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="chip-request-title"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ y: 40, opacity: 0.8 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-lg bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-3 right-3 text-white/60 hover:text-white inline-flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/5 transition-colors"
-        >
-          <X size={20} />
-        </button>
-
-        <div className="flex items-center gap-3 pr-10">
-          <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 border bg-[#39FF14]/10 border-[#39FF14]/30">
-            <Coins size={20} className="text-[#39FF14]" />
-          </div>
-          <h2 id="chip-request-title" className="text-base font-black uppercase tracking-widest">
-            {rebuyAmounts ? "Ask for a rebuy" : "Count your chips"}
-          </h2>
-        </div>
-
-        {identity === undefined && <p className="mt-4 text-sm text-white/60">Loading…</p>}
-
-        {identity === null && <p className="mt-4 text-sm text-white/60">Log in to ask the host.</p>}
-
-        {identity && !identity.playerName && (
-          <p className="mt-4 text-sm text-white/60">
-            Your account isn&apos;t linked to a player name yet — ask the host to sort that out first.
-          </p>
-        )}
-
-        {identity?.playerName && waiting && request && (
-          <div className="mt-4 flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-cyan-300">
-              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-300 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
-              </span>
-              <p className="text-sm font-bold">{request.kind === "rebuy" ? "The host can see it…" : "Waiting for the host to confirm…"}</p>
-            </div>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm text-white/70">
-              {request.kind === "final_count" && "counts" in request.claimed ? (
-                <>
-                  You claimed{" "}
-                  <span className="font-bold text-white">{describeChipBreakdown(chipSet, request.claimed.counts)}</span>{" "}
-                  = <span className="font-bold text-[#39FF14]">{formatMoneyPence(request.claimedTotalPence)}</span>
-                </>
-              ) : "giving" in request.claimed ? (
-                <>
-                  You offered{" "}
-                  <span className="font-bold text-white">{describeChipBreakdown(chipSet, request.claimed.giving)}</span>{" "}
-                  for <span className="font-bold text-white">{describeChipBreakdown(chipSet, request.claimed.receiving)}</span>
-                </>
-              ) : "amount" in request.claimed ? (
-                <>
-                  You asked for a{" "}
-                  <span className="font-bold text-[#39FF14]">
-                    {formatMoneyPence(request.claimedTotalPence, { short: true })}
-                  </span>{" "}
-                  rebuy. Hand the money over and they&apos;ll add it.
-                </>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              onClick={cancel}
-              disabled={cancelling}
-              className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/60 uppercase tracking-widest hover:bg-white/10 transition-colors disabled:opacity-40"
-            >
-              {cancelling ? "Cancelling…" : "Cancel request"}
-            </button>
-          </div>
-        )}
-
-        {identity?.playerName && showOutcome && request && (
-          <div className="mt-4 flex flex-col gap-3">
-            <div
-              className={`rounded-xl border p-3 flex items-start gap-2 ${
-                request.status === "confirmed"
-                  ? "bg-[#39FF14]/10 border-[#39FF14]/30 text-[#39FF14]"
-                  : "bg-red-500/10 border-red-500/30 text-red-400"
-              }`}
-            >
-              {request.status === "confirmed" ? (
-                <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
-              ) : (
-                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
-              )}
-              <p className="text-sm font-bold">
-                {outcomeWords(request.kind, request.status === "confirmed", request.claimedTotalPence)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={dismissOutcome}
-              className="w-full min-h-11 rounded-xl border-2 border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] font-black text-xs uppercase tracking-widest hover:bg-[#39FF14]/20 transition-all"
-            >
-              {request.status === "confirmed" || request.kind === "rebuy" ? "OK" : "Recount"}
-            </button>
-          </div>
-        )}
-
-        {identity?.playerName && composing && (
-          <div className="mt-4 flex flex-col gap-4">
-            {rebuyAmounts && (
-              <>
-                <p className="text-sm text-white/70">
-                  Pick how much. It pops up on the host&apos;s phone, and goes on your buy-in once they tap yes.
-                </p>
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Rebuy amount">
-                  {rebuyAmounts.map((pounds) => (
-                    <button
-                      key={pounds}
-                      type="button"
-                      onClick={() => setRebuyPounds(pounds)}
-                      aria-pressed={rebuyPounds === pounds}
-                      className={`min-h-14 rounded-xl border text-lg font-black tabular-nums transition-colors ${
-                        rebuyPounds === pounds
-                          ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14]"
-                          : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
-                      }`}
-                    >
-                      {formatMoney(pounds, { short: true })}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <div className={rebuyAmounts ? "hidden" : "flex gap-2"}>
-              <button
-                type="button"
-                onClick={() => setMode("final")}
-                aria-pressed={mode === "final"}
-                className={`flex-1 min-h-10 rounded-xl border font-bold text-xs uppercase tracking-widest transition-colors ${
-                  mode === "final"
-                    ? "bg-[#39FF14]/15 border-[#39FF14]/50 text-[#39FF14]"
-                    : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
-                }`}
-              >
-                Final count
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("exchange")}
-                aria-pressed={mode === "exchange"}
-                className={`flex-1 min-h-10 rounded-xl border font-bold text-xs uppercase tracking-widest transition-colors inline-flex items-center justify-center gap-1.5 ${
-                  mode === "exchange"
-                    ? "bg-cyan-400/15 border-cyan-400/50 text-cyan-300"
-                    : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
-                }`}
-              >
-                <Repeat size={12} /> Exchange
-              </button>
-            </div>
-
-            {mode === "rebuy" ? null : mode === "final" ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-sm text-white/60">
-                  Count every chip you&apos;re cashing out. The host will independently re-count before it&apos;s applied.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {chipSet.map((d) => (
-                    <CountInput key={d.id} denom={d} value={counts[d.id]} onChange={(n) => setCount(counts, setCounts, d.id, n)} />
-                  ))}
-                </div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest uppercase text-white/55">Total</span>
-                  <span className="text-xl font-black tabular-nums text-[#39FF14]">
-                    {formatMoneyPence(stackPence(chipSet, counts))}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4">
-                <p className="text-sm text-white/60">
-                  Count what you&apos;re giving and what you want back. Both sides must balance in £ before you can send —
-                  consolidation only happens through the host now, never player-to-player.
-                </p>
-                {(
-                  [
-                    { label: "Giving", map: giving, setMap: setGiving, color: "text-red-400" },
-                    { label: "Receiving", map: receiving, setMap: setReceiving, color: "text-[#39FF14]" },
-                  ] as const
-                ).map((side) => (
-                  <div key={side.label} className="flex flex-col gap-2">
-                    <p className={`text-xs font-bold tracking-widest uppercase ${side.color}`}>{side.label}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {chipSet.map((d) => (
-                        <CountInput
-                          key={d.id}
-                          denom={d}
-                          value={side.map[d.id]}
-                          onChange={(n) => setCount(side.map, side.setMap, d.id, n)}
-                        />
-                      ))}
-                    </div>
-                    <div className="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-center justify-between">
-                      <span className="text-xs font-bold tracking-widest uppercase text-white/55">Worth</span>
-                      <span className={`text-lg font-black tabular-nums ${side.color}`}>
-                        {formatMoneyPence(stackPence(chipSet, side.map))}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-                <div
-                  className={`rounded-xl border p-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest ${
-                    balanced
-                      ? "border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14]"
-                      : "border-white/10 bg-white/5 text-white/55"
+    <ToolSheet
+      title={rebuyAmounts ? "Ask for a rebuy" : "Count your chips"}
+      onClose={onClose}
+      dock={
+        linked && composing ? (
+          <>
+            {counting && (
+              <p role="status" className="mb-2.5 flex items-baseline justify-between gap-3">
+                <span className="text-sm font-bold text-white/75">
+                  {mode === "final"
+                    ? "Your stack"
+                    : balanced
+                      ? "Same on both sides"
+                      : givingPence === receivingPence
+                        ? "Both sides have to match"
+                        : givingPence > receivingPence
+                          ? `${formatMoneyPence(givingPence - receivingPence)} more to get back`
+                          : `${formatMoneyPence(receivingPence - givingPence)} more to hand over`}
+                </span>
+                <span
+                  className={`shrink-0 text-2xl font-black leading-none tabular-nums ${
+                    pence > 0 && (mode === "final" || balanced) ? "text-[#39FF14]" : "text-white/55"
                   }`}
                 >
-                  {balanced ? (
-                    <>
-                      <CheckCircle2 size={14} /> Balanced
-                    </>
-                  ) : (
-                    "Both sides must match to send"
-                  )}
-                </div>
-              </div>
+                  {formatMoneyPence(pence)}
+                </span>
+              </p>
             )}
-
-            <button
-              type="button"
-              disabled={!canSend || sending}
-              onClick={() => void send()}
-              className={`w-full min-h-11 rounded-xl border-2 font-black text-xs uppercase tracking-widest transition-all ${
-                canSend && !sending
-                  ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)]"
-                  : "border-white/10 bg-white/5 text-white/50 pointer-events-none"
-              }`}
-            >
-              {sending ? "Sending…" : mode === "rebuy" ? "Ask the host" : "Send to host"}
+            <button type="button" disabled={!canSend || sending} onClick={() => void send()} className={DO_IT}>
+              {sending ? "Sending…" : mode === "rebuy" ? "Ask the host" : "Send it to the host"}
             </button>
+          </>
+        ) : undefined
+      }
+    >
+      {identity === undefined && <p className="text-sm text-white/70">Just a second…</p>}
+      {identity === null && <p className="text-sm text-white/70">Log in first, so the host knows who&apos;s asking.</p>}
+      {identity && !linked && (
+        <p className="text-sm text-white/70">Your login isn&apos;t matched to a player yet. Ask the host to sort that out.</p>
+      )}
+
+      {linked && waiting && request && (
+        <div className="flex flex-col gap-3">
+          <p className="flex items-center gap-2 text-base font-bold text-cyan-300">
+            <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400" />
+            </span>
+            {request.kind === "rebuy"
+              ? "The host can see it"
+              : request.kind === "final_count"
+                ? "Now the host counts them too"
+                : "The host's checking the swap"}
+          </p>
+          <div className="rounded-2xl border border-white/[0.07] bg-[#050709]/60 p-3.5 text-[15px] leading-snug text-white/75 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+            {request.kind === "final_count" && "counts" in request.claimed ? (
+              <>
+                <b className="block text-3xl font-black leading-none tabular-nums text-[#39FF14]">
+                  {formatMoneyPence(request.claimedTotalPence)}
+                </b>
+                <span className="mt-2 block">{describeChipBreakdown(chipSet, request.claimed.counts)}</span>
+              </>
+            ) : "giving" in request.claimed ? (
+              <>
+                Your <b className="text-white">{describeChipBreakdown(chipSet, request.claimed.giving)}</b> for{" "}
+                <b className="text-white">{describeChipBreakdown(chipSet, request.claimed.receiving)}</b>
+              </>
+            ) : "amount" in request.claimed ? (
+              <>
+                You asked for a{" "}
+                <b className="text-[#39FF14]">{formatMoneyPence(request.claimedTotalPence, { short: true })}</b> rebuy. Hand the
+                money over and they&apos;ll add it.
+              </>
+            ) : null}
           </div>
-        )}
-      </motion.div>
-    </motion.div>
+          <button
+            type="button"
+            onClick={cancel}
+            disabled={cancelling}
+            className="min-h-11 w-full rounded-xl border border-white/10 bg-black/40 text-sm font-bold text-white/70 transition-colors hover:text-white disabled:opacity-40"
+          >
+            {cancelling ? "Taking it back…" : "Take it back"}
+          </button>
+        </div>
+      )}
+
+      {linked && showOutcome && request && (
+        <div className="flex flex-col gap-3">
+          <p
+            className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-base font-bold leading-snug ${
+              request.status === "confirmed"
+                ? "border-[#39FF14]/40 bg-[#0b2411]/90 text-[#39FF14]"
+                : "border-red-500/40 bg-[#26090d]/90 text-red-300"
+            }`}
+          >
+            {request.status === "confirmed" ? (
+              <CheckCircle2 size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+            ) : (
+              <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+            )}
+            {outcomeWords(request.kind, request.status === "confirmed", request.claimedTotalPence)}
+          </p>
+          <button type="button" onClick={dismissOutcome} className={DO_IT}>
+            {request.status === "confirmed" || request.kind === "rebuy" ? "OK" : "Count again"}
+          </button>
+        </div>
+      )}
+
+      {linked && composing && mode === "rebuy" && rebuyAmounts && (
+        <div className="flex flex-col gap-3">
+          <p className="text-[15px] leading-snug text-white/75">
+            Pick how much. It pops up on the host&apos;s phone, and goes on your buy-in once they tap yes.
+          </p>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Rebuy amount">
+            {rebuyAmounts.map((pounds) => (
+              <button
+                key={pounds}
+                type="button"
+                onClick={() => setRebuyPounds(pounds)}
+                aria-pressed={rebuyPounds === pounds}
+                className={`min-h-16 rounded-xl border text-xl font-black tabular-nums transition-colors ${
+                  rebuyPounds === pounds ? PILL_ON : PILL_OFF
+                }`}
+              >
+                {formatMoney(pounds, { short: true })}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {counting && (
+        <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="What for">
+            {(
+              [
+                ["final", "Cashing out"],
+                ["exchange", "Swapping chips"],
+              ] as const
+            ).map(([id, words]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setMode(id)}
+                aria-pressed={mode === id}
+                className={`${PILL} min-h-11 justify-center ${mode === id ? PILL_ON : PILL_OFF}`}
+              >
+                {words}
+              </button>
+            ))}
+          </div>
+          <p className="text-[15px] leading-snug text-white/75">
+            {mode === "final"
+              ? "Count everything in front of you. The host counts it too, and it goes through when you both get the same."
+              : "Trade small chips for bigger ones with the host. What you get back has to be worth what you hand over."}
+          </p>
+          {mode === "final" ? (
+            <ChipRows label="Your chips" set={chipSet} counts={counts} onChange={setCounts} />
+          ) : (
+            <>
+              <h3 className="mt-1 text-base font-black">You hand over</h3>
+              <ChipRows label="You hand over" set={chipSet} counts={giving} onChange={setGiving} />
+              <h3 className="mt-1 text-base font-black">You get back</h3>
+              <ChipRows label="You get back" set={chipSet} counts={receiving} onChange={setReceiving} />
+            </>
+          )}
+        </div>
+      )}
+    </ToolSheet>
   );
 }

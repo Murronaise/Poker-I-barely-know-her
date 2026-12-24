@@ -27,8 +27,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
-import { fetchEffectiveGames } from "@/lib/game-store";
-import { fetchAliasMap } from "@/lib/aliases-db";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { fetchAliasMapOrThrow } from "@/lib/aliases-db";
 import { applyAliasesToGames } from "@/lib/player-aliases";
 import { fetchSavedGame } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
@@ -75,11 +75,12 @@ export async function POST(req: NextRequest) {
 
   let records: ReturnType<typeof personalBests>;
   try {
+    // Strict reads: a best worked out from part of the history isn't a best.
     // Records are stats: merged names ("Tobby" -> "Toby") count as one player.
-    const aliases = await fetchAliasMap(sb);
+    const aliases = await fetchAliasMapOrThrow(sb);
     const [game] = applyAliasesToGames([saved], aliases);
     const others = applyAliasesToGames(
-      (await fetchEffectiveGames(sb)).filter((g) => g.id !== saved.id),
+      (await fetchEffectiveGamesOrThrow(sb)).filter((g) => g.id !== saved.id),
       aliases,
     );
     records = personalBests(game, others);

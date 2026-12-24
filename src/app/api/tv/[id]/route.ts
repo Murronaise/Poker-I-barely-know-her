@@ -14,6 +14,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { verifyTvToken } from "@/lib/tv-token";
 import { parseScheduleState } from "@/lib/blind-schedule";
+import { parsePoints } from "@/lib/points-night";
+import { isPointsNightSaved } from "@/lib/points-nights-db";
 import { parseTableLook } from "@/lib/table-looks";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +39,7 @@ type RawSnapshot = {
   blinds?: unknown;
   schedule?: unknown;
   look?: unknown;
+  points?: unknown;
 };
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
@@ -69,7 +72,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
 
   if (!data || !data.state || !Array.isArray(data.state.players) || !data.state.timer || !data.state.blinds) {
     const { data: done } = await sb.from("games").select("id").eq("id", id).maybeSingle();
-    return json({ status: done ? "ended" : "missing" });
+    return json({ status: done || (await isPointsNightSaved(sb, id)) ? "ended" : "missing" });
   }
 
   const s = data.state;
@@ -78,6 +81,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
   const venue = typeof s.meta?.venue === "string" ? s.meta.venue : undefined;
   const schedule = parseScheduleState(s.schedule);
   const look = parseTableLook(s.look);
+  const points = parsePoints(s.points);
   const state = {
     v: 3,
     updatedAt: updatedAtMs,
@@ -95,6 +99,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
     blinds: s.blinds,
     ...(schedule ? { schedule } : {}),
     ...(look ? { look } : {}),
+    ...(points ? { points } : {}),
   };
   return json({ status: "live", row: { id: data.id, updatedAtMs, state } });
 }

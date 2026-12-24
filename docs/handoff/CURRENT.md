@@ -1,8 +1,214 @@
-# Handoff — 23 December 2026, about 19:30 (Claude Desktop, Opus 5.6)
+# Handoff — 24 December 2026, about 08:45 UTC (Claude Desktop, Opus 5.6)
+
+The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
+
+## Two 5-hour sessions of building (started 24 December, 00:20). Start here
+
+Toby, 24 December: "Keep working on the app until we hit the 5 hour limit. I authorise you to build as needed. Don't push any changes
+to live as I want to check what you've worked on before potentially pushing to live on the next 5 hour limit", then "make yourself a
+task list to keep yourself busy over 2 5 hour sessions". So: build on `december-improvements`, **push nothing**, change nothing in the
+live database, and leave pictures and a plain write-up for Toby to check.
+
+**All live since 08:42 UTC on 24 December, on Toby's yes:** 2.12.216, 2.12.217 and 2.12.218 (`5d2f5f4`). The `points_nights` table was
+added to the live database first. The next free version is 2.12.220. Where the notes below say "not pushed" or "NOT APPLIED", that's done.
+
+**Built, not pushed: 2.12.219, blinds that step up** (Toby: "need option for incremental so it goes 10/20 20/40 30/60 40/80 50/£1").
+"Step up" under Blind schedule on New game (`generateStepLevels`), with its own top (£1 big blind to start with). Played through on the
+private copy. 1,582 tests, build passes.
+
+**Next: finish tournament mode.** Toby asked where it was on 24 December. It's half built on `table-tools`, no session is working on it, and
+that branch's `docs/handoff/tournament/README.md` lists what's left. It's 130-odd commits behind, so bring it up to date first.
+
+**Checked live:** eight pages open with no errors, and the 10 games are untouched. No points night has been saved for real yet.
+
+- **2.12.216:** new chips on the graphs, the blind clock, night tickets and celebrations, and bigger page pictures.
+- **2.12.217:** no database change in any of it.
+  - The standings replay on The Rich List: `standings-replay.ts`, `StandingsReplay.tsx`.
+  - Two new boards, so there are 17: Top of the League (`the-league`) and Meter's Running (`the-hourly`).
+  - Table tools, all in `_live/`: shot clock, split the food, code to scan, bomb pots. Their sums are in `table-tools.ts`, with tests.
+  - A miscount can be shared by who won most. The database doesn't keep which way was used, so the results say "shared out".
+  - `MoreMenu.tsx` is now in groups and on every screen size. Side pots and Hand out chips left the computer's button row for it.
+  - Logging in from the live game's page comes back to it.
+  - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
+    passed that during 2027. Use it for any new read that grows with every night.
+  - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
+- **Checked:** 1,576 tests (24 December, 08:30), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+  miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
+- **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
+- **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
+
+**Points nights (2.12.218), live since 24 December.** They live in their own table, `points_nights`
+(`supabase/migrations/20261226_points_nights.sql`, applied 24 December), so no money screen can count one. Until it's
+applied the app works as before and doesn't offer them. Order: apply the change, then push. Rules are in `points-night.ts`, storage in
+`points-nights-db.ts`, the table in `_live/PointsBoard.tsx`, the night's page at `/games/points/<id>`. They count towards Top of the
+League and Part of the Furniture; badges don't know about them. The `table-tools` branch has its own
+"cash or tournament" picker, so join the two when it's merged (`useBlindScheduleTimer`'s `blindWords` is the same in both).
+**Also in 2.12.218, none of it needing the database change:**
+- What's New rewritten, and the host pages in plain words. Poll answers always save (`656b1f5`).
+- Profiles for people who haven't played yet; hand-typed profile addresses are forgiving; room kept for the host's buttons.
+- A night's page opens with who won (`wonWords` in `night-result.ts`). Payments says "Paid Toby", not "owes Toby", once it's paid.
+- Stats has one Record nights group. The yearly recap and Rivals use the picture tiles (`StatTile`).
+- When a night ends, `/games/<id>/tv` and the watch page name the winner (`use-night-result.ts`). That's the old TV page, which
+  can still go once Share to TV is proven; the watch page part stays.
+- Pay winners shows photos.
+- Counting chips is one set of rows everywhere (`ChipRows.tsx`): the host's counter (now one player at a time), a player's own count,
+  the host's check of it, and chips to hand out. All sit in `ToolSheet`, which can keep a strip along the bottom (`dock`).
+- **Bug fixed:** a player's phone used the standard chip values until the host first counted somebody, so changed values gave wrong
+  money. The table now sends the values from the start.
+- A count the host has answered leaves their list at once, and one failed refresh no longer empties it.
+- The seat draw is a round table on phones too. The live table's names and clock fit from 320 wide.
+- The yearly story has a points nights slide.
+- The watch page has a card for your own seat (`MySeat.tsx`), and on phones runs clock, seat, who's in, wire, side bets.
+- **Who owes you** (`/admin/owed`, `who-owes.ts`, `OwedBoard.tsx`): every player's debts on one card, one tap to tick off all their
+  nights, and a WhatsApp reminder with the host's payment link. Home's "Still to settle" and Admin's Money card open it. Merged names
+  share a card, but each night is ticked under the name saved on it. It sends one "Results are in" alert at most.
+- The weekly payment reminder opens Me when more than one night is owed; the host's vote reminder skips people who've said no to every
+  date. Admin, Pay winners and Add a player are out of capitals.
+- Side bets: the winner is one tap on a photo. Chip values are one line per chip, and the chip is the colour picker. Typing boxes are
+  16px everywhere, because an iPhone zooms in on anything smaller. The new game page is in plain words.
+- **All the server routes that take money, votes, invites and sign-ups were read through on 24 December.** The two reminder fixes
+  above came out of it; nothing else did. `share/*`, `calendar.ics` and `tv/*` weren't read again.
+- **Joining with `table-tools`** will clash in five files: `LiveGameBootstrap.tsx`, `useBlindScheduleTimer.ts`, `GameSummaryFooter.tsx`,
+  `create/page.tsx` and `live-game-store.ts`. Likely more now that labels changed almost everywhere (below).
+- **The unpushed commits were scanned for anything private** (24 December, 03:37): clean, and `origin/main` hasn't moved.
+- A night's page: jobs left first (`AfterGameChecklist`), a story with faces, private notes below the results.
+- Polls: a night's pop-up shows seats up to the number needed, and no longer offers a vote once the night's gone.
+- `ChipMismatchSheet` only shares out the gap now; its old "Who's wrong?" half was never opened since the count-up replaced it.
+- Me: one button pays everything you owe (the net), with the nights listed underneath. "Account" is "Me" wherever players read it.
+
+**Points nights, added since:** slips can be undone (take a stack back, not playing after all), "Should be done around", and
+`isPointsNightSaved` gives up after 6 seconds so a bad signal can't hold up a live game. Home, Games, Attendance, profiles and the
+yearly recap count them as nights; money figures never do. A tie, the winner on the TV and the finish time are tested in a browser.
+
+
+**Toby said on 24 December: work through both 5-hour sessions, don't stop to ask questions.** Save questions for the write-up.
+
+**Second session (24 December, from 04:13), all in 2.12.218 and committed, no database change:**
+- **Capitals are gone from small labels nearly everywhere.** Sentence case, 14px and up. On purpose they stay on: the main pages' big
+  titles, the logo, the bottom tabs, the vote pages opened from a link (`rsvp`), the clock and the watch page's scoreboard, and share
+  posters. The big sweep is in `9edabbe` and `53742f2`, so it can be undone without touching anything else.
+- **WhatsApp previews:** every link has its own picture and words. `og.tsx` has the frame and `StatTiles` (numbers shrink to fit),
+  `og-cards.tsx` the night and recap cards. A live game's preview gives no names or money, because that page needs a login.
+- **Two phones on one live table** (`live-game-join.ts`, `ClashSheet.tsx`): keep both sets of changes, or pick when they clash.
+- **Edit a past night** is a new sheet (`EditNightSheet.tsx`). Pay winners works with Monzo as well as PayPal.
+- **Reads that must not guess:** `fetchEffectiveGamesOrThrow` and `fetchAliasMapOrThrow`. Use them where wrong data is worse than none
+  (calendar feed, badge and personal best alerts, Admin's money). The ordinary ones fall back to old built-in nights.
+- **Nothing kept on the phone may show in a page's first draw**, or React redraws it all: gate it with `useIsMounted()`. Home's banners
+  use the page's own clock, which fixed Home flickering on New Year's Day.
+- **`KeepSpace`** now also holds room on Games for the live banner, on Me and on profiles.
+- **Bug fixed:** on a laptop, the live table's Events box was squeezed to nothing. The side column scrolls now.
+- Level players on a leaderboard go in order of profit, not the alphabet.
+- **Ending a night without signal:** it saves itself when the signal's back (`use-back-online.ts`), and the night's length stops at the
+  first tap of End game, not when the save got through.
+- **A night's Payments tab** only shows links to pay the winners to the host. Everyone else pays the host.
+- The calendar feed no longer lists a played night twice, if it was locked in the old way.
+- Home's main picture is in the page from the start (`SeasonRoom`, by the clock the page was made with). It was waiting for the code.
+- What's New has one label per subject now: "Live table", "Payments", "Polls", "Home", "Design", "Calendar". Reuse those.
+- **Checked against the raw data:** every player's figures on profiles, the leaderboard, 15 pairs on Rivals and the yearly review agree.
+  On the live site (read only), every night balances to the penny and all the 2027 dates are there.
+- **Built the way Vercel builds it** (plain `next build`, in a copy with its own `node_modules`), and the same checks pass on that.
+  Losing signal, a slow and jumpy signal, voting and watching offline were all tried in a browser: nothing's lost.
+- **Two security gaps closed, both live until this is pushed:** an after-login address like `/.//site` could lead to another website
+  (`safe-next.ts`), and `AuthErrorTracker` showed whatever text was in the address as if it came from us.
+- **Failures in plain words:** `plainError(err, fallback)` in `src/lib/plain-error.ts`. It shows a message only if it's a whole sentence
+  (capital, full stop, no ": "), so write server messages for people that way. Never show `err.message` directly.
+- **An update under an open page:** `stale-app.ts` and `error.tsx` fetch the new version by themselves, once there's signal.
+- Pages that need a login come back to where you were going (`/login?message=login-required&next=…`).
+- The app tells phones it's dark (`color-scheme`), so calendars and lists match.
+- **Tried with 200 nights and 20 players:** still quick, every figure still agrees. Stats' pot chart now opens on the latest nights.
+- **A review of the whole unpushed change** found three faults in the live table, all fixed (`ff7911b`): the end time kept from a tap on
+  End game that ran into another phone, keyboard shortcuts working behind a pop-up, and the last player being taken off a points night.
+- **Clock times come from `clockTime` ("9:05pm") and `dayAndTime` ("24 Dec, 7:30pm")** in `format.ts`, always by the clock here. Don't
+  use `toLocaleTimeString`: on the server that's an hour out in summer. `formatStartTime` is for a saved "19:30:00".
+- **Download my data** has points nights, with two extra columns if you've played any.
+- **Sound (`sound-pack.ts`):** it starts again after an iPhone's call or lock screen, and sounds missed while it was off are dropped
+  instead of all playing at the first tap. Tested with a pretend iPhone state, not on a real one.
+- **Since 07:40, all committed:**
+  - Merge names by tapping faces. Any size of phone photo works as a profile picture. Send feedback keeps what you'd typed.
+  - `public/pictures/small`: lighter pictures for tiles and badges (`<Picture small>`). Run `corner-icons/small.py` after `export.py`.
+  - `/privacy`, linked from Me: what the app keeps and who sees it. Each line was read off the database's rules, so **change the page
+    if those change**. Initials are drawn in the app now; they used to send names to ui-avatars.com.
+  - Deleting an account also clears its visits.
+  - **A removal the database refuses isn't an error.** `makeSureGone` (`really-gone.ts`) looks again: use it after any delete.
+  - **Coming back to the app after 5 minutes** brings the page and balances up to date (`use-come-back.ts`, `FreshOnReturn.tsx`).
+    Nights kept in memory (`game-store.ts`) go out of date after a minute.
+  - `loadAutoConfirmSettingsOrThrow`: the lock-in job stops if it can't read the rule. `fetchGameNote` returns "failed" if it can't.
+  - **Deleting a night is for everyone or not at all.** The old per-phone hidden list (`pt:deletedGameIds`) is gone.
+  - `makeSureLoggedIn` (`really-gone.ts`) is for removals of rows only logged-in people can read, where looking again can't tell.
+    `discardLiveGame` uses it. Add a player no longer falls back to saving on the phone.
+  - **Typed amounts go through `typedNumber` (`money.ts`)**, so "1,250" isn't £1.25. Number boxes on New game are `NumberBox.tsx`.
+    A small blind of £0 is refused on New game and in the live table's settings.
+  - Attendance's best day goes by players a night (`bestTurnoutDay`), needing three nights. `EmptyNote` takes links now.
+  - Signing up with an email that's already used says so. Only read through: the test copy can't act it out.
+- **Money reads that failed quietly:** `accountPlayerKeys` now throws, and a night's page reads payments strictly (two goes, then the
+  "try again" page). Before, a failed read could tell somebody who owes money that they're all square.
+- **An edit the database blocks isn't an error, it just changes nothing.** Add `.select()` and check a row came back. Payment details
+  and undoing a merge do now.
+- The code was searched for things an iPhone's browser lacks. Nothing turned up.
+- `points_nights` was read against the live database: everything it relies on is there. It still hasn't been run anywhere.
+
+**Testing at computer size:** Chrome freezes when a script photographs the live table at 1300 wide and double sharpness. The page
+is fine in use (120 frames a second in real Chrome, and resizing works). Photograph it at normal sharpness (`deviceScaleFactor: 1`).
+
+## Went live on 23 December: Share to TV (5.19, 2.12.214)
+
+Toby said "Yes to all" on 23 December, to the database change, the push, and letting an idle TV sleep. The database change
+(`20261223_tv_screens.sql`) went in at about 23:36 UTC and the push followed. How it works, and what was checked:
+`docs/handoff/share-to-tv/README.md`.
+
+- **No real TV has been tried yet.** Next is Toby opening the site's `/tv` address in BrowseHere on the TCL. Does it open, fill the
+  screen, stay awake past 15 minutes, and connect? If it's blank, the browser's too old or blocked: a laptop and an HDMI cable
+  shows the same page.
+- A connected TV lets itself sleep after two hours with no game on, but never on a game night.
+- To take it back out: put the site back to 2.12.213 first, then the undo at the end of that migration.
+- The old TV page can go in the release after this one (the README says which files).
+
+**The test kit** is in `C:\Users\rebel\AppData\Local\Temp\claude\a33364c10e9ce0ba\3ca598d3-1860-4af6-b683-2d64b9bbe955\scratchpad`,
+with a copy of the scripts in `../share-to-tv-design/testing` in case that gets cleared. It has real names in it, so never move it
+into the project. `A/rig/HOW.md` explains it. **Start the pretend database (`node backend.mjs`) before building:** the build reads
+it. Then `node run.mjs "<worktree>" build`, then `start 3311`. `node C/play.mjs` plays a pretend night in 144 seconds at
+http://127.0.0.1:4545/tv.
+
+## Also in progress: tournament nights, in another session
+
+- About half built, on branch `table-tools` in `../wt-table-tools`, from drawings Toby approved ("Build it"). It's all committed, and
+  nothing's live. What's done and what's left: `docs/handoff/tournament/README.md` on that branch.
+- **That session carries on by itself just after midnight on 24 December**, on the account it was started in. Ask Toby before
+  picking it up anywhere else, or two sessions will be changing the same files.
+- The TV doesn't know about tournaments, and Share to TV went live first, so tournament nights has to teach it. Merge `main` first:
+  both change the live table. The next free version is 2.12.217.
+
+## What to build next
+
+Toby, 23 December: "let's just go ahead and build the missing features in the app we're currently making. Once I'm happy with
+that we can rebuild it knowing exactly what we're building towards".
+
+The lists are in `../poker-mobile` on this computer, because this project is public. They aren't committed there yet.
+
+- **`FEATURE-GAPS.md`: start with this one.** The 23 things other apps have that this one didn't: who has each, how big it is,
+  where it's got to, and which ones Toby has already passed on.
+- **`APP-STORE-COMPARISON.md`:** the other apps, with their prices, ratings and complaints, and where this app is ahead.
+- **`SEPARATE-GROUPS-PLAN.md`:** letting other poker groups in. On hold until the app is rebuilt for phones.
+
+Live already: asking for a rebuy, side pots, chips to hand out, the forgotten-game alert and Share to TV. Being built:
+tournament nights. **Next, as suggested to Toby:** a code to scan at the table to join, splitting the food bill, a shot clock, winnings
+per hour, and replaying the standings night by night. Show Toby pictures before building anything with a new screen.
 
 ## Live state
 
-- Live site: version 2.12.209, pushed to `main` on 23 December at 17:44 UTC (`f680f2e`), after Toby said "Push it".
+- Live site: version 2.12.215, on `main` since 23 December (`c8537ac`), after Toby said yes to the push: new pictures for page
+  tops, plain screens, empty lists and Home's seasons. No database change. Checked live, signed out: 14 addresses answer, all 17
+  pictures load, and eight pages on a pretend phone have no errors. How it works: `docs/handoff/scenes/README.md`.
+  The next free version is 2.12.216.
+- Before that: version 2.12.214, pushed on 23 December at about 23:40 UTC, after Toby said "Yes to all".
+- 2.12.213 has been on `main` since 23 December at about 22:00 UTC (`dc56dff`), from another session: asking for a rebuy
+  from your own phone, side pots, chips to hand out, and an alert if a game was never ended. It comes with a database change,
+  `20261224_rebuy_requests.sql`. Only the version number was checked from here.
+- 2.12.212 went live the same day at 19:42 UTC (`87f512c`), after Toby said "Push it".
+  It carries 2.12.210 and 2.12.211 too. No database change. Checked live, signed out: all 30 fixed pages answer, the timer
+  addresses still refuse strangers, 11 pages on a pretend phone have no errors, missing pictures or jumping, the leaderboards
+  slide to the middle, the next game is in Home's own page, and after 40 seconds only the festive lights still move.
+- 2.12.209 went live the same day at 17:44 UTC (`f680f2e`), after Toby said "Push it".
   Two small fixes, no database change. A pop-up opened with a keyboard no longer gets a square green box round all of it
   (`globals.css` leaves anything with `tabindex="-1"` out of the focus ring). The rivals picture for sharing puts the
   leader's number first ("Toby leads 4–3", not "3–4"). Both checked live, signed out, and all 30 fixed pages answer.
@@ -30,9 +236,7 @@
   no policy" note about it is on purpose.
 - The live game played to the end was last checked for 2.12.197.
 
-## Saved, not live yet
-
-On `december-improvements`, waiting for Toby's "push it". No database change in either.
+## Just gone live: 2.12.210, 2.12.211 and 2.12.212
 
 - **2.12.211, leaderboards that slide, and ease of use** (5.18). The chosen leaderboard stays in the middle of the strip, the
   boards can be swiped, and changing board is instant (`src/app/leaderboards/Boards.tsx`, `src/components/EdgeFadeRow.tsx`).
@@ -40,17 +244,14 @@ On `december-improvements`, waiting for Toby's "push it". No database change in 
 - **2.12.212, speed** (3.4). Before and after figures, how it works and the rules that keep it quick:
   `docs/handoff/speed/README.md`. Home no longer jumps when you're logged in. It also gives the glow behind the money in "Your
   game" on Home its room back: it was cut off square.
+- **2.12.210, the results picture for WhatsApp**, made in another session. It took 12 to 13 seconds on the live site and now
+  takes 2 to 4, and looks the same. How: `docs/handoff/badges-awards/README.md`. Two older faults in it are left: with two
+  winners the green light falls between them, and with seven or more the bottom card runs off the page.
 
-**Checked on the private copy, both together:** 1,248 tests, types, lint (the 15 old warnings) and the build. The leaderboards
+**Checked on the private copy, all together:** 1,255 tests, types, lint (the 15 old warnings) and the build. The leaderboards
 (28 checks), the live table as the host (13), the end-game box, a player's pages (19), a whole invite from the card to the
 first vote, Home with the database failing, animations off, and what every page sends before its code arrives.
 **Not checked:** a real phone, an iPhone, or logged-in pages on the live site.
-
-**In another session:** "Make the results picture quicker to share", started by Toby on 23 December. It's finished on its own
-branch, `quick-results-poster` (2.12.210), and draws in about 1 second here instead of 5 to 6. Not merged: that waits for
-Toby's "push it". Checked again from here, together with 2.12.211 and 2.12.212 on the private copy: four nights' pictures
-look the same as the old ones dot by dot, the 2026 awards picture is identical, and the poll picture is a second quicker.
-It joins `december-improvements` cleanly except for the top of `src/lib/changelog.ts`: keep every entry, in number order.
 
 ## The new look (5.20): waiting for Toby to pick a direction
 
@@ -67,11 +268,6 @@ how big the task is."
 - **Five steps**, each live on its own: Home for hosts only at first, then Players and leaderboards, Nights, the TV and shared
   pictures, and last the live table and taking out the old pages (old links must keep working).
 - Don't build any of it until Toby says so.
-
-## Share to TV (5.19): waiting for Toby
-
-Why it fails and what would work: `docs/handoff/share-to-tv/README.md`. It needs a yes, the TV's make and year, and whether the
-phone running the game is an iPhone or Android. It adds a database table, so that needs its own yes.
 
 ## Badges and awards (5.17, 2.12.208)
 
@@ -198,7 +394,8 @@ people's alerts write to it (`/api/rsvp/quick`).
   for the thing you start, settle or delete.
 - **2.12.208** Badges and awards. More above.
 - **2.12.209** No green box round pop-ups, and the rivals picture's score the right way round.
-- **2.12.211** and **2.12.212** aren't live yet. More above.
+- **2.12.210** the quicker results picture, **2.12.211** leaderboards that slide and an ease-of-use pass, **2.12.212** speed.
+  More above.
 - With 2.12.208, but not in What's new: the rule telling phones to keep a picture for a week also covered a picture that
   isn't there (on the live site only, not on the private copy). So one asked for in the few seconds while a new version
   goes live could have stayed missing for a week. Phones now check again after an hour, for `/pictures` and `/looks`
@@ -229,9 +426,9 @@ on the live site.
 
 ## Waiting on Toby
 
-- "Push it" for 2.12.210, 2.12.211 and 2.12.212.
 - Which way to go with the new look, and whether everyone's happy with their portrait being shown big (the demo's README says why).
-- Share to TV: the TV's make and year, and iPhone or Android.
+- Share to TV: opening the BrowseHere app on the TV, to see if the site opens and fills the screen, and whether the screensaver
+  comes on after 15 minutes. It doesn't hold up the building.
 - Trying the new pictures, the badges, the share buttons, the table looks and sliding cards in the Hand Helper on a real
   phone.
 - Hearing from someone with an iPhone that the page slides look right. Nobody has tried one yet.
@@ -256,14 +453,14 @@ on the live site.
 
 ## Next steps
 
-1. When the first invite has been used, ask Toby how it went. If it failed, start with
+1. Ask Toby how Share to TV went on the real TV: the top of this page.
+2. Then the next missing feature: "What to build next", above.
+3. When the first invite has been used, ask Toby how it went. If it failed, start with
    `src/app/api/invites/use/route.ts` and the live site's error log.
-2. When Toby says "push it": scan what's going out for anything private, push, then check the live site.
-3. If that yes covers the results picture: bring `quick-results-poster` into `december-improvements` first (both add an entry
-   at the top of `src/lib/changelog.ts`, so keep both), and run every check before pushing.
-4. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
+4. If Toby picks the new look: start with Home, for hosts only at first ("The new look", above).
+5. In the first days of January, `quarterly-wrap` alerts everyone about the last quarter's awards, if anyone has two nights
    and a profit. That's the first time the new awards go out, so ask Toby how they looked.
-5. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
+6. If someone finds the slides jerky, `docs/handoff/page-moves/README.md` says how to turn them off.
 
 ## Watch out
 
@@ -278,9 +475,8 @@ on the live site.
   hasn't said no. If nights in a weekend are level, the later one wins. On the morning of
   23 December, 25, 26 and 27 December had 2 in each, so two more on the same night would do it.
   Never add a pretend answer to the live calendar.
-- **The WhatsApp poster is slow to draw** (about five seconds here) and Polls draws it whenever a
-  host opens the page. Don't redraw it on every change. The results poster takes 12 to 13 seconds on the live site
-  (another session is on it).
+- **The poll poster is slow to draw** (about four seconds here, ten on the live site) and Polls draws it whenever a
+  host opens the page. Don't redraw it on every change.
   `docs/handoff/badges-awards/README.md` says what makes them slow, and how the awards one was made quick.
 - **The live site names its styles differently** from a `--webpack` build (`x2R3yq_shelf`, not `Shelf_shelf__…`), because
   Vercel runs plain `next build`. A check that looks for `[class*="Shelf_item"]` finds nothing there. Use `[class*="_item"]`.
@@ -334,11 +530,13 @@ on the live site.
 
 ## Leftover worktrees/branches
 
+- `../wt-share-to-tv` (branch `share-to-tv`) is the TV work, still going. Keep it.
+- `../wt-table-tools` (branch `table-tools`) is another session's, for tournament nights. Leave it alone unless Toby says to pick it up.
 - `../wt-speed` (branch `speed-fixes`) is merged into `december-improvements` and can go. Remove its `node_modules` link first:
-  it points at this folder's own.
-- `../wt-results-poster` belongs to the results-picture session until its branch is merged.
-- Work is on `december-improvements`; move local `main` up to it before pushing.
-  `visual-round-2` is merged.
+  it points at this folder's own. It shows one changed file, but only the line endings differ.
+- `../wt-results-poster` (branch `quick-results-poster`) is merged and live, so it can go too, once its session is archived.
+- Work is on `december-improvements`, but `main` has 2.12.213 and this branch doesn't. Merge `main` into it before the next
+  release, then move local `main` up to it before pushing. `visual-round-2` is merged.
 - The eight older worktrees under `.claude/worktrees/` were removed on 22 December with Toby's
   yes, and `node_modules` is intact. Their `claude/...` branches are kept, and all their commits
   are in `main`.

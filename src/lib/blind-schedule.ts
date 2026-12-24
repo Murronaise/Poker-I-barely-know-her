@@ -56,6 +56,15 @@ export type ScheduleConfig =
       /** Stop doubling once the big blind reaches this. */
       capBb: number;
     }
+  | {
+      /** Up by the starting blinds each level: 10p/20p, 20p/40p, 30p/60p… */
+      mode: "step";
+      sb: number;
+      bb: number;
+      minutes: number;
+      /** Stop going up once the big blind reaches this. */
+      capBb: number;
+    }
   | { mode: "custom"; levels: BlindLevel[] };
 
 /** Hard limits so a typo can't make a 10,000-level schedule. */
@@ -154,6 +163,48 @@ export function generateDoublingLevels(cfg: {
   return normalizeLevels(levels);
 }
 
+/**
+ * "Up by the same amount every N minutes": the starting blinds are added on
+ * again each level, so 10p/20p goes 20p/40p, 30p/60p, 40p/80p, 50p/£1. Never
+ * goes past `capBb`; a cap that falls between two levels gets a last level of
+ * its own, as with doubling.
+ */
+export function generateStepLevels(cfg: {
+  sb: number;
+  bb: number;
+  minutes: number;
+  capBb: number;
+}): BlindLevel[] | null {
+  if (!isPos(cfg.sb) || !isPos(cfg.bb) || !isPos(cfg.minutes) || cfg.bb <= cfg.sb) return null;
+  const minutes = clampMinutes(cfg.minutes);
+  const cap = roundBlind(isPos(cfg.capBb) ? cfg.capBb : cfg.bb);
+  const levels: BlindLevel[] = [{ sb: roundBlind(cfg.sb), bb: roundBlind(cfg.bb), minutes }];
+  // Multiplied each time rather than added on, so pennies can't drift.
+  for (let n = 2; levels.length < MAX_LEVELS && levels[levels.length - 1].bb < cap; n++) {
+    const bb = roundBlind(cfg.bb * n);
+    levels.push(
+      bb > cap ? { sb: roundBlind((cap * cfg.sb) / cfg.bb), bb: cap, minutes } : { sb: roundBlind(cfg.sb * n), bb, minutes },
+    );
+  }
+  return normalizeLevels(levels);
+}
+
+/**
+ * What "Add level" puts in next: carries on going up by the same amount when
+ * the last three levels did, otherwise doubles the last one.
+ */
+export function followingLevel(levels: readonly BlindLevel[]): BlindLevel | null {
+  const [c, b, a] = levels.filter((l) => !l.isBreak).slice(-3).reverse();
+  if (!c) return null;
+  const stepSb = b ? roundBlind(c.sb - b.sb) : 0;
+  const stepBb = b ? roundBlind(c.bb - b.bb) : 0;
+  const steady =
+    !!a && stepSb > 0 && stepBb > 0 && roundBlind(b.sb - a.sb) === stepSb && roundBlind(b.bb - a.bb) === stepBb;
+  return steady
+    ? { sb: roundBlind(c.sb + stepSb), bb: roundBlind(c.bb + stepBb), minutes: c.minutes }
+    : { sb: roundBlind(c.sb * 2), bb: roundBlind(c.bb * 2), minutes: c.minutes };
+}
+
 /** "Custom list": the host's own levels, cleaned up. */
 export function generateCustomLevels(levels: readonly BlindLevel[]): BlindLevel[] | null {
   return normalizeLevels(levels);
@@ -162,6 +213,7 @@ export function generateCustomLevels(levels: readonly BlindLevel[]): BlindLevel[
 /** Levels for a create-page choice, or null for "off" / nothing usable. */
 export function buildScheduleLevels(cfg: ScheduleConfig): BlindLevel[] | null {
   if (cfg.mode === "double") return generateDoublingLevels(cfg);
+  if (cfg.mode === "step") return generateStepLevels(cfg);
   if (cfg.mode === "custom") return generateCustomLevels(cfg.levels);
   return null;
 }
@@ -323,10 +375,10 @@ export function parseScheduleConfig(value: unknown): ScheduleConfig | null {
   if (!value || typeof value !== "object") return null;
   const v = value as { mode?: unknown } & Record<string, unknown>;
   if (v.mode === "off") return { mode: "off" };
-  if (v.mode === "double") {
+  if (v.mode === "double" || v.mode === "step") {
     const { sb, bb, minutes, capBb } = v;
     if (isPos(sb) && isPos(bb) && isPos(minutes) && isPos(capBb)) {
-      return { mode: "double", sb, bb, minutes, capBb };
+      return { mode: v.mode, sb, bb, minutes, capBb };
     }
     return null;
   }

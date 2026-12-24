@@ -26,6 +26,7 @@ import {
   type NotificationPrefColumn,
   type NotificationPrefs,
 } from "@/lib/notification-types";
+import { plainError } from "@/lib/plain-error";
 
 type PrefsState =
   | { status: "loading" }
@@ -84,15 +85,15 @@ function NotificationTypeSwitches() {
       .upsert({ user_id: state.userId, ...next }, { onConflict: "user_id" });
     if (saveErr) {
       setState({ ...state, prefs: previous });
-      setError(`Couldn't save: ${saveErr.message}`);
+      setError(plainError(saveErr, "Couldn't save that. Try again."));
     }
     setSaving(null);
   };
 
   return (
     <div className="mt-6 pt-5 border-t border-white/10">
-      <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-1">What to notify me about</h3>
-      <p className="text-sm text-white/60 mb-4">Applies to all your devices.</p>
+      <h3 className="text-sm font-black text-white/60 mb-1">Alerts you get</h3>
+      <p className="text-sm text-white/60 mb-4">The same on all your phones.</p>
       {state.status === "loading" ? (
         <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
       ) : (
@@ -171,7 +172,7 @@ export default function NotificationSettings() {
     (resaveFailed
       ? {
           kind: "error" as const,
-          text: "Couldn't confirm this device with the server. Tap Turn on to try again.",
+          text: "That didn't go through. Tap Turn on to try again.",
         }
       : null);
 
@@ -182,12 +183,12 @@ export default function NotificationSettings() {
       const result = await subscribeToPush(supabase);
       setStatus(result);
       if (result === "on") {
-        setMessage({ kind: "ok", text: "Notifications are on for this device." });
+        setMessage({ kind: "ok", text: "Notifications are on." });
       }
     } catch (err) {
       setMessage({
         kind: "error",
-        text: err instanceof Error ? `Couldn't turn on notifications: ${err.message}` : "Couldn't turn on notifications.",
+        text: plainError(err, "Couldn't turn on notifications. Try again in a minute."),
       });
       // The browser may hold a subscription the server never saved, so do
       // not let a status re-check report "On" here.
@@ -217,22 +218,22 @@ export default function NotificationSettings() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; sent?: number };
-      if (!res.ok) throw new Error(body.error ?? `Server returned ${res.status}`);
+      if (!res.ok) throw new Error(body.error ?? "");
       setMessage({
         kind: "ok",
-        text: `Sent to ${body.sent} device${body.sent === 1 ? "" : "s"}. It should pop up in a few seconds.`,
+        text: `Sent to ${body.sent} phone${body.sent === 1 ? "" : "s"}. It should pop up in a few seconds.`,
       });
     } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : "Test failed." });
+      setMessage({ kind: "error", text: plainError(err, "The test didn't send. Try again in a minute.") });
     } finally {
       setBusy(null);
     }
   };
 
   const btn =
-    "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+    "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
   const ghostBtn =
-    "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black uppercase text-sm py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+    "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
 
   return (
     <motion.section
@@ -248,9 +249,9 @@ export default function NotificationSettings() {
         ) : (
           <Bell size={18} className="text-[#39FF14]" />
         )}
-        <h2 className="text-lg font-black uppercase">Notifications</h2>
+        <h2 className="text-lg font-black tracking-tight">Notifications</h2>
         {status === "on" && (
-          <span className="ml-2 text-xs font-black uppercase tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
+          <span className="ml-2 text-sm font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
             On
           </span>
         )}
@@ -313,7 +314,7 @@ export default function NotificationSettings() {
           </button>
           <button type="button" onClick={turnOff} disabled={busy !== null} className={ghostBtn}>
             <BellOff size={16} />
-            {busy === "off" ? "Turning off..." : "Turn off on this device"}
+            {busy === "off" ? "Turning off..." : "Turn off"}
           </button>
         </div>
       )}

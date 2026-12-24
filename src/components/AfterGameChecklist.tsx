@@ -15,7 +15,7 @@
 // on a fresh load and would otherwise make an old, long-settled game show this
 // card forever.
 
-import { Check, Circle, ClipboardCheck } from "lucide-react";
+import { Check, ChevronRight, HandCoins, Image as PosterIcon, Scale, Trophy, type LucideIcon } from "lucide-react";
 
 export type AfterGameChecklistProps = {
   /** From game.chipDiscrepancyPence — true once a chip/buy-in mismatch was flagged for this session. */
@@ -37,8 +37,11 @@ export type AfterGameChecklistProps = {
 
 type Row = {
   key: string;
+  icon: LucideIcon;
   done: boolean;
   label: string;
+  /** A second, quieter line: what the button does. */
+  hint?: string;
   onClick?: () => void;
 };
 
@@ -55,83 +58,101 @@ export default function AfterGameChecklist({
   const rows: Row[] = [
     {
       key: "results",
+      icon: Scale,
       done: !hasChipDiscrepancy,
       label: hasChipDiscrepancy
-        ? "Chip count was off — check the discrepancy note"
-        : "Results checked — chip count matched the buy-ins",
+        ? "The chips didn't add up"
+        : "The chips added up",
+      hint: "See the note on the results",
       onClick: hasChipDiscrepancy ? onViewResults : undefined,
     },
     {
       key: "poster",
+      icon: PosterIcon,
       done: posterShared,
       label: posterShared ? "Poster shared" : "Share the results poster",
+      hint: "Tap once you've sent it",
       onClick: onTogglePosterShared,
     },
     {
       key: "payments",
+      icon: HandCoins,
       done: unpaidCount === 0,
       label:
         unpaidCount === 0
-          ? "Payments collected — everyone's settled up"
-          : `${unpaidCount} ${unpaidCount === 1 ? "player" : "players"} still ${unpaidCount === 1 ? "owes" : "owe"} — chase them`,
+          ? "Everyone's paid up"
+          : `${unpaidCount} ${unpaidCount === 1 ? "player" : "players"} still ${unpaidCount === 1 ? "owes" : "owe"}`,
+      hint: "Copy a reminder to send",
       onClick: unpaidCount > 0 ? onChaseUnpaid : undefined,
     },
     {
       key: "winners",
+      icon: Trophy,
       done: allPayoutsSettled,
       label: allPayoutsSettled ? "Winners paid" : "Pay the winners",
+      hint: "See who's due what",
       onClick: allPayoutsSettled ? undefined : onViewPayouts,
     },
   ];
 
-  const doneCount = rows.filter((r) => r.done).length;
+  const left = rows.filter((r) => !r.done);
+  const finished = rows.filter((r) => r.done);
 
   return (
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 md:p-6 mb-5 shrink-0">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/20 shrink-0">
-          <ClipboardCheck className="text-[#39FF14]" size={18} aria-hidden="true" />
-        </div>
-        <div>
-          <h2 className="text-sm font-black uppercase tracking-widest text-white">After the game</h2>
-          <p className="text-xs text-white/55 font-semibold mt-0.5">
-            {doneCount === rows.length ? "All done" : `${doneCount}/${rows.length} done`}
-          </p>
-        </div>
-      </div>
+    <section aria-label="After the game" className="mb-5 shrink-0 rounded-2xl border border-white/10 bg-white/5 p-4 md:p-5">
+      <h2 className="text-lg font-black leading-tight tracking-tight">
+        {left.length === 0 ? "All wrapped up" : left.length === 1 ? "One job left" : `${left.length} jobs left`}
+      </h2>
 
-      <div className="flex flex-col gap-1.5">
-        {rows.map((row) => {
-          const clickable = Boolean(row.onClick);
-          return (
+      {left.length > 0 && (
+        <div className="mt-3 grid gap-2 md:grid-cols-2">
+          {left.map((row) => (
             <button
               key={row.key}
               type="button"
-              disabled={!clickable}
               onClick={row.onClick}
-              aria-pressed={row.key === "poster" ? posterShared : undefined}
-              className={`flex items-center gap-3 min-h-11 px-3 rounded-xl text-left transition-colors w-full ${
-                clickable
-                  ? "bg-white/[0.02] hover:bg-[#39FF14]/10 border border-white/5 hover:border-[#39FF14]/30 cursor-pointer"
-                  : "border border-transparent cursor-default"
-              }`}
+              aria-pressed={row.key === "poster" ? false : undefined}
+              className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-left transition-all hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] active:translate-y-px"
             >
-              {row.done ? (
-                <Check size={18} className="text-[#39FF14] shrink-0" aria-hidden="true" />
-              ) : (
-                <Circle size={18} className="text-white/25 shrink-0" aria-hidden="true" />
-              )}
-              <span
-                className={`text-sm font-bold leading-snug ${
-                  row.done ? "text-white/55 line-through decoration-white/20" : "text-white/80"
-                }`}
-              >
-                {row.label}
+              <row.icon size={20} className="shrink-0 text-[#39FF14]" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug text-white">{row.label}</span>
+                <span className="block text-sm leading-snug text-white/65">{row.hint}</span>
               </span>
+              {row.key === "poster" ? (
+                <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full border-2 border-white/35" />
+              ) : (
+                <ChevronRight size={18} className="shrink-0 text-white/55" aria-hidden="true" />
+              )}
             </button>
-          );
-        })}
-      </div>
-    </div>
+          ))}
+        </div>
+      )}
+
+      {finished.length > 0 && (
+        <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          {finished.map((row) => {
+            const words = (
+              <>
+                <Check size={15} strokeWidth={3} className="shrink-0 text-[#39FF14]" aria-hidden="true" />
+                {row.label}
+              </>
+            );
+            return (
+              <li key={row.key} className="text-sm font-semibold text-white/70">
+                {/* Only the poster can be un-ticked: the rest tick themselves. */}
+                {row.key === "poster" ? (
+                  <button type="button" aria-pressed onClick={row.onClick} className="flex min-h-11 items-center gap-1.5 hover:text-white">
+                    {words}
+                  </button>
+                ) : (
+                  <span className="flex min-h-8 items-center gap-1.5">{words}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -8,7 +8,7 @@ export function gamePaymentsPath(gameId: string): string {
 /** Two-line caption that goes under the results poster. */
 export function buildResultsCaption(origin: string, gameId: string): string {
   const base = origin.replace(/\/+$/, "");
-  return ["🏆 Results are in — losers, settle up", `👉 ${base}${gamePaymentsPath(gameId)}`].join("\n");
+  return ["🏆 Results are in. Losers, settle up", `👉 ${base}${gamePaymentsPath(gameId)}`].join("\n");
 }
 
 /** Sign-in link that comes back to the game's Payments tab. */

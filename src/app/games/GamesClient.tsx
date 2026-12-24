@@ -14,21 +14,21 @@ import {
   FlaskConical,
   MapPin,
 } from "lucide-react";
+import EmptyNote from "@/components/EmptyNote";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
-import { getDeletedGameIds } from "@/lib/local-store";
-import { useIsMounted } from "@/lib/use-hydration";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import PageTitle from "@/components/PageTitle";
+import KeepSpace from "@/components/home/KeepSpace";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import StatTile from "@/components/StatTile";
-import OverlappingCards from "@/components/icons/OverlappingCards";
 import ChipRack from "@/components/ChipRack";
 import { useState, useEffect, useMemo } from "react";
 import { computeLedger, settlementsByGame } from "@/lib/ledger";
-import { formatCurrency } from "@/lib/format";
-import { averageDuration, busiestWeekday, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
+import { formatCurrency, formatGameDate } from "@/lib/format";
+import { averageDuration, busiestWeekday, everyNight, firstYear, nightsByWeekday, weekdayIndex } from "@/lib/session-habits";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { rankTable, withGuests } from "@/lib/guests";
 import {
@@ -39,27 +39,22 @@ import {
   sessionStory,
   winnerShare,
 } from "@/components/SessionTicket";
+import { nightsInOrder, pointsNightDate, type PointsNight } from "@/lib/points-night";
+import PointsNightTicket from "@/components/PointsNightTicket";
 import { OffSeason } from "@/components/festive/Festive";
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** Newest first. */
+  pointsNights: PointsNight[];
   avatarMap: Record<string, string>;
   /** [game_id, player_key] pairs ticked off as paid. */
   settlementPairs: [string, string, number | null][];
 };
 
-export default function GamesClient({ initialGames, avatarMap, settlementPairs }: Props) {
-  // False for the server render and the first (hydrating) client render so
-  // both match; the per-browser extras apply from the next render.
-  const mounted = useIsMounted();
-  // Legacy per-browser "deleted" list from before deletions were stored in
-  // the database; empty for almost everyone.
-  const games = useMemo(() => {
-    if (!mounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [mounted, initialGames]);
+export default function GamesClient({ initialGames, pointsNights, avatarMap, settlementPairs }: Props) {
+  const games = initialGames;
   const loaded = true;
   const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -68,7 +63,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
   const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
   const live = useLiveGameLink();
   const hosting = live?.role === "host";
-  // The host's running game, if there is one: "Start New Game" checks first.
+  // The host's running game, if there is one: "Start a new game" checks first.
   const resumableLiveGameId = hosting ? live.gameId : null;
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
@@ -108,13 +103,14 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
 
   const summary = useMemo(() => {
     const total = games.length;
-    const since = firstYear(games);
+    const nights = everyNight(games, pointsNights.map(pointsNightDate));
+    const since = firstYear(nights);
     const pot = games.reduce((sum, g) => sum + g.totalPot, 0);
-    const busiest = busiestWeekday(games);
+    const busiest = busiestWeekday(nights);
     return [
       {
         label: "Game nights",
-        value: String(total),
+        value: String(nights.length),
         caption: since ? `since ${since}` : "none yet",
         picture: "lamp" as const,
         hue: "blue" as const,
@@ -136,12 +132,15 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
       {
         label: "Usual night",
         value: busiest?.day ?? "–",
-        caption: busiest ? `${busiest.nights} of ${total} night${total === 1 ? "" : "s"}` : "none yet",
-        picture: <ChipRack nights={nightsByWeekday(games)} lit={busiest ? weekdayIndex(busiest.day) : -1} />,
+        caption: busiest ? `${busiest.nights} of ${nights.length} night${nights.length === 1 ? "" : "s"}` : "none yet",
+        picture: <ChipRack nights={nightsByWeekday(nights)} lit={busiest ? weekdayIndex(busiest.day) : -1} />,
         hue: "blue" as const,
       },
     ];
-  }, [games]);
+  }, [games, pointsNights]);
+
+  const newest = nightsInOrder(games.slice(0, 1), pointsNights.slice(0, 1))[0];
+  const newestId = newest && ("night" in newest ? newest.night.id : newest.game.id);
 
   const filteredGames = useMemo(() => games.filter(game => {
     if (!searchQuery) return true;
@@ -152,6 +151,15 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     return false;
   }), [games, searchQuery]);
 
+  // Money nights and points nights in one list, newest first.
+  const rows = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    const forPoints = pointsNights.filter(
+      (n) => !q || formatGameDate(new Date(n.playedAt)).toLowerCase().includes(q) || n.players.some((p) => p.name.toLowerCase().includes(q)),
+    );
+    return nightsInOrder(filteredGames, forPoints);
+  }, [filteredGames, pointsNights, searchQuery]);
+
   // Pot chip stacks are sized against the biggest pot of ALL games, not just
   // the ones a search leaves visible: a night's stack then means the same
   // thing whatever you've typed, and doesn't jump as the filter changes.
@@ -161,46 +169,52 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
     <main
       className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
     >
+      <SignedInUserProvider>
       {/* Resume banner for a game already live — same copy/styling as the
           Home page's hero (HomeHero.tsx) so the message reads the same
-          wherever a player sees it. Demotes "Start New Game" below. */}
-      {live && (
-        <Link
-          href={live.href}
-          className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all mb-4 shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
-        >
-          <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-[15px] md:text-lg font-black tracking-normal md:tracking-widest uppercase text-red-400">
-              {hosting ? "Your game's running" : "Game on now"}
-            </p>
-            <p className="text-xs md:text-sm text-white/60">
-              {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
-            </p>
+          wherever a player sees it. Demotes "Start a new game" below. */}
+      <KeepSpace id="games-live" className="shrink-0">
+        {live && (
+          <div className="pb-4">
+          <Link
+            href={live.href}
+            className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
+          >
+            <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-[15px] md:text-lg font-black text-red-400">
+                {hosting ? "Your game's running" : "Game on now"}
+              </p>
+              <p className="text-xs md:text-sm text-white/60">
+                {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-black text-white/80 shrink-0">
+              {hosting ? "Open table" : "Watch"}
+              <ChevronRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
-            {hosting ? "Open table" : "Watch"}
-            <ChevronRight size={16} aria-hidden="true" />
-          </span>
-        </Link>
-      )}
+        )}
+      </KeepSpace>
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <PageTitle
-          icon={<OverlappingCards size={24} />}
+          picture="top-nights"
           eyebrow="The card room"
-          title="Game Nights"
+          title="Game nights"
           subtitle="Every night we've played, newest first."
         />
 
+        <KeepSpace id="games-buttons" className="w-full md:w-auto">
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}
           <Link
             href="/games/poll"
-            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base tracking-wide uppercase transition-colors"
+            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base transition-colors"
           >
             <Vote size={18} />
             Polls
@@ -210,7 +224,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             <Link
               href="/admin/test-games"
               title="Test games (admin)"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base tracking-wide uppercase transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base transition-colors"
             >
               <FlaskConical size={18} />
               Tests
@@ -227,10 +241,10 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
               <button
                 type="button"
                 onClick={() => setStartNewGameConfirmOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/60 hover:text-white font-bold text-base tracking-wide uppercase transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-base transition-colors"
               >
                 <Plus size={18} />
-                Start New Game
+                Start a new game
               </button>
             ) : (
               <Link href="/games/create" className="w-full sm:w-auto">
@@ -238,8 +252,8 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                   <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
                   <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors">
                     <Plus className="text-[#39FF14]" size={18} />
-                    <span className="font-bold text-base tracking-wide text-white group-hover:text-[#39FF14] transition-colors uppercase">
-                      Start New Game
+                    <span className="font-bold text-base text-white group-hover:text-[#39FF14] transition-colors">
+                      Start a new game
                     </span>
                   </div>
                 </button>
@@ -247,7 +261,9 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             )
           ) : null}
         </div>
+        </KeepSpace>
       </div>
+      </SignedInUserProvider>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 shrink-0">
@@ -260,7 +276,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-5 py-3 border-b border-white/10 shrink-0 gap-3">
           <div className="flex items-center gap-3">
             <History className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Past Sessions</h2>
+            <h2 className="text-lg md:text-xl font-black tracking-tight">Past nights</h2>
           </div>
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
             <div className="relative w-full sm:w-auto">
@@ -270,11 +286,11 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 placeholder="Search date, player..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
+                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
-            <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">
-              {filteredGames.length} night{filteredGames.length === 1 ? "" : "s"}
+            <span className="hidden md:inline text-sm text-white/70 shrink-0">
+              {rows.length} night{rows.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -284,8 +300,10 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
         <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4 grid auto-rows-max gap-3">
           {!loaded ? (
             <SkeletonList rows={4} />
-          ) : filteredGames.length > 0 ? (
-            filteredGames.map((game) => {
+          ) : rows.length > 0 ? (
+            rows.map((row) => {
+            if ("night" in row) return <PointsNightTicket key={row.night.id} night={row.night} avatarMap={avatarMap} latest={row.night.id === newestId} />;
+            const { game } = row;
             const table = rankTable(game);
             const winner = table[0] ?? null;
             const share = winnerShare(winner?.cashOut, game.totalPot);
@@ -293,7 +311,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
             const story = sessionStory(table[0], table[1], share);
             const chips = potChipCount(game.totalPot, potScale);
             const unsettled = unsettledGameIds.has(game.id);
-            const latest = game.id === games[0]?.id;
+            const latest = game.id === newestId;
             const isSelected = game.id === selectId;
             // Deep-link target (?select=) gets a cyan ring + glow so it's
             // obvious which night the link pointed at.
@@ -303,13 +321,13 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                 ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
                 : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
             const unsettledPill = unsettled && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black uppercase text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
                 Unsettled
               </span>
             );
             const storyPill = story && (
-              <span className={`shrink-0 rounded-full border px-1.5 py-px text-xs font-black uppercase ${story.className}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-px text-xs font-black ${story.className}`}>
                 {story.label}
               </span>
             );
@@ -367,7 +385,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 py-1 md:w-[230px] md:shrink-0 lg:w-[260px]">
-                      <span className="text-xs font-bold uppercase tracking-widest text-white/60">No players</span>
+                      <span className="text-sm font-bold text-white/70">No players</span>
                       <span className="ml-auto md:hidden">{unsettledPill}</span>
                     </div>
                   )}
@@ -428,11 +446,7 @@ export default function GamesClient({ initialGames, avatarMap, settlementPairs }
               </Link>
             );
           })) : (
-            <div className="flex flex-col items-center justify-center py-12 text-white/55">
-              <Search size={48} className="mb-4 opacity-20" />
-              <p className="text-sm font-bold tracking-widest uppercase">No nights found</p>
-              <p className="text-xs text-white/60 mt-1">Try adjusting your search filters.</p>
-            </div>
+            <EmptyNote picture="search" title="No nights match that" className="my-6">Try a player&apos;s name, or a month.</EmptyNote>
           )}
         </div>
       </div>

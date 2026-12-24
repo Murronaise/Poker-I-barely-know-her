@@ -13,7 +13,7 @@ import {
   noActionsReason,
   type CorrectionKind,
 } from "./corrections";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, typedNumber } from "@/lib/money";
 
 /**
  * Bottom sheet (centred card on wider screens) opened by tapping an event in
@@ -44,12 +44,12 @@ export default function EventCorrectionSheet({
     if (onApply(kind, amount)) onClose();
   };
   const submitAmount = () => {
-    const n = parseFloat(draft.trim().replace(",", "."));
+    const n = typedNumber(draft);
     run("amount", Number.isFinite(n) ? n : undefined);
   };
 
   const btn =
-    "w-full min-h-12 px-4 rounded-xl border font-bold text-sm uppercase tracking-widest inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none";
+    "w-full min-h-12 px-4 rounded-xl border font-bold text-[15px] inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none";
 
   // Look: a small felt-and-rail sheet — the same dark padded rail round a
   // felt face as the event log it was opened from, the event itself read
@@ -85,8 +85,8 @@ export default function EventCorrectionSheet({
         >
           <X size={20} />
         </button>
-        <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tracking-widest uppercase text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
-          <Pencil size={11} className="text-cyan-400/80" /> Fix this event
+        <p className="inline-flex items-center text-2xl font-black tracking-tight">
+          Put it right
         </p>
         <div
           className={`mt-3 mr-10 relative overflow-hidden rounded-xl border border-white/[0.08] bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] pl-4 pr-3 py-2.5 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${stateStripe}`}
@@ -95,7 +95,7 @@ export default function EventCorrectionSheet({
             {event.label}
           </h2>
           {state !== "active" && (
-            <p className="mt-0.5 text-xs font-bold uppercase tracking-widest text-yellow-400/80">
+            <p className="mt-0.5 text-sm font-bold text-yellow-300/90">
               {state === "removed" ? "Already undone" : `Edited, now ${formatMoney(eff)}`}
             </p>
           )}
@@ -119,7 +119,7 @@ export default function EventCorrectionSheet({
                 onClick={() => run("unbust")}
                 className={`${btn} border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60`}
               >
-                <Undo2 size={16} /> Un-bust
+                <Undo2 size={16} /> Put them back in
               </button>
             )}
             {actions.includes("unhand") && (
@@ -155,7 +155,7 @@ export default function EventCorrectionSheet({
                   </div>
                   <button
                     type="submit"
-                    className="min-h-12 px-5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
+                    className="min-h-12 px-5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
                   >
                     Save
                   </button>
@@ -167,7 +167,7 @@ export default function EventCorrectionSheet({
                   onClick={() => setEditing(true)}
                   className={`${btn} border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:border-[#39FF14]/60`}
                 >
-                  <Pencil size={16} /> Change amount ({formatMoney(eff)})
+                  <Pencil size={16} /> Change the {formatMoney(eff)}
                 </button>
               ))}
             {actions.includes("remove") && (
@@ -177,13 +177,13 @@ export default function EventCorrectionSheet({
                 onClick={() => run("remove")}
                 className={`${btn} border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60`}
               >
-                <Trash2 size={16} /> Remove ({formatMoney(eff)})
+                <Trash2 size={16} /> Take off the {formatMoney(eff)}
               </button>
             )}
-            <p className="text-xs text-white/60 leading-relaxed">
+            <p className="text-sm text-white/70 leading-snug">
               {event.type === "hand"
-                ? "The line stays in the log, marked as undone."
-                : "The event stays in the log. A correction line is added to it and the totals update."}
+                ? "The log keeps the line, marked as undone."
+                : "The totals change straight away. The log keeps the old line and notes the fix."}
             </p>
           </div>
         )}

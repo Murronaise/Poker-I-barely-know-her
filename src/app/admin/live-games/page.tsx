@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLiveGamesPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/live-games");
 
   return (
     <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(239,68,68,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -28,19 +28,15 @@ export default async function AdminLiveGamesPage() {
         </Link>
 
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Cleanup
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-red-500/10 border-red-400/30">
               <AlertTriangle className="text-red-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Leftover Live Games</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Leftover games</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Live tables nobody ended &mdash; a crashed tab, a closed browser, a game
-            that just never got finished. Discard the ones that aren&apos;t coming back.
+            Games that were started and never ended. Finish them, or throw away the ones that
+            aren&apos;t coming back.
           </p>
         </header>
 

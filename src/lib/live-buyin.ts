@@ -1,4 +1,4 @@
-// The buy-in chosen on the create-game form ("Pre-fill every player with")
+// The buy-in chosen on the create-game form ("Everyone starts with")
 // and how it reaches the live table. Kept as plain functions so it can be
 // tested without rendering the board.
 

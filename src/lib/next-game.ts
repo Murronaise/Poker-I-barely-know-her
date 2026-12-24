@@ -60,7 +60,8 @@ export function workOutNextGame(
     playedThrough?: string;
   },
 ): NextGame {
-  const options = data.options.filter((o) => o.game_date > playedThrough);
+  const over = playedThrough > data.lastPointsNight ? playedThrough : data.lastPointsNight;
+  const options = data.options.filter((o) => o.game_date > over);
   const tallies = tallyPoll({ options, rsvps: data.rsvps });
   const { upcoming, confirmed } = pickNextGame(
     options,

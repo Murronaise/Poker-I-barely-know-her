@@ -15,6 +15,8 @@ import {
   listSeasons,
   parseSeasonId,
 } from "@/lib/seasons";
+import { replayNights } from "@/lib/standings-replay";
+import { pointsNightDate } from "@/lib/points-night";
 import Boards from "./Boards";
 
 /** The two buttons beside Back. */
@@ -29,7 +31,7 @@ export default async function LeaderboardsPage({
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
   // statGames = games with admin name merges applied, so a merged player is one row.
-  const { statGames: effectiveGames, avatarMap, taglineMap } = await getSharedData();
+  const { statGames: effectiveGames, pointsNights, avatarMap, taglineMap } = await getSharedData();
 
   const resolvedParams = searchParams ? await searchParams : {};
 
@@ -47,12 +49,17 @@ export default async function LeaderboardsPage({
   const thisYearId = currentSeasonIds(now).year;
   const awardsYear = now.getFullYear();
   const hasAwardsYear = seasons.some((s) => s.id === String(awardsYear));
-  const categories = computeLeaderboardCategories(allGames);
+  const categories = computeLeaderboardCategories(
+    allGames,
+    activeSeason
+      ? pointsNights.filter((n) => pointsNightDate(n) >= activeSeason.start && pointsNightDate(n) <= activeSeason.end)
+      : pointsNights,
+  );
 
   return (
     <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
       <div className="mb-2 md:mb-4 shrink-0 flex items-center gap-2">
-        <BackLink fallbackHref="/" fallbackLabel="Home" className="mr-auto min-w-0" />
+        <BackLink fallbackHref="/" fallbackLabel="Home" short className="mr-auto min-w-0" />
         <Link href="/rivals" className={BESIDE}>
           <Swords size={14} aria-hidden="true" className="max-[374px]:hidden text-[#39FF14]" />
           Rivals
@@ -73,6 +80,7 @@ export default async function LeaderboardsPage({
         ]}
         avatarMap={avatarMap}
         taglineMap={taglineMap}
+        nights={replayNights(allGames)}
         standings={seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} taglineMap={taglineMap} />}
         // The same profits as chips: the race shows the order, this shows how
         // far apart the stacks are. Only profit gets one, because the other
@@ -93,8 +101,8 @@ export default async function LeaderboardsPage({
                     <Coins size={16} className="text-[#39FF14]" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
-                      {activeSeason ? `${activeSeason.label} Profit` : "Lifetime Profit"}
+                    <h2 className="text-lg md:text-xl font-black tracking-tight">
+                      {activeSeason ? `${activeSeason.label} profit` : "Lifetime profit"}
                     </h2>
                     <p className="text-sm text-white/55 mt-0.5">
                       {activeSeason
@@ -103,7 +111,7 @@ export default async function LeaderboardsPage({
                     </p>
                   </div>
                 </div>
-                <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-black tracking-[0.12em] uppercase text-yellow-300/90">
+                <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-black text-yellow-300/90">
                   <Trophy size={11} />
                   Chip count
                 </span>

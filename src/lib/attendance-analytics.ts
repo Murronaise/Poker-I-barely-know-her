@@ -6,6 +6,9 @@
 import { gameDateKey } from "./format";
 import type { HistoricalGame } from "./historical-games";
 
+/** Any night people sat down for, whether it was for money or points. */
+export type NightPlayed = Pick<HistoricalGame, "date" | "playedAt"> & { players: { name: string }[] };
+
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -17,7 +20,7 @@ type Session = {
   names: Map<string, string>;
 };
 
-function toSessions(games: HistoricalGame[]): Session[] {
+function toSessions(games: NightPlayed[]): Session[] {
   const out: Session[] = [];
   for (const g of games) {
     const dateKey = gameDateKey(g.playedAt ?? g.date);
@@ -67,7 +70,7 @@ export type PlayerAbsence = {
  * `todayKey` is the UK calendar day, "YYYY-MM-DD".
  */
 export function playerAbsences(
-  games: HistoricalGame[],
+  games: NightPlayed[],
   rosterNames: string[],
   todayKey: string,
 ): PlayerAbsence[] {
@@ -117,7 +120,7 @@ export type WeekdayTurnout = {
 };
 
 /** All seven weekdays, Monday first, including the ones nobody has ever played on. */
-export function weekdayTurnout(games: HistoricalGame[]): WeekdayTurnout[] {
+export function weekdayTurnout(games: NightPlayed[]): WeekdayTurnout[] {
   const totals = Array.from({ length: 7 }, () => ({ games: 0, players: 0 }));
   for (const s of toSessions(games)) {
     const t = totals[weekdayOf(s.dateKey)];
@@ -153,7 +156,7 @@ export type MonthTrend = {
  * with no game are kept (games 0) so a quiet spell shows as a gap.
  */
 export function monthlyTrend(
-  games: HistoricalGame[],
+  games: NightPlayed[],
   todayKey: string,
   maxMonths = 12,
 ): MonthTrend[] {
@@ -189,11 +192,20 @@ export function monthlyTrend(
 }
 
 /** Headline numbers for the top of the page. */
-export function attendanceSummary(games: HistoricalGame[]) {
+export function attendanceSummary(games: NightPlayed[]) {
   const sessions = toSessions(games);
   const total = sessions.reduce((n, s) => n + s.names.size, 0);
   return {
     games: sessions.length,
     avgPlayers: sessions.length ? total / sessions.length : 0,
   };
+}
+
+/** The day that brings the most people out. A day needs three nights to count, unless none has that many. */
+export function bestTurnoutDay(days: readonly WeekdayTurnout[]): WeekdayTurnout | null {
+  const played = days.filter((d) => d.games > 0);
+  const regular = played.filter((d) => d.games >= 3);
+  return (
+    [...(regular.length > 0 ? regular : played)].sort((a, b) => b.avgPlayers - a.avgPlayers || b.games - a.games)[0] ?? null
+  );
 }

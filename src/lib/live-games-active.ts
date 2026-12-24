@@ -4,6 +4,7 @@
 // which took down the whole /admin page.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { savedPointsNightIds } from "./points-nights-db";
 
 /**
  * A live row untouched for this long is treated as abandoned. Matches the
@@ -21,8 +22,11 @@ type TestFlagRow = { id: string; updated_at: string; test?: unknown };
  */
 async function finalizedIds(client: SupabaseClient, ids: string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
-  const { data: finished } = await client.from("games").select("id").in("id", ids);
-  return new Set(((finished ?? []) as { id: string }[]).map((g) => g.id));
+  const [{ data: finished }, forPoints] = await Promise.all([
+    client.from("games").select("id").in("id", ids),
+    savedPointsNightIds(client, ids),
+  ]);
+  return new Set([...((finished ?? []) as { id: string }[]).map((g) => g.id), ...forPoints]);
 }
 
 /**

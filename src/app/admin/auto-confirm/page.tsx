@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function AutoConfirmSettingsPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/auto-confirm");
 
   const { settings, available } = await loadAutoConfirmSettingsStatus();
 
@@ -27,18 +27,14 @@ export default async function AutoConfirmSettingsPage() {
       <div className="relative max-w-xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Rules
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-[#39FF14]/10 border-[#39FF14]/25">
               <CalendarCheck className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Auto-confirm</h1>
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Locking in nights</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Every morning the app locks in any upcoming night with enough yes votes. Change the rule here.
+            Every morning, any night coming up with enough people in is locked in for you.
           </p>
         </header>
         <AutoConfirmSettingsForm initial={settings} canSave={available} />

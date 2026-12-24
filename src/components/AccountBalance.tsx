@@ -1,8 +1,8 @@
 "use client";
 
 // Account page running balance: one "You owe £X" / "You're owed £X" total
-// across every unsettled game, with a per-game breakdown and tap-to-pay
-// links to the host.
+// across every unsettled game, with one button to pay the lot and the nights
+// it's made of underneath (each night's own page can still be paid alone).
 //
 // The fetch + ledger computation live in the shared useMyBalance hook
 // (src/lib/use-my-balance.ts), also used by the Home dashboard's balance
@@ -10,20 +10,44 @@
 
 import Link from "next/link";
 import { Scale, ChevronRight } from "lucide-react";
-import { useMyBalance } from "@/lib/use-my-balance";
-import { type HistoricalGame } from "@/lib/historical-games";
+import { type MyBalance } from "@/lib/use-my-balance";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 
 type Props = {
-  userId: string;
-  /** Unused: the shared hook loads games itself with the strict reader. */
-  games?: HistoricalGame[];
-  gamesLoaded?: boolean;
+  /** The page has already loaded it, to decide where this card goes. */
+  balance: MyBalance;
 };
 
-export default function AccountBalance({ userId }: Props) {
+/** How many nights show before "more nights". */
+const SHOWN = 3;
+
+type Row = MyBalance["rows"][number];
+
+/** The nights a balance is made of, each a link to that night. */
+function NightList({ rows, continued = false }: { rows: Row[]; continued?: boolean }) {
+  return (
+    <ul className={`divide-y divide-white/[0.07] ${continued ? "border-t border-white/[0.07]" : "mt-4"}`}>
+      {rows.map((r) => (
+        <li key={`${r.gameId}:${r.playerName}`}>
+          <Link
+            href={`/games/history/${encodeURIComponent(r.gameId)}`}
+            className="flex min-h-12 items-center gap-2 text-[15px] font-bold transition-colors hover:text-[#39FF14]"
+          >
+            <span className="min-w-0 flex-1 truncate">{r.date}</span>
+            <span className={`shrink-0 font-black tabular-nums ${r.pence < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
+              {formatMoneyPence(r.pence, { signed: true })}
+            </span>
+            <ChevronRight size={15} className="shrink-0 text-white/50" aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function AccountBalance({ balance }: Props) {
   const {
     loading,
     loadFailed,
@@ -37,10 +61,14 @@ export default function AccountBalance({ userId }: Props) {
     isHost,
     keys,
     hostName,
-  } = useMyBalance(userId);
+  } = balance;
 
   if (isHost) return null;
 
+  const payLinks = providers.flatMap((provider) => {
+    const href = buildPaymentLink(provider, handles[provider], -total);
+    return href ? [{ provider, href }] : [];
+  });
   const neutralBorder = loading || loadFailed || square;
 
   return (
@@ -57,7 +85,7 @@ export default function AccountBalance({ userId }: Props) {
     >
       <div className="flex items-center gap-2 mb-1">
         <Scale size={18} className="text-cyan-400" aria-hidden="true" />
-        <h2 id="balance-heading" className="text-lg font-black uppercase">Balance</h2>
+        <h2 id="balance-heading" className="text-lg font-black tracking-tight">Your balance</h2>
       </div>
 
       {loadFailed ? (
@@ -82,62 +110,44 @@ export default function AccountBalance({ userId }: Props) {
               <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
             )}
           </p>
-          <p className="text-xs text-white/55 mt-1">
-            Across {rows.length} unsettled game{rows.length === 1 ? "" : "s"}
-            {owes ? ` · pay ${hostName}` : ` · ${hostName} pays you`}
+          <p className="mt-1 text-[15px] leading-snug text-white/70">
+            {owes ? `To ${hostName}` : `From ${hostName}`}, for {rows.length === 1 ? rows[0].date : `${rows.length} nights`}
           </p>
 
-          <ul className="mt-4 flex flex-col gap-2">
-            {rows.map((r) => {
-              const owing = r.pence < 0;
-              return (
-                <li
-                  key={`${r.gameId}:${r.playerName}`}
-                  className="bg-black/30 border border-white/5 hover:border-white/15 rounded-xl p-3 flex flex-col gap-2.5 transition-colors"
+          {owes && payLinks.length > 0 && (
+            <div className="mt-4 flex flex-col gap-2">
+              {payLinks.map(({ provider, href }, i) => (
+                <a
+                  key={provider}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex min-h-12 items-center justify-center rounded-xl border px-4 text-base font-black transition-all active:translate-y-px ${
+                    i === 0
+                      ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                      : "border-white/15 bg-white/5 text-white/85 hover:border-white/40 hover:text-white"
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <Link
-                      href={`/games/history/${encodeURIComponent(r.gameId)}`}
-                      className="min-w-0 group"
-                    >
-                      <p className="text-sm font-bold truncate group-hover:text-[#39FF14] transition-colors flex items-center gap-1">
-                        {r.date}
-                        <ChevronRight size={14} className="text-white/50 group-hover:text-[#39FF14] shrink-0" aria-hidden="true" />
-                      </p>
-                      {r.location && <p className="text-xs text-white/55 truncate">{r.location}</p>}
-                    </Link>
-                    <span
-                      className={`text-sm md:text-base font-black tabular-nums shrink-0 ${
-                        owing ? "text-red-400" : "text-[#39FF14]"
-                      }`}
-                    >
-                      {owing ? "−" : "+"}{formatMoneyPence(Math.abs(r.pence))}
-                    </span>
-                  </div>
-                  {owing && providers.length > 0 && (
-                    <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-white/5">
-                      <span className="text-xs font-black tracking-widest uppercase text-white/60 mr-1">Pay:</span>
-                      {providers.map((provider) => {
-                        const href = buildPaymentLink(provider, handles[provider], -r.pence);
-                        if (!href) return null;
-                        return (
-                          <a
-                            key={provider}
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center min-h-10 px-3.5 rounded-xl text-xs font-black tracking-widest uppercase border bg-white/5 border-white/15 text-white/80 hover:bg-white/10 hover:border-white/40 hover:text-white transition-colors"
-                          >
-                            {PROVIDER_LABEL[provider]}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                  Pay {rows.length > 1 ? "it all" : formatMoneyPence(-total)} with {PROVIDER_LABEL[provider]}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {rows.length > 1 && (
+            <>
+              <NightList rows={rows.slice(0, SHOWN)} />
+              {rows.length > SHOWN && (
+                <details className="group">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold text-cyan-300 hover:text-cyan-200 group-open:hidden [&::-webkit-details-marker]:hidden">
+                    {rows.length - SHOWN} more {rows.length - SHOWN === 1 ? "night" : "nights"}
+                    <ChevronRight size={15} className="rotate-90" aria-hidden="true" />
+                  </summary>
+                  <NightList rows={rows.slice(SHOWN)} continued />
+                </details>
+              )}
+            </>
+          )}
         </>
       )}
     </section>

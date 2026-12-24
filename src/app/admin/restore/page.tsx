@@ -7,8 +7,9 @@ import { fetchSavedGames } from "@/lib/games-db";
 import { historicalGames } from "@/lib/historical-games";
 import { normalizeGame } from "@/lib/game-store";
 import RestoreButton from "@/components/RestoreButton";
-import { formatCurrency } from "@/lib/format";
+import { dayAndTime, formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
+import EmptyNote from "@/components/EmptyNote";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export default async function AdminRestorePage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect("/");
+  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/restore");
 
   const [records, savedGames] = await Promise.all([
     fetchDeletedGameRecords(sb),
@@ -58,40 +59,31 @@ export default async function AdminRestorePage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Deleted games
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shrink-0">
               <Undo2 className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Restore Games
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
+              Restore games
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Games soft-deleted across all devices. Restoring puts them back on the games index.
+            Games that have been deleted. Restoring one puts it back everywhere, results and all.
           </p>
         </header>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
+        {decorated.length === 0 ? (
+          <EmptyNote picture="safe" title="Nothing in the bin">
+            Every night is where it should be. If you delete one, it waits here so you can put it back.
+          </EmptyNote>
+        ) : (
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Bin</span>
-            <span className="font-mono text-xs font-bold tabular-nums text-cyan-300/70">
-              {decorated.length} deleted
+            <span className="text-sm font-bold text-white/80">In the bin</span>
+            <span className="text-xs font-bold tabular-nums text-cyan-300/70">
+              {decorated.length}
             </span>
           </div>
-        {decorated.length === 0 ? (
-          <div className="p-8 text-center">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55">
-              Nothing in the bin
-            </p>
-            <p className="text-xs text-white/60 mt-2">
-              Deleted games show up here so you can put them back.
-            </p>
-          </div>
-        ) : (
           <ul className="divide-y divide-white/5">
             {decorated.map((r) => {
               const actor = r.deletedBy ? actorNames.get(r.deletedBy) : null;
@@ -116,17 +108,17 @@ export default async function AdminRestorePage() {
                         {r.game ? r.game.date : <span className="text-yellow-400">Unknown game · {r.gameId}</span>}
                       </p>
                       {!r.game && (
-                        <span title="Game not found in current historical-games.ts" className="shrink-0 inline-flex">
+                        <span title="This game's details can't be found" className="shrink-0 inline-flex">
                           <AlertTriangle size={12} className="text-yellow-400" />
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/55 tabular-nums">
-                      {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
+                    <p className="text-sm text-white/60 tabular-nums">
+                      {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "Its details can't be found"}
                     </p>
-                    <p className="font-mono text-xs font-bold text-white/55 mt-1.5 tracking-wider uppercase tabular-nums">
-                      Deleted {new Date(r.deletedAt).toLocaleString()}
-                      {actor ? ` · by ${actor}` : ""}
+                    <p className="text-sm text-white/60 mt-1 tabular-nums">
+                      Deleted {dayAndTime(r.deletedAt)}
+                      {actor ? ` by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}
                     </p>
                   </div>
@@ -135,8 +127,8 @@ export default async function AdminRestorePage() {
               );
             })}
           </ul>
-        )}
         </div>
+        )}
       </div>
     </main>
   );

@@ -5,15 +5,11 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
-  BookOpen,
   ChevronRight,
-  Coins,
-  Eye,
   Pause,
   Play,
   Radio,
   Skull,
-  Spade,
   Users,
   Wallet,
   Repeat,
@@ -25,6 +21,8 @@ import ChipRequestSheet from "@/components/ChipRequestSheet";
 import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
 import { rebuyAskFor } from "@/lib/chip-requests";
 import { useMyIdentity } from "@/lib/my-identity";
+import Picture from "@/components/Picture";
+import MySeat from "@/components/MySeat";
 import SideBets from "@/components/SideBets";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
@@ -34,29 +32,28 @@ import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import {
   spectatorTimeLeft,
   summarizeSnapshot,
+  amountWords,
   useLiveGameFeed,
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
-import { formatMoney } from "@/lib/money";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { wonWords } from "@/lib/winner-words";
+import { useNightResult } from "@/lib/use-night-result";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
+import { clockTime } from "@/lib/format";
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
 // removed. Data comes from useLiveGameFeed (Supabase `live_games` +
 // Realtime); nothing here writes.
 
-const money = (n: number) => formatMoney(n);
 
 const clock = (seconds: number) => {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
-
-const hhmm = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function duration(ms: number) {
   const total = Math.max(0, Math.floor(ms / 60_000));
@@ -194,7 +191,7 @@ function Notice({
           {href && cta && (
             <Link
               href={href}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-bold tracking-widest uppercase text-sm hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-base hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
             >
               {cta} <ChevronRight size={14} />
             </Link>
@@ -205,7 +202,7 @@ function Notice({
   );
 }
 
-function StatusPill({ p }: { p: SpectatorPlayer }) {
+function StatusPill({ p, money }: { p: SpectatorPlayer; money: (n: number) => string }) {
   if (p.status === "in") {
     return (
       <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
@@ -269,6 +266,7 @@ function useSpectatorSounds(events: { id: number; type: string }[] | undefined) 
 
 export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
+  const result = useNightResult(gameId, feed.status === "ended");
   const now = useServerSyncedNow();
   const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
@@ -302,13 +300,32 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
       <Notice
         title="Log in to watch"
         body="Live games are only visible to players who are logged in."
-        href="/login"
+        href={`/login?next=${encodeURIComponent(`/games/${gameId}/watch`)}`}
         cta="Log in"
       />
     );
   }
   if (feed.status === "ended") {
-    return (
+    return result ? (
+      <Shell>
+        <div className="rise-in mx-auto mt-6 flex max-w-md flex-col items-center px-4 text-center">
+          <span className="relative block h-44 w-44">
+            <span aria-hidden className="absolute -inset-8 bg-[radial-gradient(circle,_rgba(250,204,21,0.2)_0%,_transparent_65%)]" />
+            <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" />
+          </span>
+          <h1 className="mt-5 text-balance text-3xl font-black leading-tight tracking-tight">{wonWords(result.winners)}</h1>
+          <p className="mt-2 text-4xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_16px_rgba(57,255,20,0.4)]">
+            {result.won}
+          </p>
+          <Link
+            href={result.href}
+            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#39FF14] px-6 text-base font-black text-[#0E1117] shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow hover:shadow-[0_0_28px_rgba(57,255,20,0.6)]"
+          >
+            See everyone&apos;s results <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </Shell>
+    ) : (
       <Notice
         title="Game over"
         body="The host has ended this game. The final results are in."
@@ -336,6 +353,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
     );
   }
 
+  const forPoints = !!snapshot.points;
+  const money = amountWords(snapshot);
   const { seconds, running } = spectatorTimeLeft(snapshot, now);
   const maxTime = snapshot.timer.maxTime || 1;
   const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
@@ -349,7 +368,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const venue = snapshot.meta?.venue;
   // Only for someone who's playing tonight and hasn't cashed out.
   const canRebuy =
-    !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
+    !forPoints && !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
+
+  const myName = me?.playerName?.trim().toLowerCase();
+  const mine = (myName && summary.players.find((p) => p.name.trim().toLowerCase() === myName)) || null;
 
   const fade = (i: number) =>
     reduceMotion
@@ -362,8 +384,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
 
   const stats = [
     { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users, tone: "text-white" },
-    { label: "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
-    { label: "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
+    { label: forPoints ? "Chips" : "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
+    { label: forPoints ? "Extra stacks" : "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
     { label: "Busts", value: String(summary.busts), icon: Skull, tone: "text-white" },
   ];
 
@@ -386,88 +408,48 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   return (
     <Shell>
       {/* Header */}
-      <motion.div {...fade(0)} className="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <motion.div {...fade(0)} className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <OnAirBug live />
-            <h1 className="text-xl md:text-2xl font-black tracking-widest uppercase truncate">
-              Live{venue ? ` · ${venue}` : ""}
-            </h1>
+            <h1 className="truncate text-xl font-black tracking-tight md:text-2xl">{venue || "Tonight's game"}</h1>
           </div>
-          <p className="text-xs md:text-sm text-white/55 font-bold tracking-widest uppercase mt-1.5">
+          <p className="mt-1.5 text-sm text-white/65">
             {summary.startedAtMs
-              ? `Started ${hhmm(summary.startedAtMs)} · ${duration(now - summary.startedAtMs)} in`
-              : "In progress"}
+              ? `Started ${clockTime(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in`
+              : "Just started"}
+            <span
+              role="status"
+              title={feed.realtime ? "Changes appear as the host makes them" : "This page checks every few seconds"}
+              className="ml-2 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 w-1.5 rounded-full ${
+                  feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
+                }`}
+              />
+              updated {ago(now - lastChange)}
+            </span>
           </p>
         </div>
-        <div
-          role="status"
-          title={
-            feed.realtime
-              ? "Connected: changes appear as the host makes them"
-              : "Live updates are unavailable, so this page checks every few seconds"
-          }
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/30 backdrop-blur-xl border border-white/10 text-xs font-bold tracking-widest uppercase text-white/60"
-        >
-          <Eye size={12} className="text-cyan-300/80" />
-          Watching
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 rounded-full ${
-              feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
-            }`}
-          />
-          <span className="text-white/60 normal-case tracking-normal font-medium">
-            updated {ago(now - lastChange)}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowChipRequest(true)}
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
-        >
-          <Coins size={13} /> Count chips
-        </button>
-        {canRebuy && (
-          <button
-            type="button"
-            onClick={() => setShowRebuy(true)}
-            className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
-          >
-            <Repeat size={13} /> Ask for a rebuy
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setShowHandHelper(true)}
-          title="Check your hand privately. Your cards never leave this phone"
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Spade size={13} className="text-[#39FF14]" /> Hand Helper
-        </button>
-        <Link
-          href="/how-it-works#omaha-rules"
-          title="Settle an argument: how Omaha's rules actually work"
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <BookOpen size={13} /> Rules
-        </Link>
         <SoundControl
           side="bottom"
-          className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-cyan-300/40 transition-colors"
+          className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-cyan-300/40 transition-colors"
         />
       </motion.div>
 
-      {/* Crawl of the latest events */}
+      {/* Crawl of the latest events. Phones have The wire close by instead. */}
       {crawl.length > 0 && (
-        <motion.div {...fade(1)} className="mb-4">
+        <motion.div {...fade(1)} className="mb-4 max-md:hidden">
           <Crawl items={crawl} reduceMotion={!!reduceMotion} />
         </motion.div>
       )}
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-        {/* LEFT: clock, stats, events */}
-        <div className="flex flex-col gap-4 min-w-0">
+        {/* LEFT: clock, your seat, stats, events. On a phone these and the
+            line-up are one column, in the order people look for them. */}
+        <div className="contents md:flex flex-col gap-4 min-w-0">
           <motion.div
             {...fade(1)}
             data-clock={expired ? "out" : lowTime ? "low" : undefined}
@@ -551,10 +533,21 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             </div>
           </motion.div>
 
+          <motion.div {...fade(1)} className="max-md:order-1 min-w-0">
+            <MySeat
+              player={mine}
+              loading={me === undefined}
+              forPoints={forPoints}
+              onRebuy={canRebuy ? () => setShowRebuy(true) : undefined}
+              onCount={() => setShowChipRequest(true)}
+              onHandHelper={() => setShowHandHelper(true)}
+            />
+          </motion.div>
+
           {/* Scoreboard strip */}
           <motion.div
             {...fade(2)}
-            className="grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
+            className="max-md:order-2 grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
           >
             {stats.map((s) => (
               <div key={s.label} className="bg-[#0E1117]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
@@ -567,19 +560,19 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           </motion.div>
 
           {snapshot.seating && (
-            <motion.div {...fade(3)}>
+            <motion.div {...fade(3)} className="max-md:order-4 min-w-0">
               <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />
             </motion.div>
           )}
 
           {/* R6: informal side-bets. Self-contained card; works before the game is saved. */}
-          <motion.div {...fade(3)}>
+          <motion.div {...fade(3)} className="max-md:order-6 min-w-0">
             <SideBets gameId={gameId} mode="live" />
           </motion.div>
 
           <motion.div
             {...fade(3)}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
+            className="max-md:order-5 min-w-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
           >
             <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
               <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
@@ -611,8 +604,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                         Just in
                       </span>
                     )}
-                    <span className="text-xs font-mono text-white/60 shrink-0">
-                      {Number.isFinite(ts) ? hhmm(ts) : ""}
+                    <span className="text-xs text-white/60 shrink-0 tabular-nums">
+                      {clockTime(ts)}
                     </span>
                   </div>
                 );
@@ -624,7 +617,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         {/* RIGHT: roster */}
         <motion.div
           {...fade(2)}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full"
+          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full max-md:order-3"
         >
           <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
@@ -661,12 +654,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-base font-bold truncate">{p.name}</p>
                   <p className="text-xs text-white/55 tabular-nums">
-                    {p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
+                    {forPoints
+                      ? p.rebuys === 0 ? "One stack" : `${p.rebuys + 1} stacks`
+                      : p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className="text-base md:text-lg font-black tabular-nums text-white">{money(p.buyIn)}</span>
-                  <StatusPill p={p} />
+                  <StatusPill p={p} money={money} />
                 </div>
               </motion.li>
             ))}

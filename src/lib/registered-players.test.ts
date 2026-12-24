@@ -30,6 +30,11 @@ describe("resolvePlayerNameFromSlug", () => {
     expect(resolvePlayerNameFromSlug("nonexistent-player", names)).toBeNull();
   });
 
+  it("forgives an address typed by hand", () => {
+    expect(resolvePlayerNameFromSlug("John%20Smith", ["Toby", "John Smith"])).toBe("John Smith");
+    expect(resolvePlayerNameFromSlug("%zz", ["Toby"])).toBeNull();
+  });
+
   it("matches case-insensitively on the slug itself", () => {
     const names = ["Jo-Jo"];
     // profileSlug lowercases, so an upper-case slug variant should still match.

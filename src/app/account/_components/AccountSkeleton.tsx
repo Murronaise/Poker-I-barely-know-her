@@ -35,7 +35,7 @@ export function AccountSkeleton() {
           </div>
         </div>
         <div className="flex flex-col gap-4 mb-8">
-          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-[286px] rounded-2xl" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Skeleton className="h-40 rounded-2xl" />
             <Skeleton className="h-40 rounded-2xl" />

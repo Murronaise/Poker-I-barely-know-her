@@ -1,7 +1,7 @@
 "use client";
 
 // Self-service "Delete my account" (backlog F8). Deliberately kept visually
-// separate from the Session card above it (its own "Danger Zone" heading,
+// separate from the Session card above it (its own "Leaving for good" heading,
 // a top border + margin, and a muted de-emphasized trigger button) so a
 // mis-tap near Logout can't land here — same spirit as how Reset sits apart
 // from the everyday live-table controls, or how the old Reject link sat
@@ -16,6 +16,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
+import { plainError } from "@/lib/plain-error";
 
 const CONFIRM_WORD = "DELETE";
 
@@ -42,7 +43,7 @@ export default function DeleteAccountSection() {
 
       if (!res.ok || !data.ok) {
         setError(
-          data.error || "Something went wrong — please try again, or tell Toby if it keeps happening.",
+          plainError(data.error, "That didn't work. Try again, and tell Toby if it keeps happening."),
         );
         setDeleting(false);
         return;
@@ -58,7 +59,7 @@ export default function DeleteAccountSection() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Something went wrong — please try again, or tell Toby if it keeps happening.");
+      setError("That didn't work. Try again, and tell Toby if it keeps happening.");
       setDeleting(false);
     }
   };
@@ -67,17 +68,17 @@ export default function DeleteAccountSection() {
     <div className="mt-10 pt-6 border-t border-white/5">
       <div className="flex items-center gap-2 mb-3">
         <AlertTriangle size={14} className="text-red-400/70" aria-hidden="true" />
-        <h2 className="text-xs font-black tracking-widest uppercase text-red-400/70">Danger Zone</h2>
+        <h2 className="text-sm font-bold text-red-400/70">Leaving for good</h2>
       </div>
 
       <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap">
         <p className="text-sm text-white/60 max-w-md">
-          Permanently delete your account — your login and saved payment details go with it.
+          Delete your login and saved payment details for good.
           Your game history stays, listed under your name.
         </p>
         <button
           onClick={() => setOpen(true)}
-          className="shrink-0 px-3 py-2 rounded-lg bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-xs uppercase transition-all"
+          className="shrink-0 min-h-11 px-4 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-sm transition-all"
         >
           Delete my account
         </button>
@@ -87,6 +88,9 @@ export default function DeleteAccountSection() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
           className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4"
           onClick={close}
         >
@@ -97,7 +101,7 @@ export default function DeleteAccountSection() {
             className="bg-[#0E1117] border border-red-500/30 rounded-2xl max-w-sm w-full p-6"
           >
             <div className="flex items-start justify-between mb-2 gap-3">
-              <h2 className="text-lg font-black tracking-tight uppercase text-red-400">
+              <h2 id="delete-account-title" className="text-xl font-black tracking-tight text-red-400">
                 Delete your account?
               </h2>
               <button
@@ -117,7 +121,7 @@ export default function DeleteAccountSection() {
 
             <label
               htmlFor="delete-account-confirm"
-              className="block text-xs font-bold text-white/60 uppercase mb-2 tracking-widest"
+              className="block text-sm font-bold text-white/75 mb-2"
             >
               Type DELETE to confirm
             </label>
@@ -133,7 +137,7 @@ export default function DeleteAccountSection() {
               autoComplete="off"
               autoCapitalize="characters"
               placeholder="DELETE"
-              className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/20 mb-4 focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/50 transition-colors disabled:opacity-50"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/50 mb-4 focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/50 transition-colors disabled:opacity-50"
             />
 
             {error && (
@@ -146,14 +150,14 @@ export default function DeleteAccountSection() {
               <button
                 onClick={close}
                 disabled={deleting}
-                className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white font-bold uppercase text-sm transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white font-bold text-[15px] transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting || confirmText.trim().toUpperCase() !== CONFIRM_WORD}
-                className="flex-1 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 font-bold uppercase text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 font-bold text-[15px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {deleting ? "Deleting…" : "Yes, delete it"}
               </button>

@@ -52,8 +52,8 @@ export default function AlertsStatusCard({
               <div key={p.name} className="flex items-center justify-between text-sm">
                 <span className="text-white/70">{p.name}</span>
                 <span
-                  className={`text-xs font-black uppercase tracking-widest ${
-                    p.on ? "text-[#39FF14]" : "text-white/60"
+                  className={`text-sm font-black ${
+                    p.on ? "text-[#39FF14]" : "text-white/70"
                   }`}
                 >
                   {p.on ? "On" : "Off"}

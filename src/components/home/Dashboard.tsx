@@ -17,10 +17,11 @@ import { useIsMounted } from "@/lib/use-hydration";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import QuarterWrapBanner from "@/components/QuarterWrapBanner";
+import type { PointsNight } from "@/lib/points-night";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
-import { getDeletedGameIds, getStoredPlayers } from "@/lib/local-store";
+import { getStoredPlayers } from "@/lib/local-store";
 import HomeHero from "@/components/home/HomeHero";
 import GameAlertsCard from "@/components/home/GameAlertsCard";
 import BalanceChip from "@/components/home/BalanceChip";
@@ -48,6 +49,10 @@ export const rise = (delayMs: number): { className: string; style: CSSProperties
 type Props = {
   /** Effective games, newest first, from the server cache. */
   initialGames: HistoricalGame[];
+  /** When every points night was, as "2026-12-05". */
+  pointsDates: string[];
+  /** The last few points nights, newest first. */
+  recentPointsNights: PointsNight[];
   /** Admin name merges as [alias, canonical] pairs; applied to every stat below. */
   aliasPairs: [string, string][];
   avatarMap: Record<string, string>;
@@ -73,7 +78,7 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
+function DashboardContent({ initialGames, pointsDates, recentPointsNights, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.
@@ -82,13 +87,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
   // Same clock as the server until mounted, then the real time.
   const now = useMemo(() => (mounted ? new Date() : new Date(renderedAt)), [mounted, renderedAt]);
 
-  // Legacy per-browser "deleted" list from before deletions were stored in
-  // the database; empty for almost everyone.
-  const rawGames = useMemo(() => {
-    if (!mounted) return initialGames;
-    const localDeleted = getDeletedGameIds();
-    return localDeleted.size > 0 ? initialGames.filter((g) => !localDeleted.has(g.id)) : initialGames;
-  }, [mounted, initialGames]);
+  const rawGames = initialGames;
 
   // Warm the browser-side games cache so other pages that still read it
   // (games list, history) open instantly. This gets the games with names as
@@ -148,11 +147,12 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
   const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
 
   return (
-    <div className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+      <h1 className="sr-only">Poker Tracker</h1>
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
-        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} />
+        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} renderedAt={renderedAt} />
       </div>
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}
@@ -166,12 +166,12 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
           outside its window. Shown above the yearly one since it's the more
           recent, narrower event. */}
       <div className={GUTTER}>
-        <QuarterWrapBanner games={games} />
+        <QuarterWrapBanner games={games} now={now} />
       </div>
 
       {/* Yearly recap banner — self-suppresses outside its windows. */}
       <div className={GUTTER}>
-        <YearlyRecapBanner games={games} />
+        <YearlyRecapBanner games={games} now={now} />
       </div>
 
       <div className={GUTTER}>
@@ -209,6 +209,7 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
       {/* 3. Headline metric cards + superlatives carousel. */}
       <HeadlineStats
         games={games}
+        pointsDates={pointsDates}
         loaded
         playersLoaded
         totalPlayerCount={totalPlayerCount}
@@ -226,12 +227,13 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
         <LifetimeProfitPanel players={chartData} loaded riseDelayMs={360} />
         <RecentSessionsPanel
           games={games}
+          pointsNights={recentPointsNights}
           loaded
           avatarsLoading={false}
           avatarMap={avatarMap}
           riseDelayMs={480}
         />
       </div>
-    </div>
+    </main>
   );
 }

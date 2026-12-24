@@ -2,6 +2,8 @@
 @import "./table-looks.css";
 
 :root {
+  /* So the phone's own calendars, lists and scroll bars come out dark too. */
+  color-scheme: dark;
   --background: #0E1117;
   --foreground: #FAFAFA;
 }
@@ -45,11 +47,19 @@ body {
   animation-play-state: paused;
 }
 
+/* A hanging stack is drawn upside down, so its "down" is up. */
+@keyframes chip-drop-under {
+  0%   { transform: translateY(320px); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
 .chip-drop {
   animation: chip-drop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-box: fill-box;
   transform-origin: center;
 }
+.chip-drop-under { animation-name: chip-drop-under; }
 
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 18px rgba(57, 255, 20, 0.20); }
@@ -163,6 +173,38 @@ a.stat-tile:focus-visible {
 .stat-tile .over-picture > p:nth-child(2) {
   text-shadow: 0 1px 2px rgb(9 14 20 / 0.95), 0 0 4px rgb(9 14 20 / 0.8), 0 0 10px rgb(9 14 20 / 0.6);
 }
+
+/* The top of a page: its picture runs off the right-hand side, behind the words. */
+.page-top { position: relative; min-height: 148px; width: 100%; display: flex; align-items: center; }
+.page-top > img { position: absolute; right: -1rem; bottom: -20px; height: 206px; width: auto; max-width: none; pointer-events: none; }
+@media (max-width: 359px) {
+  .page-top > img { height: 168px; }
+}
+@media (min-width: 768px) {
+  .page-top { width: auto; padding-right: 340px; }
+  /* No screen edge to run off here, so it fades out instead. */
+  .page-top > img { right: 0; mask-image: linear-gradient(270deg, transparent, #000 24%); }
+}
+
+/* The basement behind Home's next game card, darkest where the words are. */
+.season-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #0E1117;
+  pointer-events: none;
+  animation: room-in 0.5s ease-out both;
+}
+.season-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(14 17 23 / 0.78) 14%, rgb(14 17 23 / 0.4) 46%, transparent 70%),
+    linear-gradient(0deg, rgb(14 17 23 / 0.8), transparent 50%);
+}
+@keyframes room-in { from { opacity: 0; } }
 
 /* The same idea on the bigger cards. The award cards on Home: top right. */
 .award-picture {

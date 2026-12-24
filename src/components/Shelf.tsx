@@ -32,7 +32,7 @@ export function OnShelf({
       style={{ "--c": NEON[colour], "--progress": progress } as CSSProperties}
     >
       <span className={styles.picture}>
-        <Picture name={picture} />
+        <Picture name={picture} small />
         {locked && (
           <span className={styles.lock}>
             <Lock size={12} strokeWidth={2.6} aria-hidden="true" />

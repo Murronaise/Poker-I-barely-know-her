@@ -43,11 +43,11 @@ const links = [
 type MenuLink = { href: string; label: string; icon: LucideIcon };
 const secondaryLinks: MenuLink[] = [
   { href: "/rivals", label: "Rivals", icon: Swords },
-  { href: "/how-it-works", label: "How It Works", icon: BookOpen },
+  { href: "/how-it-works", label: "How it works", icon: BookOpen },
   { href: "/changelog", label: "What's New", icon: Sparkles },
   { href: "/install", label: "Install the App", icon: Download },
 ];
-const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin Tools", icon: Shield };
+const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin tools", icon: Shield };
 
 // On phones these destinations live in the <BottomTabBar>, so the hamburger
 // menu only lists the rest (plus the account items).
@@ -178,7 +178,7 @@ export default function NavBar() {
     // children share the prefix and would otherwise get stored as a fake live
     // game id (which then made the dashboard show "Join Live Game" linking to
     // /games/poll when the user only opened a poll, not a game).
-    const RESERVED = new Set(["create", "poll", "history"]);
+    const RESERVED = new Set(["create", "poll", "history", "points"]);
     return RESERVED.has(match[1]) ? null : match[1];
   })();
 
@@ -284,7 +284,7 @@ export default function NavBar() {
 
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
-        <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
+        <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker, home">
           <span className="relative shrink-0">
             <PokerChip />
             <NightHat />
@@ -336,7 +336,7 @@ export default function NavBar() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
               </span>
-              <span className="text-xs font-black text-red-400 tracking-widest uppercase">
+              <span className="text-sm font-black text-red-400">
                 Live
               </span>
             </Link>
@@ -365,7 +365,7 @@ export default function NavBar() {
                       size={28}
                       className="rounded-full border border-white/20 shrink-0"
                     />
-                    <span className={`text-xs font-black tracking-widest uppercase max-w-[120px] md:max-xl:max-w-16 truncate transition-colors ${
+                    <span className={`text-sm font-black max-w-[120px] md:max-xl:max-w-16 truncate transition-colors ${
                       showUserMenu ? "text-[#39FF14]" : "text-white/80 group-hover:text-[#39FF14]"
                     }`}>
                       {displayName}
@@ -415,7 +415,7 @@ export default function NavBar() {
                           Profile
                         </Link>
                         {[
-                          { href: "/account", label: "Account Settings", icon: Settings },
+                          { href: "/account", label: "Me", icon: Settings },
                           ...(iAmAdmin ? [ADMIN_LINK] : []),
                           ...secondaryLinks,
                         ].map(({ href, label, icon: Icon }) => (
@@ -441,7 +441,7 @@ export default function NavBar() {
                           className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left"
                         >
                           <MessageSquarePlus size={14} />
-                          Send Feedback
+                          Send feedback
                         </button>
                         <div className="border-t border-white/10" />
                         <button
@@ -461,7 +461,7 @@ export default function NavBar() {
               ) : (
                 <Link
                   href="/login"
-                  className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-black text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:bg-[#39FF14]/5 uppercase tracking-widest transition-colors"
+                  className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-black text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:bg-[#39FF14]/5 transition-colors"
                 >
                   Log in
                 </Link>
@@ -510,7 +510,7 @@ export default function NavBar() {
                         <span className="text-sm font-black text-white truncate">{displayName}</span>
                         {iAmAdmin && <Shield size={12} className="text-cyan-400/80 shrink-0" />}
                       </div>
-                      <span className="text-xs text-white/55 uppercase tracking-widest font-bold">Account</span>
+                      <span className="text-sm text-white/65 font-semibold">Me</span>
                     </div>
                   </Link>
                   <button
@@ -529,7 +529,7 @@ export default function NavBar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-11 flex items-center text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 mb-1 text-[#39FF14] bg-[#39FF14]/5 border border-[#39FF14]/20"
+                  className="min-h-11 flex items-center text-base font-bold rounded-md px-2 -mx-2 mb-1 text-[#39FF14] bg-[#39FF14]/5 border border-[#39FF14]/20"
                 >
                   Log in / Sign up
                 </Link>
@@ -541,7 +541,7 @@ export default function NavBar() {
                 <Link
                   href={live.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="sm:hidden min-h-11 flex items-center gap-2.5 rounded-md px-2 -mx-2 mb-1 bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold tracking-widest uppercase"
+                  className="sm:hidden min-h-11 flex items-center gap-2.5 rounded-md px-2 -mx-2 mb-1 bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold"
                 >
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -551,7 +551,7 @@ export default function NavBar() {
                 </Link>
               )}
 
-              <p className="pt-2 pb-1 text-xs font-black tracking-widest uppercase text-white/60">
+              <p className="pt-2 pb-1 text-sm font-black text-white/70">
                 More
               </p>
               {[...(iAmAdmin ? [ADMIN_LINK] : []), ...mobileMenuLinks].map((l) => {
@@ -564,7 +564,7 @@ export default function NavBar() {
                     href={l.href}
                     onClick={() => leaveMenu(l.href)}
                     aria-current={active ? "page" : undefined}
-                    className={`min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 transition-colors ${
+                    className={`min-h-11 flex items-center gap-3 text-base font-bold rounded-md px-2 -mx-2 transition-colors ${
                       active
                         ? "text-[#39FF14] bg-[#39FF14]/5"
                         : admin
@@ -584,10 +584,10 @@ export default function NavBar() {
                     setMobileMenuOpen(false);
                     setFeedbackOpen(true);
                   }}
-                  className="min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 text-left text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                  className="min-h-11 flex items-center gap-3 text-base font-bold rounded-md px-2 -mx-2 text-left text-white/70 hover:text-white hover:bg-white/5 transition-colors"
                 >
                   <MessageSquarePlus size={18} aria-hidden="true" className="shrink-0 opacity-80" />
-                  Send Feedback
+                  Send feedback
                 </button>
               )}
             </div>

@@ -121,3 +121,13 @@ it("shortGameDate drops the year and leaves unreadable dates alone", () => {
   expect(shortGameDate("4 Dec 2026")).toBe("4 Dec");
   expect(shortGameDate("someday")).toBe("someday");
 });
+
+describe("points nights in the story", () => {
+  const night = (playedAt: string, kai: number) =>
+    ({ id: playedAt, playedAt, startingChips: 1000, players: [{ name: "Kai", stacks: 1, chips: kai }, { name: "Toby", stacks: 1, chips: 2000 - kai }] }) as unknown as NonNullable<Parameters<typeof buildRecapStory>[3]>[number];
+  it("counts only that year's, and leaves the slide out when there are none", () => {
+    const nights = [night("2027-01-02T20:00:00Z", 0), night("2026-12-26T20:00:00Z", 2000), night("2026-11-27T20:00:00Z", 2000)];
+    expect(buildRecapStory(GAMES, 2026, JAN, nights)!.points).toEqual({ nights: 2, wins: 2, best: ["Kai"] });
+    expect(buildRecapStory(GAMES, 2026, JAN)!.points).toBeNull();
+  });
+});

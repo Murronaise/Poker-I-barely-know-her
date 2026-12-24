@@ -10,7 +10,7 @@
 // leaderboards after a new game), so server callers always fetch fresh.
 
 import { historicalGames, type HistoricalGame } from "./historical-games";
-import { getDeletedGameIds, getGamePatch } from "./local-store";
+import { getGamePatch } from "./local-store";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchDeletedGameIdsOrThrow } from "./soft-delete-db";
 import { fetchSavedGamesOrThrow } from "./games-db";
@@ -19,6 +19,9 @@ import { formatDuration, formatGameDate, gameDateKey } from "./format";
 const isBrowser = (): boolean => typeof window !== "undefined";
 
 let cachedEffectiveGames: HistoricalGame[] | null = null;
+let cachedAt = 0;
+/** Somebody else may have saved a night since. The app can stay open for days, so don't trust it for long. */
+const CACHE_MS = 60_000;
 let activeFetchPromise: Promise<HistoricalGame[]> | null = null;
 
 export function clearGameStoreCache(): void {
@@ -47,8 +50,9 @@ export function hasGameStoreCache(): boolean {
  * data page renders instantly from the cache instead of flashing a skeleton.
  */
 export function setGameStoreCache(games: HistoricalGame[]): void {
-  if (!isBrowser()) return;
+  if (!isBrowser() || games === cachedEffectiveGames) return;
   cachedEffectiveGames = games;
+  cachedAt = Date.now();
 }
 
 /**
@@ -112,10 +116,11 @@ function applyLocalPatch(g: HistoricalGame): HistoricalGame {
  * resolves). Components that can `await` should prefer
  * `fetchEffectiveGames()`.
  */
-export function getEffectiveHistoricalGames(): HistoricalGame[] {
-  if (!isBrowser()) return finalizeGames(historicalGames);
+export function getEffectiveHistoricalGames(hydrating = false): HistoricalGame[] {
+  // The first draw has to match what the server sent, so nothing off this phone yet.
+  if (hydrating || !isBrowser()) return finalizeGames(historicalGames);
   if (cachedEffectiveGames) return cachedEffectiveGames;
-  return getEffectiveHistoricalGamesWith(getDeletedGameIds());
+  return getEffectiveHistoricalGamesWith(new Set());
 }
 
 /**
@@ -148,22 +153,21 @@ export async function fetchEffectiveGamesOrThrow(
 ): Promise<HistoricalGame[]> {
   const browser = isBrowser();
   if (browser && !forceRefresh) {
-    if (cachedEffectiveGames) return cachedEffectiveGames;
+    if (cachedEffectiveGames && Date.now() - cachedAt < CACHE_MS) return cachedEffectiveGames;
     if (activeFetchPromise) return activeFetchPromise;
   }
 
   const load = async (): Promise<HistoricalGame[]> => {
-    const [remoteDeleted, savedGames] = await Promise.all([
+    const [deleted, savedGames] = await Promise.all([
       fetchDeletedGameIdsOrThrow(supabase),
       fetchSavedGamesOrThrow(supabase),
     ]);
-    const deleted = new Set<string>([
-      ...remoteDeleted,
-      ...(browser ? getDeletedGameIds() : []),
-    ]);
     const result = getEffectiveHistoricalGamesWith(deleted, savedGames);
     // Only a fully successful load is cached for the session.
-    if (browser) cachedEffectiveGames = result;
+    if (browser) {
+      cachedEffectiveGames = result;
+      cachedAt = Date.now();
+    }
     return result;
   };
 

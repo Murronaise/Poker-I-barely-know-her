@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namesPreview, nameWith } from "./names";
+import { avatarLetters, namesPreview, nameWith } from "./names";
 
 describe("namesPreview", () => {
   it("formats 0, 1, 2 and 3 names", () => {
@@ -27,5 +27,15 @@ describe("nameWith", () => {
     expect(nameWith("Ben", "is")).toBe("Ben's");
     expect(nameWith("James", "has")).toBe("James has");
     expect(nameWith("ROSS", "is")).toBe("ROSS is");
+  });
+});
+
+describe("avatarLetters", () => {
+  it("takes two letters from one name, or one from each of two", () => {
+    expect(avatarLetters("Kai")).toBe("KA");
+    expect(avatarLetters("Player G")).toBe("PG");
+    expect(avatarLetters("mary jane watson")).toBe("MJ");
+    expect(avatarLetters("B")).toBe("B");
+    expect(avatarLetters("  ")).toBe("?");
   });
 });

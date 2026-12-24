@@ -7,6 +7,6 @@ import GamesClient from "./GamesClient";
 export const revalidate = 300;
 
 export default async function GamesIndexPage() {
-  const { games, avatarMap, settlements } = await getSharedData();
-  return <GamesClient initialGames={games} avatarMap={avatarMap} settlementPairs={settlements} />;
+  const { games, pointsNights, avatarMap, settlements } = await getSharedData();
+  return <GamesClient initialGames={games} pointsNights={pointsNights} avatarMap={avatarMap} settlementPairs={settlements} />;
 }

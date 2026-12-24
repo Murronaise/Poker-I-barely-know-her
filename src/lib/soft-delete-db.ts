@@ -10,6 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { recordAudit } from "./audit-log";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { makeSureGone } from "./really-gone";
 
 const TABLE = "deleted_games";
 
@@ -63,30 +64,19 @@ export async function isGameDeletedOrThrow(
   return Boolean(data);
 }
 
-/** Richer listing for the admin restore page — includes timestamps. */
-export async function fetchDeletedGameRecords(
-  client: SupabaseClient,
-): Promise<DeletedGameRecord[]> {
-  try {
-    const { data, error } = await client
-      .from(TABLE)
-      .select("game_id, deleted_at, deleted_by, reason")
-      .order("deleted_at", { ascending: false });
-    if (error || !data) return [];
-    return data.map((r: {
-      game_id: string;
-      deleted_at: string;
-      deleted_by: string | null;
-      reason: string | null;
-    }) => ({
-      gameId: r.game_id,
-      deletedAt: r.deleted_at,
-      deletedBy: r.deleted_by,
-      reason: r.reason,
-    }));
-  } catch {
-    return [];
-  }
+/** Richer listing for the admin restore page, with times. Throws if it can't be read, so that isn't shown as "none". */
+export async function fetchDeletedGameRecords(client: SupabaseClient): Promise<DeletedGameRecord[]> {
+  const { data, error } = await client
+    .from(TABLE)
+    .select("game_id, deleted_at, deleted_by, reason")
+    .order("deleted_at", { ascending: false });
+  if (error) throw new Error(`deleted games read: ${error.message}`);
+  return (data ?? []).map((r: { game_id: string; deleted_at: string; deleted_by: string | null; reason: string | null }) => ({
+    gameId: r.game_id,
+    deletedAt: r.deleted_at,
+    deletedBy: r.deleted_by,
+    reason: r.reason,
+  }));
 }
 
 export async function softDeleteGame(
@@ -100,7 +90,8 @@ export async function softDeleteGame(
     deleted_by: user?.id ?? null,
     reason: reason ?? null,
   });
-  if (error) throw error;
+  // 23505: another phone got there first, which is what was wanted.
+  if (error && error.code !== "23505") throw error;
   await refreshSharedDataSafely();
   // Best-effort audit. Fire-and-forget so a slow audit insert doesn't
   // delay the UI update.
@@ -109,8 +100,9 @@ export async function softDeleteGame(
 
 export async function restoreGame(gameId: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
-  const { error } = await sb.from(TABLE).delete().eq("game_id", gameId);
+  const { data: removed, error } = await sb.from(TABLE).delete().eq("game_id", gameId).select("game_id");
   if (error) throw error;
+  await makeSureGone(removed, () => sb.from(TABLE).select("game_id").eq("game_id", gameId));
   await refreshSharedDataSafely();
   void recordAudit("game", gameId, "restore");
 }
