@@ -34,7 +34,7 @@ const STUB: Record<ConsoleTone, string> = {
 /** One solid button per card. Green means "do this"; red is only ever a live game. */
 const CTA = {
   go: "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
-  live: "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
+  live: "bg-red-600 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
   quiet: "border border-white/25 bg-[#141921]/90 text-white/90 group-hover:border-white/40",
 };
 

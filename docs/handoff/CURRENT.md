@@ -32,7 +32,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
 - **For the second session** (a reminder is set for 04:13 on 24 December): more bug hunting in older parts, polish on a phone, then
   anything left in `../poker-mobile/FEATURE-GAPS.md` that needs no database change and wasn't passed on.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
-- **Pictures for Toby:** `../ui-pictures/` 7 to 14 (real names, so keep them out of the project).
+- **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
 
 **Points nights (2.12.218), built 24 December, not pushed.** They live in their own table, `points_nights`
 (`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
@@ -61,6 +61,13 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
   share a card, but each night is ticked under the name saved on it. It sends one "Results are in" alert at most.
 - The weekly payment reminder opens Me when more than one night is owed; the host's vote reminder skips people who've said no to every
   date. Admin, Pay winners and Add a player are out of capitals.
+- Side bets: the winner is one tap on a photo. Chip values are one line per chip, and the chip is the colour picker. Typing boxes are
+  16px everywhere, because an iPhone zooms in on anything smaller. The new game page is in plain words.
+- **All the server routes that take money, votes, invites and sign-ups were read through on 24 December.** The two reminder fixes
+  above came out of it; nothing else did. `share/*`, `calendar.ics` and `tv/*` weren't read again.
+- **Joining with `table-tools`** will clash in five files: `LiveGameBootstrap.tsx`, `useBlindScheduleTimer.ts`, `GameSummaryFooter.tsx`,
+  `create/page.tsx` and `live-game-store.ts`.
+- **The unpushed commits were scanned for anything private** (24 December, 03:37): clean, and `origin/main` hasn't moved.
 - A night's page: jobs left first (`AfterGameChecklist`), a story with faces, private notes below the results.
 - Polls: a night's pop-up shows seats up to the number needed, and no longer offers a vote once the night's gone.
 - `ChipMismatchSheet` only shares out the gap now; its old "Who's wrong?" half was never opened since the count-up replaced it.
