@@ -7,6 +7,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "lucide-react";
+import NumberBox from "@/components/NumberBox";
 import SetupStep from "@/app/games/create/_components/SetupStep";
 import { formatMoney } from "@/lib/money";
 import { MAX_LEVELS, roundBlind, type BlindLevel } from "@/lib/blind-schedule";
@@ -140,13 +141,11 @@ export default function BlindScheduleEditor({
                 <label htmlFor="schedule-cap" className="block text-xs font-bold text-white/60 mb-1">
                   Cap big blind at (£)
                 </label>
-                <input
+                <NumberBox
                   id="schedule-cap"
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  money
                   value={capBb}
-                  onChange={(e) => onCapBb(parseFloat(e.target.value) || 0)}
+                  onChange={onCapBb}
                   className={`${numInput} py-2 text-base focus:border-cyan-400 focus:ring-cyan-400`}
                 />
               </div>
@@ -194,30 +193,27 @@ export default function BlindScheduleEditor({
                           </span>
                         ) : (
                           <>
-                            <input
-                              type="number"
-                              step="0.01"
+                            <NumberBox
+                              money
                               aria-label={`Level ${label} small blind`}
                               value={l.sb}
-                              onChange={(e) => updateRow(i, { sb: parseFloat(e.target.value) || 0 })}
+                              onChange={(sb) => updateRow(i, { sb })}
                               className={`${numInput} focus:border-cyan-400 focus:ring-cyan-400`}
                             />
-                            <input
-                              type="number"
-                              step="0.01"
+                            <NumberBox
+                              money
                               aria-label={`Level ${label} big blind`}
                               value={l.bb}
-                              onChange={(e) => updateRow(i, { bb: parseFloat(e.target.value) || 0 })}
+                              onChange={(bb) => updateRow(i, { bb })}
                               className={`${numInput} focus:border-cyan-400 focus:ring-cyan-400`}
                             />
                           </>
                         )}
-                        <input
-                          type="number"
+                        <NumberBox
                           min={1}
                           aria-label={l.isBreak ? "Break minutes" : `Level ${label} minutes`}
                           value={l.minutes}
-                          onChange={(e) => updateRow(i, { minutes: parseInt(e.target.value, 10) || 0 })}
+                          onChange={(minutes) => updateRow(i, { minutes })}
                           className={`${numInput} focus:border-yellow-400 focus:ring-yellow-400`}
                         />
                         <button

@@ -8,7 +8,7 @@
 // here just renders its card and calls the setter/handler it's given,
 // same as before.
 
-import { useState } from "react";
+import NumberBox from "@/components/NumberBox";
 import { BookmarkPlus, CircleDollarSign, Coins, MapPin, Timer, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -63,27 +63,6 @@ export function VenueStep({
   );
 }
 
-/** Shows pennies ("0.10") until it's being typed in, then exactly what's typed. */
-function BlindBox({ id, value, onChange }: { id: string; value: number; onChange: (v: number) => void }) {
-  const [typing, setTyping] = useState<string | null>(null);
-  return (
-    <input
-      id={id}
-      type="number"
-      inputMode="decimal"
-      min="0"
-      step="0.01"
-      value={typing ?? value.toFixed(2)}
-      onChange={(e) => {
-        setTyping(e.target.value);
-        onChange(Math.max(0, parseFloat(e.target.value) || 0));
-      }}
-      onBlur={() => setTyping(null)}
-      className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
-    />
-  );
-}
-
 export function BlindsStep({
   smallBlind,
   bigBlind,
@@ -116,12 +95,24 @@ export function BlindsStep({
       <div className="flex items-end gap-2">
         <div className="flex-1 min-w-0">
           <label htmlFor="create-game-sb" className={LABEL}>Small blind (£)</label>
-          <BlindBox id="create-game-sb" value={smallBlind} onChange={setSmallBlind} />
+          <NumberBox
+            id="create-game-sb"
+            money
+            value={smallBlind}
+            onChange={setSmallBlind}
+            className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
+          />
         </div>
         <span aria-hidden className="pb-2 font-mono text-lg font-black text-cyan-400/40">/</span>
         <div className="flex-1 min-w-0">
           <label htmlFor="create-game-bb" className={LABEL}>Big blind (£)</label>
-          <BlindBox id="create-game-bb" value={bigBlind} onChange={setBigBlind} />
+          <NumberBox
+            id="create-game-bb"
+            money
+            value={bigBlind}
+            onChange={setBigBlind}
+            className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
+          />
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -218,18 +209,17 @@ export function TimerStep({
   return (
     <SetupStep step={4} title="Blind timer" icon={Timer} accent="yellow" ready={blindTimer > 0}>
       <label htmlFor="create-game-blind-timer" className={LABEL}>
-        Increase every (mins)
+        Blinds go up every
       </label>
       <div className="relative">
-        <input
+        <NumberBox
           id="create-game-blind-timer"
-          type="number"
           value={blindTimer}
-          onChange={(e) => setBlindTimer(Number(e.target.value))}
+          onChange={setBlindTimer}
           className={`${FIELD} pr-14 focus:border-yellow-400 focus:ring-yellow-400`}
         />
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-yellow-400/50 font-bold text-xs tracking-widest">
-          MINS
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-yellow-400/60">
+          mins
         </span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -268,18 +258,15 @@ export function BuyInStep({
   return (
     <SetupStep step={5} title="Buy-in" icon={Coins} accent="green" ready={defaultBuyIn >= 0}>
       <label htmlFor="create-game-default-buyin" className={LABEL}>
-        Pre-fill every player with (£)
+        Everyone starts with
       </label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39FF14]/50 font-bold text-sm">£</span>
-        <input
+        <NumberBox
           id="create-game-default-buyin"
-          type="number"
-          min={0}
-          step="0.01"
-          value={defaultBuyIn === 0 ? "" : defaultBuyIn}
-          onChange={(e) => setDefaultBuyIn(parseFloat(e.target.value) || 0)}
-          placeholder="0"
+          money
+          value={defaultBuyIn}
+          onChange={setDefaultBuyIn}
           className={`${FIELD} pl-7 focus:border-[#39FF14] focus:ring-[#39FF14]`}
         />
       </div>
