@@ -123,7 +123,7 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
 - **Fixed on the way:** with no signal, New night only listed people with a login. It now keeps everyone who's played.
 - **Checked:** 1,764 tests, types, lint, build. On the private copy: every host page as another group's host, its player, Toby and nobody; a whole night, a TV and a
   no-signal night in the second group; the usual checks in Toby's. **Not checked:** the real test database with the site, live updates under the new rules, a real phone.
-- **Left:** (1) links inside alerts (always the short address), timed jobs one group at a time, the calendar feed (step 7); (2) photo folders per group; (3) taking the
+- **Left:** (1) step 7, now done, see its section; (2) photo folders per group; (3) taking the
   default off `group_id` and `p_group`. Leave `tv_screens` out: a waiting TV belongs to nobody. **Waits for new screens (designs first):** invites, sign-up, answering for
   someone with no login, scanning a TV when you host more than one group.
 
@@ -167,7 +167,7 @@ after the other four, before any `groups` code ships. It's on the test database 
   hands with debts still open (Owed, Pay winners, Me, Home, profile, a night's page, Admin). On the test database: only that group's nights get names, another
   group's member is refused, editing a night keeps its name, and the undo works and refuses once there are names. **Not checked:** the site against the real test
   database, a real phone.
-- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
+- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in for each group came in step 7.
   Bank holidays outside the UK. Currencies whose sign goes after the number.
 
 ## Groups, step 6: start, join, switch and leave (built, NOT on the live database, on the `groups` branch only)
@@ -187,7 +187,26 @@ before any `groups` code ships. It's on the test database only, with its undo in
 - **Checked:** 1,811 tests, types, lint, a build, and every screen in a browser at 412, 375 and 320 against pretend databases, plus the older group checks.
 - **Not checked:** the site against the real test database (it needs that project's secret key, which only Toby copies in), a real phone, alerts, the Android scanner.
 - **Joining it to `main`:** five files clash, all WhatsApp pictures from 2.12.222: `api/share/poll-poster`, `poll`, `game-poster/[id]`, `game/[id]`, `podium/[year]`.
-- **Next is step 7, and it needs Toby's yes:** the timed jobs, alert links and calendar feed for each group. Then step 8, trying to break it.
+
+## Groups, step 7: jobs, alerts and calendars (built, NOT live, on the `groups` branch only)
+
+On Toby's "Go for it", 24 December. Finished at `94aa53b` on `groups` (not pushed, not merged). `20270105_groups_calendars.sql` goes on seventh, after
+`20270104_groups_screens.sql`. It's on the test database only, with its undo in `supabase/undo/`.
+
+- **Jobs:** `src/lib/groups/every.ts` runs a job once per group with that group's own client, Toby's first. One failing doesn't stop the rest. Closed groups are skipped.
+  Toby's failure alert has his own group's details, and only a count for others ("1 other group had a problem"). The outside webhook only ever gets Toby's group.
+- **Alerts:** `src/lib/groups/alerts.ts` puts the group's address on links and keeps two groups' alerts from replacing each other. Only people in two or more groups see
+  the group's name in the title. `alertHosts` in `admin-alert.ts` is for a group's own hosts; `alertAdmins` is still the app's owner.
+- **Calendar:** `/api/calendar.ics` is the same open feed as ever for Toby's group. Other groups' members are sent to `/api/calendar/<key>.ics`, one each, which stops
+  when they leave. The keys are secrets: they're left out of backups on purpose.
+- **Backups** now include `groups` and `group_members`. The weekly file covers every group, for putting things back, so Toby could open it and see others' nights.
+- **Tests:** `src/lib/groups/every.test.ts` runs the real jobs for two groups that share a member. Breaking the code on purpose six ways made it fail each time.
+- **Checked:** 1,831 tests, types, lint, a build, the calendar at 412, 375 and 320, the three daily jobs as dry runs, the older group checks, and the test database's own
+  break-in checks (same results as before: nobody gets in).
+- **Not checked:** a real alert on a real phone, a real calendar app, the site against the real test database (needs its secret key, which only Toby copies in),
+  the two database timers calling the site.
+- **For step 8:** `checks.cross_over()` still shows a host can point their own nights' `member_id` at somebody in another group ("DONE 9", there since step 4).
+- **Next is step 8, and it needs Toby's yes:** trying to break it.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
