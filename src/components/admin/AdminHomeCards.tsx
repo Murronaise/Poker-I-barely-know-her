@@ -218,7 +218,7 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
 
 const CRON_JOBS: { job: string; label: string }[] = [
   { job: "poll-housekeeping", label: "Locking in nights, and reminders" },
-  { job: "settlement-reminders", label: "Settlement reminders" },
+  { job: "settlement-reminders", label: "Payment reminders" },
   { job: "weekly-backup", label: "Weekly backup" },
 ];
 

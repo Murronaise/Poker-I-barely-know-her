@@ -201,9 +201,9 @@ function PlayingRow({
           className={`${CHIP_BTN} min-h-11 shrink-0 gap-1 px-3 text-sm`}
         >
           {/* Narrow phones: "+£25", so the name still fits. */}
-          <span className="max-[374px]:hidden">Rebuy</span>
+          <span className="max-[399px]:hidden">Rebuy</span>
           <span>
-            <span className="min-[375px]:hidden">+</span>
+            <span className="min-[400px]:hidden">+</span>
             {short(usual)}
           </span>
         </button>

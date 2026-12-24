@@ -175,7 +175,7 @@ export default function CountUpSheet({
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduceMotion ? 0 : Math.min(i, 8) * 0.03 }}
-                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
+                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 max-[339px]:gap-x-1.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
                   bust ? "before:bg-red-500/70" : blank ? "before:bg-cyan-400/80" : "before:bg-[#39FF14]/80"
                 }`}
               >
@@ -190,7 +190,7 @@ export default function CountUpSheet({
                     <span className={`text-base font-bold truncate ${bust ? "text-white/65" : ""}`}>{p.name}</span>
                     {p.guest && <GuestBadge />}
                   </p>
-                  <p className="text-xs text-white/60 tabular-nums">{formatMoney(p.buyIn)} in</p>
+                  <p className="text-xs text-white/60 tabular-nums whitespace-nowrap">{formatMoney(p.buyIn)} in</p>
                 </div>
 
                 {bust ? (
@@ -212,12 +212,12 @@ export default function CountUpSheet({
                         type="button"
                         onClick={() => handlers.bustPlayer(p.name)}
                         aria-label={`Mark ${p.name} as bust`}
-                        className="shrink-0 min-h-11 px-3 rounded-lg border border-white/10 bg-black/30 text-sm font-bold text-white/65 hover:text-red-400 hover:border-red-500/30 active:bg-red-500/20 transition-colors"
+                        className="shrink-0 min-h-11 px-3 max-[339px]:px-2 rounded-lg border border-white/10 bg-black/30 text-sm font-bold text-white/65 hover:text-red-400 hover:border-red-500/30 active:bg-red-500/20 transition-colors"
                       >
                         Bust
                       </button>
                     )}
-                    <div className="relative w-24 shrink-0">
+                    <div className="relative w-24 max-[339px]:w-20 shrink-0">
                       <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55 pointer-events-none">
                         £
                       </span>

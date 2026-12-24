@@ -1590,7 +1590,8 @@ export default function LiveGameBoard({
               showTimerDetails ? "text-white" : "text-white/65"
             }`}
           >
-            {showTimerDetails ? "Hide" : "Show"} timer<span className="hidden sm:inline">&nbsp;& log</span>
+            {/* The smallest phones need the room for the clock itself. */}
+            <span className="max-[359px]:sr-only">{showTimerDetails ? "Hide" : "Show"}</span> timer<span className="hidden sm:inline">&nbsp;& log</span>
             <ChevronDown
               size={13}
               className={`transition-transform duration-300 ${showTimerDetails ? "rotate-180" : ""}`}
