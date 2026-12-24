@@ -14,6 +14,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Games", text: "A night's page opens with who won and how much, and Payments says who's paid instead of who owed." },
       { type: "improvement", category: "Live game", text: "When a night ends, the big screen and anyone watching on their phone see who won and by how much." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
+      { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },
       { type: "improvement", category: "Profile", text: "Anyone who hasn't played yet gets a seat waiting for them, instead of a page of zeros." },
       { type: "improvement", category: "What's New", text: "This page has been rewritten to be easier to read, and it opens faster. The latest news is already open, and older news loads when you ask for it." },

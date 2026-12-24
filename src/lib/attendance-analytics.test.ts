@@ -74,3 +74,12 @@ describe("attendanceSummary", () => {
     expect(attendanceSummary([])).toEqual({ games: 0, avgPlayers: 0 });
   });
 });
+
+describe("points nights", () => {
+  it("count as turning up", () => {
+    const pointsNight = { date: "2026-12-26T20:00:00Z", playedAt: "2026-12-26T20:00:00Z", players: [{ name: "Zed" }] };
+    const zed = (nights: Parameters<typeof playerAbsences>[0]) => playerAbsences(nights, ["Zed"], "2026-12-30").find((p) => p.name === "Zed");
+    expect(zed(GAMES)?.lastPlayedKey ?? null).toBeNull();
+    expect(zed([...GAMES, pointsNight])).toMatchObject({ lastPlayedKey: "2026-12-26", weeksAgo: 0 });
+  });
+});

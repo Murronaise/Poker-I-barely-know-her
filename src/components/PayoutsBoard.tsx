@@ -31,6 +31,7 @@ export type PayoutItem = {
 };
 
 type Props = {
+  avatarMap: Record<string, string>;
   items: PayoutItem[];
   /** Lower-cased roster name → that winner's payment handles. */
   handles: Record<string, PaymentHandles>;
@@ -47,7 +48,7 @@ type Props = {
 
 const itemKey = (i: PayoutItem) => `${i.gameId}:${i.playerName.toLowerCase()}`;
 
-export default function PayoutsBoard({ items, handles, debts, scopeGameId, singleGame, allGamesHref }: Props) {
+export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGameId, singleGame, allGamesHref }: Props) {
   const [paid, setPaid] = useState<Set<string>>(
     () => new Set(items.filter((i) => i.paid).map(itemKey)),
   );
@@ -189,7 +190,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Payout ledger</span>
+          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Paid out so far</span>
           <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#39FF14]/80">Clear</span>
         </div>
         <div className="p-8 text-center">
@@ -208,7 +209,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
       {/* Progress */}
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Payout ledger</span>
+          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Paid out so far</span>
           <span className="font-mono text-xs font-bold tabular-nums text-[#39FF14]/80">{pct}% marked paid</span>
         </div>
         <div className="p-4 md:p-5">
@@ -285,7 +286,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
               }`}
             />
             <div className="flex items-center gap-3">
-              <PlayerAvatar name={g.name} size={40} className="rounded-full border border-white/10 shrink-0" />
+              <PlayerAvatar name={g.name} avatarUrl={avatarMap[g.name]} size={40} className="rounded-full border border-white/10 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-base md:text-lg font-black truncate">{g.name}</p>
                 <p className="text-xs text-white/55">
@@ -408,7 +409,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
             )}
 
             <p className="mt-4 mb-1.5 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/50">
-              <span>Per game</span>
+              <span>Night by night</span>
               <span className="h-px flex-1 bg-gradient-to-r from-[#39FF14]/25 to-transparent" aria-hidden="true" />
             </p>
             <ul className="flex flex-col gap-1.5">

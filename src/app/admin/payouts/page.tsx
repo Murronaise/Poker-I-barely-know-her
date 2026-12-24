@@ -14,6 +14,8 @@ import { formatGameDateShort } from "@/lib/push-sends";
 import type { NettingDebt } from "@/lib/payout-netting";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
+import { formatGameDate } from "@/lib/format";
+import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import PayoutsBoard, { type PayoutItem } from "@/components/PayoutsBoard";
 
@@ -29,7 +31,8 @@ export default async function PayoutsPage({
   if (!(await isAdminDb(sb, user?.email))) redirect("/");
 
   const { game: gameParam } = await searchParams;
-  const [allGames, settlements] = await Promise.all([
+  const [avatarMap, allGames, settlements] = await Promise.all([
+    getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
   ]);
@@ -56,7 +59,7 @@ export default async function PayoutsPage({
       if (paid && !singleGame) return;
       items.push({
         gameId: g.id,
-        gameLabel: `${g.date} · ${g.location}`,
+        gameLabel: formatGameDate(g.date, { weekday: true }),
         playerName: p.name,
         pence: paid ? live : open,
         paid,
@@ -141,6 +144,7 @@ export default async function PayoutsPage({
 
         <PayoutsBoard
           items={items}
+          avatarMap={avatarMap}
           handles={handles}
           debts={debts}
           scopeGameId={singleGame?.id ?? null}

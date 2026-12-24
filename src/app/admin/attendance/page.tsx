@@ -11,6 +11,7 @@ import {
   monthlyTrend,
   playerAbsences,
   weekdayTurnout,
+  type NightPlayed,
 } from "@/lib/attendance-analytics";
 import BackLink from "@/components/BackLink";
 
@@ -45,7 +46,11 @@ export default async function AdminAttendancePage({
 
   const shared = await getSharedData();
   const aliases = aliasMapFromPairs(shared.aliasPairs);
-  const games = shared.statGames;
+  // Turning up for a points night counts as turning up.
+  const games: NightPlayed[] = [
+    ...shared.statGames,
+    ...shared.pointsNights.map((n) => ({ date: n.playedAt, playedAt: n.playedAt, players: n.players.filter((p) => !p.guest) })),
+  ];
   const todayKey = ukTodayKey();
 
   // Roster: everyone with an account or on the players list, plus anyone who
