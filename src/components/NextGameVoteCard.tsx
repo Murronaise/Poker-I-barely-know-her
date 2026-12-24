@@ -187,7 +187,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         ? `${yes} in`
         : "Nobody's said yes yet"
       : !leader
-        ? "No votes yet. Be the first."
+        ? "Nobody's in yet. Be the first."
         : night
           ? `${yes} in so far`
           : `${yes} in for each`;

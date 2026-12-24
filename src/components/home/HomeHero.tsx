@@ -183,7 +183,7 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
             ? `${nameNights(nights, { weekday: "short", joiner: "or" })}?`
             : `${nameNights(nights)}'s in front`
       }
-      detail={!leader ? "No votes yet. Be the first." : tied ? `${leader.yes} in for each` : whosIn(leader.voters, leader.yes)}
+      detail={!leader ? "Nobody's in yet. Be the first." : tied ? `${leader.yes} in for each` : whosIn(leader.voters, leader.yes)}
       voters={leader?.voters}
       href="/games/poll"
       cta={next.voted ? "See the votes" : "Pick your nights"}

@@ -37,7 +37,7 @@ function NightButton({
   const iAmIn = myVote === "yes";
   const label = [
     date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-    yes > 0 ? `${yes} in` : "no votes",
+    yes > 0 ? `${yes} in` : "nobody in yet",
     myVote === "yes" ? "you're in" : myVote === "maybe" ? "you said maybe" : myVote === "no" ? "you said no" : "you haven't voted",
     isConfirmed && "confirmed",
     option.is_bank_holiday && "bank holiday weekend",
@@ -83,7 +83,7 @@ function NightButton({
         aria-hidden="true"
         className={`text-xs font-black leading-tight ${iAmIn ? "text-black/75" : yes > 0 ? "text-[#39FF14]" : "text-white/55"}`}
       >
-        {yes > 0 ? `${yes} in` : "No votes"}
+        {yes > 0 ? `${yes} in` : "None in"}
       </span>
       {myVote && (
         <span aria-hidden="true" className="mt-0.5 text-xs font-bold leading-tight">
