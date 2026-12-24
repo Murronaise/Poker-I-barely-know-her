@@ -8,6 +8,7 @@
 // Renders nothing when the player is all-square or has no history — we
 // don't want a "£0 outstanding" stub cluttering profiles for new accounts.
 
+import { bankerHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -23,7 +24,6 @@ import {
 import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
-import { ADMIN_PLAYER } from "@/lib/local-store";
 import { Coins, Receipt } from "lucide-react";
 
 export default function PlayerOutstandingBalance({
@@ -85,7 +85,7 @@ export default function PlayerOutstandingBalance({
   // Suppress the tile entirely for the admin profile (no outstanding to
   // surface — they're the hub) and for genuinely-clean players. Loading
   // and zero-balance both return nothing so the layout doesn't jump.
-  if (playerName.toLowerCase() === ADMIN_PLAYER.toLowerCase()) return null;
+  if (playerName.toLowerCase() === bankerHere().toLowerCase()) return null;
   if (!haveProps && failed) {
     return (
       <LoadErrorNotice
@@ -120,7 +120,7 @@ export default function PlayerOutstandingBalance({
         </p>
       </div>
       <p className="mt-2 text-[15px] leading-snug text-white/70">
-        {owesAdmin ? `${entry.displayName} owes ${ADMIN_PLAYER}` : `${ADMIN_PLAYER} owes ${entry.displayName}`} this
+        {owesAdmin ? `${entry.displayName} owes ${bankerHere()}` : `${bankerHere()} owes ${entry.displayName}`} this
         {entry.unsettled.length === 1 ? " for one night." : `, with all ${entry.unsettled.length} nights added up.`}
       </p>
 

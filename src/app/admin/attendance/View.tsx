@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { CalendarDays, Moon, TrendingUp, UserX, Users } from "lucide-react";
 import { getSharedData } from "@/lib/shared-data";
@@ -33,6 +34,7 @@ export default async function View({ groupId, searchParams }: {
   groupId: string;
   searchParams: Promise<{ weeks?: string }>;
 }) {
+  await drawForGroup(groupId);
   await hostPage(groupId, "/admin/attendance");
 
   const { weeks: weeksParam } = await searchParams;

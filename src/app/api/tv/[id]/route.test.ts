@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { GET } from "./route";
 
 const db = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
+vi.mock("@/lib/groups/settings-db", async () => ({ loadGroupSettings: async () => (await import("@/lib/groups/settings")).THE_USUAL }));
 vi.mock("@/lib/tv-token", () => ({ verifyTvToken: (_: string, key: string | null) => key === "right" }));
 vi.mock("@/lib/supabase/service", () => ({
   createSupabaseServiceClient: () => ({

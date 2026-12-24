@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { planPayoutNetting, type NettingDebt } from "./payout-netting";
 import { computeLedger, settlementsByGame } from "./ledger";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
-import { ADMIN_PLAYER } from "./local-store";
+import { THE_USUAL } from "./groups/settings";
+
+const ADMIN_PLAYER = THE_USUAL.banker;
 
 const debt = (gameId: string, owedPence: number): NettingDebt => ({ gameId, date: gameId, owedPence });
 

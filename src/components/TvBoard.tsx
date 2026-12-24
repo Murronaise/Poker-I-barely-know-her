@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "lucide-react";
@@ -555,7 +556,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                       <Skull className={`h-[min(2.4vw,4vh)] w-[min(2.4vw,4vh)] shrink-0 ${color}`} />
                     ) : (
                       <span aria-hidden className={`shrink-0 w-[2ch] text-center font-black text-[min(2.4vw,4vh)] ${color}`}>
-                        {ev.type === "rebuy" ? "+" : ev.type === "buyin" || ev.type === "join" ? "£" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "hand" ? "★" : "·"}
+                        {ev.type === "rebuy" ? "+" : ev.type === "buyin" || ev.type === "join" ? symbolHere() : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "hand" ? "★" : "·"}
                       </span>
                     )}
                     <p className={`flex-1 min-w-0 line-clamp-2 leading-tight font-bold text-[min(2vw,3.4vh)] ${newest ? "text-white" : "text-white/70"}`}>

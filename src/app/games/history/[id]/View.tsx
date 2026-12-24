@@ -1,3 +1,5 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
+import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
 import { notFound } from "next/navigation";
 import {
   Clock,
@@ -28,7 +30,6 @@ import { fetchGameReactions } from "@/lib/game-reactions-db";
 import { posterVersion } from "@/lib/poster-version";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
 import { computeStackTimeline } from "@/lib/stack-timeline";
-import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { lookupIsAdmin } from "@/lib/auth";
 import { getSignedInUser } from "@/lib/supabase/current-user";
@@ -56,6 +57,7 @@ export default async function HistoricalGamePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await drawForGroup(groupId);
   const { id } = await params;
   // ?tab=payments (the link in the WhatsApp results caption) opens the
   // Payments tab directly. Read here so the client needs no useSearchParams.
@@ -189,8 +191,8 @@ export default async function HistoricalGamePage({
   const totalFood = game.players.reduce((s, p) => s + p.food, 0);
 
   // Admin-collects-all settlement (see AGENTS.md "Settlement Flow"):
-  //   - Poker portion (cashOut − buyIn) routes through ADMIN_PLAYER.
-  //   - Food portion routes through FOOD_PAYER.
+  //   - Poker portion (cashOut − buyIn) routes through bankerHere.
+  //   - Food portion routes through foodPayerHere.
   // When the two are the same person (today's default), every non-admin
   // player has a single combined transaction. When they differ, we still
   // render one row per player but the receiver text reflects the food
@@ -199,8 +201,8 @@ export default async function HistoricalGamePage({
   // The admin themselves is excluded — they can't owe themselves. Their
   // own poker performance and their food share are absorbed into the
   // admin pot at reconciliation time.
-  const adminLower = ADMIN_PLAYER.toLowerCase();
-  const foodPayerLower = FOOD_PAYER.toLowerCase();
+  const adminLower = bankerHere().toLowerCase();
+  const foodPayerLower = foodPayerHere().toLowerCase();
   // Guests have no account: they never get a payment line (the host settles
   // with them in person; the standings tab says so).
   const nonAdminPlayers = registeredPlayers.filter(
@@ -245,7 +247,7 @@ export default async function HistoricalGamePage({
     .sort((a, b) => a.net - b.net)
     .map((p) => ({
       from: p.name,
-      to: ADMIN_PLAYER,
+      to: bankerHere(),
       pence: Math.abs(Math.round(p.net * 100)),
       buyInPence: Math.round(p.buyIn * 100),
       cashOutPence: Math.round(p.cashOut * 100),
@@ -257,7 +259,7 @@ export default async function HistoricalGamePage({
     .sort((a, b) => b.net - a.net)
     .map((p) => ({
       to: p.name,
-      from: ADMIN_PLAYER,
+      from: bankerHere(),
       pence: Math.round(p.net * 100),
       buyInPence: Math.round(p.buyIn * 100),
       cashOutPence: Math.round(p.cashOut * 100),

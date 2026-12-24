@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -600,7 +601,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               {events.map((ev, i) => {
                 const color = eventColor(ev.type);
                 const icon =
-                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? "£" : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : ev.type === "hand" ? "★" : "·";
+                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? symbolHere() : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : ev.type === "hand" ? "★" : "·";
                 const ts = Date.parse(ev.ts);
                 const newest = i === 0;
                 return (

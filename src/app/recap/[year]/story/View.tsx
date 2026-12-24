@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RecapStoryPlayer from "@/components/recap-story/RecapStoryPlayer";
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function RecapStoryPage({ params, groupId }: Props & { groupId: string }) {
+  await drawForGroup(groupId);
   const { year: yearParam } = await params;
   const year = /^\d{4}$/.test(yearParam) ? Number(yearParam) : NaN;
   if (!(year >= 2000 && year <= 2100)) notFound();

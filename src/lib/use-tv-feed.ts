@@ -6,6 +6,7 @@
 // Without a key the page uses the normal signed-in feed
 // (useLiveGameFeed) instead.
 
+import { settingsAre, THE_USUAL, type CurrencyCode } from "@/lib/groups/settings";
 import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useState } from "react";
 import { isLiveGameSnapshot, migrateLiveGameSnapshot } from "./live-game-store";
@@ -18,6 +19,7 @@ const POLL_MS = 2000;
 const IDLE_POLL_MS = 60_000;
 
 type ApiBody = {
+  currency?: CurrencyCode;
   status?: string;
   row?: { id?: string; updatedAtMs?: number; state?: unknown };
 };
@@ -53,6 +55,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
         if (body.status === "live" && body.row && isLiveGameSnapshot(body.row.state)) {
           const updatedAtMs = Number(body.row.updatedAtMs) || 0;
           haveRow = true;
+          if (body.currency) settingsAre("this page", { ...THE_USUAL, currency: body.currency });
           nextPollMs = POLL_MS;
           setFeed({
             status: "live",

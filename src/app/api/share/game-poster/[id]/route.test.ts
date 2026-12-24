@@ -25,6 +25,8 @@ vi.mock("@/lib/og-data", () => ({
 vi.mock("@/lib/game-events-db", () => ({ fetchGameEventLog: async () => seen.events }));
 vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 
+vi.mock("@/lib/groups/settings-db", async () => ({ loadGroupSettings: async () => (await import("@/lib/groups/settings")).THE_USUAL }));
+
 import { GET } from "./route";
 
 const draw = (query = "") => GET(new Request(`http://localhost/api/share/game-poster/g${query}`), { params: Promise.resolve({ id: "g" }) });

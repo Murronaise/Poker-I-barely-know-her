@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMyDataCsv, MY_DATA_HEADERS, POINTS_HEADERS, type MyPaymentRecord } from "./my-data-export";
+import { buildMyDataCsv, myDataHeaders, POINTS_HEADERS, type MyPaymentRecord } from "./my-data-export";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 
 const game = (id: string, playedAt: string, players: HistoricalPlayer[]): HistoricalGame => ({
@@ -27,7 +27,7 @@ describe("buildMyDataCsv", () => {
 
   it("writes only the caller's games, newest first, with the header first", () => {
     const out = lines(buildMyDataCsv({ games, keys: ["sam"], payments: [] }));
-    expect(out[0]).toBe(MY_DATA_HEADERS.join(","));
+    expect(out[0]).toBe(myDataHeaders().join(","));
     expect(out).toHaveLength(3); // header + two of Sam's games
     expect(cells(out[1])[0]).toBe("2026-11-15");
     expect(cells(out[2])[0]).toBe("2026-11-01");
@@ -76,7 +76,7 @@ describe("buildMyDataCsv", () => {
     });
     const pointsNights = [night("p1", "2026-11-08T19:30:00Z", false), night("p2", "2026-11-09T19:30:00Z", true)];
     const out = lines(buildMyDataCsv({ games, keys: ["sam"], payments: [], pointsNights }));
-    expect(out[0]).toBe([...MY_DATA_HEADERS, ...POINTS_HEADERS].join(","));
+    expect(out[0]).toBe([...myDataHeaders(), ...POINTS_HEADERS].join(","));
     expect(out.slice(1).map((l) => cells(l)[0])).toEqual(["2026-11-15", "2026-11-08", "2026-11-01"]);
     expect(out[2]).toContain("no money");
     expect(out[2].endsWith(",2 of 3,2")).toBe(true);
@@ -90,6 +90,6 @@ describe("buildMyDataCsv", () => {
 
   it("returns just the header when the account has no games", () => {
     const out = lines(buildMyDataCsv({ games, keys: ["nobody"], payments: [] }));
-    expect(out).toEqual([MY_DATA_HEADERS.join(",")]);
+    expect(out).toEqual([myDataHeaders().join(",")]);
   });
 });

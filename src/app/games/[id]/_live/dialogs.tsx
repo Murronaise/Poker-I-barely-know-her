@@ -1,3 +1,4 @@
+import { symbolHere } from "@/lib/groups/settings";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -112,7 +113,7 @@ export function AdvanceLevelDialog({
       <div className="space-y-5">
         <div className="flex gap-3">
           <div className="flex-1">
-            <label htmlFor="config-sb" className={fieldLabel}>Small blind (£)</label>
+            <label htmlFor="config-sb" className={fieldLabel}>Small blind ({symbolHere()})</label>
             <input
               id="config-sb"
               type="text"
@@ -124,7 +125,7 @@ export function AdvanceLevelDialog({
             />
           </div>
           <div className="flex-1">
-            <label htmlFor="config-bb" className={fieldLabel}>Big blind (£)</label>
+            <label htmlFor="config-bb" className={fieldLabel}>Big blind ({symbolHere()})</label>
             <input
               id="config-bb"
               type="text"
@@ -285,7 +286,7 @@ export function AddPlayerDialog({
           </div>
 
           <div>
-            <label htmlFor="add-player-buyin" className={fieldLabel}>Buy-in (£)</label>
+            <label htmlFor="add-player-buyin" className={fieldLabel}>Buy-in ({symbolHere()})</label>
             <input
               id="add-player-buyin"
               type="text"

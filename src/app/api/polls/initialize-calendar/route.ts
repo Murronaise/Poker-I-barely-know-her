@@ -2,7 +2,7 @@
 //
 // Initializes the yearly calendar for the given year.
 // Creates a single "Yearly Calendar" poll in the database and pre-populates
-// every Friday, Saturday and night before a bank holiday as poll options
+// every one of the group's nights and night before a bank holiday as poll options
 // (src/lib/calendar-nights.ts). The daily cron adds any that turn up later.
 //
 // Auth: requires a signed-in admin.
@@ -12,6 +12,7 @@ import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
 import { requireHost } from "@/lib/groups/who";
 import { loadBankHolidays } from "@/lib/bank-holidays";
+import { settingsHere } from "@/lib/groups/settings";
 import { calendarNights } from "@/lib/calendar-nights";
 import { NIGHT_START_TIME } from "@/lib/calendar-top-up";
 import { insertYearlyCalendarPoll } from "@/lib/yearly-calendar-poll";
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
   // Without the bank holidays the nights before them would be silently missing
   // from the year, so fail before writing anything.
   const bankHolidays = await loadBankHolidays();
-  if (bankHolidays.size === 0) {
+  if (bankHolidays.size === 0 && settingsHere().holidays !== "none") {
     return NextResponse.json(
       { ok: false, error: "couldn't load UK bank holidays, try again shortly" },
       { status: 502 },

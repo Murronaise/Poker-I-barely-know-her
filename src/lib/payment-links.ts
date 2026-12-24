@@ -8,6 +8,7 @@
 // lets us add an amount parameter later without re-saving anyone's row.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { settingsHere } from "./groups/settings";
 
 export type PaymentProvider = "monzo" | "paypal";
 
@@ -78,7 +79,7 @@ export function buildPaymentLink(
   amountPence?: number,
 ): string | null {
   const cleaned = normaliseHandle(handle, provider);
-  if (!cleaned) return null;
+  if (!cleaned || !canUse(provider)) return null;
   const amount = amountPence && amountPence > 0 ? (amountPence / 100).toFixed(2) : null;
   switch (provider) {
     case "monzo":
@@ -87,9 +88,9 @@ export function buildPaymentLink(
         ? `https://monzo.me/${cleaned}/${amount}`
         : `https://monzo.me/${cleaned}`;
     case "paypal":
-      // PayPal.me requires a currency suffix; default to GBP for this app.
+      // PayPal.me requires a currency suffix.
       return amount
-        ? `https://paypal.me/${cleaned}/${amount}GBP`
+        ? `https://paypal.me/${cleaned}/${amount}${settingsHere().currency}`
         : `https://paypal.me/${cleaned}`;
   }
 }
@@ -99,10 +100,13 @@ export function whereToLook(via: unknown): string {
   return via === "monzo" || via === "paypal" ? ` Check your ${PROVIDER_LABEL[via]}.` : "";
 }
 
+/** Monzo links only take pounds. */
+export const canUse = (provider: PaymentProvider) => provider !== "monzo" || settingsHere().currency === "GBP";
+
 /** Provider keys present + valid in a handles object. */
 export function activeProviders(handles: PaymentHandles): PaymentProvider[] {
   const out: PaymentProvider[] = [];
-  if (normaliseHandle(handles.monzo, "monzo")) out.push("monzo");
+  if (canUse("monzo") && normaliseHandle(handles.monzo, "monzo")) out.push("monzo");
   if (normaliseHandle(handles.paypal, "paypal")) out.push("paypal");
   return out;
 }

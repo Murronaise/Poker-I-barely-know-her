@@ -13,14 +13,16 @@
 // in so users can scroll back through their own calendar to see when
 // past sessions happened.
 
+import { venueHere } from "@/lib/groups/settings";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { withGroup } from "@/lib/groups/now";
+import { GROUP_ONE } from "@/lib/groups/wall";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { fetchPushSendRefs } from "@/lib/push-sends";
 import { gameDateKey } from "@/lib/format";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { withGuests } from "@/lib/guests";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { foldIcsLine as foldLine } from "@/lib/ics-fold";
@@ -92,7 +94,9 @@ function unavailable(reason: string): NextResponse {
   });
 }
 
-export async function GET(): Promise<NextResponse> {
+export const GET = () => withGroup(GROUP_ONE, calendar);
+
+async function calendar(): Promise<NextResponse> {
   const sb = await createSupabaseServerClient();
 
   // Confirmed upcoming + recent polls. We pull the joined option for the
@@ -180,7 +184,7 @@ export async function GET(): Promise<NextResponse> {
     // which is out of scope here.
     lines.push("SEQUENCE:0");
     lines.push(foldLine(`SUMMARY:${icsEscape(summary)}`));
-    lines.push(foldLine(`LOCATION:${icsEscape(DEFAULT_VENUE)}`));
+    lines.push(foldLine(`LOCATION:${icsEscape(venueHere())}`));
     if (description) lines.push(foldLine(`DESCRIPTION:${icsEscape(description)}`));
     lines.push("END:VEVENT");
   }

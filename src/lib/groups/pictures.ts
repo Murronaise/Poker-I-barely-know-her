@@ -7,6 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "../supabase";
 import { GROUP_HEADER } from "./address";
+import { withGroup } from "./now";
 import { GROUP_ONE } from "./service";
 import { requireMember } from "./who";
 
@@ -15,7 +16,7 @@ type Draw<C> = (sb: SupabaseClient, req: Request, ctx: C, groupId: string) => Pr
 /** Wrap a picture's GET in this. `sb` only ever sees the one group. */
 export function groupPicture<C = unknown>(draw: Draw<C>) {
   return async (req: Request, ctx: C): Promise<Response> => {
-    if (!req.headers.has(GROUP_HEADER)) return draw(supabase, req, ctx, GROUP_ONE);
+    if (!req.headers.has(GROUP_HEADER)) return withGroup(GROUP_ONE, () => draw(supabase, req, ctx, GROUP_ONE));
     const who = await requireMember();
     if (who.no) return who.no;
     const drawn = await draw(who.sb, req, ctx, who.group.id);

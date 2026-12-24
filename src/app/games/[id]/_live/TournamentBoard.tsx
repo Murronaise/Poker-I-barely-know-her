@@ -5,6 +5,7 @@
 // them (src/lib/tournament.ts). It saves and syncs exactly like a cash game,
 // through the same LiveGameSyncController and the same `save_game`.
 
+import { venueHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "@/lib/groups/nav";
@@ -22,7 +23,6 @@ import { clearGameStoreCache } from "@/lib/game-store";
 import { isGameSaved, playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
 import { clearLiveGameId, clearLiveGameState, saveLiveGameState, type LiveGameSnapshot } from "@/lib/live-game-store";
 import type { LiveGameSyncController } from "@/lib/live-games-db";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { clearOfflineResumeGameId } from "@/lib/offline-resume";
 import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { posterVersion } from "@/lib/poster-version";
@@ -84,7 +84,7 @@ export default function TournamentBoard({
   const syncStatus = useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
   useWakeLock();
 
-  const venue = searchParams.get("venue") || restored?.meta?.venue || DEFAULT_VENUE;
+  const venue = searchParams.get("venue") || restored?.meta?.venue || venueHere();
   const isTest = restored ? restored.meta?.test === true : searchParams.get(TEST_GAME_PARAM) === "1";
   const [cup, setCup] = useState(setup);
   const [seats, setSeats] = useState<Seat[]>(() =>

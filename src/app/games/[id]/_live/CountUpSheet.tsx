@@ -11,6 +11,7 @@
 // A count a player has sent is only ever a pointer to the host's own recount
 // (ChipRequestsPanel). Toby's rule: their number doesn't count until his matches.
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -220,7 +221,7 @@ export default function CountUpSheet({
                     {/* Bust has gone once there's a figure, so the box takes its room. */}
                     <div className={`relative shrink-0 ${blank ? "w-24 max-[339px]:w-20" : "w-28"}`}>
                       <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55 pointer-events-none">
-                        £
+                        {symbolHere()}
                       </span>
                       <input
                         ref={(el) => {

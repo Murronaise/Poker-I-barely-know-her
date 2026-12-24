@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { Trophy, Sparkles } from "lucide-react";
@@ -89,7 +90,7 @@ export default function AwardsNight({
           const hero = i === 0;
           const { number, unit } = splitStat(a.stat);
           // "+£39.01 a night" is too long for one line. "6 nights" isn't.
-          const stacked = unit !== "" && number.includes("£");
+          const stacked = unit !== "" && number.includes(symbolHere());
           const longest = stacked ? number.length : a.stat.length;
           return (
             <motion.div key={a.id} variants={item} className={hero ? "sm:col-span-2" : ""}>

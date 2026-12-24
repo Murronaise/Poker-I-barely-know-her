@@ -3,6 +3,7 @@
 // How the tournament runs. The host says how long they've got and the app works
 // out the blinds; the rest is what it costs, buying back in and who gets paid.
 
+import { symbolHere } from "@/lib/groups/settings";
 import type { ReactNode } from "react";
 import { Trophy } from "lucide-react";
 import { formatMoney } from "@/lib/money";
@@ -69,7 +70,7 @@ function Pounds({ label, pence, onPence }: { label: string; pence: number; onPen
   return (
     <label className="flex min-h-12 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 focus-within:border-[#e2b95c]">
       <span className="flex-1 text-sm font-bold text-white/75">{label}</span>
-      <span className="text-base font-black text-white/60">£</span>
+      <span className="text-base font-black text-white/60">{symbolHere()}</span>
       <input
         inputMode="numeric"
         value={pence === 0 ? "" : String(pence / 100)}

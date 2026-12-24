@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useMemo, type CSSProperties } from "react";
 import type { HistoricalGame } from "@/lib/historical-games";
 import StatTile from "@/components/StatTile";
@@ -79,7 +80,7 @@ export default function HeadlineStats({ games, pointsDates, loaded, playersLoade
         label: "Biggest pot",
         caption: biggest ? biggest.date : "none yet",
         ready: loaded,
-        value: biggest ? formatCurrency(biggest.totalPot) : "£0.00",
+        value: biggest ? formatCurrency(biggest.totalPot) : `${symbolHere()}0.00`,
         picture: "summit" as const,
         hue: "orange" as const,
         href: biggest ? `/games/history/${biggest.id}` : "/games",

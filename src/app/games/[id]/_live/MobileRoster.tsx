@@ -11,6 +11,7 @@
 // The boxes are the table's own: same handlers, same state (see
 // PlayerRosterRows.tsx, which has the tablet and desktop version).
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Pizza, Undo2 } from "lucide-react";
@@ -108,7 +109,7 @@ function PlayingRow({
         {label}
       </span>
       <span className="relative">
-        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-white/55">£</span>
+        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-white/55">{symbolHere()}</span>
         <input
           type="text"
           inputMode="decimal"

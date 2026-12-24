@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import type { Metadata } from "next";
 import Link from "@/lib/groups/nav";
 import { notFound } from "next/navigation";
@@ -29,6 +30,7 @@ export default async function QuarterWrapPage({
   groupId: string;
   params: Promise<{ year: string; quarter: string }>;
 }) {
+  await drawForGroup(groupId);
   const { year: yearParam, quarter: quarterParam } = await params;
   const season = parseQuarterRouteParams(yearParam, quarterParam);
   if (!season) notFound();

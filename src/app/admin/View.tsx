@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { Suspense } from "react";
 import {
@@ -178,6 +179,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
 ];
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   const { sb, user } = await hostPage(groupId, "/admin");
   const itsTheFirst = groupId === GROUP_ONE;
   const owner = itsTheFirst && (await ownsTheApp(user.id));

@@ -4,6 +4,7 @@
 // PollsCalendarClient, which opens the same vote sheet the calendar does, or
 // for a host's "Add answers", the sheet of who's said what.
 
+import { settingsHere } from "@/lib/groups/settings";
 import { useMemo, type CSSProperties } from "react";
 import { CalendarClock, ChevronRight, Lock, MessageCirclePlus, Star } from "lucide-react";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
@@ -141,7 +142,7 @@ export function NextNights({
         Next nights
       </h2>
       <p className="mt-1 mb-3 text-sm text-white/65">
-        We play the first or last weekend of the month. Tap a night to vote.
+        {settingsHere().weeks === "every" ? "" : "We play the first or last weekend of the month. "}Tap a night to vote.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
@@ -170,7 +171,7 @@ export function NextNights({
                 <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
               )}
               <h3 className="mb-2.5 text-sm font-black tracking-tight text-white">
-                {w.position === "first" ? "First" : "Last"} weekend of {month}
+                {w.position ? `${w.position === "first" ? "First" : "Last"} weekend of ${month}` : `Week of ${Number(w.nights[0].game_date.slice(8))} ${month}`}
               </h3>
 
               <div className="grid grid-flow-col auto-cols-fr gap-1.5">

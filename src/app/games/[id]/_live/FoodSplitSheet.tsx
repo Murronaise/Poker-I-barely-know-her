@@ -3,6 +3,7 @@
 // One takeaway bill, split evenly between whoever ate. It fills in everybody's
 // food box on the table, and it settles up the same way as food typed in by hand.
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -49,7 +50,7 @@ export default function FoodSplitSheet({
     <ToolSheet title="Split the food" onClose={onClose}>
       <label className="block text-sm font-bold text-white/75" htmlFor="food-bill">What did it all come to?</label>
       <div className="relative mt-1.5">
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-white/60">£</span>
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-white/60">{symbolHere()}</span>
         <input
           id="food-bill"
           type="text"

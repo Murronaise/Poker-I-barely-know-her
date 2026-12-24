@@ -11,6 +11,7 @@
 // dataset (e.g., when the leaderboard switches to a non-overall slice in
 // future).
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
@@ -85,7 +86,7 @@ export function niceSignedAxis(
 
 /** £ tick label without a trailing ".00" on whole numbers. */
 const formatPoundTick = (val: number) =>
-  Number.isInteger(val) ? `${val < 0 ? "−" : ""}£${Math.abs(val)}` : formatMoney(val);
+  Number.isInteger(val) ? `${val < 0 ? "−" : ""}${symbolHere()}${Math.abs(val)}` : formatMoney(val);
 
 /**
  * Track an element's rendered width. The ResizeObserver callback (not an

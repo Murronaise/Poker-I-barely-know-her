@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { getSharedData } from "@/lib/shared-data";
 import { playerNameFromSlug } from "@/lib/og-data";
 import { pointsRecord } from "@/lib/points-night";
@@ -12,6 +13,7 @@ export default async function ProfilePage({
   groupId: string;
   params: Promise<{ player: string }>;
 }) {
+  await drawForGroup(groupId);
   const { player } = await params;
 
   const { games, aliasPairs, avatarMap, taglineMap, taglinesAvailable, directory, settlements, allPlayerNames, pointsNights } =

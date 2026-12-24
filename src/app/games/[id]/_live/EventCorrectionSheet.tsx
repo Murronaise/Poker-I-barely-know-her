@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -142,7 +143,7 @@ export default function EventCorrectionSheet({
                   className="flex gap-2"
                 >
                   <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-white/55 pointer-events-none">£</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-white/55 pointer-events-none">{symbolHere()}</span>
                     <input
                       autoFocus
                       type="text"

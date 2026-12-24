@@ -17,6 +17,7 @@
 // nobody can ask for another player's rows. This module is pure apart from
 // the one paginated settlements read below.
 
+import { symbolHere } from "@/lib/groups/settings";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { computeLedger } from "@/lib/ledger";
 import { gameDateKey } from "@/lib/format";
@@ -32,19 +33,19 @@ export type MyPaymentRecord = {
   settled_amount_pence: number | null;
 };
 
-export const MY_DATA_HEADERS = [
+export const myDataHeaders = () => [
   "Game date",
   "Location",
   "Blinds",
-  "Buy-in (£)",
-  "Cash-out (£)",
-  "Food (£)",
-  "Poker result (£)",
-  "Balance after food (£) - minus means you owe",
+  `Buy-in (${symbolHere()})`,
+  `Cash-out (${symbolHere()})`,
+  `Food (${symbolHere()})`,
+  `Poker result (${symbolHere()})`,
+  `Balance after food (${symbolHere()}) - minus means you owe`,
   "Payment status",
   "Marked paid on",
-  "Amount when marked paid (£)",
-] as const;
+  `Amount when marked paid (${symbolHere()})`,
+];
 
 /** Added on the end once they've played a points night. */
 export const POINTS_HEADERS = ["Finished", "Points"] as const;
@@ -105,7 +106,7 @@ export function buildMyDataCsv(input: {
     .sort((a, b) => a.settled_at.localeCompare(b.settled_at))
     .forEach((p) => paymentByGame.set(p.game_id, p));
 
-  const headers = myPoints.length > 0 ? [...MY_DATA_HEADERS, ...POINTS_HEADERS] : MY_DATA_HEADERS;
+  const headers = myPoints.length > 0 ? [...myDataHeaders(), ...POINTS_HEADERS] : myDataHeaders();
   const lines: string[] = [headers.map((h) => csvField(h)).join(",")];
   // Money nights stop short of the points columns, so they're filled in blank.
   const write = (row: string[]) => lines.push(headers.map((_, i) => csvField(row[i] ?? "")).join(","));

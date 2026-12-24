@@ -16,6 +16,7 @@
 // keep `PlayerAvatar` as its FIRST child element — DealAnimation measures
 // `wrapper.firstElementChild` to know where to fly each player's cards.
 
+import { symbolHere } from "@/lib/groups/settings";
 import { Plus, Skull, Undo2 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
@@ -137,7 +138,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
-            £
+            {symbolHere()}
           </span>
           <input
             type="text"
@@ -161,7 +162,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
               <button
                 key={amt}
                 onClick={() => handlers.rebuyPlayer(p.name, amt)}
-                title={`Add £${amt} to buy-in`}
+                title={`Add ${symbolHere()}${amt} to buy-in`}
                 className={`${CHIP_BTN} text-sm px-2 min-h-9 min-w-9`}
               >
                 <Plus size={9} />
@@ -176,7 +177,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
-            £
+            {symbolHere()}
           </span>
           <input
             type="text"
@@ -196,7 +197,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       <td className="px-1.5 py-3.5">
         <div className="relative w-24 ml-auto">
           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/70 text-sm">
-            £
+            {symbolHere()}
           </span>
           <input
             type="text"
@@ -241,7 +242,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
           ) : (
             <button
               onClick={() => handlers.bustPlayer(p.name)}
-              title="Mark as busted (cash-out £0)"
+              title={`Mark as busted (cash-out ${symbolHere()}0)`}
               className="text-sm flex items-center gap-1 bg-black/30 text-white/60 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 font-bold px-2.5 min-h-8 rounded-lg border border-white/10 transition-colors"
             >
               <Skull size={10} /> Bust

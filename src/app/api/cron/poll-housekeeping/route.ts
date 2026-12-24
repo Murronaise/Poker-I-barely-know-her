@@ -58,6 +58,8 @@ import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
 import { catchUpDropOuts } from "@/lib/drop-outs";
 import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
+import { withGroup } from "@/lib/groups/now";
+import { GROUP_ONE } from "@/lib/groups/wall";
 import { topUpCalendars, type TopUpResult } from "@/lib/calendar-top-up";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
@@ -204,7 +206,7 @@ async function runUnfinished() {
 async function runCalendarTopUp(): Promise<TopUpResult> {
   const sb = tryCreateServiceClient();
   if (!sb) return { added: [], error: "no database access" };
-  return topUpCalendars(sb, todayIsoLondon());
+  return withGroup(GROUP_ONE, () => topUpCalendars(sb, todayIsoLondon()));
 }
 
 async function runDropOuts(): Promise<{ error?: string }> {

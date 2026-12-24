@@ -9,8 +9,12 @@
 //   formatMoney(0, { signed: true })   -> "£0.00"
 //   formatMoney(25, { short: true })   -> "£25"       (pence only when there are some)
 //
+// The sign is the group's own ("€25.00"); amounts are never converted.
+//
 // Intl with a fixed "en-GB" locale keeps server and client output identical
 // (no hydration mismatches).
+
+import { ANY_SYMBOL, symbolHere } from "./groups/settings";
 
 const MINUS = "\u2212";
 
@@ -26,13 +30,13 @@ export type FormatMoneyOptions = {
   short?: boolean;
 };
 
-/** Format an amount in pounds. */
+/** Format an amount, in whichever money the group plays with. */
 export function formatMoney(pounds: number, options: FormatMoneyOptions = {}): string {
   const value = Number.isFinite(pounds) ? pounds : 0;
   // Round to pennies first so -0.001 shows as "£0.00", not "−£0.00".
   const cents = Math.round(Math.abs(value) * 100);
   const amount = numberFormat.format(cents / 100);
-  const body = `£${options.short && cents % 100 === 0 ? amount.slice(0, -3) : amount}`;
+  const body = `${symbolHere()}${options.short && cents % 100 === 0 ? amount.slice(0, -3) : amount}`;
   if (cents === 0) return body;
   if (value < 0) return `${MINUS}${body}`;
   return options.signed ? `+${body}` : body;
@@ -57,6 +61,6 @@ export function isNegativeFormatted(text: string | null | undefined): boolean {
  * it splits thousands; any other is a decimal point. NaN when it isn't a number.
  */
 export function typedNumber(text: string): number {
-  const clean = text.trim().replace(/^£\s*/, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const clean = text.trim().replace(ANY_SYMBOL, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
   return /^(\d+\.?\d*|\.\d+)$/.test(clean) ? parseFloat(clean) : NaN;
 }

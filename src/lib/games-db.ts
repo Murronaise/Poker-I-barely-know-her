@@ -568,7 +568,7 @@ export async function fetchSavedGame(
 }
 
 function parseBlinds(blindsStr: string): { sb: number; bb: number } {
-  const clean = blindsStr.replace(/£/g, "");
+  const clean = blindsStr.replace(/[£€$₹R]/g, "");
   const parts = clean.split("/").map(p => parseFloat(p.trim()));
   if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
     return { sb: parts[0], bb: parts[1] };

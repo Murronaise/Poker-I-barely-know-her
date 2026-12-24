@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { drawSeats } from "./seat-draw";
-import { ADMIN_PLAYER } from "./local-store";
+import { THE_USUAL } from "./groups/settings";
+
+const ADMIN_PLAYER = THE_USUAL.banker;
 
 function sameMultiset(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;

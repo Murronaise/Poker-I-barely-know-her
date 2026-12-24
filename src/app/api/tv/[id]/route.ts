@@ -10,6 +10,7 @@
 //   200 { status: "ended" | "missing" }
 //   400 bad id   401 missing / invalid key   500 server misconfigured
 
+import { loadGroupSettings } from "@/lib/groups/settings-db";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { verifyTvToken } from "@/lib/tv-token";
@@ -65,9 +66,9 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
 
   const { data, error } = await sb
     .from("live_games")
-    .select("id, updated_at, state")
+    .select("id, updated_at, state, group_id")
     .eq("id", id)
-    .maybeSingle<{ id: string; updated_at: string; state: RawSnapshot | null }>();
+    .maybeSingle<{ id: string; updated_at: string; state: RawSnapshot | null; group_id: string }>();
   if (error) return json({ error: "could not load the game" }, 500);
 
   if (!data || !data.state || !Array.isArray(data.state.players) || !data.state.timer || !data.state.blinds) {
@@ -101,5 +102,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/tv/[id]">) {
     ...(look ? { look } : {}),
     ...(points ? { points } : {}),
   };
-  return json({ status: "live", row: { id: data.id, updatedAtMs, state } });
+  // Nobody's logged in on a TV, so it's told which money that night's in.
+  // The game matters more than its sign.
+  const currency = await loadGroupSettings(data.group_id).then((g) => g.currency, () => undefined);
+  return json({ status: "live", currency, row: { id: data.id, updatedAtMs, state } });
 }

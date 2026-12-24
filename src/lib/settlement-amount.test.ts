@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { computeGameSettlementAmountPence, computeTickStaleness } from "./settlement-amount";
-import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
+import { THE_USUAL } from "./groups/settings";
 import type { HistoricalGame } from "./historical-games";
+
+const ADMIN_PLAYER = THE_USUAL.banker;
+const FOOD_PAYER = THE_USUAL.foodPayer;
 
 function game(players: { name: string; buyIn: number; cashOut: number; food: number }[]): Pick<HistoricalGame, "players"> {
   return { players };

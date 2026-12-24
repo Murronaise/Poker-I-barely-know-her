@@ -1,6 +1,7 @@
 // What a connected TV shows: the live game, the game that's just finished, or
 // the next night, as ready-made words and numbers (tv-types.ts). Server only.
 
+import { settingsHere } from "./groups/settings";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describeNext, isOnBreak, levelAt, nextPlayingIndex, parseScheduleState } from "./blind-schedule";
 import { formatStartTime, gameDateKey, todayUkIso } from "./format";
@@ -55,7 +56,7 @@ const pence = (pounds: number) => Math.round(pounds * 100);
 
 const shortMoney = (pounds: number) => formatMoney(pounds, { short: true });
 /** Blinds the way the group says them: "30p", "£1", "£2.50". */
-export const blindText = (pounds: number) => (pence(pounds) < 100 ? `${pence(pounds)}p` : shortMoney(pounds));
+export const blindText = (pounds: number) => (settingsHere().currency === "GBP" && pence(pounds) < 100 ? `${pence(pounds)}p` : shortMoney(pounds));
 
 const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 

@@ -1,3 +1,4 @@
+import { symbolHere } from "@/lib/groups/settings";
 import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
@@ -41,7 +42,7 @@ const PotBucket = forwardRef<SVGSVGElement, Omit<LucideProps, "ref">>(
         stroke="none"
         fontFamily="sans-serif"
       >
-        £
+        {symbolHere()}
       </text>
     </svg>
   ),

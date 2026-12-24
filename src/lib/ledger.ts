@@ -14,9 +14,9 @@
 // from the ledger entirely — they're the hub, not a participant in the
 // outstanding pool.
 
+import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame } from "./historical-games";
-import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
 import { fetchEffectiveGamesOrThrow } from "./game-store";
 import { formatMoneyPence } from "./money";
 import { readAll } from "./read-all";
@@ -116,8 +116,8 @@ export function computeLedger(
   games: readonly HistoricalGame[],
   settlements: SettlementsByGame,
 ): Map<string, LedgerEntry> {
-  const adminLower = ADMIN_PLAYER.toLowerCase();
-  const foodPayerLower = FOOD_PAYER.toLowerCase();
+  const adminLower = bankerHere().toLowerCase();
+  const foodPayerLower = foodPayerHere().toLowerCase();
   const byPlayer = new Map<string, LedgerEntry>();
 
   // Walk chronologically (historicalGames is most-recent-first; reverse so

@@ -5,6 +5,7 @@
 // compact preview of the levels the live clock will step through. The model
 // and generators live in src/lib/blind-schedule.ts.
 
+import { symbolHere } from "@/lib/groups/settings";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "lucide-react";
 import NumberBox from "@/components/NumberBox";
@@ -141,7 +142,7 @@ export default function BlindScheduleEditor({
             {(mode === "double" || mode === "step") && (
               <div className="mt-3 max-w-xs">
                 <label htmlFor="schedule-cap" className="block text-xs font-bold text-white/60 mb-1">
-                  Stop when the big blind reaches (£)
+                  Stop when the big blind reaches ({symbolHere()})
                 </label>
                 <NumberBox
                   id="schedule-cap"
@@ -157,8 +158,8 @@ export default function BlindScheduleEditor({
               <div className="mt-3 space-y-1.5">
                 <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-xs font-bold text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
                   <span>#</span>
-                  <span>Small £</span>
-                  <span>Big £</span>
+                  <span>Small {symbolHere()}</span>
+                  <span>Big {symbolHere()}</span>
                   <span>Mins</span>
                   <span />
                 </div>

@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { notFound } from "next/navigation";
 import { Crown, Play, Trophy } from "lucide-react";
@@ -37,6 +38,7 @@ export default async function YearlyRecapPage({
   groupId: string;
   params: Promise<{ year: string }>;
 }) {
+  await drawForGroup(groupId);
   const { year: yearParam } = await params;
   const year = parseYear(yearParam);
   if (!year) notFound();

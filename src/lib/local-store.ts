@@ -2,6 +2,7 @@
 // Used as a graceful fallback when Supabase isn't configured.
 
 import { keyHere } from "@/lib/groups/kept";
+import { venueHere } from "@/lib/groups/settings";
 
 export type StoredPlayer = {
   name: string;
@@ -19,18 +20,6 @@ const PLAYERS_KEY = "pt:players";
 const AVATAR_POS_KEY = "pt:avatarPos";
 const VENUE_KEY = "pt:venue";
 
-export const DEFAULT_VENUE = "Toby's House";
-// Whoever fronts the food order on game night — every other player owes them
-// their share of the food. Surfaced in the settlement breakdown so it's
-// obvious where the money goes.
-export const FOOD_PAYER = "Toby";
-// The "admin" — every non-admin player's poker buy-in / cash-out flows
-// through this account at end-of-game (admin-collects-all model from
-// AGENTS.md). Today this is Toby (same person who fronts the food), but
-// keeping the two constants separate lets us decouple them later without
-// rewriting calcSettlements; the rendering layer already handles the case
-// where ADMIN_PLAYER and FOOD_PAYER differ.
-export const ADMIN_PLAYER = "Toby";
 export const defaultAvatarPosition: AvatarPosition = { x: 50, y: 50, scale: 1 };
 
 const readJSON = <T,>(key: string, fallback: T): T => {
@@ -89,21 +78,21 @@ export function setAvatarPosition(name: string, pos: AvatarPosition) {
   writeJSON(AVATAR_POS_KEY, map);
 }
 
-// Default game venue — every game's hosted at Toby's House unless the user
+// Default game venue — every game's at the group's usual place unless the user
 // changes it on the create-game screen. Stored as plain string, not JSON.
 export function getVenue(): string {
-  if (typeof window === "undefined") return DEFAULT_VENUE;
+  if (typeof window === "undefined") return venueHere();
   try {
-    return window.localStorage.getItem(keyHere(VENUE_KEY)) || DEFAULT_VENUE;
+    return window.localStorage.getItem(keyHere(VENUE_KEY)) || venueHere();
   } catch {
-    return DEFAULT_VENUE;
+    return venueHere();
   }
 }
 
 export function setVenue(venue: string) {
   if (typeof window === "undefined") return;
   try {
-    const trimmed = venue.trim() || DEFAULT_VENUE;
+    const trimmed = venue.trim() || venueHere();
     window.localStorage.setItem(keyHere(VENUE_KEY), trimmed);
   } catch {
     // ignore

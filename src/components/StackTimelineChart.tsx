@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Activity } from "lucide-react";
@@ -57,7 +58,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
     >
       <p className="sr-only">{summary}</p>
       <p className="text-xs text-white/60 mb-2">
-        Money each player had on the table through the night. Steps up on a buy-in or rebuy, drops to £0 on a bust,
+        Money each player had on the table through the night. Steps up on a buy-in or rebuy, drops to {symbolHere()}0 on a bust,
         and the far right shows what they cashed out with.
       </p>
       <div className="h-56 sm:h-64 w-full" aria-hidden="true">
@@ -82,7 +83,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
                 dataKey="value"
                 domain={[0, yMax]}
                 tickCount={5}
-                tickFormatter={(v: number) => `£${v}`}
+                tickFormatter={(v: number) => `${symbolHere()}${v}`}
                 stroke="#ffffff40"
                 tick={{ fill: "#ffffff80", fontSize: 12 }}
                 axisLine={false}

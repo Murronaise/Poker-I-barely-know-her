@@ -3,6 +3,7 @@
 // The pot-per-night chip stacks on Stats, in their own file so the chart library
 // is only fetched once the page is up (see StatsClient).
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
 import { ArrowLeft } from "lucide-react";
@@ -160,7 +161,7 @@ export default function PotChart({
                   orientation={chartNeedsScroll ? "right" : "left"}
                   stroke="#ffffff40"
                   tick={{ fill: "#ffffff80", fontSize: chartTickFont }}
-                  tickFormatter={(val: number) => `£${val}`}
+                  tickFormatter={(val: number) => `${symbolHere()}${val}`}
                   axisLine={false}
                   tickLine={false}
                   dx={(chartCompact ? 2 : 6) * (chartNeedsScroll ? 1 : -1)}

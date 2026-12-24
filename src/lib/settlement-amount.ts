@@ -7,8 +7,8 @@
 // game-confirm.ts vs its API route, live-game-diff.ts vs the sync
 // controller).
 
+import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
 import type { HistoricalGame } from "./historical-games";
-import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
 
 /**
  * Signed pence this specific player's settlement represents for one game —
@@ -30,12 +30,12 @@ export function computeGameSettlementAmountPence(
 ): number | null {
   const key = playerName.trim().toLowerCase();
   if (!key) return null;
-  if (key === ADMIN_PLAYER.toLowerCase()) return null;
+  if (key === bankerHere().toLowerCase()) return null;
   const player = game.players.find((p) => p.name.toLowerCase() === key);
   if (!player) return null;
 
   const pokerNet = player.cashOut - player.buyIn;
-  const isFoodPayer = key === FOOD_PAYER.toLowerCase();
+  const isFoodPayer = key === foodPayerHere().toLowerCase();
   const foodOwed = isFoodPayer ? 0 : player.food;
   const combined = pokerNet - foodOwed;
   if (Math.abs(combined) < 0.005) return null;

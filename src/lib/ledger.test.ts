@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { computeLedger, ledgerEntryFor, formatLedgerPence, settlementsByGame, type SettlementsByGame } from "./ledger";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
-import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
+import { THE_USUAL } from "./groups/settings";
+
+const ADMIN_PLAYER = THE_USUAL.banker;
+const FOOD_PAYER = THE_USUAL.foodPayer;
 
 // computeLedger is the pure part of this module; loadAllSettlements / loadLedger
 // do Supabase I/O and are not tested here.

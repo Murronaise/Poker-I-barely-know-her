@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, ChevronDown, Plus, RotateCcw, Trash2 } from "lucide-react";
@@ -124,7 +125,7 @@ export function ChipSetEditor({
             className="min-h-11 min-w-0 flex-1 bg-black/40 border border-white/10 rounded-lg px-2 text-base font-bold sm:px-3 focus:outline-none focus:border-[#39FF14]"
           />
           <div className="relative w-[4.75rem] shrink-0 sm:w-28">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">{symbolHere()}</span>
             <input
               aria-label={`Value of one ${d.label} chip in pounds`}
               type="text"

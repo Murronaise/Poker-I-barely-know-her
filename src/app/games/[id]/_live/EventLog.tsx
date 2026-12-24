@@ -1,3 +1,4 @@
+import { symbolHere } from "@/lib/groups/settings";
 import { ScrollText } from "lucide-react";
 import type { GameEvent } from "./types";
 import { eventState } from "./corrections";
@@ -27,9 +28,9 @@ const STRIPE: Partial<Record<GameEvent["type"], string>> = {
   hand: "before:bg-amber-300/80",
 };
 
+/** A buy-in shows the money's own sign. */
 const ICON: Partial<Record<GameEvent["type"], string>> = {
   rebuy: "+",
-  buyin: "£",
   join: "→",
   bust: "✕",
   level: "▲",
@@ -84,7 +85,7 @@ export default function EventLog({
               <span
                 className={`text-xs font-black ${COLOR[ev.type] ?? "text-white/55"} shrink-0 w-5 h-5 rounded-full border border-dashed border-white/15 bg-black/40 flex items-center justify-center ${state === "removed" ? "opacity-60" : ""}`}
               >
-                {ICON[ev.type] ?? "·"}
+                {ev.type === "buyin" ? symbolHere() : (ICON[ev.type] ?? "·")}
               </span>
               <div className="flex-1 min-w-0">
                 <p

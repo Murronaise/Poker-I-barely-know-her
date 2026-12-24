@@ -74,7 +74,7 @@ function longestRun(sessions: Session[], pred: (s: Session) => boolean): number 
 // Stats are computed from the effective games list (game-store.ts), which is
 // most-recent-first. "Net" everywhere is poker net only (cash-out minus
 // buy-in) — food is settled separately to the food payer (see local-store.ts
-// FOOD_PAYER) and never folded into a player's headline numbers.
+// foodPayerHere) and never folded into a player's headline numbers.
 /**
  * `pointsNights` count towards the two boards that aren't about money: the
  * league, and how many nights somebody has played.

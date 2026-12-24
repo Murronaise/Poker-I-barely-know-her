@@ -17,9 +17,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "../supabase/server";
 import { createSupabaseServiceClient } from "../supabase/service";
 import { GROUP_HEADER, isGroupCode } from "./address";
+import { startGroup } from "./now";
 import { createGroupClient, GROUP_ONE } from "./service";
-
-
+import { loadGroupSettings } from "./settings-db";
 
 export type Group = { id: string; name: string };
 export type GroupRole = "host" | "cohost" | "player";
@@ -68,6 +68,8 @@ export async function groupOfAnswerLink(userId: string, optionIds: string[]): Pr
 }
 
 export async function requireMember(signedOut = "Log in first."): Promise<Who | Refused> {
+  // Before anything's waited for: see now.ts.
+  const now = startGroup();
   const mine = await createSupabaseServerClient();
   const { data } = await mine.auth.getUser();
   const user = data.user;
@@ -81,6 +83,7 @@ export async function requireMember(signedOut = "Log in first."): Promise<Who | 
       .from("group_members").select("id, display_name, role").eq("user_id", user.id).is("left_at", null).maybeSingle();
     if (error) throw error;
     if (!member) return refuse(404, "We couldn't find that group.");
+    now.settings = await loadGroupSettings(group.id);
     const role = member.role as GroupRole;
     return { group, userId: user.id, email: user.email, memberId: member.id, name: member.display_name, role, isHost: role !== "player", sb };
   } catch (err) {

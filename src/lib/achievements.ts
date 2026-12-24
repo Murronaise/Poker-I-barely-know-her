@@ -2,6 +2,7 @@
 // nights: no Supabase calls, no schema, no admin tooling. Adding a badge is just
 // appending to ACHIEVEMENTS below, with a picture of its own.
 
+import { symbolHere } from "@/lib/groups/settings";
 import type { HistoricalGame } from "./historical-games";
 import { gameDateKey } from "./format";
 import { namesPreview } from "./names";
@@ -59,7 +60,7 @@ const MISSED = "Missed it";
 const toThePenny = (n: number) => Math.round(n * 100) / 100;
 
 // Always rounded down, so it never says "£50 of £50" for a badge that's 1p short.
-const pounds = (n: number) => `£${Math.floor(n).toLocaleString("en-GB")}`;
+const pounds = (n: number) => `${symbolHere()}${Math.floor(n).toLocaleString("en-GB")}`;
 
 const toward = (done: number, target: number, soFar: string) => ({
   progress: Math.min(1, done / target),
@@ -246,7 +247,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "big-spender",
     name: "Big Spender",
-    description: "Buy in for £50 or more in one night.",
+    get description() {
+      return `Buy in for ${symbolHere()}50 or more in one night.`;
+    },
     picture: "bubbly",
     colour: "cyan",
     evaluate: inOneNight((night) => night.buyIn, 50),
@@ -254,7 +257,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "high-roller",
     name: "High Roller",
-    description: "Buy in for £500 in total.",
+    get description() {
+      return `Buy in for ${symbolHere()}500 in total.`;
+    },
     picture: "skate",
     colour: "cyan",
     evaluate: inTotal((night) => night.buyIn, 500),
@@ -294,7 +299,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "foodie",
     name: "Foodie",
-    description: "Eat £50 of game\u2011night food in total.",
+    get description() {
+      return `Eat ${symbolHere()}50 of game\u2011night food in total.`;
+    },
     picture: "burger",
     colour: "orange",
     evaluate: inTotal((night) => night.food, 50),
@@ -310,7 +317,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "grand-slam",
     name: "Ton Up",
-    description: "Finish one night £100 or more up.",
+    get description() {
+      return `Finish one night ${symbolHere()}100 or more up.`;
+    },
     picture: "ton",
     colour: "yellow",
     evaluate: inOneNight((night) => night.net, 100),
@@ -318,7 +327,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "bad-beat",
     name: "Bad Beat",
-    description: "Finish one night £50 or more down.",
+    get description() {
+      return `Finish one night ${symbolHere()}50 or more down.`;
+    },
     picture: "beetroot",
     colour: "red",
     evaluate: inOneNight((night) => -night.net, 50),
@@ -350,7 +361,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "steady-hand",
     name: "Steady Hand",
-    description: "Finish within £1 of even, three times.",
+    get description() {
+      return `Finish within ${symbolHere()}1 of even, three times.`;
+    },
     picture: "scales",
     colour: "cyan",
     evaluate: evalSteadyHand,
@@ -358,7 +371,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "the-whale",
     name: "The Whale",
-    description: "Buy in for £1,000 in total.",
+    get description() {
+      return `Buy in for ${symbolHere()}1,000 in total.`;
+    },
     picture: "whale",
     colour: "blue",
     evaluate: inTotal((night) => night.buyIn, 1000),
@@ -382,7 +397,9 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
   {
     id: "the-philanthropist",
     name: "Frequent Fryer",
-    description: "Eat £200 of game\u2011night food in total.",
+    get description() {
+      return `Eat ${symbolHere()}200 of game\u2011night food in total.`;
+    },
     picture: "fryer",
     colour: "purple",
     evaluate: inTotal((night) => night.food, 200),

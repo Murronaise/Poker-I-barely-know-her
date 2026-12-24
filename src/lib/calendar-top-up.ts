@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso } from "@/lib/auto-confirm";
 import { loadBankHolidays } from "@/lib/bank-holidays";
+import { settingsHere } from "@/lib/groups/settings";
 import { calendarNights } from "@/lib/calendar-nights";
 
 /** Nobody can plan for a night that turns up the day before. */
@@ -20,7 +21,7 @@ export async function topUpCalendars(sb: SupabaseClient, today: string): Promise
   const added: string[] = [];
   try {
     const holidays = await loadBankHolidays();
-    if (holidays.size === 0) return { added, skipped: "bank holidays didn't load" };
+    if (holidays.size === 0 && settingsHere().holidays !== "none") return { added, skipped: "bank holidays didn't load" };
 
     const from = addDaysIso(today, NOTICE_DAYS);
     const thisYear = Number(today.slice(0, 4));

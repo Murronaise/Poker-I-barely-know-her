@@ -4,6 +4,7 @@ import { fakeTvDb } from "@/lib/tv-screens.fake";
 import { qrPath } from "@/lib/qr-path";
 
 const { service, whatToShow } = vi.hoisted(() => ({ service: vi.fn(), whatToShow: vi.fn() }));
+vi.mock("@/lib/groups/settings-db", async () => ({ loadGroupSettings: async () => (await import("@/lib/groups/settings")).THE_USUAL }));
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: service }));
 vi.mock("@/lib/groups/service", () => ({ createGroupClient: (id: string) => ({ only: id }) }));
 vi.mock("@/lib/tv-show", () => ({ whatToShow }));

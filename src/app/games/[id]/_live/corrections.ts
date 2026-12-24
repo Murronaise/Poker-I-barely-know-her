@@ -1,3 +1,4 @@
+import { symbolHere } from "@/lib/groups/settings";
 import { formatMoney } from "@/lib/money";
 import type { GameEvent, PlayerState } from "./types";
 
@@ -150,7 +151,7 @@ export function planCorrection(
     if (next < 0) {
       return {
         ok: false,
-        reason: `Removing ${formatMoney(eff)} would leave ${name}'s buy-in below £0. Their buy-in was edited by hand since. Fix it in the table.`,
+        reason: `Removing ${formatMoney(eff)} would leave ${name}'s buy-in below ${symbolHere()}0. Their buy-in was edited by hand since. Fix it in the table.`,
       };
     }
     return {
@@ -173,14 +174,14 @@ export function planCorrection(
     return { ok: false, reason: "Enter the correct amount." };
   }
   const target = round2(newAmount);
-  if (ev.type === "rebuy" && target <= 0) return { ok: false, reason: "A rebuy has to be more than £0. Use Remove instead." };
-  if (ev.type === "join" && target < 0) return { ok: false, reason: "Enter £0 or more." };
+  if (ev.type === "rebuy" && target <= 0) return { ok: false, reason: `A rebuy has to be more than ${symbolHere()}0. Use Remove instead.` };
+  if (ev.type === "join" && target < 0) return { ok: false, reason: `Enter ${symbolHere()}0 or more.` };
   if (ev.type === "buyin" && target === 0) return { ok: false, reason: "Use Remove to take this out." };
   const delta = round2(target - eff);
   if (delta === 0) return { ok: false, reason: `That's already ${formatMoney(eff)}.` };
   const next = round2(player.buyIn + delta);
   if (next < 0) {
-    return { ok: false, reason: `That would leave ${name}'s buy-in below £0.` };
+    return { ok: false, reason: `That would leave ${name}'s buy-in below ${symbolHere()}0.` };
   }
   return {
     ok: true,

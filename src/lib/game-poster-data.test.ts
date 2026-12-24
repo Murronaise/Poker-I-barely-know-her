@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { computePosterResult, demoGame, majorityOf } from "./game-poster-data";
 import type { HistoricalGame } from "./historical-games";
-import { ADMIN_PLAYER } from "./local-store";
+import { THE_USUAL } from "./groups/settings";
+
+const ADMIN_PLAYER = THE_USUAL.banker;
 
 const game = (players: [string, number, number?][]): HistoricalGame =>
   ({

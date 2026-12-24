@@ -8,6 +8,8 @@ import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import PollLoginPrompt from "@/components/PollLoginPrompt";
 import { GroupChange } from "@/lib/groups/GroupHere";
+import { GroupSettings } from "@/lib/groups/GroupSettings";
+import { tobysSettings } from "@/lib/groups/settings-db";
 import VisitTracker from "@/components/VisitTracker";
 import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
@@ -78,7 +80,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -95,6 +97,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <GroupSettings code={null} settings={await tobysSettings()}>
         <MotionProvider>
           <NavBar />
           <div id="main-content" className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden">
@@ -127,6 +130,7 @@ export default function RootLayout({
           <FreshOnReturn />
           <ConfirmHost />
         </MotionProvider>
+        </GroupSettings>
       </body>
     </html>
   );

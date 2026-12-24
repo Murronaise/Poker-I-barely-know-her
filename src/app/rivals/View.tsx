@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import type { Metadata } from "next";
 import { getSharedData } from "@/lib/shared-data";
 import {
@@ -38,6 +39,7 @@ export default async function RivalsPage({
   groupId: string;
   searchParams: Search;
 }) {
+  await drawForGroup(groupId);
   // Public data only: read from the shared server cache, no database call.
   const { statGames: games, avatarMap } = await getSharedData(groupId);
   const params = await searchParams;

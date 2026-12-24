@@ -7,9 +7,9 @@
 // (the actual game-creation submission) unchanged; this file just renders
 // the summary chips and calls onTestModeChange / onStart, same as before.
 
+import { venueHere } from "@/lib/groups/settings";
 import type { CSSProperties, ReactNode } from "react";
 import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Trophy, Users } from "lucide-react";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import type { ScheduleMode } from "@/components/BlindScheduleEditor";
 import { entryPence } from "@/lib/tournament";
@@ -69,7 +69,7 @@ export default function GameSummaryFooter({
             <Users size={11} className="text-[#39FF14]/70" /> {selectedPlayers.length} seated
           </SummaryChip>
           <SummaryChip>
-            <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || DEFAULT_VENUE}
+            <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || venueHere()}
           </SummaryChip>
           {tournament ? (
             <>

@@ -1,10 +1,12 @@
-// The nights the group would really play. The calendar offers every Friday
-// and Saturday of the year (plus bank-holiday eves), but the group only plays
-// the first or last weekend of a month, so this picks those out. Used by the
+// The nights the group would really play. The calendar offers every one of its
+// days in the year (plus bank-holiday eves), but Toby's group only plays the
+// first or last weekend of a month, so this picks those out. Used by the
 // "Next nights" list on Polls and the hero on Home.
 
+import { settingsHere, type GroupSettings } from "@/lib/groups/settings";
 import {
   upcomingFirstAndLastWeekends,
+  upcomingWeekends,
   type OptionTally,
   type PollOption,
 } from "@/lib/polls";
@@ -12,7 +14,7 @@ import {
 export type PlayableWeekend = {
   /** The weekend's Friday, YYYY-MM-DD. */
   fridayIso: string;
-  position: "first" | "last";
+  position: "first" | "last" | null;
   /** e.g. "December 2026": the month the Friday falls in. */
   monthLabel: string;
   /** Nights still to come, in date order. Never empty. */
@@ -41,14 +43,18 @@ export function playableWeekends(
   options: readonly PollOption[],
   today: Date,
   count = 3,
+  { weeks, days }: Pick<GroupSettings, "weeks" | "days"> = settingsHere(),
 ): PlayableWeekend[] {
+  const upcoming = weeks === "every" ? upcomingWeekends : upcomingFirstAndLastWeekends;
+  // A group that plays on a Tuesday or Wednesday: that whole week goes with its Friday.
+  const start = days.includes(2) || days.includes(3) ? -3 : -1;
   const todayIso = iso(today);
   // Look back as far as a weekend reaches (its Friday is three days before a
   // Monday night), so the weekend we're in still counts. One spare slot, in
   // case that weekend's nights have all been and gone.
-  return upcomingFirstAndLastWeekends(shifted(today, -3), count + 1)
+  return upcoming(shifted(today, -3), count + 1)
     .map((slot) => {
-      const from = iso(shifted(slot.friday, -1));
+      const from = iso(shifted(slot.friday, start));
       const to = iso(shifted(slot.friday, 3));
       return {
         fridayIso: iso(slot.friday),

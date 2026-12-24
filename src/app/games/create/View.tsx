@@ -1,5 +1,6 @@
 "use client";
 
+import { settingsHere, venueHere } from "@/lib/groups/settings";
 import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -7,7 +8,7 @@ import { useRouter } from "@/lib/groups/nav";
 import { Check, ClipboardList, History, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import { getVenue, setVenue, DEFAULT_VENUE, getBlindTemplates, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
+import { getVenue, setVenue, getBlindTemplates, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGames } from "@/lib/game-store";
 import { isWin } from "@/lib/win-rule";
@@ -45,8 +46,11 @@ import {
 
 const ChipsToHandOutSheet = dynamic(() => import("@/components/host-tools/ChipsToHandOutSheet"), { ssr: false });
 
-// How the group's nights normally start.
-const USUAL = { sb: 0.1, bb: 0.2, timer: 60, buyIn: 25 };
+/** How the group's nights normally start. */
+const usual = () => {
+  const { smallBlind, bigBlind, buyIn } = settingsHere();
+  return { sb: smallBlind, bb: bigBlind, timer: 60, buyIn };
+};
 
 // Seed roster + win-rate / last-session badges derived from real session
 // history. Registered (Supabase users) and locally-added players get merged
@@ -219,18 +223,18 @@ export default function CreateGamePage() {
       cancelled = true;
     };
   }, []);
-  const [smallBlind, setSmallBlind] = useState<number>(USUAL.sb);
-  const [bigBlind, setBigBlind] = useState<number>(USUAL.bb);
-  const [blindTimer, setBlindTimer] = useState<number>(USUAL.timer);
+  const [smallBlind, setSmallBlind] = useState<number>(usual().sb);
+  const [bigBlind, setBigBlind] = useState<number>(usual().bb);
+  const [blindTimer, setBlindTimer] = useState<number>(usual().timer);
   // Default buy-in applied to every selected player on game start. 0 means
   // "leave blank, players type their own buy-in on the spreadsheet."
-  const [defaultBuyIn, setDefaultBuyIn] = useState<number>(USUAL.buyIn);
+  const [defaultBuyIn, setDefaultBuyIn] = useState<number>(usual().buyIn);
   /** The chip values while "Chips to hand out" is open. */
   const [handOutSet, setHandOutSet] = useState<ChipDenom[] | null>(null);
-  // Venue defaults to whatever the user last saved (or "Toby's House" on first
-  // run). Shown once mounted, so the first draw matches the server's.
+  // Venue defaults to whatever the user last saved (or the group's usual place on
+  // first run). Shown once mounted, so the first draw matches the server's.
   const [venue, setVenueState] = useState<string>(() =>
-    typeof window === "undefined" ? DEFAULT_VENUE : getVenue(),
+    typeof window === "undefined" ? venueHere() : getVenue(),
   );
   const [templates, setTemplates] = useState<BlindTemplate[]>(() =>
     typeof window === "undefined" ? [] : getBlindTemplates()
@@ -292,9 +296,9 @@ export default function CreateGamePage() {
     const latest = games[0];
     if (!latest || latest.players.length < 2) return null;
     return {
-      ...USUAL,
+      ...usual(),
       players: latest.players.map((p) => p.name),
-      venue: latest.location || DEFAULT_VENUE,
+      venue: latest.location || venueHere(),
     };
   }, [games, mounted]);
 
@@ -372,7 +376,7 @@ export default function CreateGamePage() {
           timer: blindTimer,
           buyIn: defaultBuyIn,
           schedule: scheduleMode,
-          venue: venue.trim() || DEFAULT_VENUE,
+          venue: venue.trim() || venueHere(),
         }
       : { ...lastSetup, players: matchRoster(lastSetup.players, availablePlayers).length, schedule: lastSetup.schedule?.mode ?? "off" };
 
@@ -404,7 +408,7 @@ export default function CreateGamePage() {
     params.set("bb", levels[0].bb.toString());
     params.set("timer", levels[0].minutes.toString());
     params.set("schedule", encodeScheduleParam(levels));
-    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("venue", venue.trim() || venueHere());
     params.set("buyin", (entryPence(cup.state) / 100).toString());
     params.set("tournament", encodeTournamentParam(cup.state));
     if (isTest) params.set(TEST_GAME_PARAM, "1");
@@ -420,7 +424,7 @@ export default function CreateGamePage() {
     params.set("sb", String(sb));
     params.set("bb", String(bb));
     params.set("timer", String(blindTimer));
-    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("venue", venue.trim() || venueHere());
     params.set("points", String(stack));
     if (isTest) params.set(TEST_GAME_PARAM, "1");
     router.push(`/games/${Math.random().toString(36).substring(2, 9)}?${params.toString()}`);
@@ -473,7 +477,7 @@ export default function CreateGamePage() {
         bb: bigBlind,
         timer: blindTimer,
         buyIn: defaultBuyIn,
-        venue: venue.trim() || DEFAULT_VENUE,
+        venue: venue.trim() || venueHere(),
         schedule: scheduleConfig,
       });
     }
@@ -485,7 +489,7 @@ export default function CreateGamePage() {
     params.set("bb", startBb.toString());
     params.set("timer", startTimer.toString());
     if (levels) params.set("schedule", encodeScheduleParam(levels));
-    params.set("venue", venue.trim() || DEFAULT_VENUE);
+    params.set("venue", venue.trim() || venueHere());
     if (defaultBuyIn > 0) params.set("buyin", defaultBuyIn.toString());
     if (isTest) params.set(TEST_GAME_PARAM, "1");
 
@@ -612,7 +616,7 @@ export default function CreateGamePage() {
 
       {/* Steps 2–5 — Venue, Blinds, Timer, Buy-in: 2x2 grid on tablets and up */}
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
-        <VenueStep venue={mounted ? venue : DEFAULT_VENUE} onVenueChange={setVenueState} />
+        <VenueStep venue={mounted ? venue : venueHere()} onVenueChange={setVenueState} />
 
         {forTournament && <TournamentStep setup={cup} onSetup={setCup} players={selectedPlayers.length} />}
 
@@ -665,7 +669,7 @@ export default function CreateGamePage() {
 
       <GameSummaryFooter
         selectedPlayers={selectedPlayers}
-        venue={mounted ? venue : DEFAULT_VENUE}
+        venue={mounted ? venue : venueHere()}
         smallBlind={smallBlind}
         bigBlind={bigBlind}
         blindTimer={blindTimer}

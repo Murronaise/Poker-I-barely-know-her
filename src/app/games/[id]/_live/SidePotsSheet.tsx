@@ -7,6 +7,7 @@
 // The sums are in side-pots.ts, tested. LiveGameBoard holds the draft, so closing
 // this half way loses nothing.
 
+import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -141,7 +142,7 @@ export default function SidePotsSheet({
                     Folded
                   </button>
                   <div className="relative w-[92px] shrink-0">
-                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/60">£</span>
+                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/60">{symbolHere()}</span>
                     <input
                       type="text"
                       inputMode="decimal"

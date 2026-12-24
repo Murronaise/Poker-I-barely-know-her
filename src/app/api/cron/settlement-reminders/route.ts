@@ -35,12 +35,12 @@
 //   * REMINDER_WEBHOOK_URL           — optional extra webhook
 //   * REMINDER_MAX_PLAYERS           — optional cap for the webhook message
 
+import { bankerHere } from "@/lib/groups/settings";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { computeLedger, loadAllSettlements, type LedgerEntry } from "@/lib/ledger";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
-import { ADMIN_PLAYER } from "@/lib/local-store";
 import { sendPushToUsers } from "@/lib/push";
 import {
   claimPushSend,
@@ -51,6 +51,8 @@ import {
   releasePushSend,
   resolvePlayerUserIds,
 } from "@/lib/push-sends";
+import { withGroup } from "@/lib/groups/now";
+import { GROUP_ONE } from "@/lib/groups/wall";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
 import { settlementOutcome } from "@/lib/cron-outcome";
@@ -312,13 +314,13 @@ async function postWebhookSummary(
   const lines: string[] = [];
   lines.push(`📒 **Poker settlement reminder** (over ${reminderAfterDays} days unsettled)`);
   if (debtors.length > 0) {
-    lines.push("", `**Owe ${ADMIN_PLAYER}:**`);
+    lines.push("", `**Owe ${bankerHere()}:**`);
     for (const d of debtors.slice(0, maxPlayers)) {
       lines.push(`• ${d.name}: ${formatPounds(d.pence)} (since ${d.oldestDate})`);
     }
   }
   if (creditors.length > 0) {
-    lines.push("", `**${ADMIN_PLAYER} still owes:**`);
+    lines.push("", `**${bankerHere()} still owes:**`);
     for (const c of creditors.slice(0, maxPlayers)) {
       lines.push(`• ${c.name}: ${formatPounds(c.pence)} (since ${c.oldestDate})`);
     }
@@ -350,7 +352,7 @@ async function handle(req: NextRequest) {
   const dryRunParam = req.nextUrl.searchParams.get("dryRun");
   const dryRun = dryRunParam === "1" || dryRunParam === "true";
   try {
-    const summary = await runReminder({ dryRun, now: new Date() });
+    const summary = await withGroup(GROUP_ONE, () => runReminder({ dryRun, now: new Date() }));
     if (!dryRun) {
       const outcome = settlementOutcome(summary);
       const sb = tryCreateServiceClient();

@@ -1,6 +1,7 @@
 // Admin-only: choose who else can host. Lists every account with its role and
 // lets an admin make another player an admin (or take it away again).
 
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { UserCog } from "lucide-react";
 import { loginsNeverUsed } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
@@ -9,6 +10,7 @@ import AdminRolesList, { type RoleRow } from "@/components/admin/AdminRolesList"
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   const { sb, user } = await hostPage(groupId, "/admin/roles");
 
   const [{ data, error }, unused, { avatarMap }] = await Promise.all([

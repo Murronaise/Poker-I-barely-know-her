@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { Undo2, Calendar, AlertTriangle } from "lucide-react";
 import { fetchDeletedGameRecords } from "@/lib/soft-delete-db";
 import { fetchSavedGames } from "@/lib/games-db";
@@ -9,6 +10,7 @@ import EmptyNote from "@/components/EmptyNote";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   const { sb } = await hostPage(groupId, "/admin/restore");
 
   const [records, savedGames] = await Promise.all([

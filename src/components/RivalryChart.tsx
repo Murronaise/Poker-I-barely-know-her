@@ -5,6 +5,7 @@
 // for CVD separation from the green; names are also in the legend and the
 // tooltip so identity never rests on colour alone).
 
+import { symbolHere } from "@/lib/groups/settings";
 import {
   LineChart,
   Line,
@@ -22,7 +23,7 @@ import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
 
 function poundTick(v: number): string {
   const abs = Math.abs(v);
-  const s = abs >= 1000 ? `£${(abs / 1000).toFixed(1)}k` : `£${Math.round(abs)}`;
+  const s = abs >= 1000 ? `${symbolHere()}${(abs / 1000).toFixed(1)}k` : `${symbolHere()}${Math.round(abs)}`;
   return v < 0 ? `−${s}` : s;
 }
 

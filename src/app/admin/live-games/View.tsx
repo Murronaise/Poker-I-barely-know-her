@@ -1,9 +1,11 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { ChevronLeft, AlertTriangle } from "lucide-react";
 import LeftoverLiveGamesManager from "@/components/LeftoverLiveGamesManager";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   await hostPage(groupId, "/admin/live-games");
 
   return (

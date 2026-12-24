@@ -16,6 +16,7 @@
 //
 // The app never moves money; the host pays the net in PayPal first.
 
+import { bankerHere } from "@/lib/groups/settings";
 import { revalidateTag } from "next/cache";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
@@ -25,7 +26,6 @@ import { gameActionBlock } from "@/lib/game-guards";
 import { recordAuditServer } from "@/lib/audit-log-server";
 import { computeLedger, loadAllSettlements } from "@/lib/ledger";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
-import { ADMIN_PLAYER } from "@/lib/local-store";
 import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
 import { whereToLook } from "@/lib/payment-links";
 import { sendPushToUsers } from "@/lib/push";
@@ -76,11 +76,11 @@ export async function POST(req: NextRequest) {
   }
 
   const entry = computeLedger(games, settlements).get(key);
-  if (!entry) return fail(409, `${ADMIN_PLAYER} and ${playerName} are already square.`);
+  if (!entry) return fail(409, `${bankerHere()} and ${playerName} are already square.`);
   const rosterName = entry.displayName;
 
   const wins = entry.unsettled.filter((u) => u.pence > 0 && (!scopeGameId || u.gameId === scopeGameId));
-  if (wins.length === 0) return fail(409, `${ADMIN_PLAYER} doesn't owe ${rosterName} anything here.`);
+  if (wins.length === 0) return fail(409, `${bankerHere()} doesn't owe ${rosterName} anything here.`);
   const debts: NettingDebt[] = entry.unsettled
     .filter((u) => u.pence < 0)
     .map((u) => ({ gameId: u.gameId, date: u.date, owedPence: -u.pence }));
@@ -178,7 +178,7 @@ export async function POST(req: NextRequest) {
         title: plan.netPence > 0 ? "You've been paid" : "You're squared up",
         body:
           plan.netPence > 0
-            ? `${ADMIN_PLAYER} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.${whereToLook(body?.via)}`
+            ? `${bankerHere()} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.${whereToLook(body?.via)}`
             : `Your ${formatPounds(plan.grossPence)} winnings cancel out what you owed from ${owedOn}. Nothing to pay either way.`,
         url: "/",
         webUrl: "/",

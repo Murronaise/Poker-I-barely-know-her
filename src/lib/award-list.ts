@@ -1,3 +1,4 @@
+import { CURRENCIES, settingsHere } from "./groups/settings";
 import type { PictureName } from "./pictures";
 
 /** "Purple Patch" looks at each player's last this-many nights. */
@@ -50,7 +51,9 @@ export const AWARDS = {
   },
   "the-hedge-fund": {
     title: "Hedge Fund",
-    line: "Best return on every pound bought in. Should be running our pensions.",
+    get line() {
+      return `Best return on every ${CURRENCIES[settingsHere().currency].one} bought in. Should be running our pensions.`;
+    },
     picture: "hedge",
     rgb: "57,255,20",
   },

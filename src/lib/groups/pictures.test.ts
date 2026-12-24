@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const at = vi.hoisted(() => ({ member: false }));
 vi.mock("../supabase", () => ({ supabase: "anyone's" }));
 vi.mock("./who", () => ({ requireMember: async () => (at.member ? { sb: "hilltop's", group: { id: "b" } } : { no: new Response("no", { status: 404 }) }) }));
+vi.mock("./settings-db", async () => ({ loadGroupSettings: async () => (await import("./settings")).THE_USUAL }));
 import { groupPicture } from "./pictures";
 
 const draw = vi.fn(async () => new Response("png", { headers: { "Cache-Control": "public, max-age=86400", "content-type": "image/png" } }));

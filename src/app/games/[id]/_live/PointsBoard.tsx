@@ -5,6 +5,7 @@
 // game, through the same LiveGameSyncController, but a finished night goes to
 // its own table (src/lib/points-nights-db.ts).
 
+import { venueHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
@@ -19,7 +20,6 @@ import TestGameBanner from "@/components/TestGameBanner";
 import { playedAtFromEvents } from "@/lib/games-db";
 import { clearLiveGameId, clearLiveGameState, saveLiveGameState, type LiveGameSnapshot } from "@/lib/live-game-store";
 import type { LiveGameSyncController } from "@/lib/live-games-db";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { clearOfflineResumeGameId } from "@/lib/offline-resume";
 import {
   anotherStack,
@@ -84,7 +84,7 @@ export default function PointsBoard({
   useWakeLock();
   useWearLook(LOOK);
 
-  const venue = searchParams.get("venue") || restored?.meta?.venue || DEFAULT_VENUE;
+  const venue = searchParams.get("venue") || restored?.meta?.venue || venueHere();
   const isTest = restored ? restored.meta?.test === true : searchParams.get(TEST_GAME_PARAM) === "1";
   const [points, setPoints] = useState(setup);
   const [seats, setSeats] = useState<Seat[]>(() =>

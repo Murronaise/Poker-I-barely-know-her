@@ -67,6 +67,9 @@ const ONLY_GROUP_ONE = [
   // Only his group can answer for somebody with no login: names can only be used once across the app.
   "app/api/admin/answers/route.ts",
   "app/api/admin/invites/route.ts",
+  "app/api/calendar.ics/route.ts",
+  "app/api/cron/poll-housekeeping/route.ts",
+  "app/api/cron/settlement-reminders/route.ts",
   "app/in/[code]/page.tsx",
   "lib/invite-page-data.ts",
   // What it is unless it's told another.
@@ -135,6 +138,22 @@ it("every page under a group's address checks who's asking", () => {
   const pages = files.filter((f) => f.name.startsWith("app/g/[code]/") && f.name.endsWith("page.tsx"));
   expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES, ...ASK_ON_THE_PHONE].sort());
   for (const f of pages) expect(f.text, f.name).toContain("await groupPage((await params).code);");
+});
+
+it("every page's money, names and nights are its group's", () => {
+  const views = files.filter((f) => /^app\/(?!g\/|in\/).*View\.tsx$/.test(f.name) && !f.text.includes('"use client"'));
+  expect(views.length).toBeGreaterThan(20);
+  for (const f of views) expect(f.text, f.name).toContain("await drawForGroup(groupId);");
+});
+
+it("nothing's fixed to whichever group came first", () => {
+  // Worked out as a file loads, so it'd never change.
+  const early = /^(?:export )?const \w+(?::[^=\n]+)? = (?!.*=>)[^\n]*\b(?:symbolHere|bankerHere|foodPayerHere|hostHere|venueHere|settingsHere|formatMoney\w*|formatCurrency)\(/m;
+  expect(files.filter((f) => early.test(f.text)).map((f) => f.name)).toEqual([]);
+  // The sign and the names come from the settings.
+  const fixed = files.filter((f) => !/changelog|how-it-works|test-nights|lib\/groups\/settings|games-db|game-poster-data/.test(f.name))
+    .filter((f) => f.text.split("\n").some((l) => /^[^/*]*["`>][^"`]*(£|Toby's House)/.test(l) && !/^\s*(\/\/|\*|\{?\/\*)/.test(l) && !/\/\/.*£/.test(l)));
+  expect(fixed.map((f) => f.name)).toEqual([]);
 });
 
 it("every host page checks it's a host, whichever address it's opened at", () => {

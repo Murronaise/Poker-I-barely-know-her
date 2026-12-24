@@ -165,7 +165,7 @@ export function fridayOf(date: Date): Date {
 export const DEFAULT_MIN_PLAYERS = 4;
 
 // ---- "First / last weekend of the month" helpers ---------------------------
-// Group rule: we only play the first or last weekend of any month — the
+// Toby's group only plays the first or last weekend of any month — the
 // Yearly Calendar uses these to find and highlight those weekends. A
 // "weekend" is keyed off its Friday (matching `weekend_start_date`
 // everywhere else).
@@ -191,8 +191,8 @@ export function lastFridayOfMonth(year: number, monthIdx: number): Date {
 export type WeekendSlot = {
   /** The Friday of this weekend. */
   friday: Date;
-  /** "first" or "last" within its month. */
-  position: "first" | "last";
+  /** "first" or "last" within its month. Null for a group that plays every week. */
+  position: "first" | "last" | null;
   /** e.g. "March 2026" — the month the Friday falls in. */
   monthLabel: string;
 };
@@ -232,4 +232,15 @@ export function upcomingFirstAndLastWeekends(
   return slots
     .sort((a, b) => a.friday.getTime() - b.friday.getTime())
     .slice(0, count);
+}
+
+/** Every weekend from `from` on, for a group that plays every week. */
+export function upcomingWeekends(from: Date, count: number): WeekendSlot[] {
+  const friday = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7));
+  return Array.from({ length: count }, (_, i) => {
+    const f = new Date(friday);
+    f.setDate(f.getDate() + i * 7);
+    return { friday: f, position: null, monthLabel: f.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) };
+  });
 }

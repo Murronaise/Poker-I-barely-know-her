@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { Trophy, Swords, Coins, Medal } from "lucide-react";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
@@ -30,6 +31,7 @@ export default async function LeaderboardsPage({
   groupId: string;
   searchParams: Promise<{ season?: string }>;
 }) {
+  await drawForGroup(groupId);
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
   // statGames = games with admin name merges applied, so a merged player is one row.

@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { wonWords } from "@/lib/winner-words";
@@ -16,6 +17,7 @@ import DeletePointsNight from "./DeletePointsNight";
 export const loadNight = cache(async (groupId: string, id: string) => fetchPointsNight(await createSupabaseServerClient(groupId), id));
 
 export default async function PointsNightPage({ groupId, params }: { groupId: string; params: Promise<{ id: string }> }) {
+  await drawForGroup(groupId);
   const { id } = await params;
   const [night, { avatarMap }] = await Promise.all([loadNight(groupId, id), getSharedData(groupId)]);
   if (!night) notFound();

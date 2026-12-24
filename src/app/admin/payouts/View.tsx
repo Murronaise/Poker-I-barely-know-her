@@ -4,12 +4,13 @@
 // never moves money: the host pays in PayPal, then taps "Mark paid", which
 // records the payout (game_settlements) and pushes the winner.
 
+import { drawForGroup } from "@/lib/groups/settings-db";
+import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
 import { Banknote } from "lucide-react";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { computeLedger, loadAllSettlements, openPence } from "@/lib/ledger";
 import { formatGameDateShort } from "@/lib/push-sends";
 import type { NettingDebt } from "@/lib/payout-netting";
-import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
 import { formatGameDate } from "@/lib/format";
 import { getSharedData } from "@/lib/shared-data";
@@ -21,6 +22,7 @@ export default async function View({ groupId, searchParams }: {
   groupId: string;
   searchParams: Promise<{ game?: string }>;
 }) {
+  await drawForGroup(groupId);
   const { sb } = await hostPage(groupId, "/admin/payouts");
 
   const { game: gameParam } = await searchParams;
@@ -33,8 +35,8 @@ export default async function View({ groupId, searchParams }: {
   const singleGame = gameParam ? games[0] ?? null : null;
 
   // ---- Payouts: every non-admin player with a positive combined net ---------
-  const adminLower = ADMIN_PLAYER.toLowerCase();
-  const foodPayerLower = FOOD_PAYER.toLowerCase();
+  const adminLower = bankerHere().toLowerCase();
+  const foodPayerLower = foodPayerHere().toLowerCase();
   const items: PayoutItem[] = [];
   games.forEach((g) => {
     const settled = settlements.get(g.id);

@@ -3,6 +3,8 @@
 // as the balances on Home and Me, and ticks through the same admin-only route
 // as a night's own Payments tab. The app never moves money.
 
+import { drawForGroup } from "@/lib/groups/settings-db";
+import { bankerHere } from "@/lib/groups/settings";
 import Link from "@/lib/groups/nav";
 import { ChevronRight } from "lucide-react";
 import BackLink from "@/components/BackLink";
@@ -10,7 +12,6 @@ import OwedBoard from "@/components/OwedBoard";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { computeLedger, loadAllSettlements } from "@/lib/ledger";
-import { ADMIN_PLAYER } from "@/lib/local-store";
 import { formatMoneyPence } from "@/lib/money";
 import { SITE_URL } from "@/lib/og";
 import { getHandlesFor, loadPaymentHandlesForPlayers } from "@/lib/payment-links";
@@ -19,13 +20,14 @@ import { whoOwes } from "@/lib/who-owes";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   const { sb } = await hostPage(groupId, "/admin/owed");
 
   const [avatarMap, games, settlements, hostHandles, aliases] = await Promise.all([
     getSharedData(groupId).then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
-    loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
+    loadPaymentHandlesForPlayers(sb, [bankerHere()]),
     fetchAliasMap(sb),
   ]);
   const { debtors, youOwePence } = whoOwes(computeLedger(games, settlements), aliases);
@@ -34,7 +36,7 @@ export default async function View({ groupId }: { groupId: string }) {
     <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-3xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <OwedBoard debtors={debtors} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, ADMIN_PLAYER)} mePage={`${SITE_URL}/account`} />
+        <OwedBoard debtors={debtors} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, bankerHere())} mePage={`${SITE_URL}/account`} />
         {youOwePence > 0 && (
           <Link
             href="/admin/payouts"

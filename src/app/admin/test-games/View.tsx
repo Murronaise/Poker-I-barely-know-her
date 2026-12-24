@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import BackLink from "@/components/BackLink";
 import { FlaskConical } from "lucide-react";
 import TestGamesManager from "@/components/TestGamesManager";
@@ -5,6 +6,7 @@ import PreGameCheck from "@/components/admin/PreGameCheck";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   await hostPage(groupId, "/admin/test-games");
 
   return (

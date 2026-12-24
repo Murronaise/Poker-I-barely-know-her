@@ -3,18 +3,20 @@
 // screen (Sound settings). Words come from the level's own label, the same one
 // in the night's story, so the host's table, phones and the TV all say the same.
 
+import { CURRENCIES, settingsHere } from "./groups/settings";
 import { getSoundSettings } from "./sound-pack";
 
 /** "40p" as somebody would say it: "40 pence". Chips ("1,000") are just the number. */
 export function spokenAmount(amount: string): string {
   const pence = amount.match(/^([\d.]+)p$/);
-  if (pence) return `${pence[1]} pence`;
-  const pounds = amount.match(/^£([\d,]+)(?:\.(\d\d))?$/);
+  const { one, many, small, symbol } = CURRENCIES[settingsHere().currency];
+  if (pence) return `${pence[1]} ${small}`;
+  const pounds = amount.startsWith(symbol) ? amount.slice(symbol.length).match(/^([\d,]+)(?:\.(\d\d))?$/) : null;
   if (!pounds) return amount.replace(/,/g, "");
   const whole = pounds[1].replace(/,/g, "");
   const rest = Number(pounds[2] ?? 0);
-  if (whole === "0") return `${rest} pence`;
-  return `${whole} ${whole === "1" ? "pound" : "pounds"}${rest ? ` ${rest}` : ""}`;
+  if (whole === "0") return `${rest} ${small}`;
+  return `${whole} ${whole === "1" ? one : many}${rest ? ` ${rest}` : ""}`;
 }
 
 /** What to say for a level's label, or null when it isn't one we know. */

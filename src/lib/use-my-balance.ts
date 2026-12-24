@@ -13,13 +13,13 @@
 // read, so this always re-fetches with fetchEffectiveGamesOrThrow rather than
 // trusting a `games` prop a caller might already have loaded.
 
+import { bankerHere } from "@/lib/groups/settings";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { computeLedger, loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { clearGameStoreCache, fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { useComeBack } from "@/lib/use-come-back";
-import { ADMIN_PLAYER } from "@/lib/local-store";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   activeProviders,
@@ -82,7 +82,7 @@ export function useMyBalance(userId: string | null): MyBalance {
         accountPlayerKeys(sb, userId),
         loadAllSettlements(sb, { throwOnError: true }),
         fetchEffectiveGamesOrThrow(sb),
-        loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
+        loadPaymentHandlesForPlayers(sb, [bankerHere()]),
       ]);
       setKeys(acct.keys);
       setPlayerName(acct.playerName);
@@ -138,10 +138,10 @@ export function useMyBalance(userId: string | null): MyBalance {
     return out.sort((a, b) => (order.get(a.gameId) ?? 0) - (order.get(b.gameId) ?? 0));
   }, [keys, settlements, games]);
 
-  const isHost = playerName?.toLowerCase() === ADMIN_PLAYER.toLowerCase();
+  const isHost = playerName?.toLowerCase() === bankerHere().toLowerCase();
   const loading = !loadFailed && (games === null || keys === null || settlements === null);
   const total = rows.reduce((n, r) => n + r.pence, 0);
-  const handles = getHandlesFor(hostHandles, ADMIN_PLAYER);
+  const handles = getHandlesFor(hostHandles, bankerHere());
   const providers = activeProviders(handles);
   const owes = total < 0;
   const square = rows.length === 0 || Math.abs(total) < 1;
@@ -159,6 +159,6 @@ export function useMyBalance(userId: string | null): MyBalance {
     isHost,
     keys,
     playerName,
-    hostName: ADMIN_PLAYER,
+    hostName: bankerHere(),
   };
 }

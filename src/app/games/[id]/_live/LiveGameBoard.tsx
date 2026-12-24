@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere, venueHere } from "@/lib/groups/settings";
 import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
@@ -42,7 +43,6 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isGameSaved, playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
 import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { clearGameStoreCache } from "@/lib/game-store";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
 import { addPlayerBuyInText, resolveDefaultBuyIn, startingRoster } from "@/lib/live-buyin";
 import { checkGuestName } from "@/lib/guests";
@@ -141,7 +141,7 @@ export default function LiveGameBoard({
   const initialMinutes = parseInt(timerQuery, 10) || 15;
   // A game restored on another device opens as a bare /games/<id>, so the
   // venue travels inside the snapshot too.
-  const venue = venueQuery || restored?.meta?.venue || DEFAULT_VENUE;
+  const venue = venueQuery || restored?.meta?.venue || venueHere();
   // Same reasoning as venue: a game restored on another device opens as a
   // bare /games/<id>, so the night's buy-in (used to size the rebuy chips)
   // has to travel inside the snapshot too, not just the URL.
@@ -943,7 +943,7 @@ export default function LiveGameBoard({
     }
     const buyIn = addBuyIn.trim() === "" ? 0 : typedNumber(addBuyIn);
     if (!Number.isFinite(buyIn) || buyIn < 0) {
-      toast.error("Enter a buy-in of £0 or more.");
+      toast.error(`Enter a buy-in of ${symbolHere()}0 or more.`);
       return;
     }
     const name = check.name;
@@ -983,7 +983,7 @@ export default function LiveGameBoard({
     }
     const buyIn = addBuyIn.trim() === "" ? 0 : typedNumber(addBuyIn);
     if (!Number.isFinite(buyIn) || buyIn < 0) {
-      toast.error("Enter a buy-in of £0 or more.");
+      toast.error(`Enter a buy-in of ${symbolHere()}0 or more.`);
       return;
     }
     const amount = Number(buyIn.toFixed(2));

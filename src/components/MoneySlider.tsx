@@ -1,5 +1,6 @@
 "use client";
 
+import { symbolHere } from "@/lib/groups/settings";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Drag-to-pick money amount in fixed £ steps (default £5), with an arrow
@@ -33,7 +34,7 @@ export default function MoneySlider({ value, onChange, max = 200, step = 5, labe
           type="button"
           onClick={down}
           disabled={safe <= 0}
-          aria-label={`${label}: down £${step}`}
+          aria-label={`${label}: down ${symbolHere()}${step}`}
           className={ARROW_CLASS}
         >
           <ChevronLeft size={18} />
@@ -47,7 +48,7 @@ export default function MoneySlider({ value, onChange, max = 200, step = 5, labe
           value={safe}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label={label}
-          aria-valuetext={`£${safe}`}
+          aria-valuetext={`${symbolHere()}${safe}`}
           className="flex-1 min-w-0 h-2 rounded-full appearance-none cursor-pointer accent-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
           style={{
             background: `linear-gradient(to right, #39FF14 0%, #22d3ee ${pct}%, rgba(255,255,255,0.1) ${pct}%, rgba(255,255,255,0.1) 100%)`,
@@ -57,16 +58,16 @@ export default function MoneySlider({ value, onChange, max = 200, step = 5, labe
           type="button"
           onClick={up}
           disabled={safe >= max}
-          aria-label={`${label}: up £${step}`}
+          aria-label={`${label}: up ${symbolHere()}${step}`}
           className={ARROW_CLASS}
         >
           <ChevronRight size={18} />
         </button>
       </div>
       <div className="mt-1 flex justify-between text-xs font-bold text-white/60 tabular-nums px-[3.25rem] sm:px-11">
-        <span>£0</span>
-        <span>£{max / 2}</span>
-        <span>£{max}</span>
+        <span>{symbolHere()}0</span>
+        <span>{symbolHere()}{max / 2}</span>
+        <span>{symbolHere()}{max}</span>
       </div>
     </div>
   );

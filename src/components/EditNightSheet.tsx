@@ -4,6 +4,7 @@
 // money. It only saves when what came out matches what went in. With no `game`,
 // it adds a night from before the app instead.
 
+import { symbolHere, venueHere } from "@/lib/groups/settings";
 import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +15,6 @@ import { recordAudit } from "@/lib/audit-log";
 import { formatDuration, formatGameDate, gameDateKey } from "@/lib/format";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { updateGameAndPlayers } from "@/lib/games-db";
-import { DEFAULT_VENUE } from "@/lib/local-store";
 import { oldNightId } from "@/lib/old-night";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import type { HistoricalGame } from "@/lib/historical-games";
@@ -61,7 +61,7 @@ export default function EditNightSheet({
   const [start] = useState(() => ({
     details: game
       ? { date: gameDateKey(game.date), duration: game.duration, blinds: game.blinds, location: game.location }
-      : { date: "", duration: "", blinds: "", location: DEFAULT_VENUE },
+      : { date: "", duration: "", blinds: "", location: venueHere() },
     rows: (game?.players ?? []).map(
       (p): Row => ({ name: p.name, guest: p.guest, buyIn: typed(p.buyIn), cashOut: typed(p.cashOut), food: typed(p.food) }),
     ),
@@ -352,7 +352,7 @@ export default function EditNightSheet({
                         <label key={b.key} className="min-w-0">
                           <span className="mb-1 block text-sm font-bold text-white/65">{b.label}</span>
                           <span className="relative block">
-                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-white/55 max-[359px]:left-2">£</span>
+                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-white/55 max-[359px]:left-2">{symbolHere()}</span>
                             <input
                               type="text"
                               inputMode="decimal"

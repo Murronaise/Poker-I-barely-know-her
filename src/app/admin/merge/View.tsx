@@ -1,3 +1,4 @@
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { GitMerge } from "lucide-react";
 import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
@@ -9,6 +10,7 @@ import BackLink from "@/components/BackLink";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
+  await drawForGroup(groupId);
   const { sb } = await hostPage(groupId, "/admin/merge");
 
   const [aliases, games, shared] = await Promise.all([
