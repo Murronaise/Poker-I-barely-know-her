@@ -17,12 +17,29 @@ import { dayAndTime } from "@/lib/format";
 
 type Props = {
   gameId: string;
-  initialNote: GameNote | null;
+  initialNote: GameNote | null | "failed";
 };
 
 const MAX_LENGTH = 4000;
 
 export default function AdminGameNotes({ gameId, initialNote }: Props) {
+  if (initialNote === "failed") {
+    return (
+      <section className="mb-4 flex shrink-0 items-center gap-3 rounded-2xl border border-cyan-400/20 bg-white/5 p-4">
+        <div className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 p-1.5">
+          <Lock size={14} aria-hidden="true" className="text-cyan-400" />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-lg font-black leading-tight tracking-tight">Private notes</h2>
+          <p className="text-sm text-white/70">Couldn&apos;t load them. Refresh the page to try again.</p>
+        </div>
+      </section>
+    );
+  }
+  return <Notes gameId={gameId} initialNote={initialNote} />;
+}
+
+function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote | null }) {
   const [note, setNote] = useState(initialNote?.note ?? "");
   // Track the last saved value so we can show a "dirty" indicator when the
   // textarea diverges. Kept in state (not a ref) so the dirty flag stays

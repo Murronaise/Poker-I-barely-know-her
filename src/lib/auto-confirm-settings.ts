@@ -81,6 +81,13 @@ export async function loadAutoConfirmSettings(sb?: SupabaseClient): Promise<Auto
   return (await loadAutoConfirmSettingsStatus(sb)).settings;
 }
 
+/** For anything that sends alerts by the rule: a failed read throws rather than passing for the defaults. */
+export async function loadAutoConfirmSettingsOrThrow(sb: SupabaseClient): Promise<AutoConfirmSettings> {
+  const { settings, available } = await loadAutoConfirmSettingsStatus(sb);
+  if (!available) throw new Error("reading the rule for locking in nights failed");
+  return settings;
+}
+
 /** Saves validated settings. Returns an error message, or null on success. */
 export async function saveAutoConfirmSettings(
   sb: SupabaseClient,
