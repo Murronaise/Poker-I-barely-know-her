@@ -14,6 +14,7 @@ import { clearGameStoreCache } from "@/lib/game-store";
 import { updateGameAndPlayers } from "@/lib/games-db";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { patchGame } from "@/lib/local-store";
+import { plainError } from "@/lib/plain-error";
 import { formatMoneyPence } from "@/lib/money";
 import { penceFromText } from "@/lib/side-pots";
 import { nameList } from "@/lib/winner-words";
@@ -166,7 +167,7 @@ export default function EditNightSheet({
       onSaved();
     } catch (err) {
       console.error("Failed to update game in database", err);
-      toast.error("That didn't save. Check your signal and try again.");
+      toast.error(plainError(err, "That didn't save. Check your signal and try again."));
       setSaving(false);
     }
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { plainError } from "@/lib/plain-error";
 import { DEFAULT_CROP, photoFileName, pickedPhotoProblem, renderCrop, type CropView } from "@/lib/avatar-crop";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
@@ -80,7 +81,6 @@ export default function NewPlayerPage() {
       // rather than saving this browser's temporary blob: preview link.
       let uploadedUrl: string | null = null;
       let dbSucceeded = false;
-      let dbDenied = false;
 
       // Use the SSR-aware client so the upload + insert carry the signed-in
       // user's auth cookie. The players-table RLS policy only lets admins
@@ -109,8 +109,7 @@ export default function NewPlayerPage() {
         }
       }
 
-      // 2. Try Supabase DB insert. Only "not an admin" (or no Supabase at
-      //    all) falls back to this browser; anything else stays on the form.
+      // 2. Add them to the database. If that fails, stay on the form with what was typed.
       if (isSupabaseConfigured) {
         const { error: dbError } = await sb
           .from("players")
@@ -120,14 +119,13 @@ export default function NewPlayerPage() {
           clearPlayerAvatarsCache();
           void refreshSharedDataSafely();
         }
-        // 42501 = RLS rejection: the viewer isn't an admin.
-        else if (dbError.code === "42501") dbDenied = true;
+        // Only a host can open this page, so a refusal means the login ran out.
         else {
           console.error("Error creating player:", dbError);
           toast.error(
             dbError.code === "23505"
               ? `The name "${trimmed}" is already taken.`
-              : "Couldn't save the player. Try again?",
+              : plainError(dbError, "Couldn't save the player. Try again."),
           );
           return;
         }
@@ -148,16 +146,14 @@ export default function NewPlayerPage() {
             ? selectedFile && !uploadedUrl
               ? "Their photo didn't upload, though. You can add it on their page."
               : undefined
-            : dbDenied
-              ? "Only a host can add players for everyone, so nobody else will see them."
-              : "That didn't get through, so nobody else will see them.",
+            : "Nobody else will see them.",
         }
       );
 
       router.push("/players");
     } catch (error) {
       console.error("Error creating player:", error);
-      toast.error("Couldn't save the player. Try again?");
+      toast.error(plainError(error, "Couldn't save the player. Try again."));
     } finally {
       setIsUploading(false);
     }
