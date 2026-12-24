@@ -285,6 +285,7 @@ export default function PointsBoard({
         // already saved from another phone, then save.
         const ready = await withTimeout(sync.prepareFinalize(), 20_000);
         if (ready === "conflict") {
+          endedAt.current = null;
           setSaveState("not-yet");
           toast.error("Not saved yet. Choose what to keep, then save again.", { duration: 10000 });
           return;
@@ -484,7 +485,7 @@ export default function PointsBoard({
             onStack={() => moreChips(chosen)}
             onNotOut={() => notOut(chosen)}
             onStackBack={stacksOf(points, chosen) > 1 ? () => stackBack(chosen) : null}
-            onRemove={names.length > 2 ? () => removePlayer(chosen) : null}
+            onRemove={names.length > 2 && left.some((n) => n !== chosen) ? () => removePlayer(chosen) : null}
             onClose={() => setSheet(null)}
           />
         )}

@@ -651,6 +651,8 @@ export default function LiveGameBoard({
         return;
       }
       if (showResults || showConfig || showAddPlayer || showEndGameConfirm || showChipMismatchSheet || showCountUp || showHandHelper || showWhoWins || showSidePots || showHandOut || openTool || showLook || hostTool) return;
+      // Pop-ups this board doesn't own, like the one for two phones disagreeing.
+      if (!showHelp && document.querySelector("[role=dialog]")) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -1136,6 +1138,8 @@ export default function LiveGameBoard({
         const ready = await withTimeout(sync.prepareFinalize(), 20_000);
         if (ready === "conflict") {
           // Back to the table, where the "which copy?" prompt is showing.
+          // They may play on from here, so the night ends when they next say so.
+          endedAtRef.current = null;
           setShowResults(false);
           toast.error("Not saved yet. Choose what to keep, then tap End game again.", {
             duration: 10000,
