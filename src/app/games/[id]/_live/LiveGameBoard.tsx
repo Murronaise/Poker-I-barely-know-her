@@ -329,7 +329,7 @@ export default function LiveGameBoard({
   // The small tools: only one is ever open, and none of them keep a draft.
   const [openTool, setOpenTool] = useState<"shot-clock" | "food" | "scan" | "bomb-pots" | null>(null);
   const closeTool = useCallback(() => setOpenTool(null), []);
-  const bombs = useBombPots(gameId);
+  const bombs = useBombPots(gameId, !showResults);
   const [showdown, setShowdown] = useState<ShowdownState>(createShowdown);
   const nightHand = useMemo(() => findNightHand(events.map((e) => ({ ...e, at: e.ts.getTime() }))), [events]);
   const [showHelp, setShowHelp] = useState(false);

@@ -302,7 +302,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
       <Notice
         title="Log in to watch"
         body="Live games are only visible to players who are logged in."
-        href="/login"
+        href={`/login?next=${encodeURIComponent(`/games/${gameId}/watch`)}`}
         cta="Log in"
       />
     );

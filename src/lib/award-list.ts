@@ -24,6 +24,12 @@ export const AWARDS = {
     picture: "printer",
     rgb: "250,204,21",
   },
+  "the-league": {
+    title: "Top of the League",
+    line: "A point for turning up, and one for everyone you finish above. Money can't buy it.",
+    picture: "league",
+    rgb: "167,139,250",
+  },
   "the-shark": {
     title: "Probably Cheating",
     line: "Highest win rate. Funny how they always wear long sleeves.",

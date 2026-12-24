@@ -32,6 +32,7 @@ export const changelog: ChangelogEntry[] = [
     summary: "Watch it unfold, and new tools for the table",
     items: [
       { type: "feature", category: "Leaderboards", text: "Watch the standings unfold, night by night. Everyone slides up and down the table as the money moves. It's on The Rich List, for all time or one season." },
+      { type: "feature", category: "Leaderboards", text: "Top of the League: a point for turning up, and one for everyone you finish above. It's the same for a small night as a big one." },
       { type: "feature", category: "Leaderboards", text: "Meter's Running: a new board for who makes the most for every hour played. You need three timed nights to get on it." },
       { type: "feature", category: "Live game", text: "Shot clock, for when somebody's taking all night. Tap it when they've acted and it starts again for the next player.", adminOnly: true },
       { type: "feature", category: "Live game", text: "Split the food: type the bill, tap who ate, and it's shared out to the penny.", adminOnly: true },
@@ -39,6 +40,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "feature", category: "Live game", text: "Bomb pots: pick how often, and the table tells you when one's due.", adminOnly: true },
       { type: "feature", category: "Live game", text: "If the chips don't add up and nobody can find out why, you can share the difference by who won most, as well as evenly.", adminOnly: true },
       { type: "improvement", category: "Live game", text: "The table's ••• menu is sorted into groups, and it's on computers and tablets too.", adminOnly: true },
+      { type: "fix", category: "Live game", text: "Logging in from a link to the live game takes you back to the game, instead of Home." },
     ],
   },
   {

@@ -45,7 +45,7 @@ export default function ScanCodeSheet({ gameId, onClose }: { gameId: string; onC
   return (
     <ToolSheet title="Scan for the table" onClose={onClose}>
       <p className="text-sm text-white/75">
-        Point your phone&apos;s camera at this to follow the game. If you&apos;re playing, you can ask for a rebuy and send your chip count too.
+        Point your phone&apos;s camera at this to follow the game. If you&apos;re playing, you can ask for a rebuy and send your chip count too. It asks you to log in the first time.
       </p>
       {/* Black on white with a clear edge: what phone cameras read best. */}
       <div className="mx-auto mt-4 flex aspect-square w-[min(80vw,320px)] items-center justify-center rounded-[1.75rem] bg-white p-6 shadow-[0_0_0_3px_#39FF14,0_0_40px_rgba(57,255,20,0.35)]">

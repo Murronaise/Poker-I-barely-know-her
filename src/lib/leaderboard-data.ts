@@ -36,6 +36,7 @@ export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 
 export const leaderboardCategoryOrder: AwardSlug[] = [
   "overall-leader",
+  "the-league",
   "the-shark",
   "the-jackpot",
   "the-hedge-fund",
@@ -56,7 +57,7 @@ export const leaderboardCategoryOrder: AwardSlug[] = [
 /** A sliver either side of zero counts as breaking even, not a win/loss. */
 const EPS = 0.005;
 
-type Session = { net: number; buyIn: number; food: number; minutes: number | null };
+type Session = { points: number; net: number; buyIn: number; food: number; minutes: number | null };
 
 function longestRun(sessions: Session[], pred: (s: Session) => boolean): number {
   let best = 0;
@@ -86,7 +87,9 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       const net = (p.cashOut ?? 0) - (p.buyIn ?? 0);
       const lower = p.name.toLowerCase();
       if (!byPlayer.has(lower)) byPlayer.set(lower, []);
-      byPlayer.get(lower)!.push({ net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
+      // One for turning up, and one for everybody they finished above. Level isn't above.
+      const points = 1 + g.players.filter((o) => o?.name && net - ((o.cashOut ?? 0) - (o.buyIn ?? 0)) > EPS).length;
+      byPlayer.get(lower)!.push({ points, net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
     });
   });
 
@@ -153,6 +156,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       stdDev,
       roi,
       perHour,
+      points: sessions.reduce((sum, s) => sum + s.points, 0),
       timedSessions: timed.length,
       comeback,
       formNet,
@@ -235,6 +239,13 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   // 10. Breadwinner — average net per session
   const breadRows = rankBy(rated, desc((p) => p.avgNet), (p) => formatCurrency(p.avgNet, true));
 
+  // Top of the League — points for finishing places, whatever the stakes (ties → more profit)
+  const leagueRows = rankBy(
+    playerStats,
+    (a, b) => b.points - a.points || b.netLifetime - a.netLifetime,
+    (p) => plural(p.points, "pt"),
+  );
+
   // Meter's Running — profit for every hour at the table
   const hourlyRows = rankBy(
     playerStats.filter((p) => p.timedSessions >= MIN_SESSIONS_FOR_RATE_AWARDS),
@@ -285,6 +296,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       title: "The Rich List",
       subtitle: `Total profit, top to bottom. Whoever's number one is the ${AWARDS["overall-leader"].title}.`,
     },
+    board("the-league", "Points", leagueRows),
     board("the-shark", "Win Rate", sharkRows, { rated: true }),
     board("the-jackpot", "Best Night", jackpotRows, { signed: true }),
     board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),

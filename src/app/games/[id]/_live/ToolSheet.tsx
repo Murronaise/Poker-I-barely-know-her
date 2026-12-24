@@ -3,7 +3,7 @@
 // The sheet round each of the table's small tools: up from the bottom on a
 // phone, a card in the middle on a computer, with a title and a way out.
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
@@ -11,6 +11,13 @@ import { SHEET } from "./cardSheet";
 
 export default function ToolSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const reduceMotion = !!useReducedMotion();
+  const panel = useRef<HTMLDivElement>(null);
+  // Take a keyboard or a screen reader into the sheet, and back again afterwards.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
+    return () => opener?.focus?.({ preventScroll: true });
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -32,12 +39,14 @@ export default function ToolSheet({ title, onClose, children }: { title: string;
       onClick={onClose}
     >
       <motion.div
+        ref={panel}
+        tabIndex={-1}
         initial={reduceMotion ? false : { y: 40, opacity: 0.8 }}
         animate={{ y: 0, opacity: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { y: 40, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className={`${SHEET} max-h-[94%] md:max-h-full md:max-w-md`}
+        className={`${SHEET} outline-none max-h-[94%] md:max-h-full md:max-w-md`}
       >
         <div className="flex shrink-0 items-center pl-4 pr-1 pt-1.5">
           <h2 className="mr-auto text-lg font-black tracking-tight">{title}</h2>

@@ -21,7 +21,8 @@ export type BombPotControl = {
   stop: () => void;
 };
 
-export function useBombPots(gameId: string): BombPotControl {
+/** `playing`: false once the game's over, so nothing goes off on the results screen. */
+export function useBombPots(gameId: string, playing: boolean): BombPotControl {
   const [now, setNow] = useState(() => Date.now());
   const [on, setOn] = useState<BombPots | null>(() => {
     try {
@@ -30,13 +31,13 @@ export function useBombPots(gameId: string): BombPotControl {
       return null;
     }
   });
-  const due = on !== null && now >= on.dueAt;
+  const due = playing && on !== null && now >= on.dueAt;
 
   useEffect(() => {
-    if (!on || due) return;
+    if (!on || due || !playing) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [on, due]);
+  }, [on, due, playing]);
 
   // Once for each bomb pot, however often the table redraws.
   const rang = useRef(0);

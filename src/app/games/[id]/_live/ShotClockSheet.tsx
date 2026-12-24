@@ -130,7 +130,7 @@ export default function ShotClockSheet({ onClose }: { onClose: () => void }) {
           {running ? <Pause size={16} /> : <Play size={16} />} {running ? "Stop" : "Start"}
         </button>
         <button type="button" onClick={() => change((c, at) => addShotTime(c, EXTRA_MS, at))} className={`${PILL} min-h-12 justify-center ${PILL_OFF}`}>
-          <Plus size={16} /> 30 more seconds
+          <Plus size={16} /> Add 30s
         </button>
       </div>
       <div role="group" aria-label="How long each player gets" className="mt-2 grid grid-cols-4 gap-2">
