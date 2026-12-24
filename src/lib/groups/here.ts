@@ -37,8 +37,11 @@ export function idHere(patience = PATIENCE_MS): Promise<string | null> {
 /** Your own phone's alerts, and the plans on What's New: the same whichever group you're in. */
 const PERSONAL_FUNCTIONS = new Set(["register_web_push", "unregister_web_push", "coming_up"]);
 
-/** A `fetch` for the phone's Supabase client, kept to the group whose page this is. */
-export function fetchHere(send: typeof fetch = (...args) => fetch(...args), patience?: number): typeof fetch {
+/**
+ * A `fetch` for a Supabase client that goes by somebody's own login (or none),
+ * kept to one group. The server's all-seeing client has the stricter groupFetch.
+ */
+export function loginFetch(group: () => Promise<string | null>, send: typeof fetch = (...args) => fetch(...args)): typeof fetch {
   return async (input, init) => {
     const name = /\/rest\/v1\/(rpc\/)?([a-z_]+)/.exec(typeof input === "string" ? input : input instanceof URL ? input.pathname : input.url);
     // Logging in and photos aren't a group's.
@@ -47,7 +50,7 @@ export function fetchHere(send: typeof fetch = (...args) => fetch(...args), pati
     // Your name, photo and alert choices are yours to change.
     if (name[2] in PEOPLE_VIEWS && !reading) return send(input, init);
     // Asked now, not once it's sent: you may have moved on by then.
-    const id = await idHere(patience);
+    const id = await group();
     if (!id) return new Response(JSON.stringify({ code: "GROUP_WALL", message: "This group's page isn't here." }), { status: 403, headers: { "content-type": "application/json" } });
     // Until the database's own rules know about groups (step 4), Toby's group
     // reads its people, and saves its nights, the way it always has.
@@ -55,3 +58,6 @@ export function fetchHere(send: typeof fetch = (...args) => fetch(...args), pati
     return groupFetch(id, send)(input, init);
   };
 }
+
+/** The phone's: the group whose page this is. On the server it's Toby's, for the pictures links show. */
+export const fetchHere = (send?: typeof fetch, patience?: number) => loginFetch(() => idHere(patience), send);

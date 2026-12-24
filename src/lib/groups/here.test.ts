@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchHere, groupIs } from "./here";
+import { fetchHere, groupIs, loginFetch } from "./here";
 import { GROUP_ONE } from "./wall";
 
 const HILLTOP = "00000000-0000-4000-8000-000000000002";
@@ -56,5 +56,15 @@ describe("what the phone reads for itself", () => {
     await sb.from("user_directory").select("player_name");
     await sb.rpc("save_game", { a: 1 });
     expect(sent).toEqual([`GET games eq.${GROUP_ONE}`, "GET user_directory ", 'POST rpc/save_game  {"a":1}']);
+  });
+});
+
+describe("a login's own reads on the server", () => {
+  it("can't open another group's night by its id", async () => {
+    const asked: string[] = [];
+    const send = (async (url: string) => (asked.push(new URL(url).search), new Response("[]"))) as typeof fetch;
+    const sb = createClient("https://db.example", "key", { auth: { persistSession: false }, global: { fetch: loginFetch(async () => GROUP_ONE, send) } });
+    await sb.from("games").select("id").eq("id", "a-night-at-hilltop");
+    expect(asked[0]).toContain(`group_id=eq.${GROUP_ONE}`);
   });
 });

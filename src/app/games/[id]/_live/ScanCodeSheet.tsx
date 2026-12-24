@@ -3,6 +3,7 @@
 // A code for the middle of the table. Players point their camera at it and get
 // the live game on their own phone, where they can ask for a rebuy or send a count.
 
+import { siteAddress } from "@/lib/groups/ask-site";
 import { useEffect, useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { PILL, PILL_OFF } from "./cardSheet";
 import ToolSheet from "./ToolSheet";
 
 export default function ScanCodeSheet({ gameId, onClose }: { gameId: string; onClose: () => void }) {
-  const link = `${window.location.origin}/games/${gameId}/watch`;
+  const link = `${window.location.origin}${siteAddress(`/games/${gameId}/watch`)}`;
   const [code, setCode] = useState<{ size: number; path: string } | null>(null);
   const [failed, setFailed] = useState(false);
 

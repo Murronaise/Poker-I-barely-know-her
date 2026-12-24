@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { groupPicture } from "@/lib/groups/pictures";
 import { Avatar, DefaultCard, OgFrame, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchAllGamesForOg, fetchPlayerRows } from "@/lib/og-data";
 import { gamesInYear, yearStandings, type YearStanding } from "@/lib/awards";
@@ -68,14 +69,14 @@ function Column({ standing, place, avatar }: { standing: YearStanding; place: nu
   );
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ year: string }> }) {
+export const GET = groupPicture(async (sb, _req, { params }: { params: Promise<{ year: string }> }) => {
   const { year: yearParam } = await params;
   const base = await ogOptions();
   const year = /^\d{4}$/.test(yearParam) ? parseInt(yearParam, 10) : NaN;
   const notFound = () => new ImageResponse(<DefaultCard tall />, { ...base, ...TALL_SIZE, status: 404 });
   if (!Number.isFinite(year) || year < 2000 || year > 2100) return notFound();
 
-  const games = await fetchAllGamesForOg().catch(() => null);
+  const games = await fetchAllGamesForOg(sb).catch(() => null);
   if (!games) return notFound();
   let standings: YearStanding[];
   let nights;
@@ -89,7 +90,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
 
   const onTheTable = nights.reduce((sum, g) => sum + (g.totalPot || 0), 0);
   const top = standings.slice(0, 3);
-  const avatars = await loadAvatars(await fetchPlayerRows(), top.map((s) => s.name));
+  const avatars = await loadAvatars(await fetchPlayerRows(sb), top.map((s) => s.name));
   // Podium order, left to right: 2nd, 1st, 3rd (skipping places nobody holds).
   const order = [1, 0, 2].filter((i) => i < top.length);
 
@@ -112,4 +113,4 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
     ),
     { ...base, ...TALL_SIZE },
   );
-}
+});

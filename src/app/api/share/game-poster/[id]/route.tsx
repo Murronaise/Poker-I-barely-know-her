@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { groupPicture } from "@/lib/groups/pictures";
 import type { CSSProperties, ReactNode } from "react";
 import { loadAvatars, initials, money } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
@@ -6,7 +7,6 @@ import { formatGameDate } from "@/lib/format";
 import { computePosterResult, demoGame, type PosterPlayer } from "@/lib/game-poster-data";
 import { BrandBar, Headline, NO_MASK, POSTER_COLORS, PosterShell, fit, loadPosterFonts } from "@/lib/poll-poster-ui";
 import { boxGlow, circleGlow } from "@/lib/soft-glow";
-import { supabase } from "@/lib/supabase";
 import { fetchGameEventLog } from "@/lib/game-events-db";
 import { computeStoryOfTheNight, hasStory, type StoryOfTheNight as StoryData } from "@/lib/story-of-night";
 import { howManyTimes } from "@/lib/story-words";
@@ -473,7 +473,7 @@ function Poster({
 
 // ---------------------------------------------------------------------------
 
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = groupPicture(async (sb, req, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const demo = new URL(req.url).searchParams.get("demo");
 
@@ -481,7 +481,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const fontsP = loadPosterFonts();
   let game: Awaited<ReturnType<typeof fetchGameForOg>>;
   try {
-    game = isDemo ? demoGame(demo === "big").game : await fetchGameForOg(id);
+    game = isDemo ? demoGame(demo === "big").game : await fetchGameForOg(id, sb);
   } catch {
     return new Response("Couldn't load the game", { status: 503, headers: EMPTY_HEADERS });
   }
@@ -496,8 +496,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // `story` below comes back with every line null and nothing extra renders.
   const [fonts, rows, eventLog] = await Promise.all([
     fontsP,
-    fetchPlayerRows(),
-    isDemo ? Promise.resolve<Awaited<ReturnType<typeof fetchGameEventLog>>>([]) : fetchGameEventLog(supabase, game.id),
+    fetchPlayerRows(sb),
+    isDemo ? Promise.resolve<Awaited<ReturnType<typeof fetchGameEventLog>>>([]) : fetchGameEventLog(sb, game.id),
   ]);
   // Players table unreadable (fetchPlayerRows swallows errors into []): the
   // poster would have no photos. Don't cache that.
@@ -516,4 +516,4 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     ...(fonts.length ? { fonts } : {}),
     headers: blank ? EMPTY_HEADERS : { "Cache-Control": CACHE },
   });
-}
+});

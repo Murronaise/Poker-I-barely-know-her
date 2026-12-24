@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { fetchHere } from "./groups/here";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -69,6 +70,6 @@ function createStubClient(): SupabaseClient {
 
 export const supabase: SupabaseClient = missing
   ? createStubClient()
-  : createClient(supabaseUrl!, supabaseAnonKey!);
+  : createClient(supabaseUrl!, supabaseAnonKey!, { global: { fetch: fetchHere() } });
 
 export const isSupabaseConfigured = !missing;

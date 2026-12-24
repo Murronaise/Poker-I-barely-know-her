@@ -10,6 +10,7 @@
 // these across the app (e.g. FoilEdge in src/app/account/page.tsx,
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
+import { siteAddress } from "@/lib/groups/ask-site";
 import { Armchair, Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import AddedForYou from "@/components/AddedForYou";
@@ -60,7 +61,7 @@ export type ShortNight = { night: NightNow; dropOuts: DropOuts | null | undefine
 
 // --- Hosts only: how many more a locked-in night needs, who's pulled out, who's been asked, and a way to ask everyone else ---
 function ShortBox({ night, text }: { night: NightNow; text: string | null }) {
-  const link = `${window.location.origin}/games/poll?date=${night.date}`;
+  const link = `${window.location.origin}${siteAddress(`/games/poll?date=${night.date}`)}`;
   return (
     <div className="mb-4 rounded-2xl border border-amber-400/35 bg-amber-400/[0.08] p-3.5">
       <div className="flex items-start gap-3">

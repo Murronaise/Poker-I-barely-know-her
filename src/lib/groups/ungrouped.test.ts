@@ -71,7 +71,6 @@ const NOT_MOVED_YET = [
   "app/api/signup/check-existing-player/route.ts",
   "app/games/create/layout.tsx",
   "app/games/create/page.tsx",
-  "app/games/history/[id]/page.tsx",
   "app/players/new/layout.tsx",
   "app/tv/[code]/page.tsx",
   "components/admin/AdminHomeCards.tsx",
@@ -94,16 +93,19 @@ const ONLY_GROUP_ONE = [
   "app/admin/roles/page.tsx",
   "app/admin/visits/page.tsx",
   "app/api/admin/invites/route.ts",
-  "app/games/history/[id]/page.tsx",
-  "app/games/points/[id]/page.tsx",
   "app/in/[code]/page.tsx",
   "lib/app-people.ts",
   "lib/invite-page-data.ts",
+  // What it is unless it's told another.
+  "lib/supabase/server.ts",
 ];
 
 /** The short addresses are Toby's group's own. Each has a twin under app/g/[code] for everyone else. */
 const SHORT_ADDRESSES = [
+  "app/games/history/[id]/page.tsx",
   "app/games/page.tsx",
+  "app/games/points/[id]/page.tsx",
+  "app/games/poll/page.tsx",
   "app/leaderboards/page.tsx",
   "app/page.tsx",
   "app/players/page.tsx",
@@ -148,4 +150,10 @@ it("links and actions stay in the group you're in", () => {
   const wrong = files.filter((f) => !f.name.startsWith("lib/groups/") && !f.name.startsWith("app/api/"))
     .filter((f) => /from "next\/link"|import \{[^}]*\b(useRouter|usePathname)\b[^}]*\} from "next\/navigation"|(?<![\w.])fetch\([`"]\/api\//.test(f.text));
   expect(wrong.map((f) => f.name)).toEqual([]);
+});
+
+it("every picture that's shared goes through the group's door", () => {
+  const pictures = files.filter((f) => /^app\/api\/share\/.*route\.tsx$/.test(f.name));
+  expect(pictures.length).toBeGreaterThan(7);
+  for (const f of pictures) expect(f.text, f.name).toContain("export const GET = groupPicture(");
 });

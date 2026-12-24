@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { groupPicture } from "@/lib/groups/pictures";
 import { Avatar, DefaultCard, OG, OgFrame, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchAllGamesForOg, fetchPlayerRows } from "@/lib/og-data";
 import { fit } from "@/lib/poll-poster-ui";
@@ -75,13 +76,13 @@ function RivalryCard({ data, avatars }: { data: RivalryCardData; avatars: Record
   );
 }
 
-export async function GET(req: Request) {
+export const GET = groupPicture(async (sb, req) => {
   const { searchParams } = new URL(req.url);
   const base = await ogOptions();
 
   let games;
   try {
-    games = await fetchAllGamesForOg();
+    games = await fetchAllGamesForOg(sb);
   } catch {
     return new ImageResponse(<DefaultCard />, { ...base, status: 503, headers: EMPTY_HEADERS });
   }
@@ -91,10 +92,10 @@ export async function GET(req: Request) {
     return new ImageResponse(<DefaultCard />, { ...base, status: 404, headers: EMPTY_HEADERS });
   }
 
-  const avatars = await loadAvatars(await fetchPlayerRows(), [result.data.a, result.data.b]);
+  const avatars = await loadAvatars(await fetchPlayerRows(sb), [result.data.a, result.data.b]);
 
   return new ImageResponse(<RivalryCard data={result.data} avatars={avatars} />, {
     ...base,
     headers: { "Cache-Control": CACHE },
   });
-}
+});

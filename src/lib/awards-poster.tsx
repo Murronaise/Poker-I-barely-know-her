@@ -14,6 +14,7 @@ import { AWARD_LOOKS, splitStat } from "@/lib/award-looks";
 import type { Award } from "@/lib/awards";
 import { NEON } from "@/lib/neon";
 import { Avatar, loadAvatars, ogOptions } from "@/lib/og";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchPlayerRows } from "@/lib/og-data";
 import { picture, type PictureName } from "@/lib/pictures";
 import { BrandBar, NO_MASK, POSTER_COLORS, fit, loadPosterFonts, logo } from "@/lib/poll-poster-ui";
@@ -220,7 +221,7 @@ async function loadPicture(name: PictureName): Promise<string | null> {
 }
 
 /** The finished picture. `title` is two words or so: white, then neon ("2026", "Awards"). */
-export async function awardsPoster({ title, note, awards }: { title: [string, string]; note: string; awards: Award[] }) {
+export async function awardsPoster(sb: SupabaseClient, { title, note, awards }: { title: [string, string]; note: string; awards: Award[] }) {
   const cards: Plan[] = [];
   let y = TOP;
   for (const row of posterRows(awards)) {
@@ -233,7 +234,7 @@ export async function awardsPoster({ title, note, awards }: { title: [string, st
   const [options, fonts, photos, art] = await Promise.all([
     ogOptions(),
     loadPosterFonts(),
-    fetchPlayerRows().then((rows) => loadAvatars(rows, awards.map((a) => a.player))),
+    fetchPlayerRows(sb).then((rows) => loadAvatars(rows, awards.map((a) => a.player))),
     Promise.all(cards.map((card) => loadPicture(card.file))),
   ]);
   const words = title.map((t) => t.toUpperCase());

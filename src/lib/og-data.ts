@@ -2,6 +2,7 @@
 // games, game_players and players are publicly readable, and the images are
 // fetched by chat-app crawlers with no cookies anyway.
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { withGuests } from "@/lib/guests";
@@ -14,9 +15,9 @@ import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 export type PlayerRow = { name: string; avatar_url: string | null };
 
-export async function fetchPlayerRows(): Promise<PlayerRow[]> {
+export async function fetchPlayerRows(sb: SupabaseClient = supabase): Promise<PlayerRow[]> {
   try {
-    const { data } = await supabase.from("players").select("name, avatar_url");
+    const { data } = await sb.from("players").select("name, avatar_url");
     return (data as PlayerRow[] | null) ?? [];
   } catch {
     return [];
@@ -29,9 +30,9 @@ export async function fetchPlayerRows(): Promise<PlayerRow[]> {
  * caller already treats both as "no image", so a deleted game's names and
  * results are never handed out.
  */
-export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
-  if (await isGameDeletedOrThrow(supabase, id)) return null;
-  const game = await fetchSavedGameOrThrow(supabase, id);
+export async function fetchGameForOg(id: string, sb: SupabaseClient = supabase): Promise<HistoricalGame | null> {
+  if (await isGameDeletedOrThrow(sb, id)) return null;
+  const game = await fetchSavedGameOrThrow(sb, id);
   // This is one game's own picture, so its one-night guests belong on it.
   return game ? withGuests(game) : null;
 }
@@ -42,10 +43,10 @@ export async function fetchGameForOg(id: string): Promise<HistoricalGame | null>
  * A failed merges read just means no merges: the images are best-effort.
  * A failed games read throws, so no image is built from the seed games.
  */
-export async function fetchAllGamesForOg(): Promise<HistoricalGame[]> {
+export async function fetchAllGamesForOg(sb: SupabaseClient = supabase): Promise<HistoricalGame[]> {
   const [games, aliases] = await Promise.all([
-    fetchEffectiveGamesOrThrow(supabase),
-    fetchAliasMap(supabase),
+    fetchEffectiveGamesOrThrow(sb),
+    fetchAliasMap(sb),
   ]);
   return applyAliasesToGames(games, aliases);
 }

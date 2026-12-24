@@ -36,8 +36,6 @@ export type Who = {
   isHost: boolean;
   /** This group's things and nobody else's. */
   sb: SupabaseClient;
-  /** The person's own login, for what the database checks for itself. */
-  mine: SupabaseClient;
 };
 export type Refused = { no: NextResponse };
 
@@ -84,7 +82,7 @@ export async function requireMember(signedOut = "Log in first."): Promise<Who | 
     if (error) throw error;
     if (!member) return refuse(404, "We couldn't find that group.");
     const role = member.role as GroupRole;
-    return { group, userId: user.id, email: user.email, memberId: member.id, name: member.display_name, role, isHost: role !== "player", sb, mine };
+    return { group, userId: user.id, email: user.email, memberId: member.id, name: member.display_name, role, isHost: role !== "player", sb };
   } catch (err) {
     console.error("[groups] couldn't check who's asking", err);
     return refuse(503, "Couldn't check that. Try again.");

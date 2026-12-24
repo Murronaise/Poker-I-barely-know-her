@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { groupPicture } from "@/lib/groups/pictures";
+import { createGroupClient } from "@/lib/groups/service";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import { fetchPollTiles, type PollTile } from "@/lib/poll-og-data";
 import { OG_SIZE } from "@/lib/og";
@@ -62,8 +64,8 @@ function PollCard({ tiles }: { tiles: PollTile[] }) {
   );
 }
 
-export async function GET() {
-  const [fonts, data] = await Promise.all([loadPosterFonts(), fetchPollTiles()]);
+export const GET = groupPicture(async (_sb, _req, _ctx, groupId) => {
+  const [fonts, data] = await Promise.all([loadPosterFonts(), fetchPollTiles(createGroupClient(groupId))]);
   // A data error still renders the (empty) frame, but must not be cached and is flagged so
   // the app can tell it apart from a genuinely empty poll.
   const headers: Record<string, string> = data.ok
@@ -75,4 +77,4 @@ export async function GET() {
     ...(fonts.length ? { fonts } : {}),
     headers,
   });
-}
+});

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { askSite, siteAddress } from "@/lib/groups/ask-site";
 
 /**
  * Shares a picture the server draws: fetches it and hands it to the phone's
@@ -30,12 +31,12 @@ export function useSharePicture({ src, fileName, title, link }: {
   const share = async () => {
     if (busy) return;
     setBusy(true);
-    const url = `${window.location.origin}${link}`;
+    const url = `${window.location.origin}${siteAddress(link)}`;
     const already = kept.current?.src === src ? kept.current.file : null;
     try {
       let file = already;
       if (!file) {
-        const res = await fetch(src);
+        const res = await askSite(src);
         if (!res.ok) throw new Error(`picture ${res.status}`);
         file = new File([await res.blob()], fileName, { type: "image/png" });
         kept.current = { src, file };

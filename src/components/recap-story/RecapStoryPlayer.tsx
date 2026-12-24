@@ -1,5 +1,6 @@
 "use client";
 
+import { siteAddress } from "@/lib/groups/ask-site";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -78,10 +79,10 @@ function SharePodium({ year }: { year: number }) {
     if (busy) return;
     setBusy(true);
     const outcome = await shareImage({
-      imageUrl: `/api/share/podium/${year}`,
+      imageUrl: siteAddress(`/api/share/podium/${year}`),
       fileName: `poker-podium-${year}.png`,
       title: `${year} in Poker`,
-      url: `${window.location.origin}/recap/${year}/story`,
+      url: `${window.location.origin}${siteAddress(`/recap/${year}/story`)}`,
     });
     setBusy(false);
     if (outcome === "downloaded") toast.success("Podium picture downloaded.");

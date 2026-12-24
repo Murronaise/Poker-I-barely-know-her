@@ -37,7 +37,7 @@ describe("awardsPoster", () => {
   }));
 
   it("draws eight awards as a PNG, 1080 across and no taller than 4:5", async () => {
-    const res = await awardsPoster({ title: ["2026", "Awards"], note: "104 nights", awards });
+    const res = await awardsPoster({} as never, { title: ["2026", "Awards"], note: "104 nights", awards });
     const png = Buffer.from(await res.arrayBuffer());
     expect(png.toString("latin1", 1, 4)).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(1080);

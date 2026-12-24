@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { groupPicture } from "@/lib/groups/pictures";
 import { Avatar, DefaultCard, OG, OgFrame, TALL_INNER, TALL_SIZE, loadAvatars, money, netColor, ogOptions } from "@/lib/og";
 import { fetchGameForOg, fetchPlayerRows } from "@/lib/og-data";
 import { formatGameDate } from "@/lib/format";
@@ -22,10 +23,10 @@ const MAX_ROWS = 14;
 const ROWS_H = 700;
 const ROW_GAP = 10;
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = groupPicture(async (sb, _req, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const base = await ogOptions();
-  const game = await fetchGameForOg(id).catch(() => null);
+  const game = await fetchGameForOg(id, sb).catch(() => null);
   if (!game || game.players.length === 0) {
     return new ImageResponse(<DefaultCard tall />, { ...base, ...TALL_SIZE, status: 404 });
   }
@@ -36,7 +37,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const shown = ranked.slice(0, MAX_ROWS);
   const hidden = ranked.length - shown.length;
   const pot = game.totalPot || game.players.reduce((s, p) => s + p.buyIn, 0);
-  const avatars = await loadAvatars(await fetchPlayerRows(), shown.map((p) => p.name));
+  const avatars = await loadAvatars(await fetchPlayerRows(sb), shown.map((p) => p.name));
   const date = formatGameDate(game.date, { weekday: true }) || game.date;
   const rows = shown.length + (hidden ? 1 : 0);
   const rowH = Math.min(108, Math.floor((ROWS_H + ROW_GAP) / rows) - ROW_GAP);
@@ -115,4 +116,4 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     ),
     { ...base, ...TALL_SIZE },
   );
-}
+});

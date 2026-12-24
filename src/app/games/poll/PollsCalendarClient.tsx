@@ -1,6 +1,6 @@
 "use client";
 
-import { askSite } from "@/lib/groups/ask-site";
+import { askSite, siteAddress } from "@/lib/groups/ask-site";
 import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -714,7 +714,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
   const shareReminder = async () => {
     if (posterBusy) return;
-    const caption = buildWhatsAppReminder(`${window.location.origin}/games/poll`, new Date());
+    const caption = buildWhatsAppReminder(`${window.location.origin}${siteAddress("/games/poll")}`, new Date());
 
     const meta = posterMetaRef.current;
     const stale = !meta || meta.sig !== posterSig || Date.now() - meta.at > POSTER_MAX_AGE_MS;
