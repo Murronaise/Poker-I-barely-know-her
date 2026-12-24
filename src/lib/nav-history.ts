@@ -129,6 +129,8 @@ export function labelForPath(path: string): string {
       return seg[2] === "story" ? `${seg[1]} Story` : `${seg[1]} Recap`;
     case "install":
       return "Install Guide";
+    case "privacy":
+      return "Your privacy";
     case "how-it-works":
       return "How It Works";
     default:

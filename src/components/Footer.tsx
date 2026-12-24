@@ -83,6 +83,9 @@ export default function Footer() {
           >
             What&apos;s new
           </Link>
+          <Link href="/privacy" className="text-white/70 hover:text-[#39FF14] font-bold transition-colors">
+            Your privacy
+          </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}

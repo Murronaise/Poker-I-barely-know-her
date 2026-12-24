@@ -31,6 +31,7 @@ const KNOWN_TOP_LEVEL_ROUTES = [
   "login",
   "offline",
   "players",
+  "privacy",
   "profile",
   "recap",
   "reset-password",

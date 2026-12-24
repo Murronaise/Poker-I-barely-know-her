@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useMemo } from "react";
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import { getAvatarPosition, type AvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";
+import { avatarLetters } from "@/lib/names";
 import { useHat } from "@/lib/use-festive";
 import { NightHat } from "@/components/festive/Festive";
 
@@ -89,26 +90,19 @@ export default function PlayerAvatar({
     );
   }
 
-  // Fallback to neon initial generator
-  const background = isSelected ? "39FF14" : "0E1117";
-  const color = isSelected ? "000000" : "39FF14";
-
-  const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${background}&color=${color}&bold=true&rounded=true&size=${size * 2}`;
-
+  // No photo: neon initials, drawn here so nobody's name goes to another site to make them.
   return (
     <div
       className={`relative ${clip}flex-shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
       <span className="relative block h-full w-full overflow-hidden rounded-[inherit]">
-        <Image
-          src={fallbackUrl}
-          alt={name}
-          fill
-          sizes={`${size}px`}
-          className="object-cover"
-          unoptimized
-        />
+        <svg viewBox="0 0 100 100" role="img" aria-label={name} className="block h-full w-full">
+          <circle cx="50" cy="50" r="50" fill={isSelected ? "#39FF14" : "#0E1117"} />
+          <text x="50" y="50" dy="0.35em" textAnchor="middle" fontSize="42" fontWeight="800" fill={isSelected ? "#000" : "#39FF14"}>
+            {avatarLetters(name)}
+          </text>
+        </svg>
       </span>
       {hat && <NightHat name={name} gold={festiveHat === "gold"} />}
     </div>

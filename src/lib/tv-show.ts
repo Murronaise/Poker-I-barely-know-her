@@ -80,7 +80,6 @@ export function photoSrc(value: unknown): string | null {
     } catch {
       return null;
     }
-    // ui-avatars.com is allowed there too, but it's only initials.
     if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return null;
     if (url.username || url.password) return null;
   }

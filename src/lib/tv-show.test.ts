@@ -82,7 +82,6 @@ describe("photos", () => {
   });
   it("keeps in step with next.config.ts", () => {
     expect(nextConfig.images?.remotePatterns?.map((p) => (p as { hostname: string }).hostname)).toEqual([
-      "ui-avatars.com",
       "*.supabase.co",
     ]);
   });

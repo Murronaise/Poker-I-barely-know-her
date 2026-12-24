@@ -42,7 +42,7 @@
 //     - game_settlements.settled_by, payment_claims.resolved_by
 //     - polls.created_by (see the NOT NULL note below)
 //     - rsvps.added_by (answers a host added, 20261222_rsvps_added_by.sql)
-//     - site_visits.user_id
+//     - site_visits.user_id (the rows hold an email too, so deleteOwnAccount removes them itself)
 //     - the phase_c_admin.sql / phase_a_settlement.sql / phase_e_media.sql
 //       audit columns (deleted_by, actor_id, created_by, updated_by,
 //       uploaded_by)
@@ -126,6 +126,15 @@ export async function deleteOwnAccount(
       msg,
     );
     return { ok: false, status: 500, error: DELETE_ACCOUNT_GENERIC_FAILURE };
+  }
+
+  // The database only blanks the login on these, and each one also holds their email and name.
+  // The account's gone by now, so if this fails it isn't their problem: they're wiped at six months.
+  try {
+    const { error: visitsError } = await serviceClient.from("site_visits").delete().eq("visitor_key", `u:${user.id}`);
+    if (visitsError) throw new Error(visitsError.message);
+  } catch (err) {
+    console.error("[delete-account] their visits are still in the log:", err);
   }
 
   return { ok: true };

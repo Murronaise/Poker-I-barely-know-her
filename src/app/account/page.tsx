@@ -702,6 +702,15 @@ export default function AccountPage() {
           <ChevronRight size={18} className="text-white/55 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
         </Link>
 
+        <Link
+          href="/privacy"
+          className="group mb-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition-colors hover:border-cyan-400/50"
+        >
+          <Lock size={18} className="shrink-0 text-cyan-300" aria-hidden="true" />
+          <span className="min-w-0 flex-1 font-bold">What the app knows about you</span>
+          <ChevronRight size={18} className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
+
         {/* Session info + logout: a ticket with the member-since date and a
             tear-off stub holding the logout button. */}
         <SessionCard memberSince={memberSince} onLogout={handleLogout} />
