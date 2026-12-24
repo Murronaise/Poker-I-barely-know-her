@@ -200,3 +200,12 @@ export function attendanceSummary(games: NightPlayed[]) {
     avgPlayers: sessions.length ? total / sessions.length : 0,
   };
 }
+
+/** The day that brings the most people out. A day needs three nights to count, unless none has that many. */
+export function bestTurnoutDay(days: readonly WeekdayTurnout[]): WeekdayTurnout | null {
+  const played = days.filter((d) => d.games > 0);
+  const regular = played.filter((d) => d.games >= 3);
+  return (
+    [...(regular.length > 0 ? regular : played)].sort((a, b) => b.avgPlayers - a.avgPlayers || b.games - a.games)[0] ?? null
+  );
+}

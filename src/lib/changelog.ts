@@ -83,6 +83,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Notifications", text: "Alerts say \"badge\" and \"nights\", like the rest of the app." },
       { type: "fix", category: "Admin", text: "If deleting a night doesn't get through, it stays put. It used to vanish from that phone only, and a night put back from another phone stayed hidden there.", adminOnly: true },
       { type: "fix", category: "Admin", text: "If you've been logged out, adding a player, editing a night, clearing a note or discarding a leftover game says so instead of looking like it worked.", adminOnly: true },
+      { type: "fix", category: "Profiles", text: "In a running balance, nights you're owed for are green and nights you owe for are red. They were all one colour." },
+      { type: "fix", category: "Admin", text: "Attendance picks the day that brings the most people out. It was picking the day you'd played most often.", adminOnly: true },
       { type: "improvement", category: "Speed", text: "Pictures on tiles and badges are about a third lighter, so Stats, Games and profiles fill in sooner." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },

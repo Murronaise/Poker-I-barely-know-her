@@ -120,9 +120,8 @@ export default function PlayerOutstandingBalance({
         </p>
       </div>
       <p className="mt-2 text-[15px] leading-snug text-white/70">
-        {owesAdmin
-          ? `${entry.displayName} still owes ${ADMIN_PLAYER} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`
-          : `${ADMIN_PLAYER} still owes ${entry.displayName} this amount across ${entry.unsettled.length} night${entry.unsettled.length === 1 ? "" : "s"}.`}
+        {owesAdmin ? `${entry.displayName} owes ${ADMIN_PLAYER}` : `${ADMIN_PLAYER} owes ${entry.displayName}`} this
+        {entry.unsettled.length === 1 ? " for one night." : `, with all ${entry.unsettled.length} nights added up.`}
       </p>
 
       {entry.unsettled.length > 0 && (
@@ -137,7 +136,7 @@ export default function PlayerOutstandingBalance({
                   <Receipt size={15} className="opacity-50 shrink-0" />
                   <span className="truncate">{s.date}</span>
                 </span>
-                <span className={`font-bold tabular-nums shrink-0 ${labelColor}`}>
+                <span className={`font-bold tabular-nums shrink-0 ${s.pence < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
                   {formatLedgerPence(s.pence)}
                 </span>
               </Link>

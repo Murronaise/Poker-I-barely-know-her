@@ -9,6 +9,7 @@ import { normalizeGame } from "@/lib/game-store";
 import RestoreButton from "@/components/RestoreButton";
 import { dayAndTime, formatCurrency } from "@/lib/format";
 import BackLink from "@/components/BackLink";
+import EmptyNote from "@/components/EmptyNote";
 
 export const dynamic = "force-dynamic";
 
@@ -71,23 +72,18 @@ export default async function AdminRestorePage() {
           </p>
         </header>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
+        {decorated.length === 0 ? (
+          <EmptyNote picture="safe" title="Nothing in the bin">
+            Every night is where it should be. If you delete one, it waits here so you can put it back.
+          </EmptyNote>
+        ) : (
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
             <span className="text-sm font-bold text-white/80">In the bin</span>
             <span className="text-xs font-bold tabular-nums text-cyan-300/70">
               {decorated.length}
             </span>
           </div>
-        {decorated.length === 0 ? (
-          <div className="p-8 text-center">
-            <p className="text-sm font-bold text-white/80">
-              Nothing in the bin
-            </p>
-            <p className="text-xs text-white/60 mt-2">
-              Deleted games show up here so you can put them back.
-            </p>
-          </div>
-        ) : (
           <ul className="divide-y divide-white/5">
             {decorated.map((r) => {
               const actor = r.deletedBy ? actorNames.get(r.deletedBy) : null;
@@ -117,10 +113,10 @@ export default async function AdminRestorePage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/55 tabular-nums">
-                      {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
+                    <p className="text-sm text-white/60 tabular-nums">
+                      {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "Its details can't be found"}
                     </p>
-                    <p className="text-xs text-white/60 mt-1 tabular-nums">
+                    <p className="text-sm text-white/60 mt-1 tabular-nums">
                       Deleted {dayAndTime(r.deletedAt)}
                       {actor ? ` by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}
@@ -131,8 +127,8 @@ export default async function AdminRestorePage() {
               );
             })}
           </ul>
-        )}
         </div>
+        )}
       </div>
     </main>
   );

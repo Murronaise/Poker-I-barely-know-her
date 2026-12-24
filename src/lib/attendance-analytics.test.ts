@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceSummary, monthlyTrend, playerAbsences, weekdayTurnout } from "./attendance-analytics";
+import { attendanceSummary, bestTurnoutDay, monthlyTrend, playerAbsences, weekdayTurnout } from "./attendance-analytics";
 import type { HistoricalGame } from "./historical-games";
 
 const g = (playedAt: string, names: string[]): HistoricalGame => ({
@@ -81,5 +81,19 @@ describe("points nights", () => {
     const zed = (nights: Parameters<typeof playerAbsences>[0]) => playerAbsences(nights, ["Zed"], "2026-12-30").find((p) => p.name === "Zed");
     expect(zed(GAMES)?.lastPlayedKey ?? null).toBeNull();
     expect(zed([...GAMES, pointsNight])).toMatchObject({ lastPlayedKey: "2026-12-26", weeksAgo: 0 });
+  });
+});
+
+describe("bestTurnoutDay", () => {
+  const day = (short: string, games: number, avgPlayers: number) => ({ short, games, avgPlayers }) as never;
+  it("goes by players a night, not how often it's been played", () => {
+    expect(bestTurnoutDay([day("Thu", 5, 5.4), day("Fri", 4, 6.3)])?.short).toBe("Fri");
+  });
+  it("leaves out a day that's hardly been tried, unless that's all there is", () => {
+    expect(bestTurnoutDay([day("Fri", 4, 6.3), day("Mon", 1, 9)])?.short).toBe("Fri");
+    expect(bestTurnoutDay([day("Mon", 1, 9), day("Tue", 0, 0)])?.short).toBe("Mon");
+  });
+  it("has no answer before anybody's played", () => {
+    expect(bestTurnoutDay([day("Tue", 0, 0)])).toBeNull();
   });
 });

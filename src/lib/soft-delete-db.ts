@@ -64,30 +64,19 @@ export async function isGameDeletedOrThrow(
   return Boolean(data);
 }
 
-/** Richer listing for the admin restore page — includes timestamps. */
-export async function fetchDeletedGameRecords(
-  client: SupabaseClient,
-): Promise<DeletedGameRecord[]> {
-  try {
-    const { data, error } = await client
-      .from(TABLE)
-      .select("game_id, deleted_at, deleted_by, reason")
-      .order("deleted_at", { ascending: false });
-    if (error || !data) return [];
-    return data.map((r: {
-      game_id: string;
-      deleted_at: string;
-      deleted_by: string | null;
-      reason: string | null;
-    }) => ({
-      gameId: r.game_id,
-      deletedAt: r.deleted_at,
-      deletedBy: r.deleted_by,
-      reason: r.reason,
-    }));
-  } catch {
-    return [];
-  }
+/** Richer listing for the admin restore page, with times. Throws if it can't be read, so that isn't shown as "none". */
+export async function fetchDeletedGameRecords(client: SupabaseClient): Promise<DeletedGameRecord[]> {
+  const { data, error } = await client
+    .from(TABLE)
+    .select("game_id, deleted_at, deleted_by, reason")
+    .order("deleted_at", { ascending: false });
+  if (error) throw new Error(`deleted games read: ${error.message}`);
+  return (data ?? []).map((r: { game_id: string; deleted_at: string; deleted_by: string | null; reason: string | null }) => ({
+    gameId: r.game_id,
+    deletedAt: r.deleted_at,
+    deletedBy: r.deleted_by,
+    reason: r.reason,
+  }));
 }
 
 export async function softDeleteGame(
