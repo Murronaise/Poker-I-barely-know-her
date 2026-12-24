@@ -40,6 +40,11 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
       bNet: g.bNet,
     })),
   ];
+  // Across more than one year, "Nov 2024" says more than "11 Nov".
+  const yearOf = (d: string) => formatGameDate(d).split(" ")[2];
+  const oneYear = games.length < 2 || yearOf(games[0].date) === yearOf(games[games.length - 1].date);
+  const dateTick = (d: string | undefined) =>
+    oneYear ? formatGameDate(d, { year: false }) : formatGameDate(d).split(" ").slice(1).join(" ");
   const showDots = games.length <= 24;
 
   // Concise screen-reader summary standing in for the line shapes a sighted
@@ -74,7 +79,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
         <XAxis
           dataKey="n"
           tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
-          tickFormatter={(n: number) => (n === 0 ? "" : formatGameDate(data[n]?.date, { year: false }))}
+          tickFormatter={(n: number) => (n === 0 ? "" : dateTick(data[n]?.date))}
           axisLine={false}
           tickLine={false}
           minTickGap={24}

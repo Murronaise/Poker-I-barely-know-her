@@ -33,7 +33,7 @@ import { setGameStoreCache } from "@/lib/game-store";
 import { isWin } from "@/lib/win-rule";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { isRegistered, type RegisteredPlayerMap } from "@/lib/registered-players";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatGameDate } from "@/lib/format";
 import { useIsMounted } from "@/lib/use-hydration";
 import { useIsAdmin } from "@/lib/use-is-admin";
 
@@ -179,6 +179,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   }, [rawGames]);
 
 
+  const latestYear = useMemo(() => games.map((g) => formatGameDate(g.date).split(" ")[2] ?? "").sort().at(-1), [games]);
   const seedPlayers = useMemo(() => computeSeedPlayers(games), [games]);
 
   // Remove a locally-stored player (Test/Another etc). Only available for
@@ -353,6 +354,14 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                 const verified = isRegistered(registered, player.name);
                 const avatarUrl = avatarMap[player.name] ?? player.avatarUrl ?? undefined;
                 const lastPlayedText = player.sessions === 0 ? "Yet to play" : player.lastPlayed;
+                // Phones only have room for "31 Dec", or "Oct 2024" if it's a while back.
+                const [lastDay, lastMonth, lastYear] = formatGameDate(player.lastPlayed).split(" ");
+                const lastPlayedShort =
+                  player.sessions === 0 || !lastYear
+                    ? lastPlayedText
+                    : lastYear === latestYear
+                      ? `${lastDay} ${lastMonth}`
+                      : `${lastMonth} ${lastYear}`;
                 return (
                   <div key={player.name}>
                   <Link
@@ -409,12 +418,15 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
                             )}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-sm font-bold text-white/70 tabular-nums">
+                          {/* The date wraps on to a hidden line if there isn't room for all of it. */}
+                          <p className="mt-1 flex h-5 flex-wrap items-center gap-x-1.5 overflow-hidden max-[374px]:h-auto text-sm font-bold text-white/70 tabular-nums">
                             <span className="whitespace-nowrap">
                               {player.sessions} {player.sessions === 1 ? "night" : "nights"}
                             </span>
-                            <span aria-hidden className="text-white/20 max-[374px]:hidden">·</span>
-                            <span className="truncate max-[374px]:basis-full text-xs font-semibold text-white/60">{lastPlayedText}</span>
+                            <span className="whitespace-nowrap max-[374px]:basis-full text-xs font-semibold leading-5 text-white/60">
+                              <span aria-hidden className="mr-1.5 text-white/30 max-[374px]:hidden">·</span>
+                              {lastPlayedShort}
+                            </span>
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
