@@ -42,11 +42,11 @@ A second, free Supabase project. Same structure as the live one, none of its dat
 - **Still to add before step 4:** the 13 tables in `not_covered`, adding rows, the functions, the website's own addresses, and Priya as an attacker.
 - **`.env.local` still points at the live database.** Moving it needs the test project's secret key, which Toby has to copy in.
 
-## Found on the way: nobody can save a payment name (live)
+## Found on the way: nobody could save a payment name (fixed)
 
-Saving a Monzo or PayPal name on the Account page fails for everybody with "infinite recursion detected in policy for relation users". Nothing
+Saving a Monzo or PayPal name on the Account page failed for everybody with "infinite recursion detected in policy for relation users". Nothing
 leaked: it fails shut. The fix is `supabase/migrations/20261229_payment_names_save.sql`, tried on the test database: a player and a host can save their own, and
-can't touch anyone else's, rename themselves or make themselves a host. **NOT APPLIED to the live database: it needs Toby's yes.** No new version of
+can't touch anyone else's, rename themselves or make themselves a host. **Applied to the live database on 24 December, on Toby's "Yes, fix it".** No new version of
 the site is needed for it, but put it in the changelog with the next release.
 
 **Never checked:** a real phone, a real alert arriving, or the voice heard for real.

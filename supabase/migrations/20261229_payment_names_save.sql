@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database yet (24 December 2026). Needs Toby's yes.
+-- APPLIED to the live database on 24 December 2026, on Toby's "Yes, fix it".
 -- Tried on the test database (poker-groups-test) first.
 --
 -- Saving a Monzo or PayPal name on the Account page failed for everybody with
