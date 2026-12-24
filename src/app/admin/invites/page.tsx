@@ -23,7 +23,7 @@ function noteFor(nights: number, link: InviteRow | null, now: Date): string {
 export default async function AdminInvitesPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect("/");
+  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/invites");
 
   const now = new Date();
   const people = await loadAppPeople(sb, createSupabaseServiceClient()).catch((err) => {

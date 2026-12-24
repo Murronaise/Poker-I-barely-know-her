@@ -28,7 +28,7 @@ export default async function PayoutsPage({
 }) {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/payouts");
 
   const { game: gameParam } = await searchParams;
   const [avatarMap, allGames, settlements] = await Promise.all([

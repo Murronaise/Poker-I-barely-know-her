@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLiveGamesPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/live-games");
 
   return (
     <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(239,68,68,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">

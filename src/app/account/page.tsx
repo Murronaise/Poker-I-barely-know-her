@@ -122,7 +122,7 @@ export default function AccountPage() {
       try {
         const { data } = await supabase.auth.getUser();
         if (!data.user || !data.user.email) {
-          router.push("/login");
+          router.replace(`/login?next=${encodeURIComponent(`/account${window.location.hash}`)}`);
           return;
         }
 

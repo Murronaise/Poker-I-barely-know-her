@@ -32,7 +32,7 @@ type DbRow = {
 export default async function AdminFeedbackPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect("/");
+  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/feedback");
 
   // Row-level security limits this read to admins as well.
   const read = (columns: string) =>

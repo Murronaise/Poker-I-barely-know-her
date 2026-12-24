@@ -38,7 +38,7 @@ export default async function AdminAttendancePage({
 }) {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/attendance");
 
   const { weeks: weeksParam } = await searchParams;
   const parsed = Number(weeksParam);

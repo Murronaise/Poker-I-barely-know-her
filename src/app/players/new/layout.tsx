@@ -21,10 +21,10 @@ export default async function NewPlayerLayout({
   } = await sb.auth.getUser();
 
   if (!user) {
-    redirect("/login?message=login-required");
+    redirect("/login?message=login-required&next=/players/new");
   }
   if (!(await isAdminDb(sb, user.email))) {
-    redirect("/players?message=Admin+access+required.");
+    redirect("/players");
   }
 
   return <>{children}</>;

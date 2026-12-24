@@ -19,11 +19,11 @@ export default async function GamesCreateLayout({
   const { data: { user } } = await sb.auth.getUser();
 
   if (!user) {
-    redirect("/login?message=login-required");
+    redirect("/login?message=login-required&next=/games/create");
   }
 
   if (!(await isAdminDb(sb, user.email))) {
-    redirect("/games?message=Admin+access+required.");
+    redirect("/games");
   }
 
   return <>{children}</>;

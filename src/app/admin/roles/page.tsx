@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminRolesPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user || !(await isAdminDb(sb, user.email))) redirect("/");
+  if (!user || !(await isAdminDb(sb, user.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/roles");
 
   const [{ data, error }, unused] = await Promise.all([
     sb.from("user_directory").select("user_id, player_name, is_admin, created_at"),

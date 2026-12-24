@@ -292,7 +292,7 @@ export default function SideBets({
           <p className="text-sm text-white/60">Only players in this game can add side bets.</p>
         ) : viewerLoaded ? (
           <p className="text-sm text-white/60">
-            <Link href="/login" className="font-bold text-cyan-300 hover:underline">
+            <Link href={`/login?next=${encodeURIComponent(`/games/history/${gameId}`)}`} className="font-bold text-cyan-300 hover:underline">
               Log in
             </Link>{" "}
             to add a side bet.

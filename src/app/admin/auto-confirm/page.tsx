@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function AutoConfirmSettingsPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/auto-confirm");
 
   const { settings, available } = await loadAutoConfirmSettingsStatus();
 

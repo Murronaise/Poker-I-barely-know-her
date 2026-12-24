@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Who owes you | Poker Tracker" };
 export default async function OwedPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
-  if (!(await isAdminDb(sb, user?.email))) redirect("/");
+  if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/owed");
 
   const [avatarMap, games, settlements, hostHandles, aliases] = await Promise.all([
     getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),

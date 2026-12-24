@@ -176,7 +176,7 @@ export default async function AdminHubPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect("/");
+  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin");
 
   return (
     <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">

@@ -51,7 +51,7 @@ export default async function AdminVisitsPage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect("/");
+  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/visits");
 
   const now = getCurrentTimestamp();
 

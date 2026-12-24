@@ -16,7 +16,7 @@ export default async function AdminRestorePage() {
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   const userIsAdmin = await isAdminDb(sb, user?.email);
-  if (!userIsAdmin) redirect("/");
+  if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/restore");
 
   const [records, savedGames] = await Promise.all([
     fetchDeletedGameRecords(sb),
