@@ -17,6 +17,7 @@ import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { prizePool } from "@/lib/tournament";
 import { clockTime } from "@/lib/format";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
@@ -325,8 +326,9 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const summary = summarizeSnapshot(snapshot);
   const money = amountWords(snapshot);
   const blind = blindWords(snapshot);
-  const potName = snapshot.points ? "Chips" : "Pot";
-  const potText = trimPennies(money(summary.pot));
+  const potName = snapshot.points ? "Chips" : snapshot.tournament ? "Prizes" : "Pot";
+  const pot = snapshot.tournament ? prizePool(snapshot.tournament, snapshot.players.map((p) => p.name)) / 100 : summary.pot;
+  const potText = trimPennies(money(pot));
   const { seconds, running } = time;
   const maxTime = snapshot.timer.maxTime || 1;
   const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
@@ -363,7 +365,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
     { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${blind(smallBlind)} / ${blind(bigBlind)}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
-    { key: "pot", text: `${potName} ${money(summary.pot)}`, tone: "text-cyan-300" },
+    { key: "pot", text: `${potName} ${trimPennies(money(pot))}`, tone: "text-cyan-300" },
     ...events.slice(0, 4).map((ev) => ({ key: `ev-${ev.id}`, text: ev.label, tone: eventColor(ev.type) })),
   ];
 

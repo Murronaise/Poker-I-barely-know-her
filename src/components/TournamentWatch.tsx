@@ -111,16 +111,18 @@ export default function TournamentWatch({
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto -mt-9 grid w-full max-w-xl gap-3 px-3 pb-8">
+      <div className="relative z-10 mx-auto -mt-9 grid w-full max-w-xl grid-cols-1 gap-3 px-3 pb-8">
         {me && (
           <section className="relative min-h-44 overflow-hidden rounded-2xl border border-red-400/50 bg-[linear-gradient(120deg,#151820,#3a1a22)] p-4 pr-36">
             <Image src="/tournament/wanted.webp" alt="" width={522} height={616} sizes="140px" className="pointer-events-none absolute bottom-1 right-1 h-40 w-auto" />
-            <h2 className="text-xl font-black">{victims.length === 0 ? "No knock-outs yet" : `${knockOutsBy(cup, me)} knock-out${victims.length === 1 ? "" : "s"}`}</h2>
+            <h2 className="text-xl font-black">{victims.length === 0 ? imIn ? "No knock-outs yet" : "No knock-outs this time" : `${knockOutsBy(cup, me)} knock-out${victims.length === 1 ? "" : "s"}`}</h2>
             <p className="mt-1.5 text-[15px] leading-snug text-white/85">
               {victims.length > 0 ? (
                 <>
                   You got {listNames([...new Set(victims)])}.{bounty && <> That&apos;s <b className="text-[#f0cd7a]">{cupMoney(won)}</b> in bounties.</>}
                 </>
+              ) : !imIn ? (
+                <>Better luck next time.</>
               ) : bounty ? (
                 <>Knock somebody out and you win their {cupMoney(cup.bountyPence)}.</>
               ) : (

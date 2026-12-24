@@ -3,6 +3,18 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.220",
+    date: "December 24, 2026",
+    summary: "Tournament nights",
+    items: [
+      { type: "feature", category: "Live table", text: "Tournament nights: everyone pays to enter and starts with the same chips, and the last one with any left wins. There are bounties for knocking people out, and you can buy back in early on" },
+      { type: "feature", category: "Live table", text: "In a tournament, your own phone shows the clock, who you've knocked out, whether you've got enough chips, and how far off the prizes are" },
+      { type: "feature", category: "New game", text: "Pick Tournament on New game, then say how long you've got. The blinds, prizes and places are worked out for you", adminOnly: true },
+      { type: "feature", category: "Leaderboards", text: "Silverware, a new board for tournament wins. It turns up after the first one" },
+      { type: "improvement", category: "Leaderboards", text: "On a tournament night, Top of the League goes by where you finished, not what you won" },
+    ],
+  },
+  {
     version: "2.12.219",
     date: "December 24, 2026",
     summary: "Blinds that step up",
