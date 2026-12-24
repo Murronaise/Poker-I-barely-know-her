@@ -1,4 +1,4 @@
-# Handoff — 24 December 2026, about 06:00 UTC (Claude Desktop, Opus 5.6)
+# Handoff — 24 December 2026, about 07:30 UTC (Claude Desktop, Opus 5.6)
 
 The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
 
@@ -26,7 +26,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,547 tests (24 December, 06:50), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,554 tests (24 December, 07:25), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
@@ -110,6 +110,14 @@ The real SQL has never been run.
 - Pages that need a login come back to where you were going (`/login?message=login-required&next=…`).
 - The app tells phones it's dark (`color-scheme`), so calendars and lists match.
 - **Tried with 200 nights and 20 players:** still quick, every figure still agrees. Stats' pot chart now opens on the latest nights.
+- **A review of the whole unpushed change** found three faults in the live table, all fixed (`ff7911b`): the end time kept from a tap on
+  End game that ran into another phone, keyboard shortcuts working behind a pop-up, and the last player being taken off a points night.
+- **Clock times come from `clockTime` ("9:05pm") and `dayAndTime` ("24 Dec, 7:30pm")** in `format.ts`, always by the clock here. Don't
+  use `toLocaleTimeString`: on the server that's an hour out in summer. `formatStartTime` is for a saved "19:30:00".
+- **Download my data** has points nights, with two extra columns if you've played any.
+- **Sound (`sound-pack.ts`):** it starts again after an iPhone's call or lock screen, and sounds missed while it was off are dropped
+  instead of all playing at the first tap. Tested with a pretend iPhone state, not on a real one.
+- The code was searched for things an iPhone's browser lacks. Nothing turned up.
 - `points_nights` was read against the live database: everything it relies on is there. It still hasn't been run anywhere.
 
 **Testing at computer size:** Chrome freezes when a script photographs the live table at 1300 wide and double sharpness. The page
