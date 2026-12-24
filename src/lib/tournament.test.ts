@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { normalizeLevels } from "./blind-schedule";
 import {
+  anteAt,
   averageStack,
+  canTopUp,
+  switchTopUp,
   bountiesWon,
   decodeTournamentParam,
   encodeTournamentParam,
@@ -248,5 +251,46 @@ describe("the words on a player's phone", () => {
     expect(cupMoney(2500)).toBe("£25");
     expect(cupMoney(250)).toBe("£2.50");
     expect(listNames(["Ann", "Bob", "Cat"])).toBe("Ann, Bob and Cat");
+  });
+});
+
+describe("antes and top-ups", () => {
+  const four = ["Harriet", "Pat", "Jo", "Alex"];
+  const levels = levelsForNight(3, 4, 4);
+  const rest = levels.findIndex((l) => l.isBreak);
+  const cup: TournamentState = { ...start, antes: true, topUp: true };
+
+  it("starts antes after the break, and only when they're on", () => {
+    expect([rest - 1, rest, rest + 1].map((i) => anteAt(cup, levels, i, 300))).toEqual([0, 0, 300]);
+    expect(anteAt(start, levels, rest + 1, 300)).toBe(0);
+  });
+  it("shuts top-ups when the break ends", () => {
+    expect([0, rest, rest + 1].map((i) => canTopUp(cup, levels, i))).toEqual([true, true, false]);
+    expect(canTopUp(start, levels, 0)).toBe(false);
+  });
+  it("puts the money in the prizes and the chips on the table, once each", () => {
+    const t = switchTopUp(cup, four, "Pat");
+    expect(prizePool(t, four)).toBe(10000);
+    expect(averageStack(t, four)).toBe(6250);
+    expect(switchTopUp(t, four, "Pat").toppedUp).toEqual([]);
+  });
+  it("still comes out even at the end", () => {
+    let t = switchTopUp(switchTopUp(cup, four, "Pat"), four, "Jo");
+    t = knockOut(t, four, "Pat", ["Jo"], true);
+    t = knockOut(t, four, "Pat", ["Jo", "Alex"], false);
+    t = knockOut(knockOut(t, four, "Alex", ["Jo"], false), four, "Harriet", ["Jo"], false);
+    const money = [...moneyOf(t, four).values()];
+    expect(money.reduce((n, m) => n + m.buyIn, 0)).toBeCloseTo(money.reduce((n, m) => n + (m.cashOut ?? 0), 0), 5);
+    expect(tournamentResults(t, four)!.find((r) => r.name === "Pat")!.paidPence).toBe(7000);
+  });
+  it("won't top up someone who's out", () => {
+    const t = knockOut(cup, four, "Pat", ["Jo"], false);
+    expect(switchTopUp(t, four, "Pat")).toBe(t);
+  });
+  it("travels in the address and through storage, and old addresses still open", () => {
+    expect(decodeTournamentParam(encodeTournamentParam(cup))).toEqual(cup);
+    expect(decodeTournamentParam("2000-500-5000-4-3")).toEqual(start);
+    const t = switchTopUp(cup, four, "Jo");
+    expect(parseTournament(JSON.parse(JSON.stringify(t)))).toEqual(t);
   });
 });

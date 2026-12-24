@@ -18,7 +18,7 @@ import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
-import { prizePool } from "@/lib/tournament";
+import { anteAt, prizePool } from "@/lib/tournament";
 import { clockTime } from "@/lib/format";
 
 // Full-screen "TV mode" for a running game: huge blind clock, blinds, pot and
@@ -330,6 +330,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const summary = summarizeSnapshot(snapshot);
   const money = amountWords(snapshot);
   const blind = blindWords(snapshot);
+  const ante = snapshot.tournament && snapshot.schedule ? anteAt(snapshot.tournament, snapshot.schedule.levels, snapshot.schedule.index, snapshot.blinds.bigBlind) : 0;
   const potName = snapshot.points ? "Chips" : snapshot.tournament ? "Prizes" : "Pot";
   const pot = snapshot.tournament ? prizePool(snapshot.tournament, snapshot.players.map((p) => p.name)) / 100 : summary.pot;
   const potText = trimPennies(money(pot));
@@ -366,7 +367,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   // The crawl repeats the essentials so a glance at the bottom of the screen
   // is enough: level, blinds, players, pot, then the last few events.
   const crawl = [
-    { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${blind(smallBlind)} / ${blind(bigBlind)}`, tone: "text-cyan-300" },
+    { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${blind(smallBlind)} / ${blind(bigBlind)}${ante > 0 ? ` · Ante ${blind(ante)}` : ""}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
     { key: "pot", text: `${potName} ${trimPennies(money(pot))}`, tone: "text-cyan-300" },

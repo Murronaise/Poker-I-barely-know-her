@@ -381,7 +381,7 @@ export default function CreateGamePage() {
       toast.error("Put something into the prizes first.");
       return;
     }
-    const levels = levelsForNight(cup.hours, selectedPlayers.length, cup.state.buyBackLevels, cup.state.startingStack);
+    const levels = levelsForNight(cup.hours, selectedPlayers.length, cup.state.buyBackLevels, cup.state.startingStack, cup.state.topUp);
     const isTest = testMode && isAdminUser;
     if (!isTest) setVenue(venue);
     const params = new URLSearchParams();

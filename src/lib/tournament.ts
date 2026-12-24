@@ -33,6 +33,12 @@ export type TournamentState = {
   paidPlaces: 1 | 2 | 3;
   /** In the order they happened. */
   knockOuts: KnockOut[];
+  /** After the first break, the big blind also puts in an ante the same size. */
+  antes?: true;
+  /** Once each, up to the end of the first break: another prize entry's money for another starting stack. */
+  topUp?: true;
+  /** Who's had theirs. */
+  toppedUp?: string[];
   /** The players left agreed to stop and share what's left. */
   shared?: true;
 };
@@ -88,8 +94,10 @@ export function levelsForNight(
   players: number,
   buyBackLevels: number,
   startingStack = STARTING_STACK,
+  topUp = false,
 ): BlindLevel[] {
-  const chips = Math.max(2, players) * startingStack;
+  // Most people take a top-up, so there are more chips to get through.
+  const chips = Math.max(2, players) * startingStack * (topUp ? 1.75 : 1);
   const last = LADDER.findIndex(([, bb]) => bb * 20 >= chips);
   const count = last === -1 ? LADDER.length : last + 1;
   const each = (hours * 60 - BREAK_MINUTES) / count;
@@ -114,6 +122,35 @@ export function canBuyBackIn(t: TournamentState, levels: readonly BlindLevel[], 
   const level = levelNumber(levels, index);
   const onBreak = levels[index]?.isBreak === true;
   return level < t.buyBackLevels || (level === t.buyBackLevels && !onBreak);
+}
+
+const firstBreak = (levels: readonly BlindLevel[]): number => levels.findIndex((l) => l.isBreak === true);
+
+/** The ante the big blind puts in, in chips. 0 when there isn't one. */
+export function anteAt(t: TournamentState, levels: readonly BlindLevel[], index: number, bigBlind: number): number {
+  const rest = firstBreak(levels);
+  return t.antes && rest !== -1 && index > rest && !levels[index]?.isBreak ? bigBlind : 0;
+}
+
+/** Top-ups are open until the first break's over. */
+export function canTopUp(t: TournamentState, levels: readonly BlindLevel[], index: number): boolean {
+  return t.topUp === true && index <= firstBreak(levels);
+}
+
+export const hasToppedUp = (t: TournamentState, player: string): boolean => t.toppedUp?.includes(player) ?? false;
+
+/** Give a player their top-up, or take it back if it was a mistake. */
+export function switchTopUp(t: TournamentState, players: readonly string[], player: string): TournamentState {
+  const had = t.toppedUp ?? [];
+  if (had.includes(player)) return { ...t, toppedUp: had.filter((p) => p !== player) };
+  return t.topUp && stillIn(t, players).includes(player) ? { ...t, toppedUp: [...had, player] } : t;
+}
+
+const topUps = (t: TournamentState, players: readonly string[]): number => players.filter((p) => hasToppedUp(t, p)).length;
+
+/** Everything one player has paid. */
+export function paidBy(t: TournamentState, player: string): number {
+  return entriesOf(t, player) * entryPence(t) + (hasToppedUp(t, player) ? t.prizePence : 0);
 }
 
 /** How many times this player has paid. */
@@ -142,7 +179,7 @@ export function finishedPlaces(t: TournamentState, players: readonly string[]): 
 
 export function averageStack(t: TournamentState, players: readonly string[]): number {
   const left = stillIn(t, players).length;
-  return left === 0 ? 0 : Math.round((totalEntries(t, players) * t.startingStack) / left);
+  return left === 0 ? 0 : Math.round(((totalEntries(t, players) + topUps(t, players)) * t.startingStack) / left);
 }
 
 /**
@@ -157,7 +194,7 @@ export function prizesFor(poolPence: number, paidPlaces: TournamentState["paidPl
 }
 
 export function prizePool(t: TournamentState, players: readonly string[]): number {
-  return totalEntries(t, players) * t.prizePence;
+  return (totalEntries(t, players) + topUps(t, players)) * t.prizePence;
 }
 
 /** Split pence evenly, any odd pennies going to the first few. */
@@ -225,7 +262,7 @@ export function tournamentResults(t: TournamentState, players: readonly string[]
     knockOuts: knockOutsBy(t, name),
     prizePence,
     bountyPence: (bounties.get(name) ?? 0) + ownBounty,
-    paidPence: entriesOf(t, name) * entryPence(t),
+    paidPence: paidBy(t, name),
   });
   return [
     ...left.map((name, i) => row(name, 1, winnersShare[i], t.bountyPence)),
@@ -271,6 +308,9 @@ export function parseTournament(value: unknown): TournamentState | null {
     buyBackLevels: t.buyBackLevels,
     paidPlaces: t.paidPlaces as TournamentState["paidPlaces"],
     knockOuts,
+    ...(t.antes === true ? { antes: true } : {}),
+    ...(t.topUp === true ? { topUp: true } : {}),
+    ...(Array.isArray(t.toppedUp) ? { toppedUp: t.toppedUp.filter((p) => typeof p === "string") } : {}),
   };
   return t.shared === true ? { ...out, shared: true } : out;
 }
@@ -294,16 +334,16 @@ export function parseSavedTournament(value: unknown): SavedTournament | null {
   return good.length > 0 ? { places: good.map(({ name, place, knockOuts }) => ({ name, place, knockOuts })) } : null;
 }
 
-/** The set-up as it travels to the live page's address: "2000-500-5000-4-3". */
+/** The set-up as it travels to the live page's address: "2000-500-5000-4-3", then "-1-0" for antes and top-ups. */
 export function encodeTournamentParam(t: TournamentState): string {
-  return [t.prizePence, t.bountyPence, t.startingStack, t.buyBackLevels, t.paidPlaces].join("-");
+  return [t.prizePence, t.bountyPence, t.startingStack, t.buyBackLevels, t.paidPlaces, ...(t.antes || t.topUp ? [t.antes ? 1 : 0, t.topUp ? 1 : 0] : [])].join("-");
 }
 
 export function decodeTournamentParam(param: string | null | undefined): TournamentState | null {
   const parts = (param ?? "").split("-");
-  if (parts.length !== 5 || !parts.every((p) => /^\d+$/.test(p))) return null;
-  const [prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces] = parts.map(Number);
-  return parseTournament({ prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces, knockOuts: [] });
+  if ((parts.length !== 5 && parts.length !== 7) || !parts.every((p) => /^\d+$/.test(p))) return null;
+  const [prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces, antes, topUp] = parts.map(Number);
+  return parseTournament({ prizePence, bountyPence, startingStack, buyBackLevels, paidPlaces, knockOuts: [], ...(antes === 1 ? { antes: true } : {}), ...(topUp === 1 ? { topUp: true } : {}) });
 }
 
 /**
@@ -325,7 +365,7 @@ export function moneyOf(t: TournamentState, players: readonly string[]): Map<str
         : left.has(name)
           ? null
           : (prizes[(places.get(name) ?? 0) - 1] ?? 0) + (bounties.get(name) ?? 0);
-      return [name, { buyIn: (entriesOf(t, name) * entryPence(t)) / 100, cashOut: won === null ? null : won / 100 }];
+      return [name, { buyIn: paidBy(t, name) / 100, cashOut: won === null ? null : won / 100 }];
     }),
   );
 }

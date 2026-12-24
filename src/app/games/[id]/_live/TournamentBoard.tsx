@@ -31,8 +31,12 @@ import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
 import {
+  anteAt,
   averageStack,
   canBuyBackIn,
+  canTopUp,
+  hasToppedUp,
+  switchTopUp,
   chipWords,
   cupMoney,
   entriesOf,
@@ -53,7 +57,7 @@ import {
 } from "@/lib/tournament";
 import { useBackOnline } from "@/lib/use-back-online";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { GOLD, KnockOutSheet, QUIET, TournamentMoreSheet } from "./TournamentSheets";
+import { GOLD, KnockOutSheet, QUIET, TopUpSheet, TournamentMoreSheet } from "./TournamentSheets";
 import TournamentWinner from "./TournamentWinner";
 import { calculateSessionDuration, type GameEvent, type KnownPlayer, type PlayerState } from "./types";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
@@ -119,6 +123,8 @@ export default function TournamentBoard({
   const level = levelNumber(levels, index);
   const nextUp = levels.slice(index + 1).find((l) => !l.isBreak);
   const buyBackOpen = canBuyBackIn(cup, levels, index);
+  const topUpOpen = canTopUp(cup, levels, index);
+  const ante = anteAt(cup, levels, index, bigBlind);
 
   const players = useMemo<PlayerState[]>(() => {
     const money = moneyOf(cup, names);
@@ -129,6 +135,7 @@ export default function TournamentBoard({
 
   const [outName, setOutName] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(false);
+  const [showTopUps, setShowTopUps] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("not-yet");
   const savingRef = useRef(false);
   const ownsSavedGameRef = useRef(false);
@@ -226,13 +233,23 @@ export default function TournamentBoard({
     if (!cup.shared && lastOut) {
       setEvents((prev) => {
         const i = prev.findIndex((e) => e.type === "bust" && e.player === lastOut.player);
-        const j = lastOut.boughtBackIn ? prev.findIndex((e) => e.type === "rebuy" && e.player === lastOut.player) : -1;
+        const j = lastOut.boughtBackIn ? prev.findIndex((e) => e.type === "rebuy" && e.player === lastOut.player && e.label !== topUpLine(lastOut.player)) : -1;
         return prev.filter((_, n) => n !== i && n !== j);
       });
     }
     setCup(undoLastKnockOut(cup));
     setShowMore(false);
     playSound("undo");
+  };
+
+  const topUpLine = (name: string) => `${name} topped up for ${cupMoney(cup.prizePence)}`;
+  const topUp = (name: string) => {
+    if (hasToppedUp(cup, name)) setEvents((prev) => prev.filter((e) => e.label !== topUpLine(name)));
+    else {
+      addEvent({ type: "rebuy", player: name, amount: cup.prizePence / 100, label: topUpLine(name) });
+      playSound("rebuy");
+    }
+    setCup(switchTopUp(cup, names, name));
   };
 
   const addPlayer = (typed: string) => {
@@ -387,13 +404,16 @@ export default function TournamentBoard({
   const sharedNow = prizes.slice(0, left.length).reduce((a, b) => a + b, 0);
   return (
     <main data-table-look="black" className="table-cloth relative flex flex-1 flex-col text-white md:min-h-0 md:overflow-y-auto">
-      <div className="relative overflow-hidden bg-black text-center">
-        <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#14161b)]" />
+      <div className="relative bg-black text-center">
+        {/* Only the picture is cut off at the edge: the sound box has to hang out of here. */}
+        <div aria-hidden className="absolute inset-0 overflow-hidden">
+          <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#14161b)]" />
+        </div>
         <div className="relative flex items-center justify-between gap-2 px-3 pt-2">
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
           <div className="flex items-center gap-1">
-            <SoundControl />
+            <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
             <button type="button" onClick={() => setShowMore(true)} aria-label="More" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60">
               <Ellipsis size={20} />
             </button>
@@ -408,6 +428,7 @@ export default function TournamentBoard({
           <p className="mt-0.5 text-[15px] font-semibold text-white/90 tabular-nums">
             {nextUp ? `Next: ${chipWords(nextUp.sb)} / ${chipWords(nextUp.bb)}` : "Last level, it repeats"}
           </p>
+          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#f7dc9a] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
         </div>
       </div>
 
@@ -426,13 +447,19 @@ export default function TournamentBoard({
           ))}
         </dl>
 
+        {topUpOpen && (
+          <button type="button" onClick={() => setShowTopUps(true)} className={`${onBreak ? GOLD : QUIET} mt-3 min-h-[3.3rem] w-full px-3 text-base`}>
+            Top-ups{cup.toppedUp?.length ? `: ${cup.toppedUp.length} so far` : `, ${cupMoney(cup.prizePence)} each`}
+          </button>
+        )}
+
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {seats
             .filter((s) => left.includes(s.name))
             .map((s) => {
               const kos = knockOutsBy(cup, s.name);
               const again = entriesOf(cup, s.name) - 1;
-              const note = [kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : "", again > 0 ? `${kos > 0 ? "b" : "B"}ought back in${again > 1 ? ` ${again} times` : ""}` : ""].filter(Boolean).join(", ");
+              const note = [kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : "", again > 0 ? `${kos > 0 ? "b" : "B"}ought back in${again > 1 ? ` ${again} times` : ""}` : "", hasToppedUp(cup, s.name) ? `${kos + again > 0 ? "t" : "T"}opped up` : ""].filter(Boolean).join(", ");
               return (
                 <li key={s.name} className="flex min-h-[3.6rem] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0b0d11]/85 py-1.5 pl-2.5 pr-2">
                   <PlayerAvatar name={s.name} avatarUrl={s.avatar_url} size={38} />
@@ -483,6 +510,17 @@ export default function TournamentBoard({
             buyBack={buyBackOpen ? { pence: entryPence(cup), untilLevel: cup.buyBackLevels } : null}
             onDone={(by, back) => recordOut(outName, by, back)}
             onClose={() => setOutName(null)}
+          />
+        )}
+        {showTopUps && topUpOpen && (
+          <TopUpSheet
+            key="top-ups"
+            players={players.filter((p) => left.includes(p.name))}
+            has={(name) => hasToppedUp(cup, name)}
+            pence={cup.prizePence}
+            chips={cup.startingStack}
+            onSwitch={topUp}
+            onClose={() => setShowTopUps(false)}
           />
         )}
         {showMore && (

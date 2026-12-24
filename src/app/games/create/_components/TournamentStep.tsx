@@ -51,6 +51,20 @@ function Block({ title, right, children }: { title: string; right?: ReactNode; c
   );
 }
 
+function Switch({ title, words, on, onChange }: { title: string; words: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3 text-left">
+      <span>
+        <b className="block text-base">{title}</b>
+        <span className="mt-0.5 block text-sm leading-snug text-white/65">{words}</span>
+      </span>
+      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-[#e2b95c] bg-[#e2b95c]/35" : "border-white/15 bg-white/10"}`}>
+        <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all ${on ? "left-[1.35rem] bg-[#f7dc9a]" : "left-0.5 bg-white/50"}`} />
+      </span>
+    </button>
+  );
+}
+
 function Pounds({ label, pence, onPence }: { label: string; pence: number; onPence: (p: number) => void }) {
   return (
     <label className="flex min-h-12 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 focus-within:border-[#e2b95c]">
@@ -71,7 +85,7 @@ export default function TournamentStep({ setup, onSetup, players }: { setup: Tou
   const { hours, state } = setup;
   const change = (patch: Partial<TournamentState>) => onSetup({ ...setup, state: { ...state, ...patch } });
   const seats = Math.max(2, players);
-  const minutes = levelsForNight(hours, seats, state.buyBackLevels, state.startingStack)[0].minutes;
+  const minutes = levelsForNight(hours, seats, state.buyBackLevels, state.startingStack, state.topUp)[0].minutes;
   const pool = players * state.prizePence;
   const ready = state.prizePence > 0;
   return (
@@ -98,6 +112,13 @@ export default function TournamentStep({ setup, onSetup, players }: { setup: Tou
       <Block title="Buying back in">
         <Choices label="Buying back in" value={state.buyBackLevels} options={[[0, "No"], [4, "First 4 levels"], [6, "First 6"]]} onPick={(buyBackLevels) => change({ buyBackLevels })} />
       </Block>
+      <Switch
+        title="Top-ups"
+        words={`Up to the end of the break, everyone can pay ${formatMoney(state.prizePence / 100)} once for another ${state.startingStack.toLocaleString("en-GB")} chips.`}
+        on={state.topUp === true}
+        onChange={(on) => change({ topUp: on || undefined })}
+      />
+      <Switch title="Antes" words="After the break, the big blind puts in the same again, so every pot's worth fighting for." on={state.antes === true} onChange={(on) => change({ antes: on || undefined })} />
       <Block title="Who gets paid" right={players >= 2 && ready ? <span className="text-sm tabular-nums text-white/65">Prizes so far: {formatMoney(pool / 100)}</span> : undefined}>
         <Choices label="Who gets paid" value={state.paidPlaces} options={[[1, "Winner"], [2, "Top 2"], [3, "Top 3"]]} onPick={(paidPlaces) => change({ paidPlaces })} />
         {players >= 2 && ready ? (

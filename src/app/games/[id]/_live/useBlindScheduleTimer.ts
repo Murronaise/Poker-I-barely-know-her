@@ -374,6 +374,7 @@ export function useBlindScheduleTimer(params: {
     setShowConfig(false);
     toast.success(`Blinds up: ${blindWords(sb)} / ${blindWords(bb)}`);
     addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${blindWords(sb)}/${blindWords(bb)}` });
+    say(spokenLevel(`Level ${blindLevel + 1} · ${blindWords(sb)}/${blindWords(bb)}`));
   };
 
   const formatTime = (seconds: number) => {

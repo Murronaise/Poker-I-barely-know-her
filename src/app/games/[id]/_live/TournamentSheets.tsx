@@ -8,7 +8,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Handshake, Undo2, UserPlus, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { cupMoney, ordinal } from "@/lib/tournament";
+import { chipWords, cupMoney, ordinal } from "@/lib/tournament";
 import type { KnownPlayer, PlayerState } from "./types";
 
 export const GOLD =
@@ -228,6 +228,48 @@ export function TournamentMoreSheet({
         </button>
         {children}
       </div>
+    </Sheet>
+  );
+}
+
+/** Who's had their one top-up. Tap again to take it back. */
+export function TopUpSheet({
+  players,
+  has,
+  pence,
+  chips,
+  onSwitch,
+  onClose,
+}: {
+  players: readonly { name: string; avatar_url?: string | null }[];
+  has: (name: string) => boolean;
+  pence: number;
+  chips: number;
+  onSwitch: (name: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title="Top-ups" words={`${cupMoney(pence)} for another ${chipWords(chips)} chips, once each. Tap everyone who's had theirs.`} onClose={onClose}>
+      <div className="mt-3 grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto">
+        {players.map((p) => (
+          <button
+            key={p.name}
+            type="button"
+            aria-pressed={has(p.name)}
+            onClick={() => onSwitch(p.name)}
+            className={`flex min-h-[3.3rem] min-w-0 items-center gap-2 rounded-2xl border px-2.5 text-left ${has(p.name) ? "border-[#f0cd7a] bg-[#4a390f]" : "border-white/20 bg-[#0b0d11]/85"}`}
+          >
+            <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={34} />
+            <span className="min-w-0">
+              <b className="block truncate text-[15px]">{p.name}</b>
+              {has(p.name) && <span className="block text-[13px] text-[#f7dc9a]">Topped up</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={onClose} className={`${GOLD} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
+        Done
+      </button>
     </Sheet>
   );
 }

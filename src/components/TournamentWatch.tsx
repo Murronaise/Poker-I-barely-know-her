@@ -18,7 +18,10 @@ import { isOnBreak } from "@/lib/blind-schedule";
 import type { LiveGameSnapshot } from "@/lib/live-game-store";
 import { spectatorTimeLeft } from "@/lib/live-spectator";
 import {
+  anteAt,
   averageStack,
+  canTopUp,
+  hasToppedUp,
   bountiesWon,
   chipChoices,
   chipWords,
@@ -74,6 +77,8 @@ export default function TournamentWatch({
   const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
   const onBreak = isOnBreak(snapshot.schedule);
   const level = snapshot.schedule ? levelNumber(snapshot.schedule.levels, snapshot.schedule.index) : blindLevel;
+  const ante = snapshot.schedule ? anteAt(cup, snapshot.schedule.levels, snapshot.schedule.index, bigBlind) : 0;
+  const topUpOpen = snapshot.schedule ? canTopUp(cup, snapshot.schedule.levels, snapshot.schedule.index) : false;
   const left = stillIn(cup, names);
   const out = finishedPlaces(cup, names);
   const prizes = prizesFor(prizePool(cup, names), cup.paidPlaces, names.length);
@@ -90,16 +95,19 @@ export default function TournamentWatch({
 
   return (
     <main className="relative flex-1 bg-[#0a0b0f] text-white">
-      <div className="relative overflow-hidden text-center">
-        <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#0a0b0f)]" />
+      <div className="relative text-center">
+        {/* Only the picture is cut off at the edge: the sound box has to hang out of here. */}
+        <div aria-hidden className="absolute inset-0 overflow-hidden">
+          <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#0a0b0f)]" />
+        </div>
         <div className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 pt-3 [text-shadow:0_2px_10px_#000]">
           <h1 className="min-w-0 truncate text-base font-bold">
             {imIn ? `You're still in, ${me}` : myPlace ? `You finished ${ordinal(myPlace)}, ${me}` : "Tournament night"}
           </h1>
           <div className="flex shrink-0 items-center gap-1">
-            <SoundControl />
             <span className="rounded-full border border-[#e2b95c]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#f7dc9a]">{onBreak ? "Break" : `Level ${level}`}</span>
+            <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
           </div>
         </div>
         <div className="relative pb-14 [text-shadow:0_2px_12px_#000]">
@@ -107,6 +115,7 @@ export default function TournamentWatch({
             {`${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`}
           </p>
           <p className="mt-1 text-3xl font-black tabular-nums">{onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}</p>
+          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#f7dc9a] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
           {!running && <p className="mt-0.5 text-[15px] font-bold text-amber-200">The clock&apos;s stopped</p>}
         </div>
       </div>
@@ -130,6 +139,17 @@ export default function TournamentWatch({
               )}
             </p>
             {imIn && bounty && <p className="mt-3 text-[15px] font-semibold text-red-200">There&apos;s {cupMoney(cup.bountyPence)} on your head too.</p>}
+          </section>
+        )}
+
+        {imIn && topUpOpen && (
+          <section className={CARD}>
+            <h2 className="text-lg font-black">{hasToppedUp(cup, me) ? "You've topped up" : "Want more chips?"}</h2>
+            <p className="mt-1 text-[15px] leading-snug text-white/75">
+              {hasToppedUp(cup, me)
+                ? `You've had your extra ${chipWords(cup.startingStack)}. It's one each.`
+                : `Up to the end of the break, you can pay ${cupMoney(cup.prizePence)} once for another ${chipWords(cup.startingStack)}. Tell the host.`}
+            </p>
           </section>
         )}
 
@@ -193,6 +213,7 @@ export default function TournamentWatch({
               const notes = [
                 kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : "",
                 again > 0 ? `bought back in${again > 1 ? ` ${again} times` : ""}` : "",
+                hasToppedUp(cup, name) ? "topped up" : "",
               ].filter(Boolean).join(", ");
               return (
                 <li key={name} className="flex min-h-12 items-center gap-3">
