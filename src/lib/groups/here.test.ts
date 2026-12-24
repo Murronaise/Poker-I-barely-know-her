@@ -1,0 +1,60 @@
+import { createClient } from "@supabase/supabase-js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchHere, groupIs } from "./here";
+import { GROUP_ONE } from "./wall";
+
+const HILLTOP = "00000000-0000-4000-8000-000000000002";
+
+/** The phone's client, on a page. */
+function on(path: string, patience = 5) {
+  vi.stubGlobal("window", { location: { pathname: path } });
+  const sent: string[] = [];
+  const send = (async (url: string, init?: RequestInit) => {
+    const at = new URL(url);
+    sent.push(`${init?.method ?? "GET"} ${at.pathname.replace("/rest/v1/", "")} ${at.searchParams.getAll("group_id").join()}${typeof init?.body === "string" ? ` ${init.body}` : ""}`);
+    return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  return { sent, sb: createClient("https://db.example", "key", { auth: { persistSession: false }, global: { fetch: fetchHere(send, patience) } }) };
+}
+afterEach(() => vi.unstubAllGlobals());
+
+describe("what the phone reads for itself", () => {
+  it("is this group's, and only once the page has said which that is", async () => {
+    const early = on("/g/early-code/games", 500);
+    const asked = early.sb.from("rsvps").select("*");
+    setTimeout(() => groupIs("early-code", HILLTOP), 10);
+    await asked;
+    expect(early.sent).toEqual([`GET rsvps eq.${HILLTOP}`]);
+  });
+
+  it("is nothing at all when the page never came", async () => {
+    const { sent, sb } = on("/g/not-yours-code");
+    const { data, error } = await sb.from("rsvps").select("*");
+    expect([data, error?.code, sent]).toEqual([null, "GROUP_WALL", []]);
+  });
+
+  it("uses the group's own people, and refuses what can't tell groups apart yet", async () => {
+    groupIs("hilltop-code", HILLTOP);
+    const { sent, sb } = on("/g/hilltop-code");
+    await sb.from("user_directory").select("player_name");
+    await sb.from("rsvps").insert({ status: "yes" });
+    for (const fn of ["save_game", "save_live_game_cas"]) expect((await sb.rpc(fn, {})).error?.code).toBe("GROUP_WALL");
+    expect(sent).toEqual([`GET group_directory eq.${HILLTOP}`, `POST rsvps  {"status":"yes","group_id":"${HILLTOP}"}`]);
+  });
+
+  it("leaves what's yours, not the group's, alone", async () => {
+    groupIs("hilltop-code", HILLTOP);
+    const { sent, sb } = on("/g/hilltop-code");
+    await sb.from("notification_preferences").upsert({ user_id: "me" });
+    await sb.rpc("register_web_push", { a: 1 });
+    expect(sent.map((s) => s.split(" ").slice(0, 2).join(" "))).toEqual(["POST notification_preferences", "POST rpc/register_web_push"]);
+  });
+
+  it("keeps Toby's group to its own on every other page", async () => {
+    const { sent, sb } = on("/stats");
+    await sb.from("games").select("id");
+    await sb.from("user_directory").select("player_name");
+    await sb.rpc("save_game", { a: 1 });
+    expect(sent).toEqual([`GET games eq.${GROUP_ONE}`, "GET user_directory ", 'POST rpc/save_game  {"a":1}']);
+  });
+});

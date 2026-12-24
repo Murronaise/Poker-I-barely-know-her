@@ -7,6 +7,7 @@ import PageMoves from "@/components/PageMoves";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import PollLoginPrompt from "@/components/PollLoginPrompt";
+import { GroupChange } from "@/lib/groups/GroupHere";
 import VisitTracker from "@/components/VisitTracker";
 import AuthErrorTracker from "@/components/AuthErrorTracker";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
@@ -114,6 +115,7 @@ export default function RootLayout({
             mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
           />
           <PollLoginPrompt />
+          <GroupChange />
           <VisitTracker />
           <Suspense fallback={null}>
             <AuthErrorTracker />

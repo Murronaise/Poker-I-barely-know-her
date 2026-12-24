@@ -11,6 +11,9 @@
 //
 // A new table needs adding here before the server can use it for a group.
 
+/** Toby's group: the one that was here before there were groups. */
+export const GROUP_ONE = "00000000-0000-4000-8000-000000000001";
+
 /** Tables with a group_id. */
 export const GROUP_TABLES: ReadonlySet<string> = new Set([
   "app_settings", "audit_log", "blind_alerts", "chip_count_requests", "deleted_games", "game_events", "game_notes", "game_photos",

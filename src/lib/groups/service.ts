@@ -8,10 +8,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServiceClient } from "../supabase/service";
 import { unusedLogins } from "../unused-logins";
-import { groupFetch } from "./wall";
+import { groupFetch, GROUP_ONE } from "./wall";
 
-/** Toby's group: the one that was here before there were groups. */
-export const GROUP_ONE = "00000000-0000-4000-8000-000000000001";
+export { GROUP_ONE };
 
 export function createGroupClient(groupId: string): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
