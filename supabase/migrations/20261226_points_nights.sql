@@ -40,6 +40,8 @@ ALTER TABLE public.points_nights ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.points_nights FROM anon, authenticated;
 GRANT SELECT ON public.points_nights TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.points_nights TO authenticated;
+-- The app's own server: reminders, the TV and the calendar read them too.
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.points_nights TO service_role;
 
 DROP POLICY IF EXISTS "points_nights_read" ON public.points_nights;
 CREATE POLICY "points_nights_read" ON public.points_nights

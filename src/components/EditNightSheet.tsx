@@ -113,6 +113,8 @@ export default function EditNightSheet({
   const total = (box: Box) => rows.reduce((sum, r) => sum + (pence(r[box]) ?? 0), 0);
   const [wentIn, cameOut, food] = [total("buyIn"), total("cashOut"), total("food")];
   const off = cameOut - wentIn;
+  // A night that never balanced can still have its date put right.
+  const moneyTouched = JSON.stringify(rows) !== JSON.stringify(start.rows);
   const badBox = rows.some((r) => BOXES.some((b) => pence(r[b.key]) === null));
   const problem = badBox
     ? "One of the amounts doesn't look right."
@@ -120,9 +122,11 @@ export default function EditNightSheet({
       ? "A night needs at least two players."
       : !gameDateKey(details.date)
         ? "Pick the date it was played."
-        : off !== 0
+        : off !== 0 && moneyTouched
           ? `${formatMoneyPence(Math.abs(off))} ${off > 0 ? "more came out than went in" : "of what went in is missing from Out"}.`
-          : null;
+          : adding.trim()
+            ? `Tap Add to put ${adding.trim()} on this night, or clear the box.`
+            : null;
   const ticked = rows.filter((r) => paid.has(r.name.toLowerCase())).map((r) => r.name);
 
   const change = (name: string, box: Box, text: string) =>
