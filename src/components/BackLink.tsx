@@ -26,9 +26,11 @@ type Props = {
    * would only undo the last filter tap instead of leaving the page.
    */
   direct?: boolean;
+  /** Just the name on the narrowest phones, for a row it shares with buttons. */
+  short?: boolean;
 };
 
-export default function BackLink({ fallbackHref, fallbackLabel, className = "", direct = false }: Props) {
+export default function BackLink({ fallbackHref, fallbackLabel, className = "", direct = false, short = false }: Props) {
   const router = useRouter();
   const previous = usePreviousPath();
   const useHistory = !direct && previous !== null;
@@ -54,7 +56,10 @@ export default function BackLink({ fallbackHref, fallbackLabel, className = "", 
         aria-hidden="true"
         className="shrink-0 transition-transform group-hover:-translate-x-0.5"
       />
-      <span className="truncate">Back to {label}</span>
+      <span className="truncate">
+        <span className={short ? "max-[374px]:sr-only" : undefined}>Back to </span>
+        {label}
+      </span>
     </Link>
   );
 }

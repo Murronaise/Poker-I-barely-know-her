@@ -604,7 +604,7 @@ export default function GameHistoryDetails({
                               <div className="shrink-0 flex items-center gap-1.5 flex-wrap justify-end">
                                 {isDeleted ? (
                                   <span className="text-xs font-black text-white/60">
-                                    Payments locked — game deleted
+                                    Night deleted, so no payments
                                   </span>
                                 ) : !userIsAdmin && meta && !staleness.stale ? null : (
                                   // Players have the stamp and the date; the button's for the host.
@@ -735,7 +735,7 @@ export default function GameHistoryDetails({
                               <div className="shrink-0">
                                 {isDeleted ? (
                                   <span className="text-xs font-black text-white/60">
-                                    Payments locked — game deleted
+                                    Night deleted, so no payments
                                   </span>
                                 ) : !userIsAdmin && meta && !staleness.stale ? null : (
                                   // Players have the stamp and the date; the button's for the host.

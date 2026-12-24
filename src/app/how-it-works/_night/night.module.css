@@ -373,6 +373,15 @@
   background: #f8717126;
 }
 
+/* Five faces across the narrowest phones. */
+@media (max-width: 374px) {
+  .who::before {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+}
+
 /* ---- Say you're in ---- */
 .lock {
   color: #ffffff40;

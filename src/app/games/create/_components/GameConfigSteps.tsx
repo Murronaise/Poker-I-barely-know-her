@@ -56,7 +56,7 @@ export function VenueStep({
         className={`${FIELD} focus:border-pink-400 focus:ring-pink-400`}
       />
       <p className={HINT}>
-        Where the game is being played — saved as your default for next time.
+        Where you&apos;re playing. It&apos;s remembered for next time.
       </p>
     </SetupStep>
   );
@@ -300,7 +300,7 @@ export function BuyInStep({
         })}
       </div>
       <p className={HINT}>
-        Leave at £0 to start blank — buy-ins can still be edited live.
+        Leave at £0 to start blank. You can still change buy-ins during the game.
       </p>
       {defaultBuyIn > 0 && (
         <button

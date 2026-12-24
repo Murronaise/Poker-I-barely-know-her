@@ -284,7 +284,7 @@ export default function NavBar() {
 
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
-        <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker — home">
+        <Link href="/" onClick={() => noteTap("/", "tab")} className="group flex items-center gap-2.5 md:gap-3 shrink-0" aria-label="Poker Tracker, home">
           <span className="relative shrink-0">
             <PokerChip />
             <NightHat />

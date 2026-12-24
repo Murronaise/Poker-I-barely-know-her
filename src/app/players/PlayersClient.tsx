@@ -398,7 +398,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                       )}
 
                       {/* Phones: one slim row */}
-                      <div className="sm:hidden relative flex items-center gap-3">
+                      <div className="sm:hidden relative flex items-center gap-3 max-[374px]:gap-2">
                         <WinRateRing winRate={player.winRate} sessions={player.sessions} size={54} medal={medal}>
                           <PlayerAvatar name={player.name} avatarUrl={avatarUrl} size={44} className="rounded-full" />
                         </WinRateRing>
@@ -418,10 +418,10 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className={`font-black text-lg leading-none tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
+                          <span className={`font-black text-lg max-[374px]:text-base leading-none tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
                             {formatProfit(player.profit)}
                           </span>
-                          <Sparkline data={player.trend} positive={isPositive} width={64} height={18} />
+                          <Sparkline data={player.trend} positive={isPositive} width={56} height={18} />
                         </div>
                       </div>
 

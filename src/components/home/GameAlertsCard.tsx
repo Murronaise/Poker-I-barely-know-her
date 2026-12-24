@@ -113,7 +113,7 @@ export default function GameAlertsCard() {
           </ConsoleTag>
           <h2 className="mt-1 font-black uppercase tracking-wide text-base">Turn on game alerts</h2>
           <p className="text-sm text-white/60 mt-1 leading-relaxed">
-            Get told the moment a night&apos;s confirmed, plus reminders and RSVP prompts — no more chasing
+            Get told the moment a night&apos;s confirmed, plus reminders to vote. No more chasing
             people on WhatsApp.
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function GameAlertsCard() {
       )}
 
       <p className="text-xs text-white/60 mt-3">
-        Dismissing hides it, and it won&apos;t come back — you can still turn alerts on later from your
+        Dismissing hides it, and it won&apos;t come back. You can still turn alerts on later from your
         profile.
       </p>
     </motion.div>

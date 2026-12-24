@@ -754,7 +754,7 @@ export default function ProfileClient({
               Crop Picture
             </h3>
             <p className="text-sm text-white/60 mb-4">
-              Line your face up inside the circle — that&apos;s exactly what everyone will see.
+              Line your face up inside the circle. That&apos;s exactly what everyone will see.
             </p>
             <AvatarCropper
               src={cropSrc}

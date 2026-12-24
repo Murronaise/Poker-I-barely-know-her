@@ -310,7 +310,7 @@ export default async function HistoricalGamePage({
         >
           <AlertTriangle size={16} className="text-red-400 shrink-0" aria-hidden="true" />
           <p className="text-sm text-white/70">
-            This game was deleted — you can still view it, but no payments can be made or changed.
+            This night was deleted. You can still look at it, but payments can&apos;t be made or changed.
           </p>
         </div>
       )}
