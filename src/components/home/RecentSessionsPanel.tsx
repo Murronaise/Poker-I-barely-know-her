@@ -183,10 +183,12 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                     </div>
 
                     <div className="mt-1.5 flex items-center gap-x-2 gap-y-1 text-xs text-white/60 min-w-0">
-                      <span className="inline-flex items-center gap-1 shrink-0">
-                        <Clock size={10} className="text-white/50" />
-                        <span className="font-mono">{s.duration}</span>
-                      </span>
+                      {s.duration && (
+                        <span className="inline-flex items-center gap-1 shrink-0">
+                          <Clock size={10} className="text-white/50" />
+                          <span className="font-mono">{s.duration}</span>
+                        </span>
+                      )}
                       <span className="font-mono truncate">{s.blinds}</span>
                       <span className="inline-flex items-center gap-0.5 shrink-0">
                         <Users size={10} className="text-white/50" />

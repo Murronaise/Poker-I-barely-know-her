@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
 import { SkeletonList } from "@/components/Skeleton";
 import {
   Plus,
@@ -53,6 +56,8 @@ type Props = {
   settlementPairs: [string, string, number | null][];
 };
 
+const EditNightSheet = dynamic(() => import("@/components/EditNightSheet"));
+
 export default function GamesClient({ initialGames, pointsNights, avatarMap, settlementPairs }: Props) {
   const games = initialGames;
   const loaded = true;
@@ -60,6 +65,8 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
   const [searchQuery, setSearchQuery] = useState("");
   const isAdminUser = useIsAdmin();
   const [selectId, setSelectId] = useState<string | null>(null);
+  const router = useRouter();
+  const [addingOld, setAddingOld] = useState(false);
   const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
   const live = useLiveGameLink();
   const hosting = live?.role === "host";
@@ -229,6 +236,17 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
               <FlaskConical size={18} />
               Tests
             </Link>
+          )}
+
+          {isAdminUser && (
+            <button
+              type="button"
+              onClick={() => setAddingOld(true)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base transition-colors"
+            >
+              <History size={18} />
+              Add an old night
+            </button>
           )}
 
           {/* Admin only. Players used to see a greyed-out, locked copy of
@@ -408,13 +426,18 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                       </div>
                     )}
                     <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/60 md:flex-nowrap">
-                      <span className="inline-flex shrink-0 items-center gap-1">
-                        <Clock size={10} className="text-white/50" />
-                        <span className="font-mono">{game.duration}</span>
-                      </span>
-                      <span className="shrink-0 rounded border border-cyan-400/20 bg-cyan-400/10 px-1 font-mono font-semibold text-cyan-300">
-                        {game.blinds}
-                      </span>
+                      {/* An old night typed in later might not have either. */}
+                      {game.duration && (
+                        <span className="inline-flex shrink-0 items-center gap-1">
+                          <Clock size={10} className="text-white/50" />
+                          <span className="font-mono">{game.duration}</span>
+                        </span>
+                      )}
+                      {game.blinds && (
+                        <span className="shrink-0 rounded border border-cyan-400/20 bg-cyan-400/10 px-1 font-mono font-semibold text-cyan-300">
+                          {game.blinds}
+                        </span>
+                      )}
                       <span className="inline-flex shrink-0 items-center gap-0.5" title={`${table.length} players`}>
                         <Users size={10} className="text-white/50" />
                         {table.length}
@@ -450,6 +473,10 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           )}
         </div>
       </div>
+
+      <AnimatePresence>
+        {addingOld && <EditNightSheet game={null} onClose={() => setAddingOld(false)} onSaved={() => router.refresh()} />}
+      </AnimatePresence>
 
       {startNewGameConfirmOpen && resumableLiveGameId && (
         <StartNewGameConfirm

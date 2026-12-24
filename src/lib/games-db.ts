@@ -634,6 +634,27 @@ export async function updateGameAndPlayers(
   await refreshSharedDataSafely();
 }
 
+/** A night from before the app. Its caller refreshes the pages, because this runs on the server. */
+export async function saveOldNight(
+  client: SupabaseClient,
+  night: { id: string; date: string; duration: string; blinds: string; location: string; players: GamePlayerWrite[] },
+): Promise<void> {
+  const { sb, bb } = parseBlinds(night.blinds);
+  const playedAt = resolveEditedPlayedAt(night.date);
+  await persistGame(client, {
+    id: night.id,
+    playedAt,
+    dateLabel: formatGameDate(playedAt),
+    durationLabel: formatDuration(night.duration),
+    blindsLabel: night.blinds,
+    chipDiscrepancyPence: null,
+    smallBlind: sb,
+    bigBlind: bb,
+    location: night.location,
+    players: night.players,
+  });
+}
+
 /** Whether there's somewhere to save a tournament yet (20261225_tournaments.sql). */
 export async function tournamentsReady(sb: SupabaseClient): Promise<boolean> {
   const { error } = await sb.from("games").select(TOURNAMENT_COLUMN).limit(1);

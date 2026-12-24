@@ -283,7 +283,7 @@ export default async function HistoricalGamePage({
   );
 
   const facts = [
-    { label: "Lasted", value: game.duration, icon: Clock, color: "text-blue-400" },
+    ...(game.duration ? [{ label: "Lasted", value: game.duration, icon: Clock, color: "text-blue-400" }] : []),
     {
       label: "Players",
       value:

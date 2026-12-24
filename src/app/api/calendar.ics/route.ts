@@ -263,7 +263,7 @@ export async function GET(): Promise<NextResponse> {
     lines.push("SEQUENCE:0");
     lines.push(foldLine(`SUMMARY:${icsEscape(`Poker: ${withGuests(g).players.length} players · ${formatMoney(g.totalPot)}`)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(g.location)}`));
-    lines.push(foldLine(`DESCRIPTION:${icsEscape(`Lasted ${g.duration}, blinds ${g.blinds}`)}`));
+    lines.push(foldLine(`DESCRIPTION:${icsEscape([g.duration && `Lasted ${g.duration}`, g.blinds && `blinds ${g.blinds}`].filter(Boolean).join(", "))}`));
     lines.push("END:VEVENT");
   }
 
