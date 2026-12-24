@@ -1,20 +1,36 @@
-# Handoff: 24 December 2026, about 14:35 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 19:05 UTC (Claude Desktop, Opus 5.6)
 
-## The WhatsApp pictures: 2.12.222, built, NOT live. Start here
+## Groups: rehearsing the go-live (24 December, test side only). Start here
 
-Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". On `december-improvements`. **Pushing needs Toby's yes.**
-No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
+Toby's "Yes" to "Shall I plan and rehearse putting groups live, without changing anything live?" came through the Pickup session. It covers nothing more.
+**Going live needs its own yes from Toby, and so does the tenth change a week later.**
+
+- **The steps** are in `docs/groups-go-live.md` on the `groups` branch (`430a6a6`, not pushed). `supabase/checks/structure.sql` compares two databases.
+- **Result:** all ten changes went on, off, on and off cleanly on `poker-groups-test`, in a transaction that cancels itself. No old name, amount or date changed. Today's
+  site did the same 72 things after each of the nine, except saving the lock-in rule. The tenth stops an old site saving, as meant.
+- **Left on the test project on purpose:** the `rehearsal` schema (scripts and tools; nobody signed out or in can read it). Drop it once groups are live.
+- **Done with the key, 24 December evening:** the site ran against the real test database. Pages, live updates, settings and 233 outsider tries all fine; results are in
+  `docs/groups-go-live.md` on `groups`. `.env.rehearsal` has been deleted, so another run needs Toby to put the key in again. Tools: `real-logins.mjs` (review folder) and
+  `real1`, `real4`, `real5`, `real6`, `mend.mjs` (tools folder). In a test, name the group in the address (`/g/<code>/api/...`); otherwise you change the person's own group.
+- **Next, waiting on Toby:** a yes to go live (nine database changes, then the push as 2.12.223). Not tried on the real database: a whole night through the pages, and voting.
+- **Open for Toby:** should the weekly backup leave out other groups' nights? It covers every group and Toby can open it, which doesn't fit "No, only if invited".
+
+## The WhatsApp pictures: 2.12.222, LIVE
+
+Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". Live since about 15:23 UTC on Toby's
+"Push it" (`d372609`). The next free version is 2.12.223. No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
 
 - **What changed:** the vote (`/api/share/poll-poster`), the vote link's preview (`/api/share/poll`), Winner Winner (`/api/share/game-poster/<id>`), results
   (`/api/share/game/<id>`) and the podium (`/api/share/podium/<year>`). Awards, rivalry, wrap and the other link previews are as they were.
 - **How:** `src/lib/send-picture.tsx` and `src/lib/vote-picture.tsx`. The scenes are ready-made JPEGs in `src/lib/share-pictures/send-*`, with their fades
   already in, so the server only adds words and faces. In the drawing library an `undefined` style throws, so leave it out instead.
+- **Speed on the live site:** 1 to 2 seconds each once the server is awake, 2 to 5 for the first.
 - **Speed, on this computer:** the vote 4.5 s to 0.6 s, its preview 2.5 s to 0.35 s, the rest 0.5 to 0.7 s, about as before. The podium file is twice the size (1.4 MB).
 - **Winner Winner grows** past 4:5 only when there are many winners or a long story of the night.
 - The originals and scripts are in `../ui-pictures/whatsapp/` (players' photos in there: never commit them).
 - **Not tried:** sending one from a real phone.
 - The `groups` branch changed these routes too (group picture, currency, host names), so expect to merge by hand.
-- The group screens are being built in another session ("Build the group screens"), from `groups` at `10b270b`.
+- The group screens are finished on the `groups` branch: see "Groups, step 6", below.
 
 ## What rivals have that we didn't: 2.12.221, LIVE
 
@@ -122,7 +138,7 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
 - **Fixed on the way:** with no signal, New night only listed people with a login. It now keeps everyone who's played.
 - **Checked:** 1,764 tests, types, lint, build. On the private copy: every host page as another group's host, its player, Toby and nobody; a whole night, a TV and a
   no-signal night in the second group; the usual checks in Toby's. **Not checked:** the real test database with the site, live updates under the new rules, a real phone.
-- **Left:** (1) links inside alerts (always the short address), timed jobs one group at a time, the calendar feed (step 7); (2) photo folders per group; (3) taking the
+- **Left:** (1) step 7, now done, see its section; (2) photo folders per group; (3) taking the
   default off `group_id` and `p_group`. Leave `tv_screens` out: a waiting TV belongs to nobody. **Waits for new screens (designs first):** invites, sign-up, answering for
   someone with no login, scanning a TV when you host more than one group.
 
@@ -166,18 +182,98 @@ after the other four, before any `groups` code ships. It's on the test database 
   hands with debts still open (Owed, Pay winners, Me, Home, profile, a night's page, Admin). On the test database: only that group's nights get names, another
   group's member is refused, editing a night keeps its name, and the undo works and refuses once there are names. **Not checked:** the site against the real test
   database, a real phone.
-- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
+- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in for each group came in step 7.
   Bank holidays outside the UK. Currencies whose sign goes after the number.
 
-## Groups, step 6: start, join, switch and leave (designed, NOT built)
+## Groups, step 6: start, join, switch and leave (built, NOT on the live database, on the `groups` branch only)
 
-On Toby's "Yes, design them", 24 December. 16 screens in `../ui-pictures/joining-groups/` (`design.html` and four pictures). **Don't build before he's said yes.**
-New in the design: a colour for each group, the group's name at the top only when you're in two or more, and place cards to pick your name from. The rules it
-suggests: the host says yes only to a name that's played before; the join page shows names but no money or results; a host must hand over before leaving, and
-the money moves only if they say so (use `save_group_settings`); closing a group takes 7 days and can be undone until then.
+On Toby's "Build them", 24 December. Finished at `a336fb2` on `groups` (not pushed, not merged). `20270104_groups_screens.sql` goes on after the other five,
+before any `groups` code ships. It's on the test database only, with its undo in `supabase/undo/`. The designs are in `../ui-pictures/joining-groups/`.
 
-**Pictures** (Toby asked about ComfyUI, then "Sure"): in `../ui-pictures/joining-groups/art/`. `gen.py` makes them, `finish.py` recolours the one green table into five
-group colours, `final/` is ready to use. A group has a colour and one of six gold emblems. The log in page's doors are reused, recoloured. A phone needs only its own group's.
+- **Pages:** `/start`, `/join`, `/join/<code>`, `/groups`, `/admin/people`, `/admin/people/host`, `/admin/group/close`, `/admin/starters` (Toby only), and the same
+  under `/g/<code>/`. Me is now per group too (`/g/<code>/account`). Screens in `src/components/groups/`, rules in `src/lib/groups/joining*.ts`, routes in
+  `src/app/api/groups/`, pictures in `public/group-art/`. `/api/cron/closed-groups` clears a closed group after its week, nightly at 4am (`vercel.json`, once it ships).
+- **Rules Toby was told about and hasn't objected to:** a name that has played before needs the host's yes, new names go straight in; the join page shows first names
+  but no money; leaving keeps your nights and what you owe, and a host hands over first; the money only changes hands if the host says so; closing takes
+  a week and can be undone; starting a group needs a code from Toby while it's being tried out.
+- **Different from the designs:** starting asks for the start code and the host's own name. Co-hosts are changed on the existing Co-hosts page. There's no "remove somebody" yet.
+- **Found and fixed on the way:** Stats broke in a group with no nights; a phone could take a minute to notice it had joined or been asked to host; a new group's
+  card said "first and last weekend" when it should say "every week".
+- **Checked:** 1,811 tests, types, lint, a build, and every screen in a browser at 412, 375 and 320 against pretend databases, plus the older group checks.
+- **Not checked:** the site against the real test database (it needs that project's secret key, which only Toby copies in), a real phone, alerts, the Android scanner.
+- **Joining it to `main`:** done the safe way round on 24 December: `main` (2.12.222) is now inside `groups` (`8d4dd52`). See step 9.
+
+## Groups, step 7: jobs, alerts and calendars (built, NOT live, on the `groups` branch only)
+
+On Toby's "Go for it", 24 December. Finished at `94aa53b` on `groups` (not pushed, not merged). `20270105_groups_calendars.sql` goes on seventh, after
+`20270104_groups_screens.sql`. It's on the test database only, with its undo in `supabase/undo/`.
+
+- **Jobs:** `src/lib/groups/every.ts` runs a job once per group with that group's own client, Toby's first. One failing doesn't stop the rest. Closed groups are skipped.
+  Toby's failure alert has his own group's details, and only a count for others ("1 other group had a problem"). The outside webhook only ever gets Toby's group.
+- **Alerts:** `src/lib/groups/alerts.ts` puts the group's address on links and keeps two groups' alerts from replacing each other. Only people in two or more groups see
+  the group's name in the title. `alertHosts` in `admin-alert.ts` is for a group's own hosts; `alertAdmins` is still the app's owner.
+- **Calendar:** `/api/calendar.ics` is the same open feed as ever for Toby's group. Other groups' members are sent to `/api/calendar/<key>.ics`, one each, which stops
+  when they leave. The keys are secrets: they're left out of backups on purpose.
+- **Backups** now include `groups` and `group_members`. The weekly file covers every group, for putting things back, so Toby could open it and see others' nights.
+- **Tests:** `src/lib/groups/every.test.ts` runs the real jobs for two groups that share a member. Breaking the code on purpose six ways made it fail each time.
+- **Checked:** 1,831 tests, types, lint, a build, the calendar at 412, 375 and 320, the three daily jobs as dry runs, the older group checks, and the test database's own
+  break-in checks (same results as before: nobody gets in).
+- **Not checked:** a real alert on a real phone, a real calendar app, the site against the real test database (needs its secret key, which only Toby copies in),
+  the two database timers calling the site.
+- **A false alarm, corrected in step 8:** `checks.cross_over()` says "DONE 9" for pointing a night at another group's player. It doesn't stick: the `link_member`
+  trigger puts the right group's member back, and the (group_id, member_id) key would refuse it anyway.
+
+## Groups, step 8: trying to break it (done on the test side, NOT live, on the `groups` branch only)
+
+Toby, 24 December: "Start step 8". Commit `faaa9a0` on `groups`. Nothing pushed, merged or changed on the live database, and no real alerts sent.
+
+- **An eighth database change**, on the test database, last in the order: `20270106_groups_photo_list.sql`, with its undo (undone and put back).
+- **What gave way, now fixed:** (1) an invite link could log its holder in as somebody who's also in another group; (2) anybody could list every profile
+  photo's file name, and those have players' names in them; (3) crash reports could carry another group's secret code; (4) the Visits page logged pages in other
+  groups; (5) signing up for another group could set off Toby's name alert; (6) "Download my data" gave Toby's group's data whichever group it was asked from.
+- **`src/lib/groups/every-door.test.ts`** reads the list of server addresses from the files. Each needs an attack or a written reason, so a new one fails until it
+  has one. `pretend-db.ts` is the pretend database, shared with `every.test.ts`.
+- **`call checks.sneak()`** (test database) does logins, photos, phones, codes and saving nights, and complains about any new table or function nothing tries.
+- **Results:** every address refused signed-out people, another group's host and player, and somebody who's left; 534 tries at the built site's pages and pictures;
+  165 and 1,106 tries at the database (the four lines about Elin are right). A closed group leaves only people's own logins.
+- **Toby's group is unchanged:** there was no saved copy from before step 2, so the site from just before it (`98a74e8`) was built and compared on the same
+  10 nights: 60 pages, 930 amounts, all the same. The only new words are "Your groups" on Me. The server takes the same time, to within 2 ms.
+- **Checked:** 1,880 tests, types, lint, build, and the usual walk-throughs at 412.
+- **Not checked:** the site against the real test database (needs its secret key), live table updates under the new rules, a real phone or TV, speed on a slow phone.
+- **Still to do before another group is let in:** empty `NOT_MOVED_YET` and `ONLY_GROUP_ONE` in `ungrouped.test.ts` (invites, the sign-up name check, the TV page);
+  take the defaults off `group_id` and `p_group`; places that say "Ask Toby"; removing somebody from a group; a host who disappears.
+- **Side effect:** somebody in two groups who can't log in needs Forgot password, not an invite link.
+
+## Groups, step 9: the jobs left before another group can join (built, NOT live, on the `groups` branch only)
+
+Toby said "Yes, start them" on 24 December, for the test side only. Nothing's pushed or merged, and the live database is untouched.
+
+- **Two more database changes**, on the test database, each with an undo (tried and rolled back):
+  - `20270107_groups_people.sql`: goes on with the other eight, last in the order, before any `groups` code ships.
+  - `20270108_groups_no_default.sql`: **goes on later, by itself**, about a week after the new site is live and before another group joins. It stops anything
+    unlabelled landing in Toby's group. A phone with the old site still open would fail to save after it.
+- **Invites** work at `/g/<code>/admin/invites`. In Toby's group a link can still open any player's own login, as before. In any other group it only opens
+  logins a link made, never one somebody made with their own email, a host's, or one that's also in another group.
+- **The TV's code** (`/tv/<cards>`): one group goes straight there, several get "Which group is this TV for?". Other groups' page is `/g/<code>/tv/<cards>`.
+- **The sign-up name check** is only for Toby's group on purpose: anywhere else a name that's played waits for the host's yes.
+- **Taking somebody out** (`remove_member`, People): nights and debts stay, no alert to them, and they can't come back under a new name with the same login.
+  Not the host, yourself, or whoever holds the money. Only the host can take a co-host out.
+- **A missing host** (`ask_for_host`, `stop_claim`, `take_over_group`): a co-host asks from Me (a player can if there's no co-host). The host has 14 days to tap
+  "I'm still here", with a nudge about 3 days before. Otherwise the asker hosts, the old host becomes a co-host, and the money doesn't move. After an
+  "I'm still here" nobody can ask again for 14 days. Not for Toby's group. The daily `closed-groups` job does it.
+- **Rules I chose and told Toby about:** the 14 days, who can ask, no alert when taken out. No objection yet; he may change them.
+- **`ungrouped.test.ts`:** `NOT_MOVED_YET` is gone. `ONLY_GROUP_ONE` now holds only what's on purpose, each with its reason.
+- **Known limit:** answering a vote for somebody with no login works in Toby's group only. Somebody taken out could still come back with a brand new login, so
+  the page suggests a new group link.
+- **Checked:** 1,897 tests, types, lint, build; `break_in` (only its four expected lines), `sneak` (none), 534 tries at the built site, all refused; every new
+  screen at 412 and 320; the usual walk-throughs; Toby's pages the same as before groups.
+- **Not checked:** the site against the real test database, a real alert, phone or TV, and the two-week handover on a real clock (tested with a pretend one).
+- **`main` is joined into `groups`** (`8d4dd52`, not pushed), on Toby's "Yes, join them". The five WhatsApp pictures draw for the group they're asked for
+  (`votePicture(layout, groupId)`), so `groups` now goes into `main` with no clashes, unless `main` moves on. Checked again: 1,902 tests, types, lint, build, all five
+  pictures for both pretend groups, 534 tries refused, the walk-throughs, and three before-and-after runs with the same 930 amounts.
+  Run `sameas` and `newgroups` on fresh data, by themselves: other scripts change the shared pretend data and give false alarms.
+- **Next, each needing Toby:** putting the database changes on the live one with a push (2.12.223), then a friendly group. Also open: photo
+  folders per group, and whether the weekly backup should hold other groups' nights where Toby could open them.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
