@@ -296,14 +296,15 @@ export default function AccountPage() {
         updated_at: new Date().toISOString(),
       };
       // The DB columns are snake_case; the in-memory shape is camelCase.
-      const { error } = await supabase
+      const { data: saved, error } = await supabase
         .from("users")
         .update({
           monzo_handle: update.monzo,
           paypal_handle: update.paypal,
           updated_at: update.updated_at,
         })
-        .eq("email", user.email);
+        .eq("user_id", user.id)
+        .select("user_id");
       if (error) {
         // The most likely failure is the migration not being applied yet.
         // That's a Toby-only, pre-launch state, so don't name it to a
@@ -319,9 +320,14 @@ export default function AccountPage() {
         );
         return;
       }
+      // The database doesn't call it an error when it changes nothing.
+      if (!saved?.length) {
+        setPmError("That didn't save. Log out and back in, then try again.");
+        return;
+      }
       setMonzoHandle(update.monzo ?? "");
       setPaypalHandle(update.paypal ?? "");
-      setPmSuccess("Saved. People can pay you with a tap.");
+      setPmSuccess(update.monzo || update.paypal ? "Saved. People can pay you with a tap." : "Saved. Your payment details are gone.");
       setTimeout(() => setPmSuccess(""), 3000);
     } catch (err) {
       setPmError(plainError(err, "Couldn't save those. Try again."));

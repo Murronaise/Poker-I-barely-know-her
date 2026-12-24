@@ -61,6 +61,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Sound", text: "iPhones: sounds should carry on after a phone call or locking the screen." },
       { type: "fix", category: "Sound", text: "Sounds you missed no longer all go off at once the first time you tap." },
       { type: "fix", category: "Payments", text: "If payments can't be loaded, pages say so. Before, you could be told you're all square, or that nobody had paid." },
+      { type: "fix", category: "Me", text: "Your Monzo and PayPal names only say \"Saved\" once they really are." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },

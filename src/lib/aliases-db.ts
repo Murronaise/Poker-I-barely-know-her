@@ -102,10 +102,10 @@ export async function addAlias(
   const trimmed = aliasInput.trim();
   const canonical = canonicalName.trim();
   if (!trimmed || !canonical) {
-    throw new Error("Both fields are required.");
+    throw new Error("Fill in both names.");
   }
   if (trimmed.toLowerCase() === canonical.toLowerCase()) {
-    throw new Error("Alias and canonical are the same — nothing to merge.");
+    throw new Error("Those are the same name, so there's nothing to merge.");
   }
   const sb = createSupabaseBrowserClient();
   const { data: { user } } = await sb.auth.getUser();
@@ -122,8 +122,9 @@ export async function addAlias(
 
 export async function deleteAlias(aliasLower: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
-  const { error } = await sb.from(TABLE).delete().eq("alias_lower", aliasLower);
+  const { data, error } = await sb.from(TABLE).delete().eq("alias_lower", aliasLower).select("alias_lower");
   if (error) throw error;
+  if (!data?.length) throw new Error("That merge wasn't undone. Refresh the page and try again.");
   void recordAudit("alias", aliasLower, "remove");
   await refreshSharedDataSafely();
 }
