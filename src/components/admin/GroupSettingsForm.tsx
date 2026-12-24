@@ -170,9 +170,9 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
           <p className="break-words text-2xl font-black leading-tight tracking-tight"><Words>{d.name.trim() || "Your group"}</Words></p>
           <p className="mt-1 text-base font-bold leading-snug"><Words>{`${when}, ${d.weeks === "every" ? "every week" : "first and last weekend"}`}</Words></p>
           <p className="break-words text-base font-bold leading-snug"><Words>{d.venue.trim() || "Your place"}</Words></p>
-          <dl className="mt-4 grid grid-cols-[auto_auto_minmax(0,1fr)] gap-2">
+          <dl className="mt-4 flex flex-wrap gap-2">
             {[["Buy-in", cash(d.buyIn)], ["Blinds", `${cash(d.smallBlind)} / ${cash(d.bigBlind)}`], ["Pay", nameOf(d.banker)]].map(([label, value]) => (
-              <div key={label} className="min-w-0 rounded-xl bg-black/30 px-2.5 py-2">
+              <div key={label} className="min-w-0 max-w-full grow rounded-xl bg-black/30 px-2.5 py-2">
                 <dt className="whitespace-nowrap text-sm text-[#bfe6cd]">{label}</dt>
                 <dd className="truncate text-base font-black tabular-nums"><Words>{value}</Words></dd>
               </div>
