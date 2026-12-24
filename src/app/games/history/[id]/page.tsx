@@ -100,6 +100,19 @@ export default async function HistoricalGamePage({
     console.error("[games/history] deleted-game check failed", err);
     return false;
   });
+  // Without these the page would say nobody's paid, so it has a second go and
+  // then gives up, to the "try again" page.
+  const readPayments = () => fetchSettlementRecords(sb, game.id, { throwOnError: true });
+  const paymentsP = readPayments().catch(readPayments);
+  // viewerKeys = the roster names this account plays under. Without them the
+  // page still shows the night, just not what's theirs.
+  const nobody = { playerName: null, keys: [] as string[] };
+  const viewerP = user
+    ? accountPlayerKeys(sb, user.id).catch((err) => {
+        console.error("[games/history] viewer's names failed", err);
+        return nobody;
+      })
+    : nobody;
   const [
     userIsAdmin,
     isDeleted,
@@ -110,9 +123,8 @@ export default async function HistoricalGamePage({
   ] = await Promise.all([
     adminP,
     isDeletedP,
-    fetchSettlementRecords(sb, game.id),
-    // viewerKeys = the roster names this account plays under.
-    user ? accountPlayerKeys(sb, user.id) : Promise.resolve({ playerName: null, keys: [] as string[] }),
+    paymentsP,
+    viewerP,
     // Payment handles for every player on the roster. The helper tolerates the
     // Phase A migration not being applied yet (returns an empty map).
     adminP.then((isAdmin) =>

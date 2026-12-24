@@ -21,6 +21,8 @@ import { buildMyDataCsv, fetchMyPaymentRecords, myDataFileName } from "@/lib/my-
 
 export const dynamic = "force-dynamic";
 
+const TRY_AGAIN = "Couldn't build your data right now. Try again in a minute.";
+
 function fail(status: number, error: string) {
   return NextResponse.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -33,7 +35,13 @@ export async function GET() {
 
   // Roster names this account answers to (player name + admin-set aliases).
   // Empty when the account isn't linked to a player — nothing to export.
-  const acct = await accountPlayerKeys(sb, user.id);
+  let acct: Awaited<ReturnType<typeof accountPlayerKeys>>;
+  try {
+    acct = await accountPlayerKeys(sb, user.id);
+  } catch (err) {
+    console.error("[account/export] names failed", err);
+    return fail(500, TRY_AGAIN);
+  }
   if (!acct.playerName || acct.keys.length === 0) {
     return fail(404, "Your account isn't linked to a player yet, so there's no game history to download.");
   }
@@ -48,7 +56,7 @@ export async function GET() {
     csv = buildMyDataCsv({ games, keys: acct.keys, payments, pointsNights });
   } catch (err) {
     console.error("[account/export] build failed", err);
-    return fail(500, "Couldn't build your data right now. Try again in a minute.");
+    return fail(500, TRY_AGAIN);
   }
 
   // A byte-order mark lets Excel read the £ signs correctly.
