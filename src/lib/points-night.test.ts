@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anotherStack, blindsFor, chipsInPlay, finishPoints, isOut, parsePoints, placings, pointsNightFromRow, putBack, putOut,
-  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved,
-} from "./points-night";
+  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord } from "./points-night";
 
 const names = ["Ann", "Bob", "Cat", "Dan"];
 
@@ -58,5 +57,28 @@ describe("a points night", () => {
     const row = { id: "x", played_at: "2026-12-26T20:00:00Z", minutes: 90, location: "Home", starting_chips: 1000, players: [{ name: "Ann", stacks: 1, chips: 2000 }, { name: "Bob", stacks: 1, chips: 0, out: 1 }] };
     expect(pointsNightFromRow(row)?.players).toHaveLength(2);
     expect(pointsNightFromRow({ ...row, players: [{ name: "Ann" }] })).toBeNull();
+  });
+});
+
+describe("a player's record", () => {
+  const night = (chips: number[]) => ({ id: "n", playedAt: "2026-12-26T19:30:00Z", minutes: 60, location: "", startingChips: 100, players: names.slice(0, chips.length).map((name, i) => ({ name, stacks: 1, chips: chips[i], ...(name === "Cat" ? { guest: true } : {}) })) });
+  it("adds up every night they were in, and leaves guests out", () => {
+    const nights = [night([200, 0, 100]), night([50, 150])];
+    expect(pointsRecord(nights, "ann")).toEqual({ played: 2, won: 1, points: 3 });
+    expect(pointsRecord(nights, "Cat")).toBeNull();
+    expect(pointsRecord([], "Ann")).toBeNull();
+  });
+});
+
+describe("when it'll be done", () => {
+  const at = Date.parse("2026-12-26T20:03:00Z");
+  it("counts the levels until the blinds are big", () => {
+    // 12,500 chips is 20 big blinds of 625, reached on the fifth level (50, 100, 200, 400, 800).
+    expect(likelyFinish(12_500, 50, at, 1200)?.toISOString()).toBe("2026-12-26T21:00:00.000Z");
+    expect(likelyFinish(12_500, 400, at, 1200)?.toISOString()).toBe("2026-12-26T20:00:00.000Z");
+  });
+  it("says nothing once it could end any time, or with nothing to go on", () => {
+    expect(likelyFinish(12_500, 800, at, 1200)).toBeNull();
+    for (const [chips, bb] of [[0, 50], [1000, 0], [NaN, 5]]) expect(likelyFinish(chips, bb, at, 1200)).toBeNull();
   });
 });

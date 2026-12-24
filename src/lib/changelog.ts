@@ -8,7 +8,8 @@ export const changelog: ChangelogEntry[] = [
     summary: "Points nights, and a fresh front page for the news",
     items: [
       { type: "feature", category: "Games", text: "Points nights: play for nothing but pride. Everyone gets the same chips, nobody owes anybody, and it counts towards Top of the League. The Rich List doesn't move." },
-      { type: "feature", category: "Games", text: "Pick Points when you set up a game. The table has the blind clock, who's still in and a chip count at the end, with no pounds anywhere.", adminOnly: true },
+      { type: "feature", category: "Games", text: "Pick Points when you set up a game. The table has the blind clock, who's still in, a guess at when you'll be done and a chip count at the end, with no pounds anywhere.", adminOnly: true },
+      { type: "improvement", category: "Profile", text: "Anyone who hasn't played yet gets a seat waiting for them, instead of a page of zeros." },
       { type: "improvement", category: "What's New", text: "This page has been rewritten to be easier to read, and it opens faster. The latest news is already open, and older news loads when you ask for it." },
       { type: "improvement", category: "Admin", text: "Admin tools are in plain words now: Locking in nights, Merge names, Who's about and Leftover games.", adminOnly: true },
     ],

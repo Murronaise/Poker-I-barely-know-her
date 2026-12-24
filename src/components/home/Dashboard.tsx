@@ -148,7 +148,8 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
   const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
 
   return (
-    <div className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+      <h1 className="sr-only">Poker Tracker</h1>
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
@@ -232,6 +233,6 @@ function DashboardContent({ initialGames, aliasPairs, avatarMap, registeredNames
           riseDelayMs={480}
         />
       </div>
-    </div>
+    </main>
   );
 }

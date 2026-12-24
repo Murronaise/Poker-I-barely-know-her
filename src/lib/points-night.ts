@@ -44,6 +44,21 @@ const whole = (v: unknown, min: number, max: number): number | null =>
 /** "2,500" */
 export const chipCount = (n: number): string => Math.round(n).toLocaleString("en-GB");
 
+/** Games tend to end around when the whole table has this many big blinds between them. */
+const LAST_BIG_BLINDS = 20;
+
+/**
+ * Roughly when it'll be over, to the nearest ten minutes, while the blinds
+ * double every level. A rule of thumb: null once it could end any time.
+ */
+export function likelyFinish(chips: number, bigBlind: number, levelEndsAt: number, levelSeconds: number): Date | null {
+  if (!(chips > 0 && bigBlind > 0 && levelSeconds > 0)) return null;
+  const levels = Math.ceil(Math.log2(chips / LAST_BIG_BLINDS / bigBlind));
+  if (levels < 1) return null;
+  const ten = 600_000;
+  return new Date(Math.round((levelEndsAt + (levels - 1) * levelSeconds * 1000) / ten) * ten);
+}
+
 /** The starting blinds for a stack: a hundredth and a fiftieth of it, so everyone has 50 big blinds. */
 export const blindsFor = (chips: number): { sb: number; bb: number } => {
   const sb = Math.max(1, Math.round(chips / 100));
@@ -180,6 +195,22 @@ export function whyNotSaved(players: readonly PointsPlayer[], startingChips: num
   if (players.some((p) => !Number.isInteger(p.chips) || p.chips < 0)) return "Chips have to be whole numbers.";
   const gap = players.reduce((sum, p) => sum + p.chips - p.stacks * startingChips, 0);
   return gap === 0 ? null : `The chips are ${chipCount(Math.abs(gap))} ${gap > 0 ? "over" : "short"}.`;
+}
+
+export type PointsRecord = { played: number; won: number; points: number };
+
+/** How a player's done over every points night, or null if they've not played one. A shared win counts. */
+export function pointsRecord(nights: readonly PointsNight[], player: string): PointsRecord | null {
+  const who = player.toLowerCase();
+  const record = { played: 0, won: 0, points: 0 };
+  for (const night of nights) {
+    const mine = placings(night.players, night.startingChips).find((p) => !p.guest && p.name.toLowerCase() === who);
+    if (!mine) continue;
+    record.played += 1;
+    record.points += mine.points ?? 0;
+    if (mine.place === 1) record.won += 1;
+  }
+  return record.played > 0 ? record : null;
 }
 
 /** The night's London date, "2026-12-26", for putting it in a season. */

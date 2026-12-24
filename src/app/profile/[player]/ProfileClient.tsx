@@ -53,10 +53,13 @@ import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
 import { useViewerPermissions } from "./_profile/useViewerPermissions";
 import { useAvatarUpload } from "./_profile/useAvatarUpload";
+import NotPlayedYet from "./_profile/NotPlayedYet";
+import PointsRecordCard from "./_profile/PointsRecordCard";
 import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
 import { HatRoom, NightHat } from "@/components/festive/Festive";
 import { stampsPicture } from "@/lib/pictures";
+import type { PointsRecord } from "@/lib/points-night";
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -80,6 +83,8 @@ type Props = {
   initialTagline: string | null;
   /** False until the tagline migration is applied: the editor stays hidden. */
   taglinesAvailable: boolean;
+  /** Their points nights, or null if they've not played one. */
+  points: PointsRecord | null;
 };
 
 export default function ProfileClient({
@@ -93,6 +98,7 @@ export default function ProfileClient({
   renderedAt,
   initialTagline,
   taglinesAvailable,
+  points,
 }: Props) {
   const isMounted = useIsMounted();
   // Starts from the server's tagline; the editor updates it after a save.
@@ -189,6 +195,8 @@ export default function ProfileClient({
   }, [playerSessions]);
 
   const showWelcome = loaded && isMine && playerSessions.length === 0;
+
+  const notPlayed = loaded && playerSessions.length === 0;
 
   const formatNet = (n: number) =>
     formatMoney(n, { signed: true });
@@ -512,7 +520,7 @@ export default function ProfileClient({
             </div>
           )}
 
-        {!showWelcome && (
+        {!notPlayed && (
           <div className="relative mt-4">
             {/* Stat-sheet divider */}
             <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
@@ -563,6 +571,8 @@ export default function ProfileClient({
         {/* First-run state: the signed-in owner of an empty profile gets a
             welcome instead of a wall of zeros and an empty chart. */}
         {showWelcome && <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />}
+        {notPlayed && !isMine && <NotPlayedYet name={playerName} played={points !== null} />}
+        {points && <PointsRecordCard record={points} />}
 
         {/* Running balance tile — only renders for non-admin players with an
             actual outstanding balance. Self-suppresses for the admin and
@@ -607,6 +617,7 @@ export default function ProfileClient({
 
         {/* Recent Sessions — collapsible, links to history. Each night is a
             ticket stub: the date on a torn-off stub, the money on the body. */}
+        {!notPlayed && (
         <Reveal i={4}>
         <CollapsibleSection
           title="Recent Nights"
@@ -622,11 +633,6 @@ export default function ProfileClient({
           }
           collapseUnderHeight={900}
         >
-          {playerSessions.length === 0 ? (
-            <div className="py-8 text-center text-white/60 text-xs font-bold tracking-widest uppercase">
-              No nights yet
-            </div>
-          ) : (
             <ul className="flex flex-col gap-2">
               {playerSessions.map((s) => {
                 const positive = s.net >= 0;
@@ -696,9 +702,9 @@ export default function ProfileClient({
                 );
               })}
             </ul>
-          )}
         </CollapsibleSection>
         </Reveal>
+        )}
         {/* Rivals — best opponent / nemesis, links to /rivals */}
         {playerSessions.length > 0 && (
           <Reveal i={5}>

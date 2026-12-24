@@ -329,7 +329,7 @@ export default function NewPlayerPage() {
               <div className="p-1.5 rounded-lg border shrink-0 bg-cyan-400/10 border-cyan-400/30">
                 <Crop size={14} className="text-cyan-400" />
               </div>
-              <h3 className="text-sm font-black tracking-widest uppercase">Frame the Photo</h3>
+              <h2 className="text-sm font-black tracking-widest uppercase">Frame the photo</h2>
               <span aria-hidden="true" className="ml-1 h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
             </div>
             {avatarUrl ? (

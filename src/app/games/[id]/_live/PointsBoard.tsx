@@ -27,6 +27,7 @@ import {
   chipsInPlay,
   finishPoints,
   isOut,
+  likelyFinish,
   placings,
   putBack,
   putOut,
@@ -122,6 +123,7 @@ export default function PointsBoard({
   const saved = saveState === "saved";
   const left = stillPlaying(points, names);
   const total = chipsInPlay(points, names);
+  const doneBy = endsAt !== null && left.length > 1 ? likelyFinish(total, bigBlind, endsAt, maxTime) : null;
 
   useEffect(() => {
     preloadGameSounds();
@@ -376,6 +378,11 @@ export default function PointsBoard({
             </div>
           ))}
         </dl>
+        {doneBy && (
+          <p className="mt-2.5 text-center text-sm font-semibold text-white/70 tabular-nums">
+            Should be done around {doneBy.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+          </p>
+        )}
 
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {[...seats]
