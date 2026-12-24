@@ -53,7 +53,7 @@ export function NoPlayersScreen() {
           className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
-          Set Up a Game
+          Set up a game
         </Link>
       </div>
     </main>

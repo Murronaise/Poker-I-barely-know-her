@@ -147,9 +147,9 @@ export default function ResultsBoard({
               <div
                 className={`${isOpen ? "flex" : "hidden md:flex"} flex-wrap items-center gap-x-3 md:gap-x-4 gap-y-1 pl-[42px] md:pl-[86px] pr-3 pb-2.5 font-mono text-xs font-semibold text-white/60 tabular-nums`}
               >
-                <span className="whitespace-nowrap"><span className="text-white/50">IN</span> {formatCurrency(p.buyIn)}</span>
-                <span className="whitespace-nowrap"><span className="text-white/50">OUT</span> {formatCurrency(p.cashOut)}</span>
-                {p.food > 0 && <span className="whitespace-nowrap text-pink-400/80"><span className="text-pink-400/50">FOOD</span> {formatCurrency(p.food)}</span>}
+                <span className="whitespace-nowrap"><span className="text-white/50">In</span> {formatCurrency(p.buyIn)}</span>
+                <span className="whitespace-nowrap"><span className="text-white/50">Out</span> {formatCurrency(p.cashOut)}</span>
+                {p.food > 0 && <span className="whitespace-nowrap text-pink-400/80"><span className="text-pink-400/70">Food</span> {formatCurrency(p.food)}</span>}
                 {!p.guest && (
                   <Link
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}

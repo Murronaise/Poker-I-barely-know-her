@@ -141,7 +141,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
             {formatMoney(me.netLifetime, { signed: true })}
           </p>
         </div>
-        <div className="ml-auto shrink-0 pb-0.5">
+        <div className="ml-auto shrink-0 pb-0.5 max-[359px]:hidden">
           <Sparkline data={me.netTrend} positive={up} width={104} height={36} />
         </div>
       </div>

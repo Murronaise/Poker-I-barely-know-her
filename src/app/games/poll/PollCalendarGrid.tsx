@@ -116,7 +116,7 @@ function DayCell({
       aria-current={isFocused ? "date" : undefined}
       aria-label={dayAriaLabel(date, option, myVote, isConfirmed)}
       className={
-        "aspect-square min-h-11 rounded-lg flex flex-col items-center justify-center relative transition-colors border text-sm tabular-nums select-none touch-manipulation scroll-mt-24 " +
+        "aspect-square min-h-11 max-[359px]:aspect-auto rounded-lg flex flex-col items-center justify-center relative transition-colors border text-sm tabular-nums select-none touch-manipulation scroll-mt-24 " +
         btnClass +
         (lockedLook
           ? isPast
@@ -246,12 +246,12 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
             </h3>
             <p className="mt-1 text-xs font-black tracking-wide text-white/50 tabular-nums">
               {year}
-              {isCurrentMonth && <span className="ml-1.5 inline-block tracking-normal text-cyan-300/80">· THIS MONTH</span>}
+              {isCurrentMonth && <span className="ml-1.5 inline-block tracking-normal text-cyan-300/80">this month</span>}
             </p>
           </div>
         </div>
         <div className="shrink-0 flex flex-col items-end gap-1 text-sm font-black tabular-nums">
-          <span className="text-white/45">{nights} {nights === 1 ? "night" : "nights"}</span>
+          <span className="text-white/60">{nights} {nights === 1 ? "night" : "nights"}</span>
           {myIns > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
               You&apos;re in {myIns}

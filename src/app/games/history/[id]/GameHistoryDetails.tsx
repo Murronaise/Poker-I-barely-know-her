@@ -179,7 +179,7 @@ function StaleTickNote({
 }) {
   const [from, to] = openPence < 0 ? [player, host] : [host, player];
   return (
-    <p className="font-mono text-xs text-amber-300/90 tracking-wider">
+    <p className="text-sm font-bold text-amber-300/90">
       Settled at {formatCurrency(paidPence / 100)}, then edited. {from} still owes {to}{" "}
       {formatCurrency(Math.abs(openPence) / 100)}
     </p>

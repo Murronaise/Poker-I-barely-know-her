@@ -105,7 +105,7 @@ export default async function AdminAttendancePage({
           />
           <Stat
             icon={Users}
-            label="Avg players"
+            label="Players a night"
             value={summary.avgPlayers ? summary.avgPlayers.toFixed(1) : "—"}
             accent="text-white/80"
             tone="border-white/10 bg-white/5"

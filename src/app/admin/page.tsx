@@ -74,7 +74,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       {
         href: "/admin/payouts",
         title: "Pay winners",
-        blurb: "Go through everyone you owe and pay them via PayPal.",
+        blurb: "Go through everyone you owe and pay them.",
         icon: Banknote,
         tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
       },

@@ -114,7 +114,7 @@ export default function LeaderboardShifts({
             id="leaderboard-shifts-title"
             className="text-xl md:text-2xl font-black tracking-tight leading-none"
           >
-            Leaderboard Shake-up
+            Leaderboard shake-up
           </h2>
           <p className="text-white/60 mt-1 text-sm md:text-base">
             Tonight&apos;s biggest climbs.

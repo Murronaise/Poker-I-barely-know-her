@@ -197,7 +197,7 @@ export function computeLeaderboardCategories(
   }
 
   const winRateLabel = (p: PlayerStat) => `${Math.round(p.winRate)}%`;
-  const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(Math.round(v))}%`;
+  const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))}%`;
   const plural = (v: number, word: string) => `${v} ${word}${v === 1 ? "" : "s"}`;
   const rankBy = (
     pool: PlayerStat[],
@@ -205,10 +205,10 @@ export function computeLeaderboardCategories(
     value: (p: PlayerStat) => string,
     extra?: (p: PlayerStat) => Partial<LeaderboardRow>,
   ): LeaderboardRow[] =>
-    // Name is the final tie-break so equal players always come out in the
+    // Level players go in order of profit, then name, so they always come out in the
     // same order — the end-game position diff relies on that.
     [...pool]
-      .sort((a, b) => compare(a, b) || a.name.localeCompare(b.name))
+      .sort((a, b) => compare(a, b) || b.netLifetime - a.netLifetime || a.name.localeCompare(b.name))
       .map((p, idx) => ({
         rank: idx + 1,
         player: p.name,
@@ -327,19 +327,19 @@ export function computeLeaderboardCategories(
       subtitle: `Total profit, top to bottom. Whoever's number one is the ${AWARDS["overall-leader"].title}.`,
     },
     board("the-league", "Points", leagueRows),
-    board("the-shark", "Win Rate", sharkRows, { rated: true }),
-    board("the-jackpot", "Best Night", jackpotRows, { signed: true }),
+    board("the-shark", "Win rate", sharkRows, { rated: true }),
+    board("the-jackpot", "Best night", jackpotRows, { signed: true }),
     board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),
-    board("the-bread-winner", "Avg / Night", breadRows, { signed: true, rated: true }),
-    board("the-hourly", "Per Hour", hourlyRows, { signed: true, rated: true }),
-    board("the-heater", "Win Streak", heaterRows),
+    board("the-bread-winner", "A night", breadRows, { signed: true, rated: true }),
+    board("the-hourly", "An hour", hourlyRows, { signed: true, rated: true }),
+    board("the-heater", "Win streak", heaterRows),
     board("the-in-form", `Last ${FORM_WINDOW}`, formRows, { signed: true }),
     board("the-lazarus", "Comeback", lazarusRows, { signed: true }),
     board("the-rock", "Spread", rockRows, { rated: true }),
-    board("the-whale", "Bought In", whaleRows),
-    board("the-tank", "Worst Loss", tankRows, { signed: true }),
-    board("the-cursed", "Loss Streak", cursedRows),
-    board("the-vacuum", "Food Spend", vacuumRows),
+    board("the-whale", "Bought in", whaleRows),
+    board("the-tank", "Worst loss", tankRows, { signed: true }),
+    board("the-cursed", "Loss streak", cursedRows),
+    board("the-vacuum", "Food", vacuumRows),
     board("the-grinder", "Nights", grinderRows),
     board("the-maniac", "Swing", maniacRows),
   ];
