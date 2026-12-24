@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import OwedBoard from "@/components/OwedBoard";
+import { fetchAliasMap } from "@/lib/aliases-db";
 import { isAdminDb } from "@/lib/auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { computeLedger, loadAllSettlements } from "@/lib/ledger";
@@ -28,30 +29,27 @@ export default async function OwedPage() {
   const { data: { user } } = await sb.auth.getUser();
   if (!(await isAdminDb(sb, user?.email))) redirect("/");
 
-  const [avatarMap, games, settlements, hostHandles] = await Promise.all([
+  const [avatarMap, games, settlements, hostHandles, aliases] = await Promise.all([
     getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
     loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),
+    fetchAliasMap(sb),
   ]);
-  const ledger = computeLedger(games, settlements);
-  let youOwe = 0;
-  ledger.forEach((e) => {
-    youOwe += Math.max(0, e.outstandingPence);
-  });
+  const { debtors, youOwePence } = whoOwes(computeLedger(games, settlements), aliases);
 
   return (
     <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-3xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <OwedBoard debtors={whoOwes(ledger)} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, ADMIN_PLAYER)} mePage={`${SITE_URL}/account`} />
-        {youOwe > 0 && (
+        <OwedBoard debtors={debtors} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, ADMIN_PLAYER)} mePage={`${SITE_URL}/account`} />
+        {youOwePence > 0 && (
           <Link
             href="/admin/payouts"
             className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] font-bold transition-colors hover:border-[#39FF14]/40"
           >
             <span className="min-w-0 flex-1">
-              You owe winners <span className="tabular-nums text-red-400">{formatMoneyPence(youOwe)}</span>
+              You owe winners <span className="tabular-nums text-red-400">{formatMoneyPence(youOwePence)}</span>
             </span>
             <ChevronRight size={18} className="shrink-0 text-white/55" aria-hidden="true" />
           </Link>

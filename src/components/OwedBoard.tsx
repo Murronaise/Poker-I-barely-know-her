@@ -38,7 +38,7 @@ export default function OwedBoard({
   const [saving, setSaving] = useState<{ name: string; done: number; of: number } | null>(null);
 
   const open = debtors.flatMap((d) => {
-    const left = d.nights.filter((n) => !ticked.has(`${n.gameId}:${d.name}`));
+    const left = d.nights.filter((n) => !ticked.has(`${n.gameId}:${n.playedAs}`));
     const owes = -left.reduce((sum, n) => sum + n.pence, 0);
     return left.length > 0 ? [{ ...d, nights: left, owesPence: owes }] : [];
   });
@@ -68,10 +68,10 @@ export default function OwedBoard({
       // Nights they won go first: if the signal drops partway, what's left is
       // still a debt, so they stay on this list to be finished.
       for (const night of [...d.nights].sort((a, b) => b.pence - a.pence)) {
-        await togglePlayerSettledDb(night.gameId, d.name, false);
+        await togglePlayerSettledDb(night.gameId, night.playedAs, false);
         done += 1;
         setSaving({ name: d.name, done, of: d.nights.length });
-        setTicked((s) => new Set(s).add(`${night.gameId}:${d.name}`));
+        setTicked((s) => new Set(s).add(`${night.gameId}:${night.playedAs}`));
         // Owner rule: no notifications during a game.
         if (night.lastOne && !getLiveGameIdIfFresh()) notifyGameSettled(night.gameId);
       }
@@ -155,7 +155,7 @@ export default function OwedBoard({
                   </summary>
                   <ul className="divide-y divide-white/[0.07] px-4 pb-2">
                     {d.nights.map((n) => (
-                      <li key={n.gameId}>
+                      <li key={`${n.gameId}:${n.playedAs}`}>
                         <Link
                           href={`/games/history/${encodeURIComponent(n.gameId)}?tab=payments`}
                           className="flex min-h-11 items-center justify-between gap-3 text-[15px] hover:text-[#39FF14]"
