@@ -205,7 +205,7 @@ export default function EditNightSheet({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
-          <div className="grid grid-cols-[1.2fr_1fr] gap-3">
+          <div className="grid grid-cols-[1.2fr_1fr] gap-3 max-[359px]:grid-cols-[1.45fr_1fr] max-[359px]:gap-2">
             {(
               [
                 { key: "date", label: "Date", type: "date" },
@@ -258,14 +258,14 @@ export default function EditNightSheet({
                       <X size={17} />
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-2 max-[359px]:gap-1.5">
                     {BOXES.map((b) => {
                       const wrong = pence(r[b.key]) === null;
                       return (
                         <label key={b.key} className="min-w-0">
                           <span className="mb-1 block text-sm font-bold text-white/65">{b.label}</span>
                           <span className="relative block">
-                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-white/55">£</span>
+                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-white/55 max-[359px]:left-2">£</span>
                             <input
                               type="text"
                               inputMode="decimal"
@@ -275,7 +275,7 @@ export default function EditNightSheet({
                               value={r[b.key]}
                               placeholder="0"
                               onChange={(e) => change(r.name, b.key, e.target.value)}
-                              className={`min-h-11 w-full min-w-0 rounded-xl border bg-black/40 pl-6 pr-1 text-base font-bold tabular-nums focus:outline-none focus:ring-1 ${
+                              className={`min-h-11 w-full min-w-0 rounded-xl border bg-black/40 pl-6 pr-1 text-base font-bold tabular-nums max-[359px]:pl-5 max-[359px]:tracking-tight focus:outline-none focus:ring-1 ${
                                 wrong ? "border-red-500/70 text-red-400 focus:ring-red-500" : "border-white/10 text-white focus:border-cyan-400 focus:ring-cyan-400"
                               }`}
                             />

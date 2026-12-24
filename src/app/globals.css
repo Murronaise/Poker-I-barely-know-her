@@ -2,6 +2,8 @@
 @import "./table-looks.css";
 
 :root {
+  /* So the phone's own calendars, lists and scroll bars come out dark too. */
+  color-scheme: dark;
   --background: #0E1117;
   --foreground: #FAFAFA;
 }
