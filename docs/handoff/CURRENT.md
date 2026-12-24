@@ -26,7 +26,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,537 tests (24 December, 06:50), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,547 tests (24 December, 06:50), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
@@ -102,6 +102,14 @@ The real SQL has never been run.
   On the live site (read only), every night balances to the penny and all the 2027 dates are there.
 - **Built the way Vercel builds it** (plain `next build`, in a copy with its own `node_modules`), and the same checks pass on that.
   Losing signal, a slow and jumpy signal, voting and watching offline were all tried in a browser: nothing's lost.
+- **Two security gaps closed, both live until this is pushed:** an after-login address like `/.//site` could lead to another website
+  (`safe-next.ts`), and `AuthErrorTracker` showed whatever text was in the address as if it came from us.
+- **Failures in plain words:** `plainError(err, fallback)` in `src/lib/plain-error.ts`. It shows a message only if it's a whole sentence
+  (capital, full stop, no ": "), so write server messages for people that way. Never show `err.message` directly.
+- **An update under an open page:** `stale-app.ts` and `error.tsx` fetch the new version by themselves, once there's signal.
+- Pages that need a login come back to where you were going (`/login?message=login-required&next=…`).
+- The app tells phones it's dark (`color-scheme`), so calendars and lists match.
+- **Tried with 200 nights and 20 players:** still quick, every figure still agrees. Stats' pot chart now opens on the latest nights.
 - `points_nights` was read against the live database: everything it relies on is there. It still hasn't been run anywhere.
 
 **Testing at computer size:** Chrome freezes when a script photographs the live table at 1300 wide and double sharpness. The page
