@@ -18,6 +18,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Live game", text: "If the host has changed what the chips are worth, your own count uses the new values too." },
       { type: "improvement", category: "Live game", text: "Count chips goes round the table one player at a time, and tells you what's still missing as you go.", adminOnly: true },
       { type: "improvement", category: "Live game", text: "When seats are drawn, your phone shows the whole table with everyone in their place, instead of a list." },
+      { type: "improvement", category: "Live game", text: "Watching a game on your phone? There's a card for your own seat now: what you're in for, and big buttons to ask for a rebuy, count your chips or check your hand." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

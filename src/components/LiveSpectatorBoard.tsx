@@ -5,15 +5,11 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
-  BookOpen,
   ChevronRight,
-  Coins,
-  Eye,
   Pause,
   Play,
   Radio,
   Skull,
-  Spade,
   Users,
   Wallet,
   Repeat,
@@ -26,6 +22,7 @@ import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
 import { rebuyAskFor } from "@/lib/chip-requests";
 import { useMyIdentity } from "@/lib/my-identity";
 import Picture from "@/components/Picture";
+import MySeat from "@/components/MySeat";
 import SideBets from "@/components/SideBets";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
@@ -375,6 +372,9 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const canRebuy =
     !forPoints && !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
 
+  const myName = me?.playerName?.trim().toLowerCase();
+  const mine = (myName && summary.players.find((p) => p.name.trim().toLowerCase() === myName)) || null;
+
   const fade = (i: number) =>
     reduceMotion
       ? {}
@@ -410,88 +410,48 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   return (
     <Shell>
       {/* Header */}
-      <motion.div {...fade(0)} className="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <motion.div {...fade(0)} className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <OnAirBug live />
-            <h1 className="text-xl md:text-2xl font-black tracking-widest uppercase truncate">
-              Live{venue ? ` · ${venue}` : ""}
-            </h1>
+            <h1 className="truncate text-xl font-black tracking-tight md:text-2xl">{venue || "Tonight's game"}</h1>
           </div>
-          <p className="text-xs md:text-sm text-white/55 font-bold tracking-widest uppercase mt-1.5">
+          <p className="mt-1.5 text-sm text-white/65">
             {summary.startedAtMs
-              ? `Started ${hhmm(summary.startedAtMs)} · ${duration(now - summary.startedAtMs)} in`
-              : "In progress"}
+              ? `Started ${hhmm(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in`
+              : "Just started"}
+            <span
+              role="status"
+              title={feed.realtime ? "Changes appear as the host makes them" : "This page checks every few seconds"}
+              className="ml-2 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 w-1.5 rounded-full ${
+                  feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
+                }`}
+              />
+              updated {ago(now - lastChange)}
+            </span>
           </p>
         </div>
-        <div
-          role="status"
-          title={
-            feed.realtime
-              ? "Connected: changes appear as the host makes them"
-              : "Live updates are unavailable, so this page checks every few seconds"
-          }
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/30 backdrop-blur-xl border border-white/10 text-xs font-bold tracking-widest uppercase text-white/60"
-        >
-          <Eye size={12} className="text-cyan-300/80" />
-          Watching
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 rounded-full ${
-              feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
-            }`}
-          />
-          <span className="text-white/60 normal-case tracking-normal font-medium">
-            updated {ago(now - lastChange)}
-          </span>
-        </div>
-        {!forPoints && <button
-          type="button"
-          onClick={() => setShowChipRequest(true)}
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
-        >
-          <Coins size={13} /> Count chips
-        </button>}
-        {canRebuy && (
-          <button
-            type="button"
-            onClick={() => setShowRebuy(true)}
-            className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] text-xs font-bold tracking-widest uppercase hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
-          >
-            <Repeat size={13} /> Ask for a rebuy
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setShowHandHelper(true)}
-          title="Check your hand privately. Your cards never leave this phone"
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Spade size={13} className="text-[#39FF14]" /> Hand Helper
-        </button>
-        <Link
-          href="/how-it-works#omaha-rules"
-          title="Settle an argument: how Omaha's rules actually work"
-          className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs font-bold tracking-widest uppercase hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <BookOpen size={13} /> Rules
-        </Link>
         <SoundControl
           side="bottom"
-          className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-cyan-300/40 transition-colors"
+          className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-cyan-300/40 transition-colors"
         />
       </motion.div>
 
-      {/* Crawl of the latest events */}
+      {/* Crawl of the latest events. Phones have The wire close by instead. */}
       {crawl.length > 0 && (
-        <motion.div {...fade(1)} className="mb-4">
+        <motion.div {...fade(1)} className="mb-4 max-md:hidden">
           <Crawl items={crawl} reduceMotion={!!reduceMotion} />
         </motion.div>
       )}
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-        {/* LEFT: clock, stats, events */}
-        <div className="flex flex-col gap-4 min-w-0">
+        {/* LEFT: clock, your seat, stats, events. On a phone these and the
+            line-up are one column, in the order people look for them. */}
+        <div className="contents md:flex flex-col gap-4 min-w-0">
           <motion.div
             {...fade(1)}
             data-clock={expired ? "out" : lowTime ? "low" : undefined}
@@ -575,10 +535,21 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             </div>
           </motion.div>
 
+          <motion.div {...fade(1)} className="max-md:order-1 min-w-0">
+            <MySeat
+              player={mine}
+              loading={me === undefined}
+              forPoints={forPoints}
+              onRebuy={canRebuy ? () => setShowRebuy(true) : undefined}
+              onCount={() => setShowChipRequest(true)}
+              onHandHelper={() => setShowHandHelper(true)}
+            />
+          </motion.div>
+
           {/* Scoreboard strip */}
           <motion.div
             {...fade(2)}
-            className="grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
+            className="max-md:order-2 grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
           >
             {stats.map((s) => (
               <div key={s.label} className="bg-[#0E1117]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
@@ -591,19 +562,19 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           </motion.div>
 
           {snapshot.seating && (
-            <motion.div {...fade(3)}>
+            <motion.div {...fade(3)} className="max-md:order-4 min-w-0">
               <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />
             </motion.div>
           )}
 
           {/* R6: informal side-bets. Self-contained card; works before the game is saved. */}
-          <motion.div {...fade(3)}>
+          <motion.div {...fade(3)} className="max-md:order-6 min-w-0">
             <SideBets gameId={gameId} mode="live" />
           </motion.div>
 
           <motion.div
             {...fade(3)}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
+            className="max-md:order-5 min-w-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
           >
             <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
               <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
@@ -648,7 +619,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         {/* RIGHT: roster */}
         <motion.div
           {...fade(2)}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full"
+          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full max-md:order-3"
         >
           <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
