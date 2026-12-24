@@ -25,6 +25,7 @@ import ChipRequestSheet from "@/components/ChipRequestSheet";
 import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
 import { rebuyAskFor } from "@/lib/chip-requests";
 import { useMyIdentity } from "@/lib/my-identity";
+import Picture from "@/components/Picture";
 import SideBets from "@/components/SideBets";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
@@ -39,6 +40,8 @@ import {
   type SpectatorPlayer,
 } from "@/lib/live-spectator";
 import { isOnBreak, nextLevelText } from "@/lib/blind-schedule";
+import { wonWords } from "@/lib/night-result";
+import { useNightResult } from "@/lib/use-night-result";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 
@@ -268,6 +271,7 @@ function useSpectatorSounds(events: { id: number; type: string }[] | undefined) 
 
 export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
+  const result = useNightResult(gameId, feed.status === "ended");
   const now = useServerSyncedNow();
   const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
@@ -307,7 +311,26 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
     );
   }
   if (feed.status === "ended") {
-    return (
+    return result ? (
+      <Shell>
+        <div className="rise-in mx-auto mt-6 flex max-w-md flex-col items-center px-4 text-center">
+          <span className="relative block h-44 w-44">
+            <span aria-hidden className="absolute -inset-8 bg-[radial-gradient(circle,_rgba(250,204,21,0.2)_0%,_transparent_65%)]" />
+            <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" />
+          </span>
+          <h1 className="mt-5 text-balance text-3xl font-black leading-tight tracking-tight">{wonWords(result.winners)}</h1>
+          <p className="mt-2 text-4xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_16px_rgba(57,255,20,0.4)]">
+            {result.won}
+          </p>
+          <Link
+            href={result.href}
+            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#39FF14] px-6 text-base font-black text-[#0E1117] shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow hover:shadow-[0_0_28px_rgba(57,255,20,0.6)]"
+          >
+            See everyone&apos;s results <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </Shell>
+    ) : (
       <Notice
         title="Game over"
         body="The host has ended this game. The final results are in."

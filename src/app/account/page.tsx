@@ -308,7 +308,7 @@ export default function AccountPage() {
         // That's a Toby-only, pre-launch state, so don't name it to a
         // player — log the real reason for whoever's debugging, and show
         // everyone else the same friendly message either way.
-        const msg = error.message || "Couldn't save payment handles.";
+        const msg = error.message || "Couldn't save those. Try again.";
         const looksLikeMissingColumn = /column .* does not exist/i.test(msg);
         if (looksLikeMissingColumn) console.error("[account] payment handle columns missing:", msg);
         setPmError(
@@ -320,7 +320,7 @@ export default function AccountPage() {
       }
       setMonzoHandle(update.monzo ?? "");
       setPaypalHandle(update.paypal ?? "");
-      setPmSuccess("Payment handles saved.");
+      setPmSuccess("Saved. People can pay you with a tap.");
       setTimeout(() => setPmSuccess(""), 3000);
     } catch (err) {
       setPmError(err instanceof Error ? err.message : "Something went wrong.");
@@ -417,7 +417,7 @@ export default function AccountPage() {
         </div>
 
         <CollapsibleSection
-          title={linkOnly ? "Profile & Logging in" : "Profile & Password"}
+          title={linkOnly ? "Logging in" : "Your details"}
           icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
           subtitle={<span className="text-xs text-white/60">{linkOnly ? "Your name and how you get in" : "Your name, email and password"}</span>}
           defaultOpen={unlinked}
@@ -573,9 +573,9 @@ export default function AccountPage() {
             settlement row. All three providers are optional; the buttons
             only render for the ones we've got. */}
         <CollapsibleSection
-          title="Payment handles"
+          title="Getting paid"
           icon={<IconTile><Wallet className="text-[#39FF14]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">Tap-to-pay links on settle-ups</span>}
+          subtitle={<span className="text-xs text-white/60">Your Monzo and PayPal</span>}
           className="mb-4"
         >
         <form
@@ -657,7 +657,7 @@ export default function AccountPage() {
             className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black uppercase tracking-widest text-sm py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
           >
             <Save size={16} aria-hidden="true" />
-            {pmSaving ? "Saving..." : "Save Payment Handles"}
+            {pmSaving ? "Saving..." : "Save"}
           </button>
         </form>
         </CollapsibleSection>

@@ -1,3 +1,4 @@
+import { wonWords } from "@/lib/night-result";
 import { notFound } from "next/navigation";
 import { ChevronRight, Clock, Layers, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default async function PointsNightPage({ params }: { params: Promise<{ id
         <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4" />
         <p className="text-sm font-bold text-[#c4b5fd]">Points night, {formatGameDate(new Date(night.playedAt))}</p>
         <h1 className="mt-1 text-balance text-3xl font-black leading-tight tracking-tight md:text-4xl">
-          {top.length === 1 ? `${top[0]} won the night` : `${top.slice(0, -1).join(", ")} and ${top.at(-1)} shared it`}
+          {wonWords(top)}
         </h1>
         <ul className="mb-4 mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-white/75">
           <li className="inline-flex items-center gap-1.5">

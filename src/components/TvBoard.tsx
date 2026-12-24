@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "lucide-react";
+import Picture from "@/components/Picture";
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot,
   amountWords, useLiveGameFeed } from "@/lib/live-spectator";
+import { wonWords, type NightResult } from "@/lib/night-result";
+import { useNightResult } from "@/lib/use-night-result";
 import { useKeyedTvFeed, type TvFeed } from "@/lib/use-tv-feed";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
@@ -151,6 +154,29 @@ function Message({ title, body }: { title: string; body: string }) {
   );
 }
 
+/** The last thing on the screen: who won. */
+function Winner({ result }: { result: NightResult }) {
+  return (
+    <Stage>
+      <div className="flex flex-1 min-h-0 flex-col items-center justify-center gap-[2.5vh] px-[5vw] text-center landscape:flex-row landscape:gap-[4vw] landscape:text-left">
+        <span className="rise-in relative block h-[min(46vw,40vh)] w-[min(46vw,40vh)] shrink-0 landscape:h-[min(30vw,56vh)] landscape:w-[min(30vw,56vh)]">
+          <span aria-hidden className="absolute -inset-[20%] bg-[radial-gradient(circle,_rgba(250,204,21,0.22)_0%,_transparent_65%)]" />
+          <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2vh_4vh_rgba(0,0,0,0.6)]" />
+        </span>
+        <div className="rise-in min-w-0" style={{ ["--rise-delay" as string]: "120ms" }}>
+          <h1 className="text-balance text-[min(9vw,13vh)] font-black leading-[1.05] tracking-tight landscape:text-[min(6.5vw,13vh)]">
+            {wonWords(result.winners)}
+          </h1>
+          <p className="mt-[2vh] text-[min(12vw,15vh)] font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_30px_rgba(57,255,20,0.4)] landscape:text-[min(8vw,15vh)]">
+            {result.won}
+          </p>
+          <p className="mt-[3vh] text-[min(4vw,3.6vh)] text-white/65">Everyone&apos;s results are in the app.</p>
+        </div>
+      </div>
+    </Stage>
+  );
+}
+
 /**
  * Scoreboard digits: the real reading over a faint "88:88" of unlit LED
  * segments the same width (tabular numerals), like a stadium clock.
@@ -269,6 +295,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   useTvSounds(snapshot?.events, time?.seconds ?? null, time?.running ?? false);
   // The felt the host picked.
   useWearLook(snapshot ? snapshot.look : null);
+  const result = useNightResult(gameId, feed.status === "ended");
 
   if (feed.status === "loading") return <Message title="Finding the table…" body="One moment." />;
   if (feed.status === "bad-link")
@@ -286,7 +313,11 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
       />
     );
   if (feed.status === "ended")
-    return <Message title="Game over" body="The host has ended this game. The final results are in the app." />;
+    return result ? (
+      <Winner result={result} />
+    ) : (
+      <Message title="Game over" body="The host has ended this game. The final results are in the app." />
+    );
   if (feed.status === "missing")
     return <Message title="No live game" body="This game isn't running right now. It may not have started yet." />;
   if (feed.status === "error" || !snapshot || !time)

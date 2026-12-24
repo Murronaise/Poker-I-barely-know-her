@@ -368,13 +368,12 @@ export default function GameHistoryDetails({
             {/* Box-score header */}
             <div className="hidden md:flex items-end justify-between gap-4 border-b border-white/10 pb-4 mb-1">
               <div>
-                <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#39FF14]/70">Final · Box score</p>
-                <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
+                <h2 className="text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <Crown className="text-yellow-400" size={20} />
-                  Game Standings
+                  Final standings
                 </h2>
               </div>
-              <p className="text-xs text-white/60">Final leaderboard and performance breakdown</p>
+              <p className="text-xs text-white/60">Food isn&apos;t counted here.</p>
             </div>
 
             <ResultsBoard rows={ranked} avatarMap={avatarMap} />
@@ -827,7 +826,7 @@ function PaidStamp() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-[30%] top-[1.15rem] sm:right-[26%] select-none"
+      className="pointer-events-none absolute hidden min-[360px]:block right-[30%] top-[1.15rem] sm:right-[26%] select-none"
     >
       <span className="paid-stamp block px-1.5 py-px font-mono text-sm font-black tracking-[0.25em] text-[#39FF14]/40">
         PAID

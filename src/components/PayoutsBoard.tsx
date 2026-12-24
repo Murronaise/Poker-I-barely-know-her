@@ -319,7 +319,7 @@ export default function PayoutsBoard({ items, handles, debts, scopeGameId, singl
                   <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
                     <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      No PayPal link for {g.name} yet. Ask them to open <strong>Account → Payment handles</strong>{" "}
+                      No PayPal link for {g.name} yet. Ask them to open <strong>Me → Getting paid</strong>{" "}
                       and add their PayPal.me username (the bit after paypal.me/).
                     </span>
                   </p>

@@ -43,6 +43,7 @@ import {
 import Picture from "@/components/Picture";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
+import { wonWords } from "@/lib/night-result";
 import { gameDateKey } from "@/lib/format";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
@@ -325,12 +326,12 @@ export default async function HistoricalGamePage({
               <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#0E1117] border-b border-white/10" />
             </div>
             <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
-              <p className="truncate text-sm text-white/70">
+              <p className="text-sm leading-snug text-white/70">
                 {nightName} at {game.location}
               </p>
               <h1 className="mt-1 text-[1.4rem] md:text-4xl font-black tracking-tight leading-[1.1] text-balance">
                 <span className="sr-only">{game.date}: </span>
-                {winners.length === 0 ? "Everyone broke even" : winners.length === 1 ? `${winners[0].name} won the night` : `${winners.slice(0, -1).map((w) => w.name).join(", ")} and ${winners.at(-1)!.name} shared it`}
+                {winners.length === 0 ? "Everyone broke even" : wonWords(winners.map((w) => w.name))}
               </h1>
               {winners.length > 0 && (
                 <p className="mt-1 text-2xl md:text-3xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
@@ -340,7 +341,7 @@ export default async function HistoricalGamePage({
               )}
             </div>
             {winners.length > 0 && (
-              <span className="relative my-3 mr-3 block w-[72px] shrink-0 md:mr-6 md:w-[92px]">
+              <span className="relative my-3 mr-3 block w-[56px] min-[375px]:w-[72px] shrink-0 md:mr-6 md:w-[92px]">
                 <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.6)]" />
               </span>
             )}

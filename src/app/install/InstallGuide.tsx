@@ -205,8 +205,8 @@ const NOTIFICATION_FLOW = [
 type Platform = "iphone" | "android";
 
 const PLATFORMS: { id: Platform; label: string; hint: string; icon: ComponentType<LucideProps> }[] = [
-  { id: "iphone", label: "iPhone", hint: "Safari or iPad", icon: Smartphone },
-  { id: "android", label: "Android", hint: "Chrome", icon: TabletSmartphone },
+  { id: "iphone", label: "iPhone", hint: "Or iPad, in Safari", icon: Smartphone },
+  { id: "android", label: "Android", hint: "In Chrome", icon: TabletSmartphone },
 ];
 
 export default function InstallGuide() {
