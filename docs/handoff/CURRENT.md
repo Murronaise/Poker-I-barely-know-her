@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 14:14 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 14:35 UTC (Claude Desktop, Opus 5.6)
 
 ## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
@@ -129,9 +129,10 @@ other three, before any `groups` code ships.
   and tagline) for other groups: the site still saves them to `players`, which is Toby's group's.
 - **Not checked:** live updates arriving under the new rules (the pretend database doesn't send any), and the site against the real test database.
 
-## Groups, step 5: each group's own settings (half built, on the `groups` branch only)
+## Groups, step 5: each group's own settings (built, NOT on the live database, on the `groups` branch only)
 
-On Toby's "Yes, start it", 24 December. `b999652`. No database change so far: it uses `groups.settings`, which step 2 made.
+On Toby's "Yes, start it", 24 December. `b999652`, then `e4e0fb1` on his "Build it". `20270103_groups_settings.sql` goes on
+after the other four, before any `groups` code ships. It's on the test database only.
 
 - **`src/lib/groups/settings.ts`** has them all: who holds the money, who pays for food, venue, currency (8), bank holidays (UK places or none), days, first and
   last weekends or every week, buy-in and blinds. Anything not chosen is what Toby's group has always had. Use `symbolHere()`, `bankerHere()`, `venueHere()` and so on,
@@ -140,9 +141,15 @@ On Toby's "Yes, start it", 24 December. `b999652`. No database change so far: it
   `withGroup()` (`now.ts`); the phone gets them from `GroupSettings.tsx`; the TV is sent the currency.
 - **Checked:** 1,775 tests, types, lint, build. On the private copy, a second group in euros with a different money holder: 15 pages, a live table, watching and the TV, all
   without a flash of pounds. Toby's group is still in pounds, with a whole night and its payments right. **Not checked:** the real test database, a real phone.
-- **Waiting on Toby:** the design of the settings page (`../ui-pictures/group-settings/design.html`). Don't build it before he's said yes.
-- **Must be built with it:** each night has to remember who held its money. Today everything unpaid follows the setting, so changing it would move old debts to
-  the new person. That needs a small database change. Saving must drop `GROUP_SETTINGS_TAG` and the shared data.
+- **The page:** `/admin/group` and `/g/<code>/admin/group` (`GroupSettingsForm.tsx`), from Admin, Tools. It saves through `/api/admin/group-settings`. Hosts and
+  co-hosts can use it; only the main host sets who can look. Toby's group doesn't show that choice: its pages have no lock to turn.
+- **Nights remember who held the money:** `games.banker` and `games.food_payer`. Empty means whoever the settings say. `save_group_settings()` writes the old name
+  on every earlier night in the same step. The rules are in `night-money.ts`; `ledgersByBanker()` in `ledger.ts` keeps each person's debts apart. Never add two together.
+- **Step 6 must mind this:** if the money holder leaves, or the host changes, who holds the money changes too. Write the names on the nights first, the same way.
+- **Checked for the page:** 1,792 tests, types, lint, build. In a browser on the private copy at 412 and 320: every kind of control, mistakes, undo, saving, and the money changing
+  hands with debts still open (Owed, Pay winners, Me, Home, profile, a night's page, Admin). On the test database: only that group's nights get names, another
+  group's member is refused, editing a night keeps its name, and the undo works and refuses once there are names. **Not checked:** the site against the real test
+  database, a real phone.
 - **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
   Bank holidays outside the UK. Currencies whose sign goes after the number.
 
