@@ -183,7 +183,10 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
       debts.length === 1
         ? `You owe ${amount} from ${when}. Tap to pay.`
         : `You owe ${amount} from ${debts.length} games, the oldest from ${when}. Tap to pay.`;
-    const webUrl = `/games/history/${encodeURIComponent(oldest.gameId)}?tab=payments`;
+    // A night's own page only asks for that night. With more than one open, the
+    // amount above is only on Me, which has one button for the lot.
+    const webUrl =
+      balance.sessions.length === 1 ? `/games/history/${encodeURIComponent(oldest.gameId)}?tab=payments` : "/account";
     due.push({
       balance,
       title: "Poker settle-up",

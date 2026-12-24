@@ -48,6 +48,11 @@ describe("collectVoters / splitByVoted", () => {
     expect([...voted].sort()).toEqual(["a", "b"]);
   });
 
+  it("counts someone who's said no to every date, but not to only some", () => {
+    const voted = collectVoters([r("o1", "a", "no"), r("o2", "a", "no"), r("o1", "b", "no"), r("old", "b", "no")], upcoming);
+    expect([...voted]).toEqual(["a"]);
+  });
+
   it("splits reachable users into recipients and skipped", () => {
     const { recipients, skippedVoted } = splitByVoted(["a", "b", "c", "c", "e"], new Set(["a", "b", "z"]));
     expect(recipients).toEqual(["c", "e"]);
