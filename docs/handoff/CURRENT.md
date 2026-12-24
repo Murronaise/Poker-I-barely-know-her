@@ -153,6 +153,13 @@ after the other four, before any `groups` code ships. It's on the test database 
 - **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
   Bank holidays outside the UK. Currencies whose sign goes after the number.
 
+## Groups, step 6: start, join, switch and leave (designed, NOT built)
+
+On Toby's "Yes, design them", 24 December. 16 screens in `../ui-pictures/joining-groups/` (`design.html` and four pictures). **Don't build before he's said yes.**
+New in the design: a colour for each group, the group's name at the top only when you're in two or more, and place cards to pick your name from. The rules it
+suggests: the host says yes only to a name that's played before; the join page shows names but no money or results; a host must hand over before leaving, and
+the money moves only if they say so (use `save_group_settings`); closing a group takes 7 days and can be undone until then.
+
 ## Found on the way: nobody could save a payment name (fixed)
 
 Saving a Monzo or PayPal name on the Account page failed for everybody with "infinite recursion detected in policy for relation users". Nothing
