@@ -538,8 +538,7 @@ export async function fetchSavedGamesOrThrow(
 
 /**
  * One saved game, or null if there is no such row. THROWS when it can't be
- * read, so callers that fall back to the built-in seed games (or say "not
- * found") never do so because of a network blip. Use for money and the
+ * read, so callers that say "not found" never do so because of a network blip. Use for money and the
  * game's own page.
  */
 export async function fetchSavedGameOrThrow(

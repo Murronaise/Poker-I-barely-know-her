@@ -9,7 +9,7 @@ import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { applyAliasesToGames } from "@/lib/player-aliases";
 import { isWin } from "@/lib/win-rule";
-import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 export type PlayerRow = { name: string; avatar_url: string | null };
@@ -31,7 +31,7 @@ export async function fetchPlayerRows(): Promise<PlayerRow[]> {
  */
 export async function fetchGameForOg(id: string): Promise<HistoricalGame | null> {
   if (await isGameDeletedOrThrow(supabase, id)) return null;
-  const game = (await fetchSavedGameOrThrow(supabase, id)) ?? getHistoricalGame(id) ?? null;
+  const game = await fetchSavedGameOrThrow(supabase, id);
   // This is one game's own picture, so its one-night guests belong on it.
   return game ? withGuests(game) : null;
 }

@@ -1,0 +1,81 @@
+// Who's asking, and in which group. Every server action starts here:
+//
+//   const who = await requireHost("Only a host can do that.");
+//   if (who.no) return who.no;
+//   who.sb   // reads and writes this group's things and nobody else's
+//
+// The group comes from the address (/g/<code>/…). src/proxy.ts takes the code
+// out and passes it on as a header; with no code it's group one, so today's
+// addresses carry on working. The header only says which group is wanted:
+// being let in is checked against group_members every time.
+//
+// SERVER ONLY.
+
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "../supabase/server";
+import { createSupabaseServiceClient } from "../supabase/service";
+import { createGroupClient, GROUP_ONE } from "./service";
+
+export const GROUP_HEADER = "x-poker-group";
+
+export type Group = { id: string; name: string };
+export type GroupRole = "host" | "cohost" | "player";
+export type Who = {
+  no?: undefined;
+  group: Group;
+  userId: string;
+  email: string | undefined;
+  memberId: string;
+  /** Their name in this group. They can have another in the next one. */
+  name: string;
+  role: GroupRole;
+  /** A host or a co-host of THIS group. */
+  isHost: boolean;
+  /** This group's things and nobody else's. */
+  sb: SupabaseClient;
+  /** The person's own login, for what the database checks for itself. */
+  mine: SupabaseClient;
+};
+export type Refused = { no: NextResponse };
+
+const refuse = (status: number, error: string): Refused => ({ no: NextResponse.json({ ok: false, error }, { status }) });
+
+/** The group the address names: null if there's no such group. Throws if it couldn't be looked up. */
+export async function wantedGroup(): Promise<Group | null> {
+  const code = (await headers()).get(GROUP_HEADER);
+  if (code !== null && !/^[A-Za-z0-9_-]{8,64}$/.test(code)) return null;
+  const all = createSupabaseServiceClient().from("groups").select("id, name");
+  const { data, error } = await (code === null ? all.eq("id", GROUP_ONE) : all.eq("link_code", code)).maybeSingle();
+  if (error) throw error;
+  return data as Group | null;
+}
+
+export async function requireMember(signedOut = "Log in first."): Promise<Who | Refused> {
+  const mine = await createSupabaseServerClient();
+  const { data } = await mine.auth.getUser();
+  const user = data.user;
+  if (!user) return refuse(401, signedOut);
+  try {
+    const group = await wantedGroup();
+    // The same answer whether the group's missing or just not theirs.
+    if (!group) return refuse(404, "We couldn't find that group.");
+    const sb = createGroupClient(group.id);
+    const { data: member, error } = await sb
+      .from("group_members").select("id, display_name, role").eq("user_id", user.id).is("left_at", null).maybeSingle();
+    if (error) throw error;
+    if (!member) return refuse(404, "We couldn't find that group.");
+    const role = member.role as GroupRole;
+    return { group, userId: user.id, email: user.email, memberId: member.id, name: member.display_name, role, isHost: role !== "player", sb, mine };
+  } catch (err) {
+    console.error("[groups] couldn't check who's asking", err);
+    return refuse(503, "Couldn't check that. Try again.");
+  }
+}
+
+export async function requireHost(playersSee = "Only a host can do that.", signedOut?: string): Promise<Who | Refused> {
+  const who = await requireMember(signedOut);
+  if (who.no) return who;
+  return who.isHost ? who : refuse(403, playersSee);
+}

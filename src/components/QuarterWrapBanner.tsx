@@ -16,12 +16,12 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Trophy, ArrowRight } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";
-import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";
 import { hideIfWrapOpened, isWrapOpened } from "@/lib/wrap-opened";
 import InlineScript from "@/components/InlineScript";
 
-export default function QuarterWrapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
+export default function QuarterWrapBanner({ games, now }: { games: HistoricalGame[]; now: Date }) {
   const season = useMemo(() => mostRecentFinishedQuarter(games, now), [games, now]);
 
   // localStorage only exists client-side: treat it as "not opened" for the

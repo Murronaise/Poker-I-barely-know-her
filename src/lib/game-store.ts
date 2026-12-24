@@ -1,6 +1,5 @@
 // Assembles the list of games every page renders: Supabase-saved games
-// (`games` / `game_players`) merged over the hardcoded seed in
-// historical-games.ts, minus soft-deleted ids, with every game normalised to
+// (`games` / `game_players`), minus soft-deleted ids, with every game normalised to
 // one display shape ("1 May 2026", "4h 00m", ISO `playedAt`) and sorted
 // newest first by real date.
 //
@@ -9,8 +8,7 @@
 // would be shared by every request for the life of the instance (stale
 // leaderboards after a new game), so server callers always fetch fresh.
 
-import { historicalGames, type HistoricalGame } from "./historical-games";
-import { getGamePatch } from "./local-store";
+import type { HistoricalGame } from "./historical-games";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchDeletedGameIdsOrThrow } from "./soft-delete-db";
 import { fetchSavedGamesOrThrow } from "./games-db";
@@ -95,56 +93,31 @@ function finalizeGames(games: HistoricalGame[]): HistoricalGame[] {
   return games.map(normalizeGame).sort(compareGamesNewestFirst);
 }
 
-// Legacy per-browser edits to seed games, from before edits were written to
-// the `games` table. Only reachable for seed games with no DB row.
-function applyLocalPatch(g: HistoricalGame): HistoricalGame {
-  const patch = isBrowser() ? getGamePatch(g.id) : null;
-  if (!patch) return g;
-  return {
-    ...g,
-    date: (patch.date as string) ?? g.date,
-    duration: (patch.duration as string) ?? g.duration,
-    location: (patch.location as string) ?? g.location,
-    totalPot: (patch.totalPot as number) ?? g.totalPot,
-    blinds: (patch.blinds as string) ?? g.blinds,
-  };
-}
-
 /**
- * Synchronous version — uses localStorage overlays only. Kept for the
+ * Synchronous version: only what's been fetched already. Kept for the
  * places that need a non-async value (initial render before Supabase
  * resolves). Components that can `await` should prefer
  * `fetchEffectiveGames()`.
  */
 export function getEffectiveHistoricalGames(hydrating = false): HistoricalGame[] {
   // The first draw has to match what the server sent, so nothing off this phone yet.
-  if (hydrating || !isBrowser()) return finalizeGames(historicalGames);
+  if (hydrating || !isBrowser()) return [];
   if (cachedEffectiveGames) return cachedEffectiveGames;
   return getEffectiveHistoricalGamesWith(new Set());
 }
 
-/**
- * Merge DB-saved games (from `fetchSavedGames`) over the hardcoded seed and
- * drop deleted ids. A saved row wins over the seed game with the same id,
- * so once supabase/migrations/seed_historical_games.sql is applied every
- * seed game is served from the DB and the seed is only a fallback.
- */
+/** The saved games in display shape, newest first, without the deleted ones. */
 export function getEffectiveHistoricalGamesWith(
   deleted: Set<string>,
   saved: HistoricalGame[] = [],
 ): HistoricalGame[] {
-  const savedFiltered = saved.filter((g) => !deleted.has(g.id));
-  const savedIds = new Set(savedFiltered.map((g) => g.id));
-  const seed = historicalGames
-    .filter((g) => !deleted.has(g.id) && !savedIds.has(g.id))
-    .map(applyLocalPatch);
-  return finalizeGames([...savedFiltered, ...seed]);
+  return finalizeGames(saved.filter((g) => !deleted.has(g.id)));
 }
 
 /**
  * Strict version of `fetchEffectiveGames`: if either database read fails
  * (games or deleted ids) it throws, so the caller can show "Couldn't load,
- * tap to retry" instead of numbers built from the 6 built-in seed games. A
+ * tap to retry" instead of an empty list. A
  * failed load is never cached.
  */
 export async function fetchEffectiveGamesOrThrow(
@@ -183,7 +156,7 @@ export async function fetchEffectiveGamesOrThrow(
 
 /**
  * Fail-soft version for screens that are not about money: on a failed read it
- * logs and returns the built-in seed games, and does NOT cache that
+ * logs and returns whatever was fetched before (or nothing), and does NOT cache that
  * degraded list (so the next call tries the database again). Screens that
  * show balances or send anything should use `fetchEffectiveGamesOrThrow`.
  */

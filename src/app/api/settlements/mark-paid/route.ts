@@ -6,20 +6,17 @@
 // owes £Y more" instead of a tick that silently goes stale.
 //
 // That amount is computed here, server-side, from the authoritative game
-// data (DB row, or the hardcoded seed array for an older game) — never
+// data (this group's own copy of the night) — never
 // trusted from the client. The request body only names which player on
 // which game is being marked paid; it carries no amount at all.
 //
-// Auth: the caller's cookie session, admin only (same check every other
-// money-mutating route in this app makes). Idempotent: marking an
+// Auth: a host of the group the night belongs to. Idempotent: marking an
 // already-settled player paid again is a no-op success, not an error.
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { fetchSavedGameOrThrow } from "@/lib/games-db";
-import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { restateSettlement } from "@/lib/settlements-db";
 import { gameActionBlock } from "@/lib/game-guards";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
@@ -43,11 +40,9 @@ function isMissingSettledAmountColumn(
 
 export async function POST(req: NextRequest) {
   // ---- Auth ----------------------------------------------------------------
-  const userClient = await createSupabaseServerClient();
-  const { data: authData } = await userClient.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(userClient, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb, userId } = who;
 
   // ---- Input ------------------------------------------------------------------
   const body = (await req.json().catch(() => null)) as
@@ -58,20 +53,13 @@ export async function POST(req: NextRequest) {
   if (!gameId || gameId.length > 100) return fail(400, "gameId is required");
   if (!playerName || playerName.length > 200) return fail(400, "playerName is required");
 
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    return fail(500, err instanceof Error ? err.message : String(err));
-  }
-
   const blocked = await gameActionBlock(sb, gameId);
   if (blocked) return fail(blocked.status, blocked.error);
 
   // ---- Load the authoritative game, same resolution the history page uses ----
   let game: HistoricalGame | null | undefined;
   try {
-    game = (await fetchSavedGameOrThrow(sb, gameId)) ?? getHistoricalGame(gameId);
+    game = await fetchSavedGameOrThrow(sb, gameId);
   } catch (err) {
     console.error("[settlements/mark-paid] game read failed", err);
     return fail(503, "Couldn't check that game. Please try again.");
@@ -82,18 +70,11 @@ export async function POST(req: NextRequest) {
   const playerKey = playerName.toLowerCase();
   const settledAmountPence = computeGameSettlementAmountPence(game, playerName);
 
-  // ---- Who's making the actor name for the audit entry ------------------------
-  const { data: profile } = await sb
-    .from("users")
-    .select("player_name")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
   let { error } = await sb.from("game_settlements").insert({
     game_id: gameId,
     player_key: playerKey,
     player_name: playerName,
-    settled_by: user.id,
+    settled_by: userId,
     settled_amount_pence: settledAmountPence,
   });
 
@@ -106,7 +87,7 @@ export async function POST(req: NextRequest) {
       game_id: gameId,
       player_key: playerKey,
       player_name: playerName,
-      settled_by: user.id,
+      settled_by: userId,
     }));
   }
 
@@ -126,7 +107,7 @@ export async function POST(req: NextRequest) {
     if (before != null && before !== now) {
       try {
         updated = await restateSettlement(sb, {
-          gameId, playerKey, fromPence: before, toPence: now, userId: user.id,
+          gameId, playerKey, fromPence: before, toPence: now, userId,
         });
       } catch (err) {
         console.error("[settlements/mark-paid] update failed", err);
@@ -145,8 +126,8 @@ export async function POST(req: NextRequest) {
   // Best-effort audit entry — never blocks or fails the tick itself.
   try {
     await sb.from("audit_log").insert({
-      actor_id: user.id,
-      actor_name: (profile as { player_name?: string } | null)?.player_name ?? null,
+      actor_id: userId,
+      actor_name: who.name,
       entity_type: "settlement",
       entity_id: gameId,
       action: "mark_paid",

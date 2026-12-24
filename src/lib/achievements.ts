@@ -2,7 +2,7 @@
 // nights: no Supabase calls, no schema, no admin tooling. Adding a badge is just
 // appending to ACHIEVEMENTS below, with a picture of its own.
 
-import { historicalGames, type HistoricalGame } from "./historical-games";
+import type { HistoricalGame } from "./historical-games";
 import { gameDateKey } from "./format";
 import { namesPreview } from "./names";
 import type { Neon } from "./neon";
@@ -397,7 +397,7 @@ const ACHIEVEMENTS: (Achievement & { evaluate: Eval })[] = [
  */
 export function evaluatePlayerAchievements(
   playerName: string,
-  games: HistoricalGame[] = historicalGames,
+  games: HistoricalGame[],
   now: Date = new Date(),
 ): EvaluatedAchievement[] {
   const lower = playerName.toLowerCase();

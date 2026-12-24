@@ -29,7 +29,7 @@ import { applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliase
 import { newlyEarned } from "@/lib/achievements";
 import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
-import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { fetchSettledPlayers } from "@/lib/settlements-db";
 import { sendPushToUsers } from "@/lib/push";
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
   let game: HistoricalGame | null | undefined;
   let settledKeys: Map<string, number | null>;
   try {
-    game = (await fetchSavedGameOrThrow(sb, gameId)) ?? getHistoricalGame(gameId);
+    game = await fetchSavedGameOrThrow(sb, gameId);
     settledKeys = await fetchSettledPlayers(sb, gameId, { throwOnError: true });
   } catch (err) {
     console.error("[push/game-settled] read failed", err);

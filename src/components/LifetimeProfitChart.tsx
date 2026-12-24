@@ -18,7 +18,7 @@ import {
 import { ArrowRight } from "lucide-react";
 import EmptyNote from "@/components/EmptyNote";
 import { useIsMounted } from "@/lib/use-hydration";
-import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { ChipStackShape } from "@/components/ChipStackShape";
 
@@ -144,7 +144,7 @@ export function buildDefaultDataWith(games: HistoricalGame[]): ChipChartPlayer[]
 }
 
 function buildDefaultData(): ChipChartPlayer[] {
-  return buildDefaultDataWith(historicalGames);
+  return buildDefaultDataWith([]);
 }
 
 export default function LifetimeProfitChart({ players, games }: Props) {

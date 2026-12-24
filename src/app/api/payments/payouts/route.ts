@@ -13,13 +13,11 @@
 import { revalidateTag } from "next/cache";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { fetchSavedGameOrThrow } from "@/lib/games-db";
 import { gameActionBlock } from "@/lib/game-guards";
 import { recordAuditServer } from "@/lib/audit-log-server";
-import { getHistoricalGame, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { computeLedger } from "@/lib/ledger";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
 import { whereToLook } from "@/lib/payment-links";
@@ -35,11 +33,10 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
+  const user = { id: who.userId };
 
   const body = (await req.json().catch(() => null)) as
     | { gameId?: unknown; playerName?: unknown; via?: unknown }
@@ -52,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   let game: HistoricalGame | null | undefined;
   try {
-    game = (await fetchSavedGameOrThrow(sb, gameId)) ?? getHistoricalGame(gameId);
+    game = await fetchSavedGameOrThrow(sb, gameId);
   } catch (err) {
     console.error("[payments/payouts] game read failed", err);
     return fail(503, "Couldn't check that game. Please try again.");
@@ -86,7 +83,7 @@ export async function POST(req: NextRequest) {
   if (before != null) {
     // Paid once already, then the game was edited: this pays the difference.
     try {
-      const updated = await restateSettlement(createSupabaseServiceClient(), {
+      const updated = await restateSettlement(sb, {
         gameId: game.id,
         playerKey: key,
         fromPence: before,
@@ -125,8 +122,7 @@ export async function POST(req: NextRequest) {
   // ---- Tell the winner. Best effort. ------------------------------------------
   let pushed = 0;
   try {
-    const svc = createSupabaseServiceClient();
-    const ids = ((await resolvePlayerUserIds(svc, [rosterName])).get(key) ?? []).filter(
+    const ids = ((await resolvePlayerUserIds(sb, [rosterName])).get(key) ?? []).filter(
       (id) => id !== user.id,
     );
     if (ids.length > 0) {

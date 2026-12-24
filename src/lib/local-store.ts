@@ -113,28 +113,6 @@ export function setVenue(venue: string) {
 // has paid — localStorage was per-browser, which made the data invisible to
 // anyone but the admin who marked it.
 
-// Game patch overlay for localStorage. (Deleted nights used to be kept here too, which hid them on one
-// phone after they'd been put back from another.) Per-browser fallback only: the
-// authoritative copies are `deleted_games` (soft-delete-db.ts) and the
-// `games` table (games-db.ts updateGameAndPlayers). Patches only apply to
-// seed games that have no DB row (see game-store.ts applyLocalPatch).
-const GAME_PATCHES_KEY = "pt:gamePatches";
-
-function getGamePatches(): Record<string, Record<string, unknown>> {
-  return readJSON<Record<string, Record<string, unknown>>>(GAME_PATCHES_KEY, {});
-}
-
-export function getGamePatch(id: string): Record<string, unknown> | null {
-  const patches = getGamePatches();
-  return patches[id] ?? null;
-}
-
-export function patchGame(id: string, patch: Record<string, unknown>): void {
-  const patches = getGamePatches();
-  patches[id] = { ...(patches[id] ?? {}), ...patch };
-  writeJSON(GAME_PATCHES_KEY, patches);
-}
-
 // Blind structure templates for quick reuse on the create game page
 export type BlindTemplate = {
   name: string;

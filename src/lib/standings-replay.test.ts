@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalGame } from "./historical-games";
-import { historicalGames } from "./historical-games";
+import { testNights } from "./test-nights";
 import { computeLeaderboardCategories } from "./leaderboard-data";
 import { formatMoneyPence } from "./money";
 import { replayFrames, replayNights, replayScale, replayStepMs } from "./standings-replay";
@@ -45,8 +45,8 @@ describe("the standings replay", () => {
     ]);
   });
   it("ends exactly where the Rich List stands", () => {
-    const last = replayFrames(replayNights(historicalGames)).at(-1)!;
-    const board = computeLeaderboardCategories(historicalGames)["overall-leader"].rows;
+    const last = replayFrames(replayNights(testNights)).at(-1)!;
+    const board = computeLeaderboardCategories(testNights)["overall-leader"].rows;
     expect(last.rows.map((r) => [r.player, formatMoneyPence(r.total, { signed: true })])).toEqual(board.map((r) => [r.player, r.value]));
   });
   it("keeps one scale with zero on it, and doesn't drag on", () => {

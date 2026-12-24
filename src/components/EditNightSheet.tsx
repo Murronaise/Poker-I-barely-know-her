@@ -17,7 +17,6 @@ import { DEFAULT_VENUE } from "@/lib/local-store";
 import { oldNightId } from "@/lib/old-night";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import type { HistoricalGame } from "@/lib/historical-games";
-import { patchGame } from "@/lib/local-store";
 import { plainError } from "@/lib/plain-error";
 import { formatMoneyPence } from "@/lib/money";
 import { penceFromText } from "@/lib/side-pots";
@@ -224,8 +223,6 @@ export default function EditNightSheet({
     if (!game) return void (await addNight(players, false));
     try {
       await updateGameAndPlayers(createSupabaseBrowserClient(), game.id, { ...details, players });
-      // Keep this phone's own copy in step.
-      patchGame(game.id, { ...details, date: formatGameDate(details.date), totalPot: wentIn / 100 });
       void recordAudit("game", game.id, "edit", { ...details, players });
       clearGameStoreCache();
       toast.success("Night updated.");

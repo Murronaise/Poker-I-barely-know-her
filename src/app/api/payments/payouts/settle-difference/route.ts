@@ -19,9 +19,7 @@
 import { revalidateTag } from "next/cache";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { gameActionBlock } from "@/lib/game-guards";
 import { recordAuditServer } from "@/lib/audit-log-server";
@@ -46,11 +44,10 @@ function isMissingSettledAmountColumn(
 }
 
 export async function POST(req: NextRequest) {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
+  const user = { id: who.userId };
 
   const body = (await req.json().catch(() => null)) as
     | { playerName?: unknown; expectedNetPence?: unknown; gameId?: unknown; via?: unknown }
@@ -128,9 +125,9 @@ export async function POST(req: NextRequest) {
   const withAmounts = rows.map((r, i) => ({ ...base[i], settled_amount_pence: r.covers }));
   // One statement either way, so it's all or nothing. A plain insert also
   // refuses if any game was ticked meanwhile; only a game that already has a
-  // tick (edited since) needs the overwrite, which RLS keeps to the server.
+  // tick (edited since) needs the overwrite.
   let { error } = reticking
-    ? await createSupabaseServiceClient()
+    ? await sb
         .from("game_settlements")
         .upsert(
           withAmounts.map((r) => ({ ...r, settled_at: new Date().toISOString() })),
@@ -172,8 +169,7 @@ export async function POST(req: NextRequest) {
   // ---- Tell the winner. Best effort.
   let pushed = 0;
   try {
-    const svc = createSupabaseServiceClient();
-    const ids = ((await resolvePlayerUserIds(svc, [rosterName])).get(key) ?? []).filter(
+    const ids = ((await resolvePlayerUserIds(sb, [rosterName])).get(key) ?? []).filter(
       (id) => id !== user.id,
     );
     if (ids.length > 0) {

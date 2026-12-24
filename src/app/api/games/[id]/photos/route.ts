@@ -1,21 +1,18 @@
 // Photos from one night. Nothing but this can reach the files or the list
 // (supabase/migrations/20261228_night_photos.sql), so every rule is here:
 //
-//   GET     the night's photos, for anyone logged in. The links stop working after an hour.
-//   POST    add one (a form with `full`, `small`, `width`, `height`), for anyone logged in.
+//   GET     the night's photos, for anyone in the group. The links stop working after an hour.
+//   POST    add one (a form with `full`, `small`, `width`, `height`), for anyone in the group.
 //   DELETE  ?photo=<id>, for whoever added it, or a host.
 //
 // GET sends { ok: false, missing: true } until the database change is made.
 
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminDb } from "@/lib/auth";
 import { gameActionBlock } from "@/lib/game-guards";
 import { isGameSaved } from "@/lib/games-db";
-import { getHistoricalGame } from "@/lib/historical-games";
+import { requireMember } from "@/lib/groups/who";
 import { MAX_BYTES, MOST_PHOTOS, PHOTO_BUCKET, pictureType, smallPath, type NightPhoto } from "@/lib/night-photos";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
@@ -28,14 +25,13 @@ const fail = (status: number, error: string) => NextResponse.json({ ok: false, e
 /** Who's asking and for which night, or the answer to send back instead. */
 async function come(params: Context["params"]) {
   const { id: gameId } = await params;
-  const mine = await createSupabaseServerClient();
-  const { data } = await mine.auth.getUser();
-  if (!data.user) return { no: fail(401, "Log in first.") };
+  const who = await requireMember();
+  if (who.no) return who;
   if (!gameId || gameId.length > 100) return { no: fail(400, "Which night?") };
-  const sb = createSupabaseServiceClient();
+  const { sb, userId, isHost } = who;
   const blocked = await gameActionBlock(sb, gameId);
   if (blocked) return { no: fail(blocked.status, blocked.error) };
-  return { gameId, sb, userId: data.user.id, isHost: await isAdminDb(mine, data.user.email) };
+  return { no: undefined, gameId, sb, userId, isHost };
 }
 
 export async function GET(_req: NextRequest, { params }: Context) {
@@ -84,7 +80,7 @@ export async function POST(req: NextRequest, { params }: Context) {
   const type = pictureType(full);
   if (!type || pictureType(small) !== type) return fail(415, "That isn't a photo we can use.");
 
-  const saved = getHistoricalGame(gameId) ? true : await isGameSaved(sb, gameId);
+  const saved = await isGameSaved(sb, gameId);
   if (saved === null) return fail(503, "Couldn't check that night. Try again.");
   if (!saved) return fail(404, "That night isn't saved.");
   const { count, error: counting } = await sb.from("game_photos").select("id", { count: "exact", head: true }).eq("game_id", gameId);

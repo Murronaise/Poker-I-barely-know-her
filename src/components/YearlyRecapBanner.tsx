@@ -12,9 +12,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Trophy, Play } from "lucide-react";
-import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
+import type { HistoricalGame } from "@/lib/historical-games";
 
-export default function YearlyRecapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
+export default function YearlyRecapBanner({ games, now }: { games: HistoricalGame[]; now: Date }) {
   const target = useMemo<{ year: number; subtitle: string } | null>(() => {
     const thisYear = now.getFullYear();
     const lastYear = thisYear - 1;

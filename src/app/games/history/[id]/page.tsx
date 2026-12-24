@@ -28,7 +28,6 @@ import { fetchGameReactions } from "@/lib/game-reactions-db";
 import { posterVersion } from "@/lib/poster-version";
 import { computeStoryOfTheNight } from "@/lib/story-of-night";
 import { computeStackTimeline } from "@/lib/stack-timeline";
-import { getHistoricalGame } from "@/lib/historical-games";
 import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
@@ -61,8 +60,7 @@ export default async function HistoricalGamePage({
   const { tab } = await searchParams;
   const initialTab = tab === "payments" ? "payments" : "standings";
   const sb = await createSupabaseServerClient();
-  // Prioritize the DB copy so that dynamic overrides/edits (including seed games overridden in the DB)
-  // are loaded immediately, falling back to the hardcoded seed array.
+  // Prioritize the DB copy so that edits are loaded immediately.
   // The game itself, who is signed in (claims check, no network call) and the
   // shared cached data (all games + avatars) are independent: fetch together.
   const [savedGame, user, shared, eventLog, sideBets, reactions] = await Promise.all([
@@ -80,7 +78,7 @@ export default async function HistoricalGamePage({
     // M3: emoji reactions; `null` (table not applied yet) hides the row.
     fetchGameReactions(sb, id),
   ]);
-  const rawGame = savedGame ?? getHistoricalGame(id);
+  const rawGame = savedGame;
   if (!rawGame) notFound();
   // `rawGame.players` is registered players only (what stats use); `game`
   // below puts this night's one-night guests back in, because this page is
