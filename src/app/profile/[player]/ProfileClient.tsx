@@ -48,6 +48,7 @@ import WelcomeCard from "@/components/WelcomeCard";
 import { InviteButton } from "@/components/invite/SendInvite";
 import ProfileRivals from "@/components/ProfileRivals";
 import { compareNets } from "@/lib/rivalries";
+import { ordinal } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
@@ -459,9 +460,10 @@ export default function ProfileClient({
             {(allTimeRank || showWinStreak || attendance) && (
               <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-xs font-black uppercase">
                 {allTimeRank && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-1 text-yellow-400">
-                    <Crown size={12} aria-hidden="true" />
-                    #{allTimeRank} all time
+                  // Gold is for the top three.
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 ${allTimeRank <= 3 ? "border-yellow-400/35 bg-yellow-400/10 text-yellow-400" : "border-white/15 bg-white/5 text-white/70"}`}>
+                    {allTimeRank <= 3 && <Crown size={12} aria-hidden="true" />}
+                    {ordinal(allTimeRank)} all time
                   </span>
                 )}
                 {showWinStreak && (
@@ -479,35 +481,31 @@ export default function ProfileClient({
               </div>
             )}
 
-          {canEdit && taglinesAvailable && (
-            <div className="relative">
-              <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />
-            </div>
-          )}
           {canEdit && (
             <div className="relative mt-3 flex flex-wrap items-center gap-2">
+              {taglinesAvailable && <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />}
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
-                className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-3 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
               >
-                <Camera size={14} aria-hidden="true" /> {avatarUrl ? "Change Picture" : "Upload Picture"}
+                <Camera size={14} aria-hidden="true" /> Photo
               </button>
               {isMine && (
                 <Link
                   href="/account"
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
                 >
-                  <Settings size={14} aria-hidden="true" /> Account Settings
+                  <Settings size={14} aria-hidden="true" /> Settings
                 </Link>
               )}
               {isMine && iAmAdmin && (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
                   title="Admin only — game setup, site activity, merges and restores"
                 >
-                  <Shield size={14} aria-hidden="true" /> Admin Tools
+                  <Shield size={14} aria-hidden="true" /> Host tools
                 </Link>
               )}
               {!isMine && iAmAdmin && (

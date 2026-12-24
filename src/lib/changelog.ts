@@ -11,6 +11,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "feature", category: "Games", text: "Pick Points when you set up a game. The table has the blind clock, who's still in, a guess at when you'll be done and a chip count at the end, with no pounds anywhere.", adminOnly: true },
       { type: "improvement", category: "Games", text: "The host's buttons on Games and Players no longer push the page down as they arrive.", adminOnly: true },
       { type: "fix", category: "Polls", text: "New Year's Eve now counts as part of the first weekend in January, so the Monday reminder leaves you alone if you've said yes to it." },
+      { type: "improvement", category: "Games", text: "A night's page opens with who won and how much, and Payments says who's paid instead of who owed." },
+      { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },
       { type: "improvement", category: "Profile", text: "Anyone who hasn't played yet gets a seat waiting for them, instead of a page of zeros." },
       { type: "improvement", category: "What's New", text: "This page has been rewritten to be easier to read, and it opens faster. The latest news is already open, and older news loads when you ask for it." },
       { type: "improvement", category: "Admin", text: "Admin tools are in plain words now: Locking in nights, Merge names, Who's about and Leftover games.", adminOnly: true },

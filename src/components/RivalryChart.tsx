@@ -86,7 +86,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           tickLine={false}
           width={52}
         />
-        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" label={{ value: "EVEN", position: "insideTopLeft", fill: "#ffffff55", fontSize: 12, fontWeight: 900, letterSpacing: 1 }} />
+        <ReferenceLine y={0} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" />
         <Tooltip
           cursor={{ stroke: "rgba(255,255,255,0.3)", strokeWidth: 1, strokeDasharray: "3 3" }}
           content={({ active, payload }) => {

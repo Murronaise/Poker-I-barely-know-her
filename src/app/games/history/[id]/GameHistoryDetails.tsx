@@ -44,7 +44,7 @@ import {
 import { type HistoricalGame } from "@/lib/historical-games";
 import { type SettlementRecord } from "@/lib/settlements-db";
 import { computeTickStaleness } from "@/lib/settlement-amount";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatGameDate } from "@/lib/format";
 import { gamePaymentsLoginHref } from "@/lib/game-share";
 import { formatMoneyPence } from "@/lib/money";
 
@@ -70,8 +70,7 @@ const getProviderStyle = (provider: PaymentProvider): string => {
 
 
 /** Small "Guest" pill next to a one-night guest's name. */
-/** The buy-in / cash-out / food figures behind a payment. Label sits above the
- * figures on phones, and each figure stays on one line. */
+/** The buy-in / cash-out / food figures behind a payment. Each stays on one line. */
 function PaymentBreakdown({
   buyInPence,
   cashOutPence,
@@ -82,14 +81,13 @@ function PaymentBreakdown({
   foodPence: number;
 }) {
   const parts = [
-    { label: "Buy-in", pence: buyInPence },
-    { label: "Cash-out", pence: cashOutPence },
+    { label: "In", pence: buyInPence },
+    { label: "Out", pence: cashOutPence },
     { label: "Food", pence: foodPence },
   ].filter((part) => part.pence > 0);
 
   return (
-    <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-3 text-xs text-white/55 font-mono">
-      <span>Breakdown:</span>
+    <div className="bg-black/30 border border-white/5 rounded-lg px-2.5 py-1.5 text-sm text-white/65">
       <span className="flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
         {parts.map((part) => (
           <span key={part.label} className="whitespace-nowrap">
@@ -309,7 +307,7 @@ export default function GameHistoryDetails({
     if (hours < 24) return `${hours}h ago`;
     const days = Math.floor(hours / 24);
     if (days < 7) return `${days}d ago`;
-    return new Date(iso).toLocaleDateString();
+    return `on ${formatGameDate(new Date(iso))}`;
   };
 
   const settlementMetaFor = (playerName: string): SettlementRecord | null => {
@@ -449,10 +447,9 @@ export default function GameHistoryDetails({
             {/* Payments Header */}
             <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-4 mb-1 flex-wrap gap-2">
               <div>
-                <p className="font-mono text-xs tracking-[0.16em] uppercase text-cyan-300/70">Settlement · Till slip</p>
-                <h2 className="mt-1 text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
+                <h2 className="text-lg font-black tracking-wider uppercase text-white flex items-center gap-2">
                   <ArrowRightSquare className="text-cyan-400" size={20} />
-                  Ledger
+                  Who pays who
                 </h2>
                 <p className="text-sm text-white/65 mt-0.5">
                   {settlements.length > 0
@@ -511,10 +508,11 @@ export default function GameHistoryDetails({
                     icon={<TrendingDown size={12} className="shrink-0" />}
                     title="Paying in"
                     count={settlements.length}
+                    paid={settlements.filter((s) => settledPlayers.has(s.from.toLowerCase())).length}
                   />
                   {settlements.length === 0 ? (
                     <p className="font-mono text-xs text-white/60 py-6 text-center">
-                      No incoming payments pending
+                      Nobody owes anything
                     </p>
                   ) : (
                     <div className="flex flex-col divide-y divide-dashed divide-white/15">
@@ -554,12 +552,12 @@ export default function GameHistoryDetails({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-black text-white truncate">{s.from}</p>
-                                  <p className="font-mono text-xs text-white/55 uppercase tracking-wider">
-                                    owes {s.to}
+                                  <p className="text-sm text-white/65">
+                                    {meta && !staleness.stale ? "Paid" : "Owes"} {s.to}
                                   </p>
                                 </div>
                               </div>
-                              <p className="font-mono text-lg font-black text-red-400 tabular-nums shrink-0">
+                              <p className={`font-mono text-lg font-black tabular-nums shrink-0 ${meta && !staleness.stale ? "text-white/70" : "text-red-400"}`}>
                                 {formatCurrency(s.pence / 100)}
                               </p>
                             </div>
@@ -609,7 +607,8 @@ export default function GameHistoryDetails({
                                   <span className="text-xs font-black tracking-widest uppercase text-white/60">
                                     Payments locked — game deleted
                                   </span>
-                                ) : (
+                                ) : !userIsAdmin && meta && !staleness.stale ? null : (
+                                  // Players have the stamp and the date; the button's for the host.
                                   <SettlementSettleButton
                                     // A changed amount (edited game) resets the button to match.
                                     key={s.pence}
@@ -636,6 +635,7 @@ export default function GameHistoryDetails({
                     icon={<TrendingUp size={12} className="shrink-0" />}
                     title="Paying out"
                     count={payouts.length}
+                    paid={payouts.filter((p) => settledPlayers.has(p.to.toLowerCase())).length}
                   />
                   {userIsAdmin && payouts.length > 0 && (
                     <div className="px-3.5 pt-3">
@@ -650,7 +650,7 @@ export default function GameHistoryDetails({
                   )}
                   {payouts.length === 0 ? (
                     <p className="font-mono text-xs text-white/60 py-6 text-center">
-                      No outgoing payouts pending
+                      Nobody to pay out
                     </p>
                   ) : (
                     <div className="flex flex-col divide-y divide-dashed divide-white/15">
@@ -683,12 +683,12 @@ export default function GameHistoryDetails({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-black text-white truncate">{p.to}</p>
-                                  <p className="font-mono text-xs text-[#39FF14]/70 uppercase tracking-wider truncate">
-                                    receives from {p.from}
+                                  <p className="text-sm text-white/65 truncate">
+                                    {meta && !staleness.stale ? `Paid by ${p.from}` : `${p.from} owes them`}
                                   </p>
                                 </div>
                               </div>
-                              <p className="font-mono text-lg font-black text-[#39FF14] tabular-nums shrink-0">
+                              <p className={`font-mono text-lg font-black tabular-nums shrink-0 ${meta && !staleness.stale ? "text-white/70" : "text-[#39FF14]"}`}>
                                 {formatCurrency(p.pence / 100)}
                               </p>
                             </div>
@@ -738,7 +738,8 @@ export default function GameHistoryDetails({
                                   <span className="text-xs font-black tracking-widest uppercase text-white/60">
                                     Payments locked — game deleted
                                   </span>
-                                ) : (
+                                ) : !userIsAdmin && meta && !staleness.stale ? null : (
+                                  // Players have the stamp and the date; the button's for the host.
                                   <SettlementSettleButton
                                     // A changed amount (edited game) resets the button to match.
                                     key={p.pence}
@@ -785,17 +786,19 @@ function ReceiptHead({
   icon,
   title,
   count,
+  paid,
 }: {
   tone: "red" | "green";
   icon: React.ReactNode;
   title: string;
   count: number;
+  paid: number;
 }) {
   const color = tone === "red" ? "text-red-400" : "text-[#39FF14]";
   return (
     <div className="px-3.5 pt-3 pb-2.5 border-b-2 border-double border-white/15">
       <p className="font-mono text-xs tracking-[0.2em] uppercase text-white/50 text-center">
-        ** Poker night receipt **
+        Poker night receipt
       </p>
       <h3 className={`mt-1.5 flex items-center justify-between gap-2 font-mono text-xs font-black tracking-wider uppercase ${color}`}>
         <span className="flex items-center gap-2 min-w-0">
@@ -803,7 +806,7 @@ function ReceiptHead({
           <span className="truncate">{title}</span>
         </span>
         <span className="shrink-0 text-white/55 tabular-nums">
-          {count} {count === 1 ? "line" : "lines"}
+          {count === 0 ? "" : paid === count ? "All paid" : `${paid} of ${count} paid`}
         </span>
       </h3>
     </div>
@@ -819,14 +822,12 @@ function ReceiptFoot() {
   );
 }
 
-/** Rubber "PAID" stamp on a settled receipt line. Phones: the empty right
- * side of the breakdown box (a paid row has no Pay links, so the footer is
- * one line tall). Wider: the gap between the name and the amount. */
+/** Rubber "PAID" stamp on a settled receipt line, between the name and the amount. */
 function PaidStamp() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-5 bottom-[76px] sm:right-[26%] sm:bottom-auto sm:top-3 select-none"
+      className="pointer-events-none absolute right-[30%] top-[1.15rem] sm:right-[26%] select-none"
     >
       <span className="paid-stamp block px-1.5 py-px font-mono text-sm font-black tracking-[0.25em] text-[#39FF14]/40">
         PAID

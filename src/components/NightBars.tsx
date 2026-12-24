@@ -10,6 +10,8 @@ type Night = { id: string; date: string; net: number };
 const PLOT = 150;
 /** Room above and below the plot for the figure on the tallest bar. */
 const LABEL = 16;
+/** This many always fit on a phone. More scroll sideways. */
+const SQUEEZE = 10;
 
 /**
  * One bar per night, oldest to newest: wins stand up from the zero line,
@@ -51,7 +53,7 @@ export default function NightBars({ nights }: { nights: Night[] }) {
             const [day, month, year] = night.date.split(" ");
             const figure = Math.round(Math.abs(night.net));
             return (
-              <li key={night.id} className="flex-1 min-w-9 max-w-16 md:max-w-none">
+              <li key={night.id} className={`flex-1 max-w-16 md:max-w-none ${nights.length > SQUEEZE ? "min-w-9" : "min-w-0"}`}>
                 <Link
                   href={`/games/history/${night.id}`}
                   aria-label={`${night.date}: ${formatMoney(night.net, { signed: true })}. Open that night.`}

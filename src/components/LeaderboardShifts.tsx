@@ -14,7 +14,7 @@ import { fetchAliasMap } from "@/lib/aliases-db";
 import { isNegativeFormatted } from "@/lib/money";
 import type { PointsNight } from "@/lib/points-night";
 import { fetchPointsNights } from "@/lib/points-nights-db";
-import { applyAliasesToGames, applyAliasesToPointsNights, canonicalisePlayerName, type AliasMap } from "@/lib/player-aliases";
+import { applyAliasesToGames, applyAliasesToPointsNights, type AliasMap } from "@/lib/player-aliases";
 import {
   computeLeaderboardPositionChanges,
   headlineMoves,

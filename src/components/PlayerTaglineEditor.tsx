@@ -5,6 +5,7 @@
 // server re-checks who may save, and the length, in /api/players/tagline.
 
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { TAGLINE_MAX } from "@/lib/player-tagline";
 
@@ -54,20 +55,18 @@ export default function PlayerTaglineEditor({
 
   if (!editing) {
     return (
-      <div className="mt-3">
         <button
           type="button"
           onClick={open}
-          className="inline-flex items-center gap-2 min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
         >
-          {tagline ? "Edit tagline" : "Add a tagline"}
+          <Pencil size={14} aria-hidden="true" /> Tagline
         </button>
-      </div>
     );
   }
 
   return (
-    <div className="mt-3 max-w-md">
+    <div className="w-full max-w-md">
       <label className="block text-xs font-bold tracking-widest uppercase text-white/60 mb-1.5" htmlFor="player-tagline">
         Tagline
       </label>
