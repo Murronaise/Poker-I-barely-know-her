@@ -130,8 +130,9 @@ export function PointsCountSheet({
   const blank = players.filter((p) => toChips(typed[p.name]) === null);
   const gap = total - players.reduce((sum, p) => sum + (toChips(typed[p.name]) ?? 0), 0);
   // Once there's only one left to count, they've got whatever's missing.
-  const rest = blank.length === 1 && players.length > 1 && gap >= 0 ? blank[0].name : null;
-  const ready = blank.length === 0 && gap === 0;
+  const rest = blank.length === 1 && players.length > 1 && gap > 0 ? blank[0].name : null;
+  // Every chip's been found, so anyone left blank hasn't got any.
+  const ready = gap === 0;
   return (
     <ToolSheet title="Count the chips" onClose={onClose}>
       <div
