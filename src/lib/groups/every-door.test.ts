@@ -16,7 +16,7 @@ import { GROUP_ONE as A } from "./service";
 
 const B = "00000000-0000-4000-8000-000000000002";
 const CODE = "hilltop-code";
-const SECRET = /Marcus|Dana|Vic|Hilltop|Quarry Barn|hilltop-code|77\.77|6\s+Nov/i;
+const SECRET = /Marcus|Dana|Vic|Hilltop|Quarry Barn|hilltop-code|77\.77|6\s+Nov|Fri\s+6\b/i;
 const id = (n: number) => `00000000-0000-4000-8000-0000000001${String(n).padStart(2, "0")}`;
 const [NADIA, TOM, MARCUS, DANA, LEFT, HILL_DATE, HILL_TV, HILL_ASK] = [1, 2, 3, 4, 5, 6, 7, 8].map(id);
 const DAY = "2026-11-06";

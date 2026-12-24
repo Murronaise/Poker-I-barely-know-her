@@ -3,6 +3,18 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.222",
+    date: "December 24, 2026",
+    summary: "New pictures for the group chat",
+    items: [
+      { type: "improvement", category: "Sharing", text: "The pictures you send to WhatsApp are 3D now: a night's results, and the year's podium with the top three stood on stacks of chips" },
+      { type: "improvement", category: "Sharing", text: "Winner winner has its chicken dinner, and a crown for whoever took the most", adminOnly: true },
+      { type: "improvement", category: "Polls", text: "A link to the vote shows a new picture: every date fills up with chips as people say yes, and says how many more it needs" },
+      { type: "improvement", category: "Polls", text: "The picture for the vote is ready much sooner after you tap Remind on WhatsApp", adminOnly: true },
+      { type: "fix", category: "Account", text: "Saving your Monzo or PayPal name works again" },
+    ],
+  },
+  {
     version: "2.12.221",
     date: "December 24, 2026",
     summary: "Photos, blinds alerts and nights with no signal",

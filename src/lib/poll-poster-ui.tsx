@@ -1,6 +1,5 @@
-// Shared building blocks for the poster-style poll images:
-//   /api/share/poll-poster  (1080x1350 portrait, for sharing straight to WhatsApp)
-//   /api/share/poll         (1200x630 landscape link-preview card)
+// Shared building blocks for the pictures drawn on the server: the page, logo,
+// heading and fonts. The 3D ones people send to WhatsApp add send-picture.tsx.
 //
 // Satori (ImageResponse) rules apply: flexbox only, inline styles, every
 // <div> with more than one child needs display:flex. Inline <svg> is handed
@@ -10,8 +9,6 @@
 // picture, about 60 ms each here and several times that on the live site. So
 // draw things together in one <svg>, and make glows from gradients (soft-glow.tsx).
 import type { ReactNode } from "react";
-import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
-import type { PollTile } from "@/lib/poll-og-data";
 import { loadLocalFonts, type LoadedFont } from "@/lib/local-fonts";
 import { circleGlow } from "@/lib/soft-glow";
 
@@ -79,10 +76,6 @@ function Suit({ d, size, color }: { d: string; size: number; color: string }) {
       <path d={d} fill={color} />
     </svg>
   );
-}
-
-function f(n: number) {
-  return Math.round(n * 100) / 100;
 }
 
 /** Font size that fits `text` in `maxW` (Geist 800-900 caps-ish width). */
@@ -227,40 +220,6 @@ export function BrandBar({ right }: { right?: string }) {
       >
         {right}
       </div>}
-    </div>
-  );
-}
-export function VotesPill({ size = 1, min = DEFAULT_MIN_PLAYERS }: { size?: number; min?: number }) {
-  return (
-    <div style={{ display: "flex", position: "relative" }}>
-      {/* neon halo as a gradient (two big blurred box-shadows were slow to rasterise) */}
-      <div
-        style={{
-          position: "absolute",
-          left: -48 * size,
-          right: -48 * size,
-          top: -40 * size,
-          bottom: -40 * size,
-          backgroundImage:
-            "radial-gradient(ellipse at 50% 50%, rgba(57,255,20,0.6) 0%, rgba(57,255,20,0.45) 36%, rgba(57,255,20,0.14) 51%, rgba(57,255,20,0) 66%)",
-        }}
-      />
-      <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 14 * size,
-        padding: `${16 * size}px ${30 * size}px`,
-        borderRadius: 999,
-        background: "linear-gradient(90deg, #39FF14 0%, #7DFF5A 100%)",
-        color: C.ink,
-        position: "relative",
-      }}
-    >
-      <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>{min}+ votes</div>
-      <div style={{ display: "flex", width: 8 * size, height: 8 * size, borderRadius: 8, background: C.ink }} />
-      <div style={{ display: "flex", fontSize: 34 * size, fontWeight: 900, letterSpacing: -0.5 }}>game on</div>
-      </div>
     </div>
   );
 }
@@ -419,170 +378,6 @@ export function Headline({
           {bottom}
         </div>
       </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Date tiles
-// ---------------------------------------------------------------------------
-
-/** Four fixed slots; a missing date is null (drawn dimmed with dashes). */
-export function pollSlots(tiles: readonly PollTile[], count = 4): (PollTile | null)[] {
-  return Array.from({ length: count }, (_, i) => tiles[i] ?? null);
-}
-
-/** "Fri 8 Jan" -> FRI / 8 / JAN */
-export function tileParts(label: string): { day: string; date: string; mon: string } {
-  const [day = "", d = "", mon = ""] = label.split(" ");
-  return { day: day.toUpperCase(), date: d, mon: mon.toUpperCase() };
-}
-
-function VoteRing({ yes, min, size, color, lit, empty }: { yes: number; min: number; size: number; color: string; lit: boolean; empty?: boolean }) {
-  // One arc segment per vote needed.
-  const r = 42;
-  const segs = Math.max(1, min);
-  const gapDeg = segs > 1 ? 14 : 0;
-  const arcs: ReactNode[] = [];
-  for (let i = 0; i < segs; i++) {
-    const a1 = ((-90 + (360 / segs) * i + gapDeg / 2) * Math.PI) / 180;
-    // a single full-circle arc can't be drawn with one SVG arc command
-    const a2 = ((-90 + (360 / segs) * (i + 1) - gapDeg / 2 - (segs === 1 ? 0.5 : 0)) * Math.PI) / 180;
-    const p1 = [50 + r * Math.cos(a1), 50 + r * Math.sin(a1)];
-    const p2 = [50 + r * Math.cos(a2), 50 + r * Math.sin(a2)];
-    const on = i < yes;
-    arcs.push(
-      <path
-        key={i}
-        d={`M${f(p1[0])} ${f(p1[1])} A${r} ${r} 0 ${segs === 1 ? 1 : 0} 1 ${f(p2[0])} ${f(p2[1])}`}
-        fill="none"
-        stroke={on ? color : "rgba(255,255,255,0.12)"}
-        strokeWidth={8}
-        strokeLinecap="round"
-      />,
-    );
-  }
-  return (
-    <div style={{ display: "flex", position: "relative", width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", left: 0, top: 0 }}>
-        <defs>
-          <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3" />
-          </filter>
-        </defs>
-        <g filter="url(#ringGlow)" opacity={lit ? 0.9 : 0}>{arcs}</g>
-        {arcs}
-      </svg>
-      {empty ? (
-        <div style={{ display: "flex", fontSize: size * 0.34, fontWeight: 900, color: C.faint }}>—</div>
-      ) : (
-        <div style={{ display: "flex", alignItems: "baseline" }}>
-          <div style={{ display: "flex", fontSize: size * 0.34, fontWeight: 900, color: yes > 0 ? C.text : C.faint, letterSpacing: -1 }}>{yes}</div>
-          <div style={{ display: "flex", fontSize: size * 0.17, fontWeight: 600, color: C.faint, marginLeft: 2 }}>/{min}</div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Glass date tile: day, date number, month, progress ring, status label.
- * `compact` is the landscape variant (shorter, ring beside the date).
- */
-export function PollDateTile({ tile, w, compact = false }: { tile: PollTile | null; w: number; compact?: boolean }) {
-  const min = tile?.min ?? DEFAULT_MIN_PLAYERS;
-  const yes = tile?.yes ?? 0;
-  const confirmed = !!tile?.confirmed;
-  const gameOn = !!tile && tile.gameOn && !confirmed;
-  const empty = !tile;
-  const accent = confirmed || gameOn ? C.neon : C.cyan;
-  const need = Math.max(0, min - yes);
-  const label = empty ? "—" : confirmed ? "CONFIRMED" : gameOn ? "GAME ON" : yes === 0 ? "BE FIRST" : `${need} MORE`;
-  const { day, date, mon } = tile ? tileParts(tile.label) : { day: "—", date: "—", mon: "" };
-  const bg = confirmed
-    ? "linear-gradient(165deg, #39FF14 0%, #22D3A0 100%)"
-    : gameOn
-      ? "linear-gradient(165deg, rgba(57,255,20,0.26) 0%, rgba(57,255,20,0.06) 60%, rgba(255,255,255,0.03) 100%)"
-      : "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%)";
-  const ink = confirmed ? C.ink : C.text;
-  const ringSize = compact ? 104 : 138;
-  const ring = confirmed ? (
-    <div style={{ display: "flex", width: ringSize, height: ringSize, borderRadius: ringSize, background: C.ink, alignItems: "center", justifyContent: "center" }}>
-      <svg width={ringSize * 0.39} height={ringSize * 0.39} viewBox="0 0 24 24">
-        <path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="#39FF14" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
-  ) : (
-    <VoteRing yes={Math.min(yes, min)} min={min} size={ringSize} color={accent} lit={gameOn} empty={empty} />
-  );
-  const dayEl = (
-    <div style={{ display: "flex", fontFamily: "Geist Mono", fontSize: compact ? 20 : 22, fontWeight: 700, letterSpacing: compact ? 4 : 5, color: confirmed ? C.ink : gameOn ? C.neon : C.muted }}>
-      {day}
-    </div>
-  );
-  const dateEl = (
-    <div style={{ display: "flex", fontSize: compact ? 66 : 92, fontWeight: 900, letterSpacing: compact ? -3 : -4, lineHeight: 1, marginTop: compact ? 2 : 6, color: ink }}>{date}</div>
-  );
-  const monEl = (
-    <div style={{ display: "flex", fontFamily: "Geist Mono", fontSize: compact ? 17 : 18, fontWeight: 500, letterSpacing: 5, height: compact ? 22 : 24, color: confirmed ? "rgba(14,17,23,0.7)" : C.faint, marginTop: 4 }}>
-      {mon}
-    </div>
-  );
-  const pill = (
-    <div
-      style={{
-        display: "flex",
-        marginTop: compact ? 12 : 16,
-        fontSize: compact ? 17 : 19,
-        fontWeight: 800,
-        letterSpacing: 2.5,
-        padding: compact ? "5px 14px" : "7px 16px",
-        borderRadius: 999,
-        color: confirmed ? C.neon : gameOn ? C.ink : C.muted,
-        background: confirmed ? C.ink : gameOn ? C.neon : "rgba(255,255,255,0.06)",
-        boxShadow: gameOn ? "0 0 22px rgba(57,255,20,0.7)" : "0 0 0 rgba(0,0,0,0)",
-      }}
-    >
-      {label}
-    </div>
-  );
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        width: w,
-        height: compact ? 214 : 436,
-        paddingTop: compact ? 18 : 30,
-        borderRadius: compact ? 26 : 30,
-        backgroundImage: bg,
-        opacity: empty ? 0.45 : 1,
-        border: confirmed ? "2px solid rgba(255,255,255,0.6)" : gameOn ? "2px solid rgba(57,255,20,0.85)" : "1.5px solid rgba(255,255,255,0.14)",
-        boxShadow:
-          confirmed || gameOn
-            ? "0 0 40px rgba(57,255,20,0.45), 0 20px 50px rgba(0,0,0,0.5)"
-            : "0 20px 50px rgba(0,0,0,0.45)",
-      }}
-    >
-      {compact ? (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-            {dayEl}
-            {dateEl}
-            {monEl}
-          </div>
-          {ring}
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          {dayEl}
-          {dateEl}
-          {monEl}
-          <div style={{ display: "flex", marginTop: 18 }}>{ring}</div>
-        </div>
-      )}
-      {pill}
     </div>
   );
 }

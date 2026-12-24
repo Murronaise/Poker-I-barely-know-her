@@ -47,22 +47,26 @@ describe("results poster", () => {
     expect(await size(await draw("?demo=big"))).toEqual([1080, 1350]);
   }, 20_000);
 
-  it("is taller when there's a story of the night", async () => {
+  it("still fits the tallest size WhatsApp shows whole with a story and four winners", async () => {
     seen.events = [
       { id: 1, event_type: "start", occurred_at: "2026-12-12T20:00:00Z" },
       { id: 2, event_type: "bust", player_name: "Zed", occurred_at: "2026-12-12T20:41:00Z" },
     ];
-    expect(await size(await draw())).toEqual([1080, 1580]);
+    const [w, h] = await size(await draw());
+    expect(w).toBe(1080);
+    expect(h).toBeLessThanOrEqual(1450);
   }, 20_000);
 
   // Each drawing costs the server at least 60 ms and a blur up to half a second,
   // which is what once made this picture take 12 seconds on the live site.
-  it("stays quick: three drawings and no blurs", async () => {
+  it("stays quick: one drawing and no blurs", async () => {
     const res = await draw();
     const html = renderToStaticMarkup(seen.poster as ReactElement);
     expect(html).toContain("Alfie");
+    expect(html).toContain("chicken dinner");
+    expect(html).toContain("data:image/png"); // the chicken
     expect(html).not.toMatch(/box-shadow|text-shadow|filter/);
-    expect(html.match(/<svg/g)).toHaveLength(3);
+    expect(html.match(/<svg/g)).toHaveLength(1);
     await res.arrayBuffer();
   }, 20_000);
 });

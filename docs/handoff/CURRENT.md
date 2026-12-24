@@ -1,12 +1,28 @@
-# Handoff: 24 December 2026, about 12:35 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 14:35 UTC (Claude Desktop, Opus 5.6)
 
-## What rivals have that we didn't: 2.12.221, LIVE. Start here
+## The WhatsApp pictures: 2.12.222, built, NOT live. Start here
+
+Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". On `december-improvements`. **Pushing needs Toby's yes.**
+No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
+
+- **What changed:** the vote (`/api/share/poll-poster`), the vote link's preview (`/api/share/poll`), Winner Winner (`/api/share/game-poster/<id>`), results
+  (`/api/share/game/<id>`) and the podium (`/api/share/podium/<year>`). Awards, rivalry, wrap and the other link previews are as they were.
+- **How:** `src/lib/send-picture.tsx` and `src/lib/vote-picture.tsx`. The scenes are ready-made JPEGs in `src/lib/share-pictures/send-*`, with their fades
+  already in, so the server only adds words and faces. In the drawing library an `undefined` style throws, so leave it out instead.
+- **Speed, on this computer:** the vote 4.5 s to 0.6 s, its preview 2.5 s to 0.35 s, the rest 0.5 to 0.7 s, about as before. The podium file is twice the size (1.4 MB).
+- **Winner Winner grows** past 4:5 only when there are many winners or a long story of the night.
+- The originals and scripts are in `../ui-pictures/whatsapp/` (players' photos in there: never commit them).
+- **Not tried:** sending one from a real phone.
+- The `groups` branch changed these routes too (group picture, currency, host names), so expect to merge by hand.
+- The group screens are being built in another session ("Build the group screens"), from `groups` at `10b270b`.
+
+## What rivals have that we didn't: 2.12.221, LIVE
 
 Toby, 24 December: "Work your way through all the things you mentioned including Others have these, but you passed on them / Only one to
 not do is the light look." Live since about 11:50 UTC on 24 December, on Toby's "Yes, do both" (`8fbce7f`).
 
 Both database changes are in: `20261227_blind_alerts.sql` and `20261228_night_photos.sql`. The 10 nights were identical before and after.
-The next free version is 2.12.222.
+
 
 | Built | Where |
 |---|---|
@@ -37,9 +53,11 @@ A second, free Supabase project. Same structure as the live one, none of its dat
   has. Two different people are called Tom, Priya is in both, and Elin has left Riverside.
 - **The `fixtures` schema** (test only, never copy it to the live one): `owns` says whose row is whose. `select * from fixtures.break_in('A')`
   tries to read, change and remove A's rows as people who shouldn't, and undoes it all. `fixtures.not_covered` lists tables with no test.
-- **It gets in for now, as expected until step 4.** Out of 21 tables, another group's host can read 19, change 10 and remove from 13. Another
+- **Since step 4 it doesn't get in** (see below). Before it: out of 21 tables, another group's host can read 19, change 10 and remove from 13. Another
   group's member can read 15, and somebody signed out 14. Members and signed-out people can't change or remove anything.
-- **Still to add before step 4:** the 13 tables in `not_covered`, adding rows, the functions, the website's own addresses, and Priya as an attacker.
+- **The `checks` schema** (test only too): `call checks.break_in()` tries every table and view as seven people, `checks.save_as()` tries saving nights and tables,
+  `checks.cross_over()` tries rows that point at the other group's night. Each ends in an "error" whose text is the result, so nothing is kept.
+  The four lines about Elin are right: she's left Riverside.
 - **`.env.local` still points at the live database.** Moving it needs the test project's secret key, which Toby has to copy in.
 
 ## Groups, step 2: the groundwork (built, NOT on the live database)
@@ -52,7 +70,7 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
   react as the site does now. Then Hilltop was split off, and the two Toms became two people. Also tried locally on awkward names
   (nicknames of nicknames, guests, capitals), with the undo.
 - **`rebuild_members()`** works the members out from names. New rows get a group but no member, so run it again just before step 3. It
-  refuses once there are two groups. **Step 3 must drop it.**
+  refuses once there are two groups. Step 3 drops it.
 - **Step 4 must remove the `group_id` default**, and add the rule that a child row's group matches its game's. The database already refuses to link a row
   to another group's member.
 - **Money stays under the name used on the night.** Two nicknames for one person can owe separately for one game, so step 3 can't simply key
@@ -60,6 +78,106 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
 - Group one is called "Home game" for now. Toby can pick the name in step 5.
 - Not done from the plan's step 2: `is_app_owner`. Logins can add their own `users` row, so it needs guarding first.
 - The weekly backup now includes both new tables, and skips them until they exist.
+
+## Groups, step 3: teaching the site (nearly done, on the `groups` branch only)
+
+On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-groups` (branch `groups`), so ordinary fixes can still ship from here.
+**Nothing is pushed or live.**
+
+- **Database, on the test one only, three changes that go on together, in this order, before any of this code ships:** `20261230_groups_groundwork`,
+  `20261231_groups_site` (links names to members by itself, refuses anything that crosses groups, each group's own view of its people) and
+  `20270101_groups_own_keys` (settings, alerts sent, nicknames and calendars are once per group). Between the last one and the new site going up, the live
+  site can't save the lock-in rule. Each has an undo; run them newest first.
+- **`src/lib/groups/wall.ts`** sits between the server's database client and the network: every read and write is kept to one group, and anything it doesn't
+  know is refused. New tables, and database functions (they need a `p_group`), must be added there. **`who.ts`**: `requireMember()` / `requireHost()` start
+  every server action. **`sendPushToUsers` needs the group's client**, so "everyone" means that group.
+- **Moved:** payments (3), night photos, lock-in rule, lock in, call off, results, personal best, vote reminder, drop-outs, blinds alert, yearly calendar,
+  one-tap answers, TV links and TVs. The shared cache is kept per group.
+- **`src/lib/groups/ungrouped.test.ts` is the to-do list:** `NOT_MOVED_YET` (43) and `ONLY_GROUP_ONE` (22 files, mostly pages). They may only shrink.
+  Add each moved action to `break-in.test.ts`.
+- **Checked:** 1,744 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
+  the private copy (pretend database); the database changes on the test database. **Not checked:** the new site against the real test database (needs its
+  secret key, which only Toby may copy in), a real phone.
+- **Addresses:** `/g/<code>/…` works for Home, Games, Stats, Leaderboards, Rivals, Players, a profile, the recaps, a night's
+  results, polls and points nights. The short addresses are Toby's
+  group. `page.ts` (`groupPage`) is the door: logged out goes to log in, anyone who isn't a member gets "not found", and a made-up code looks the same.
+  A page is now `View.tsx` (takes `groupId`) with a small `page.tsx` for each address. `src/proxy.ts` sends `/g/<code>/api/…` to the ordinary action and
+  drops any `x-poker-group` from outside.
+- **In components, always use** `Link`, `useRouter` and `usePathname` from `src/lib/groups/nav.tsx`, and `askSite("/api/…")` from `ask-site.ts`. A test fails
+  otherwise.
+- **Everybody's own login is behind the wall as well** (`loginFetch` in `here.ts`): the phone's client, the server's `createSupabaseServerClient(groupId)`
+  (Toby's group unless told otherwise) and the logged-out one in `src/lib/supabase.ts`. So a night can't be opened at another group's address.
+- **Share pictures** (`/api/share/…`) are wrapped in `groupPicture` (`pictures.ts`): another group's are for its members only and never cached. Shared links
+  are built with `siteAddress`. The pictures chat apps show for a link are still only Toby's group's.
+- **The phone's own database reads** (`fetchHere`). Going from one group to another reloads the page, so nothing remembered in memory
+  carries over. Since step 4, phones read the group's own list of people, so another group's pages can tell who you are.
+- **Decided by Toby, 24 December:** he can't see inside other people's groups unless he's invited. The app's owner gets no way in, in the pages or in the
+  database rules (step 4). Crash reports and backups are still his.
+- **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
+- **New night, the live table and the host pages** (`27c028f`, on Toby's "Yes, carry on", 24 December) work at `/g/<code>/…`. `hostPage(groupId, path)` in
+  `page.ts` guards each one; `ownerPage` guards Who's about and Feedback, which are now for the app's owner only, so co-hosts no longer get them. Invites
+  stays Toby's group only. A test fails if a host page has no guard. New players in other groups go through `/api/players/card`.
+- **What a phone keeps is per group** (`src/lib/groups/kept.ts`, `keyHere()`): live tables, last night's set-up, counts, the no-signal copy. Use it for anything new
+  that's kept. Toby's group's names haven't changed, so nothing on phones now is lost.
+- **Fixed on the way:** with no signal, New night only listed people with a login. It now keeps everyone who's played.
+- **Checked:** 1,764 tests, types, lint, build. On the private copy: every host page as another group's host, its player, Toby and nobody; a whole night, a TV and a
+  no-signal night in the second group; the usual checks in Toby's. **Not checked:** the real test database with the site, live updates under the new rules, a real phone.
+- **Left:** (1) links inside alerts (always the short address), timed jobs one group at a time, the calendar feed (step 7); (2) photo folders per group; (3) taking the
+  default off `group_id` and `p_group`. Leave `tv_screens` out: a waiting TV belongs to nobody. **Waits for new screens (designs first):** invites, sign-up, answering for
+  someone with no login, scanning a TV when you host more than one group.
+
+## Groups, step 4: the database's own rules (built, NOT on the live database)
+
+On Toby's "Yes, start it", 24 December. `20270102_groups_doors.sql` and its undo; the site's half is on the `groups` branch (`3d9043d`). It goes on after the
+other three, before any `groups` code ships.
+
+- **The rules:** a group's members see it (or anyone, if it's open), its hosts change it, and players do their own things only in groups they're in. The
+  live table and chip counts are for members only. Every row must have a group, except a waiting TV. The app's owner (`i_own_the_app()`, whoever
+  made group one) has feedback, visits, job records and backups, and no way into another group.
+- **`save_game` and `save_live_game_cas` take `p_group`**, and won't save over another group's night. Leaving it out means Toby's group.
+- **Checked on the test database:** 1,106 tries as seven people, plus 441 from the older test: nobody got into the private group. In the open one, outsiders
+  read what signed-out visitors can, and change nothing. **Checked locally:** on, off and on again; Toby's group can do the same 36 things each time, with the
+  old site's save calls too. The undo refuses once there's a second group.
+- **On the site:** `users` means the group's people. To read your own login wherever you are, add `.setHeader(...OWN_LOGIN)` (Account and Send feedback do).
+  A new table that's the app's own goes in `THE_APPS_OWN` in `here.ts`.
+- **What changes for a co-host in Toby's group:** they'd open Feedback and Who's about and find them empty. Hide those two pages from co-hosts in step 6.
+- **Still to do from step 4:** take the default off `group_id` and `p_group`, once `ungrouped.test.ts` is empty. Photo folders per group. Player cards (photo
+  and tagline) for other groups: the site still saves them to `players`, which is Toby's group's.
+- **Not checked:** live updates arriving under the new rules (the pretend database doesn't send any), and the site against the real test database.
+
+## Groups, step 5: each group's own settings (built, NOT on the live database, on the `groups` branch only)
+
+On Toby's "Yes, start it", 24 December. `b999652`, then `e4e0fb1` on his "Build it". `20270103_groups_settings.sql` goes on
+after the other four, before any `groups` code ships. It's on the test database only.
+
+- **`src/lib/groups/settings.ts`** has them all: who holds the money, who pays for food, venue, currency (8), bank holidays (UK places or none), days, first and
+  last weekends or every week, buy-in and blinds. Anything not chosen is what Toby's group has always had. Use `symbolHere()`, `bankerHere()`, `venueHere()` and so on,
+  never "£" or "Toby". Tests fail otherwise.
+- **How they get everywhere:** a page calls `drawForGroup(groupId)` first; an action gets them from `requireMember()`; a timer or calendar wraps its work in
+  `withGroup()` (`now.ts`); the phone gets them from `GroupSettings.tsx`; the TV is sent the currency.
+- **Checked:** 1,775 tests, types, lint, build. On the private copy, a second group in euros with a different money holder: 15 pages, a live table, watching and the TV, all
+  without a flash of pounds. Toby's group is still in pounds, with a whole night and its payments right. **Not checked:** the real test database, a real phone.
+- **The page:** `/admin/group` and `/g/<code>/admin/group` (`GroupSettingsForm.tsx`), from Admin, Tools. It saves through `/api/admin/group-settings`. Hosts and
+  co-hosts can use it; only the main host sets who can look. Toby's group doesn't show that choice: its pages have no lock to turn.
+- **Nights remember who held the money:** `games.banker` and `games.food_payer`. Empty means whoever the settings say. `save_group_settings()` writes the old name
+  on every earlier night in the same step. The rules are in `night-money.ts`; `ledgersByBanker()` in `ledger.ts` keeps each person's debts apart. Never add two together.
+- **Step 6 must mind this:** if the money holder leaves, or the host changes, who holds the money changes too. Write the names on the nights first, the same way.
+- **Checked for the page:** 1,792 tests, types, lint, build. In a browser on the private copy at 412 and 320: every kind of control, mistakes, undo, saving, and the money changing
+  hands with debts still open (Owed, Pay winners, Me, Home, profile, a night's page, Admin). On the test database: only that group's nights get names, another
+  group's member is refused, editing a night keeps its name, and the undo works and refuses once there are names. **Not checked:** the site against the real test
+  database, a real phone.
+- **Left for later:** Account, sign-up and invites still say "Ask Toby" (step 6). Reminders and locking in still run for Toby's group only (step 7).
+  Bank holidays outside the UK. Currencies whose sign goes after the number.
+
+## Groups, step 6: start, join, switch and leave (designed, NOT built)
+
+On Toby's "Yes, design them", 24 December. 16 screens in `../ui-pictures/joining-groups/` (`design.html` and four pictures). **Don't build before he's said yes.**
+New in the design: a colour for each group, the group's name at the top only when you're in two or more, and place cards to pick your name from. The rules it
+suggests: the host says yes only to a name that's played before; the join page shows names but no money or results; a host must hand over before leaving, and
+the money moves only if they say so (use `save_group_settings`); closing a group takes 7 days and can be undone until then.
+
+**Pictures** (Toby asked about ComfyUI, then "Sure"): in `../ui-pictures/joining-groups/art/`. `gen.py` makes them, `finish.py` recolours the one green table into five
+group colours, `final/` is ready to use. A group has a colour and one of six gold emblems. The log in page's doors are reused, recoloured. A phone needs only its own group's.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
