@@ -294,7 +294,7 @@ export default function BlindScheduleEditor({
               ) : (
                 <p className="text-xs font-bold text-red-400/80">
                   {mode === "double"
-                    ? "Check the starting blinds and timer above: big blind must be greater than the small blind."
+                    ? "Check the starting blinds and timer above: the big blind needs to be more than the small blind."
                     : "Add at least one level with a big blind greater than its small blind."}
                 </p>
               )}

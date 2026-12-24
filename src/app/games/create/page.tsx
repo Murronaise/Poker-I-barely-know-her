@@ -377,25 +377,26 @@ export default function CreateGamePage() {
 
   const startGame = () => {
     if (selectedPlayers.length < 2) {
-      toast.error("Pick at least 2 players to start a game.");
+      toast.error("Pick at least two players first.");
       return;
     }
     if (forPoints) {
       startPointsNight();
       return;
     }
-    if (bigBlind <= smallBlind) {
-      toast.error("Big blind must be greater than the small blind.");
+    // A custom schedule has blinds of its own, checked below.
+    if (scheduleMode !== "custom" && !(smallBlind > 0 && bigBlind > smallBlind)) {
+      toast.error(smallBlind > 0 ? "The big blind needs to be more than the small one." : "Put in a small blind first.");
       return;
     }
     if (scheduleMode !== "off" && !scheduleLevels) {
-      toast.error("The blind schedule has no valid levels. Fix it or switch it off.");
+      toast.error("The blind schedule has no levels in it. Add one, or switch it off.");
       return;
     }
     if (scheduleMode === "custom") {
       const bad = customLevels.findIndex((l) => !l.isBreak && !(l.sb > 0 && l.bb > l.sb && l.minutes > 0));
       if (bad >= 0) {
-        toast.error(`Schedule row ${bad + 1}: big blind must be greater than the small blind, with at least 1 minute.`);
+        toast.error(`Row ${bad + 1} of the blind schedule isn't right. The big blind needs to be more than the small one, and it needs at least a minute.`);
         return;
       }
     }

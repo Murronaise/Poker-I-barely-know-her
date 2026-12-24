@@ -331,12 +331,16 @@ export function useBlindScheduleTimer(params: {
     const bb = parseFloat(editBigBlind as string) || 0;
     const tm = parseInt(editTimerMinutes as string) || 0;
 
+    if (sb <= 0) {
+      toast.error("Put in a small blind first.");
+      return;
+    }
     if (bb <= sb) {
-      toast.error("Big blind must be greater than the small blind.");
+      toast.error("The big blind needs to be more than the small one.");
       return;
     }
     if (tm < 1) {
-      toast.error("The level needs to last at least 1 minute.");
+      toast.error("The level needs to last at least a minute.");
       return;
     }
 

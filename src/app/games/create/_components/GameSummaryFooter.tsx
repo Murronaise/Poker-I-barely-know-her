@@ -116,7 +116,7 @@ export default function GameSummaryFooter({
         <StartButton disabled={selectedPlayers.length < 2} test={testMode && isAdminUser} onStart={onStart} />
         {selectedPlayers.length < 2 && (
           <p className="text-center text-xs font-bold text-red-400/80 animate-pulse mt-1">
-            Select at least 2 players to start
+            Pick at least two players to start
           </p>
         )}
       </div>
