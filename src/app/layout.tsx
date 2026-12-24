@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s | Poker Tracker",
   },
   description:
-    "A premium live tracker for home poker games: buy-ins, blinds, payouts, and player superlatives.",
+    "Game nights, results and leaderboards for our home poker game.",
   applicationName: "Poker Tracker",
   keywords: ["poker", "tracker", "game night", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Poker Tracker",
     description:
-      "Track your home poker games. Live timers, buy-ins, audits, leaderboards.",
+      "Game nights, results and leaderboards for our home poker game.",
     type: "website",
     siteName: "Poker Tracker",
   },

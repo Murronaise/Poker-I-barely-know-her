@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -14,6 +15,17 @@ import { gamesInSeason, isSeasonFinished, parseQuarterRouteParams } from "@/lib/
 // and cache tag as /recap/[year], just scoped to one quarter and a smaller
 // award set. Reuses AwardsNight.tsx's exact card grid/visual language.
 export const revalidate = 300;
+
+export async function generateMetadata({ params }: { params: Promise<{ year: string; quarter: string }> }): Promise<Metadata> {
+  const { year, quarter } = await params;
+  const season = parseQuarterRouteParams(year, quarter);
+  if (!season) return { title: "Season wrap" };
+  const title = `${season.months} ${season.year}: the season wrap`;
+  return {
+    title: `${season.label} wrap`,
+    openGraph: { title, description: "Who won the season, and who picked up a trophy.", type: "website", siteName: "Poker Tracker" },
+  };
+}
 
 export default async function QuarterWrapPage({
   params,

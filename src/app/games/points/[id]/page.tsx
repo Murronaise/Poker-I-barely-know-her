@@ -1,5 +1,7 @@
-import { wonWords } from "@/lib/winner-words";
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { wonWords } from "@/lib/winner-words";
 import { ChevronRight, Clock, Layers, MapPin } from "lucide-react";
 import Link from "next/link";
 import BackLink from "@/components/BackLink";
@@ -11,12 +13,23 @@ import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import DeletePointsNight from "./DeletePointsNight";
 
-export const metadata = { title: "Points night" };
+// Straight from the database, so it's there the moment it's saved. The link preview and the page share one read.
+const loadNight = cache(async (id: string) => fetchPointsNight(await createSupabaseServerClient(), id));
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const night = await loadNight((await params).id).catch(() => null);
+  if (!night) return { title: "Points night" };
+  const top = placings(night.players, night.startingChips).filter((r) => r.place === 1).map((r) => r.name);
+  const title = `${formatGameDate(new Date(night.playedAt), { weekday: true })}: ${wonWords(top)}`;
+  return {
+    title: "Points night",
+    openGraph: { title, description: `A points night with ${night.players.length} players.`, type: "website", siteName: "Poker Tracker" },
+  };
+}
 
 export default async function PointsNightPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  // Straight from the database, so it's there the moment it's saved.
-  const [night, { avatarMap }] = await Promise.all([fetchPointsNight(await createSupabaseServerClient(), id), getSharedData()]);
+  const [night, { avatarMap }] = await Promise.all([loadNight(id), getSharedData()]);
   if (!night) notFound();
   const rows = placings(night.players, night.startingChips);
   const top = rows.filter((r) => r.place === 1).map((r) => r.name);
