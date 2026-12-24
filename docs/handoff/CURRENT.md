@@ -9,8 +9,10 @@ Toby's "Yes" to "Shall I plan and rehearse putting groups live, without changing
 - **Result:** all ten changes went on, off, on and off cleanly on `poker-groups-test`, in a transaction that cancels itself. No old name, amount or date changed. Today's
   site did the same 72 things after each of the nine, except saving the lock-in rule. The tenth stops an old site saving, as meant.
 - **Left on the test project on purpose:** the `rehearsal` schema (scripts and tools; nobody signed out or in can read it). Drop it once groups are live.
-- **Next, waiting on Toby:** the test project's secret key, pasted by them into `wt-groups/.env.rehearsal` (git ignores it). Then
-  `run-real.mjs check|build|start ../turbo 3305` (in the review scratch folder) runs the site against the real test database. It refuses any other project.
+- **Done with the key, 24 December evening:** the site ran against the real test database. Pages, live updates, settings and 233 outsider tries all fine; results are in
+  `docs/groups-go-live.md` on `groups`. `.env.rehearsal` has been deleted, so another run needs Toby to put the key in again. Tools: `real-logins.mjs` (review folder) and
+  `real1`, `real4`, `real5`, `real6`, `mend.mjs` (tools folder). In a test, name the group in the address (`/g/<code>/api/...`); otherwise you change the person's own group.
+- **Next, waiting on Toby:** a yes to go live (nine database changes, then the push as 2.12.223). Not tried on the real database: a whole night through the pages, and voting.
 - **Open for Toby:** should the weekly backup leave out other groups' nights? It covers every group and Toby can open it, which doesn't fit "No, only if invited".
 
 ## The WhatsApp pictures: 2.12.222, LIVE
