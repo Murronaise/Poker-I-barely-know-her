@@ -1,6 +1,6 @@
 // Game-day push reminder (server-only).
 //
-// Called once a day from the poll-housekeeping cron (08:00 UTC). When today
+// Called once a day for each group from the poll-housekeeping cron (08:00 UTC). When today
 // (UK date) is a confirmed game date (a push_sends "game-confirmed" row, see
 // /api/push/game-confirmed), everyone reachable who said yes, maybe, or
 // hasn't answered, gets "Poker tonight — N in so far". Anyone who said no is
@@ -14,7 +14,7 @@
 //
 // Players who switched "Game day" off are dropped inside sendPushToUsers.
 
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendPushToUsers, type PushResult } from "@/lib/push";
 import { selectGameDayGroups } from "@/lib/reminder-recipients";
 import {
@@ -37,9 +37,8 @@ export type GameDayReminderResult =
       errors: string[];
     };
 
-export async function sendGameDayReminders(now: Date = new Date()): Promise<GameDayReminderResult> {
+export async function sendGameDayReminders(sb: SupabaseClient, now: Date = new Date()): Promise<GameDayReminderResult> {
   const date = todayIsoLondon(now);
-  const sb = createSupabaseServiceClient();
 
   const confirmed = await fetchPushSendRefs(sb, "game-confirmed", [date]);
   if (confirmed.error) throw new Error(`confirmed dates: ${confirmed.error}`);

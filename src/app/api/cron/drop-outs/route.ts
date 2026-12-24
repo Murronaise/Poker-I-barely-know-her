@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { checkDropOuts } from "@/lib/drop-outs";
+import { forEachGroup, groupsWaiting } from "@/lib/groups/every";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,10 @@ export async function POST(req: NextRequest) {
     if (error) throw new Error(`checking the key: ${error.message}`);
     if (right !== true) return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
 
-    const { nights, errors } = await checkDropOuts(sb);
+    // Each group's hosts hear about their own nights and nobody else's.
+    const done = await forEachGroup((group) => checkDropOuts(group), { only: await groupsWaiting("drop-outs") });
+    const errors = done.flatMap((d) => (d.error ? [d.error] : d.result!.errors));
+    const nights = done.reduce((n, d) => n + (d.result?.nights ?? 0), 0);
     if (errors.length > 0) console.error("[drop-outs] some nights will be tried again:", errors.join("; "));
     return NextResponse.json({ ok: errors.length === 0, nights });
   } catch (err) {

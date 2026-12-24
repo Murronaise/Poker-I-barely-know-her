@@ -14,6 +14,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/web-push-config";
 import type { PushMessage, PushResult } from "@/lib/push";
 import { createRsvpActionToken } from "@/lib/rsvp-action-token";
+import { alertFrom } from "@/lib/groups/alerts";
 
 type SubscriptionRow = { endpoint: string; user_id: string; p256dh: string; auth: string };
 
@@ -28,7 +29,7 @@ function endpointHost(endpoint: string): string {
 
 export async function sendWebPushToUsers(
   userIds: string[] | "all",
-  message: PushMessage,
+  asked: PushMessage,
   sb: SupabaseClient,
 ): Promise<PushResult> {
   const result: PushResult = { sent: 0, errors: [] };
@@ -58,11 +59,13 @@ export async function sendWebPushToUsers(
     return result;
   }
 
+  const { message, mark, titleFor } = await alertFrom(sb, subs.map((s) => s.user_id), asked);
   const basePayload = {
     title: message.title,
     body: message.body,
     url: message.webUrl ?? message.url ?? "/",
-    ...(message.type ? { type: message.type } : {}),
+    // The phone makes its label for a vote out of this, so each group has its own.
+    ...(message.type ? { type: `${message.type}${mark}` } : {}),
     // The date these buttons answer for, so the service worker can give each
     // date its own notification (a second "Game on" must not replace the first).
     ...(message.rsvp ? { rsvpDate: message.rsvp.lastDate } : {}),
@@ -75,11 +78,12 @@ export async function sendWebPushToUsers(
     const hit = payloadCache.get(userId);
     if (hit) return hit;
     let payload: string;
+    const theirs = { ...basePayload, title: titleFor(userId) };
     try {
       if (message.rsvp) {
         const rsvpToken = createRsvpActionToken(userId, message.rsvp.optionIds, message.rsvp.lastDate);
         payload = JSON.stringify({
-          ...basePayload,
+          ...theirs,
           // iPhone ignores web push notification action buttons, so a tap
           // just opens `url` — point that at the one-tap RSVP page (F4)
           // instead of the generic calendar link, for this user's own
@@ -88,12 +92,12 @@ export async function sendWebPushToUsers(
           rsvpToken,
         });
       } else {
-        payload = JSON.stringify(basePayload);
+        payload = JSON.stringify(theirs);
       }
     } catch (err) {
       // No token secret: send without buttons rather than not at all.
       result.errors.push(`web push: rsvp token: ${err instanceof Error ? err.message : String(err)}`);
-      payload = JSON.stringify(basePayload);
+      payload = JSON.stringify(theirs);
     }
     payloadCache.set(userId, payload);
     return payload;

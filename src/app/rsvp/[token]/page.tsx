@@ -4,6 +4,8 @@ import { CalendarClock, History, Spade } from "lucide-react";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { groupOfAnswerLink } from "@/lib/groups/who";
+import { pageIn } from "@/lib/groups/page";
+import { GROUP_ONE } from "@/lib/groups/wall";
 import { todayIsoLondon, formatStartTime } from "@/lib/push-sends";
 import RsvpButtons, { NightRsvp } from "./RsvpButtons";
 
@@ -59,8 +61,17 @@ export default async function RsvpTokenPage({
 
   let options: OptionRow[] = [];
   let sb: SupabaseClient | null = null;
+  // Said when it isn't Toby's, as they may be in both.
+  let groupName: string | null = null;
+  let calendar = "/games/poll";
   try {
-    sb = (await groupOfAnswerLink(userId, optionIds))?.sb ?? null;
+    const theirs = await groupOfAnswerLink(userId, optionIds);
+    sb = theirs?.sb ?? null;
+    if (theirs && theirs.groupId !== GROUP_ONE) {
+      const { data: group } = await theirs.sb.from("groups").select("name").eq("id", theirs.groupId).maybeSingle();
+      groupName = group?.name ?? null;
+      calendar = await pageIn(theirs.groupId, calendar);
+    }
     const { data, error } = !sb ? { data: null, error: null } : await sb
       .from("poll_options")
       .select("id, game_date, start_time, label")
@@ -83,7 +94,7 @@ export default async function RsvpTokenPage({
     .filter((o) => o.game_date >= today)
     .sort((a, b) => a.game_date.localeCompare(b.game_date));
   if (futureOptions.length === 0) {
-    return <ExpiredCard />;
+    return <ExpiredCard calendar={calendar} />;
   }
 
   // One entry per night the link covers, soonest first.
@@ -125,7 +136,7 @@ export default async function RsvpTokenPage({
         serial={first.date}
         top={
           <>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">You&apos;re invited to</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">{groupName ? `${groupName} invites you to` : <>You&apos;re invited to</>}</p>
             <h1 className="mt-1.5 text-3xl font-black uppercase tracking-tight leading-none bg-gradient-to-r from-[#39FF14] via-[#7CFF5B] to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]">
               Poker Night
             </h1>
@@ -311,7 +322,7 @@ function AdmissionTicket({
   );
 }
 
-function ExpiredCard() {
+function ExpiredCard({ calendar = "/games/poll" }: { calendar?: string }) {
   return (
     <TicketShell>
       <AdmissionTicket
@@ -337,7 +348,7 @@ function ExpiredCard() {
         }
         stub={
           <Link
-            href="/games/poll"
+            href={calendar}
             className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#39FF14] px-5 py-3 text-sm font-black uppercase tracking-widest text-black transition-shadow hover:shadow-[0_0_30px_rgba(57,255,20,0.35)]"
           >
             <CalendarClock size={18} aria-hidden="true" />

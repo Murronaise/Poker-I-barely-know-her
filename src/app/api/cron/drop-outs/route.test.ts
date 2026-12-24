@@ -6,6 +6,11 @@ import { POST } from "./route";
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: () => ({ rpc }) }));
 vi.mock("@/lib/drop-outs", () => ({ checkDropOuts: vi.fn() }));
+// Which groups it goes to is tested in lib/groups/every.test.ts.
+vi.mock("@/lib/groups/every", () => ({
+  groupsWaiting: async () => new Set(["g"]),
+  forEachGroup: async (work: (sb: object) => Promise<unknown>) => [await work({}).then((result) => ({ groupId: "g", result }), (err: Error) => ({ groupId: "g", error: err.message }))],
+}));
 
 const call = (authorization?: string) =>
   POST(new Request("http://x/api/cron/drop-outs", { method: "POST", headers: authorization ? { authorization } : {} }) as NextRequest);
@@ -34,5 +39,5 @@ it("doesn't give anything away when it goes wrong", async () => {
   vi.mocked(checkDropOuts).mockResolvedValue({ nights: 1, errors: ["2027-01-29: Ben's row"] });
   expect(await (await call("Bearer right")).json()).toEqual({ ok: false, nights: 1 });
   vi.mocked(checkDropOuts).mockRejectedValue(new Error("Ben's row"));
-  expect(await (await call("Bearer right")).json()).toEqual({ ok: false, error: "failed" });
+  expect(await (await call("Bearer right")).json()).toEqual({ ok: false, nights: 0 });
 });

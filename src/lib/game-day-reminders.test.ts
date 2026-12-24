@@ -5,7 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // helpers) so the year-boundary assertions below exercise the actual
 // "what day is it in London" logic, not a stand-in. Only the I/O functions
 // are replaced.
-vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: vi.fn() }));
 vi.mock("@/lib/push", () => ({ sendPushToUsers: vi.fn() }));
 vi.mock("@/lib/push-sends", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./push-sends")>();
@@ -18,12 +17,12 @@ vi.mock("@/lib/push-sends", async (importOriginal) => {
   };
 });
 
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers } from "@/lib/push";
 import { claimPushSend, fetchPushSendRefs, reachablePushUserIds, releasePushSend } from "@/lib/push-sends";
 import { sendGameDayReminders } from "./game-day-reminders";
 
-const mockedCreateClient = vi.mocked(createSupabaseServiceClient);
+let sb = {} as SupabaseClient;
+const use = (client: SupabaseClient) => void (sb = client);
 const mockedSend = vi.mocked(sendPushToUsers);
 const mockedClaim = vi.mocked(claimPushSend);
 const mockedFetchRefs = vi.mocked(fetchPushSendRefs);
@@ -48,7 +47,7 @@ function makeSb(responses: Record<string, Row>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockedCreateClient.mockReturnValue({} as SupabaseClient);
+  use({} as SupabaseClient);
   mockedClaim.mockResolvedValue({ status: "claimed" });
   mockedReachable.mockResolvedValue([]);
   mockedSend.mockResolvedValue({ sent: 0, errors: [] });
@@ -57,14 +56,14 @@ beforeEach(() => {
 describe("sendGameDayReminders: whether today is a confirmed game day", () => {
   it("skips when today has no confirmed game", async () => {
     mockedFetchRefs.mockResolvedValue({ refs: new Set(), error: null });
-    const result = await sendGameDayReminders(new Date("2026-12-11T08:00:00Z"));
+    const result = await sendGameDayReminders(sb, new Date("2026-12-11T08:00:00Z"));
     expect(result).toEqual({ skipped: true, reason: "no confirmed game today", date: "2026-12-11" });
   });
 
   it("skips when there's no calendar option for today, even if confirmed", async () => {
     mockedFetchRefs.mockResolvedValue({ refs: new Set(["2026-12-11"]), error: null });
-    mockedCreateClient.mockReturnValue(makeSb({ poll_options: ok([]) }));
-    const result = await sendGameDayReminders(new Date("2026-12-11T08:00:00Z"));
+    use(makeSb({ poll_options: ok([]) }));
+    const result = await sendGameDayReminders(sb, new Date("2026-12-11T08:00:00Z"));
     expect(result).toEqual({
       skipped: true,
       reason: "no calendar option for today",
@@ -80,7 +79,7 @@ describe("sendGameDayReminders: the daily dedup key across the year boundary", (
   // pins down the plain "today" computation, not just a DST edge.
   it("claims '2026-12-31', not '2027-01-01', late on New Year's Eve", async () => {
     mockedFetchRefs.mockResolvedValue({ refs: new Set(["2026-12-31"]), error: null });
-    mockedCreateClient.mockReturnValue(
+    use(
       makeSb({
         poll_options: ok([{ id: "opt-1", start_time: "19:00:00" }]),
         rsvps: ok([]),
@@ -89,14 +88,14 @@ describe("sendGameDayReminders: the daily dedup key across the year boundary", (
     mockedReachable.mockResolvedValue(["u1"]);
     mockedSend.mockResolvedValue({ sent: 1, errors: [] });
 
-    const result = await sendGameDayReminders(new Date("2026-12-31T23:50:00Z"));
+    const result = await sendGameDayReminders(sb, new Date("2026-12-31T23:50:00Z"));
     expect(result).toMatchObject({ skipped: false, date: "2026-12-31" });
     expect(mockedClaim).toHaveBeenCalledWith(expect.anything(), "game-day", "2026-12-31");
   });
 
   it("claims '2027-01-01', not '2026-12-31', just after midnight on New Year's Day", async () => {
     mockedFetchRefs.mockResolvedValue({ refs: new Set(["2027-01-01"]), error: null });
-    mockedCreateClient.mockReturnValue(
+    use(
       makeSb({
         poll_options: ok([{ id: "opt-1", start_time: "19:00:00" }]),
         rsvps: ok([]),
@@ -105,7 +104,7 @@ describe("sendGameDayReminders: the daily dedup key across the year boundary", (
     mockedReachable.mockResolvedValue(["u1"]);
     mockedSend.mockResolvedValue({ sent: 1, errors: [] });
 
-    const result = await sendGameDayReminders(new Date("2027-01-01T00:05:00Z"));
+    const result = await sendGameDayReminders(sb, new Date("2027-01-01T00:05:00Z"));
     expect(result).toMatchObject({ skipped: false, date: "2027-01-01" });
     expect(mockedClaim).toHaveBeenCalledWith(expect.anything(), "game-day", "2027-01-01");
   });
@@ -120,7 +119,7 @@ describe("sendGameDayReminders: who gets what", () => {
   });
 
   it("sends 'See you there' (no buttons) to yes, a maybe nudge and an unanswered nudge (both with buttons) when there's one option", async () => {
-    mockedCreateClient.mockReturnValue(
+    use(
       makeSb({
         poll_options: ok([{ id: "opt-1", start_time: "19:00:00" }]),
         rsvps: ok([
@@ -132,7 +131,7 @@ describe("sendGameDayReminders: who gets what", () => {
     mockedReachable.mockResolvedValue(["u-yes", "u-maybe", "u-unanswered"]);
     mockedSend.mockResolvedValue({ sent: 1, errors: [] });
 
-    const result = await sendGameDayReminders(now);
+    const result = await sendGameDayReminders(sb, now);
     expect(result).toMatchObject({ skipped: false, inCount: 1 });
 
     expect(mockedSend).toHaveBeenCalledTimes(3);
@@ -151,7 +150,7 @@ describe("sendGameDayReminders: who gets what", () => {
   });
 
   it("omits the quick-RSVP buttons when the date maps to more than one calendar option", async () => {
-    mockedCreateClient.mockReturnValue(
+    use(
       makeSb({
         poll_options: ok([
           { id: "opt-1", start_time: "19:00:00" },
@@ -163,7 +162,7 @@ describe("sendGameDayReminders: who gets what", () => {
     mockedReachable.mockResolvedValue(["u-unanswered"]);
     mockedSend.mockResolvedValue({ sent: 1, errors: [] });
 
-    await sendGameDayReminders(now);
+    await sendGameDayReminders(sb, now);
     const unansweredCall = mockedSend.mock.calls.find((c) => c[0].includes("u-unanswered"))!;
     expect(unansweredCall[1]).not.toHaveProperty("rsvp");
   });
@@ -175,7 +174,7 @@ describe("sendGameDayReminders: idempotency and failure handling", () => {
 
   beforeEach(() => {
     mockedFetchRefs.mockResolvedValue({ refs: new Set([date]), error: null });
-    mockedCreateClient.mockReturnValue(
+    use(
       makeSb({
         poll_options: ok([{ id: "opt-1", start_time: "19:00:00" }]),
         rsvps: ok([]),
@@ -186,7 +185,7 @@ describe("sendGameDayReminders: idempotency and failure handling", () => {
 
   it("does not send twice: a duplicate claim is skipped", async () => {
     mockedClaim.mockResolvedValue({ status: "duplicate" });
-    const result = await sendGameDayReminders(now);
+    const result = await sendGameDayReminders(sb, now);
     expect(result).toEqual({ skipped: true, reason: "already sent today", date });
     expect(mockedSend).not.toHaveBeenCalled();
   });
@@ -194,7 +193,7 @@ describe("sendGameDayReminders: idempotency and failure handling", () => {
   it("releases the claim when nothing at all could be delivered, so a re-run can retry", async () => {
     mockedSend.mockResolvedValue({ sent: 0, errors: ["push failed"] });
     mockedRelease.mockResolvedValue(null);
-    const result = await sendGameDayReminders(now);
+    const result = await sendGameDayReminders(sb, now);
     expect(result).toMatchObject({ skipped: false, sent: 0 });
     expect(mockedRelease).toHaveBeenCalledWith(expect.anything(), "game-day", date);
   });

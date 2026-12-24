@@ -6,9 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // left real: they're pure and already exercised by this file's own logic,
 // so the New Year test below drives the *actual* weekend/year maths. Only
 // the I/O boundary is mocked.
-vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: vi.fn() }));
 vi.mock("@/lib/push", () => ({ sendPushToUsers: vi.fn() }));
-vi.mock("@/lib/admin-alert", () => ({ alertAdmins: vi.fn() }));
+vi.mock("@/lib/admin-alert", () => ({ alertHosts: vi.fn() }));
 vi.mock("@/lib/push-sends", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./push-sends")>();
   return {
@@ -20,15 +19,15 @@ vi.mock("@/lib/push-sends", async (importOriginal) => {
   };
 });
 
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendPushToUsers } from "@/lib/push";
-import { alertAdmins } from "@/lib/admin-alert";
+import { alertHosts } from "@/lib/admin-alert";
 import { claimPushSend, fetchPushSendRefs, reachablePushUserIds } from "@/lib/push-sends";
 import { sendGameWeekendReminders } from "./rsvp-reminders";
 
-const mockedCreateClient = vi.mocked(createSupabaseServiceClient);
+let sb = {} as SupabaseClient;
+const use = (client: SupabaseClient) => void (sb = client);
 const mockedSend = vi.mocked(sendPushToUsers);
-const mockedAlert = vi.mocked(alertAdmins);
+const mockedAlert = vi.mocked(alertHosts);
 const mockedClaim = vi.mocked(claimPushSend);
 const mockedFetchRefs = vi.mocked(fetchPushSendRefs);
 const mockedReachable = vi.mocked(reachablePushUserIds);
@@ -85,19 +84,21 @@ beforeEach(() => {
 
 describe("sendGameWeekendReminders: only runs on a Monday", () => {
   it("skips on a non-Monday without touching the database", async () => {
+    const { from } = makeSb({});
+    use({ from } as unknown as SupabaseClient);
     const tuesday = new Date(Date.UTC(2026, 11, 15, 9, 0)); // Tue 15 Dec 2026
-    const result = await sendGameWeekendReminders(tuesday);
+    const result = await sendGameWeekendReminders(sb, tuesday);
     expect(result).toMatchObject({ skipped: true, reason: "today is not Monday" });
-    expect(mockedCreateClient).not.toHaveBeenCalled();
+    expect(from).not.toHaveBeenCalled();
   });
 });
 
 describe("sendGameWeekendReminders: already-confirmed weekend", () => {
   it("skips when any date in the weekend is already confirmed", async () => {
-    mockedCreateClient.mockReturnValue({} as SupabaseClient);
+    use({} as SupabaseClient);
     mockedFetchRefs.mockResolvedValue({ refs: new Set(["2026-12-18"]), error: null });
     const monday = new Date(Date.UTC(2026, 11, 14, 9, 0)); // Mon 14 Dec 2026
-    const result = await sendGameWeekendReminders(monday);
+    const result = await sendGameWeekendReminders(sb, monday);
     expect(result.skipped).toBe(true);
     if (result.skipped) expect(result.reason).toContain("2026-12-18");
   });
@@ -122,11 +123,11 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
       ]),
       rsvps: ok([]),
     });
-    mockedCreateClient.mockReturnValue({ from } as unknown as SupabaseClient);
+    use({ from } as unknown as SupabaseClient);
     mockedReachable.mockResolvedValue(["u1", "u2"]);
     mockedSend.mockResolvedValue({ sent: 2, errors: [] });
 
-    const result = await sendGameWeekendReminders(monday);
+    const result = await sendGameWeekendReminders(sb, monday);
 
     expect(result).toMatchObject({ skipped: false, weekend: "2027-12-31" });
 
@@ -163,11 +164,11 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
       poll_options: ok([{ id: "sun", game_date: "2027-01-03" }, { id: "eve", game_date: "2026-12-31" }]),
       rsvps: ok([{ user_id: "u1", poll_option_id: "eve", response: "yes" }]),
     });
-    mockedCreateClient.mockReturnValue({ from } as unknown as SupabaseClient);
+    use({ from } as unknown as SupabaseClient);
     mockedReachable.mockResolvedValue(["u1", "u2"]);
     mockedSend.mockResolvedValue({ sent: 1, errors: [] });
 
-    await sendGameWeekendReminders(new Date(Date.UTC(2026, 11, 28, 8, 0)));
+    await sendGameWeekendReminders(sb, new Date(Date.UTC(2026, 11, 28, 8, 0)));
 
     expect(mockedSend).toHaveBeenCalledWith(
       ["u2"],
@@ -185,11 +186,11 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
       poll_options: ok([{ id: "opt-dec31", game_date: "2027-12-31" }]),
       rsvps: ok([]),
     });
-    mockedCreateClient.mockReturnValue({ from } as unknown as SupabaseClient);
+    use({ from } as unknown as SupabaseClient);
     mockedReachable.mockResolvedValue(["u1"]);
     mockedClaim.mockResolvedValue({ status: "duplicate" });
 
-    const result = await sendGameWeekendReminders(monday);
+    const result = await sendGameWeekendReminders(sb, monday);
     expect(result).toMatchObject({ skipped: true, reason: expect.stringContaining("already sent") });
     expect(mockedSend).not.toHaveBeenCalled();
   });

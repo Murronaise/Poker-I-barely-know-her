@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { formatStartTime } from "@/lib/format";
-import Link from "@/lib/groups/nav";
+import Link, { useAddress } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
@@ -114,9 +114,9 @@ function HeroCard({
 }
 
 /** Subscribe to the calendar feed (F6). Plain <a>: it's a feed, not a page. */
-const calendarLink = (
+const CalendarLink = () => (
   <a
-    href="/api/calendar.ics"
+    href={useAddress("/api/calendar.ics")}
     target="_blank"
     rel="noopener noreferrer"
     className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-bold text-white/70 transition-colors hover:text-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
@@ -162,7 +162,7 @@ function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }
       href={`/games/poll?date=${next.dateIso}`}
       cta={cta}
       ctaStyle={next.myVote === "yes" || next.myVote === "no" ? "quiet" : "go"}
-      footer={calendarLink}
+      footer={<CalendarLink />}
     />
   );
 }
@@ -189,7 +189,7 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
       href="/games/poll"
       cta={next.voted ? "See the votes" : "Pick your nights"}
       ctaStyle={next.voted ? "quiet" : "go"}
-      footer={calendarLink}
+      footer={<CalendarLink />}
     />
   );
 }
@@ -263,7 +263,7 @@ export default function HomeHero({
         href="/games/poll"
         cta="Open polls"
         ctaStyle="quiet"
-        footer={calendarLink}
+        footer={<CalendarLink />}
       />
     );
   }

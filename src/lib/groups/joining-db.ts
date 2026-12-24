@@ -206,7 +206,8 @@ export async function removeClosedGroups(now = new Date()): Promise<number> {
   const { data: due, error } = await sb.from("groups").select("id").neq("id", GROUP_ONE).lte("closes_at", now.toISOString());
   if (error) throw error;
   let gone = 0;
-  for (const { id } of due) {
+  let stuckOn: unknown = null;
+  for (const { id } of due) try {
     const group = createGroupClient(id);
     for (;;) {
       const { data: photos, error: unread } = await group.from("game_photos").select("id, storage_path").limit(100);
@@ -220,8 +221,13 @@ export async function removeClosedGroups(now = new Date()): Promise<number> {
     const { data: removed, error: failedTo } = await sb.rpc("remove_closed_group", { p_group: id });
     if (failedTo) throw failedTo;
     if (removed) gone++;
+  } catch (err) {
+    // The next one still goes. This one's tried again tomorrow.
+    console.error(`[closed-groups] ${id} is still here`, err);
+    stuckOn = err;
   }
   if (gone > 0) peopleChanged();
+  if (stuckOn) throw stuckOn;
   return gone;
 }
 

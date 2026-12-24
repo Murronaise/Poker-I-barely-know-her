@@ -19,6 +19,9 @@ const FOR_THE_WHOLE_APP = [
   "app/api/account/delete/route.ts",
   "app/api/admin/answers/route.ts", // walled, but for making a login in Toby's group
   "app/api/client-error/route.ts",
+  // The timers' keys are the app's. What they set off is done a group at a time.
+  "app/api/cron/blind-alerts/route.ts",
+  "app/api/cron/drop-outs/route.ts",
   "app/api/cron/visit-cleanup/route.ts",
   "app/api/cron/weekly-backup/route.ts",
   "app/api/feedback/route.ts",
@@ -31,6 +34,9 @@ const FOR_THE_WHOLE_APP = [
   "lib/admin-alert.ts",
   "lib/auth.ts",
   "lib/cron-run.ts",
+  "lib/groups/alerts.ts", // whether somebody's in more than one
+  "lib/groups/calendar-link.ts", // the address says whose it is
+  "lib/groups/every.ts", // the list of groups, for the timed jobs
   "lib/groups/joining-db.ts", // before you're in a group, and which ones you're in
   "lib/groups/page.ts",
   "lib/groups/roles.ts",
@@ -45,21 +51,13 @@ const FOR_THE_WHOLE_APP = [
 
 const NOT_MOVED_YET = [
   "app/api/admin/invites/route.ts",
-  "app/api/calendar.ics/route.ts",
-  "app/api/cron/blind-alerts/route.ts",
-  "app/api/cron/drop-outs/route.ts",
-  "app/api/cron/poll-housekeeping/route.ts",
-  "app/api/cron/quarterly-wrap/route.ts",
-  "app/api/cron/settlement-reminders/route.ts",
   "app/api/invites/use/route.ts",
   "app/api/signup/check-existing-player/route.ts",
   "app/tv/[code]/page.tsx",
   "lib/delete-account.ts",
-  "lib/game-day-reminders.ts",
   "lib/invite-page-data.ts",
   "lib/live-games-db.ts",
   "lib/poll-og-data.ts",
-  "lib/rsvp-reminders.ts",
 ];
 
 /** These still show Toby's group whichever address they're opened at. */
@@ -68,9 +66,6 @@ const ONLY_GROUP_ONE = [
   // Only his group can answer for somebody with no login: names can only be used once across the app.
   "app/api/admin/answers/route.ts",
   "app/api/admin/invites/route.ts",
-  "app/api/calendar.ics/route.ts",
-  "app/api/cron/poll-housekeeping/route.ts",
-  "app/api/cron/settlement-reminders/route.ts",
   "app/in/[code]/page.tsx",
   "lib/invite-page-data.ts",
   // What it is unless it's told another.
@@ -114,7 +109,7 @@ const SHORT_ADDRESSES = [
 const ASK_ON_THE_PHONE = ["app/account/page.tsx", "app/games/[id]/page.tsx", "app/games/[id]/watch/page.tsx"];
 
 /** What Toby's group has that isn't its own: the card store, the owner, today's way of being a co-host, and being open to look at. */
-const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/group/close/View.tsx", "app/admin/people/View.tsx", "app/admin/group/View.tsx", "app/admin/visits/page.tsx", "app/api/admin/group-settings/route.ts", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
+const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/group/close/View.tsx", "app/admin/people/View.tsx", "app/admin/group/View.tsx", "app/admin/visits/page.tsx", "app/api/admin/group-settings/route.ts", "app/api/cron/settlement-reminders/route.ts", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts", "app/rsvp/[token]/page.tsx"];
 
 const src = join(__dirname, "../..");
 const files = (readdirSync(src, { recursive: true }) as string[])

@@ -1,4 +1,5 @@
-// Daily poll-housekeeping cron.
+// Daily poll-housekeeping cron. Everything below is done once for each group,
+// with its own rules and only its own people (src/lib/groups/every.ts).
 //
 // Auto-confirm (year-round calendar poll): every calendar date that is
 // within the next N days (UK date, today included) and has at least
@@ -50,7 +51,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { loadAutoConfirmSettingsStatus } from "@/lib/auto-confirm-settings";
 import { sendGameWeekendReminders } from "@/lib/rsvp-reminders";
@@ -58,9 +59,8 @@ import { sendGameDayReminders } from "@/lib/game-day-reminders";
 import { confirmDate, type ConfirmDateResult } from "@/lib/game-confirm";
 import { catchUpDropOuts } from "@/lib/drop-outs";
 import { addDaysIso, selectAutoConfirmDates } from "@/lib/auto-confirm";
-import { withGroup } from "@/lib/groups/now";
-import { GROUP_ONE } from "@/lib/groups/wall";
-import { topUpCalendars, type TopUpResult } from "@/lib/calendar-top-up";
+import { forEachGroup, forTheOwner, howItWent } from "@/lib/groups/every";
+import { topUpCalendars } from "@/lib/calendar-top-up";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
@@ -73,10 +73,10 @@ const JOB_NAME = "poll-housekeeping";
 
 // Auto-confirm calendar dates that reached quorum within the configured window.
 // Never changes any poll's status. Never throws.
-async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
+async function runAutoConfirm(sb: SupabaseClient, dryRun: boolean, now: Date = new Date()) {
   const today = todayIsoLondon(now);
   // Admin-tunable (Admin > Auto-confirm); 4 votes / 7 days until it's been changed.
-  const { settings, available } = await loadAutoConfirmSettingsStatus(createSupabaseServiceClient());
+  const { settings, available } = await loadAutoConfirmSettingsStatus(sb);
   const { quorum: threshold, windowDays } = settings;
   const cutoff = addDaysIso(today, windowDays);
   const out = {
@@ -94,8 +94,6 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
     return out;
   }
   try {
-    const sb = createSupabaseServiceClient();
-
     // The yearly poll(s) covering the window (it can cross New Year).
     // One night per weekend: look at whole Thu-Mon weekends, including the
     // days just before today and just after the window, so a night that is
@@ -171,9 +169,9 @@ async function runAutoConfirm(dryRun: boolean, now: Date = new Date()) {
 
 // Game-weekend push reminders ride along on this daily cron. Runs AFTER
 // auto-confirm and never throws, so a push failure can't affect it.
-async function runReminders() {
+async function runReminders(sb: SupabaseClient) {
   try {
-    return await sendGameWeekendReminders();
+    return await sendGameWeekendReminders(sb);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[poll-housekeeping] game-weekend reminders failed", err);
@@ -181,9 +179,9 @@ async function runReminders() {
   }
 }
 
-async function runGameDay() {
+async function runGameDay(sb: SupabaseClient) {
   try {
-    return await sendGameDayReminders();
+    return await sendGameDayReminders(sb);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[poll-housekeeping] game-day reminder failed", err);
@@ -191,10 +189,8 @@ async function runGameDay() {
   }
 }
 
-async function runUnfinished() {
+async function runUnfinished(sb: SupabaseClient) {
   try {
-    const sb = tryCreateServiceClient();
-    if (!sb) throw new Error("no database access");
     return await remindUnfinishedGames(sb);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -203,27 +199,17 @@ async function runUnfinished() {
   }
 }
 
-async function runCalendarTopUp(): Promise<TopUpResult> {
-  const sb = tryCreateServiceClient();
-  if (!sb) return { added: [], error: "no database access" };
-  return withGroup(GROUP_ONE, () => topUpCalendars(sb, todayIsoLondon()));
-}
-
-async function runDropOuts(): Promise<{ error?: string }> {
-  const sb = tryCreateServiceClient();
-  return sb ? catchUpDropOuts(sb) : { error: "no database access" };
-}
-
-async function runAll() {
-  const calendar = await runCalendarTopUp();
+/** Everything for one group. `sb` can only see that group. */
+async function runAll(sb: SupabaseClient) {
+  const calendar = await topUpCalendars(sb, todayIsoLondon());
   // Before the reminders, so a freshly confirmed date doesn't also get a
   // "get your votes in" nudge.
-  const autoConfirm = await runAutoConfirm(false);
-  const reminders = await runReminders();
-  const gameDay = await runGameDay();
-  const unfinished = await runUnfinished();
+  const autoConfirm = await runAutoConfirm(sb, false);
+  const reminders = await runReminders(sb);
+  const gameDay = await runGameDay(sb);
+  const unfinished = await runUnfinished(sb);
   // After "Poker tonight", which asks the maybes as well, so nobody's asked twice.
-  const dropOuts = await runDropOuts();
+  const dropOuts = await catchUpDropOuts(sb);
   return { calendar, autoConfirm, reminders, gameDay, unfinished, dropOuts };
 }
 
@@ -242,17 +228,17 @@ async function handle(req: NextRequest) {
   const dryRun = isDryRun(req);
   try {
     if (dryRun) {
-      const autoConfirm = await runAutoConfirm(true);
-      return NextResponse.json({ ok: true, dryRun: true, summary: { autoConfirm } });
+      const tried = await forEachGroup(async (sb) => ({ autoConfirm: await runAutoConfirm(sb, true) }));
+      return NextResponse.json({ ok: tried.every((t) => !t.error), dryRun: true, ...forTheOwner(tried) });
     }
-    const summary = await runAll();
+    const done = await forEachGroup(runAll);
     // It may have added nights or locked one in.
     revalidateTag(NEXT_GAME_TAG, { expire: 0 });
-    const outcome = housekeepingOutcome(summary);
+    const outcome = howItWent(done, housekeepingOutcome);
     const sb = tryCreateServiceClient();
     if (sb) await recordCronRun(sb, JOB_NAME, outcome);
     if (!outcome.ok) await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${outcome.error}`);
-    return NextResponse.json({ ok: outcome.ok, summary });
+    return NextResponse.json({ ok: outcome.ok, ...forTheOwner(done) });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[${JOB_NAME}] failed`, err);

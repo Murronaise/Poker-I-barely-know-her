@@ -1,6 +1,7 @@
 // Quarterly "Season Wrap" push cron (backlog F10's wrap half). Reuses
 // Awards Night's scoring (src/lib/awards.ts's computeQuarterAwards), scoped
-// to a quarter instead of a year.
+// to a quarter instead of a year. Each group has its own champion, and only its
+// own people hear about it (src/lib/groups/every.ts).
 //
 // Runs daily (vercel.json) — there is no "every 1 Jan/Apr/Jul/Oct" cron
 // schedule, so the route itself decides whether today is worth acting on
@@ -29,7 +30,8 @@
 // without sending anything, recording any send, or updating cron_runs.
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { forEachGroup, forTheOwner, howItWent } from "@/lib/groups/every";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { fetchAliasMapOrThrow } from "@/lib/aliases-db";
@@ -45,13 +47,12 @@ export const dynamic = "force-dynamic";
 
 const JOB_NAME = "quarterly-wrap";
 
-async function runWrap({ dryRun, now }: { dryRun: boolean; now: Date }) {
+async function runWrap(sb: SupabaseClient, { dryRun, now }: { dryRun: boolean; now: Date }) {
   const season = quarterToWrapToday(now);
   if (!season) {
     return { ok: true, dryRun, sent: false, reason: "no quarter boundary today" };
   }
 
-  const sb = createSupabaseServiceClient();
   // forceRefresh: same reasoning as settlement-reminders — a warm server
   // instance's module-level cache must not drive a once-a-quarter send off
   // stale data.
@@ -119,18 +120,25 @@ async function runWrap({ dryRun, now }: { dryRun: boolean; now: Date }) {
   };
 }
 
+/** Some phones not getting it isn't the job failing. Nobody getting it is. */
+const wrapOutcome = (r: { ok: boolean; sent: boolean; error?: string; errors?: string[] }) =>
+  r.ok || r.sent ? { ok: true } : { ok: false, error: r.error ?? r.errors?.join(", ") ?? "failed" };
+
 async function handle(req: NextRequest) {
   const auth = requireCronAuth(req);
   if (auth) return auth;
   const dryRunParam = req.nextUrl.searchParams.get("dryRun");
   const dryRun = dryRunParam === "1" || dryRunParam === "true";
   try {
-    const summary = await runWrap({ dryRun, now: new Date() });
+    const now = new Date();
+    const done = await forEachGroup((sb) => runWrap(sb, { dryRun, now }), { now });
+    const outcome = howItWent(done, wrapOutcome);
     if (!dryRun) {
       const sb = tryCreateServiceClient();
-      if (sb) await recordCronRun(sb, JOB_NAME, { ok: summary.ok !== false });
+      if (sb) await recordCronRun(sb, JOB_NAME, outcome);
+      if (!outcome.ok) await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${outcome.error}`);
     }
-    return NextResponse.json(summary);
+    return NextResponse.json({ ok: outcome.ok, ...forTheOwner(done) });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[quarterly-wrap] failed", err);

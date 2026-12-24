@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/live-games-active", () => ({ fetchLeftoverLiveGames: mocks.leftovers }));
 vi.mock("@/lib/push-sends", () => ({ claimPushSend: mocks.claim, releasePushSend: mocks.release }));
-vi.mock("@/lib/admin-alert", () => ({ alertAdmins: mocks.alert }));
+vi.mock("@/lib/admin-alert", () => ({ alertHosts: mocks.alert }));
 
 import { needsEnding, remindUnfinishedGames } from "./unfinished-games";
 
@@ -43,7 +43,7 @@ describe("remindUnfinishedGames", () => {
     mocks.leftovers.mockResolvedValue([game("abc", "2026-12-20T01:40:00Z")]);
     const out = await remindUnfinishedGames(sb, now);
     expect(out).toMatchObject({ games: ["abc"], sent: 1, errors: [] });
-    expect(mocks.alert.mock.calls[0][2]).toBe("/games/abc");
+    expect(mocks.alert.mock.calls[0][3]).toBe("/games/abc");
   });
 
   it("only says it once", async () => {

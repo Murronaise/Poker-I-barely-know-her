@@ -16,6 +16,11 @@ export default function Link({ href, ...rest }: ComponentProps<typeof NextLink>)
   return <NextLink href={to} {...rest} />;
 }
 
+/** For something that isn't a page, like the calendar: a plain <a> to it, in the group you're in. */
+export function useAddress(href: string): string {
+  return inGroup(useGroupOf(useNextPathname() ?? "/"), href);
+}
+
 export function useRouter() {
   const router = useNextRouter();
   const code = useGroupOf(useNextPathname() ?? "/");

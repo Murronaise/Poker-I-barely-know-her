@@ -1,5 +1,8 @@
 // Weekly settlement-reminder cron (vercel.json: Mondays 10:00 UTC).
 //
+// Done once for each group: who owes whom in that group, told only to them
+// (src/lib/groups/every.ts). Somebody who owes in two gets one from each.
+//
 // What it does: walks the running ledger (every game vs game_settlements,
 // see src/lib/ledger.ts) and, for every player who still owes the admin
 // money from a game more than REMINDER_AFTER_DAYS old, sends a push
@@ -22,7 +25,8 @@
 // so a manual re-run, or a future switch to a daily schedule, can't spam.
 //
 // Optional extra: if REMINDER_WEBHOOK_URL is set, the old admin summary
-// (who owes / who is owed) is also posted there (Discord / Slack shape).
+// (who owes / who is owed) is also posted there (Discord / Slack shape). Only
+// for Toby's group: it's his, and other groups' money is their own.
 //
 // Auth: same model as poll-housekeeping — `Authorization: Bearer
 // <CRON_SECRET>` only (no `?token=`). Add `?dryRun=1` to see who would be reminded
@@ -30,14 +34,13 @@
 //
 // Env vars:
 //   * CRON_SECRET                    — required
-//   * SUPABASE_SERVICE_ROLE_KEY      — required (service client)
 //   * REMINDER_AFTER_DAYS            — optional, default 7
 //   * REMINDER_WEBHOOK_URL           — optional extra webhook
 //   * REMINDER_MAX_PLAYERS           — optional cap for the webhook message
 
 import { bankerHere } from "@/lib/groups/settings";
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireCronAuth } from "@/lib/cron-auth";
 import { ledgersByBanker, loadAllSettlements, type BankerLedger, type LedgerEntry } from "@/lib/ledger";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
@@ -51,7 +54,7 @@ import {
   releasePushSend,
   resolvePlayerUserIds,
 } from "@/lib/push-sends";
-import { withGroup } from "@/lib/groups/now";
+import { forEachGroup, forTheOwner, howItWent } from "@/lib/groups/every";
 import { GROUP_ONE } from "@/lib/groups/wall";
 import { recordCronRun, tryCreateServiceClient } from "@/lib/cron-run";
 import { alertAdmins } from "@/lib/admin-alert";
@@ -110,13 +113,12 @@ function oldestOf(sessions: DatedSession[]): (DatedSession & { ts: number }) | n
 
 const isNow = (banker: string) => banker.toLowerCase() === bankerHere().toLowerCase();
 
-async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
+async function runReminder(sb: SupabaseClient, groupId: string, { dryRun, now }: { dryRun: boolean; now: Date }) {
   const reminderAfterDays = readNonNegative(process.env.REMINDER_AFTER_DAYS, 7);
   const thresholdMs = reminderAfterDays * DAY_MS;
   const nowMs = now.getTime();
   const week = isoWeekKey(now);
 
-  const sb = createSupabaseServiceClient();
   const [settlements, games] = await Promise.all([
     loadAllSettlements(sb, { throwOnError: true }),
     // Strict: if the games or deleted-games read fails, abort the run (the
@@ -265,6 +267,8 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
 
   const webhook = dryRun
     ? { skipped: true, reason: "dry run" }
+    : groupId !== GROUP_ONE
+    ? { skipped: true, reason: "not Toby's group" }
     : await postWebhookSummary(ledgers, nowMs, thresholdMs, reminderAfterDays);
 
   return {
@@ -345,14 +349,15 @@ async function handle(req: NextRequest) {
   const dryRunParam = req.nextUrl.searchParams.get("dryRun");
   const dryRun = dryRunParam === "1" || dryRunParam === "true";
   try {
-    const summary = await withGroup(GROUP_ONE, () => runReminder({ dryRun, now: new Date() }));
+    const now = new Date();
+    const done = await forEachGroup((sb, groupId) => runReminder(sb, groupId, { dryRun, now }), { now });
+    const outcome = howItWent(done, settlementOutcome);
     if (!dryRun) {
-      const outcome = settlementOutcome(summary);
       const sb = tryCreateServiceClient();
       if (sb) await recordCronRun(sb, JOB_NAME, outcome);
       if (!outcome.ok) await alertAdmins("Scheduled job failed", `${JOB_NAME}: ${outcome.error}`);
     }
-    return NextResponse.json(summary);
+    return NextResponse.json({ ok: outcome.ok, ...forTheOwner(done) });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[settlement-reminders] failed", err);

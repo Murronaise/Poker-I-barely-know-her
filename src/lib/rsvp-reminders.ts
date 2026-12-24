@@ -15,9 +15,10 @@
 //
 // All date maths uses UTC calendar parts so the server's TZ can't shift days.
 
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendPushToUsers } from "@/lib/push";
-import { upcomingFirstAndLastWeekends } from "@/lib/polls";
+import { settingsHere } from "@/lib/groups/settings";
+import { upcomingFirstAndLastWeekends, upcomingWeekends } from "@/lib/polls";
 import {
   claimPushSend,
   fetchPushSendRefs,
@@ -25,7 +26,7 @@ import {
   releasePushSend,
 } from "@/lib/push-sends";
 import { selectWeekendReminderRecipients } from "@/lib/reminder-recipients";
-import { alertAdmins } from "@/lib/admin-alert";
+import { alertHosts } from "@/lib/admin-alert";
 
 export type GameWeekendReminderResult =
   | { skipped: true; reason: string; target?: string }
@@ -67,6 +68,7 @@ function formatNights(firstIso: string, lastIso: string): string {
 }
 
 export async function sendGameWeekendReminders(
+  sb: SupabaseClient,
   now: Date = new Date(),
 ): Promise<GameWeekendReminderResult> {
   const todayIso = isoDate(now);
@@ -82,7 +84,9 @@ export async function sendGameWeekendReminders(
   // every Monday leading up to it. upcomingFirstAndLastWeekends works on
   // local calendar parts; its Friday is rebuilt into this file's own UTC
   // date maths immediately below so the rest of the function is unaffected.
-  const slot = upcomingFirstAndLastWeekends(now, 1)[0];
+  // A group that plays every week is asked about this one.
+  const { weeks, days } = settingsHere();
+  const slot = (weeks === "every" ? upcomingWeekends : upcomingFirstAndLastWeekends)(now, 1)[0];
   if (!slot) {
     return { skipped: true, reason: "no upcoming first/last weekend found", target: todayIso };
   }
@@ -91,12 +95,12 @@ export async function sendGameWeekendReminders(
 
   // Thu to Mon. Thursday is only a night before a bank holiday Friday, and
   // Monday is for bank-holiday weekends.
-  const weekendDates = [-1, 0, 1, 2, 3].map((i) =>
+  // One that plays on a Tuesday or Wednesday has them too, as on Polls (playable-weekends.ts).
+  const midweek = days.includes(2) || days.includes(3);
+  const weekendDates = (midweek ? [-3, -2, -1, 0, 1, 2, 3] : [-1, 0, 1, 2, 3]).map((i) =>
     utcDate(friday.getUTCFullYear(), friday.getUTCMonth(), friday.getUTCDate() + i),
   );
   const weekendIsos = weekendDates.map(isoDate);
-
-  const sb = createSupabaseServiceClient();
 
   // ---- Already locked in? --------------------------------------------------
   // Fails open: if push_sends can't be read (e.g. migration not applied yet)
@@ -161,7 +165,8 @@ export async function sendGameWeekendReminders(
   const whatsappClaim = await claimPushSend(sb, "whatsapp-reminder-nudge", `${todayIso}:${fridayIso}`);
   if (whatsappClaim.status === "claimed") {
     try {
-      await alertAdmins(
+      await alertHosts(
+        sb,
         "Post the voting reminder on WhatsApp",
         `${when}. Don't forget to nudge the group chat too.`,
       );
@@ -216,7 +221,7 @@ export async function sendGameWeekendReminders(
   const errors: string[] = [];
   try {
     const res = await sendPushToUsers(recipients, {
-      title: "Poker weekend coming up",
+      title: midweek ? "Poker nights coming up" : "Poker weekend coming up",
       body,
       url: "/",
       webUrl: `/games/poll?date=${fridayIso}`,

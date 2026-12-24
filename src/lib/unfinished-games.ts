@@ -6,7 +6,7 @@
 // released again if nothing could be delivered. Test games are never mentioned.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { alertAdmins } from "@/lib/admin-alert";
+import { alertHosts } from "@/lib/admin-alert";
 import { fetchLeftoverLiveGames, type LeftoverLiveGame } from "@/lib/live-games-active";
 import { claimPushSend, releasePushSend } from "@/lib/push-sends";
 
@@ -37,7 +37,8 @@ export async function remindUnfinishedGames(sb: SupabaseClient, now: Date = new 
       out.errors.push(`claim: ${claim.error}`);
       continue;
     }
-    const result = await alertAdmins(
+    const result = await alertHosts(
+      sb,
       "The last game isn't finished",
       "Put in what everyone finished with and end it, so the results count.",
       `/games/${encodeURIComponent(game.id)}`,

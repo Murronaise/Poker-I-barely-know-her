@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { checkBlindAlerts } from "@/lib/blind-alerts";
+import { forEachGroup, groupsWaiting } from "@/lib/groups/every";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,10 @@ export async function POST(req: NextRequest) {
     if (error) throw new Error(`checking the key: ${error.message}`);
     if (right !== true) return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
 
-    const { told, errors } = await checkBlindAlerts(sb);
+    // Each in its own group, for the money it plays with and the link.
+    const done = await forEachGroup((group) => checkBlindAlerts(group), { only: await groupsWaiting("blinds") });
+    const errors = done.flatMap((d) => (d.error ? [d.error] : d.result!.errors));
+    const told = done.reduce((n, d) => n + (d.result?.told ?? 0), 0);
     if (errors.length > 0) console.error("[blind-alerts] some didn't go:", errors.join("; "));
     return NextResponse.json({ ok: errors.length === 0, told });
   } catch (err) {

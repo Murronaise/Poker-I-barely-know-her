@@ -18,6 +18,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendWebPushToUsers } from "@/lib/web-push";
+import { alertFrom } from "@/lib/groups/alerts";
 import { optedOutUserIds } from "@/lib/notification-prefs";
 import { reachablePushUserIds } from "@/lib/push-sends";
 import type { NotificationType } from "@/lib/notification-types";
@@ -245,8 +246,9 @@ async function sendExpoPush(
 
   // ---- Load tokens ---------------------------------------------------------
   let tokens: string[] = [];
+  const owner = new Map<string, string>();
   try {
-    let query = sb.from("push_tokens").select("token");
+    let query = sb.from("push_tokens").select("token, user_id");
     if (userIds !== "all") {
       query = query.in("user_id", Array.from(new Set(userIds)));
     }
@@ -255,9 +257,8 @@ async function sendExpoPush(
       result.errors.push(`push: loading tokens failed: ${error.message}`);
       return result;
     }
-    tokens = Array.from(
-      new Set(((data ?? []) as { token: string }[]).map((r) => r.token)),
-    );
+    for (const r of (data ?? []) as { token: string; user_id: string }[]) owner.set(r.token, r.user_id);
+    tokens = [...owner.keys()];
   } catch (err) {
     result.errors.push(`push: loading tokens failed: ${errorMessage(err)}`);
     return result;
@@ -267,13 +268,14 @@ async function sendExpoPush(
 
   // ---- Send in chunks ------------------------------------------------------
   const url = message.url ?? "/";
+  const { titleFor } = await alertFrom(sb, [...owner.values()], message);
   const deadTokens: string[] = [];
 
   for (let i = 0; i < tokens.length; i += CHUNK_SIZE) {
     const chunk = tokens.slice(i, i + CHUNK_SIZE);
     const messages: ExpoMessage[] = chunk.map((to) => ({
       to,
-      title: message.title,
+      title: titleFor(owner.get(to)!),
       body: message.body,
       data: { url },
       sound: "default",

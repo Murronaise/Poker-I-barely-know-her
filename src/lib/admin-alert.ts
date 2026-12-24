@@ -7,6 +7,7 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendWebPushToUsers } from "@/lib/web-push";
 import type { PushResult } from "@/lib/push";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Every account currently flagged `is_admin = true`, as auth user ids. */
 export async function resolveAdminUserIds(): Promise<string[]> {
@@ -21,7 +22,22 @@ export async function resolveAdminUserIds(): Promise<string[]> {
     .filter((id): id is string => Boolean(id));
 }
 
+/** The same, but to the hosts of the group `sb` is kept to, about that group. Never throws. */
+export async function alertHosts(sb: SupabaseClient, title: string, body: string, webUrl = "/admin"): Promise<PushResult> {
+  try {
+    const { data, error } = await sb.from("users").select("user_id").eq("is_admin", true);
+    if (error) throw new Error(`finding the hosts: ${error.message}`);
+    const hosts = (data as { user_id: string | null }[]).flatMap((h) => (h.user_id ? [h.user_id] : []));
+    return await sendWebPushToUsers(hosts, { title, body, webUrl }, sb);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[admin-alert] telling the hosts failed:", message);
+    return { sent: 0, errors: [message] };
+  }
+}
+
 /**
+ * For the app itself going wrong. Something about a group is alertHosts().
  * Push a short alert to every admin's subscribed devices. Never throws — a
  * failed alert must not block the error response it's reported alongside.
  */

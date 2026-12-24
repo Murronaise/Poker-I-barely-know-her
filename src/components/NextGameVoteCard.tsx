@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatStartTime } from "@/lib/format";
-import Link, { useRouter } from "@/lib/groups/nav";
+import Link, { useAddress, useRouter } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
@@ -86,6 +86,7 @@ export default function NextGameVoteCard(props: Props) {
 }
 
 function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, className = "" }: Props) {
+  const calendar = useAddress("/api/calendar.ics");
   const router = useRouter();
   const { user } = useSignedInUserCtx();
   const { loading, next, reload } = useNextGame(playedThrough);
@@ -290,7 +291,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
         </Link>
         {calendarFeed && (
           <a
-            href="/api/calendar.ics"
+            href={calendar}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-white/75 transition-colors hover:text-[#39FF14]"
