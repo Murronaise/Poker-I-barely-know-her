@@ -31,7 +31,7 @@ export default function AuthErrorTracker() {
       { duration: 8000, id: "auth-error-toast" },
     );
     // So it isn't said again if they reload.
-    router.replace(window.location.pathname);
+    router.replace(window.location.pathname.replace(/^\/+/, "/"));
   }, [searchParams, router]);
 
   return null;

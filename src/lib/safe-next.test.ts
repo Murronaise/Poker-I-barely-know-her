@@ -20,6 +20,11 @@ describe("safeNext", () => {
     expect(out.startsWith("/")).toBe(true);
     expect(out.startsWith("//")).toBe(false);
   });
+  it("rejects addresses that turn into another site once they're tidied up", () => {
+    for (const raw of ["/.//evil.com", "/x/..//evil.com", "/%2e//evil.com", "/././/evil.com/a?b=c"]) {
+      expect(safeNext(raw)).toBe("/");
+    }
+  });
   it("rejects login/signup loops", () => {
     expect(safeNext("/login?next=/")).toBe("/");
   });

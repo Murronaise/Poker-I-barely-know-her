@@ -47,7 +47,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Live table", adminOnly: true, text: "On a laptop, the list of events beside the live table no longer gets squashed out of sight." },
       { type: "improvement", category: "Live table", adminOnly: true, text: "If the signal drops as you end a night, it saves by itself when you're back, and the time you were cut off isn't added to the night." },
       { type: "fix", category: "Design", text: "Your phone's own calendars, lists and scroll bars now come out dark, to match the app." },
-      { type: "fix", category: "Reliability", text: "Nobody can make a link to the app that shows a message of their own as if it came from us." },
+      { type: "fix", category: "Reliability", text: "Nobody can make a login link to the app that shows their own message, or sends you to another website afterwards." },
       { type: "improvement", category: "Reliability", text: "When something doesn't work, the app says why in plain words. No more \"Failed to fetch\": if it's your signal, it says so." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
