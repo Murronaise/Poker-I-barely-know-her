@@ -50,6 +50,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Reliability", text: "Nobody can make a login link to the app that shows their own message, or sends you to another website afterwards." },
       { type: "improvement", category: "Reliability", text: "When something doesn't work, the app says why in plain words. No more \"Failed to fetch\": if it's your signal, it says so." },
       { type: "improvement", category: "Reliability", text: "If a page needs you to log in first, you're taken straight back to it afterwards." },
+      { type: "improvement", category: "Reliability", text: "If the app's updated while you've got it open, it fetches the new version by itself instead of breaking." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },
