@@ -14,7 +14,7 @@ export default function SessionCard({ memberSince, onLogout }: { memberSince: st
       <button
         type="button"
         onClick={onLogout}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-5 text-sm font-black uppercase tracking-widest text-red-400 transition-[background-color,box-shadow] hover:bg-red-500/25 hover:shadow-[0_0_18px_rgba(239,68,68,0.3)]"
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-5 text-[15px] font-black text-red-400 transition-[background-color,box-shadow] hover:bg-red-500/25 hover:shadow-[0_0_18px_rgba(239,68,68,0.3)]"
       >
         <LogOut size={16} aria-hidden="true" />
         Log out

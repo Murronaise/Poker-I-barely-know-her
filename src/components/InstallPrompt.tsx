@@ -107,7 +107,7 @@ if (typeof window !== "undefined") {
     deferredPrompt = null;
     emitPrompt();
     toast.success("Poker Tracker installed", {
-      description: "Open it from your home screen, then turn on notifications on your Account page.",
+      description: "Open it from your home screen, then turn on notifications on the Me page.",
     });
   });
 }
@@ -170,13 +170,13 @@ const IOS_SAFARI_STEPS: Step[] = [
   // Home Screen is behind View More in the share sheet.
   { icon: Menu, title: "Menu, then Share", hint: "☰ or ••• by the address bar" },
   { icon: SquarePlus, title: "Add to Home Screen", hint: "Tap View More first" },
-  { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
+  { icon: BellRing, title: "Open it from Home", hint: "Me → Notifications" },
 ];
 
 const IOS_BROWSER_STEPS: Step[] = [
   { icon: Share, title: "Tap Share", hint: "Address bar, or the ••• menu" },
   { icon: SquarePlus, title: "Add to Home Screen", hint: "View More if it's hidden" },
-  { icon: BellRing, title: "Open it from Home", hint: "Account → Notifications" },
+  { icon: BellRing, title: "Open it from Home", hint: "Me → Notifications" },
 ];
 
 const IOS_IN_APP_STEPS: Step[] = [

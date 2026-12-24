@@ -24,6 +24,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Polls", text: "Tap a night to see a chair for everyone who's in, and how many empty ones are left before there's a game." },
       { type: "improvement", category: "Live game", adminOnly: true, text: "When the chips don't add up, sharing out the gap fits on one screen: everyone or just the winners, with old and new results side by side." },
       { type: "improvement", category: "Live game", adminOnly: true, text: "Adding a player, putting the blinds up and fixing a mistake all read more simply, with bigger buttons." },
+      { type: "improvement", category: "Payments", text: "Owe for more than one night? The Me page has one button to pay the lot, instead of one for every night." },
+      { type: "fix", category: "Install", text: "The steps for getting the app and its alerts sent you to \"Account\". That page is called Me, and now they say so." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

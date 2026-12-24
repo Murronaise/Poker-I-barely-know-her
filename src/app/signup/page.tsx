@@ -262,7 +262,7 @@ export default function SignupPage() {
       backHref="/"
       backLabel="Back to Home"
       plaque={confirmationSent ? "Your key's in the post" : "New member"}
-      title={confirmationSent ? "Check your email" : "Create Account"}
+      title={confirmationSent ? "Check your email" : "Create your account"}
       subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and see your nights"}
       emblem={confirmationSent ? "mail" : "key"}
       slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
@@ -385,7 +385,7 @@ export default function SignupPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-            {loading ? "Creating Account..." : "Create Account"}
+            {loading ? "Creating it…" : "Create my account"}
           </button>
         </form>
       )}

@@ -81,13 +81,13 @@ export default function CollapsibleSection({
           {icon}
           {subtitle ? (
             <div className="min-w-0 text-left">
-              <h2 className="text-base md:text-lg font-black tracking-widest uppercase truncate">
+              <h2 className="text-lg font-black tracking-tight truncate">
                 {title}
               </h2>
               <div className="mt-1">{subtitle}</div>
             </div>
           ) : (
-            <h2 className="text-base md:text-lg font-black tracking-wider sm:tracking-widest uppercase text-left leading-tight">
+            <h2 className="text-lg font-black tracking-tight text-left leading-tight">
               {title}
             </h2>
           )}

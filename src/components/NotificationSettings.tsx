@@ -91,7 +91,7 @@ function NotificationTypeSwitches() {
 
   return (
     <div className="mt-6 pt-5 border-t border-white/10">
-      <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-1">What to notify me about</h3>
+      <h3 className="text-sm font-black text-white/60 mb-1">Alerts you get</h3>
       <p className="text-sm text-white/60 mb-4">Applies to all your devices.</p>
       {state.status === "loading" ? (
         <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
@@ -230,9 +230,9 @@ export default function NotificationSettings() {
   };
 
   const btn =
-    "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black uppercase text-sm py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+    "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
   const ghostBtn =
-    "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black uppercase text-sm py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+    "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
 
   return (
     <motion.section
@@ -248,9 +248,9 @@ export default function NotificationSettings() {
         ) : (
           <Bell size={18} className="text-[#39FF14]" />
         )}
-        <h2 className="text-lg font-black uppercase">Notifications</h2>
+        <h2 className="text-lg font-black tracking-tight">Notifications</h2>
         {status === "on" && (
-          <span className="ml-2 text-xs font-black uppercase tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
+          <span className="ml-2 text-sm font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
             On
           </span>
         )}

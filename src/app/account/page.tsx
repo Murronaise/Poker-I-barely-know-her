@@ -468,7 +468,7 @@ export default function AccountPage() {
                   />
                   <LockedTag />
                 </div>
-                <p id="account-email-hint" className={HINT}>Email cannot be changed</p>
+                <p id="account-email-hint" className={HINT}>You can&apos;t change your email</p>
               </div>
               )}
             </div>
@@ -496,13 +496,13 @@ export default function AccountPage() {
           >
             <FoilEdge tone="cyan" />
             <PanelHeading icon={<KeyRound size={15} className="text-cyan-300" aria-hidden="true" />} tone="cyan">
-              Change Password
+              Change your password
             </PanelHeading>
 
             <div className="space-y-4 flex-1">
               <div>
                 <label htmlFor="account-current-password" className={LABEL}>
-                  Current Password
+                  Current password
                 </label>
                 <input
                   id="account-current-password"
@@ -516,7 +516,7 @@ export default function AccountPage() {
               <div aria-hidden="true" className="h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.14)_0_4px,transparent_4px_8px)]" />
               <div>
                 <label htmlFor="account-new-password" className={LABEL}>
-                  New Password
+                  New password
                 </label>
                 <input
                   id="account-new-password"
@@ -529,7 +529,7 @@ export default function AccountPage() {
               </div>
               <div>
                 <label htmlFor="account-confirm-password" className={LABEL}>
-                  Confirm New Password
+                  New password again
                 </label>
                 <input
                   id="account-confirm-password"
@@ -559,10 +559,10 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={pwSaving}
-              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black uppercase tracking-widest text-sm py-3 rounded-xl shadow-[0_0_14px_rgba(34,211,238,0.12)] hover:shadow-[0_0_22px_rgba(34,211,238,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
+              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black text-base py-3 rounded-xl shadow-[0_0_14px_rgba(34,211,238,0.12)] hover:shadow-[0_0_22px_rgba(34,211,238,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
             >
               <Lock size={16} aria-hidden="true" />
-              {pwSaving ? "Updating..." : "Update Password"}
+              {pwSaving ? "Saving…" : "Change it"}
             </button>
           </form>
           )}
@@ -583,9 +583,8 @@ export default function AccountPage() {
           className="flex flex-col"
           noValidate
         >
-          <p className="text-xs text-white/60 mb-4">
-            Settlement rows show a tap-to-pay button for each handle you fill in.
-            Paste your username or the full link — we&apos;ll clean it up.
+          <p className="mb-4 text-[15px] leading-snug text-white/70">
+            Add your username or paste the whole link, and people get a button that pays you.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -595,7 +594,7 @@ export default function AccountPage() {
               <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#FF4F40]/60 to-transparent" />
               <div className="flex items-center gap-2 mb-2.5">
                 <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#FF4F40] to-[#14233C] border border-white/20" />
-                <label htmlFor="account-monzo-handle" className="text-xs font-black text-white/70 uppercase tracking-widest">
+                <label htmlFor="account-monzo-handle" className="text-sm font-bold text-white/85">
                   Monzo
                 </label>
               </div>
@@ -606,7 +605,7 @@ export default function AccountPage() {
                   type="text"
                   value={monzoHandle}
                   onChange={(e) => { setMonzoHandle(e.target.value); setPmError(""); }}
-                  placeholder="handle"
+                  placeholder="username"
                   maxLength={64}
                   autoComplete="off"
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
@@ -618,7 +617,7 @@ export default function AccountPage() {
               <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#3B9BFF]/60 to-transparent" />
               <div className="flex items-center gap-2 mb-2.5">
                 <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#0070E0] to-[#003087] border border-white/20" />
-                <label htmlFor="account-paypal-handle" className="text-xs font-black text-white/70 uppercase tracking-widest">
+                <label htmlFor="account-paypal-handle" className="text-sm font-bold text-white/85">
                   PayPal
                 </label>
               </div>
@@ -629,7 +628,7 @@ export default function AccountPage() {
                   type="text"
                   value={paypalHandle}
                   onChange={(e) => { setPaypalHandle(e.target.value); setPmError(""); }}
-                  placeholder="handle"
+                  placeholder="username"
                   maxLength={64}
                   autoComplete="off"
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
@@ -654,7 +653,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={pmSaving || profileFailed}
-            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black uppercase tracking-widest text-sm py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
+            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black text-base py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
           >
             <Save size={16} aria-hidden="true" />
             {pmSaving ? "Saving..." : "Save"}
@@ -684,7 +683,7 @@ export default function AccountPage() {
             <BookOpen className="text-cyan-300" size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-base md:text-lg font-black uppercase tracking-tight group-hover:text-[#39FF14] transition-colors">How it works</h2>
+            <h2 className="text-lg font-black tracking-tight group-hover:text-[#39FF14] transition-colors">How it works</h2>
             <p className="text-sm text-white/60">
               A plain-English guide to voting, the live table, settling up and the stats.
             </p>

@@ -7,8 +7,8 @@
 import { Lock } from "lucide-react";
 
 // --- Shared field styles ---------------------------------------------------
-export const LABEL = "block text-xs font-black text-white/65 uppercase mb-2 tracking-wider";
-export const HINT = "text-xs text-white/65 mt-2";
+export const LABEL = "block text-sm font-bold text-white/75 mb-2";
+export const HINT = "text-sm text-white/65 mt-2";
 export const LOCKED_INPUT =
   "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/65 cursor-not-allowed truncate";
 export const CYAN_INPUT =
@@ -61,7 +61,7 @@ export function PanelHeading({
       <span className={`inline-flex w-7 h-7 rounded-lg border items-center justify-center shrink-0 ${tile}`}>
         {icon}
       </span>
-      <h3 className="text-base font-black uppercase tracking-tight">{children}</h3>
+      <h3 className="text-lg font-black tracking-tight">{children}</h3>
     </div>
   );
 }

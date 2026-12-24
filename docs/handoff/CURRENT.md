@@ -55,6 +55,11 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
 - A count the host has answered leaves their list at once, and one failed refresh no longer empties it.
 - The seat draw is a round table on phones too. The live table's names and clock fit from 320 wide.
 - The yearly story has a points nights slide.
+- The watch page has a card for your own seat (`MySeat.tsx`), and on phones runs clock, seat, who's in, wire, side bets.
+- A night's page: jobs left first (`AfterGameChecklist`), a story with faces, private notes below the results.
+- Polls: a night's pop-up shows seats up to the number needed, and no longer offers a vote once the night's gone.
+- `ChipMismatchSheet` only shares out the gap now; its old "Who's wrong?" half was never opened since the count-up replaced it.
+- Me: one button pays everything you owe (the net), with the nights listed underneath. "Account" is "Me" wherever players read it.
 
 **Points nights, added since:** slips can be undone (take a stack back, not playing after all), "Should be done around", and
 `isPointsNightSaved` gives up after 6 seconds so a bad signal can't hold up a live game. Home, Games, Attendance, profiles and the

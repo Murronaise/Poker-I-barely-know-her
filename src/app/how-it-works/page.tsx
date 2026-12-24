@@ -182,7 +182,7 @@ export default function HowItWorksPage() {
                   "If the host has added Monzo or PayPal, a button opens the right payment with the amount filled in.",
                   "Owe for one night and owed for another? The host can settle just the difference.",
                   "The host ticks you off as Paid, and everyone can see who’s settled up.",
-                  "Your Account page adds up every night into one line.",
+                  "The Me page adds up every night into one line.",
                 ]}
               />
               <Go href="/account#balance">Check your balance</Go>

@@ -441,7 +441,7 @@ export default function NavBar() {
                           className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left"
                         >
                           <MessageSquarePlus size={14} />
-                          Send Feedback
+                          Send feedback
                         </button>
                         <div className="border-t border-white/10" />
                         <button
@@ -510,7 +510,7 @@ export default function NavBar() {
                         <span className="text-sm font-black text-white truncate">{displayName}</span>
                         {iAmAdmin && <Shield size={12} className="text-cyan-400/80 shrink-0" />}
                       </div>
-                      <span className="text-xs text-white/55 uppercase tracking-widest font-bold">Account</span>
+                      <span className="text-sm text-white/65 font-semibold">Me</span>
                     </div>
                   </Link>
                   <button
@@ -587,7 +587,7 @@ export default function NavBar() {
                   className="min-h-11 flex items-center gap-3 text-base font-bold tracking-widest uppercase rounded-md px-2 -mx-2 text-left text-white/70 hover:text-white hover:bg-white/5 transition-colors"
                 >
                   <MessageSquarePlus size={18} aria-hidden="true" className="shrink-0 opacity-80" />
-                  Send Feedback
+                  Send feedback
                 </button>
               )}
             </div>
