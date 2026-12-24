@@ -5,12 +5,9 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { formatMoneyPence } from "@/lib/money";
-import type { TournamentResult } from "@/lib/tournament";
+import { cupMoney, listNames, type TournamentResult } from "@/lib/tournament";
 
-const signed = (pence: number) => `${pence > 0 ? "+" : pence < 0 ? "-" : ""}${formatMoneyPence(Math.abs(pence))}`;
-
-const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+const signed = (pence: number) => `${pence > 0 ? "+" : pence < 0 ? "−" : ""}${cupMoney(Math.abs(pence))}`;
 
 export default function TournamentWinner({ results, children }: { results: TournamentResult[]; children?: ReactNode }) {
   const winners = results.filter((r) => r.place === 1);
@@ -24,12 +21,12 @@ export default function TournamentWinner({ results, children }: { results: Tourn
       <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-0 w-[36rem] max-w-none -translate-x-1/2" />
       <div className="relative px-3 pt-5 text-center [text-shadow:0_2px_10px_#000]">
         <h1 className="text-balance text-3xl font-black leading-tight tracking-tight">
-          {alone ? `${top.name} wins it` : `${list(winners.map((w) => w.name))} share it`}
+          {alone ? `${top.name} wins it` : `${listNames(winners.map((w) => w.name))} share it`}
         </h1>
         <p className="mt-0.5 font-bold text-[#f0cd7a]">
           {alone
-            ? `${formatMoneyPence(won)} in all${top.knockOuts > 0 ? `, with ${top.knockOuts} knock-out${top.knockOuts === 1 ? "" : "s"}` : ""}`
-            : `${formatMoneyPence(top.prizePence)} each from the prizes`}
+            ? `${cupMoney(won)} in all${top.knockOuts > 0 ? `, with ${top.knockOuts} knock-out${top.knockOuts === 1 ? "" : "s"}` : ""}`
+            : `${cupMoney(top.prizePence)} each from the prizes`}
         </p>
       </div>
       {alone ? (
@@ -62,7 +59,7 @@ export default function TournamentWinner({ results, children }: { results: Tourn
               <tr key={r.name} className="flex min-h-9 items-center gap-2 border-t border-white/10 text-right">
                 <td className={`w-7 text-left font-bold ${r.place <= 3 ? "text-[#f0cd7a]" : "text-white/70"}`}>{r.place}</td>
                 <td className="min-w-0 flex-1 truncate text-left font-semibold">{r.name}</td>
-                <td className="w-[4.6rem] text-white/85">{formatMoneyPence(r.prizePence + r.bountyPence)}</td>
+                <td className="w-[4.6rem] text-white/85">{cupMoney(r.prizePence + r.bountyPence)}</td>
                 <td className={`w-[5.6rem] font-extrabold ${net > 0 ? "text-[#39FF14]" : net < 0 ? "text-red-400" : "text-white/70"}`}>{signed(net)}</td>
               </tr>
             );

@@ -64,3 +64,22 @@ describe("points nights on the boards", () => {
     for (const slug of Object.keys(before)) if (slug !== "the-league" && slug !== "the-grinder") expect(after[slug]).toEqual(before[slug]);
   });
 });
+
+describe("tournament nights on the boards", () => {
+  // Bob went out 3rd but took three bounties, so he made more than Ann in 2nd.
+  const cup = (id: string, order: string[]): HistoricalGame => ({
+    ...night(id, "3h", { Ann: 1, Bob: 20, Cat: -21 }),
+    tournament: { places: order.map((name, i) => ({ name, place: i + 1, knockOuts: 0 })) },
+  });
+  it("gives league points by place, not by money", () => {
+    expect(rows("the-league", [cup("a", ["Cat", "Ann", "Bob"])])).toEqual([["Cat", "3 pts"], ["Ann", "2 pts"], ["Bob", "1 pt"]]);
+  });
+  it("counts wins, then top-three finishes", () => {
+    expect(rows("the-silverware", [cup("b", ["Ann", "Bob", "Cat"]), cup("a", ["Ann", "Cat", "Bob"])])).toEqual([
+      ["Ann", "2 wins"], ["Bob", "2 in the top 3"], ["Cat", "2 in the top 3"],
+    ]);
+  });
+  it("stays empty until there's been a tournament", () => {
+    expect(rows("the-silverware", [night("a", "3h", { Ann: 1, Bob: -1 })])).toEqual([]);
+  });
+});

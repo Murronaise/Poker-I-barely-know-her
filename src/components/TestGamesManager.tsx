@@ -11,6 +11,7 @@ import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteTestGames, fetchTestGames, type TestGameRow } from "@/lib/test-games";
 import { dayAndTime, formatCurrency } from "@/lib/format";
+import { blindWords } from "@/lib/live-spectator";
 import { formatMoney } from "@/lib/money";
 
 type Load =
@@ -221,7 +222,7 @@ export default function TestGamesManager() {
                   </div>
                 ))}
                 <p className="text-xs text-white/55 mt-3 tabular-nums">
-                  {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
+                  {s.events.length} events · level {s.blinds.blindLevel} · blinds {blindWords(s)(s.blinds.smallBlind)} / {blindWords(s)(s.blinds.bigBlind)}
                 </p>
               </div>
             )}

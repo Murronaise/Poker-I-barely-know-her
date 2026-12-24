@@ -72,7 +72,7 @@ export default async function LeaderboardsPage({
         )}
       </div>
       <Boards
-        boards={leaderboardCategoryOrder.map((slug) => categories[slug])}
+        boards={leaderboardCategoryOrder.map((slug) => categories[slug]).filter((c) => c.slug !== "the-silverware" || c.rows.length > 0)}
         season={activeSeason && { id: activeSeason.id, label: activeSeason.label }}
         seasons={[
           { id: null, label: "All time", kind: "all" },

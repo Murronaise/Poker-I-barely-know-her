@@ -23,7 +23,6 @@ import { isGameSaved, playedAtFromEvents, saveFinalizedGame } from "@/lib/games-
 import { clearLiveGameId, clearLiveGameState, saveLiveGameState, type LiveGameSnapshot } from "@/lib/live-game-store";
 import type { LiveGameSyncController } from "@/lib/live-games-db";
 import { DEFAULT_VENUE } from "@/lib/local-store";
-import { formatMoneyPence } from "@/lib/money";
 import { clearOfflineResumeGameId } from "@/lib/offline-resume";
 import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { posterVersion } from "@/lib/poster-version";
@@ -35,6 +34,7 @@ import {
   averageStack,
   canBuyBackIn,
   chipWords,
+  cupMoney,
   entriesOf,
   entryPence,
   finishedPlaces,
@@ -51,6 +51,7 @@ import {
   undoLastKnockOut,
   type TournamentState,
 } from "@/lib/tournament";
+import { useBackOnline } from "@/lib/use-back-online";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { GOLD, KnockOutSheet, QUIET, TournamentMoreSheet } from "./TournamentSheets";
 import TournamentWinner from "./TournamentWinner";
@@ -131,6 +132,8 @@ export default function TournamentBoard({
   const [saveState, setSaveState] = useState<SaveState>("not-yet");
   const savingRef = useRef(false);
   const ownsSavedGameRef = useRef(false);
+  /** When it finished, so a late save doesn't make the night look longer. */
+  const endedAt = useRef<number | null>(null);
   const saved = saveState === "saved";
 
   useEffect(() => {
@@ -208,7 +211,7 @@ export default function TournamentBoard({
     if (next === cup) return;
     const place = left.length;
     addEvent({ type: "bust", player, label: `${player} knocked out by ${by.join(" and ")}${buysBackIn ? "" : `, ${ordinal(place)}`}` });
-    if (buysBackIn) addEvent({ type: "rebuy", player, amount: entryPence(cup) / 100, label: `${player} bought back in for ${formatMoneyPence(entryPence(cup))}` });
+    if (buysBackIn) addEvent({ type: "rebuy", player, amount: entryPence(cup) / 100, label: `${player} bought back in for ${cupMoney(entryPence(cup))}` });
     setCup(next);
     if (stillIn(next, names).length === 1) {
       if (isRunning) clock.toggleTimer();
@@ -218,6 +221,7 @@ export default function TournamentBoard({
 
   const lastOut = cup.knockOuts[cup.knockOuts.length - 1];
   const undo = () => {
+    endedAt.current = null;
     // Take its lines out of the log too, so the night's story doesn't tell a mistake.
     if (!cup.shared && lastOut) {
       setEvents((prev) => {
@@ -239,7 +243,7 @@ export default function TournamentBoard({
       return;
     }
     setSeats((prev) => [...prev, { name, avatar_url: face?.avatar_url }]);
-    addEvent({ type: "join", player: name, amount: entryPence(cup) / 100, label: `${name} joined for ${formatMoneyPence(entryPence(cup))}` });
+    addEvent({ type: "join", player: name, amount: entryPence(cup) / 100, label: `${name} joined for ${cupMoney(entryPence(cup))}` });
     setShowMore(false);
     playSound("join");
   };
@@ -268,6 +272,8 @@ export default function TournamentBoard({
       return;
     }
     savingRef.current = true;
+    endedAt.current ??= Date.now();
+    const minutes = calculateSessionDuration(events, endedAt.current);
     setSaveState("saving");
     const client = createSupabaseBrowserClient();
     void (async () => {
@@ -276,8 +282,9 @@ export default function TournamentBoard({
         // cloud copy, never write over a night that's already saved, then save.
         const ready = await withTimeout(sync.prepareFinalize(), 20_000);
         if (ready === "conflict") {
+          endedAt.current = null;
           setSaveState("not-yet");
-          toast.error("Not saved yet: another device changed this game. Choose which version to keep, then save again.", { duration: 10000 });
+          toast.error("Not saved yet. Choose what to keep, then save again.", { duration: 10000 });
           return;
         }
         if (ready === "unreachable") throw new Error("couldn't reach the cloud copy");
@@ -294,7 +301,7 @@ export default function TournamentBoard({
           saveFinalizedGame(client, {
             id: gameId,
             playedAt: playedAtFromEvents(events),
-            durationMinutes: calculateSessionDuration(events),
+            durationMinutes: minutes,
             smallBlind,
             bigBlind,
             location: venue,
@@ -323,6 +330,8 @@ export default function TournamentBoard({
     })();
   };
 
+  useBackOnline(saveState === "failed", save);
+
   if (results) {
     return (
       <main className="flex-1 overflow-y-auto px-2 py-2 text-white md:py-6">
@@ -348,7 +357,7 @@ export default function TournamentBoard({
             </div>
           ) : (
             <>
-              {saveState === "failed" && <p className="mb-2 text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, so try again.</p>}
+              {saveState === "failed" && <p className="mb-2 text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll save itself when you&apos;re back online.</p>}
               {saveState === "already-saved" && (
                 <p className="mb-2 text-center font-bold text-[#f7dc9a]">
                   This night&apos;s already saved.{" "}
@@ -407,7 +416,7 @@ export default function TournamentBoard({
         <dl className="grid grid-cols-3 gap-2 text-center tabular-nums">
           {[
             [`${left.length} of ${names.length}`, "still in", ""],
-            [formatMoneyPence(pool), "prizes", "text-[#f0cd7a]"],
+            [cupMoney(pool), "prizes", "text-[#f0cd7a]"],
             [chipWords(averageStack(cup, names)), "average chips", ""],
           ].map(([big, small, tone]) => (
             <div key={small} className="flex flex-col-reverse rounded-2xl border border-white/15 bg-[#11151c]/95 px-1 py-2">
@@ -442,7 +451,7 @@ export default function TournamentBoard({
         <p className="mb-4 mt-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-[15px] font-semibold tabular-nums text-white/90">
           {prizes.map((p, i) => (
             <span key={i}>
-              <span className="text-[#f0cd7a]">{ordinal(i + 1)}</span> {formatMoneyPence(p)}
+              <span className="text-[#f0cd7a]">{ordinal(i + 1)}</span> {cupMoney(p)}
             </span>
           ))}
         </p>

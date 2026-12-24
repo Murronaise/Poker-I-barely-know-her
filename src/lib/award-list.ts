@@ -30,6 +30,12 @@ export const AWARDS = {
     picture: "league",
     rgb: "167,139,250",
   },
+  "the-silverware": {
+    title: "Silverware",
+    line: "Most tournaments won. Has asked about a cabinet with lights in it.",
+    picture: "cup",
+    rgb: "250,204,21",
+  },
   "the-shark": {
     title: "Probably Cheating",
     line: "Highest win rate. Funny how they always wear long sleeves.",

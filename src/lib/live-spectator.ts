@@ -284,6 +284,11 @@ export function amountWords(s: LiveGameSnapshot): (n: number) => string {
   return s.points ? chipCount : (n) => formatMoney(n);
 }
 
+/** How to write a blind: pounds, or plain chips when the night's played in chips. */
+export function blindWords(s: LiveGameSnapshot): (n: number) => string {
+  return s.tournament ? chipCount : amountWords(s);
+}
+
 export function summarizeSnapshot(s: LiveGameSnapshot): SpectatorSummary {
   const rebuysBy = new Map<string, number>();
   // A rebuy the host removed from the log afterwards (an "undo" event that

@@ -38,6 +38,7 @@ export const MIN_SESSIONS_FOR_RATE_AWARDS = 3;
 export const leaderboardCategoryOrder: AwardSlug[] = [
   "overall-leader",
   "the-league",
+  "the-silverware",
   "the-shark",
   "the-jackpot",
   "the-hedge-fund",
@@ -58,7 +59,7 @@ export const leaderboardCategoryOrder: AwardSlug[] = [
 /** A sliver either side of zero counts as breaking even, not a win/loss. */
 const EPS = 0.005;
 
-type Session = { points: number; net: number; buyIn: number; food: number; minutes: number | null };
+type Session = { points: number; place: number | null; net: number; buyIn: number; food: number; minutes: number | null };
 
 function longestRun(sessions: Session[], pred: (s: Session) => boolean): number {
   let best = 0;
@@ -90,14 +91,21 @@ export function computeLeaderboardCategories(
     if (!g || !g.players) return;
     // Zero means nobody noted when it ended, not a very short night.
     const minutes = parseDurationMinutes(g.duration) || null;
+    // A tournament is about the place, and bounties can put 5th's money above 4th's.
+    const places = new Map(g.tournament?.places.map((p) => [p.name.toLowerCase(), p.place]));
+    const above = (a: { name: string; net: number }, b: { name: string; net: number }) => {
+      const mine = places.get(a.name.toLowerCase());
+      const theirs = places.get(b.name.toLowerCase());
+      return mine && theirs ? mine < theirs : a.net - b.net > EPS;
+    };
     g.players.forEach((p) => {
       if (!p || !p.name) return;
       const net = (p.cashOut ?? 0) - (p.buyIn ?? 0);
       const lower = p.name.toLowerCase();
       if (!byPlayer.has(lower)) byPlayer.set(lower, []);
       // One for turning up, and one for everybody they finished above. Level isn't above.
-      const points = 1 + g.players.filter((o) => o?.name && net - ((o.cashOut ?? 0) - (o.buyIn ?? 0)) > EPS).length;
-      byPlayer.get(lower)!.push({ points, net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
+      const points = 1 + g.players.filter((o) => o?.name && above({ name: p.name, net }, { name: o.name, net: (o.cashOut ?? 0) - (o.buyIn ?? 0) })).length;
+      byPlayer.get(lower)!.push({ points, place: places.get(lower) ?? null, net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
     });
   });
 
@@ -165,6 +173,8 @@ export function computeLeaderboardCategories(
       roi,
       perHour,
       points: sessions.reduce((sum, s) => sum + s.points, 0),
+      cups: sessions.filter((s) => s.place === 1).length,
+      podiums: sessions.filter((s) => s.place !== null && s.place <= 3).length,
       timedSessions: timed.length,
       comeback,
       formNet,
@@ -192,7 +202,7 @@ export function computeLeaderboardCategories(
     everyNight.push({
       name: extra.name, points: extra.points, sessions: extra.nights,
       netLifetime: 0, totalBuyIn: 0, totalFood: 0, winRate: 0, worstSingleNet: 0, bestSingleNet: 0, swing: 0, lastSessionNet: 0,
-      avgNet: 0, stdDev: 0, roi: 0, perHour: 0, timedSessions: 0, comeback: 0, formNet: 0, winStreak: 0, lossStreak: 0,
+      avgNet: 0, stdDev: 0, roi: 0, perHour: 0, cups: 0, podiums: 0, timedSessions: 0, comeback: 0, formNet: 0, winStreak: 0, lossStreak: 0,
     });
   }
 
@@ -279,6 +289,13 @@ export function computeLeaderboardCategories(
     (p) => plural(p.points, "pt"),
   );
 
+  // Silverware — tournaments won (ties → more top-three finishes)
+  const cupRows = rankBy(
+    playerStats.filter((p) => p.podiums > 0),
+    (a, b) => b.cups - a.cups || b.podiums - a.podiums,
+    (p) => (p.cups > 0 ? plural(p.cups, "win") : `${p.podiums} in the top 3`),
+  );
+
   // Meter's Running — profit for every hour at the table
   const hourlyRows = rankBy(
     playerStats.filter((p) => p.timedSessions >= MIN_SESSIONS_FOR_RATE_AWARDS),
@@ -330,6 +347,7 @@ export function computeLeaderboardCategories(
       subtitle: `Total profit, top to bottom. Whoever's number one is the ${AWARDS["overall-leader"].title}.`,
     },
     board("the-league", "Points", leagueRows),
+    board("the-silverware", "Won", cupRows),
     board("the-shark", "Win rate", sharkRows, { rated: true }),
     board("the-jackpot", "Best night", jackpotRows, { signed: true }),
     board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),

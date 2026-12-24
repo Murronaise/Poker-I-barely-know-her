@@ -8,8 +8,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Handshake, Undo2, UserPlus, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { formatMoneyPence } from "@/lib/money";
-import { ordinal } from "@/lib/tournament";
+import { cupMoney, ordinal } from "@/lib/tournament";
 import type { KnownPlayer, PlayerState } from "./types";
 
 export const GOLD =
@@ -81,13 +80,13 @@ export function KnockOutSheet({
 }) {
   // With two left there's only one person it can have been.
   const [by, setBy] = useState<string[]>(() => (others.length === 1 ? [others[0].name] : []));
-  const toggle = (name: string) => setBy((b) => (b.includes(name) ? b.filter((n) => n !== name) : [...b, name]));
+  const toggle = (name: string) => others.length > 1 && setBy((b) => (b.includes(name) ? b.filter((n) => n !== name) : [...b, name]));
   const wins = place === 2;
   const bounty = bountyPence > 0;
   return (
     <Sheet
       title={`${player}'s out in ${ordinal(place)}`}
-      words={bounty ? `Who knocked them out? They get ${player}'s ${formatMoneyPence(bountyPence)} bounty.` : "Who knocked them out?"}
+      words={bounty ? `Who knocked them out? They get ${player}'s ${cupMoney(bountyPence)} bounty.` : "Who knocked them out?"}
       art="/tournament/glove.webp"
       onClose={onClose}
     >
@@ -120,13 +119,13 @@ export function KnockOutSheet({
             : !bounty
               ? `${player}'s out`
               : by.length === 1
-                ? `${player}'s out, ${formatMoneyPence(bountyPence)} to ${by[0]}`
+                ? `${player}'s out, ${cupMoney(bountyPence)} to ${by[0]}`
                 : `${player}'s out, bounty shared`}
       </button>
       {buyBack && (
         <>
           <button type="button" disabled={by.length === 0} onClick={() => onDone(by, true)} className={`${QUIET} mt-2 min-h-[3.4rem] w-full px-3 text-[15px]`}>
-            {player} buys back in for {formatMoneyPence(buyBack.pence)}
+            {player} buys back in for {cupMoney(buyBack.pence)}
           </button>
           <p className="mt-2 text-center text-[13px] text-white/75">You can buy back in until level {buyBack.untilLevel} ends</p>
         </>
@@ -168,7 +167,7 @@ export function TournamentMoreSheet({
   const [name, setName] = useState("");
   if (adding)
     return (
-      <Sheet title="Somebody's late" words={`They pay ${formatMoneyPence(entryPence)} and start with the same chips as everyone else.`} onClose={onClose}>
+      <Sheet title="Somebody's late" words={`They pay ${cupMoney(entryPence)} and start with the same chips as everyone else.`} onClose={onClose}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -194,7 +193,7 @@ export function TournamentMoreSheet({
     );
   if (sharing)
     return (
-      <Sheet title="Stop here and share it?" words={`The ${left} players left get ${formatMoneyPence(shareEachPence)} each from the prizes, and keep the bounties they've won. Everybody has to agree.`} onClose={onClose}>
+      <Sheet title="Stop here and share it?" words={`The ${left} players left get ${cupMoney(shareEachPence)} each from the prizes, and keep the bounties they've won. Everybody has to agree.`} onClose={onClose}>
         <button type="button" onClick={onShare} className={`${GOLD} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
           Everybody agrees, share it
         </button>

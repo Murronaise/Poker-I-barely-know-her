@@ -10,6 +10,7 @@
 // adds up: money in always equals money out.
 
 import type { BlindLevel } from "./blind-schedule";
+import { formatMoney } from "./money";
 
 /** One knock-out. Buying back in keeps the knock-out, because its bounty was won. */
 export type KnockOut = {
@@ -331,3 +332,23 @@ export function moneyOf(t: TournamentState, players: readonly string[]): Map<str
 
 /** Blinds in chips: "1,000 / 2,000". */
 export const chipWords = (n: number): string => n.toLocaleString("en-GB");
+
+/** "£25", or "£2.50" when there are pence. */
+export const cupMoney = (pence: number): string => formatMoney(pence / 100, { short: true });
+
+/** "Ben", "Ben and Kai", "Ben, Kai and Toby". */
+export const listNames = (names: readonly string[]): string =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+/** Round numbers of chips either side of the average, to tap instead of typing: a half, about average, and half as many again. */
+export function chipChoices(average: number): number[] {
+  const step = average < 4000 ? 500 : average < 30000 ? 1000 : 5000;
+  return [...new Set([0.5, 1, 1.5].map((x) => Math.max(step, Math.round((average * x) / step) * step)))];
+}
+
+/** How far off the prizes are. */
+export function untilPaidWords(left: number, paid: number): string {
+  if (left <= paid) return "Everyone left gets paid";
+  const more = left - paid;
+  return `${more === 1 ? "One" : more} more out and the rest get paid`;
+}

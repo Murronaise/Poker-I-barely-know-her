@@ -24,6 +24,10 @@ import {
   tournamentResults,
   undoLastKnockOut,
   type TournamentState,
+  chipChoices,
+  cupMoney,
+  listNames,
+  untilPaidWords,
 } from "./tournament";
 
 const EIGHT = ["Harriet", "Pat", "Jo", "Alex", "Sam", "Kit", "Rowan", "Billie"];
@@ -225,5 +229,24 @@ describe("money for the other screens", () => {
     const m = [...moneyOf(night, EIGHT).values()];
     expect(m.reduce((s, x) => s + x.buyIn, 0)).toBe(225);
     expect(m.reduce((s, x) => s + (x.cashOut ?? 0), 0)).toBe(225);
+  });
+});
+
+describe("the words on a player's phone", () => {
+  it("offers round numbers of chips either side of the average", () => {
+    expect(chipChoices(11250)).toEqual([6000, 11000, 17000]);
+    expect(chipChoices(5000)).toEqual([3000, 5000, 8000]);
+    expect(chipChoices(45000)).toEqual([25000, 45000, 70000]);
+    expect(chipChoices(1)).toEqual([500]);
+  });
+  it("says how far off the prizes are", () => {
+    expect(untilPaidWords(3, 3)).toBe("Everyone left gets paid");
+    expect(untilPaidWords(4, 3)).toBe("One more out and the rest get paid");
+    expect(untilPaidWords(7, 3)).toBe("4 more out and the rest get paid");
+  });
+  it("writes money and names the short way", () => {
+    expect(cupMoney(2500)).toBe("£25");
+    expect(cupMoney(250)).toBe("£2.50");
+    expect(listNames(["Ann", "Bob", "Cat"])).toBe("Ann, Bob and Cat");
   });
 });

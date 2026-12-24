@@ -17,6 +17,7 @@ import { getNextGameData } from "./shared-next-game";
 import { cardsOf, clothOf, parseTableLook, startingLook, type TableLook } from "./table-looks";
 import type { TvGame, TvLook, TvNext, TvPerson, TvPlayer, TvShow, TvWinner } from "./tv-types";
 import { placings, type PointsNight } from "./points-night";
+import { cupMoney, parseTournament, prizePool } from "./tournament";
 import { pointsNightSavedSince, savedPointsNightIds } from "./points-nights-db";
 
 const HOUR = 3_600_000;
@@ -41,6 +42,7 @@ export type LiveRow = {
   schedule?: unknown;
   look?: unknown;
   points?: unknown;
+  tournament?: unknown;
 };
 
 type Raw<T> = { [K in keyof T]?: unknown };
@@ -108,6 +110,8 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
   const look = parseTableLook(row.look) ?? startingLook(now, null);
   // A points night: everything's in chips, and nobody's put any money in.
   const points = parsePoints(row.points);
+  // A tournament is played in chips too, but what's in the pot is real money: the prizes.
+  const cup = parseTournament(row.tournament);
   const words = points ? chipCount : shortMoney;
 
   let pot = 0;
@@ -147,7 +151,7 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     big = after.bb;
   }
 
-  const blind = points ? chipCount : blindText;
+  const blind = points || cup ? chipCount : blindText;
   const pair = (sb: number, bb: number) => `${blind(sb)} / ${blind(bb)}`;
   let next: string | null = pair(small * 2, big * 2);
   if (schedule) {
@@ -173,7 +177,7 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     blinds: [blind(small), blind(big)],
     next,
     lasts: lastsText(Math.max(1, Math.round(length / 60))),
-    pot: words(pot / 100),
+    pot: cup ? cupMoney(prizePool(cup, players.map((p) => p.name))) : words(pot / 100),
     players,
   };
 }
@@ -290,7 +294,7 @@ async function liveGame(sb: SupabaseClient, now: Date): Promise<TvGame | null> {
   const { data, error } = await sb
     .from("live_games")
     .select(
-      "id, meta:state->meta, players:state->players, timer:state->timer, blinds:state->blinds, schedule:state->schedule, look:state->look, points:state->points",
+      "id, meta:state->meta, players:state->players, timer:state->timer, blinds:state->blinds, schedule:state->schedule, look:state->look, points:state->points, tournament:state->tournament",
     )
     .gte("updated_at", new Date(now.getTime() - LIVE_FOR).toISOString())
     .order("updated_at", { ascending: false })

@@ -13,7 +13,7 @@ export type Stakes = "money" | "points" | "tournament";
 const CHOICES = [
   { id: "money", title: "Cash game", words: "Buy in, rebuy and cash out for real money.", picture: "heap" },
   { id: "points", title: "Points", words: "Same chips each. Nobody owes anybody.", picture: "league" },
-  { id: "tournament", title: "Tournament", words: "Everyone pays the same to enter. Last one with chips wins.", picture: null },
+  { id: "tournament", title: "Tournament", words: "Pay to enter. Last one with chips wins.", picture: null },
 ] as const;
 
 export default function PlayingFor({
@@ -58,7 +58,7 @@ export default function PlayingFor({
               }`}
             >
               <span aria-hidden className={`pointer-events-none absolute -bottom-2 -right-2 w-20 max-[359px]:-bottom-3 max-[359px]:w-14 transition-opacity ${on ? "" : "opacity-50"}`}>
-                {c.picture ? <Picture name={c.picture} eager /> : <Image src="/tournament/trophy.webp" alt="" width={460} height={616} sizes="80px" className="mx-auto h-24 w-auto" />}
+                {c.picture ? <Picture name={c.picture} eager /> : <Image src="/tournament/trophy.webp" alt="" width={460} height={616} sizes="80px" className="mx-auto h-20 w-auto" />}
               </span>
               <span className="relative text-lg font-black leading-tight">{c.title}</span>
               <span className={`relative mt-1 ${wide ? "max-w-56" : "max-w-36"} text-sm leading-snug text-white/80`}>{c.words}</span>

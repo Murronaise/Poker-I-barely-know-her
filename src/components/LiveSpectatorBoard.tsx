@@ -24,6 +24,7 @@ import { useMyIdentity } from "@/lib/my-identity";
 import Picture from "@/components/Picture";
 import MySeat from "@/components/MySeat";
 import SideBets from "@/components/SideBets";
+import dynamic from "next/dynamic";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
@@ -42,6 +43,9 @@ import { useNightResult } from "@/lib/use-night-result";
 import { useServerSyncedNow } from "@/lib/use-server-synced-now";
 import { useWearLook } from "@/lib/use-festive";
 import { clockTime } from "@/lib/format";
+
+// Only fetched on a tournament night.
+const TournamentWatch = dynamic(() => import("@/components/TournamentWatch"));
 
 // Read-only view of a running game for players who aren't hosting. Mirrors
 // the host's live screen (blind clock, roster, event log) with every control
@@ -351,6 +355,10 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         body="Couldn't load the live game. It'll keep trying; check your connection."
       />
     );
+  }
+
+  if (snapshot.tournament) {
+    return <TournamentWatch gameId={gameId} snapshot={snapshot} cup={snapshot.tournament} now={now} myName={me?.playerName ?? null} />;
   }
 
   const forPoints = !!snapshot.points;

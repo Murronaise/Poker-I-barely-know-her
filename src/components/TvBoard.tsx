@@ -8,7 +8,7 @@ import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { newestFirst } from "@/lib/live-game-store";
 import { spectatorTimeLeft, summarizeSnapshot,
-  amountWords, useLiveGameFeed } from "@/lib/live-spectator";
+  amountWords, blindWords, useLiveGameFeed } from "@/lib/live-spectator";
 import { type NightResult } from "@/lib/night-result";
 import { wonWords } from "@/lib/winner-words";
 import { useNightResult } from "@/lib/use-night-result";
@@ -324,6 +324,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
 
   const summary = summarizeSnapshot(snapshot);
   const money = amountWords(snapshot);
+  const blind = blindWords(snapshot);
   const potName = snapshot.points ? "Chips" : "Pot";
   const potText = trimPennies(money(summary.pot));
   const { seconds, running } = time;
@@ -337,7 +338,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   const venue = snapshot.meta?.venue;
   // Blind schedule, when the host set one (without it the next level doubles).
   const onBreak = isOnBreak(snapshot.schedule);
-  const nextText = nextLevelText(snapshot.schedule, smallBlind, bigBlind, money);
+  const nextText = nextLevelText(snapshot.schedule, smallBlind, bigBlind, blind);
   const stale = now - feed.row.updatedAtMs > 5 * 60_000;
 
   const clockColor = expired || lastMinute ? "text-red-500" : paused ? "text-white/60" : "text-white";
@@ -359,7 +360,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
   // The crawl repeats the essentials so a glance at the bottom of the screen
   // is enough: level, blinds, players, pot, then the last few events.
   const crawl = [
-    { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${money(smallBlind)} / ${money(bigBlind)}`, tone: "text-cyan-300" },
+    { key: "lvl", text: onBreak ? "Break" : `Level ${blindLevel} · Blinds ${blind(smallBlind)} / ${blind(bigBlind)}`, tone: "text-cyan-300" },
     { key: "next", text: `Next ${nextText}`, tone: "text-white/60" },
     { key: "in", text: `${summary.inCount} of ${summary.players.length} players still in`, tone: "text-white/80" },
     { key: "pot", text: `${potName} ${money(summary.pot)}`, tone: "text-cyan-300" },
@@ -456,7 +457,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                     {b.label}
                   </span>
                   <span className="font-black text-cyan-300 tracking-wider tabular-nums leading-none text-[min(8vw,11vh)] landscape:text-[min(6.6vw,11vh)]">
-                    {money(b.value)}
+                    {blind(b.value)}
                   </span>
                 </div>
               ))}
