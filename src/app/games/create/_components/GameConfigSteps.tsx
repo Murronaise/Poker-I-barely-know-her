@@ -93,7 +93,7 @@ export function BlindsStep({
     >
       <div className="flex items-end gap-2">
         <div className="flex-1 min-w-0">
-          <label htmlFor="create-game-sb" className={LABEL}>SB (£)</label>
+          <label htmlFor="create-game-sb" className={LABEL}>Small blind (£)</label>
           <input
             id="create-game-sb"
             type="number"
@@ -105,7 +105,7 @@ export function BlindsStep({
         </div>
         <span aria-hidden className="pb-2 font-mono text-lg font-black text-cyan-400/40">/</span>
         <div className="flex-1 min-w-0">
-          <label htmlFor="create-game-bb" className={LABEL}>BB (£)</label>
+          <label htmlFor="create-game-bb" className={LABEL}>Big blind (£)</label>
           <input
             id="create-game-bb"
             type="number"
@@ -144,7 +144,7 @@ export function BlindsStep({
             const templateName = `${formatMoney(smallBlind)} / ${formatMoney(bigBlind)} · ${blindTimer}m`;
             saveBlindTemplate({ name: templateName, sb: smallBlind, bb: bigBlind, timerMinutes: blindTimer });
             setTemplates(getBlindTemplates());
-            toast.success(`Saved blind template: ${templateName}`);
+            toast.success(`Saved: ${templateName}`);
           }}
           className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
         >
@@ -183,7 +183,7 @@ export function BlindsStep({
                     onClick={() => {
                       deleteBlindTemplate(t.name);
                       setTemplates(getBlindTemplates());
-                      toast.success(`Deleted template: ${t.name}`);
+                      toast.success(`Deleted: ${t.name}`);
                     }}
                     className="ml-1 text-red-400/60 hover:text-red-400 transition-colors"
                     title="Delete this set-up"
