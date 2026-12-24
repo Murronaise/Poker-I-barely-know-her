@@ -72,9 +72,12 @@ export default function OwedBoard({
         done += 1;
         setSaving({ name: d.name, done, of: d.nights.length });
         setTicked((s) => new Set(s).add(`${night.gameId}:${night.playedAs}`));
-        // Owner rule: no notifications during a game.
-        if (night.lastOne && !getLiveGameIdIfFresh()) notifyGameSettled(night.gameId);
       }
+      // One "Results are in" alert at most, for the newest night this finished:
+      // clearing months of debts mustn't set everyone's phone buzzing for each.
+      // Owner rule: none during a game.
+      const finished = d.nights.findLast((n) => n.lastOne);
+      if (finished && !getLiveGameIdIfFresh()) notifyGameSettled(finished.gameId);
       toast.success(`${d.name}'s all paid up`);
     } catch (err) {
       console.error("[owed] tick failed", err);
