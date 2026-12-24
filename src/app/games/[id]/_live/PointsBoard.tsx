@@ -333,7 +333,7 @@ export default function PointsBoard({
           <PointsPlacings rows={rows} faces={Object.fromEntries(seats.map((s) => [s.name, s.avatar_url]))} />
           <div className="mt-5 grid gap-2.5" aria-live="polite">
             {saveState === "failed" && <p className="text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, so try again.</p>}
-            {saveState === "already-saved" && <p className="text-center font-bold text-[#ddd6fe]">This night was already saved on another device.</p>}
+            {saveState === "already-saved" && <p className="text-center font-bold text-[#ddd6fe]">This night was already saved on another phone.</p>}
             {saved || saveState === "already-saved" ? (
               <>
                 {!isTest && (

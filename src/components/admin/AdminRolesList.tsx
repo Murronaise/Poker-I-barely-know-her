@@ -111,15 +111,15 @@ export default function AdminRolesList({
                     <p className="font-black truncate">
                       {r.playerName}
                       {isMe && (
-                        <span className="ml-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-cyan-300 align-middle">
-                          you
+                        <span className="ml-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-xs font-bold text-cyan-300 align-middle">
+                          You
                         </span>
                       )}
                     </p>
                     <p className="text-xs text-white/55">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
                   <span
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black uppercase tracking-[0.08em] border ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border ${
                       r.isAdmin
                         ? "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/30"
                         : "text-white/60 bg-white/5 border-white/15"
@@ -140,7 +140,7 @@ export default function AdminRolesList({
                   </p>
                 ) : confirming ? (
                   <div className="mt-3 rounded-xl bg-yellow-400/5 border border-yellow-400/30 p-3">
-                    <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-yellow-300">
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold text-yellow-300">
                       <ShieldAlert size={12} aria-hidden="true" /> Are you sure?
                     </p>
                     <p className="text-sm text-white/80">
@@ -153,7 +153,7 @@ export default function AdminRolesList({
                         type="button"
                         onClick={confirm}
                         disabled={busy}
-                        className={`min-h-11 px-4 py-2.5 rounded-xl font-black uppercase tracking-wide text-sm disabled:opacity-50 ${
+                        className={`min-h-11 px-4 py-2.5 rounded-xl font-black text-sm disabled:opacity-50 ${
                           confirming.makeAdmin
                             ? "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)]"
                             : "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.35)]"
@@ -176,7 +176,7 @@ export default function AdminRolesList({
                     type="button"
                     onClick={() => setPending({ userId: r.userId, makeAdmin: !r.isAdmin })}
                     disabled={busy}
-                    className={`mt-3 min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-black uppercase tracking-wide transition-colors ${
+                    className={`mt-3 min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-black transition-colors ${
                       r.isAdmin
                         ? "border-red-400/30 text-red-300 bg-red-500/5 hover:bg-red-500/15"
                         : "border-[#39FF14]/30 text-[#39FF14] bg-[#39FF14]/5 hover:bg-[#39FF14]/15"

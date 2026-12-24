@@ -135,7 +135,7 @@ export default function LiveGameBootstrap({ gameId }: { gameId: string }) {
       const plan = reconcileOnOpen({ localUpdatedAt, base, cloud: res, deviceId: getLiveGameDeviceId() });
       if (plan.action === "adopt" && res.status === "found") {
         adoptRef.current(res.row);
-        toast.success("Restored your game from the cloud");
+        toast.success("Picked up where you left off");
         return;
       }
       if (plan.action === "keep") {

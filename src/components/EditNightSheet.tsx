@@ -1,0 +1,338 @@
+"use client";
+
+// Put a finished night right: its date and details, who played, and everyone's
+// money. It only saves when what came out matches what went in.
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { Plus, X } from "lucide-react";
+import { toast } from "sonner";
+import { recordAudit } from "@/lib/audit-log";
+import { formatDuration, formatGameDate, gameDateKey } from "@/lib/format";
+import { clearGameStoreCache } from "@/lib/game-store";
+import { updateGameAndPlayers } from "@/lib/games-db";
+import type { HistoricalGame } from "@/lib/historical-games";
+import { patchGame } from "@/lib/local-store";
+import { formatMoneyPence } from "@/lib/money";
+import { penceFromText } from "@/lib/side-pots";
+import { nameList } from "@/lib/winner-words";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { askToConfirm } from "@/components/ConfirmDialog";
+import PlayerAvatar from "@/components/PlayerAvatar";
+
+const BOXES = [
+  { key: "buyIn", label: "In" },
+  { key: "cashOut", label: "Out" },
+  { key: "food", label: "Food" },
+] as const;
+type Box = (typeof BOXES)[number]["key"];
+type Row = { name: string; guest?: boolean } & Record<Box, string>;
+
+/** What's in a box, in pence. Empty is nothing; null isn't an amount. */
+const pence = (text: string) => (text.trim() === "" ? 0 : penceFromText(text));
+const typed = (pounds: number) => (pounds ? pounds.toFixed(2).replace(/\.00$/, "") : "");
+
+const LABEL = "mb-1.5 block text-sm font-bold text-white/70";
+const FIELD =
+  "min-h-12 w-full min-w-0 rounded-xl border border-white/10 bg-black/40 px-3 text-base text-white focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400";
+
+export default function EditNightSheet({
+  game,
+  paid,
+  onClose,
+  onSaved,
+}: {
+  game: HistoricalGame;
+  /** Players on this night already ticked as paid, lower case. */
+  paid: Set<string>;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const reduceMotion = !!useReducedMotion();
+  const [start] = useState(() => ({
+    details: { date: gameDateKey(game.date), duration: game.duration, blinds: game.blinds, location: game.location },
+    rows: game.players.map(
+      (p): Row => ({ name: p.name, guest: p.guest, buyIn: typed(p.buyIn), cashOut: typed(p.cashOut), food: typed(p.food) }),
+    ),
+  }));
+  const [details, setDetails] = useState(start.details);
+  const [rows, setRows] = useState(start.rows);
+  const [adding, setAdding] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [everyone, setEveryone] = useState<{ name: string; avatar_url: string | null }[]>([]);
+  const photos = useMemo(() => new Map(everyone.map((p) => [p.name.toLowerCase(), p.avatar_url])), [everyone]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void createSupabaseBrowserClient()
+      .from("players")
+      .select("name, avatar_url")
+      .then(({ data }) => {
+        if (!cancelled && data) setEveryone([...data].sort((a, b) => a.name.localeCompare(b.name)));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const changed = JSON.stringify({ details, rows }) !== JSON.stringify(start);
+  const close = async () => {
+    if (saving) return;
+    if (
+      changed &&
+      !(await askToConfirm({
+        title: "Leave without saving?",
+        body: "What you've changed on this night will be lost.",
+        confirmLabel: "Leave",
+        cancelLabel: "Keep editing",
+        tone: "danger",
+      }))
+    )
+      return;
+    onClose();
+  };
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") void closeRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  const total = (box: Box) => rows.reduce((sum, r) => sum + (pence(r[box]) ?? 0), 0);
+  const [wentIn, cameOut, food] = [total("buyIn"), total("cashOut"), total("food")];
+  const off = cameOut - wentIn;
+  const badBox = rows.some((r) => BOXES.some((b) => pence(r[b.key]) === null));
+  const problem = badBox
+    ? "One of the amounts doesn't look right."
+    : rows.length < 2
+      ? "A night needs at least two players."
+      : !gameDateKey(details.date)
+        ? "Pick the date it was played."
+        : off !== 0
+          ? `${formatMoneyPence(Math.abs(off))} ${off > 0 ? "more came out than went in" : "of what went in is missing from Out"}.`
+          : null;
+  const ticked = rows.filter((r) => paid.has(r.name.toLowerCase())).map((r) => r.name);
+
+  const change = (name: string, box: Box, text: string) =>
+    setRows((list) => list.map((r) => (r.name === name ? { ...r, [box]: text } : r)));
+
+  const add = () => {
+    const name = adding.trim();
+    if (!name) return;
+    if (rows.some((r) => r.name.toLowerCase() === name.toLowerCase())) {
+      toast.error(`${name} is already on this night.`);
+      return;
+    }
+    // Use the name as it's already spelt, so nobody ends up as two people.
+    const known = everyone.find((p) => p.name.toLowerCase() === name.toLowerCase())?.name;
+    setRows((list) => [...list, { name: known ?? name, buyIn: "", cashOut: "", food: "" }]);
+    setAdding("");
+  };
+
+  const save = async () => {
+    if (problem || saving) return;
+    setSaving(true);
+    const pounds = (text: string) => (pence(text) ?? 0) / 100;
+    const players = rows.map((r) => ({
+      name: r.name,
+      buyIn: pounds(r.buyIn),
+      cashOut: pounds(r.cashOut),
+      food: pounds(r.food),
+      guest: r.guest,
+    }));
+    try {
+      await updateGameAndPlayers(createSupabaseBrowserClient(), game.id, { ...details, players });
+      // Keep this phone's own copy in step.
+      patchGame(game.id, { ...details, date: formatGameDate(details.date), totalPot: wentIn / 100 });
+      void recordAudit("game", game.id, "edit", { ...details, players });
+      clearGameStoreCache();
+      toast.success("Night updated.");
+      onSaved();
+    } catch (err) {
+      console.error("Failed to update game in database", err);
+      toast.error("That didn't save. Check your signal and try again.");
+      setSaving(false);
+    }
+  };
+
+  return createPortal(
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit this night"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 backdrop-blur-md md:items-center md:p-6"
+      onClick={() => void close()}
+    >
+      <motion.div
+        ref={panel}
+        tabIndex={-1}
+        initial={reduceMotion ? false : { y: 40 }}
+        animate={{ y: 0 }}
+        exit={reduceMotion ? undefined : { y: 40 }}
+        transition={{ type: "spring", damping: 28, stiffness: 320 }}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[94%] w-full flex-col overflow-hidden rounded-t-3xl border border-b-0 border-white/15 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,0.12),transparent_45%),#0E1117] shadow-[0_0_50px_rgba(0,0,0,0.6)] outline-none md:max-h-full md:max-w-xl md:rounded-3xl md:border-b"
+      >
+        <div className="flex shrink-0 items-center pb-1 pl-4 pr-1.5 pt-2">
+          <h2 className="mr-auto text-xl font-black tracking-tight">Edit this night</h2>
+          <button
+            type="button"
+            onClick={() => void close()}
+            aria-label="Close"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
+          <div className="grid grid-cols-[1.2fr_1fr] gap-3">
+            {(
+              [
+                { key: "date", label: "Date", type: "date" },
+                { key: "duration", label: "How long", type: "text" },
+                { key: "blinds", label: "Blinds", type: "text" },
+                { key: "location", label: "Where", type: "text" },
+              ] as const
+            ).map((f) => (
+              <label key={f.key} className="min-w-0">
+                <span className={LABEL}>{f.label}</span>
+                <input
+                  type={f.type}
+                  value={details[f.key]}
+                  onChange={(e) => setDetails((d) => ({ ...d, [f.key]: e.target.value }))}
+                  onBlur={f.key === "duration" ? () => setDetails((d) => ({ ...d, duration: formatDuration(d.duration) })) : undefined}
+                  className={FIELD}
+                />
+              </label>
+            ))}
+          </div>
+
+          <h3 className="mb-2 mt-5 text-base font-black tracking-tight">Who played</h3>
+          {ticked.length > 0 && (
+            <p className="mb-3 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[15px] leading-snug text-white/85">
+              <b className="font-black text-amber-300">
+                {ticked.length === rows.length ? "Everyone" : nameList(ticked)}{" "}
+                {ticked.length === 1 || ticked.length === rows.length ? "is" : "are"} already ticked as paid.
+              </b>{" "}
+              If this changes what they owe, the night&apos;s Payments tab shows the difference.
+            </p>
+          )}
+          <ul className="space-y-2">
+            {rows.map((r) => {
+              const net = (pence(r.cashOut) ?? 0) - (pence(r.buyIn) ?? 0);
+              return (
+                <li key={r.name} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                  <div className="mb-2 flex items-center gap-2.5">
+                    <PlayerAvatar name={r.name} avatarUrl={photos.get(r.name.toLowerCase())} size={34} className="shrink-0 rounded-full" />
+                    <span className="min-w-0 truncate text-base font-black">{r.name}</span>
+                    {r.guest && <span className="shrink-0 text-sm font-bold text-cyan-300">Guest</span>}
+                    <span className={`ml-auto shrink-0 text-base font-black tabular-nums ${net > 0 ? "text-[#39FF14]" : net < 0 ? "text-red-400" : "text-white/60"}`}>
+                      {formatMoneyPence(net, { signed: true })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRows((list) => list.filter((x) => x.name !== r.name))}
+                      aria-label={`Take ${r.name} off this night`}
+                      className="-mr-2 inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-white/55 transition-colors hover:bg-white/5 hover:text-red-400"
+                    >
+                      <X size={17} />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {BOXES.map((b) => {
+                      const wrong = pence(r[b.key]) === null;
+                      return (
+                        <label key={b.key} className="min-w-0">
+                          <span className="mb-1 block text-sm font-bold text-white/65">{b.label}</span>
+                          <span className="relative block">
+                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-white/55">£</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              autoComplete="off"
+                              aria-label={`${b.label} for ${r.name}`}
+                              aria-invalid={wrong}
+                              value={r[b.key]}
+                              placeholder="0"
+                              onChange={(e) => change(r.name, b.key, e.target.value)}
+                              className={`min-h-11 w-full min-w-0 rounded-xl border bg-black/40 pl-6 pr-1 text-base font-bold tabular-nums focus:outline-none focus:ring-1 ${
+                                wrong ? "border-red-500/70 text-red-400 focus:ring-red-500" : "border-white/10 text-white focus:border-cyan-400 focus:ring-cyan-400"
+                              }`}
+                            />
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <form
+            className="mt-3 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              add();
+            }}
+          >
+            <input
+              type="text"
+              list="edit-night-players"
+              aria-label="Name of a player to add"
+              value={adding}
+              onChange={(e) => setAdding(e.target.value)}
+              placeholder="Someone missing?"
+              className={FIELD}
+            />
+            <datalist id="edit-night-players">
+              {everyone
+                .filter((p) => !rows.some((r) => r.name.toLowerCase() === p.name.toLowerCase()))
+                .map((p) => (
+                  <option key={p.name} value={p.name} />
+                ))}
+            </datalist>
+            <button
+              type="submit"
+              disabled={!adding.trim()}
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-cyan-400/45 bg-cyan-400/15 px-4 text-[15px] font-bold text-cyan-300 transition-colors hover:bg-cyan-400/25 disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50"
+            >
+              <Plus size={17} aria-hidden /> Add
+            </button>
+          </form>
+        </div>
+
+        <div className="shrink-0 border-t border-white/10 bg-black/40 px-4 pb-[calc(0.9rem+env(safe-area-inset-bottom))] pt-3">
+          <p role="status" className={`mb-2.5 text-center text-[15px] font-bold tabular-nums ${problem ? "text-amber-300" : "text-white/70"}`}>
+            {problem ?? `${formatMoneyPence(wentIn)} in and out${food ? `, ${formatMoneyPence(food)} of food` : ""}`}
+          </p>
+          <button
+            type="button"
+            disabled={saving || !changed || !!problem}
+            onClick={() => void save()}
+            className="min-h-12 w-full rounded-xl border border-[#39FF14] bg-[#39FF14] px-4 text-base font-black text-black transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50 disabled:shadow-none"
+          >
+            {saving ? "Saving" : "Save changes"}
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  );
+}

@@ -46,11 +46,11 @@ export function NoPlayersScreen() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
           <Users className="text-[#39FF14]" size={26} />
         </div>
-        <h2 className="text-2xl font-black tracking-tight uppercase mb-2">No Players</h2>
+        <h2 className="text-2xl font-black tracking-tight mb-2">No players</h2>
         <p className="text-white/85 mb-6 text-base">This game has no players yet. Set up a new one to start tracking.</p>
         <Link
           href="/games/create"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
           Set Up a Game
@@ -69,11 +69,11 @@ export function FinishedGameScreen({ gameId, points = false }: { gameId: string;
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
           <Check className="text-[#39FF14]" size={26} />
         </div>
-        <h2 className="text-2xl font-black tracking-tight uppercase mb-2">Game Finished</h2>
+        <h2 className="text-2xl font-black tracking-tight mb-2">This night&apos;s finished</h2>
         <p className="text-white/60 mb-6 text-base">This game has ended and its results are saved.</p>
         <Link
           href={`/games/${points ? "points" : "history"}/${encodeURIComponent(gameId)}`}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <History size={18} />
           See the results
@@ -91,13 +91,13 @@ export type ResultsSaveState = "saving" | "saved" | "failed" | "already-saved";
 
 /** Headline for each state. Practice games are never saved, so always "done". */
 const HEADLINES: Record<ResultsSaveState, { eyebrow: string; title: string; sub: string }> = {
-  saving: { eyebrow: "Closing the table", title: "Saving Game", sub: "Keep this page open for a moment." },
-  saved: { eyebrow: "Table closed", title: "Game Finalized", sub: "Final settlement report." },
-  failed: { eyebrow: "Table still open", title: "Not Saved Yet", sub: "The game isn't in history yet." },
+  saving: { eyebrow: "Closing the table", title: "Saving the night", sub: "Keep this page open for a moment." },
+  saved: { eyebrow: "Table closed", title: "Night saved", sub: "Here's how everyone did." },
+  failed: { eyebrow: "Table still open", title: "Not saved yet", sub: "The game isn't in history yet." },
   "already-saved": {
     eyebrow: "Nothing overwritten",
-    title: "Already Saved",
-    sub: "This game was already ended on another device.",
+    title: "Already saved",
+    sub: "This night was already ended on another phone.",
   },
 };
 
@@ -127,7 +127,7 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
         </OffSeason>
       </span>
       <span className="min-w-0">
-        <span className="block text-xs font-black uppercase tracking-[0.14em] text-yellow-300">
+        <span className="block text-xs font-black text-yellow-300">
           {shared ? "Joint winners" : "Tonight's winner"}
         </span>
         <h1 className="mt-1 text-2xl md:text-3xl font-black tracking-tight leading-tight [overflow-wrap:anywhere]">
@@ -225,9 +225,9 @@ export default function ResultsScreen({
                 </div>
               </div>
               <div className="min-w-0" role="status">
-                <p className="text-xs font-bold uppercase tracking-wider text-white/60">{headline.eyebrow}</p>
+                <p className="text-xs font-bold text-white/60">{headline.eyebrow}</p>
                 <h1
-                  className={`text-2xl md:text-3xl font-black tracking-tight uppercase leading-none mt-0.5 ${
+                  className={`text-2xl md:text-3xl font-black tracking-tight leading-none mt-0.5 ${
                     alarm ? "text-yellow-400" : ""
                   }`}
                 >
@@ -279,7 +279,7 @@ export default function ResultsScreen({
             { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#39FF14]" },
           ].map((s) => (
             <div key={s.label} className="min-w-0 px-2 py-2.5 text-center">
-              <dt className="text-xs font-bold uppercase tracking-wider text-white/60">{s.label}</dt>
+              <dt className="text-xs font-bold text-white/60">{s.label}</dt>
               <dd className={`mt-0.5 text-lg font-black tabular-nums truncate ${s.tone}`}>{s.value}</dd>
             </div>
           ))}

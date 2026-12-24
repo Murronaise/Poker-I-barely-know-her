@@ -81,17 +81,17 @@ export default function TestGamesManager() {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-cyan-300/60">
         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        <span className="text-xs font-bold tracking-[0.25em] uppercase">Loading</span>
+        <span className="text-xs font-bold">Loading</span>
       </div>
     );
   }
   if (load.kind === "error") {
     return (
       <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load test games</p>
+        <p className="text-xs font-bold text-red-400">Couldn&rsquo;t load test games</p>
         <button
           onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
-          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-white hover:border-white/30 transition-colors"
+          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-sm font-bold text-white/60 hover:text-white hover:border-white/30 transition-colors"
         >
           Try again
         </button>
@@ -124,7 +124,7 @@ export default function TestGamesManager() {
         {endedIds.length > 1 && (
           <button
             onClick={() => void remove(endedIds, `all ${endedIds.length} ended test games`)}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black uppercase text-xs tracking-widest transition-[background-color,box-shadow]"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow]"
           >
             <Trash2 size={12} aria-hidden="true" /> Delete all ended
           </button>
@@ -163,7 +163,7 @@ export default function TestGamesManager() {
               >
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-black tracking-[0.08em] uppercase px-2 py-0.5 rounded-md border ${
+                    className={`inline-flex items-center gap-1.5 text-xs font-black px-2 py-0.5 rounded-md border ${
                       ended
                         ? "bg-white/5 border-white/15 text-white/60"
                         : "bg-amber-400/15 border-amber-400/50 text-amber-400"
@@ -194,7 +194,7 @@ export default function TestGamesManager() {
                 {!ended && (
                   <Link
                     href={`/games/${encodeURIComponent(r.id)}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-400 font-black uppercase text-xs tracking-widest transition-colors"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-400 font-black text-sm transition-colors"
                   >
                     <Play size={12} aria-hidden="true" /> Open
                   </Link>
@@ -202,7 +202,7 @@ export default function TestGamesManager() {
                 <button
                   onClick={() => void remove([r.id], "this test game")}
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black uppercase text-xs tracking-widest transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
                   Delete
@@ -211,7 +211,7 @@ export default function TestGamesManager() {
             </div>
             {expanded && (
               <div className="border-t border-white/10 bg-black/40 px-4 py-3">
-                <div className="grid grid-cols-4 gap-2 border-b border-white/10 text-xs font-bold tracking-[0.08em] uppercase text-cyan-300/60 pb-2 mb-1">
+                <div className="grid grid-cols-4 gap-2 border-b border-white/10 text-xs font-bold text-cyan-300/60 pb-2 mb-1">
                   <div>Player</div>
                   <div className="text-right">Buy-in</div>
                   <div className="text-right">Cash out</div>
@@ -229,7 +229,7 @@ export default function TestGamesManager() {
                     </div>
                   </div>
                 ))}
-                <p className="text-xs text-white/55 mt-3 tracking-wider uppercase tabular-nums">
+                <p className="text-xs text-white/55 mt-3 tabular-nums">
                   {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
                 </p>
               </div>

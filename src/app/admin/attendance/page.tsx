@@ -145,7 +145,7 @@ export default async function AdminAttendancePage({
                   replace
                   scroll={false}
                   aria-current={w === weeks ? "true" : undefined}
-                  className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-xs font-bold uppercase tabular-nums transition-colors ${
+                  className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-sm font-bold tabular-nums transition-colors ${
                     w === weeks
                       ? "bg-cyan-400/10 border-cyan-400/50 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
                       : "bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25"
@@ -158,9 +158,9 @@ export default async function AdminAttendancePage({
           </div>
           {away.length === 0 ? (
             <div className="px-4 py-8 text-center">
-              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+              <p className="inline-flex items-center gap-2 text-xs font-bold text-cyan-300/80">
                 <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-                All clear · nobody away
+                Nobody&apos;s been away
               </p>
               <p className="text-sm text-white/60 mt-2">
                 Nobody has been away {weeks}+ weeks. {activeCount} {activeCount === 1 ? "player has" : "players have"} played recently.
@@ -174,7 +174,7 @@ export default async function AdminAttendancePage({
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-white truncate">{a.name}</p>
                     <p className="text-xs tabular-nums text-white/55">
-                      <span className="uppercase tracking-widest text-white/50">Last played</span>{" "}
+                      <span className="text-white/50">Last played</span>{" "}
                       {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} total
                     </p>
                   </div>
@@ -187,7 +187,7 @@ export default async function AdminAttendancePage({
           )}
           {neverPlayed.length > 0 && (
             <p className="text-xs text-white/60 px-4 py-3 border-t border-white/10 bg-black/20">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/50">Never played</span>{" "}
+              <span className="text-xs font-bold text-white/50">Never played</span>{" "}
               {neverPlayed.map((p) => p.name).join(", ")}
             </p>
           )}
@@ -200,8 +200,8 @@ export default async function AdminAttendancePage({
               Turnout by day of the week
             </h2>
             {busiest && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                Peak · {busiest.short}
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-xs font-bold text-cyan-300">
+                Busiest: {busiest.short}
               </span>
             )}
           </div>
@@ -211,7 +211,7 @@ export default async function AdminAttendancePage({
               return (
                 <div key={d.day} className="flex items-center gap-3">
                   <span
-                    className={`w-10 text-xs font-bold uppercase tracking-wider shrink-0 ${
+                    className={`w-10 text-xs font-bold shrink-0 ${
                       isPeak ? "text-cyan-300" : "text-white/60"
                     }`}
                   >
@@ -273,7 +273,7 @@ export default async function AdminAttendancePage({
                 <div className="flex gap-1.5 mt-2">
                   {trend.map((t) => (
                     <div key={t.key} className="flex-1 min-w-0 text-center">
-                      <p className="text-xs uppercase tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
+                      <p className="text-xs tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
                       <p className="text-xs tabular-nums text-cyan-300/70">
                         {t.games > 0 ? `${t.games}×` : "–"}
                       </p>

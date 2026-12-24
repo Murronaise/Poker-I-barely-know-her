@@ -19,55 +19,55 @@ function describe(status: LiveSyncStatus): View {
   switch (status.kind) {
     case "checking":
       return {
-        label: "Syncing",
+        label: "Checking",
         dot: "bg-cyan-300/60",
-        title: "Checking the cloud copy of this game",
+        title: "Checking this is the latest version of the table",
       };
     case "saved":
       return {
         label: "Saved",
         dot: "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]",
         title: status.at
-          ? `Saved to the cloud at ${timeOf(status.at)}`
-          : "Saved to the cloud",
+          ? `Saved at ${timeOf(status.at)}. You can carry on from any phone.`
+          : "Saved. You can carry on from any phone.",
       };
     case "saving":
       return {
         label: "Saving",
         dot: "bg-amber-300/70",
-        title: "Saving the latest changes to the cloud",
+        title: "Saving what you just changed",
       };
     case "offline":
       return {
         label: "Offline",
         dot: "bg-white/30",
-        title: "Offline. Changes are kept on this device and sync when you reconnect.",
+        title: "No signal. Everything's kept on this phone, and saves itself when you're back.",
       };
     case "retrying":
       return {
         label: "Retrying",
         dot: "bg-orange-400/80",
-        title: "Couldn't reach the cloud. Changes are kept on this device; retrying.",
+        title: "The last save didn't go through, so it's trying again. Everything's kept on this phone.",
       };
     case "device-only":
       return {
-        label: "On device",
+        label: "This phone only",
         dot: "bg-white/20",
         title:
           status.reason === "signed-out"
-            ? "Log in as the admin to back this game up to the cloud. It's saved on this device."
+            ? "Log in as the host to save this table online. For now it's only on this phone."
             : status.reason === "forbidden"
-              ? "Only the admin can back up live games. It's saved on this device."
-              : "Cloud backup isn't available right now. It's saved on this device.",
+              ? "Only a host can save a live table online. This is only on this phone."
+              : "Saving online isn't working right now. It's kept on this phone.",
       };
     case "conflict":
       return {
-        label: "Sync paused",
+        label: "Needs you",
         dot: "bg-amber-400",
         title:
           status.reason === "ended-elsewhere"
-            ? "This game was ended on another device. Click to choose what to do."
-            : "This game was changed on another device. Click to choose which copy to keep.",
+            ? "This night was ended on another phone. Tap to choose what to do."
+            : "Another phone changed this table. Tap to choose what to keep.",
       };
   }
 }
