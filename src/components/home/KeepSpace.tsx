@@ -1,6 +1,6 @@
 "use client";
 
-// Room, on Home, Games and Players, for what only this phone knows about: the host's button, open
+// Room, on Home, Games, Players and profiles, for what only this phone knows about: the host's button, open
 // balances, "Your game". They can't be in the page the server sends, so they
 // turned up late and pushed everything down under your thumb. The phone
 // remembers how tall each one was, and a script in the page opens that much
@@ -14,7 +14,17 @@ const KEY = "poker-tracker:home-space";
 /** Everything's in by then, even on a slow phone. */
 const LET_GO_MS = 4000;
 
-function remember(id: string, height: number) {
+/** How tall it was last time, for a page that's only ever drawn on the phone. 0 if that's not known. */
+export function lastHeight(id: string): number {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, number>;
+    return kept.width === window.innerWidth ? kept[id] || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function remember(id: string, height: number) {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, number>;
     // Another width means another layout: start again.

@@ -25,6 +25,8 @@ import {
   Spade,
 } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import KeepSpace from "@/components/home/KeepSpace";
+import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import PlayerTagline from "@/components/PlayerTagline";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
 import AvatarCropper from "@/components/AvatarCropper";
@@ -481,8 +483,10 @@ export default function ProfileClient({
               </div>
             )}
 
+          <SignedInUserProvider>
+          <KeepSpace id={`profile-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
           {canEdit && (
-            <div className="relative mt-3 flex flex-wrap items-center gap-2">
+            <div className="relative pt-3 flex flex-wrap items-center gap-2">
               {taglinesAvailable && <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />}
               <button
                 type="button"
@@ -517,6 +521,8 @@ export default function ProfileClient({
               )}
             </div>
           )}
+          </KeepSpace>
+          </SignedInUserProvider>
 
         {!notPlayed && (
           <div className="relative mt-4">

@@ -7,7 +7,7 @@
 // Not logged in? The answer is kept on this phone and saved once they've
 // logged in, exactly as it is on the polls page (see signed-out-vote.ts).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -22,6 +22,7 @@ import { saveRsvp, voteSavedMessage, whoWillBeTold } from "@/lib/rsvp-client";
 import { saveSignedOutVote, signedOutVotePath } from "@/lib/signed-out-vote";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "@/components/home/console-kit";
 import { DateStub, nightPart, VoterStack } from "@/components/home/night-bits";
+import { lastHeight, remember } from "@/components/home/KeepSpace";
 import { SignedInUserProvider, useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { useNextGame } from "@/components/home/use-next-game";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
@@ -103,10 +104,23 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
     if (signedOut) router.prefetch("/login");
   }, [signedOut, router]);
 
+  // The card's height depends on what's in it, so hold as much room as last time.
+  const card = useRef<HTMLElement>(null);
+  const [room] = useState(() => (keepWhenEmpty ? lastHeight("next-game") : 0));
+  useEffect(() => {
+    const el = card.current;
+    if (!keepWhenEmpty || !el) return;
+    const watcher = new ResizeObserver(() => {
+      if (el.offsetHeight) remember("next-game", el.offsetHeight);
+    });
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, [keepWhenEmpty, loading]);
+
   if (loading) {
     // Only holds its place where the card is always there; elsewhere it would
     // push the page down and then vanish.
-    return keepWhenEmpty ? <Skeleton className={`h-[232px] w-full rounded-2xl ${className}`} /> : null;
+    return keepWhenEmpty ? <Skeleton style={{ height: room || 286 }} className={`w-full rounded-2xl ${className}`} /> : null;
   }
   if (!next && !keepWhenEmpty) return null;
 
@@ -180,6 +194,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
 
   return (
     <section
+      ref={card}
       id={id}
       aria-label="Next game"
       className={`${CONSOLE_PANEL} scroll-mt-20 p-4 pl-5 md:p-5 md:pl-6 ${next ? SHELL[tone] : "border-white/12 bg-white/5"} ${className}`}
