@@ -187,7 +187,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   const handleRemoveLocalPlayer = async (name: string) => {
     const sure = await askToConfirm({
       title: `Remove ${name}?`,
-      body: "They were only ever added on this device, so they and their picture go for good.",
+      body: "They were only ever added here, so they and their picture go for good.",
       confirmLabel: "Remove",
       tone: "danger",
     });

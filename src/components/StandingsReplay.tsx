@@ -126,7 +126,7 @@ function Replay({ nights, label, avatarMap, onClose }: ReplayProps) {
       <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4">
         <div className="flex shrink-0 items-start gap-3 pt-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-[#39FF14]">
+            <p className="text-xs font-black text-[#39FF14]">
               {label} · Night {at + 1} of {frames.length}
             </p>
             <p className="mt-1 text-[1.9rem] font-black leading-none tracking-tight tabular-nums md:text-4xl">{frame.date}</p>

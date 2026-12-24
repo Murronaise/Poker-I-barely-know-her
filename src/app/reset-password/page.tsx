@@ -162,7 +162,7 @@ export default function ResetPasswordPage() {
         <div className="space-y-2 text-center py-2">
           <div className="inline-flex items-center gap-2 text-[#39FF14]">
             <CheckCircle size={18} aria-hidden="true" />
-            <span className="text-sm font-black uppercase tracking-wider">All set</span>
+            <span className="text-sm font-black">All set</span>
           </div>
           <p className="text-white/70 text-sm">
             Password updated. Redirecting to login…

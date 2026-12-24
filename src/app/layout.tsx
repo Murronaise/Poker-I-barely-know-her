@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // Makes og:image / twitter:image URLs absolute, which WhatsApp needs.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Poker Tracker — Live Game Nights",
+    default: "Poker Tracker: live game nights",
     template: "%s | Poker Tracker",
   },
   description:

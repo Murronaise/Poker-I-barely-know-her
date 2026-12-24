@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
 
   const change = validateRoleChange(await req.json().catch(() => null));
-  if (!change) return fail(400, "Pick a player and say whether to make them an admin or remove it.");
+  if (!change) return fail(400, "Pick a player, then make them a co-host or take it away.");
 
   let result;
   try {

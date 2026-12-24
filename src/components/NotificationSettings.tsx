@@ -171,7 +171,7 @@ export default function NotificationSettings() {
     (resaveFailed
       ? {
           kind: "error" as const,
-          text: "Couldn't confirm this device with the server. Tap Turn on to try again.",
+          text: "That didn't go through. Tap Turn on to try again.",
         }
       : null);
 
@@ -182,7 +182,7 @@ export default function NotificationSettings() {
       const result = await subscribeToPush(supabase);
       setStatus(result);
       if (result === "on") {
-        setMessage({ kind: "ok", text: "Notifications are on for this device." });
+        setMessage({ kind: "ok", text: "Notifications are on." });
       }
     } catch (err) {
       setMessage({
@@ -313,7 +313,7 @@ export default function NotificationSettings() {
           </button>
           <button type="button" onClick={turnOff} disabled={busy !== null} className={ghostBtn}>
             <BellOff size={16} />
-            {busy === "off" ? "Turning off..." : "Turn off on this device"}
+            {busy === "off" ? "Turning off..." : "Turn off"}
           </button>
         </div>
       )}

@@ -69,13 +69,13 @@ export default function SoundControl({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: side === "top" ? 6 : -6, scale: 0.97, transition: { duration: 0.12 } }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className={`absolute ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-60 rounded-xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
+            className={`absolute ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
               align === "right" ? "right-0" : "left-0"
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-black tracking-widest uppercase text-white/60">
-                Sound on this device
+              <p className="text-base font-black text-white">
+                Sound
               </p>
               <button
                 type="button"
@@ -86,7 +86,7 @@ export default function SoundControl({
                   setSoundSettings({ muted: !muted });
                   if (muted) playSound("resume");
                 }}
-                className={`relative w-10 h-6 rounded-full border transition-colors shrink-0 ${
+                className={`relative w-10 h-6 rounded-full before:absolute before:-inset-2.5 before:content-[''] border transition-colors shrink-0 ${
                   muted ? "bg-white/10 border-white/15" : "bg-[#39FF14]/30 border-[#39FF14]/60"
                 }`}
               >
@@ -98,7 +98,7 @@ export default function SoundControl({
               </button>
             </div>
 
-            <label className="mt-3 flex items-center gap-2.5">
+            <label className="mt-1 flex items-center gap-2.5">
               <span className="sr-only">Volume</span>
               <VolumeX size={13} className="text-white/50 shrink-0" aria-hidden="true" />
               <input
@@ -112,21 +112,21 @@ export default function SoundControl({
                 // Let them hear the new level once they let go.
                 onPointerUp={() => playSound("buyin")}
                 onKeyUp={() => playSound("buyin")}
-                className="flex-1 accent-[#39FF14] disabled:opacity-30"
+                className="h-11 min-w-0 flex-1 accent-[#39FF14] disabled:opacity-30"
               />
               <Volume2 size={13} className="text-white/50 shrink-0" aria-hidden="true" />
               <span className="w-8 text-right font-mono text-xs text-white/60">{pct}%</span>
             </label>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <p className="text-xs text-white/60 leading-snug">
-                Saved on this device only.
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p className="text-sm text-white/60 leading-snug">
+                Just for you, on this screen.
               </p>
               <button
                 type="button"
                 disabled={muted}
                 onClick={() => playSound("level")}
-                className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-black tracking-widest uppercase text-white/70 disabled:opacity-30 transition-colors"
+                className="min-h-11 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-black text-white/70 disabled:opacity-30 transition-colors"
               >
                 Test
               </button>
