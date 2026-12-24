@@ -56,6 +56,9 @@ type Props = {
   settlementPairs: [string, string, number | null][];
 };
 
+const QUIET_BUTTON =
+  "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-base transition-colors";
+
 const EditNightSheet = dynamic(() => import("@/components/EditNightSheet"));
 
 export default function GamesClient({ initialGames, pointsNights, avatarMap, settlementPairs }: Props) {
@@ -228,25 +231,16 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           </Link>
 
           {isAdminUser && (
-            <Link
-              href="/admin/test-games"
-              title="Test games (admin)"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base transition-colors"
-            >
-              <FlaskConical size={18} />
-              Tests
-            </Link>
-          )}
-
-          {isAdminUser && (
-            <button
-              type="button"
-              onClick={() => setAddingOld(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base transition-colors"
-            >
-              <History size={18} />
-              Add an old night
-            </button>
+            <div className="grid grid-cols-[auto_1fr] gap-2 sm:flex">
+              <Link href="/admin/test-games" title="Test games (admin)" className={`${QUIET_BUTTON} hover:border-amber-400/40 hover:text-amber-400`}>
+                <FlaskConical size={18} />
+                Tests
+              </Link>
+              <button type="button" onClick={() => setAddingOld(true)} className={`${QUIET_BUTTON} hover:border-cyan-400/40 hover:text-cyan-400`}>
+                <History size={18} />
+                Add an old night
+              </button>
+            </div>
           )}
 
           {/* Admin only. Players used to see a greyed-out, locked copy of

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { guestSettleLine } from "@/lib/guests";
+import PayEachOther from "@/components/PayEachOther";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import ResultsBoard from "@/components/ResultsBoard";
 import GameLog from "@/components/GameLog";
@@ -758,6 +759,15 @@ export default function GameHistoryDetails({
                   <ReceiptFoot />
                 </div>
               </div>
+            )}
+            {userIsAdmin && !isDeleted && (
+              <PayEachOther
+                host={settlements[0]?.to ?? payouts[0]?.from ?? ""}
+                night={formatGameDate(game.date)}
+                owing={settlements.filter((o) => !settledPlayers.has(o.from.toLowerCase())).map((o) => ({ name: o.from, pence: o.pence }))}
+                owed={payouts.filter((o) => !settledPlayers.has(o.to.toLowerCase())).map((o) => ({ name: o.to, pence: o.pence }))}
+                avatarMap={avatarMap}
+              />
             )}
           </div>
         )}
