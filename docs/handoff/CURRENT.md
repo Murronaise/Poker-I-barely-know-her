@@ -2,7 +2,7 @@
 
 ## The WhatsApp pictures: 2.12.222, LIVE. Start here
 
-Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". Live since about 15:35 UTC on Toby's
+Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". Live since about 15:23 UTC on Toby's
 "Push it" (`d372609`). The next free version is 2.12.223. No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
 
 - **What changed:** the vote (`/api/share/poll-poster`), the vote link's preview (`/api/share/poll`), Winner Winner (`/api/share/game-poster/<id>`), results
