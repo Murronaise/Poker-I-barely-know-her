@@ -85,7 +85,15 @@ Afterwards the rules do the same job as today's but some have different names, a
 - **Live's data was looked at for trouble** (counts only): no blank, too long or repeated names, no loops in merged names, no logins without an account, and the first
   admin, who becomes the owner, is Toby.
 
-**Not rehearsed:** the site itself against a real database, live updates on the table, real alerts, real timers, a real phone, and Vercel's own roll back.
+**The new site on the real test database (24 December, evening, with the key):**
+
+- Every main page of both groups opened as six people and signed out: 196 opens, no errors, no names or money shown to an outsider. Half came back within about 0.1 seconds.
+- Live table: another member's phone followed three changes in 0.2 to 0.6 seconds. Another group's host and an ordinary player couldn't change it.
+- Somebody signed out who listens in directly gets an empty "401" message when any table changes: no names, amounts or group. Somebody logged in from another group gets nothing.
+- Settings saved by the host reached the database and showed on pages; the other group kept its own currency.
+- 233 tries at the second group's `/api` doors by outsiders and an ordinary player: none got its data or changed it. A made-up `x-poker-group` header is thrown away; only the address counts.
+
+**Not rehearsed:** creating, finishing and settling a night through the pages on the real database, voting there, real alerts, real timers, a real phone, and Vercel's own roll back.
 
 To run it again: `rehearsal` on the test project has the scripts and tools (`rehearsal.go()`, `rehearsal.between()`; always inside a `do` block that raises an
 exception). If a file changes, upload it again first. Drop that schema when groups are live.
