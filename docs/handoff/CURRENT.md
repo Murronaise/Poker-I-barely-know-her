@@ -1,5 +1,16 @@
 # Handoff: 24 December 2026, about 19:05 UTC (Claude Desktop, Opus 5.6)
 
+## Groups are live (24 December, 19:30 UTC). Start here
+
+- **Live is 2.12.223, `575f9a6`** on `main`, pushed on Toby's "Yes, go live". The first nine groups changes are on the live database. It holds one group, "Home game", with Toby as host.
+- **Checked:** every main page and all nights signed out, money the same as before, all 15 photos, the timers, no errors, and what a host and a player can read. **Not checked:** anything logged in
+  through the live site ("Your groups" on Me, saving the lock-in rule), a real phone, a real alert.
+- **Waiting, each needs Toby's yes:** the tenth change (`20270108_groups_no_default`) from about 31 December, not on a game day; only then a start code for a first friendly group.
+- **Before a second group joins:** decide whether the weekly backup Toby can open leaves out other groups' nights. Photo folders for each group too.
+- **If something's wrong:** put the old site back in Vercel and leave the database alone. That only works while there's one group. See `docs/groups-go-live.md`.
+- **Next free version: 2.12.224.** `december-improvements`, `groups` and `main` have the same code; the commits after `575f9a6` are notes only and aren't pushed.
+- Shown to Toby by another session, not built: a tutorial and full-screen pictures. Build from `main` once Toby says yes.
+
 ## Groups: rehearsing the go-live (24 December, test side only). Start here
 
 Toby's "Yes" to "Shall I plan and rehearse putting groups live, without changing anything live?" came through the Pickup session. It covers nothing more.

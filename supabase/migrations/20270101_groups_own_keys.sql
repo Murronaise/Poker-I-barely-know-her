@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database. On the test database since 24 December 2026.
+-- On the live database since 24 December 2026.
 -- Goes on with 20261230_groups_groundwork.sql and 20261231_groups_site.sql, before the site that needs them.
 --
 -- Some things could only exist once in the whole database: one lock-in rule, one alert per date, one calendar per

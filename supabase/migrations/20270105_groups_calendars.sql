@@ -1,5 +1,5 @@
 -- Each member's own address for their group's calendar (src/lib/groups/calendar-link.ts).
--- STATUS: on the test database only. Goes on after 20270104_groups_screens.sql.
+-- STATUS: on the live database since 24 December 2026. Goes on after 20270104_groups_screens.sql.
 -- A calendar app can't log in, so the address is the key. Only the server ever reads this.
 create table if not exists public.calendar_links (
   group_id uuid not null references public.groups(id) on delete cascade,

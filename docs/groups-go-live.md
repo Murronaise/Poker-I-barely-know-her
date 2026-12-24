@@ -1,6 +1,10 @@
 # Putting groups live
 
-Rehearsed on the test database, 24 December 2026. **Nothing here is live. Going live needs Toby's own, separate yes.** So does step 13.
+**Steps 1 to 10 are done: live since 24 December 2026, 19:30 UTC, as 2.12.223, on Toby's yes.** Step 13 (the tenth change) is **not** on and needs its own yes, from about 31 December, not on a game day.
+
+What was found on the day: the structure matched the rehearsal apart from the five expected differences, plus `col:calendar_links`, which is only how a function's name was printed
+(run the same way, both are identical). 7 nights and £1,285 show, as before; 3 more are deleted ones. Still to try from step 11: "Your groups" on Me and saving the lock-in rule (both need Toby logged in),
+and seeing `closed-groups` in Vercel. A copy of the data from just before is in `backups/` in the project folder, outside the repository.
 
 Ten database changes: **nine go on together, before the new site. The tenth goes on by itself about a week after.** Today's site carries on throughout,
 except that the host can't save the lock-in rule from change 3 until the new site is up.

@@ -1,6 +1,6 @@
 -- A photo's file name has the player's name in it, and anybody could ask the store for the
 -- whole list, so a private group's players could be read from it.
--- STATUS: on the test database only. Goes on after 20270105_groups_calendars.sql.
+-- STATUS: on the live database since 24 December 2026. Goes on after 20270105_groups_calendars.sql.
 -- A photo still opens for anyone given its address: that's the bucket being public, not this rule.
 drop policy if exists avatars_public_read on storage.objects;
 drop policy if exists avatars_see_owner_or_admin on storage.objects;

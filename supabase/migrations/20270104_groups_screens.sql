@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database. Needs Toby's yes.
+-- On the live database since 24 December 2026.
 -- Groups, step 6: starting, joining, handing over, leaving and closing a group.
 -- After 20270103_groups_settings.sql. Undo: supabase/undo/20270104_groups_screens_undo.sql
 --

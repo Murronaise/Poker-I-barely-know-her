@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database. Needs Toby's yes.
+-- On the live database since 24 December 2026.
 -- Taking somebody out of a group, and what happens when a host disappears.
 -- After 20270106_groups_photo_list.sql. Undo: supabase/undo/20270107_groups_people_undo.sql
 -- Like the rest of the joining functions, these are for the server only, and check for themselves who can do what.

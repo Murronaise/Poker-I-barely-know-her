@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database (24 December 2026). Needs Toby's yes.
+-- On the live database since 24 December 2026.
 -- Groups, step 4: the database's own rules. Needs 20261230, 20261231 and
 -- 20270101 first. Undo: supabase/undo/20270102_groups_doors_undo.sql
 --

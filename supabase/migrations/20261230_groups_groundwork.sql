@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database (24 December 2026). Needs Toby's yes.
+-- On the live database since 24 December 2026.
 -- Groups, step 2: the groundwork. Only adds. No name, amount or date changes,
 -- and the site carries on without knowing any of this is here.
 -- Undo: supabase/undo/20261230_groups_groundwork_undo.sql

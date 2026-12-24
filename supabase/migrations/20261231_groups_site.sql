@@ -1,4 +1,4 @@
--- NOT APPLIED to the live database (24 December 2026). Needs Toby's yes.
+-- On the live database since 24 December 2026.
 -- Groups, step 3: what the database needs before the site goes by group. Needs
 -- 20261230_groups_groundwork.sql first. Undo: supabase/undo/20261231_groups_site_undo.sql
 --
