@@ -30,6 +30,7 @@ import { AccountSkeleton } from "./_components/AccountSkeleton";
 import MemberDashboard from "./_components/MemberDashboard";
 import SessionCard from "./_components/SessionCard";
 import { FoilEdge, IconTile, PanelHeading, LockedTag, LABEL, HINT, LOCKED_INPUT, CYAN_INPUT, HANDLE_FIELD, ERROR_BOX, SUCCESS_BOX } from "./_components/cardChrome";
+import { NO_SIGNAL, plainError } from "@/lib/plain-error";
 
 type AccountUser = {
   id: string;
@@ -237,7 +238,7 @@ export default function AccountPage() {
       });
 
       if (verifyError) {
-        setPwError("Current password is incorrect.");
+        setPwError(plainError(verifyError, "") === NO_SIGNAL ? NO_SIGNAL : "Current password is incorrect.");
         setPwSaving(false);
         return;
       }
@@ -247,7 +248,7 @@ export default function AccountPage() {
       });
 
       if (updateError) {
-        setPwError(updateError.message || "Your password didn't change. Try again.");
+        setPwError(plainError(updateError, "Your password didn't change. Try again."));
         setPwSaving(false);
         return;
       }
@@ -258,7 +259,7 @@ export default function AccountPage() {
       setPwSuccess("Password updated.");
       setTimeout(() => setPwSuccess(""), 3000);
     } catch (err) {
-      setPwError(err instanceof Error ? err.message : "Something went wrong.");
+      setPwError(plainError(err, "Your password didn't change. Try again."));
     } finally {
       setPwSaving(false);
     }
@@ -314,7 +315,7 @@ export default function AccountPage() {
         setPmError(
           looksLikeMissingColumn
             ? "That didn't save. Try again, and tell Toby if it keeps happening."
-            : msg,
+            : plainError(msg, "Couldn't save those. Try again."),
         );
         return;
       }
@@ -323,7 +324,7 @@ export default function AccountPage() {
       setPmSuccess("Saved. People can pay you with a tap.");
       setTimeout(() => setPmSuccess(""), 3000);
     } catch (err) {
-      setPmError(err instanceof Error ? err.message : "Something went wrong.");
+      setPmError(plainError(err, "Couldn't save those. Try again."));
     } finally {
       setPmSaving(false);
     }

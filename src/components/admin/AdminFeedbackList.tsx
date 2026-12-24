@@ -13,6 +13,7 @@ import {
   type FeedbackRow,
   type FeedbackStatus,
 } from "@/lib/feedback";
+import { plainError } from "@/lib/plain-error";
 
 const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
   bug: Bug,
@@ -99,7 +100,7 @@ function PublicNoteEditor({
       setDraft(next ?? "");
       toast.success(next ? "Saved. Players can see this on What's New." : "Note removed.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save that. Nothing was changed.");
+      toast.error(plainError(err, "Couldn't save that. Nothing was changed."));
     } finally {
       setSaving(false);
     }
@@ -200,7 +201,7 @@ export default function AdminFeedbackList({
       await patchFeedback({ id, status });
     } catch (err) {
       setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status: before.status } : r)));
-      toast.error(err instanceof Error ? err.message : "Couldn't change that. Nothing was changed.");
+      toast.error(plainError(err, "Couldn't change that. Nothing was changed."));
     } finally {
       setBusyId(null);
     }

@@ -21,6 +21,7 @@ import { subscribeToPush } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
 import { useRemembered } from "@/lib/use-remembered";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, ConsoleTile } from "./console-kit";
+import { plainError } from "@/lib/plain-error";
 
 const DISMISS_KEY = "pt:gameAlertsCardDismissed";
 
@@ -78,7 +79,7 @@ export default function GameAlertsCard() {
       const result = await subscribeToPush(supabase);
       setStatus(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't turn on alerts.");
+      setError(plainError(err, "Couldn't turn on alerts."));
       setStatus("off");
     } finally {
       setBusy(false);

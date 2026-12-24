@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { TAGLINE_MAX } from "@/lib/player-tagline";
+import { plainError } from "@/lib/plain-error";
 
 export default function PlayerTaglineEditor({
   playerName,
@@ -40,7 +41,7 @@ export default function PlayerTaglineEditor({
       });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; tagline?: string | null; error?: string } | null;
       if (!res.ok || !body?.ok) {
-        setError(body?.error ?? "Couldn't save the tagline.");
+        setError(plainError(body?.error, "Couldn't save the tagline."));
         return;
       }
       onSaved(body.tagline ?? null);

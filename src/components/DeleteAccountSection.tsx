@@ -16,6 +16,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
+import { plainError } from "@/lib/plain-error";
 
 const CONFIRM_WORD = "DELETE";
 
@@ -42,7 +43,7 @@ export default function DeleteAccountSection() {
 
       if (!res.ok || !data.ok) {
         setError(
-          data.error || "That didn't work. Try again, and tell Toby if it keeps happening.",
+          plainError(data.error, "That didn't work. Try again, and tell Toby if it keeps happening."),
         );
         setDeleting(false);
         return;

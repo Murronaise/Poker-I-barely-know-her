@@ -15,6 +15,7 @@ import { todayUk } from "@/lib/format";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { saveRsvp } from "@/lib/rsvp-client";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
+import { plainError } from "@/lib/plain-error";
 
 const FRESH_LOGIN_KEY = "pt:freshLogin";
 const SNOOZE_KEY = "pt:pollPromptSnoozedFor"; 
@@ -169,7 +170,7 @@ export default function PollLoginPrompt() {
         else next[optionId] = previous;
         return next;
       });
-      const msg = err instanceof Error ? err.message : "Couldn't save your vote.";
+      const msg = plainError(err, "Couldn't save your vote.");
       toast.error(msg);
     } finally {
       setBusy(false);

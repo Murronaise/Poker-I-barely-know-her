@@ -6,6 +6,7 @@ import { Loader2, Trash2, ArrowRight } from "lucide-react";
 import { deleteAlias, type AliasRecord } from "@/lib/aliases-db";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
+import { plainError } from "@/lib/plain-error";
 
 export default function AliasRow({ alias }: { alias: AliasRecord }) {
   const [pending, setPending] = useState(false);
@@ -26,7 +27,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       toast.success("They're separate again.");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't separate them.");
+      toast.error(plainError(err, "Couldn't separate them."));
       setPending(false);
     }
   };

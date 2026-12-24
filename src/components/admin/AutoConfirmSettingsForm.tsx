@@ -8,6 +8,7 @@ import {
   WINDOW_RANGE,
   type AutoConfirmSettings,
 } from "@/lib/auto-confirm-settings";
+import { plainError } from "@/lib/plain-error";
 
 const INPUT =
   "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(34,211,238,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(34,211,238,0.15),0_0_12px_rgba(34,211,238,0.2)] transition-[border-color,box-shadow]";
@@ -47,7 +48,7 @@ export default function AutoConfirmSettingsForm({
       setSaved({ quorum: q, windowDays: w });
       toast.success("Saved. The next daily check will use these numbers.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save.");
+      toast.error(plainError(err, "Couldn't save."));
     } finally {
       setBusy(false);
     }

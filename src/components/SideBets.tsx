@@ -31,6 +31,7 @@ import {
   sortSideBets,
   type SideBet,
 } from "@/lib/side-bets-db";
+import { plainError } from "@/lib/plain-error";
 
 type Viewer = { name: string; isAdmin: boolean } | null;
 
@@ -116,7 +117,7 @@ export default function SideBets({
       setBets((prev) => [...prev, bet]);
       setDraft("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't add the bet.");
+      toast.error(plainError(err, "Couldn't add the bet."));
     } finally {
       setBusy(false);
     }
@@ -129,7 +130,7 @@ export default function SideBets({
       setBets((prev) => prev.map((b) => (b.id === bet.id ? updated : b)));
       setEditing(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save the result.");
+      toast.error(plainError(err, "Couldn't save the result."));
     } finally {
       setBusy(false);
     }
@@ -141,7 +142,7 @@ export default function SideBets({
       await deleteSideBet(bet.id);
       setBets((prev) => prev.filter((b) => b.id !== bet.id));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't remove the bet.");
+      toast.error(plainError(err, "Couldn't remove the bet."));
     } finally {
       setBusy(false);
     }

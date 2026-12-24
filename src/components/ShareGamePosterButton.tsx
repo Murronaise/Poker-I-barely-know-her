@@ -22,6 +22,7 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { buildResultsCaption } from "@/lib/game-share";
 import { posterVersion } from "@/lib/poster-version";
+import { plainError } from "@/lib/plain-error";
 
 type MadePoster = { file: File; fingerprint: string };
 
@@ -86,7 +87,7 @@ export function useResultsPosterShare(
         await loadPoster();
         toast.success("Poster ready. Tap Share results again");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
+        toast.error(plainError(err, "Couldn't make the poster."));
       } finally {
         setPosterBusy(false);
       }

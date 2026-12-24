@@ -11,6 +11,7 @@ import {
   FEEDBACK_MAX_LENGTH,
   type FeedbackCategory,
 } from "@/lib/feedback";
+import { plainError } from "@/lib/plain-error";
 
 const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
   bug: Bug,
@@ -77,7 +78,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
       setSent(true);
     } catch (err) {
       // Keep what they typed so a flaky signal doesn't cost them the message.
-      toast.error(err instanceof TypeError ? "No connection. Your message is still here, try again." : err instanceof Error ? err.message : "Couldn't send that. Please try again.");
+      toast.error(err instanceof TypeError ? "No signal. Your message is still here, try again." : plainError(err, "Couldn't send that. Please try again."));
     } finally {
       setSending(false);
     }

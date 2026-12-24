@@ -28,6 +28,7 @@ import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { findNearMissName } from "@/lib/name-similarity";
 import { safeNext } from "@/lib/safe-next";
 import { useIsMounted } from "@/lib/use-hydration";
+import { plainError } from "@/lib/plain-error";
 
 // Whoever has the name may never have been in: a host can answer for someone who
 // hasn't joined yet, and that keeps their name for them.
@@ -218,7 +219,7 @@ export default function SignupPage() {
         setError(
           isDuplicateName
             ? NAME_TAKEN
-            : raw || "That didn't work. Please try again.",
+            : plainError(raw, "That didn't work. Please try again."),
         );
         setLoading(false);
         return;
@@ -250,7 +251,7 @@ export default function SignupPage() {
       router.push(next ? safeNext(next, window.location.origin) : "/account");
       router.refresh();
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : "An error occurred. Please try again.";
+      const errorMsg = plainError(err, "That didn't work. Please try again.");
       setError(errorMsg);
       setLoading(false);
     }

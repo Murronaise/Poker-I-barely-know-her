@@ -11,6 +11,7 @@ import {
   doorPrimaryClass,
 } from "@/app/(auth)/_components/ClubDoor";
 import { validateEmail } from "@/lib/validation";
+import { plainError } from "@/lib/plain-error";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
       );
 
       if (resetError) {
-        setError(resetError.message || "Could not send reset email.");
+        setError(plainError(resetError, "That didn't send. Try again in a minute."));
         setLoading(false);
         return;
       }
@@ -46,7 +47,7 @@ export default function ForgotPasswordPage() {
       setSent(true);
       setLoading(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(plainError(err, "That didn't send. Try again in a minute."));
       setLoading(false);
     }
   };

@@ -25,6 +25,7 @@ import {
   type GameReaction,
   type ReactionEmoji,
 } from "@/lib/game-reactions-db";
+import { plainError } from "@/lib/plain-error";
 
 type Viewer = { userId: string; name: string };
 
@@ -101,7 +102,7 @@ export default function GameReactions({
       else await addGameReaction(gameId, emoji, viewer.name);
     } catch (err) {
       setReactions(previous);
-      toast.error(err instanceof Error ? err.message : "Couldn't save your reaction.");
+      toast.error(plainError(err, "Couldn't save your reaction."));
     } finally {
       setPending(null);
     }

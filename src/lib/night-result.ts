@@ -44,6 +44,6 @@ export async function fetchNightResult(sb: SupabaseClient, id: string): Promise<
   const game = await fetchSavedGameOrThrow(sb, id);
   if (game) return resultOfGame(game);
   const night = await fetchPointsNight(sb, id);
-  if (!night) throw new Error("That night isn't saved yet");
+  if (!night) throw new Error("That night isn't saved yet.");
   return resultOfPointsNight(night);
 }

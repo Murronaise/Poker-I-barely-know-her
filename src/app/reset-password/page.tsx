@@ -14,6 +14,7 @@ import {
   type DoorTone,
 } from "@/app/(auth)/_components/ClubDoor";
 import { validatePassword } from "@/lib/validation";
+import { plainError } from "@/lib/plain-error";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -105,7 +106,7 @@ export default function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(updateError.message || "Could not update password.");
+        setError(plainError(updateError, "Couldn't change your password. Try again in a minute."));
         setLoading(false);
         return;
       }
@@ -120,7 +121,7 @@ export default function ResetPasswordPage() {
       setLoading(false);
       setTimeout(() => router.push("/login?message=password-updated"), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(plainError(err, "Couldn't change your password. Try again in a minute."));
       setLoading(false);
     }
   };

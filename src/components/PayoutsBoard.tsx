@@ -21,6 +21,7 @@ import { notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { formatCurrency } from "@/lib/format";
 import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
+import { plainError } from "@/lib/plain-error";
 
 export type PayoutItem = {
   gameId: string;
@@ -139,7 +140,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
       if (body.gameFullySettled && !getLiveGameIdIfFresh()) notifyGameSettled(item.gameId);
       return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't mark as paid.");
+      toast.error(plainError(err, "Couldn't mark as paid."));
       return false;
     } finally {
       setBusy((s) => {
@@ -197,7 +198,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
           : `${playerName} settled: the amounts cancel out.`,
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't settle the difference.");
+      toast.error(plainError(err, "Couldn't settle the difference."));
     } finally {
       setNetBusy((s) => {
         const n = new Set(s);

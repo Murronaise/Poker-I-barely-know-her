@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "lucide-react";
+import { plainError } from "@/lib/plain-error";
 
 export type RoleRow = {
   userId: string;
@@ -56,7 +57,7 @@ export default function AdminRolesList({
       );
       setPending(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't change that. Nothing was changed.");
+      toast.error(plainError(err, "Couldn't change that. Nothing was changed."));
     } finally {
       setBusy(false);
     }

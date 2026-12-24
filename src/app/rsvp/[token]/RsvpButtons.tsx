@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
+import { plainError } from "@/lib/plain-error";
 
 type Response = "yes" | "no";
 type QuickRsvpReply = { ok: true; response: Response; dates: string[]; inCount: number | null; told: string | null };
@@ -38,9 +39,7 @@ function useQuickRsvp(token: string, date?: string) {
           message:
             res.status === 410
               ? "That date's already passed, or the link is too old."
-              : body && "error" in body
-                ? body.error
-                : "That didn't work. Try again.",
+              : plainError(body && "error" in body ? body.error : "", "That didn't work. Try again."),
         });
         return;
       }

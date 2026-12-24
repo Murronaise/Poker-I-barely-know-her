@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Loader2 } from "lucide-react";
 import { addAlias } from "@/lib/aliases-db";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 
 export default function AliasForm({
   canonicalSuggestions,
@@ -27,7 +28,7 @@ export default function AliasForm({
       setCanonical("");
       router.refresh();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Couldn't join them up.";
+      const msg = plainError(err, "Couldn't join them up.");
       const looksMissing = /relation .* does not exist/i.test(msg);
       toast.error(
         looksMissing

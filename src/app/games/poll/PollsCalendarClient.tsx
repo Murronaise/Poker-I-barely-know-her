@@ -41,6 +41,7 @@ import { AnswersSheet } from "./AnswersSheet";
 import { useDropOuts } from "./use-drop-outs";
 import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
+import { plainError } from "@/lib/plain-error";
 
 /** Put `next` (or nothing) in place of this user's rsvp on one option, leaving every other rsvp as it is. */
 function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp | null): Rsvp[] {
@@ -372,7 +373,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       toast.success(`${yearToInit} is open for votes`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Couldn't add ${yearToInit}. Try again.`);
+      toast.error(plainError(err, `Couldn't add ${yearToInit}. Try again.`));
     } finally {
       setInitializing(false);
     }
@@ -572,12 +573,12 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         return;
       }
       const sent = (json.yes?.sent ?? 0) + (json.others?.sent ?? 0);
-      toast.success(`Game on! ${sent} notification${sent === 1 ? "" : "s"} sent.`);
+      toast.success(`Game on! ${sent} alert${sent === 1 ? "" : "s"} sent.`);
       if (json.errors && json.errors.length > 0) {
-        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+        toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't confirm that date.");
+      toast.error(plainError(err, "Couldn't confirm that date."));
     }
   };
 
@@ -621,14 +622,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       setCancelSheet(null);
       toast.success(
         json.notified
-          ? `Game's off. ${json.notified.sent} notification${json.notified.sent === 1 ? "" : "s"} sent.`
+          ? `Game's off. ${json.notified.sent} alert${json.notified.sent === 1 ? "" : "s"} sent.`
           : "The game's off.",
       );
       if (json.errors && json.errors.length > 0) {
-        toast.warning(`Some notifications failed: ${json.errors[0]}`);
+        toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't cancel that date.");
+      toast.error(plainError(err, "Couldn't cancel that date."));
     } finally {
       setCancelBusy(false);
     }
@@ -724,7 +725,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         await loadPoster(posterSig);
         toast.success("Poster ready. Tap Remind on WhatsApp again");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
+        toast.error(plainError(err, "Couldn't make the poster."));
       } finally {
         setPosterBusy(false);
       }
@@ -778,7 +779,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       }
       setPushConfirm({ toSend: json.toSend, recentlySentAt: json.recentlySentAt ?? null });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't check who to remind.");
+      toast.error(plainError(err, "Couldn't check who to remind."));
     } finally {
       setPushBusy(false);
     }
@@ -792,11 +793,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       const { res, json } = await callVoteReminder({ force });
       if (!res.ok) throw new Error(json.error ?? "Couldn't send the reminder.");
       toast.success(
-        `Reminder sent to ${json.sent} device${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
+        `Reminder sent to ${json.sent} phone${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
       );
-      if (json.errors?.length) toast.warning(`Some notifications failed: ${json.errors[0]}`);
+      if (json.errors?.length) toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't send the reminder.");
+      toast.error(plainError(err, "Couldn't send the reminder."));
     } finally {
       setPushBusy(false);
     }

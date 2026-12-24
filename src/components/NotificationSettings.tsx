@@ -26,6 +26,7 @@ import {
   type NotificationPrefColumn,
   type NotificationPrefs,
 } from "@/lib/notification-types";
+import { plainError } from "@/lib/plain-error";
 
 type PrefsState =
   | { status: "loading" }
@@ -84,7 +85,7 @@ function NotificationTypeSwitches() {
       .upsert({ user_id: state.userId, ...next }, { onConflict: "user_id" });
     if (saveErr) {
       setState({ ...state, prefs: previous });
-      setError(`Couldn't save: ${saveErr.message}`);
+      setError(plainError(saveErr, "Couldn't save that. Try again."));
     }
     setSaving(null);
   };
@@ -92,7 +93,7 @@ function NotificationTypeSwitches() {
   return (
     <div className="mt-6 pt-5 border-t border-white/10">
       <h3 className="text-sm font-black text-white/60 mb-1">Alerts you get</h3>
-      <p className="text-sm text-white/60 mb-4">Applies to all your devices.</p>
+      <p className="text-sm text-white/60 mb-4">The same on all your phones.</p>
       {state.status === "loading" ? (
         <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
       ) : (
@@ -187,7 +188,7 @@ export default function NotificationSettings() {
     } catch (err) {
       setMessage({
         kind: "error",
-        text: err instanceof Error ? `Couldn't turn on notifications: ${err.message}` : "Couldn't turn on notifications.",
+        text: plainError(err, "Couldn't turn on notifications. Try again in a minute."),
       });
       // The browser may hold a subscription the server never saved, so do
       // not let a status re-check report "On" here.
@@ -217,13 +218,13 @@ export default function NotificationSettings() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; sent?: number };
-      if (!res.ok) throw new Error(body.error ?? `Server returned ${res.status}`);
+      if (!res.ok) throw new Error(body.error ?? "");
       setMessage({
         kind: "ok",
-        text: `Sent to ${body.sent} device${body.sent === 1 ? "" : "s"}. It should pop up in a few seconds.`,
+        text: `Sent to ${body.sent} phone${body.sent === 1 ? "" : "s"}. It should pop up in a few seconds.`,
       });
     } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : "Test failed." });
+      setMessage({ kind: "error", text: plainError(err, "The test didn't send. Try again in a minute.") });
     } finally {
       setBusy(null);
     }

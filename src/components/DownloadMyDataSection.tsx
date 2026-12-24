@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { Download } from "lucide-react";
+import { plainError } from "@/lib/plain-error";
 
 export default function DownloadMyDataSection() {
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export default function DownloadMyDataSection() {
       const res = await fetch("/api/account/export", { cache: "no-store" });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(body?.error ?? "Couldn't download your data right now.");
+        setError(plainError(body?.error, "Couldn't download your data right now."));
         return;
       }
       const match = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/);

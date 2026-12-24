@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import { Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "lucide-react";
 import { saveGameNote, type GameNote } from "@/lib/game-notes-db";
+import { plainError } from "@/lib/plain-error";
 
 type Props = {
   gameId: string;
@@ -51,7 +52,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
       setLastSaved(note.trim());
       setStatus("saved");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Couldn't save the note.";
+      const msg = plainError(err, "Couldn't save the note.");
       const looksLikeMissingTable = /relation .* does not exist/i.test(msg);
       setError(
         looksLikeMissingTable
