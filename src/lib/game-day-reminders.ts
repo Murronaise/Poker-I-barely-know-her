@@ -86,7 +86,7 @@ export async function sendGameDayReminders(now: Date = new Date()): Promise<Game
   // ---- Send -----------------------------------------------------------------
   const time = formatStartTime(options.find((o) => o.start_time)?.start_time);
   const inCount = groups.inCount;
-  const title = `Poker tonight — ${inCount} in so far`;
+  const title = `Poker tonight: ${inCount} in so far`;
   const starts = time ? `Starts ${time}. ` : "";
   const webUrl = `/games/poll?date=${date}`;
   const optionId = optionIds.length === 1 ? optionIds[0] : null;

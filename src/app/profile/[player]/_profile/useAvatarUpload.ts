@@ -124,7 +124,7 @@ export function useAvatarUpload(params: {
     // same set of inputs server-side, but failing early avoids a hung
     // "uploading" state.
     if (file.size > AVATAR_MAX_BYTES) {
-      toast.error(`Image is too large — keep it under ${Math.round(AVATAR_MAX_BYTES / (1024 * 1024))} MB.`);
+      toast.error(`That picture's too big. Keep it under ${Math.round(AVATAR_MAX_BYTES / (1024 * 1024))} MB.`);
       return;
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -164,7 +164,7 @@ export function useAvatarUpload(params: {
 
       if (uploadError) {
         console.error("Error uploading avatar:", uploadError);
-        toast.error("Couldn't upload your avatar — please try again.");
+        toast.error("Your photo didn't upload. Try again.");
         return;
       }
 

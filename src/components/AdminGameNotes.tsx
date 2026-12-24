@@ -10,7 +10,7 @@
 // for a "Save" button while scribbling context.
 
 import { useEffect, useState } from "react";
-import { NotebookPen, Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "lucide-react";
+import { Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "lucide-react";
 import { saveGameNote, type GameNote } from "@/lib/game-notes-db";
 
 type Props = {
@@ -67,15 +67,9 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className="p-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
-            <NotebookPen size={14} className="text-cyan-400" />
+            <Lock size={14} aria-hidden="true" className="text-cyan-400" />
           </div>
-          <h2 className="text-sm md:text-base font-black tracking-wide md:tracking-widest uppercase whitespace-nowrap text-cyan-400">
-            Admin Notes
-          </h2>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold tracking-wide uppercase text-cyan-400/80 bg-cyan-400/10 border border-cyan-400/20 rounded px-1.5 py-0.5">
-            <Lock size={11} aria-hidden="true" />
-            <span className="sr-only min-[390px]:not-sr-only">Private</span>
-          </span>
+          <h2 className="text-lg font-black leading-tight tracking-tight">Private notes</h2>
         </div>
         {/* Style matches the Edit / Delete buttons in HistoryActions so the
             admin controls feel like one set rather than three different
@@ -84,19 +78,19 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap min-h-11 md:min-h-0 px-3 md:px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-xs uppercase tracking-wide transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap min-h-11 px-3.5 rounded-xl bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-sm transition-colors"
         >
           {open ? (
             <>
-              <ChevronUp size={11} /> Collapse
+              <ChevronUp size={14} /> Close
             </>
           ) : note.trim() ? (
             <>
-              <Edit2 size={11} /> Edit
+              <Edit2 size={14} /> Edit
             </>
           ) : (
             <>
-              <Plus size={13} /> Add
+              <Plus size={15} /> Add
             </>
           )}
         </button>
@@ -111,9 +105,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             {note.trim()}
           </p>
         ) : (
-          <p className="text-sm text-white/60 italic">
-            No notes yet. Tap <span className="font-bold">Add</span> to record context, disputes, or anything worth remembering.
-          </p>
+          <p className="text-sm text-white/65">Anything worth remembering about the night. Only hosts can see it.</p>
         )
       ) : (
         <div className="flex flex-col gap-2">
@@ -125,10 +117,10 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
             onBlur={persist}
             placeholder="Only hosts can see this. Who turned up late, who argued about the bill…"
             rows={5}
-            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
+            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-xs font-bold tracking-widest uppercase text-white/60 tabular-nums">
+            <span className="text-sm font-semibold text-white/60 tabular-nums">
               {note.length}/{MAX_LENGTH}
             </span>
             {/* aria-live so screen readers hear the save status changes;
@@ -136,17 +128,17 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
                 assistive tech without a separate announcement per status. */}
             <div className="flex items-center gap-2" role="status" aria-live="polite" aria-busy={status === "saving"}>
               {status === "saving" && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/60">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60">
                   <Loader2 size={11} className="animate-spin" /> Saving
                 </span>
               )}
               {status === "saved" && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-[#39FF14]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#39FF14]">
                   <Check size={11} /> Saved
                 </span>
               )}
               {status === "error" && error && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-red-400 max-w-[280px] truncate" title={error}>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-400">
                   <X size={11} /> {error}
                 </span>
               )}
@@ -154,7 +146,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
                 type="button"
                 onClick={persist}
                 disabled={!dirty || status === "saving"}
-                className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/40 hover:bg-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed rounded-md px-2.5 py-1 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-11 text-sm font-black text-cyan-400 bg-cyan-400/10 border border-cyan-400/40 hover:bg-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl px-3.5 transition-colors"
               >
                 <Save size={11} />
                 {dirty ? "Save now" : "Saved"}
@@ -163,7 +155,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
           </div>
           {initialNote?.updatedAt && (
             <p className="text-xs text-white/60 tabular-nums">
-              Last updated {new Date(initialNote.updatedAt).toLocaleString()}
+              Last updated {new Date(initialNote.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
             </p>
           )}
         </div>

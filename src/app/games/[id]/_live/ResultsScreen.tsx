@@ -311,8 +311,8 @@ export default function ResultsScreen({
                   </span>{" "}
                   short of the buy-ins
                 </>
-              )}{" "}
-              — shared out between the cash-outs so the pot adds up.
+              )}
+              , so the difference was shared out between the cash-outs.
             </p>
           </div>
         )}

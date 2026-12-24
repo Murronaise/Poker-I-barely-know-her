@@ -151,7 +151,7 @@ export default function GameAlertsCard() {
             iPhone needs the app installed first
           </p>
           <p>
-            1. Tap <span className="text-white/70 font-bold">Share</span> (in Safari&apos;s toolbar — top or
+            1. Tap <span className="text-white/70 font-bold">Share</span> (in Safari&apos;s toolbar, top or
             bottom, wherever your address bar is), then{" "}
             <span className="text-white/70 font-bold">Add to Home Screen</span>.
           </p>

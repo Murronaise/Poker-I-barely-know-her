@@ -282,7 +282,7 @@ export default function AccountPage() {
     for (const f of toCheck) {
       if (!f.value.trim()) continue;
       if (normaliseHandle(f.value) === null) {
-        setPmError(`${f.label} handle looks invalid — letters, numbers, dots, dashes, and underscores only.`);
+        setPmError(`${f.label} name doesn't look right. Use letters, numbers, dots, dashes and underscores.`);
         return;
       }
     }

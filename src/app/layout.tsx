@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s | Poker Tracker",
   },
   description:
-    "A premium live tracker for home poker games — buy-ins, blinds, payouts, and player superlatives.",
+    "A premium live tracker for home poker games: buy-ins, blinds, payouts, and player superlatives.",
   applicationName: "Poker Tracker",
   keywords: ["poker", "tracker", "game night", "buy-in", "leaderboard", "home game"],
   manifest: "/manifest.webmanifest",

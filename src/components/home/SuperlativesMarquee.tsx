@@ -306,7 +306,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
           <div
             ref={marqueeScrollerRef}
             role="region"
-            aria-label="Player superlatives — drag to scroll, or use left and right arrow keys"
+            aria-label="Player superlatives. Drag to scroll, or use left and right arrow keys"
             tabIndex={0}
             onKeyDown={handleMarqueeKeyDown}
             onMouseEnter={() => { isPausedRef.current = true; }}
@@ -357,7 +357,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                   role="button"
                   tabIndex={isLoopDuplicate ? -1 : 0}
                   aria-hidden={isLoopDuplicate ? true : undefined}
-                  aria-label={`${metric.title} — leader ${metric.player} (${metric.value}). Open ${metric.title} leaderboard.`}
+                  aria-label={`${metric.title}, leader ${metric.player} (${metric.value}). Open ${metric.title} leaderboard.`}
                   onClick={() => {
                     // If the user just dragged the row, swallow the click so
                     // navigation doesn't fire on the release.

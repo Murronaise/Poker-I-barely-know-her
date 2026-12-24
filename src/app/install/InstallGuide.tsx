@@ -89,7 +89,7 @@ const IPHONE_STEPS: Step[] = [
         <Ui>•••</Ui> on iOS 26), then <Ui>Share</Ui>. If the address bar has shrunk, tap it
         first. If the toolbar shows the Share button itself (a square with an up arrow), tap
         that instead. Safari can show this toolbar at the top or the bottom of the screen
-        (your choice, under <Ui>Settings → Safari → Tab Bar</Ui>) — either way, the button
+        (your choice, under <Ui>Settings → Safari → Tab Bar</Ui>). Either way, the button
         you want sits right next to the address bar itself.
       </>
     ),

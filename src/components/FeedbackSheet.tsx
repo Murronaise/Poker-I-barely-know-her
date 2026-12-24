@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Bug, CheckCircle2, Lightbulb, MessageCircle, MessageSquarePlus, Send, X, type LucideIcon } from "lucide-react";
+import { Bug, CheckCircle2, Lightbulb, MessageCircle, Send, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   CATEGORY_LABELS,
@@ -73,7 +73,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
         body: JSON.stringify({ message: trimmed, category }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Couldn't send that. Please try again.");
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "That didn't send. Try again.");
       setSent(true);
     } catch (err) {
       // Keep what they typed so a flaky signal doesn't cost them the message.
@@ -115,24 +115,19 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
         {sent ? (
           <div className="py-8 flex flex-col items-center text-center gap-3">
             <CheckCircle2 size={44} className="text-[#39FF14]" aria-hidden="true" />
-            <h2 id="feedback-title" className="text-lg font-black uppercase tracking-widest">
+            <h2 id="feedback-title" className="text-2xl font-black tracking-tight">
               Sent, thanks!
             </h2>
-            <p className="text-sm text-white/60">The host has been told and will read it.</p>
+            <p className="text-base text-white/70">The host has been told and will read it.</p>
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 pr-10">
-              <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 border bg-[#39FF14]/10 border-[#39FF14]/30">
-                <MessageSquarePlus size={20} className="text-[#39FF14]" aria-hidden="true" />
-              </div>
-              <h2 id="feedback-title" className="text-base font-black uppercase tracking-widest">
-                Send feedback
-              </h2>
-            </div>
-            <p className="mt-3 text-sm text-white/60">
-              Found a bug, or got an idea? Tell the host. Your name goes with it, so they can ask
-              what you meant.
+            <h2 id="feedback-title" className="pr-10 text-2xl font-black leading-tight tracking-tight">
+              Send feedback
+            </h2>
+            <p className="mt-1.5 text-[15px] leading-snug text-white/70">
+              Something broken, or got an idea? The host reads every one. Your name goes with it, so they can ask what you
+              meant.
             </p>
 
             <label htmlFor="feedback-message" className="sr-only">
@@ -153,8 +148,8 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
             </p>
 
             <fieldset className="mt-3">
-              <legend className="text-xs font-black tracking-widest uppercase text-white/55 mb-2">
-                What kind? <span className="normal-case tracking-normal font-semibold">(optional)</span>
+              <legend className="mb-2 text-sm font-bold text-white/75">
+                What kind? <span className="font-normal text-white/60">You can skip this.</span>
               </legend>
               <div className="flex flex-wrap gap-2">
                 {FEEDBACK_CATEGORIES.map((c) => {
@@ -184,7 +179,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={send}
               disabled={!canSend}
-              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[#39FF14] text-black font-black uppercase tracking-wide text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow"
+              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[#39FF14] text-black font-black text-base disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow"
             >
               <Send size={16} aria-hidden="true" />
               {sending ? "Sending…" : "Send"}

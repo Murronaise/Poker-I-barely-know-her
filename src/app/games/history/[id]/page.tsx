@@ -364,12 +364,6 @@ export default async function HistoricalGamePage({
         </div>
       </div>
 
-      {/* Admin-only notes — private context for this session. RLS gates the
-          server-side fetch, this conditional gates the render. */}
-      {userIsAdmin && (
-        <AdminGameNotes gameId={game.id} initialNote={adminNote} />
-      )}
-
       {/* Tabbed Standing/Results & Payments/Settlements Control */}
       <GameHistoryDetails
         game={game}
@@ -394,6 +388,8 @@ export default async function HistoricalGamePage({
         reactions={reactions}
         afterResults={
           <>
+            {/* Private to admins: RLS gates the server-side fetch, this gates the render. */}
+            {userIsAdmin && <AdminGameNotes gameId={game.id} initialNote={adminNote} />}
             {!isDeleted && (
               // Tonight's game being saved means tonight's night is done with.
               <NextGameVoteCard

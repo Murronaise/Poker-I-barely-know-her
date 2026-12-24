@@ -308,7 +308,7 @@ export default function SignupPage() {
               nameHasHistory ? (
                 <p className="mt-2 text-xs text-[#39FF14] flex items-start gap-1.5">
                   <BadgeCheck size={12} className="mt-0.5 shrink-0" />
-                  <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo; — your stats will link automatically.</span>
+                  <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo;. Your stats will link automatically.</span>
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-white/55 flex items-start gap-1.5">

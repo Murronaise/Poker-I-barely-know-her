@@ -298,7 +298,7 @@ export async function CronStatusSection() {
                 ) : (
                   <span className="text-amber-400">
                     Last run: <span className="font-bold">FAILED</span>, {formatLondonTime(row.last_run_at)}
-                    {row.error ? ` — ${row.error.slice(0, 140)}` : ""}
+                    {row.error ? `: ${row.error.slice(0, 140)}` : ""}
                   </span>
                 )}
               </p>

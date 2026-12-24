@@ -445,7 +445,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                                 <BadgeCheck
                                   size={15}
                                   className="text-[#39FF14] shrink-0"
-                                  aria-label="Verified — claimed by a registered account"
+                                  aria-label="Has a login"
                                 />
                               )}
                             </div>

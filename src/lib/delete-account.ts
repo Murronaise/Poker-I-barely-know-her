@@ -73,10 +73,10 @@ export type DeleteOwnAccountResult =
   | { ok: false; status: number; error: string };
 
 export const DELETE_ACCOUNT_GENERIC_FAILURE =
-  "This account can't be deleted automatically right now — contact Toby.";
+  "This account can't be deleted automatically right now. Ask Toby.";
 
 export const DELETE_ACCOUNT_ADMIN_BLOCKED =
-  "You're an admin, so this account can't delete itself here — it would leave nobody able to administer the app. Ask another admin to remove your admin flag first, or ask Toby to delete this account directly.";
+  "You're an admin, so this account can't delete itself here: it would leave nobody running the app. Ask another admin to remove your admin flag first, or ask Toby to delete this account directly.";
 
 /**
  * Deletes the given user's own auth account (and, via DB cascades, the

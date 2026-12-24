@@ -1,6 +1,6 @@
 // Pure helpers for the admin poll "go vote" reminders (WhatsApp text + push).
 
-export const VOTE_REMINDER_TITLE = "🃏 Poker night — get your votes in";
+export const VOTE_REMINDER_TITLE = "🃏 Poker night: get your votes in";
 
 /** Push notifications can't render bold/italic, so this is plain text. */
 export function voteReminderPushBody(minPlayers: number): string {

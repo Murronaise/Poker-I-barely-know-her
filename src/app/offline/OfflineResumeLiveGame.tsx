@@ -40,7 +40,7 @@ export default function OfflineResumeLiveGame() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-white">Your live game is still running</p>
-          <p className="text-xs text-white/60">Saved — it&apos;ll be right where you left it.</p>
+          <p className="text-xs text-white/60">It&apos;s saved, right where you left it.</p>
         </div>
       </div>
 

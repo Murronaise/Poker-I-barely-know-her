@@ -46,7 +46,7 @@ export async function GET() {
     csv = buildMyDataCsv({ games, keys: acct.keys, payments });
   } catch (err) {
     console.error("[account/export] build failed", err);
-    return fail(500, "Couldn't build your data right now — please try again in a minute.");
+    return fail(500, "Couldn't build your data right now. Try again in a minute.");
   }
 
   // A byte-order mark lets Excel read the £ signs correctly.

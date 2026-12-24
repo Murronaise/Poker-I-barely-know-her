@@ -383,7 +383,7 @@ export async function cancelDate(
       recipients.length > 0
         ? await sendPushToUsers(recipients, {
             title: `Game's off: ${day}`,
-            body: "Sorry — that one's cancelled.",
+            body: "Sorry, that one's cancelled.",
             url: "/",
             webUrl: `/games/poll?date=${date}`,
             type: "game-confirmed",

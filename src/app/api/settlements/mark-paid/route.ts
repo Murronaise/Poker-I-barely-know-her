@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
         });
       } catch (err) {
         console.error("[settlements/mark-paid] update failed", err);
-        return fail(500, "Couldn't save that — please try again.");
+        return fail(500, "That didn't save. Try again.");
       }
     }
     if (!updated) return NextResponse.json({ ok: true, settledAmountPence: null, alreadySettled: true });
@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error("[settlements/mark-paid] insert failed", error);
-    return fail(500, "Couldn't save that — please try again.");
+    return fail(500, "That didn't save. Try again.");
   }
 
   // Best-effort audit entry — never blocks or fails the tick itself.

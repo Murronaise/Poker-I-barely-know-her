@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     const error = await saveAutoConfirmSettings(createSupabaseServiceClient(), settings);
     if (error) {
       console.error("[admin/auto-confirm-settings] save failed", error);
-      return fail(500, "Couldn't save — the settings table may not be set up yet.");
+      return fail(500, "That didn't save. Try again in a minute.");
     }
   } catch (err) {
     console.error("[admin/auto-confirm-settings] save failed", err);

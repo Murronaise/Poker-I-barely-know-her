@@ -435,8 +435,8 @@ export default function GameHistoryDetails({
                       </span>{" "}
                       short of the buy-ins
                     </>
-                  )}{" "}
-                  — shared out between the cash-outs so the pot adds up.
+                  )}
+                  , so the difference was shared out between the cash-outs.
                 </p>
               </div>
             )}
@@ -766,7 +766,7 @@ export default function GameHistoryDetails({
     {afterResults}
     <GameReactions gameId={game.id} initialReactions={reactions} />
     {nightHand && <HandOfTheNight hand={nightHand} avatarUrl={avatarMap[nightHand.player]} />}
-    <StoryOfTheNightCard story={story} />
+    <StoryOfTheNightCard story={story} avatarMap={avatarMap} />
     {stackTimeline && <StackTimelineChart timeline={stackTimeline} />}
     <SideBets
       gameId={game.id}

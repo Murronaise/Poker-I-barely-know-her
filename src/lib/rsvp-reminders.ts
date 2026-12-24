@@ -163,7 +163,7 @@ export async function sendGameWeekendReminders(
     try {
       await alertAdmins(
         "Post the voting reminder on WhatsApp",
-        `${when} — don't forget to nudge the group chat too.`,
+        `${when}. Don't forget to nudge the group chat too.`,
       );
     } catch (err) {
       console.warn("[rsvp-reminders] whatsapp nudge failed:", err);

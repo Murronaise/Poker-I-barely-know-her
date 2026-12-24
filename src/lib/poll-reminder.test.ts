@@ -32,7 +32,7 @@ describe("buildWhatsAppReminder", () => {
 describe("push copy", () => {
   it("uses the given threshold", () => {
     expect(voteReminderPushBody(5)).toBe("Tap the dates you can make. 5+ votes = game on.");
-    expect(VOTE_REMINDER_TITLE).toBe("🃏 Poker night — get your votes in");
+    expect(VOTE_REMINDER_TITLE).toBe("🃏 Poker night: get your votes in");
   });
 });
 

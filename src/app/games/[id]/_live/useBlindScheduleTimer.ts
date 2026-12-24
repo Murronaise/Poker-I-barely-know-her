@@ -150,7 +150,7 @@ export function useBlindScheduleTimer(params: {
     if (r.steps.length === 0) {
       // The schedule has run out: the level on the table (blinds and length
       // as they are now) just goes round again. Nothing new to log.
-      toast(`Final level again — blinds stay ${blindWords(smallBlind)} / ${blindWords(bigBlind)}`, {
+      toast(`Final level again. Blinds stay ${blindWords(smallBlind)} / ${blindWords(bigBlind)}`, {
         duration: 6000,
       });
       return;
@@ -170,14 +170,14 @@ export function useBlindScheduleTimer(params: {
       const n = r.steps.length;
       toast.success(
         level.isBreak
-          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — on a break`
-          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while away — blinds now ${blinds}`,
+          ? `Clock moved on ${n} level${n === 1 ? "" : "s"} while you were away. It's break time`
+          : `Clock moved on ${n} level${n === 1 ? "" : "s"} while you were away. Blinds now ${blinds}`,
         { duration: 8000 },
       );
     } else if (level.isBreak) {
-      toast.success(`Break — ${level.minutes} min`, { duration: 6000 });
+      toast.success(`Break time: ${level.minutes} minutes`, { duration: 6000 });
     } else {
-      toast.success(`Level up — blinds now ${blinds}`);
+      toast.success(`Blinds up: ${blinds}`);
     }
   };
 
@@ -230,8 +230,8 @@ export function useBlindScheduleTimer(params: {
       const lateMin = Math.floor((t - endsAt) / 60_000);
       toast.warning(
         lateMin >= 1
-          ? `Blind level expired ${lateMin} min ago — bump the blinds!`
-          : "Blind level expired — bump the blinds!",
+          ? `That level ended ${lateMin} min ago. Put the blinds up!`
+          : "That's the level done. Put the blinds up!",
         { duration: 6000 },
       );
     };
@@ -274,7 +274,7 @@ export function useBlindScheduleTimer(params: {
     setBigBlind(nextBb);
     loadLevel(maxTime, true);
     setBlindLevel((prev) => prev + 1);
-    toast.success(`Level up — blinds now ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
+    toast.success(`Blinds up: ${blindWords(nextSb)} / ${blindWords(nextBb)}`);
     addEvent({
       type: "level",
       label: `Level ${blindLevel + 1} · ${blindWords(nextSb)}/${blindWords(nextBb)}`,
@@ -358,7 +358,7 @@ export function useBlindScheduleTimer(params: {
       });
     }
     setShowConfig(false);
-    toast.success(`Level advanced — now ${blindWords(sb)} / ${blindWords(bb)}`);
+    toast.success(`Blinds up: ${blindWords(sb)} / ${blindWords(bb)}`);
     addEvent({ type: "level", label: `Level ${blindLevel + 1} · ${blindWords(sb)}/${blindWords(bb)}` });
   };
 

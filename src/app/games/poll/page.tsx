@@ -16,7 +16,7 @@ import PollsCalendarClient from "./PollsCalendarClient";
 const loadSettings = cache(() => loadAutoConfirmSettings());
 
 const TITLE = "Vote for the next poker night 🃏";
-const describe = (quorum: number) => `Tap the dates you can make — ${quorum}+ votes and it's game on.`;
+const describe = (quorum: number) => `Tap the dates you can make. ${quorum} votes and it's game on.`;
 
 export async function generateMetadata({
   searchParams,

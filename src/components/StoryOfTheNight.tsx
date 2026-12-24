@@ -1,78 +1,76 @@
-import type { ReactNode } from "react";
-import { Skull, RefreshCw, TrendingUp, Sparkles } from "lucide-react";
+import { RefreshCw, Skull, TrendingUp, type LucideIcon } from "lucide-react";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoneyPence } from "@/lib/money";
 import { hasStory, type StoryOfTheNight } from "@/lib/story-of-night";
+import { howManyTimes, playedFor } from "@/lib/story-words";
+
+type Line = { player: string; icon: LucideIcon; tint: string; headline: string; detail: string };
 
 /**
- * Backlog item F9 (2nd sub-pick): up to three "story of the night" lines on
- * the game history page — first out, most rebuys, biggest comeback (see
- * src/lib/story-of-night.ts for exactly how each is derived and why).
- *
- * Renders nothing at all when none of the three lines apply — an older game
- * with no event log, a game whose log exists but has no bust/no rebuy/no
- * comeback clearing the threshold, or (today, in production) ANY game at
- * all, because B10's `game_events` migration isn't applied yet. That last
- * case is expected, not a bug — see docs/handoff/CURRENT.md.
+ * Up to three moments from the night: first out, most rebuys, biggest comeback
+ * (src/lib/story-of-night.ts says how each is worked out). Nothing at all for a
+ * night with none of them, such as an older one with no log.
  */
-export default function StoryOfTheNightCard({ story }: { story: StoryOfTheNight }) {
+export default function StoryOfTheNightCard({
+  story,
+  avatarMap,
+}: {
+  story: StoryOfTheNight;
+  avatarMap: Record<string, string | undefined>;
+}) {
   if (!hasStory(story)) return null;
 
-  const lines: { icon: ReactNode; text: ReactNode }[] = [];
-
+  const lines: Line[] = [];
   if (story.firstOut) {
     const { player, minutesIn } = story.firstOut;
     lines.push({
-      icon: <Skull className="text-red-400" size={16} aria-hidden="true" />,
-      text: (
-        <>
-          <b className="font-black text-white">{player}</b> was first out — busted {minutesIn} minute{minutesIn === 1 ? "" : "s"} in.
-        </>
-      ),
+      player,
+      icon: Skull,
+      tint: "text-red-400",
+      headline: `${player} was first out`,
+      detail: minutesIn < 1 ? "Bust almost straight away" : `Bust after ${playedFor(minutesIn)}`,
     });
   }
-
   if (story.mostRebuys) {
     const { player, rebuys, totalPence } = story.mostRebuys;
     lines.push({
-      icon: <RefreshCw className="text-yellow-400" size={16} aria-hidden="true" />,
-      text: (
-        <>
-          <b className="font-black text-white">{player}</b> rebought the most — {rebuys} time{rebuys === 1 ? "" : "s"},{" "}
-          {formatMoneyPence(totalPence)} total.
-        </>
-      ),
+      player,
+      icon: RefreshCw,
+      tint: "text-yellow-400",
+      headline: `${player} rebought the most`,
+      detail: `${howManyTimes(rebuys)}, for ${formatMoneyPence(totalPence, { short: true })}`,
     });
   }
-
   if (story.biggestComeback) {
-    const { player, lowPence, finalPence, minutesIn } = story.biggestComeback;
+    const { player, lowPence, finalPence } = story.biggestComeback;
     lines.push({
-      icon: <TrendingUp className="text-[#39FF14]" size={16} aria-hidden="true" />,
-      text: (
-        <>
-          <b className="font-black text-white">{player}</b> was down {formatMoneyPence(-lowPence)}
-          {minutesIn !== null ? ` ${minutesIn} min in` : ""}, finished{" "}
-          <span className="whitespace-nowrap font-black text-[#39FF14]">{formatMoneyPence(finalPence, { signed: true })}</span> — biggest
-          comeback of the night.
-        </>
-      ),
+      player,
+      icon: TrendingUp,
+      tint: "text-[#39FF14]",
+      headline: `${player} made the biggest comeback`,
+      detail: `From ${formatMoneyPence(-lowPence, { short: true })} down to finishing ${formatMoneyPence(finalPence, { signed: true })}`,
     });
   }
 
   return (
-    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4">
-      <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="text-[#39FF14]" size={16} aria-hidden="true" />
-        <h2 className="text-sm md:text-base font-black tracking-widest uppercase text-white/70">Story of the night</h2>
-      </div>
-      <div className="flex flex-col divide-y divide-white/5">
-        {lines.map((l, i) => (
-          <div key={i} className="flex items-start gap-3 py-2.5 first:pt-1.5 last:pb-0">
-            <span className="mt-0.5 shrink-0">{l.icon}</span>
-            <p className="text-sm text-white/80 leading-snug">{l.text}</p>
-          </div>
+    <section className="mb-4 mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 md:p-5">
+      <h2 className="text-lg font-black leading-tight tracking-tight">Story of the night</h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {lines.map((l) => (
+          <li key={l.headline} className="flex items-center gap-3">
+            <span className="relative shrink-0">
+              <PlayerAvatar name={l.player} avatarUrl={avatarMap[l.player]} size={44} className="rounded-full border border-white/10" />
+              <span className="absolute -bottom-1 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#0E1117]">
+                <l.icon size={13} className={l.tint} aria-hidden="true" />
+              </span>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-bold leading-snug text-white">{l.headline}</span>
+              <span className="block text-sm leading-snug tabular-nums text-white/70">{l.detail}</span>
+            </span>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
