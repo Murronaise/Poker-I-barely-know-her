@@ -36,6 +36,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Reliability", text: "If the app can't reach its records for a moment, your phone's poker calendar keeps its nights, and nobody gets a badge or personal best alert by mistake." },
       { type: "feature", adminOnly: true, category: "Live table", text: "If two phones change the same table, you can now keep both sets of changes in one tap. If they changed the same person, you see both versions side by side and pick." },
       { type: "improvement", adminOnly: true, category: "Games", text: "Editing a past night has been rebuilt: bigger boxes, everyone's profit as you type, and it tells you exactly how much is missing. You can type pence like 0.50 now, and it checks before throwing away changes." },
+      { type: "fix", adminOnly: true, category: "Games", text: "The new game page no longer redraws itself as it opens when you've saved a set-up, and saved set-ups are easier to tap and delete." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

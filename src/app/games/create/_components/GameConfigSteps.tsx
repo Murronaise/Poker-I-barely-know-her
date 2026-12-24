@@ -141,14 +141,14 @@ export function BlindsStep({
         <button
           type="button"
           onClick={() => {
-            const templateName = `${formatMoney(smallBlind)} / ${formatMoney(bigBlind)} · ${blindTimer}m`;
+            const templateName = `${formatMoney(smallBlind)} / ${formatMoney(bigBlind)}, ${blindTimer ? `${blindTimer} minutes` : "no timer"}`;
             saveBlindTemplate({ name: templateName, sb: smallBlind, bb: bigBlind, timerMinutes: blindTimer });
             setTemplates(getBlindTemplates());
             toast.success(`Saved: ${templateName}`);
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
         >
-          <BookmarkPlus size={12} /> Save this set-up
+          <BookmarkPlus size={15} /> Save this set-up
         </button>
       </div>
 
@@ -162,7 +162,7 @@ export function BlindsStep({
               return (
                 <div
                   key={t.name}
-                  className={`flex items-center gap-1 text-sm font-bold min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-lg border transition-colors ${
+                  className={`flex items-center text-sm font-bold min-h-11 rounded-lg border transition-colors ${
                     active
                       ? "bg-purple-400/15 border-purple-400/60 text-purple-300"
                       : "bg-black/30 border-white/10 text-white/60"
@@ -174,7 +174,7 @@ export function BlindsStep({
                       applyBlindPreset(t.sb, t.bb);
                       setBlindTimer(t.timerMinutes);
                     }}
-                    className="hover:text-purple-300 transition-colors"
+                    className="min-h-11 pl-3.5 pr-1 hover:text-purple-300 transition-colors"
                   >
                     {t.name}
                   </button>
@@ -185,10 +185,10 @@ export function BlindsStep({
                       setTemplates(getBlindTemplates());
                       toast.success(`Deleted: ${t.name}`);
                     }}
-                    className="ml-1 text-red-400/60 hover:text-red-400 transition-colors"
-                    title="Delete this set-up"
+                    className="inline-flex min-h-11 w-10 items-center justify-center text-white/55 hover:text-red-400 transition-colors"
+                    aria-label={`Delete ${t.name}`}
                   >
-                    <X size={12} />
+                    <X size={15} />
                   </button>
                 </div>
               );

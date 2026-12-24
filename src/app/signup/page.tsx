@@ -27,6 +27,7 @@ import { escapeIlike } from "@/lib/sql-escape";
 import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { findNearMissName } from "@/lib/name-similarity";
 import { safeNext } from "@/lib/safe-next";
+import { useIsMounted } from "@/lib/use-hydration";
 
 // Whoever has the name may never have been in: a host can answer for someone who
 // hasn't joined yet, and that keeps their name for them.
@@ -48,7 +49,9 @@ export default function SignupPage() {
   const supabase = createSupabaseBrowserClient();
 
   // Dynamic state for effective games (initialized to sync local overlays + seed)
-  const [games, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const mounted = useIsMounted();
+  const [latest, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const games = useMemo(() => (mounted ? latest : getEffectiveHistoricalGames(true)), [mounted, latest]);
 
   // Load latest effective games asynchronously on mount
   useEffect(() => {

@@ -112,8 +112,9 @@ function applyLocalPatch(g: HistoricalGame): HistoricalGame {
  * resolves). Components that can `await` should prefer
  * `fetchEffectiveGames()`.
  */
-export function getEffectiveHistoricalGames(): HistoricalGame[] {
-  if (!isBrowser()) return finalizeGames(historicalGames);
+export function getEffectiveHistoricalGames(hydrating = false): HistoricalGame[] {
+  // The first draw has to match what the server sent, so nothing off this phone yet.
+  if (hydrating || !isBrowser()) return finalizeGames(historicalGames);
   if (cachedEffectiveGames) return cachedEffectiveGames;
   return getEffectiveHistoricalGamesWith(getDeletedGameIds());
 }

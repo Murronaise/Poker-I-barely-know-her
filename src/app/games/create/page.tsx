@@ -16,6 +16,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import BackLink from "@/components/BackLink";
 import { isAdminDb } from "@/lib/auth";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
+import { useIsMounted } from "@/lib/use-hydration";
 import { getLastGameSetup, matchRoster, saveLastGameSetup, type LastGameSetup } from "@/lib/last-game-setup";
 import { loadRememberedChipSet, rememberChipSet, type ChipDenom } from "@/lib/chip-count";
 import { formatMoney } from "@/lib/money";
@@ -50,7 +51,9 @@ export default function CreateGamePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Dynamic state for effective games (initialized to sync local overlays + seed)
-  const [games, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const mounted = useIsMounted();
+  const [latest, setGames] = useState<HistoricalGame[]>(() => getEffectiveHistoricalGames());
+  const games = useMemo(() => (mounted ? latest : getEffectiveHistoricalGames(true)), [mounted, latest]);
 
   // Load latest effective games asynchronously on mount
   useEffect(() => {
@@ -203,7 +206,7 @@ export default function CreateGamePage() {
   /** The chip values while "Chips to hand out" is open. */
   const [handOutSet, setHandOutSet] = useState<ChipDenom[] | null>(null);
   // Venue defaults to whatever the user last saved (or "Toby's House" on first
-  // run). Read lazily so SSR markup matches client.
+  // run). Shown once mounted, so the first draw matches the server's.
   const [venue, setVenueState] = useState<string>(() =>
     typeof window === "undefined" ? DEFAULT_VENUE : getVenue(),
   );
@@ -257,7 +260,7 @@ export default function CreateGamePage() {
   // venue, with the usual blinds. A saved game only knows the blinds it ENDED
   // on, which is no place to start the next one.
   const lastSetup = useMemo<LastGameSetup | null>(() => {
-    const stored = typeof window === "undefined" ? null : getLastGameSetup();
+    const stored = mounted ? getLastGameSetup() : null;
     if (stored) return stored;
     const latest = games[0];
     if (!latest || latest.players.length < 2) return null;
@@ -266,7 +269,7 @@ export default function CreateGamePage() {
       players: latest.players.map((p) => p.name),
       venue: latest.location || DEFAULT_VENUE,
     };
-  }, [games]);
+  }, [games, mounted]);
 
   // Poll pre-tick: once, and never over a choice the host has already made.
   useEffect(() => {
@@ -547,7 +550,7 @@ export default function CreateGamePage() {
 
       {/* Steps 2–5 — Venue, Blinds, Timer, Buy-in: 2x2 grid on tablets and up */}
       <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
-        <VenueStep venue={venue} onVenueChange={setVenueState} />
+        <VenueStep venue={mounted ? venue : DEFAULT_VENUE} onVenueChange={setVenueState} />
 
         {!forPoints && <BlindsStep
           smallBlind={smallBlind}
@@ -557,7 +560,7 @@ export default function CreateGamePage() {
           blindTimer={blindTimer}
           setBlindTimer={setBlindTimer}
           applyBlindPreset={applyBlindPreset}
-          templates={templates}
+          templates={mounted ? templates : []}
           setTemplates={setTemplates}
         />}
 
@@ -598,7 +601,7 @@ export default function CreateGamePage() {
 
       <GameSummaryFooter
         selectedPlayers={selectedPlayers}
-        venue={venue}
+        venue={mounted ? venue : DEFAULT_VENUE}
         smallBlind={smallBlind}
         bigBlind={bigBlind}
         blindTimer={blindTimer}
