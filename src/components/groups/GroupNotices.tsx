@@ -25,10 +25,12 @@ export default function GroupNotices({ userId }: { userId: string | null }) {
   const code = codeIn(path);
   useEffect(() => noteGroup(path), [path]);
 
-  const lost = path === "/" && groups !== null && !groups.some((g) => g.code === null);
+  // Not from what was kept: they may have joined Toby's since.
+  const sure = useMyGroups(userId, true);
+  const lost = path === "/" && sure !== null && !sure.some((g) => g.code === null);
   useEffect(() => {
-    if (lost) window.location.replace(groups?.[0] ? inGroup(groups[0].code, "/") : "/groups");
-  }, [lost, groups]);
+    if (lost) window.location.replace(sure?.[0] ? inGroup(sure[0].code, "/") : "/groups");
+  }, [lost, sure]);
 
   const here = isGroupPage(withoutGroup(path)) && !isLiveGameRoute(withoutGroup(path)) ? groups?.find((g) => g.code === code) : undefined;
   if (!here) return null;

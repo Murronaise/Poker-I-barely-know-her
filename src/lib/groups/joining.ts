@@ -47,7 +47,8 @@ export function checkStart(raw: unknown): { start: Start; wrong?: undefined } | 
   const checked = checkChange({ name: asked.name ?? "", venue: asked.venue, currency: asked.currency, days: asked.days, buyIn: asked.buyIn });
   if (checked.wrong !== undefined) return { wrong: checked.wrong };
   const { name, venue, currency, days, buyIn } = checked.change;
-  const settings: SavedSettings = { venue, currency, days, buyIn };
+  // What the card says as they set it up. Group settings has the other way.
+  const settings: SavedSettings = { venue, currency, days, buyIn, weeks: "every" };
   if (!isColour(asked.colour) || !isEmblem(asked.emblem)) return { wrong: "Pick a colour and an emblem." };
   const host = typeof asked.host === "string" ? asked.host.trim() : "";
   if (validatePlayerName(host)) return { wrong: "Type your own name: 2 to 24 letters or numbers." };

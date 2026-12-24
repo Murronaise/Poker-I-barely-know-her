@@ -39,7 +39,7 @@ export default function Sheet({ title, close, children }: { title: string; close
         initial={{ y: 60 }} animate={{ y: 0 }} transition={{ type: "spring", damping: 30, stiffness: 340 }}
         className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-white/20 bg-[#10151d] px-[18px] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 text-[#FAFAFA] shadow-[0_-20px_60px_#000] outline-none md:rounded-[28px] md:border"
       >
-        <button type="button" onClick={close} aria-label="Close" className="mx-auto -mt-3 block px-6 pb-3 pt-3"><span className="block h-[5px] w-11 rounded-full bg-white/25" /></button>
+        <button type="button" onClick={close} aria-label="Close" className="mx-auto -mb-2 -mt-3 flex min-h-11 items-center px-8"><span className="block h-[5px] w-11 rounded-full bg-white/25" /></button>
         <h2 id={id} className="text-[1.6rem] font-black leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</h2>
         {children}
       </motion.div>

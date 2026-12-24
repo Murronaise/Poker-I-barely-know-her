@@ -124,7 +124,7 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
           <h1 className="relative mb-2.5 text-center text-base font-bold text-white [text-shadow:0_2px_10px_#000]">{door.host} has saved you a seat</h1>
           <GroupCard look={door} name={door.name} heading="h2"><p>{whenTheyPlay(door.days, door.weeks)}</p></GroupCard>
           <div className="mt-4 flex justify-center pl-2.5" aria-hidden="true">
-            {names.slice(0, 7).map((n) => <Face key={n} name={n} className="-ml-2.5 !bg-[#12251c]" />)}
+            {names.slice(0, 7).map((n) => <Face key={n} name={n} className="-ml-2.5 !bg-[var(--f3)]" />)}
           </div>
           <p className={`${LEAD} mt-2 text-center`}>{names.length > 1 ? `${whoPlays(names)} play here` : `${door.host} plays here`}</p>
         </div>

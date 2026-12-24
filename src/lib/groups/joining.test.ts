@@ -21,7 +21,7 @@ describe("starting a group", () => {
 
   it("tidies it up, and never counts a name twice", () => {
     expect(checkStart({ ...good, banker: "someone", open: true })).toEqual({
-      start: { name: "Hilltop Poker", look: { colour: "purple", emblem: "crown" }, settings: { venue: "The flat", days: [5], currency: "EUR", buyIn: 20 }, host: "Marcus", players: ["Dana", "Tom"], code: "K7QM4XRT" },
+      start: { name: "Hilltop Poker", look: { colour: "purple", emblem: "crown" }, settings: { venue: "The flat", days: [5], currency: "EUR", buyIn: 20, weeks: "every" }, host: "Marcus", players: ["Dana", "Tom"], code: "K7QM4XRT" },
     });
   });
 
