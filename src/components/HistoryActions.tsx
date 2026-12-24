@@ -176,11 +176,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   const handleAddPlayer = () => {
     const trimmed = newPlayerName.trim();
     if (!trimmed) {
-      toast.error("Player name cannot be empty.");
+      toast.error("Add a name first.");
       return;
     }
     if (editPlayers.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
-      toast.error("Player is already in the game.");
+      toast.error("They're already in this game.");
       return;
     }
     setEditPlayers((prev) => [...prev, { name: trimmed, buyIn: 0, cashOut: 0, food: 0 }]);
@@ -189,11 +189,11 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
 
   const handleSaveEdit = async () => {
     if (editPlayers.length < 2) {
-      toast.error("Roster must have at least 2 players.");
+      toast.error("A game needs at least 2 players.");
       return;
     }
     if (!isZeroSum) {
-      toast.error("Total Buy-ins must equal Total Cash-outs.");
+      toast.error("The money doesn't add up. Everyone's cash-outs have to come to the same as their buy-ins.");
       return;
     }
 
@@ -225,12 +225,12 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
         players: editPlayers,
       });
       clearGameStoreCache();
-      toast.success("Game details updated successfully!");
+      toast.success("Saved.");
       setShowEditModal(false);
       router.refresh();
     } catch (err) {
       console.error("Failed to update game in database", err);
-      toast.error("Failed to save changes. Make sure you are an admin and online.");
+      toast.error("That didn't save. Check your signal and try again.");
     } finally {
       setIsSaving(false);
     }
@@ -281,6 +281,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     await clearGameSettlementDb(gameId);
                   } catch (err) {
                     console.error("[settlement] reset failed", err);
+                    toast.error("Couldn't clear the ticks. Everyone still shows as paid. Try again.");
                     return;
                   }
                   setSettledKeys(new Set());
@@ -288,8 +289,8 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                   // button on the page re-reads its state in response.
                   emitSettlementToggled({ gameId, playerName: "", settled: false });
                 }}
-                title="Reset settlement"
-                aria-label="Reset settlement"
+                title="Mark everyone as not paid"
+                aria-label="Mark everyone as not paid"
                 className="ml-1 -my-1 inline-flex items-center justify-center w-11 h-11 rounded-md text-[#39FF14]/70 hover:text-white hover:bg-[#39FF14]/20 transition-colors"
               >
                 <RotateCcw size={16} />

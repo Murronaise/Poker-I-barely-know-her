@@ -70,7 +70,7 @@ export default function BalanceChip() {
       <ConsoleRail tone={owes ? "red" : "green"} />
       {/* Phones: the words and the figure need the room more than the tag does. */}
       <span className="hidden sm:flex shrink-0 items-center gap-3">
-        <ConsoleTag tone={owes ? "red" : "green"}>Ledger</ConsoleTag>
+        <ConsoleTag tone={owes ? "red" : "green"}>Money</ConsoleTag>
         <span aria-hidden="true" className="h-4 w-px bg-white/15" />
       </span>
       {/* Only the name can shorten; the figure always shows in full. */}

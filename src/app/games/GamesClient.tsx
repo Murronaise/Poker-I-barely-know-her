@@ -283,7 +283,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-5 py-3 border-b border-white/10 shrink-0 gap-3">
           <div className="flex items-center gap-3">
             <History className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Past Sessions</h2>
+            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Past nights</h2>
           </div>
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
             <div className="relative w-full sm:w-auto">

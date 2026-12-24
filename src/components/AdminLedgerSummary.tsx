@@ -124,10 +124,10 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
           </div>
           <div className="min-w-0">
             <p className="text-xs font-black tracking-widest uppercase text-cyan-400/90">
-              Outstanding Settlements
+              Still to settle
             </p>
             <p className={`text-sm text-white/60 ${hidden}`}>
-              {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} with open balances.
+              {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} to square up with.
             </p>
           </div>
         </div>
