@@ -86,6 +86,8 @@ function PaymentBreakdown({
     { label: "In", pence: buyInPence },
     { label: "Out", pence: cashOutPence },
     { label: "Food", pence: foodPence },
+    // They paid for it, so everyone else's shares come to them.
+    { label: "Food back", pence: -foodPence },
   ].filter((part) => part.pence > 0);
 
   return (

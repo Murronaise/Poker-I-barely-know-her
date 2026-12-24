@@ -99,6 +99,44 @@ export function readSettings(raw: unknown): SavedSettings {
   return out;
 }
 
+export const GROUP_NAME_MAX = 40;
+
+/** One change to a group's settings. Only what's been changed is sent. */
+export type SettingsChange = SavedSettings & { name?: string; open?: boolean };
+
+const WRONG: Record<keyof SavedSettings, string> = {
+  banker: "Pick who holds the money.",
+  foodPayer: "Pick who pays for the food.",
+  venue: "Type where you play.",
+  currency: "Pick a currency from the list.",
+  holidays: "Pick your bank holidays from the list.",
+  days: "Pick at least one day.",
+  weeks: "Pick how often you play.",
+  buyIn: "The buy-in needs to be more than nothing, and no more than 1,000.",
+  smallBlind: "The big blind can't be smaller than the small one, and neither can be nothing.",
+  bigBlind: "The big blind can't be smaller than the small one, and neither can be nothing.",
+};
+
+/** What somebody's asked to change, or what's wrong with it. The page and the server both use it. */
+export function checkChange(raw: unknown): { change: SettingsChange; wrong?: undefined } | { wrong: string } {
+  const asked = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const change: SettingsChange = readSettings(asked);
+  for (const key of Object.keys(WRONG) as (keyof SavedSettings)[]) {
+    if (asked[key] !== undefined && change[key] === undefined) return { wrong: WRONG[key] };
+  }
+  if (change.buyIn === 0) return { wrong: WRONG.buyIn };
+  if (asked.name !== undefined) {
+    const name = typeof asked.name === "string" ? asked.name.trim().replace(/\s+/g, " ") : "";
+    if (!name || name.length > GROUP_NAME_MAX) return { wrong: `Give the group a name, up to ${GROUP_NAME_MAX} letters.` };
+    change.name = name;
+  }
+  if (asked.open !== undefined) {
+    if (typeof asked.open !== "boolean") return { wrong: "Pick who can look." };
+    change.open = asked.open;
+  }
+  return { change };
+}
+
 export type SettingsMember = { id: string; display_name: string; role: string };
 
 export function settingsFrom(raw: unknown, members: readonly SettingsMember[]): GroupSettings {

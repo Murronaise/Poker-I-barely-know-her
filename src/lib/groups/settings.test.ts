@@ -15,7 +15,7 @@ import { activeProviders, buildPaymentLink } from "../payment-links";
 import { playableWeekends } from "../playable-weekends";
 import { loadGroupSettings } from "./settings-db";
 import { spokenAmount } from "../blind-voice";
-import { bankerHere, foodPayerHere, readSettings, settingsHere, THE_USUAL, venueHere } from "./settings";
+import { bankerHere, checkChange, foodPayerHere, readSettings, settingsHere, THE_USUAL, venueHere } from "./settings";
 import { startGroup, withGroup } from "./now";
 
 afterEach(() => void (saved.b = {}));
@@ -90,5 +90,17 @@ describe("another group's nights", () => {
     const weeks = playableWeekends(options, new Date(2027, 0, 6), 4, { weeks: "every", days: [2, 5] });
     expect(weeks.map((w) => w.nights.map((n) => n.game_date))).toEqual([["2027-01-08"], ["2027-01-12", "2027-01-15"], ["2027-01-19", "2027-01-22"], ["2027-01-26", "2027-01-29"]]);
     expect(weeks.every((w) => w.position === null)).toBe(true);
+  });
+});
+
+describe("a change", () => {
+  it("keeps only what it knows", () => {
+    expect(checkChange({ name: "  The   Barn ", venue: " Barn ", days: [6, 4], open: true, role: "host", created_by: "me" })).toEqual({ change: { name: "The Barn", venue: "Barn", days: [4, 6], open: true } });
+    expect(checkChange(null)).toEqual({ change: {} });
+  });
+  it("says what's wrong instead of leaving it out", () => {
+    for (const bad of [{ venue: " " }, { currency: "XXX" }, { days: [] }, { buyIn: 0 }, { buyIn: 1001 }, { buyIn: null }, { smallBlind: 1 }, { smallBlind: 2, bigBlind: 1 }, { smallBlind: 0, bigBlind: 1 }, { name: "" }, { name: "x".repeat(41) }, { open: "yes" }, { banker: 7 }]) {
+      expect(checkChange(bad), JSON.stringify(bad)).toHaveProperty("wrong");
+    }
   });
 });

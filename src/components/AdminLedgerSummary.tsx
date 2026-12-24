@@ -9,43 +9,24 @@
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "@/lib/groups/nav";
+import { hostHere } from "@/lib/groups/settings";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { useRemembered } from "@/lib/use-remembered";
 import { useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { formatMoneyPence as formatPence } from "@/lib/money";
 import {
-  computeLedger,
+  ledgersByBanker,
   loadAllSettlements,
-  type LedgerEntry,
+  moneyTotals,
 } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 
-type Totals = {
-  owedToYouPence: number;   // total amount players owe admin
-  youOwePence: number;       // total amount admin owes players
-  owedToYouCount: number;
-  youOweCount: number;
+type Totals = ReturnType<typeof moneyTotals> & {
+  /** All of it goes through the host, so "you" is right. Otherwise somebody else holds it, or did. */
+  hosts: boolean;
 };
-
-function totalsFromLedger(ledger: Map<string, LedgerEntry>): Totals {
-  let owedToYouPence = 0;
-  let youOwePence = 0;
-  let owedToYouCount = 0;
-  let youOweCount = 0;
-  ledger.forEach((entry) => {
-    if (entry.outstandingPence < 0) {
-      owedToYouPence += -entry.outstandingPence;
-      owedToYouCount += 1;
-    } else if (entry.outstandingPence > 0) {
-      youOwePence += entry.outstandingPence;
-      youOweCount += 1;
-    }
-  });
-  return { owedToYouPence, youOwePence, owedToYouCount, youOweCount };
-}
-
 
 export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[] }) {
   // We resolve admin client-side from the DB is_admin flag (same as NavBar /
@@ -57,7 +38,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
   // Coming back to Home starts from the last totals, so the card has its space
   // from the start. Its figures stay hidden until they've been checked again:
   // someone may have paid since.
-  const [totals, setTotals] = useRemembered<Totals | null>("open balances", null);
+  const [totals, setTotals] = useRemembered<Totals | null>("open balances 2", null);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
@@ -79,9 +60,8 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
         games ? Promise.resolve(games) : fetchEffectiveGamesOrThrow(sb),
       ]);
       if (cancelled) return;
-      const ledger = computeLedger(finalGames, settlements);
-      if (cancelled) return;
-      setTotals(totalsFromLedger(ledger));
+      const ledgers = ledgersByBanker(finalGames, settlements);
+      setTotals({ ...moneyTotals(ledgers), hosts: ledgers.every((l) => l.ledger.size === 0 || l.banker === hostHere()) });
       setChecked(true);
     };
 
@@ -97,13 +77,13 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
   }, [games, user?.email, setTotals]);
 
   if (!totals) return null;
-  const { owedToYouPence, youOwePence, owedToYouCount, youOweCount } = totals;
-  if (owedToYouPence === 0 && youOwePence === 0) return null;
+  const { inPence, outPence, inCount, outCount, people, hosts } = totals;
+  if (inPence === 0 && outPence === 0) return null;
   const hidden = checked ? "" : "invisible";
 
   return (
     <Link
-      href={owedToYouPence > 0 ? "/admin/owed" : "/admin/payouts"}
+      href={inPence > 0 ? "/admin/owed" : "/admin/payouts"}
       className="block rounded-2xl border border-cyan-400/30 bg-cyan-400/5 hover:border-cyan-400/60 hover:bg-cyan-400/10 backdrop-blur-xl p-4 mb-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -114,39 +94,39 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
           <div className="min-w-0">
             <p className="text-lg font-black leading-tight tracking-tight">Still to settle</p>
             <p className={`text-sm text-white/60 ${hidden}`}>
-              {owedToYouCount + youOweCount} player{owedToYouCount + youOweCount === 1 ? "" : "s"} to square up with
+              {people} player{people === 1 ? "" : "s"} to square up with
             </p>
           </div>
         </div>
 
         <div className={`flex items-center gap-3 sm:gap-6 flex-wrap ${hidden}`}>
-          {owedToYouPence > 0 && (
+          {inPence > 0 && (
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft size={14} className="text-[#39FF14]" />
               <div>
                 <p className="text-sm font-bold text-white/70">
-                  They owe you
+                  {hosts ? "They owe you" : "To come in"}
                 </p>
                 <p className="text-base md:text-lg font-black text-[#39FF14] tabular-nums">
-                  {formatPence(owedToYouPence)}
+                  {formatPence(inPence)}
                   <span className="text-white/60 font-medium text-xs ml-1.5">
-                    · {owedToYouCount}
+                    · {inCount}
                   </span>
                 </p>
               </div>
             </div>
           )}
-          {youOwePence > 0 && (
+          {outPence > 0 && (
             <div className="flex items-center gap-1.5">
               <ArrowUpRight size={14} className="text-red-400" />
               <div>
                 <p className="text-sm font-bold text-white/70">
-                  You owe
+                  {hosts ? "You owe" : "To pay out"}
                 </p>
                 <p className="text-base md:text-lg font-black text-red-400 tabular-nums">
-                  {formatPence(youOwePence)}
+                  {formatPence(outPence)}
                   <span className="text-white/60 font-medium text-xs ml-1.5">
-                    · {youOweCount}
+                    · {outCount}
                   </span>
                 </p>
               </div>

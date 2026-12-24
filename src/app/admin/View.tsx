@@ -15,6 +15,7 @@ import {
   MessageSquareText,
   Plus,
   Send,
+  Settings2,
   Shield,
   Undo2,
   UserCog,
@@ -108,6 +109,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
   {
     title: "Tools",
     tools: [
+      {
+        href: "/admin/group",
+        title: "Group settings",
+        blurb: "Who holds the money, where you play, and which nights.",
+        icon: Settings2,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
       {
         about: "the app",
         href: "/admin/visits",

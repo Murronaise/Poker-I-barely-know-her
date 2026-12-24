@@ -15,7 +15,7 @@
 // means "the host has paid them out". The host is the hub: they can appear
 // as a winner, but never as a loser or break-even, and never in the count.
 
-import { bankerHere } from "@/lib/groups/settings";
+import { bankerOf } from "./night-money";
 import type { HistoricalGame } from "./historical-games";
 
 export type PosterPlayer = {
@@ -24,7 +24,7 @@ export type PosterPlayer = {
   net: number;
   /** Settlement row exists for this game. */
   paid: boolean;
-  /** The host (bankerHere): never pays or gets paid. */
+  /** The host (bankerOf): never pays or gets paid. */
   host: boolean;
 };
 
@@ -51,7 +51,7 @@ export function computePosterResult(
   game: HistoricalGame,
   settledKeys: ReadonlySet<string>,
 ): PosterResult {
-  const admin = bankerHere().toLowerCase();
+  const admin = bankerOf(game).toLowerCase();
   const all: PosterPlayer[] = game.players.map((p) => {
     const key = p.name.toLowerCase();
     const net = p.cashOut - p.buyIn;

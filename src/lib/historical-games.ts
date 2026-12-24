@@ -40,6 +40,9 @@ export type HistoricalGame = {
    * (positive = over the pot, negative = short). Absent/null/0 means no
    * auto-balance was needed — buy-ins and cash-outs already matched. */
   chipDiscrepancyPence?: number | null;
+  /** Written on the night once the group has picked somebody else since: use night-money.ts, not these. */
+  banker?: string;
+  foodPayer?: string;
   /** Who finished where, when the night was a tournament. */
   tournament?: SavedTournament;
 };

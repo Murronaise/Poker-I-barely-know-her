@@ -7,7 +7,7 @@
 // game-confirm.ts vs its API route, live-game-diff.ts vs the sync
 // controller).
 
-import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
+import { nightPence } from "./night-money";
 import type { HistoricalGame } from "./historical-games";
 
 /**
@@ -19,28 +19,15 @@ import type { HistoricalGame } from "./historical-games";
  * not on this game's roster, or a zero-sum player (net cancels out food).
  *
  * This is the server-trusted source of truth for "how much does this tick
- * cover" — never take an amount the client claims for itself. It mirrors
- * the exact math `src/app/games/history/[id]/page.tsx` already uses to
- * build its `settlements`/`payouts` arrays (pokerNet minus any food owed,
- * food payer pays no food share to themselves).
+ * cover" — never take an amount the client claims for itself. The sum itself is
+ * in night-money.ts, which the night's own page uses too.
  */
 export function computeGameSettlementAmountPence(
-  game: Pick<HistoricalGame, "players">,
+  game: Pick<HistoricalGame, "players" | "guests" | "banker" | "foodPayer">,
   playerName: string,
 ): number | null {
-  const key = playerName.trim().toLowerCase();
-  if (!key) return null;
-  if (key === bankerHere().toLowerCase()) return null;
-  const player = game.players.find((p) => p.name.toLowerCase() === key);
-  if (!player) return null;
-
-  const pokerNet = player.cashOut - player.buyIn;
-  const isFoodPayer = key === foodPayerHere().toLowerCase();
-  const foodOwed = isFoodPayer ? 0 : player.food;
-  const combined = pokerNet - foodOwed;
-  if (Math.abs(combined) < 0.005) return null;
-
-  return Math.round(combined * 100);
+  // A level night has nothing to settle.
+  return nightPence(game, playerName) || null;
 }
 
 /** Display state for a single ticked player, once the live amount is known. */

@@ -2,9 +2,10 @@
 //
 // SERVER ONLY.
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { createGroupClient, GROUP_ONE } from "./service";
-import { drawWith, settingsFrom, THE_USUAL, type GroupSettings, type SettingsMember } from "./settings";
+import { drawWith, readSettings, settingsFrom, THE_USUAL, type GroupSettings, type SettingsMember } from "./settings";
 
 export const GROUP_SETTINGS_TAG = "group-settings";
 
@@ -19,6 +20,30 @@ async function read(groupId: string): Promise<GroupSettings> {
   if (group.error) throw group.error;
   if (members.error) throw members.error;
   return settingsFrom(group.data?.settings, (members.data ?? []) as SettingsMember[]);
+}
+
+/** The group as it is this minute, for changing it. */
+export async function groupToEdit(sb: SupabaseClient, groupId: string) {
+  const [group, members] = await Promise.all([
+    sb.from("groups").select("name, settings, signed_out_can_view").eq("id", groupId).maybeSingle(),
+    sb.from("group_members").select("id, display_name, role").is("left_at", null).order("display_name"),
+  ]);
+  if (group.error) throw group.error;
+  if (members.error) throw members.error;
+  if (!group.data) throw new Error("that group is gone");
+  const people = (members.data ?? []) as SettingsMember[];
+  const saved = readSettings(group.data.settings);
+  const settings = settingsFrom(saved, people);
+  const idOf = (name: string) => people.find((m) => m.display_name === name)?.id ?? "";
+  return {
+    name: group.data.name as string,
+    open: group.data.signed_out_can_view === true,
+    saved,
+    settings,
+    bankerId: idOf(settings.banker),
+    foodPayerId: idOf(settings.foodPayer),
+    members: people,
+  };
 }
 
 // Saving drops the copy. The time's only a backstop.

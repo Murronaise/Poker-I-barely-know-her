@@ -1,5 +1,5 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
+import { bankerOf, foodOff } from "@/lib/night-money";
 import { notFound } from "next/navigation";
 import {
   Clock,
@@ -130,7 +130,7 @@ export default async function HistoricalGamePage({
     // Payment handles for every player on the roster. The helper tolerates the
     // Phase A migration not being applied yet (returns an empty map).
     adminP.then((isAdmin) =>
-      loadPaymentHandlesForPlayers(sb, registeredPlayers.map((p) => p.name), isAdmin),
+      loadPaymentHandlesForPlayers(sb, [...registeredPlayers.map((p) => p.name), bankerOf(rawGame)], isAdmin),
     ),
     // Admin notes: only fetched when the viewer is admin (RLS rejects others
     // anyway; skipping the call saves a round trip).
@@ -191,18 +191,15 @@ export default async function HistoricalGamePage({
   const totalFood = game.players.reduce((s, p) => s + p.food, 0);
 
   // Admin-collects-all settlement (see AGENTS.md "Settlement Flow"):
-  //   - Poker portion (cashOut − buyIn) routes through bankerHere.
-  //   - Food portion routes through foodPayerHere.
-  // When the two are the same person (today's default), every non-admin
-  // player has a single combined transaction. When they differ, we still
-  // render one row per player but the receiver text reflects the food
-  // payer for any line where the food portion dominates.
+  // Everything goes through whoever held the money that night, food too: if
+  // somebody else paid for that, the shares come back to them in their own
+  // line. The sums are in src/lib/night-money.ts.
   //
   // The admin themselves is excluded — they can't owe themselves. Their
   // own poker performance and their food share are absorbed into the
   // admin pot at reconciliation time.
-  const adminLower = bankerHere().toLowerCase();
-  const foodPayerLower = foodPayerHere().toLowerCase();
+  const banker = bankerOf(rawGame);
+  const adminLower = banker.toLowerCase();
   // Guests have no account: they never get a payment line (the host settles
   // with them in person; the standings tab says so).
   const nonAdminPlayers = registeredPlayers.filter(
@@ -212,11 +209,7 @@ export default async function HistoricalGamePage({
   const playerNets = nonAdminPlayers
     .map((p) => {
       const pokerNet = p.cashOut - p.buyIn;
-      // Food is always paid TO the food payer regardless of whose net is
-      // positive on the poker side — so we represent the food share as a
-      // separate negative contribution to the player's combined net.
-      const isFoodPayer = p.name.toLowerCase() === foodPayerLower;
-      const foodOwed = isFoodPayer ? 0 : p.food;
+      const foodOwed = foodOff(rawGame, p) / 100;
       return {
         name: p.name,
         buyIn: p.buyIn,
@@ -229,12 +222,8 @@ export default async function HistoricalGamePage({
         net: pokerNet - foodOwed,
       };
     })
-    .filter((p) => Math.abs(p.net) > 0.005 || p.buyIn > 0.005 || p.food > 0.005);
+    .filter((p) => Math.abs(p.net) > 0.005 || p.buyIn > 0.005 || Math.abs(p.food) > 0.005);
 
-  // When admin and food payer are the same person, "to" / "from" reads as
-  // that single name in every row. When they differ, we annotate the lead
-  // settlement with admin but keep food breakdown on the line so the
-  // payer/receiver picture stays legible.
   // Someone edited to dead level after being ticked still has money to go back
   // the other way, so they keep a row.
   const openWhenLevel = (p: { name: string; net: number }) => {
@@ -247,7 +236,7 @@ export default async function HistoricalGamePage({
     .sort((a, b) => a.net - b.net)
     .map((p) => ({
       from: p.name,
-      to: bankerHere(),
+      to: banker,
       pence: Math.abs(Math.round(p.net * 100)),
       buyInPence: Math.round(p.buyIn * 100),
       cashOutPence: Math.round(p.cashOut * 100),
@@ -259,7 +248,7 @@ export default async function HistoricalGamePage({
     .sort((a, b) => b.net - a.net)
     .map((p) => ({
       to: p.name,
-      from: bankerHere(),
+      from: banker,
       pence: Math.round(p.net * 100),
       buyInPence: Math.round(p.buyIn * 100),
       cashOutPence: Math.round(p.cashOut * 100),

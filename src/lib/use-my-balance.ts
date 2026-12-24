@@ -9,16 +9,17 @@
 //
 // Fetches settlements/payment-handles itself and combines them with a
 // *strict* (throw-on-error) read of the games list via computeLedger
-// (src/lib/ledger.ts). Money must never be derived from a fail-soft games
+// (src/lib/ledger.ts), once for each person who has held the money. Money must never be derived from a fail-soft games
 // read, so this always re-fetches with fetchEffectiveGamesOrThrow rather than
 // trusting a `games` prop a caller might already have loaded.
 
 import { bankerHere } from "@/lib/groups/settings";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { computeLedger, loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
+import { ledgersByBanker, loadAllSettlements, type SettlementsByGame } from "@/lib/ledger";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { clearGameStoreCache, fetchEffectiveGamesOrThrow } from "@/lib/game-store";
+import { bankerOf } from "@/lib/night-money";
 import { useComeBack } from "@/lib/use-come-back";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
@@ -37,28 +38,36 @@ export type MyBalanceRow = {
   pence: number;
 };
 
+/** What you and one person have between you. */
+export type MyAccount = {
+  /** Who you owe / who owes you. */
+  hostName: string;
+  /** Per-unsettled-game breakdown, newest first. */
+  rows: MyBalanceRow[];
+  /** Signed total across those games, in pence. Negative = you owe. */
+  total: number;
+  owes: boolean;
+  /** Their payment handles, for tap-to-pay buttons. */
+  handles: PaymentHandles;
+  providers: PaymentProvider[];
+};
+
 export type MyBalance = {
   /** True until the first load settles (success or failure). */
   loading: boolean;
   loadFailed: boolean;
   retry: () => void;
-  /** Per-unsettled-game breakdown, oldest first (same order AccountBalance renders). */
-  rows: MyBalanceRow[];
-  /** Signed total across every unsettled game, in pence. Negative = you owe. */
-  total: number;
+  /** Everyone you aren't square with. Nearly always one: whoever holds the money. */
+  accounts: MyAccount[];
+  /** You owe at least one of them. */
   owes: boolean;
-  /** No rows, or |total| < 1p — "all square". */
+  /** Nobody owes anybody. */
   square: boolean;
-  /** The host's payment handles, for tap-to-pay buttons. */
-  handles: PaymentHandles;
-  providers: PaymentProvider[];
-  /** The signed-in account IS the host — balance doesn't apply to them. */
+  /** The signed-in account holds the money now: there's only a balance if somebody used to before them. */
   isHost: boolean;
   /** Roster keys (player name + aliases) this account answers to. */
   keys: string[] | null;
   playerName: string | null;
-  /** The host's player name — who you owe / who owes you. */
-  hostName: string;
 };
 
 /**
@@ -72,23 +81,26 @@ export function useMyBalance(userId: string | null): MyBalance {
   const [settlements, setSettlements] = useState<SettlementsByGame | null>(null);
   const [games, setGames] = useState<HistoricalGame[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [hostHandles, setHostHandles] = useState<Map<string, PaymentHandles>>(new Map());
+  const [handles, setHandles] = useState<Map<string, PaymentHandles>>(new Map());
 
   const load = useCallback(async (again = false) => {
     if (!userId) return;
     const sb = createSupabaseBrowserClient();
     try {
-      const [acct, settled, loadedGames, handles] = await Promise.all([
+      const [acct, settled, loadedGames, loadedHandles] = await Promise.all([
         accountPlayerKeys(sb, userId),
         loadAllSettlements(sb, { throwOnError: true }),
         fetchEffectiveGamesOrThrow(sb),
         loadPaymentHandlesForPlayers(sb, [bankerHere()]),
       ]);
+      // Anybody else who's held the money: hardly ever, so only asked for then.
+      const before = [...new Set(loadedGames.map(bankerOf))].filter((b) => b.toLowerCase() !== bankerHere().toLowerCase());
+      if (before.length > 0) (await loadPaymentHandlesForPlayers(sb, before)).forEach((v, k) => loadedHandles.set(k, v));
       setKeys(acct.keys);
       setPlayerName(acct.playerName);
       setSettlements(settled);
       setGames(loadedGames);
-      setHostHandles(handles);
+      setHandles(loadedHandles);
       setLoadFailed(false);
     } catch (err) {
       console.error("[use-my-balance] load failed", err);
@@ -112,53 +124,50 @@ export function useMyBalance(userId: string | null): MyBalance {
     return () => clearTimeout(t);
   }, [load]);
 
-  const rows = useMemo<MyBalanceRow[]>(() => {
+  const accounts = useMemo<MyAccount[]>(() => {
     if (!keys || !settlements || !games) return [];
-    const ledger = computeLedger(games, settlements);
     const byId = new Map(games.map((g) => [g.id, g]));
-    const out: MyBalanceRow[] = [];
-    keys.forEach((k) => {
-      const entry = ledger.get(k);
-      if (!entry) return;
-      entry.unsettled.forEach((s) => {
-        out.push({
-          gameId: s.gameId,
-          date: s.date,
-          location: byId.get(s.gameId)?.location ?? "",
-          // Roster name as written in that game (may be an alias).
-          playerName:
-            byId.get(s.gameId)?.players.find((p) => p.name.toLowerCase() === k)?.name ??
-            entry.displayName,
-          pence: s.pence,
-        });
-      });
-    });
     // Newest first, matching the games list order.
     const order = new Map(games.map((g, i) => [g.id, i]));
-    return out.sort((a, b) => (order.get(a.gameId) ?? 0) - (order.get(b.gameId) ?? 0));
-  }, [keys, settlements, games]);
+    return ledgersByBanker(games, settlements).flatMap(({ banker, ledger }) => {
+      if (keys.includes(banker.toLowerCase())) return [];
+      const out: MyBalanceRow[] = [];
+      keys.forEach((k) => {
+        const entry = ledger.get(k);
+        if (!entry) return;
+        entry.unsettled.forEach((s) => {
+          out.push({
+            gameId: s.gameId,
+            date: s.date,
+            location: byId.get(s.gameId)?.location ?? "",
+            // Roster name as written in that game (may be an alias).
+            playerName:
+              byId.get(s.gameId)?.players.find((p) => p.name.toLowerCase() === k)?.name ??
+              entry.displayName,
+            pence: s.pence,
+          });
+        });
+      });
+      const rows = out.sort((a, b) => (order.get(a.gameId) ?? 0) - (order.get(b.gameId) ?? 0));
+      const total = rows.reduce((n, r) => n + r.pence, 0);
+      if (Math.abs(total) < 1) return [];
+      const theirs = getHandlesFor(handles, banker);
+      return [{ hostName: banker, rows, total, owes: total < 0, handles: theirs, providers: activeProviders(theirs) }];
+    });
+  }, [keys, settlements, games, handles]);
 
   const isHost = playerName?.toLowerCase() === bankerHere().toLowerCase();
   const loading = !loadFailed && (games === null || keys === null || settlements === null);
-  const total = rows.reduce((n, r) => n + r.pence, 0);
-  const handles = getHandlesFor(hostHandles, bankerHere());
-  const providers = activeProviders(handles);
-  const owes = total < 0;
-  const square = rows.length === 0 || Math.abs(total) < 1;
 
   return {
     loading,
     loadFailed,
     retry,
-    rows,
-    total,
-    owes,
-    square,
-    handles,
-    providers,
+    accounts,
+    owes: accounts.some((a) => a.owes),
+    square: accounts.length === 0,
     isHost,
     keys,
     playerName,
-    hostName: bankerHere(),
   };
 }

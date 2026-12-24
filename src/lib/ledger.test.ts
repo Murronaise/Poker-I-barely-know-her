@@ -6,7 +6,7 @@ import { THE_USUAL } from "./groups/settings";
 const ADMIN_PLAYER = THE_USUAL.banker;
 const FOOD_PAYER = THE_USUAL.foodPayer;
 
-// computeLedger is the pure part of this module; loadAllSettlements / loadLedger
+// computeLedger is the pure part of this module; loadAllSettlements
 // do Supabase I/O and are not tested here.
 
 const game = (id: string, date: string, players: HistoricalPlayer[]): HistoricalGame => ({

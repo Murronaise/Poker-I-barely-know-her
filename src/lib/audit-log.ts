@@ -9,7 +9,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 
-export type AuditEntityType = "game" | "settlement" | "player" | "note" | "alias";
+export type AuditEntityType = "game" | "settlement" | "player" | "note" | "alias" | "settings";
 
 export type AuditEntry = {
   id: number;

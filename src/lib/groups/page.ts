@@ -47,10 +47,10 @@ export async function hostPage(groupId: string, path: string) {
   const sb = await createSupabaseServerClient(groupId);
   const { data } = await sb.auth.getUser();
   if (!data.user) return turnAway(groupId, path, false);
-  const { data: member, error } = await createGroupClient(groupId).from("group_members").select("role").eq("user_id", data.user.id).is("left_at", null).maybeSingle();
+  const { data: member, error } = await createGroupClient(groupId).from("group_members").select("role, display_name").eq("user_id", data.user.id).is("left_at", null).maybeSingle();
   if (error) throw error;
   if (member?.role !== "host" && member?.role !== "cohost") return turnAway(groupId, path, true);
-  return { sb, user: data.user };
+  return { sb, user: data.user, name: member.display_name as string, role: member.role as "host" | "cohost" };
 }
 
 /** The door on the pages about the whole app: what people have sent in, and who's opened it. */

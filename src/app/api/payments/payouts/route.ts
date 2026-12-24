@@ -10,7 +10,7 @@
 // Responds with gameFullySettled so the caller can fire the usual
 // "Results are in" push.
 
-import { bankerHere } from "@/lib/groups/settings";
+import { bankerOf } from "@/lib/night-money";
 import { revalidateTag } from "next/cache";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { NextRequest, NextResponse } from "next/server";
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
   const owed = computeLedger([game], new Map([[game.id, settled]])).get(key);
   if (!owed || owed.outstandingPence <= 0) {
     if (settled.has(key)) return NextResponse.json({ ok: true, alreadyPaid: true, gameFullySettled: false });
-    return fail(409, `${bankerHere()} doesn't owe ${rosterName} anything on this game.`);
+    return fail(409, `${bankerOf(game)} doesn't owe ${rosterName} anything on this game.`);
   }
 
   // The tick records the whole result, as mark-paid does, so a later edit to
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
       const when = formatGameDateShort(game.date, game.id);
       const result = await sendPushToUsers(ids, {
         title: "You've been paid",
-        body: `${bankerHere()} paid you ${formatPounds(owed.outstandingPence)} for ${when}.${whereToLook(body?.via)}`,
+        body: `${bankerOf(game)} paid you ${formatPounds(owed.outstandingPence)} for ${when}.${whereToLook(body?.via)}`,
         url: "/",
         webUrl: `/games/history/${encodeURIComponent(game.id)}`,
       }, sb);

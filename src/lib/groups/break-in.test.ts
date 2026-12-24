@@ -36,6 +36,11 @@ const pretend = (async (address: string, init: RequestInit = {}) => {
   const say = (rows: unknown, status = 200) => new Response(JSON.stringify(rows), { status, headers: { "content-type": "application/json", "content-range": `0-0/${Array.isArray(rows) ? rows.length : 0}` } });
   if (url.pathname.startsWith("/storage/")) return say(JSON.parse(String(init.body ?? "{}")).paths?.map((path: string) => ({ path, signedURL: `/${path}` })) ?? []);
   const table = url.pathname.replace("/rest/v1/", "");
+  if (table === "rpc/save_group_settings") {
+    const { p_group, p_settings, p_name, p_open } = JSON.parse(String(init.body));
+    Object.assign(db.groups.find((g) => g.id === p_group)!, { settings: p_settings, name: p_name, signed_out_can_view: p_open });
+    return say(0);
+  }
   if (VIEWS[table] === undefined && !db[table]) db[table] = [];
   const all = VIEWS[table]?.() ?? db[table];
   const tests = [...url.searchParams].filter(([k]) => !["select", "order", "limit", "offset", "columns", "on_conflict"].includes(k) && !k.includes("."));
@@ -276,5 +281,44 @@ describe("the right people still can", () => {
     expect((await markPaid("hill")).status).toBe(200);
     expect(db.game_settlements).toMatchObject([{ group_id: B, game_id: "hill" }]);
     expect(db.audit_log).toMatchObject([{ group_id: B, actor_name: "Priya" }]);
+  });
+});
+
+describe("a group's settings", () => {
+  const change = async (body: object) => (await import("@/app/api/admin/group-settings/route")).POST(post(body));
+  const group = (id: string) => db.groups.find((g) => g.id === id)!;
+
+  for (const [who, user] of [["signed out", null], ["Hilltop's host", "marcus"], ["a Riverside player who hosts elsewhere", "priya"], ["a Riverside player", "tom"], ["someone who's left", "elin"]] as const) {
+    it(`${who} can't change Riverside's`, async () => {
+      for (const at of [null, "riverside-code"]) {
+        [asking, code] = [user, at];
+        const before = JSON.stringify(group(A));
+        expect([401, 403, 404]).toContain((await change({ venue: "Mine now", banker: `${B}-Marcus` })).status);
+        expect(JSON.stringify(group(A))).toBe(before);
+      }
+    });
+  }
+
+  it("a change is only what was sent, in the host's own group", async () => {
+    group(B).settings = { currency: "EUR", banker: "somebody-who-left" };
+    [asking, code] = ["marcus", "hilltop-code"];
+    const before = JSON.stringify(group(A));
+    expect((await change({ venue: "The Barn", group_id: A, id: A })).status).toBe(200);
+    expect(group(B)).toMatchObject({ name: "Hilltop", settings: { currency: "EUR", venue: "The Barn" } });
+    expect(JSON.stringify(group(A))).toBe(before);
+    expect(db.audit_log).toMatchObject([{ group_id: B, entity_type: "settings", details: { venue: "The Barn" } }]);
+    expect((await change({ buyIn: 0 })).status).toBe(400);
+  });
+
+  it("only the host decides who can look, and the first group's always open", async () => {
+    [asking, code] = ["priya", "hilltop-code"];
+    expect((await change({ venue: "Co-hosts can" })).status).toBe(200);
+    expect((await change({ open: true })).status).toBe(403);
+    expect(group(B).signed_out_can_view).toBe(false);
+    asking = "marcus";
+    expect((await change({ open: true })).status).toBe(200);
+    expect(group(B).signed_out_can_view).toBe(true);
+    [asking, code] = ["nadia", null];
+    expect((await change({ open: false })).status).toBe(400);
   });
 });

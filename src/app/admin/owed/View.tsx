@@ -4,14 +4,13 @@
 // as a night's own Payments tab. The app never moves money.
 
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { bankerHere } from "@/lib/groups/settings";
 import Link from "@/lib/groups/nav";
 import { ChevronRight } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import OwedBoard from "@/components/OwedBoard";
 import { fetchAliasMap } from "@/lib/aliases-db";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
-import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { ledgersByBanker, loadAllSettlements } from "@/lib/ledger";
 import { formatMoneyPence } from "@/lib/money";
 import { SITE_URL } from "@/lib/og";
 import { getHandlesFor, loadPaymentHandlesForPlayers } from "@/lib/payment-links";
@@ -21,29 +20,45 @@ import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
   await drawForGroup(groupId);
-  const { sb } = await hostPage(groupId, "/admin/owed");
+  const { sb, name: me } = await hostPage(groupId, "/admin/owed");
 
-  const [avatarMap, games, settlements, hostHandles, aliases] = await Promise.all([
+  const [avatarMap, games, settlements, aliases] = await Promise.all([
     getSharedData(groupId).then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
-    loadPaymentHandlesForPlayers(sb, [bankerHere()]),
     fetchAliasMap(sb),
   ]);
-  const { debtors, youOwePence } = whoOwes(computeLedger(games, settlements), aliases);
+  // Whoever holds the money now, then anybody who used to and is still owed.
+  const all = ledgersByBanker(games, settlements).map(({ banker, ledger }) => ({ banker, ...whoOwes(ledger, aliases) }));
+  const owing = all.filter((b) => b.debtors.length > 0);
+  const boards = owing.length > 0 ? owing : all.slice(0, 1);
+  const handles = await loadPaymentHandlesForPlayers(sb, boards.map((b) => b.banker));
+  const isMe = (banker: string) => banker.toLowerCase() === me.toLowerCase();
+  const toWinners = all.filter((b) => b.youOwePence > 0);
+  const toWinnersPence = toWinners.reduce((sum, b) => sum + b.youOwePence, 0);
 
   return (
     <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-3xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <OwedBoard debtors={debtors} avatarMap={avatarMap} handles={getHandlesFor(hostHandles, bankerHere())} mePage={`${SITE_URL}/account`} />
-        {youOwePence > 0 && (
+        {boards.map((b, i) => (
+          <OwedBoard
+            key={b.banker}
+            to={isMe(b.banker) ? null : b.banker}
+            first={i === 0}
+            debtors={b.debtors}
+            avatarMap={avatarMap}
+            handles={getHandlesFor(handles, b.banker)}
+            mePage={`${SITE_URL}/account`}
+          />
+        ))}
+        {toWinnersPence > 0 && (
           <Link
             href="/admin/payouts"
             className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] font-bold transition-colors hover:border-[#39FF14]/40"
           >
             <span className="min-w-0 flex-1">
-              You owe winners <span className="tabular-nums text-red-400">{formatMoneyPence(youOwePence)}</span>
+              {toWinners.every((b) => isMe(b.banker)) ? "You owe winners" : "Winners are still owed"} <span className="tabular-nums text-red-400">{formatMoneyPence(toWinnersPence)}</span>
             </span>
             <ChevronRight size={18} className="shrink-0 text-white/55" aria-hidden="true" />
           </Link>

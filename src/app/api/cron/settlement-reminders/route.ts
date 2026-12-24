@@ -39,7 +39,7 @@ import { bankerHere } from "@/lib/groups/settings";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { requireCronAuth } from "@/lib/cron-auth";
-import { computeLedger, loadAllSettlements, type LedgerEntry } from "@/lib/ledger";
+import { ledgersByBanker, loadAllSettlements, type BankerLedger, type LedgerEntry } from "@/lib/ledger";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { sendPushToUsers } from "@/lib/push";
 import {
@@ -76,6 +76,8 @@ type DatedSession = { gameId: string; date: string; pence: number; ts: number | 
 /** One reminder target: an account, plus every ledger row that maps to it. */
 type UserBalance = {
   userId: string;
+  /** Who they square up with. Somebody can owe two people, if the group has changed who holds the money. */
+  banker: string;
   names: string[];
   outstandingPence: number;
   sessions: DatedSession[];
@@ -106,6 +108,8 @@ function oldestOf(sessions: DatedSession[]): (DatedSession & { ts: number }) | n
   return oldest;
 }
 
+const isNow = (banker: string) => banker.toLowerCase() === bankerHere().toLowerCase();
+
 async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
   const reminderAfterDays = readNonNegative(process.env.REMINDER_AFTER_DAYS, 7);
   const thresholdMs = reminderAfterDays * DAY_MS;
@@ -121,41 +125,44 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
     // cache, which would go stale across requests on a warm server instance.
     fetchEffectiveGamesOrThrow(sb, true),
   ]);
-  const ledger = computeLedger(games, settlements);
+  const ledgers = ledgersByBanker(games, settlements);
 
   // ---- Group ledger rows by account -----------------------------------------
   const userIdsByName = await resolvePlayerUserIds(
     sb,
-    Array.from(ledger.values()).map((e) => e.displayName),
+    ledgers.flatMap(({ ledger }) => Array.from(ledger.values(), (e) => e.displayName)),
   );
 
   const byUser = new Map<string, UserBalance>();
   const noAccount: string[] = [];
-  ledger.forEach((entry, key) => {
-    const ids = userIdsByName.get(key) ?? [];
-    if (ids.length === 0) {
-      // Only worth reporting if they'd actually have been reminded.
-      const oldest = oldestOf(datedSessions(entry).filter((s) => s.pence < 0));
-      if (
-        entry.outstandingPence <= -MIN_REMINDER_PENCE &&
-        oldest &&
-        nowMs - oldest.ts >= thresholdMs
-      ) {
-        noAccount.push(entry.displayName);
+  ledgers.forEach(({ banker, ledger }) => {
+    ledger.forEach((entry, key) => {
+      const ids = userIdsByName.get(key) ?? [];
+      if (ids.length === 0) {
+        // Only worth reporting if they'd actually have been reminded.
+        const oldest = oldestOf(datedSessions(entry).filter((s) => s.pence < 0));
+        if (
+          entry.outstandingPence <= -MIN_REMINDER_PENCE &&
+          oldest &&
+          nowMs - oldest.ts >= thresholdMs
+        ) {
+          noAccount.push(entry.displayName);
+        }
+        return;
       }
-      return;
-    }
-    ids.forEach((userId) => {
-      const row = byUser.get(userId) ?? {
-        userId,
-        names: [],
-        outstandingPence: 0,
-        sessions: [],
-      };
-      row.names.push(entry.displayName);
-      row.outstandingPence += entry.outstandingPence;
-      row.sessions.push(...datedSessions(entry));
-      byUser.set(userId, row);
+      ids.forEach((userId) => {
+        const row = byUser.get(`${userId}:${banker}`) ?? {
+          userId,
+          banker,
+          names: [],
+          outstandingPence: 0,
+          sessions: [],
+        };
+        row.names.push(entry.displayName);
+        row.outstandingPence += entry.outstandingPence;
+        row.sessions.push(...datedSessions(entry));
+        byUser.set(`${userId}:${banker}`, row);
+      });
     });
   });
 
@@ -181,10 +188,12 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
 
     const amount = formatPounds(-balance.outstandingPence);
     const when = formatGameDateShort(oldest.date, oldest.gameId, now);
+    // Named when it isn't who they'd think.
+    const owed = isNow(balance.banker) ? amount : `${balance.banker} ${amount}`;
     const body =
       debts.length === 1
-        ? `You owe ${amount} from ${when}. Tap to pay.`
-        : `You owe ${amount} from ${debts.length} nights, the oldest from ${when}. Tap to pay.`;
+        ? `You owe ${owed} from ${when}. Tap to pay.`
+        : `You owe ${owed} from ${debts.length} nights, the oldest from ${when}. Tap to pay.`;
     // A night's own page only asks for that night. With more than one open, the
     // amount above is only on Me, which has one button for the lot.
     const webUrl =
@@ -214,7 +223,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
   } else {
     await Promise.all(
       due.map(async ({ balance, outcome, title }) => {
-        const ref = `${balance.userId}:${week}`;
+        const ref = `${balance.userId}:${week}${isNow(balance.banker) ? "" : `:${balance.banker.toLowerCase()}`}`;
         const claim = await claimPushSend(sb, "settlement-reminder", ref);
         if (claim.status === "duplicate") {
           alreadyRemindedThisWeek.push(outcome.player);
@@ -256,7 +265,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
 
   const webhook = dryRun
     ? { skipped: true, reason: "dry run" }
-    : await postWebhookSummary(ledger, nowMs, thresholdMs, reminderAfterDays);
+    : await postWebhookSummary(ledgers, nowMs, thresholdMs, reminderAfterDays);
 
   return {
     ok: errors.length === 0,
@@ -279,7 +288,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
  * Slack-compatible webhook when REMINDER_WEBHOOK_URL is configured.
  */
 async function postWebhookSummary(
-  ledger: Map<string, LedgerEntry>,
+  ledgers: BankerLedger[],
   nowMs: number,
   thresholdMs: number,
   reminderAfterDays: number,
@@ -290,41 +299,25 @@ async function postWebhookSummary(
   }
   const maxPlayers = readNonNegative(process.env.REMINDER_MAX_PLAYERS, 20);
 
-  type Owed = { name: string; pence: number; oldestDate: string };
-  const debtors: Owed[] = [];
-  const creditors: Owed[] = [];
-  ledger.forEach((entry) => {
-    const oldest = oldestOf(datedSessions(entry));
-    if (!oldest || nowMs - oldest.ts < thresholdMs) return;
-    const row: Owed = {
-      name: entry.displayName,
-      pence: Math.abs(entry.outstandingPence),
-      oldestDate: oldest.date,
-    };
-    if (entry.outstandingPence < 0) debtors.push(row);
-    else if (entry.outstandingPence > 0) creditors.push(row);
-  });
-  debtors.sort((a, b) => b.pence - a.pence);
-  creditors.sort((a, b) => b.pence - a.pence);
-
-  if (debtors.length === 0 && creditors.length === 0) {
-    return { skipped: true, reason: "nothing outstanding past threshold" };
-  }
-
   const lines: string[] = [];
-  lines.push(`📒 **Poker settlement reminder** (over ${reminderAfterDays} days unsettled)`);
-  if (debtors.length > 0) {
-    lines.push("", `**Owe ${bankerHere()}:**`);
-    for (const d of debtors.slice(0, maxPlayers)) {
-      lines.push(`• ${d.name}: ${formatPounds(d.pence)} (since ${d.oldestDate})`);
-    }
+  let debtorCount = 0, creditorCount = 0;
+  for (const { banker, ledger } of ledgers) {
+    const rows = [...ledger.values()].flatMap((entry) => {
+      const oldest = oldestOf(datedSessions(entry));
+      return oldest && nowMs - oldest.ts >= thresholdMs ? [{ name: entry.displayName, pence: entry.outstandingPence, oldestDate: oldest.date }] : [];
+    });
+    const debtors = rows.filter((r) => r.pence < 0).sort((a, b) => a.pence - b.pence);
+    const creditors = rows.filter((r) => r.pence > 0).sort((a, b) => b.pence - a.pence);
+    const list = (title: string, who: typeof rows) => {
+      if (who.length > 0) lines.push("", `**${title}:**`, ...who.slice(0, maxPlayers).map((r) => `• ${r.name}: ${formatPounds(Math.abs(r.pence))} (since ${r.oldestDate})`));
+    };
+    list(`Owe ${banker}`, debtors);
+    list(`${banker} still owes`, creditors);
+    debtorCount += debtors.length;
+    creditorCount += creditors.length;
   }
-  if (creditors.length > 0) {
-    lines.push("", `**${bankerHere()} still owes:**`);
-    for (const c of creditors.slice(0, maxPlayers)) {
-      lines.push(`• ${c.name}: ${formatPounds(c.pence)} (since ${c.oldestDate})`);
-    }
-  }
+  if (lines.length === 0) return { skipped: true, reason: "nothing outstanding past threshold" };
+  lines.unshift(`📒 **Poker settlement reminder** (over ${reminderAfterDays} days unsettled)`);
 
   try {
     // Discord-style payload — Slack accepts the same { content } shape.
@@ -337,7 +330,7 @@ async function postWebhookSummary(
     if (!res.ok) {
       return { ok: false, status: res.status, reason: `webhook responded ${res.status}` };
     }
-    return { ok: true, debtorCount: debtors.length, creditorCount: creditors.length };
+    return { ok: true, debtorCount, creditorCount };
   } catch (err) {
     return { ok: false, reason: err instanceof Error ? err.message : String(err) };
   }

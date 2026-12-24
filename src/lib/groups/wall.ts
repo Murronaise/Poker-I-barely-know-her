@@ -32,7 +32,7 @@ export const PEOPLE_VIEWS: Readonly<Record<string, string>> = {
 };
 
 /** Database functions that take the group as p_group, and keep to it. */
-export const GROUP_FUNCTIONS: ReadonlySet<string> = new Set(["note_night_change", "save_game", "save_live_game_cas"]);
+export const GROUP_FUNCTIONS: ReadonlySet<string> = new Set(["note_night_change", "save_game", "save_group_settings", "save_live_game_cas"]);
 
 /** A phone that's stopped taking alerts can be forgotten, but only by naming it. */
 const FORGETTABLE: Readonly<Record<string, string>> = { push_tokens: "token", web_push_subscriptions: "endpoint" };

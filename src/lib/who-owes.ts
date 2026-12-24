@@ -49,8 +49,8 @@ export function whoOwes(ledger: ReadonlyMap<string, LedgerEntry>, aliases: Alias
   };
 }
 
-/** The WhatsApp message to one player. */
-export function owedMessage(d: Pick<Debtor, "name" | "nights">, amount: string, payUrl: string): string {
+/** The WhatsApp message to one player. `to` when the money goes to somebody other than whoever's sending it. */
+export function owedMessage(d: Pick<Debtor, "name" | "nights">, amount: string, payUrl: string, to?: string | null): string {
   const what = d.nights.length === 1 ? `poker on ${d.nights[0].date}` : `${d.nights.length} poker nights`;
-  return `Hi ${d.name}, you owe ${amount} for ${what}. You can pay here: ${payUrl}`;
+  return `Hi ${d.name}, you owe ${to ? `${to} ` : ""}${amount} for ${what}. You can pay here: ${payUrl}`;
 }

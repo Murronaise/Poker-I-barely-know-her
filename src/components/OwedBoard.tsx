@@ -22,14 +22,21 @@ export default function OwedBoard({
   avatarMap,
   handles,
   mePage,
+  to = null,
+  first = true,
 }: {
   debtors: Debtor[];
   avatarMap: Record<string, string>;
-  /** The host's own, so a reminder can go straight to paying. */
+  /** Who they owe, when it isn't whoever's looking. */
+  to?: string | null;
+  /** A second list on the page, for somebody who used to hold the money. */
+  first?: boolean;
+  /** Whoever they owe's own, so a reminder can go straight to paying. */
   handles: PaymentHandles;
   /** Where the reminder points if the host hasn't added any. Needs a login, so it's second best. */
   mePage: string;
 }) {
+  const Title = first ? "h1" : "h2";
   const router = useRouter();
   const reduceMotion = !!useReducedMotion();
   /** Nights ticked here, by player: hidden at once, without waiting for the page to be read again. */
@@ -52,7 +59,7 @@ export default function OwedBoard({
     if (saving) return;
     const amount = formatMoneyPence(d.owesPence);
     const sure = await askToConfirm({
-      title: `${d.name}'s paid you ${amount}?`,
+      title: `${d.name}'s paid ${to ?? "you"} ${amount}?`,
       body:
         d.nights.length === 1
           ? `This ticks off ${d.nights[0].date}. You can untick it on that night's page.`
@@ -93,8 +100,8 @@ export default function OwedBoard({
 
   return (
     <>
-      <header className="mb-5">
-        <h1 className="text-3xl font-black leading-none tracking-tight md:text-4xl">Who owes you</h1>
+      <header className={first ? "mb-5" : "mb-5 mt-9"}>
+        <Title className={`font-black leading-none tracking-tight ${first ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}>Who owes {to ?? "you"}</Title>
         {open.length > 0 && (
           <p className="mt-2 text-lg text-white/75" aria-live="polite">
             <span className="font-black tabular-nums text-[#39FF14]">{formatMoneyPence(total)}</span> to come from{" "}
@@ -104,7 +111,7 @@ export default function OwedBoard({
       </header>
 
       {open.length === 0 && (
-        <EmptyNote picture="phone" title="Nobody owes you anything">Everyone who lost has paid up.</EmptyNote>
+        <EmptyNote picture="phone" title={`Nobody owes ${to ?? "you"} anything`}>Everyone who lost has paid up.</EmptyNote>
       )}
 
       <ul className="flex flex-col gap-3">
@@ -141,7 +148,7 @@ export default function OwedBoard({
                       {busy ? (saving.of > 1 ? `Saving ${saving.done + 1} of ${saving.of}` : "Saving…") : "They've paid"}
                     </button>
                     <a
-                      href={whatsappShareUrl(owedMessage(d, amount, payLink(d.owesPence)))}
+                      href={whatsappShareUrl(owedMessage(d, amount, payLink(d.owesPence), to))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-bold text-white/85 min-[360px]:text-[15px] transition-colors hover:border-white/40 hover:text-white"
@@ -164,7 +171,7 @@ export default function OwedBoard({
                         >
                           <span>{n.date}</span>
                           <span className={`font-bold tabular-nums ${n.pence > 0 ? "text-[#39FF14]" : "text-white/85"}`}>
-                            {n.pence > 0 ? `You owe them ${formatMoneyPence(n.pence)}` : formatMoneyPence(-n.pence)}
+                            {n.pence > 0 ? `${to ? `${to} owes` : "You owe"} them ${formatMoneyPence(n.pence)}` : formatMoneyPence(-n.pence)}
                           </span>
                         </Link>
                       </li>

@@ -24,7 +24,8 @@ import { requireHost } from "@/lib/groups/who";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { gameActionBlock } from "@/lib/game-guards";
 import { recordAuditServer } from "@/lib/audit-log-server";
-import { computeLedger, loadAllSettlements } from "@/lib/ledger";
+import { computeLedger, ledgersByBanker, loadAllSettlements } from "@/lib/ledger";
+import { bankerOf } from "@/lib/night-money";
 import { computeGameSettlementAmountPence } from "@/lib/settlement-amount";
 import { planPayoutNetting, type NettingDebt } from "@/lib/payout-netting";
 import { whereToLook } from "@/lib/payment-links";
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
   const user = { id: who.userId };
 
   const body = (await req.json().catch(() => null)) as
-    | { playerName?: unknown; expectedNetPence?: unknown; gameId?: unknown; via?: unknown }
+    | { playerName?: unknown; expectedNetPence?: unknown; gameId?: unknown; via?: unknown; banker?: unknown }
     | null;
   const playerName = typeof body?.playerName === "string" ? body.playerName.trim() : "";
   const scopeGameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
@@ -75,12 +76,15 @@ export async function POST(req: NextRequest) {
     return fail(503, "Couldn't check the current balances. Please try again.");
   }
 
-  const entry = computeLedger(games, settlements).get(key);
-  if (!entry) return fail(409, `${bankerHere()} and ${playerName} are already square.`);
+  // Whose money it is. Debts to somebody else who's held it are left alone.
+  const night = scopeGameId ? games.find((g) => g.id === scopeGameId) : undefined;
+  const banker = night ? bankerOf(night) : typeof body?.banker === "string" && body.banker.trim() ? body.banker.trim() : bankerHere();
+  const entry = ledgersByBanker(games, settlements).find((b) => b.banker.toLowerCase() === banker.toLowerCase())?.ledger.get(key);
+  if (!entry) return fail(409, `${banker} and ${playerName} are already square.`);
   const rosterName = entry.displayName;
 
   const wins = entry.unsettled.filter((u) => u.pence > 0 && (!scopeGameId || u.gameId === scopeGameId));
-  if (wins.length === 0) return fail(409, `${bankerHere()} doesn't owe ${rosterName} anything here.`);
+  if (wins.length === 0) return fail(409, `${banker} doesn't owe ${rosterName} anything here.`);
   const debts: NettingDebt[] = entry.unsettled
     .filter((u) => u.pence < 0)
     .map((u) => ({ gameId: u.gameId, date: u.date, owedPence: -u.pence }));
@@ -178,7 +182,7 @@ export async function POST(req: NextRequest) {
         title: plan.netPence > 0 ? "You've been paid" : "You're squared up",
         body:
           plan.netPence > 0
-            ? `${bankerHere()} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.${whereToLook(body?.via)}`
+            ? `${banker} paid you ${formatPounds(plan.netPence)}: your ${formatPounds(plan.grossPence)} winnings minus ${formatPounds(plan.offsetPence)} you owed from ${owedOn}.${whereToLook(body?.via)}`
             : `Your ${formatPounds(plan.grossPence)} winnings cancel out what you owed from ${owedOn}. Nothing to pay either way.`,
         url: "/",
         webUrl: "/",

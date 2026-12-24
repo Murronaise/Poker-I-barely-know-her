@@ -10,7 +10,7 @@
 
 import Link from "@/lib/groups/nav";
 import { Scale, ChevronRight } from "lucide-react";
-import { type MyBalance } from "@/lib/use-my-balance";
+import { type MyAccount, type MyBalance } from "@/lib/use-my-balance";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
@@ -23,7 +23,7 @@ type Props = {
 /** How many nights show before "more nights". */
 const SHOWN = 3;
 
-type Row = MyBalance["rows"][number];
+type Row = MyAccount["rows"][number];
 
 /** The nights a balance is made of, each a link to that night. */
 function NightList({ rows, continued = false }: { rows: Row[]; continued?: boolean }) {
@@ -47,28 +47,69 @@ function NightList({ rows, continued = false }: { rows: Row[]; continued?: boole
   );
 }
 
-export default function AccountBalance({ balance }: Props) {
-  const {
-    loading,
-    loadFailed,
-    retry,
-    rows,
-    total,
-    owes,
-    square,
-    handles,
-    providers,
-    isHost,
-    keys,
-    hostName,
-  } = balance;
-
-  if (isHost) return null;
-
+/** What you and one person have between you, and the buttons to pay it. */
+function OneAccount({ account }: { account: MyAccount }) {
+  const { rows, total, owes, handles, providers, hostName } = account;
   const payLinks = providers.flatMap((provider) => {
     const href = buildPaymentLink(provider, handles[provider], -total);
     return href ? [{ provider, href }] : [];
   });
+  return (
+    <div className="[&+&]:mt-6 [&+&]:border-t [&+&]:border-white/10 [&+&]:pt-4">
+      <p className="mt-2 text-2xl md:text-4xl font-black tracking-tight">
+        {owes ? (
+          <>You owe <span className="text-red-400 tabular-nums">{formatMoneyPence(-total)}</span></>
+        ) : (
+          <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
+        )}
+      </p>
+      <p className="mt-1 text-[15px] leading-snug text-white/70">
+        {owes ? `To ${hostName}` : `From ${hostName}`}, for {rows.length === 1 ? rows[0].date : `${rows.length} nights`}
+      </p>
+
+      {owes && payLinks.length > 0 && (
+        <div className="mt-4 flex flex-col gap-2">
+          {payLinks.map(({ provider, href }, i) => (
+            <a
+              key={provider}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-12 items-center justify-center rounded-xl border px-4 text-base font-black transition-all active:translate-y-px ${
+                i === 0
+                  ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                  : "border-white/15 bg-white/5 text-white/85 hover:border-white/40 hover:text-white"
+              }`}
+            >
+              Pay {rows.length > 1 ? "it all" : formatMoneyPence(-total)} with {PROVIDER_LABEL[provider]}
+            </a>
+          ))}
+        </div>
+      )}
+
+      {rows.length > 1 && (
+        <>
+          <NightList rows={rows.slice(0, SHOWN)} />
+          {rows.length > SHOWN && (
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold text-cyan-300 hover:text-cyan-200 group-open:hidden [&::-webkit-details-marker]:hidden">
+                {rows.length - SHOWN} more {rows.length - SHOWN === 1 ? "night" : "nights"}
+                <ChevronRight size={15} className="rotate-90" aria-hidden="true" />
+              </summary>
+              <NightList rows={rows.slice(SHOWN)} continued />
+            </details>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function AccountBalance({ balance }: Props) {
+  const { loading, loadFailed, retry, accounts, owes, square, isHost, keys } = balance;
+
+  if (isHost && square) return null;
+
   const neutralBorder = loading || loadFailed || square;
 
   return (
@@ -102,53 +143,7 @@ export default function AccountBalance({ balance }: Props) {
       ) : square ? (
         <p className="text-2xl md:text-3xl font-black text-[#39FF14] mt-2">All square</p>
       ) : (
-        <>
-          <p className="mt-2 text-2xl md:text-4xl font-black tracking-tight">
-            {owes ? (
-              <>You owe <span className="text-red-400 tabular-nums">{formatMoneyPence(-total)}</span></>
-            ) : (
-              <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
-            )}
-          </p>
-          <p className="mt-1 text-[15px] leading-snug text-white/70">
-            {owes ? `To ${hostName}` : `From ${hostName}`}, for {rows.length === 1 ? rows[0].date : `${rows.length} nights`}
-          </p>
-
-          {owes && payLinks.length > 0 && (
-            <div className="mt-4 flex flex-col gap-2">
-              {payLinks.map(({ provider, href }, i) => (
-                <a
-                  key={provider}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex min-h-12 items-center justify-center rounded-xl border px-4 text-base font-black transition-all active:translate-y-px ${
-                    i === 0
-                      ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
-                      : "border-white/15 bg-white/5 text-white/85 hover:border-white/40 hover:text-white"
-                  }`}
-                >
-                  Pay {rows.length > 1 ? "it all" : formatMoneyPence(-total)} with {PROVIDER_LABEL[provider]}
-                </a>
-              ))}
-            </div>
-          )}
-
-          {rows.length > 1 && (
-            <>
-              <NightList rows={rows.slice(0, SHOWN)} />
-              {rows.length > SHOWN && (
-                <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-bold text-cyan-300 hover:text-cyan-200 group-open:hidden [&::-webkit-details-marker]:hidden">
-                    {rows.length - SHOWN} more {rows.length - SHOWN === 1 ? "night" : "nights"}
-                    <ChevronRight size={15} className="rotate-90" aria-hidden="true" />
-                  </summary>
-                  <NightList rows={rows.slice(SHOWN)} continued />
-                </details>
-              )}
-            </>
-          )}
-        </>
+        accounts.map((a) => <OneAccount key={a.hostName} account={a} />)
       )}
     </section>
   );

@@ -5,10 +5,10 @@
 // records the payout (game_settlements) and pushes the winner.
 
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { bankerHere, foodPayerHere } from "@/lib/groups/settings";
 import { Banknote } from "lucide-react";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
-import { computeLedger, loadAllSettlements, openPence } from "@/lib/ledger";
+import { ledgersByBanker, loadAllSettlements, openPence } from "@/lib/ledger";
+import { bankerOf, nightPence } from "@/lib/night-money";
 import { formatGameDateShort } from "@/lib/push-sends";
 import type { NettingDebt } from "@/lib/payout-netting";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
@@ -23,7 +23,7 @@ export default async function View({ groupId, searchParams }: {
   searchParams: Promise<{ game?: string }>;
 }) {
   await drawForGroup(groupId);
-  const { sb } = await hostPage(groupId, "/admin/payouts");
+  const { sb, name: me } = await hostPage(groupId, "/admin/payouts");
 
   const { game: gameParam } = await searchParams;
   const [avatarMap, allGames, settlements] = await Promise.all([
@@ -35,16 +35,13 @@ export default async function View({ groupId, searchParams }: {
   const singleGame = gameParam ? games[0] ?? null : null;
 
   // ---- Payouts: every non-admin player with a positive combined net ---------
-  const adminLower = bankerHere().toLowerCase();
-  const foodPayerLower = foodPayerHere().toLowerCase();
-  const items: PayoutItem[] = [];
+  const items: (PayoutItem & { banker: string })[] = [];
   games.forEach((g) => {
     const settled = settlements.get(g.id);
     g.players.forEach((p) => {
       const key = p.name.toLowerCase();
-      if (key === adminLower) return;
-      const net = p.cashOut - p.buyIn - (key === foodPayerLower ? 0 : p.food);
-      const live = Math.round(net * 100);
+      const live = nightPence(g, p.name);
+      if (live === null) return;
       // Paid before the game was edited: only the difference is still due.
       const open = openPence(live, settled, key);
       const paid = open <= 0 && live > 0 && settled?.has(key) === true;
@@ -53,6 +50,7 @@ export default async function View({ groupId, searchParams }: {
       // already-paid winners too so the progress count is complete.
       if (paid && !singleGame) return;
       items.push({
+        banker: bankerOf(g),
         gameId: g.id,
         gameLabel: formatGameDate(g.date, { weekday: true }),
         playerName: p.name,
@@ -66,15 +64,22 @@ export default async function View({ groupId, searchParams }: {
   // Always worked out from every game (not just the one on screen), straight
   // from the ledger so settled games never count twice. Oldest first, which is
   // the order the netting rule cancels them in.
-  const ledger = computeLedger(allGames, settlements);
-  const debts: Record<string, NettingDebt[]> = {};
-  items.forEach((i) => {
-    const k = i.playerName.toLowerCase();
-    if (debts[k]) return;
-    debts[k] = (ledger.get(k)?.unsettled ?? [])
-      .filter((u) => u.pence < 0)
-      .map((u) => ({ gameId: u.gameId, date: formatGameDateShort(u.date, u.gameId), owedPence: -u.pence }));
+  // Only debts to the same person: what they owe Kai can't come off what Toby owes them.
+  const everyone = ledgersByBanker(allGames, settlements).map(({ banker, ledger }) => {
+    const theirs = items.filter((i) => i.banker.toLowerCase() === banker.toLowerCase());
+    const debts: Record<string, NettingDebt[]> = {};
+    theirs.forEach((i) => {
+      const k = i.playerName.toLowerCase();
+      debts[k] ??= (ledger.get(k)?.unsettled ?? [])
+        .filter((u) => u.pence < 0)
+        .map((u) => ({ gameId: u.gameId, date: formatGameDateShort(u.date, u.gameId), owedPence: -u.pence }));
+    });
+    return { banker, items: theirs, debts };
   });
+  const paying = everyone.filter((b) => b.items.length > 0);
+  const boards = paying.length > 0 ? paying : everyone.slice(0, 1);
+  const isMe = (banker: string) => banker.toLowerCase() === me.toLowerCase();
+  const allMine = boards.every((b) => isMe(b.banker));
 
   // ---- Winners' payment handles (roster names may be aliases) ------------------
   const [usersRes, aliasesRes] = await Promise.all([
@@ -133,19 +138,26 @@ export default async function View({ groupId, searchParams }: {
               ? `${singleGame.date} · ${singleGame.location}`
               : gameParam
                 ? "That night wasn't found."
-                : "Everyone you still owe, from every night that isn't settled."}
+                : `Everyone ${allMine ? "you still owe" : "still to be paid"}, from every night that isn't settled.`}
           </p>
         </header>
 
-        <PayoutsBoard
-          items={items}
-          avatarMap={avatarMap}
-          handles={handles}
-          debts={debts}
-          scopeGameId={singleGame?.id ?? null}
-          singleGame={Boolean(singleGame)}
-          allGamesHref={singleGame ? "/admin/payouts" : null}
-        />
+        {boards.map((b, i) => (
+          <section key={b.banker} className={i > 0 ? "mt-9" : undefined}>
+            {!allMine && <h2 className="mb-3 text-2xl font-black leading-none tracking-tight">{isMe(b.banker) ? "From you" : `From ${b.banker}`}</h2>}
+            <PayoutsBoard
+              items={b.items}
+              payer={isMe(b.banker) ? null : b.banker}
+              banker={b.banker}
+              avatarMap={avatarMap}
+              handles={handles}
+              debts={b.debts}
+              scopeGameId={singleGame?.id ?? null}
+              singleGame={Boolean(singleGame)}
+              allGamesHref={singleGame ? "/admin/payouts" : null}
+            />
+          </section>
+        ))}
       </div>
     </main>
   );

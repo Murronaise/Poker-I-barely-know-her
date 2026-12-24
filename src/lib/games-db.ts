@@ -37,6 +37,9 @@ type GameRow = {
   chip_discrepancy_pence: number | null;
   /** Finishing places, for a tournament. Undefined until 20261225_tournaments.sql is applied. */
   tournament?: unknown;
+  /** Undefined until 20270103_groups_settings.sql is applied. */
+  banker?: string | null;
+  food_payer?: string | null;
 };
 
 type PlayerRow = {
@@ -60,6 +63,7 @@ const GAME_COLUMNS_BASE =
   "id, played_at, date_label, duration_label, blinds_label, small_blind, big_blind, location, total_pot";
 const GAME_COLUMNS = `${GAME_COLUMNS_BASE}, chip_discrepancy_pence`;
 const TOURNAMENT_COLUMN = "tournament";
+const MONEY_COLUMNS = "banker, food_payer";
 const PLAYER_COLUMNS_BASE = "game_id, player_name, buy_in, cash_out, food";
 const PLAYER_COLUMNS = `${PLAYER_COLUMNS_BASE}, is_guest`;
 
@@ -92,9 +96,16 @@ function isMissingTournamentColumn(
   return error?.code === "42703" && !!error.message?.includes(TOURNAMENT_COLUMN);
 }
 
+/** True when nights can't say who held the money yet (20270103_groups_settings.sql not applied): it's whoever does now. */
+function isMissingMoneyColumns(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  return error?.code === "42703" && /\b(banker|food_payer)\b/.test(error.message ?? "");
+}
+
 /**
  * Read games with their players, tolerating any optional column being
- * absent (chip_discrepancy_pence, is_guest, tournament): on a "column missing" error it
+ * absent (chip_discrepancy_pence, is_guest, tournament, banker): on a "column missing" error it
  * drops that column and asks again. One game when `id` is given (data is the
  * row or null), otherwise every game newest first (data is an array).
  */
@@ -105,8 +116,9 @@ async function selectGamesWithPlayers(
   let chip = true;
   let guest = true;
   let tournament = true;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const cols = `${chip ? GAME_COLUMNS : GAME_COLUMNS_BASE}${tournament ? `, ${TOURNAMENT_COLUMN}` : ""}, ${PLAYERS_TABLE}(${
+  let money = true;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const cols = `${chip ? GAME_COLUMNS : GAME_COLUMNS_BASE}${tournament ? `, ${TOURNAMENT_COLUMN}` : ""}${money ? `, ${MONEY_COLUMNS}` : ""}, ${PLAYERS_TABLE}(${
       guest ? PLAYER_COLUMNS : PLAYER_COLUMNS_BASE
     })`;
     const q = client.from(GAMES_TABLE).select(cols);
@@ -124,6 +136,10 @@ async function selectGamesWithPlayers(
       }
       if (tournament && isMissingTournamentColumn(res.error)) {
         tournament = false;
+        continue;
+      }
+      if (money && isMissingMoneyColumns(res.error)) {
+        money = false;
         continue;
       }
     }
@@ -494,6 +510,8 @@ const rowsToHistoricalGame = (
   // comes back from Postgres as a number or null already.
   chipDiscrepancyPence: game.chip_discrepancy_pence,
   ...(tournament ? { tournament } : {}),
+  ...(game.banker ? { banker: game.banker } : {}),
+  ...(game.food_payer ? { foodPayer: game.food_payer } : {}),
   };
 };
 

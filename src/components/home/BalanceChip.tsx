@@ -21,7 +21,7 @@ import { useState } from "react";
 import Link from "@/lib/groups/nav";
 import { ChevronRight, BellOff } from "lucide-react";
 import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/lib/owe-chip-snooze";
-import { useMyBalance } from "@/lib/use-my-balance";
+import { useMyBalance, type MyAccount } from "@/lib/use-my-balance";
 import { useRemembered } from "@/lib/use-remembered";
 import { Skeleton } from "@/components/Skeleton";
 import { formatMoneyPence } from "@/lib/money";
@@ -30,16 +30,16 @@ import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "./console-kit";
 
 export default function BalanceChip() {
   const { user } = useSignedInUserCtx();
-  const { loading, loadFailed, square, owes, total, isHost, hostName } = useMyBalance(user?.id ?? null);
+  const { loading, loadFailed, accounts } = useMyBalance(user?.id ?? null);
 
   // "Remind me tomorrow" (owe chip only). The chip only renders after the
   // client-side balance load, so reading localStorage during render is safe.
   const userId = user?.id ?? null;
   const [, rerender] = useState(0);
 
-  const showing =
-    !loading && !loadFailed && !square && !isHost &&
-    !(owes && userId && isSnoozed(loadSnoozedUntil(userId)));
+  const snoozed = !loading && !!userId && isSnoozed(loadSnoozedUntil(userId));
+  const chips = loading || loadFailed ? [] : accounts.filter((a) => !(a.owes && snoozed));
+  const showing = chips.length > 0;
 
   // Remembers that it was here, never the figure: that may have been paid since.
   const [wasShowing, setWasShowing] = useRemembered("balance chip", false);
@@ -48,14 +48,19 @@ export default function BalanceChip() {
   if (loading && wasShowing) return <Skeleton className="h-[calc(3rem+2px)] sm:h-[calc(2.75rem+2px)] rounded-2xl" />;
   if (!showing) return null;
 
-  const amount = formatMoneyPence(Math.abs(total));
-  const label = owes ? `You owe ${hostName} ${amount}` : `${hostName} owes you ${amount}`;
-
   const snooze = () => {
     const until = tomorrowStart();
     if (userId) saveSnoozedUntil(userId, until);
     rerender((n) => n + 1);
   };
+
+  if (chips.length === 1) return <Chip account={chips[0]} snooze={snooze} />;
+  return <div className="flex flex-col gap-2">{chips.map((a) => <Chip key={a.hostName} account={a} snooze={snooze} />)}</div>;
+}
+
+function Chip({ account: { owes, total, hostName }, snooze }: { account: MyAccount; snooze: () => void }) {
+  const amount = formatMoneyPence(Math.abs(total));
+  const label = owes ? `You owe ${hostName} ${amount}` : `${hostName} owes you ${amount}`;
 
   const chip = (
     <Link

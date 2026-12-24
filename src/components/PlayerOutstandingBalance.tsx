@@ -8,16 +8,16 @@
 // Renders nothing when the player is all-square or has no history — we
 // don't want a "£0 outstanding" stub cluttering profiles for new accounts.
 
-import { bankerHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { aliasLedgerEntry } from "@/lib/alias-ledger-entry";
-import { aliasMapFromPairs } from "@/lib/player-aliases";
+import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
 import {
   loadAllSettlements,
-  computeLedger,
+  ledgersByBanker,
   formatLedgerPence,
+  type BankerLedger,
   type LedgerEntry,
   type SettlementsByGame,
 } from "@/lib/ledger";
@@ -25,6 +25,19 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { Coins, Receipt } from "lucide-react";
+
+type Between = { banker: string; entry: LedgerEntry };
+
+/** What this player has open with each person who's held the money. Nothing with themselves. */
+function openWith(ledgers: BankerLedger[], playerName: string, aliasPairs: [string, string][] = []): Between[] {
+  const aliases = aliasMapFromPairs(aliasPairs);
+  const who = (name: string) => canonicalisePlayerName(name, aliases).toLowerCase();
+  return ledgers.flatMap(({ banker, ledger }) => {
+    if (who(banker) === who(playerName)) return [];
+    const entry = aliasLedgerEntry(ledger, playerName, aliases);
+    return entry && Math.abs(entry.outstandingPence) >= 0.5 ? [{ banker, entry }] : [];
+  });
+}
 
 export default function PlayerOutstandingBalance({
   playerName,
@@ -40,7 +53,7 @@ export default function PlayerOutstandingBalance({
   /** Admin name merges, so debts under a merged name are counted too. */
   aliasPairs?: [string, string][];
 }) {
-  const [fetched, setFetched] = useState<LedgerEntry | null>(null);
+  const [fetched, setFetched] = useState<Between[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -58,9 +71,7 @@ export default function PlayerOutstandingBalance({
           games ? Promise.resolve(games) : fetchEffectiveGamesOrThrow(sb),
         ]);
         if (cancelled) return;
-        const ledger = computeLedger(fetchedGames, loadedSettlements);
-        const e = aliasLedgerEntry(ledger, playerName, aliasMapFromPairs(aliasPairs ?? []));
-        setFetched(e);
+        setFetched(openWith(ledgersByBanker(fetchedGames, loadedSettlements), playerName, aliasPairs));
         setFailed(false);
         setLoading(false);
       } catch (err) {
@@ -73,19 +84,15 @@ export default function PlayerOutstandingBalance({
     return () => { cancelled = true; };
   }, [playerName, games, settlements, aliasPairs, haveProps, attempt]);
 
-  const propEntry = useMemo(
-    () =>
-      games && settlements
-        ? aliasLedgerEntry(computeLedger(games, settlements), playerName, aliasMapFromPairs(aliasPairs ?? []))
-        : null,
+  const fromProps = useMemo(
+    () => (games && settlements ? openWith(ledgersByBanker(games, settlements), playerName, aliasPairs) : []),
     [games, settlements, playerName, aliasPairs],
   );
-  const entry = haveProps ? propEntry : fetched;
+  const open = haveProps ? fromProps : fetched;
 
-  // Suppress the tile entirely for the admin profile (no outstanding to
-  // surface — they're the hub) and for genuinely-clean players. Loading
-  // and zero-balance both return nothing so the layout doesn't jump.
-  if (playerName.toLowerCase() === bankerHere().toLowerCase()) return null;
+  // Nothing for whoever holds the money (they're the hub) or for
+  // genuinely-clean players. Loading and zero-balance both return nothing so
+  // the layout doesn't jump.
   if (!haveProps && failed) {
     return (
       <LoadErrorNotice
@@ -96,8 +103,10 @@ export default function PlayerOutstandingBalance({
     );
   }
   if (!haveProps && loading) return null;
-  if (!entry || Math.abs(entry.outstandingPence) < 0.5) return null;
+  return open.map((b) => <Tile key={b.banker} {...b} />);
+}
 
+function Tile({ banker, entry }: Between) {
   const owesAdmin = entry.outstandingPence < 0;
   const accent = owesAdmin
     ? "border-red-400/30 bg-red-400/5"
@@ -120,7 +129,7 @@ export default function PlayerOutstandingBalance({
         </p>
       </div>
       <p className="mt-2 text-[15px] leading-snug text-white/70">
-        {owesAdmin ? `${entry.displayName} owes ${bankerHere()}` : `${bankerHere()} owes ${entry.displayName}`} this
+        {owesAdmin ? `${entry.displayName} owes ${banker}` : `${banker} owes ${entry.displayName}`} this
         {entry.unsettled.length === 1 ? " for one night." : `, with all ${entry.unsettled.length} nights added up.`}
       </p>
 

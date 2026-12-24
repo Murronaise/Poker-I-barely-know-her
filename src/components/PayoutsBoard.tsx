@@ -33,6 +33,10 @@ export type PayoutItem = {
 };
 
 type Props = {
+  /** Who's paying, when it isn't whoever's looking. */
+  payer?: string | null;
+  /** Who's paying, by name. */
+  banker: string;
   avatarMap: Record<string, string>;
   items: PayoutItem[];
   /** Lower-cased roster name → that winner's payment handles. */
@@ -53,7 +57,7 @@ const WAYS: PaymentProvider[] = ["paypal", "monzo"];
 
 const itemKey = (i: PayoutItem) => `${i.gameId}:${i.playerName.toLowerCase()}`;
 
-export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGameId, singleGame, allGamesHref }: Props) {
+export default function PayoutsBoard({ payer = null, banker, items, avatarMap, handles, debts, scopeGameId, singleGame, allGamesHref }: Props) {
   const [paid, setPaid] = useState<Set<string>>(
     () => new Set(items.filter((i) => i.paid).map(itemKey)),
   );
@@ -166,6 +170,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
         body: JSON.stringify({
           playerName,
           expectedNetPence,
+          banker,
           via: openedWith[pk],
           ...(scopeGameId ? { gameId: scopeGameId } : {}),
         }),
@@ -195,7 +200,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
       if (!getLiveGameIdIfFresh()) (body.fullySettledGameIds ?? []).forEach((id) => notifyGameSettled(id));
       toast.success(
         (body.netPence ?? 0) > 0
-          ? `${playerName} settled: you pay ${formatCurrency((body.netPence ?? 0) / 100)}.`
+          ? `${playerName} settled: ${payer ? `${payer} pays` : "you pay"} ${formatCurrency((body.netPence ?? 0) / 100)}.`
           : `${playerName} settled: the amounts cancel out.`,
       );
     } catch (err) {
@@ -277,7 +282,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
         </p>
         {allGamesHref && (
           <Link href={allGamesHref} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-cyan-400 hover:text-cyan-300">
-            See every winner you still owe
+            See every winner still to be paid
           </Link>
         )}
         </div>
@@ -364,8 +369,8 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                     <p className="text-sm text-cyan-100 flex items-start gap-1.5">
                       <Scale size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        {g.name} owes you <strong>{formatCurrency(plan.offsetPence / 100)}</strong> from{" "}
-                        {dateList(plan.offsets)}. Settle the difference and you pay{" "}
+                        {g.name} owes {payer ?? "you"} <strong>{formatCurrency(plan.offsetPence / 100)}</strong> from{" "}
+                        {dateList(plan.offsets)}. Settle the difference and {payer ? `${payer} pays` : "you pay"}{" "}
                         <strong>{plan.netPence > 0 ? formatCurrency(plan.netPence / 100) : "nothing"}</strong>{" "}
                         instead of {formatCurrency(plan.grossPence / 100)}.
                       </span>
@@ -392,7 +397,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                   <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
                     <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      {g.name} also owes you {formatCurrency(plan.skipped.reduce((n, d) => n + d.owedPence, 0) / 100)} from{" "}
+                      {g.name} also owes {payer ?? "you"} {formatCurrency(plan.skipped.reduce((n, d) => n + d.owedPence, 0) / 100)} from{" "}
                       {dateList(plan.skipped)}, which is too big to cancel against this payout (a night can&apos;t be
                       settled in part), so it stays open to collect separately.
                     </span>

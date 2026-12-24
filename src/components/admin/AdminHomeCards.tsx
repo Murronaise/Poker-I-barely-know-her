@@ -16,7 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadLedger } from "@/lib/ledger";
+import { ledgersByBanker, loadAllSettlements, moneyTotals } from "@/lib/ledger";
+import { hostHere } from "@/lib/groups/settings";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
@@ -104,22 +105,10 @@ export function CardSkeleton({ className = "" }: { className?: string }) {
 
 async function loadMoney(sb: SupabaseClient) {
   try {
-    const games = await fetchEffectiveGamesOrThrow(sb, true);
-    const ledger = await loadLedger(sb, games);
-    let owedToYou = 0;
-    let youOwe = 0;
-    let owedCount = 0;
-    let oweCount = 0;
-    ledger.forEach((e) => {
-      if (e.outstandingPence < 0) {
-        owedToYou += -e.outstandingPence;
-        owedCount += 1;
-      } else if (e.outstandingPence > 0) {
-        youOwe += e.outstandingPence;
-        oweCount += 1;
-      }
-    });
-    return { owedToYou, youOwe, owedCount, oweCount };
+    const [games, settlements] = await Promise.all([fetchEffectiveGamesOrThrow(sb, true), loadAllSettlements(sb, { throwOnError: true })]);
+    const ledgers = ledgersByBanker(games, settlements);
+    // "You" is only right while the host holds all of it.
+    return { ...moneyTotals(ledgers), hosts: ledgers.every((l) => l.ledger.size === 0 || l.banker === hostHere()) };
   } catch {
     return null;
   }
@@ -129,35 +118,35 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
   const tone = "text-blue-300 bg-blue-500/10 border-blue-400/25";
   const m = await loadMoney(sb);
   if (!m) return <CardError title="Money" icon={Banknote} tone={tone} />;
-  const { owedToYou, youOwe, owedCount, oweCount } = m;
+  const { inPence, outPence, inCount, outCount, hosts } = m;
   return (
-    <CardShell title="Money" icon={Banknote} tone={tone} href={owedToYou > 0 ? "/admin/owed" : "/admin/payouts"} linkLabel={owedToYou > 0 ? "Who owes you" : "Pay winners"}>
-      {owedToYou === 0 && youOwe === 0 ? (
+    <CardShell title="Money" icon={Banknote} tone={tone} href={inPence > 0 ? "/admin/owed" : "/admin/payouts"} linkLabel={inPence > 0 ? (hosts ? "Who owes you" : "Who owes") : "Pay winners"}>
+      {inPence === 0 && outPence === 0 ? (
         <p className="text-sm text-white/60">All square. Nobody owes anything.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
             <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
-              They owe you
+              {hosts ? "They owe you" : "To come in"}
             </p>
             <p className="text-xl font-black text-[#39FF14] tabular-nums">
-              {formatMoneyPence(owedToYou)}
+              {formatMoneyPence(inPence)}
             </p>
             <p className="text-xs text-white/55">
-              {owedCount} player{owedCount === 1 ? "" : "s"}
+              {inCount} player{inCount === 1 ? "" : "s"}
             </p>
           </div>
           <div>
             <p className="flex items-center gap-1 text-xs font-bold text-white/55">
               <ArrowUpRight size={12} className="text-red-400" aria-hidden="true" />
-              You owe
+              {hosts ? "You owe" : "To pay out"}
             </p>
             <p className="text-xl font-black text-red-400 tabular-nums">
-              {formatMoneyPence(youOwe)}
+              {formatMoneyPence(outPence)}
             </p>
             <p className="text-xs text-white/55">
-              {oweCount} player{oweCount === 1 ? "" : "s"}
+              {outCount} player{outCount === 1 ? "" : "s"}
             </p>
           </div>
         </div>

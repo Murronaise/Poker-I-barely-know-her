@@ -80,6 +80,7 @@ const ONLY_GROUP_ONE = [
 const SHORT_ADDRESSES = [
   "app/admin/attendance/page.tsx",
   "app/admin/auto-confirm/page.tsx",
+  "app/admin/group/page.tsx",
   "app/admin/live-games/page.tsx",
   "app/admin/merge/page.tsx",
   "app/admin/owed/page.tsx",
@@ -108,8 +109,8 @@ const SHORT_ADDRESSES = [
 /** Nothing's asked for until they're on the phone, which goes by the address. They have twins too. */
 const ASK_ON_THE_PHONE = ["app/games/[id]/page.tsx", "app/games/[id]/watch/page.tsx"];
 
-/** What Toby's group has that isn't its own: the card store, the owner, and today's way of being a co-host. */
-const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/visits/page.tsx", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
+/** What Toby's group has that isn't its own: the card store, the owner, today's way of being a co-host, and being open to look at. */
+const TOBYS_OWN_WAY = ["app/admin/View.tsx", "app/admin/group/View.tsx", "app/admin/visits/page.tsx", "app/api/admin/group-settings/route.ts", "app/api/players/card/route.ts", "app/api/players/tagline/route.ts"];
 
 const src = join(__dirname, "../..");
 const files = (readdirSync(src, { recursive: true }) as string[])
