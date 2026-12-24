@@ -197,7 +197,10 @@ export function computeLeaderboardCategories(
   }
 
   const winRateLabel = (p: PlayerStat) => `${Math.round(p.winRate)}%`;
-  const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))}%`;
+  const pct = (v: number) => {
+    const whole = Math.round(v);
+    return `${whole > 0 ? "+" : whole < 0 ? "−" : ""}${Math.abs(whole)}%`;
+  };
   const plural = (v: number, word: string) => `${v} ${word}${v === 1 ? "" : "s"}`;
   const rankBy = (
     pool: PlayerStat[],

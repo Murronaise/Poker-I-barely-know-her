@@ -13,7 +13,7 @@ import { type HistoricalGame } from "@/lib/historical-games";
 import { getEffectiveHistoricalGames, fetchEffectiveGamesOrThrow, hasGameStoreCache } from "@/lib/game-store";
 import NotificationSettings from "@/components/NotificationSettings";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
-import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles } from "@/lib/payment-links";
+import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles, type PaymentProvider } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import BackLink from "@/components/BackLink";
@@ -276,14 +276,14 @@ export default function AccountPage() {
     setPmError("");
     setPmSuccess("");
 
-    const toCheck: { value: string; label: string }[] = [
-      { value: monzoHandle, label: PROVIDER_LABEL.monzo },
-      { value: paypalHandle, label: PROVIDER_LABEL.paypal },
+    const toCheck: { value: string; provider: PaymentProvider }[] = [
+      { value: monzoHandle, provider: "monzo" },
+      { value: paypalHandle, provider: "paypal" },
     ];
     for (const f of toCheck) {
       if (!f.value.trim()) continue;
-      if (normaliseHandle(f.value) === null) {
-        setPmError(`${f.label} name doesn't look right. Use letters, numbers, dots, dashes and underscores.`);
+      if (normaliseHandle(f.value, f.provider) === null) {
+        setPmError(`That doesn't look like a ${PROVIDER_LABEL[f.provider]} name. Type just the name, or paste your ${f.provider}.me link.`);
         return;
       }
     }
@@ -291,8 +291,8 @@ export default function AccountPage() {
     setPmSaving(true);
     try {
       const update: Partial<PaymentHandles> & { updated_at: string } = {
-        monzo: monzoHandle.trim() ? normaliseHandle(monzoHandle) : null,
-        paypal: paypalHandle.trim() ? normaliseHandle(paypalHandle) : null,
+        monzo: monzoHandle.trim() ? normaliseHandle(monzoHandle, "monzo") : null,
+        paypal: paypalHandle.trim() ? normaliseHandle(paypalHandle, "paypal") : null,
         updated_at: new Date().toISOString(),
       };
       // The DB columns are snake_case; the in-memory shape is camelCase.
@@ -613,8 +613,10 @@ export default function AccountPage() {
                   value={monzoHandle}
                   onChange={(e) => { setMonzoHandle(e.target.value); setPmError(""); }}
                   placeholder="username"
-                  maxLength={64}
+                  maxLength={200}
                   autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>
@@ -636,8 +638,10 @@ export default function AccountPage() {
                   value={paypalHandle}
                   onChange={(e) => { setPaypalHandle(e.target.value); setPmError(""); }}
                   placeholder="username"
-                  maxLength={64}
+                  maxLength={200}
                   autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
                 />
               </div>

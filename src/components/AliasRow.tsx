@@ -41,16 +41,16 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       />
       <div className="min-w-0 flex flex-col gap-1">
         <div className="min-w-0 flex items-center gap-2 flex-wrap">
-          <code className="text-xs text-white/60 bg-black/30 border border-white/5 rounded px-1.5 py-0.5">
+          <span className="text-sm font-bold text-white/60">
             {alias.aliasLower}
-          </code>
+          </span>
           <ArrowRight size={12} className="text-purple-400/50 shrink-0" aria-hidden="true" />
           <span className="text-sm font-bold text-purple-400 truncate">
             {alias.canonicalName}
           </span>
         </div>
         <span className="text-xs text-white/55 tabular-nums">
-          {new Date(alias.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+          {new Date(alias.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" })}
           {alias.createdByName ? `, by ${alias.createdByName}` : ""}
         </span>
       </div>

@@ -137,9 +137,11 @@ export async function submitRebuyRequest(
   return { ok: true };
 }
 
-/** Withdraw your own still-pending request. No-op (not an error) if it's already resolved. */
-export async function cancelChipCountRequest(client: SupabaseClient, id: string): Promise<void> {
-  await client.from(TABLE).update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
+/** Withdraw your own still-pending request. Already answered counts as fine; false only if it didn't get through. */
+export async function cancelChipCountRequest(client: SupabaseClient, id: string): Promise<boolean> {
+  const { error } = await client.from(TABLE).update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
+  if (error) console.error("[chip-requests] cancel failed:", error.message);
+  return !error;
 }
 
 /**

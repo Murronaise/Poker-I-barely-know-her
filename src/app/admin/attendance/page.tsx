@@ -14,6 +14,7 @@ import {
   type NightPlayed,
 } from "@/lib/attendance-analytics";
 import BackLink from "@/components/BackLink";
+import PlayerAvatar from "@/components/PlayerAvatar";
 
 // Admin attendance analytics (roadmap M4): who has drifted away, which night
 // of the week works best, and whether turnout is rising or falling. All of it
@@ -171,11 +172,12 @@ export default async function AdminAttendancePage({
               {away.map((a) => (
                 <div key={a.name} className="relative flex items-center gap-3 px-4 py-3">
                   <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-amber-400/70" />
+                  <PlayerAvatar name={a.name} avatarUrl={shared.avatarMap[a.name]} size={40} className="shrink-0 rounded-full border border-white/20" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-white truncate">{a.name}</p>
+                    <p className="text-[15px] font-bold text-white truncate">{a.name}</p>
                     <p className="text-xs tabular-nums text-white/55">
-                      <span className="text-white/50">Last played</span>{" "}
-                      {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} total
+                      Last played {formatGameDate(a.lastPlayedKey)}
+                      <span className="block">{a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} in all</span>
                     </p>
                   </div>
                   <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-xs font-bold tabular-nums text-amber-300">
@@ -186,8 +188,8 @@ export default async function AdminAttendancePage({
             </div>
           )}
           {neverPlayed.length > 0 && (
-            <p className="text-xs text-white/60 px-4 py-3 border-t border-white/10 bg-black/20">
-              <span className="text-xs font-bold text-white/50">Never played</span>{" "}
+            <p className="text-sm text-white/70 px-4 py-3 border-t border-white/10 bg-black/20">
+              <span className="font-bold text-white/85">Never played:</span>{" "}
               {neverPlayed.map((p) => p.name).join(", ")}
             </p>
           )}

@@ -167,7 +167,8 @@ export default function ChipRequestSheet({
     if (!request || cancelling) return;
     setCancelling(true);
     const client = createSupabaseBrowserClient();
-    await cancelChipCountRequest(client, request.id);
+    const through = await cancelChipCountRequest(client, request.id);
+    if (!through) toast.error("That's still with the host. Check your signal and try again.");
     await refresh();
     setCancelling(false);
   };

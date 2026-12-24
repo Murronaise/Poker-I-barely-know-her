@@ -4,7 +4,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
-import AliasForm from "@/components/AliasForm";
+import AliasForm, { type NameChoice } from "@/components/AliasForm";
+import EmptyNote from "@/components/EmptyNote";
+import { getSharedData } from "@/lib/shared-data";
 import AliasRow from "@/components/AliasRow";
 import BackLink from "@/components/BackLink";
 
@@ -16,9 +18,10 @@ export default async function AdminMergePage() {
   const userIsAdmin = await isAdminDb(sb, user?.email);
   if (!userIsAdmin) redirect(user ? "/" : "/login?message=login-required&next=/admin/merge");
 
-  const [aliases, games] = await Promise.all([
+  const [aliases, games, shared] = await Promise.all([
     fetchAliasRecords(sb),
     fetchEffectiveGames(sb),
+    getSharedData(),
   ]);
 
   // Detect candidate variants in the existing data — case-different
@@ -36,14 +39,25 @@ export default async function AdminMergePage() {
     .filter(([, set]) => set.size > 1)
     .map(([lower, set]) => ({ lower, variants: [...set] }));
 
-  // Also surface registered users so the form can suggest canonical names.
-  const { data: usersData } = await sb
-    .from("users")
-    .select("player_name")
-    .order("player_name");
-  const canonicalSuggestions = Array.from(
-    new Set((usersData ?? []).map((u: { player_name: string }) => u.player_name)),
-  );
+  // Every name the app knows, once each, leaving out those already joined to somebody else.
+  const nightsByLower = new Map<string, number>();
+  for (const g of games) {
+    for (const lower of new Set(g.players.map((p) => p.name.trim().toLowerCase()))) {
+      nightsByLower.set(lower, (nightsByLower.get(lower) ?? 0) + 1);
+    }
+  }
+  for (const n of shared.pointsNights) {
+    for (const lower of new Set(n.players.filter((p) => !p.guest).map((p) => p.name.trim().toLowerCase()))) {
+      nightsByLower.set(lower, (nightsByLower.get(lower) ?? 0) + 1);
+    }
+  }
+  const joined = new Set(aliases.map((a) => a.aliasLower));
+  const choices = new Map<string, NameChoice>();
+  for (const name of shared.allPlayerNames) {
+    const lower = name.trim().toLowerCase();
+    if (!lower || joined.has(lower) || choices.has(lower)) continue;
+    choices.set(lower, { name, photo: shared.avatarMap[name] ?? null, nights: nightsByLower.get(lower) ?? 0 });
+  }
 
   return (
     <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(192,132,252,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
@@ -101,29 +115,25 @@ export default async function AdminMergePage() {
           </section>
         )}
 
-        <AliasForm canonicalSuggestions={canonicalSuggestions} />
+        <AliasForm names={[...choices.values()]} />
 
-        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mt-4">
-          <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="text-sm font-bold text-white/80">
-              Joined up
-            </h2>
-            <span className="text-xs font-bold tabular-nums text-purple-300/70">
-              {aliases.length}
-            </span>
-          </header>
-          {aliases.length === 0 ? (
-            <p className="px-4 py-8 text-center text-xs text-white/60">
-              Nothing joined up yet.
-            </p>
-          ) : (
+        {aliases.length === 0 ? (
+          <EmptyNote picture="butterfly" title="Nothing joined up yet" className="mt-4">
+            Names you join are listed here, and you can separate them again.
+          </EmptyNote>
+        ) : (
+          <section className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden mt-4">
+            <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
+              <h2 className="text-sm font-bold text-white/80">Joined up</h2>
+              <span className="text-sm font-bold tabular-nums text-purple-300/80">{aliases.length}</span>
+            </header>
             <ul className="divide-y divide-white/5">
               {aliases.map((a) => (
                 <AliasRow key={a.aliasLower} alias={a} />
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </main>
   );

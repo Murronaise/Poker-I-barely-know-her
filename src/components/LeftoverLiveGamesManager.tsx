@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Loader2, MapPin, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import EmptyNote from "@/components/EmptyNote";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteLiveGame, notifyLiveGamesChanged } from "@/lib/live-games-db";
@@ -96,13 +97,9 @@ export default function LeftoverLiveGamesManager() {
   const rows = load.rows;
   if (rows.length === 0) {
     return (
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="inline-flex items-center gap-2 text-base font-black text-cyan-300">
-          <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-          Nothing left over
-        </p>
-        <p className="text-sm text-white/60 mt-2">Every game that&apos;s been started has been ended.</p>
-      </div>
+      <EmptyNote picture="broom" title="Nothing left over">
+        Every game that&apos;s been started has been ended.
+      </EmptyNote>
     );
   }
 

@@ -18,7 +18,7 @@ export default function EmptyNote({
       <Picture name={picture} className="h-[150px] w-auto shrink-0" />
       <div className="min-w-0">
         <p className="text-lg font-black leading-tight text-white text-balance">{title}</p>
-        <p className="mt-1 text-sm text-white/70">{children}</p>
+        <p className="mt-1 text-sm text-white/70 text-balance">{children}</p>
       </div>
     </div>
   );

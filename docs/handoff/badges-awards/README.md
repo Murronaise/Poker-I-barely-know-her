@@ -35,7 +35,7 @@ Ids in the code stayed as they were. Only names, descriptions and pictures chang
 | grand-slam | Grand Slam | **Ton Up** | Finish one night £100 or more up. | `ton`: a cast iron weight | yellow |
 | steady-hand | Steady Hand | same | Finish within £1 of even, three times. | `scales`: chips dead level on both pans (made face-on, or they look uneven) | cyan |
 | the-whale | The Whale | same | Buy in for £1,000 in total. | `whale`: spouting chips | blue |
-| clean-sweep | Clean Sweep | same | Win every night you play in a year, at least three. | `broom`: sweeping up chips | green |
+| clean-sweep | Clean Sweep | same | Win three or more nights in a year, and never slip up. | `broom`: sweeping up chips | green |
 
 The descriptions were checked against the rules in `src/lib/achievements.ts` on 23 December. First Blood only counts a win
 on a player's very first night, so its old line ("Win your first ever night") could be read the wrong way.
@@ -90,7 +90,8 @@ Iron Man's small line is now "out of 6", not "out of 6 nights", since "6 nights"
 - First Blood and Late Bloomer say "Missed it" once someone's first night has ruled them out, and go to the end.
 - In The Black counts nights up to five, then says what's left to win back ("£78 to go").
 - Dinner's On Me shows the night that came closest ("£14 food, £25 poker").
-- Clean Sweep only counts this year's nights, so it starts again each January.
+- Clean Sweep only counts this year's nights, so it starts again each January. It's given at three wins from three and taken back
+  if a later night that year isn't a win. The description says so.
 - Amounts are rounded down, so a badge that's 1p short never says "£50 of £50". Sums are kept to the penny.
 
 **Ids and rules are the same as before.** Old rules against new, on 168,000 made-up players' badges: no differences. So nobody
