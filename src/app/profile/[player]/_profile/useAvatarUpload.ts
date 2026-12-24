@@ -8,6 +8,7 @@
 // reference to the same values, just sourced from the hook instead of local
 // state.
 
+import { plainError } from "@/lib/plain-error";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
@@ -145,7 +146,7 @@ export function useAvatarUpload(params: {
 
       if (uploadError) {
         console.error("Error uploading avatar:", uploadError);
-        toast.error("Your photo didn't upload. Try again.");
+        toast.error(plainError(uploadError, "Your photo didn't upload. Try again."));
         return;
       }
 
@@ -157,7 +158,7 @@ export function useAvatarUpload(params: {
       void refreshSharedDataSafely();
       if (upsertError) {
         console.error("Error saving avatar URL:", upsertError);
-        toast.error("Your photo didn't save. Try again.");
+        toast.error(plainError(upsertError, "Your photo didn't save. Try again."));
         return;
       }
       // The new file is already framed, so drop any older per-browser framing
@@ -169,7 +170,7 @@ export function useAvatarUpload(params: {
       toast.success("New photo saved.");
     } catch (error) {
       console.error("Error uploading avatar:", error);
-      toast.error("Your photo didn't upload. Try again.");
+      toast.error(plainError(error, "Your photo didn't upload. Try again."));
     } finally {
       setIsUploading(false);
     }

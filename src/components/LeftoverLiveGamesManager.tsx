@@ -1,5 +1,6 @@
 "use client";
 
+import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -8,7 +9,7 @@ import { toast } from "sonner";
 import EmptyNote from "@/components/EmptyNote";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { deleteLiveGame, notifyLiveGamesChanged } from "@/lib/live-games-db";
+import { discardLiveGame, notifyLiveGamesChanged } from "@/lib/live-games-db";
 import { fetchLeftoverLiveGames, type LeftoverLiveGame } from "@/lib/live-games-active";
 import { dayAndTime } from "@/lib/format";
 
@@ -54,7 +55,7 @@ export default function LeftoverLiveGamesManager() {
     if (!sure) return;
     setDeleting((d) => new Set(d).add(row.id));
     try {
-      await deleteLiveGame(createSupabaseBrowserClient(), row.id);
+      await discardLiveGame(createSupabaseBrowserClient(), row.id);
       notifyLiveGamesChanged();
       toast.success("Game discarded.");
       setLoad((prev) =>
@@ -62,7 +63,7 @@ export default function LeftoverLiveGamesManager() {
       );
     } catch (err) {
       console.error("[leftover-live-games] delete failed", err);
-      toast.error("Couldn't discard. Try again.");
+      toast.error(plainError(err, "Couldn't discard. Try again."));
     } finally {
       setDeleting((d) => {
         const next = new Set(d);

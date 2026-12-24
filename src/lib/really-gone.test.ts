@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { NOT_ALLOWED, plainError } from "./plain-error";
-import { makeSureGone } from "./really-gone";
+import { makeSureGone, makeSureLoggedIn } from "./really-gone";
 
 const rows = (data: unknown[] | null, message?: string) => vi.fn(async () => ({ data, error: message ? { message } : null }));
 
@@ -20,5 +20,14 @@ describe("makeSureGone", () => {
   it("is worded so people get to read it", () => {
     expect(plainError(new Error(NOT_ALLOWED), "other")).toBe(NOT_ALLOWED);
     expect(plainError({ message: 'new row violates row-level security policy for table "rsvps"' }, "other")).toBe(NOT_ALLOWED);
+  });
+});
+
+describe("makeSureLoggedIn", () => {
+  const sb = (user: object | null) => ({ auth: { getUser: vi.fn(async () => ({ data: { user } })) } }) as never;
+  it("only minds when nothing was removed and the login's gone", async () => {
+    await expect(makeSureLoggedIn(sb(null), [{ id: 1 }])).resolves.toBeUndefined();
+    await expect(makeSureLoggedIn(sb({ id: "u" }), [])).resolves.toBeUndefined();
+    await expect(makeSureLoggedIn(sb(null), [])).rejects.toThrow(NOT_ALLOWED);
   });
 });

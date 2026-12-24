@@ -1,5 +1,6 @@
 "use client";
 
+import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -59,7 +60,7 @@ export default function TestGamesManager() {
       await refresh();
     } catch (err) {
       console.error("[test-games] delete failed", err);
-      toast.error("Couldn't delete. Try again.");
+      toast.error(plainError(err, "Couldn't delete. Try again."));
     } finally {
       setDeleting((d) => {
         const next = new Set(d);

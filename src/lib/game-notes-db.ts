@@ -6,6 +6,7 @@
 // pre-populated on first render; writes happen client-side from the
 // edit modal.
 
+import { makeSureLoggedIn } from "./really-gone";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 
@@ -62,8 +63,9 @@ export async function saveGameNote(
   const sb = createSupabaseBrowserClient();
   const trimmed = note.trim();
   if (trimmed.length === 0) {
-    const { error } = await sb.from(TABLE).delete().eq("game_id", gameId);
+    const { data: removed, error } = await sb.from(TABLE).delete().eq("game_id", gameId).select("game_id");
     if (error) throw error;
+    await makeSureLoggedIn(sb, removed);
     return true;
   }
   const { data: { user } } = await sb.auth.getUser();

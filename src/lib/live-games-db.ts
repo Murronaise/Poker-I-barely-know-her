@@ -17,6 +17,7 @@
 //   3. useResumableLiveGameId(): the hook the navbar / dashboard use to find
 //      a game to resume when this tab's sessionStorage has nothing.
 
+import { makeSureLoggedIn } from "./really-gone";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
@@ -215,6 +216,13 @@ export async function deleteLiveGame(
 ): Promise<void> {
   const { error } = await client.from(TABLE).delete().eq("id", gameId);
   if (error) throw error;
+}
+
+/** The host throwing a leftover game away. Throws if the login's run out, which the database wouldn't mention. */
+export async function discardLiveGame(client: SupabaseClient, gameId: string): Promise<void> {
+  const { data: removed, error } = await client.from(TABLE).delete().eq("id", gameId).select("id");
+  if (error) throw error;
+  await makeSureLoggedIn(client, removed);
 }
 
 /**
