@@ -177,7 +177,7 @@ before any `groups` code ships. It's on the test database only, with its undo in
 
 - **Pages:** `/start`, `/join`, `/join/<code>`, `/groups`, `/admin/people`, `/admin/people/host`, `/admin/group/close`, `/admin/starters` (Toby only), and the same
   under `/g/<code>/`. Me is now per group too (`/g/<code>/account`). Screens in `src/components/groups/`, rules in `src/lib/groups/joining*.ts`, routes in
-  `src/app/api/groups/`, pictures in `public/group-art/`. `/api/cron/closed-groups` clears a closed group after its week; nothing calls it yet.
+  `src/app/api/groups/`, pictures in `public/group-art/`. `/api/cron/closed-groups` clears a closed group after its week, nightly at 4am (`vercel.json`, once it ships).
 - **Rules Toby was told about and hasn't objected to:** a name that has played before needs the host's yes, new names go straight in; the join page shows first names
   but no money; leaving keeps your nights and what you owe, and a host hands over first; the money only changes hands if the host says so; closing takes
   a week and can be undone; starting a group needs a code from Toby while it's being tried out.
