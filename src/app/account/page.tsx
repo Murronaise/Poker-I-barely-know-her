@@ -247,7 +247,7 @@ export default function AccountPage() {
       });
 
       if (updateError) {
-        setPwError(updateError.message || "Failed to update password.");
+        setPwError(updateError.message || "Your password didn't change. Try again.");
         setPwSaving(false);
         return;
       }
@@ -313,7 +313,7 @@ export default function AccountPage() {
         if (looksLikeMissingColumn) console.error("[account] payment handle columns missing:", msg);
         setPmError(
           looksLikeMissingColumn
-            ? "Couldn't save your payment details right now — please try again, or tell Toby if it keeps happening."
+            ? "That didn't save. Try again, and tell Toby if it keeps happening."
             : msg,
         );
         return;

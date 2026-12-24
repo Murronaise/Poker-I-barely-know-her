@@ -252,7 +252,7 @@ export default function ChipMismatchSheet({
           <span
             className={`text-xs font-black uppercase tracking-widest ${balanced ? "text-[#39FF14]" : "text-red-400"}`}
           >
-            {balanced ? "Balanced — ready to finish" : diffCents < 0 ? "Short by" : "Over by"}
+            {balanced ? "It all adds up" : diffCents < 0 ? "Short by" : "Over by"}
           </span>
           {!balanced && (
             <span className="text-lg font-black tabular-nums text-red-400">

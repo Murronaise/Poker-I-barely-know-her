@@ -113,7 +113,7 @@ export default function MemberDashboard({
                   <p className="text-sm text-white/65 mt-0.5">
                     {sessionCount > 0
                       ? `${sessionCount} night${sessionCount === 1 ? "" : "s"} on record`
-                      : "No history yet — your stats will appear after your first night"}
+                      : "Nothing yet. This fills in after your first night"}
                   </p>
                 ) : (
                   <span className="mt-1.5 block h-4 w-44 rounded bg-white/10 animate-pulse [contain:paint]" />

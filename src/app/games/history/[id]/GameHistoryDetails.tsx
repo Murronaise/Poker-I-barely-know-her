@@ -271,7 +271,7 @@ export default function GameHistoryDetails({
     if (links.length > 0) lines.push(`Pay ${receiver}: ${links.join(" / ")}`);
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
-      toast.success("Copied — paste into WhatsApp.");
+      toast.success("Copied. Paste it into WhatsApp.");
     } catch {
       toast.error("Couldn't copy. Try again.");
     }

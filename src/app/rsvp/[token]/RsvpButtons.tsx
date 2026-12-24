@@ -40,13 +40,13 @@ function useQuickRsvp(token: string, date?: string) {
               ? "That date's already passed, or the link is too old."
               : body && "error" in body
                 ? body.error
-                : "Something went wrong — try again.",
+                : "That didn't work. Try again.",
         });
         return;
       }
       setStatus({ kind: "done", response: body.response, inCount: body.inCount, told: body.told });
     } catch {
-      setStatus({ kind: "error", message: "Couldn't reach the server — check your connection and try again." });
+      setStatus({ kind: "error", message: "That didn't send. Check your signal and try again." });
     }
   };
 

@@ -14,10 +14,10 @@ import { ChevronDown, ClipboardCheck } from "lucide-react";
 const STEPS = [
   "Create the game: Start New Game, tick Test game, confirm players/blinds/timer look right.",
   "Start the clock: levels advance on schedule, break shows when due, bell/tick sounds play.",
-  "Rebuy and bust a test player, then tap Undo on each — both reverse cleanly.",
-  "Open the TV link and try Cast (or AirPlay) — the room can see the table.",
+  "Rebuy and bust a test player, then tap Undo on each. Both should go back.",
+  "Put the table on the TV, and check everyone can see it.",
   "On your phone, check the bottom bar: Start/Pause, Add player and More all work.",
-  "End the test game — the results screen appears with the correct winner/loser totals.",
+  "End the test game, and check the results have the right winner and amounts.",
 ] as const;
 
 export default function PreGameCheck() {
@@ -42,7 +42,7 @@ export default function PreGameCheck() {
             </span>
             <span className="block text-xs text-white/55 font-semibold mt-0.5">
               {doneCount === STEPS.length
-                ? "All checked — you're good to go"
+                ? "All checked. You're good to go"
                 : `${STEPS.length} quick things to confirm before tonight ${doneCount > 0 ? `(${doneCount}/${STEPS.length})` : ""}`}
             </span>
           </span>

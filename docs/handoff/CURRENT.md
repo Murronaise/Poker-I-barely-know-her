@@ -48,6 +48,13 @@ League and Part of the Furniture; badges don't know about them. The `table-tools
 - When a night ends, `/games/<id>/tv` and the watch page name the winner (`use-night-result.ts`). That's the old TV page, which
   can still go once Share to TV is proven; the watch page part stays.
 - Pay winners shows photos.
+- Counting chips is one set of rows everywhere (`ChipRows.tsx`): the host's counter (now one player at a time), a player's own count,
+  the host's check of it, and chips to hand out. All sit in `ToolSheet`, which can keep a strip along the bottom (`dock`).
+- **Bug fixed:** a player's phone used the standard chip values until the host first counted somebody, so changed values gave wrong
+  money. The table now sends the values from the start.
+- A count the host has answered leaves their list at once, and one failed refresh no longer empties it.
+- The seat draw is a round table on phones too. The live table's names and clock fit from 320 wide.
+- The yearly story has a points nights slide.
 
 **Points nights, added since:** slips can be undone (take a stack back, not playing after all), "Should be done around", and
 `isPointsNightSaved` gives up after 6 seconds so a bad signal can't hold up a live game. Home, Games, Attendance, profiles and the

@@ -54,7 +54,7 @@ function setMyRsvp(rsvps: Rsvp[], userId: string, optionId: string, next: Rsvp |
 
 const POSTER_REGEN_DEBOUNCE_MS = 2000;
 const POSTER_MAX_AGE_MS = 60_000;
-const POSTER_LOAD_FAILED = "Couldn't load the poll — try again";
+const POSTER_LOAD_FAILED = "The poll didn't load. Try again";
 
 type UserMap = Record<string, { player_name: string; avatar_url: string | null; is_host?: boolean }>;
 
@@ -622,7 +622,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       toast.success(
         json.notified
           ? `Game's off. ${json.notified.sent} notification${json.notified.sent === 1 ? "" : "s"} sent.`
-          : "Game's off — the night was cancelled.",
+          : "The game's off.",
       );
       if (json.errors && json.errors.length > 0) {
         toast.warning(`Some notifications failed: ${json.errors[0]}`);
@@ -704,7 +704,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
     try {
       await navigator.clipboard.writeText(caption);
-      toast.success("Poster saved and link copied — paste both into WhatsApp");
+      toast.success("Poster saved and link copied. Paste both into WhatsApp");
     } catch {
       toast.warning("Poster saved, but couldn't copy the link. Share /games/poll yourself.");
     }
@@ -722,7 +722,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       setPosterBusy(true);
       try {
         await loadPoster(posterSig);
-        toast.success("Poster ready — tap Remind on WhatsApp again");
+        toast.success("Poster ready. Tap Remind on WhatsApp again");
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
       } finally {
@@ -744,7 +744,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         try {
           await navigator.share({ files: [posterFile] });
           await navigator.clipboard.writeText(caption).then(
-            () => toast.success("Link copied — paste it under the poster"),
+            () => toast.success("Link copied. Paste it under the poster"),
             () => {},
           );
           return;

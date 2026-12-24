@@ -55,7 +55,7 @@ export default function AdminGameNotes({ gameId, initialNote }: Props) {
       const looksLikeMissingTable = /relation .* does not exist/i.test(msg);
       setError(
         looksLikeMissingTable
-          ? "game_notes table missing — run the Phase A migration in Supabase."
+          ? "Notes aren't set up in the database yet."
           : msg,
       );
       setStatus("error");

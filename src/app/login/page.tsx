@@ -33,7 +33,7 @@ function friendlyAuthError(message: string): string {
     return "Email or password doesn't match our records.";
   }
   if (lower.includes("email not confirmed")) {
-    return "Please confirm your email first — check your inbox for the link.";
+    return "You need to confirm your email first. There's a link in your inbox.";
   }
   if (lower.includes("rate limit")) {
     return "Too many attempts. Please wait a minute and try again.";

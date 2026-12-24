@@ -64,6 +64,8 @@ export function SeatDrawReveal({
   const reduceMotion = useReducedMotion();
   const play = animate && !reduceMotion;
   const n = draw.seats.length;
+  /** Enough of them that a phone needs a longer table. */
+  const full = n > 7;
   const dealerDelay = play ? n * STEP + 0.3 : 0;
   const orderDelay = play ? dealerDelay + 0.6 : 0;
   const order = dealerOrder(draw);
@@ -108,12 +110,12 @@ export function SeatDrawReveal({
           <div>
             <h2
               id="seat-draw-title"
-              className="text-3xl md:text-5xl xl:text-6xl font-black tracking-tight uppercase flex items-center gap-3"
+              className="text-3xl max-[359px]:text-2xl md:text-5xl xl:text-6xl font-black tracking-tight leading-none"
             >
-              <Armchair className="text-[#39FF14] shrink-0" size={40} /> Seat Draw
+              Take your seats
             </h2>
-            <p className="text-white/60 text-base md:text-xl mt-1">
-              {n} players · seat 1 at the top, going clockwise
+            <p className="text-white/70 text-[15px] md:text-xl mt-1.5">
+              Seat 1&apos;s at the top, then clockwise.
             </p>
           </div>
           <button
@@ -125,13 +127,14 @@ export function SeatDrawReveal({
           </button>
         </div>
 
-        {/* Oval table (tablet and up) */}
-        <div className="hidden md:block relative w-full aspect-[16/9] max-h-[62vh]">
+        {/* The table: upright on a phone, on its side with more room. */}
+        <ol className={`relative w-full max-md:max-w-[22rem] max-md:my-3 ${full ? "aspect-[5/7]" : "aspect-[5/6]"} md:aspect-[16/9] md:max-h-[62vh]`}>
           <motion.div
             initial={play ? { scale: 0.9, opacity: 0 } : false}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="absolute inset-[16%_14%] rounded-[50%] border-[6px] border-[#39FF14]/30 bg-[radial-gradient(ellipse_at_center,_rgba(57,255,20,0.18)_0%,_rgba(10,40,20,0.6)_60%,_rgba(14,17,23,0.9)_100%)] shadow-[0_0_80px_rgba(57,255,20,0.15),inset_0_0_60px_rgba(0,0,0,0.6)] flex items-center justify-center"
+            role="presentation"
+            className="table-cloth table-rail absolute inset-[11%_12%] md:inset-[16%_14%] rounded-[50%] border-[8px] md:border-[12px] flex items-center justify-center"
           >
             <motion.div
               initial={play ? { opacity: 0, y: 10 } : false}
@@ -139,10 +142,10 @@ export function SeatDrawReveal({
               transition={{ delay: dealerDelay, duration: 0.5 }}
               className="text-center"
             >
-              <p className="text-sm xl:text-base font-bold tracking-[0.3em] uppercase text-white/60">First deal</p>
-              <p className="text-3xl xl:text-5xl font-black text-white drop-shadow-[0_0_20px_rgba(57,255,20,0.5)]">
+              <p className="text-2xl xl:text-5xl font-black leading-tight tracking-tight text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.7)]">
                 {dealer}
               </p>
+              <p className="text-sm xl:text-xl font-bold text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">deals first</p>
             </motion.div>
           </motion.div>
 
@@ -150,9 +153,10 @@ export function SeatDrawReveal({
             const pos = seatPosition(i, n);
             const isDealer = i === draw.dealerSeat;
             return (
-              <motion.div
+              <motion.li
                 key={`${draw.drawnAt}-${name}`}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1"
+                // Phones: everything on a seat, about two thirds the size.
+                className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 ${full ? "max-md:[zoom:0.62]" : "max-md:[zoom:0.68]"}`}
                 style={pos}
                 initial={play ? { opacity: 0, scale: 0.3, rotateY: 180 } : false}
                 animate={{ opacity: 1, scale: 1, rotateY: 0 }}
@@ -167,7 +171,7 @@ export function SeatDrawReveal({
                       isDealer ? "border-white shadow-[0_0_30px_rgba(255,255,255,0.5)]" : "border-[#39FF14]/50"
                     }`}
                   />
-                  <span className="absolute -top-2 -left-2 w-9 h-9 rounded-full bg-[#0E1117] border-2 border-[#39FF14] text-[#39FF14] font-black text-lg flex items-center justify-center tabular-nums">
+                  <span className="absolute -bottom-2 -left-3 w-9 h-9 rounded-full bg-[#0E1117] border-2 border-[#39FF14] text-[#39FF14] font-black text-lg flex items-center justify-center tabular-nums">
                     {i + 1}
                   </span>
                   {isDealer && (
@@ -181,45 +185,12 @@ export function SeatDrawReveal({
                     </motion.span>
                   )}
                 </div>
-                <span className="px-3 py-1 rounded-lg bg-black/70 border border-white/10 text-xl xl:text-2xl font-black whitespace-nowrap max-w-[220px] truncate">
+                <span className="relative z-10 px-3 py-1 rounded-lg bg-black/75 border border-white/10 text-xl xl:text-2xl font-black whitespace-nowrap max-w-[140px] md:max-w-[220px] truncate">
                   {name}
                 </span>
-              </motion.div>
+              </motion.li>
             );
           })}
-        </div>
-
-        {/* Phone: plain list in seat order */}
-        <ol className="md:hidden w-full flex flex-col gap-2">
-          {draw.seats.map((name, i) => (
-            <motion.li
-              key={`${draw.drawnAt}-${name}`}
-              initial={play ? { opacity: 0, x: -30 } : false}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: play ? i * STEP : 0, duration: 0.35 }}
-              className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2"
-            >
-              <span className="w-8 h-8 rounded-full border-2 border-[#39FF14] text-[#39FF14] font-black flex items-center justify-center tabular-nums shrink-0">
-                {i + 1}
-              </span>
-              <PlayerAvatar
-                name={name}
-                avatarUrl={avatarOf(players, name)}
-                size={40}
-                className="rounded-full border border-white/10 shrink-0"
-              />
-              <span className="flex-1 text-lg font-bold truncate">{name}</span>
-              {i === draw.dealerSeat && (
-                <motion.span
-                  initial={play ? { opacity: 0, scale: 2.5 } : false}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: dealerDelay, type: "spring", stiffness: 260, damping: 16 }}
-                >
-                  <DealerButton size={30} />
-                </motion.span>
-              )}
-            </motion.li>
-          ))}
         </ol>
 
         {/* Dealing order */}
@@ -227,14 +198,12 @@ export function SeatDrawReveal({
           initial={play ? { opacity: 0, y: 16 } : false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: orderDelay, duration: 0.4 }}
-          className="w-full mt-5 md:mt-6 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-4 py-3 md:px-6 md:py-4"
+          className="w-full mt-3 md:mt-6 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 md:px-6 md:py-4"
         >
-          <p className="text-xs md:text-sm font-bold tracking-widest uppercase text-white/55 mb-2">
-            Dealer order
-          </p>
+          <h3 className="text-sm md:text-lg font-bold text-white/75 mb-1.5">Who deals when</h3>
           <ol className="flex flex-wrap gap-x-2 gap-y-2 items-center">
             {order.map((name, i) => (
-              <li key={name} className="flex items-center gap-2 text-lg md:text-2xl font-black">
+              <li key={name} className="flex items-center gap-2 text-base md:text-2xl font-black">
                 <span className={i === 0 ? "text-white" : "text-white/70"}>
                   <span className="text-[#39FF14]/70 tabular-nums mr-1">{i + 1}.</span>
                   {name}
@@ -254,13 +223,13 @@ export function SeatDrawReveal({
           >
             <button
               onClick={onRedraw}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold tracking-widest uppercase text-base transition-colors"
+              className="inline-flex min-h-12 items-center gap-2 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-base transition-colors"
             >
-              <Shuffle size={18} /> Redraw
+              <Shuffle size={18} aria-hidden="true" /> Draw again
             </button>
             <button
               onClick={onClose}
-              className="px-6 py-3 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black tracking-widest uppercase hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
+              className="min-h-12 px-8 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
             >
               Done
             </button>

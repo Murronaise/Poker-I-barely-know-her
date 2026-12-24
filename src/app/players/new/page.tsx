@@ -141,8 +141,8 @@ export default function NewPlayerPage() {
           description: dbSucceeded
             ? undefined
             : dbDenied
-              ? "Only an admin can add players to the shared roster — saved to this browser."
-              : "Supabase unavailable — saved to this browser.",
+              ? "Only a host can add players for everyone, so this one's just on this phone."
+              : "That didn't reach the app, so this one's just on this phone.",
         }
       );
 

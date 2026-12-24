@@ -97,11 +97,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
       setSettled(previous);
       stop();
       console.error("[settlement] toggle failed", err);
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : "Couldn't update settlement — please try again.";
-      toast.error(message);
+      toast.error("That didn't save. Check your signal and try again.");
     } finally {
       setPending(false);
     }

@@ -1510,7 +1510,7 @@ export default function LiveGameBoard({
             </button>
             <button
               onClick={() => setShowHandHelper(true)}
-              title="Check your hand privately — your cards never leave this device"
+              title="See what you've got. Your cards never leave this phone"
               className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Spade size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Hand Helper</span>

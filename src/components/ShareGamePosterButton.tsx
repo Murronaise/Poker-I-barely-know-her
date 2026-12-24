@@ -67,7 +67,7 @@ export function useResultsPosterShare(
     window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
     try {
       await navigator.clipboard.writeText(caption);
-      toast.success("Poster saved and link copied — paste both into WhatsApp");
+      toast.success("Poster saved and link copied. Paste both into WhatsApp");
     } catch {
       toast.warning("Poster saved, but couldn't copy the link. Share this page's link yourself.");
     }
@@ -84,7 +84,7 @@ export function useResultsPosterShare(
       setPosterBusy(true);
       try {
         await loadPoster();
-        toast.success("Poster ready — tap Share results again");
+        toast.success("Poster ready. Tap Share results again");
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Couldn't make the poster.");
       } finally {
@@ -106,7 +106,7 @@ export function useResultsPosterShare(
         try {
           await navigator.share({ files: [posterFile] });
           await navigator.clipboard.writeText(caption).then(
-            () => toast.success("Link copied — paste it under the poster"),
+            () => toast.success("Link copied. Paste it under the poster"),
             () => {},
           );
           return;

@@ -57,8 +57,8 @@ export default function AfterGameChecklist({
       key: "results",
       done: !hasChipDiscrepancy,
       label: hasChipDiscrepancy
-        ? "Chip count was off — check the discrepancy note"
-        : "Results checked — chip count matched the buy-ins",
+        ? "The chips didn't add up. See the note on the results"
+        : "The chips added up",
       onClick: hasChipDiscrepancy ? onViewResults : undefined,
     },
     {
@@ -72,8 +72,8 @@ export default function AfterGameChecklist({
       done: unpaidCount === 0,
       label:
         unpaidCount === 0
-          ? "Payments collected — everyone's settled up"
-          : `${unpaidCount} ${unpaidCount === 1 ? "player" : "players"} still ${unpaidCount === 1 ? "owes" : "owe"} — chase them`,
+          ? "Everyone's paid up"
+          : `${unpaidCount} ${unpaidCount === 1 ? "player" : "players"} still ${unpaidCount === 1 ? "owes" : "owe"}: chase them`,
       onClick: unpaidCount > 0 ? onChaseUnpaid : undefined,
     },
     {

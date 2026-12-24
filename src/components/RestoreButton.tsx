@@ -25,7 +25,7 @@ export default function RestoreButton({ gameId }: { gameId: string }) {
       router.refresh();
     } catch (err) {
       console.error("[restore] failed", err);
-      toast.error("Couldn't restore — see console.");
+      toast.error("That didn't work. Check your signal and try again.");
       setPending(false);
     }
   };

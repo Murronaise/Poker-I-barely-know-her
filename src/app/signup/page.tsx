@@ -222,7 +222,7 @@ export default function SignupPage() {
       }
 
       if (!data.user) {
-        setError("Failed to create account. Please try again.");
+        setError("That didn't work. Try again.");
         setLoading(false);
         return;
       }

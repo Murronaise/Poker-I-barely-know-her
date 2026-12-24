@@ -33,7 +33,7 @@ export default function DownloadMyDataSection() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      setError("Couldn't download your data — check your connection and try again.");
+      setError("That didn't download. Check your signal and try again.");
     } finally {
       setBusy(false);
     }

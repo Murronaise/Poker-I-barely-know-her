@@ -17,6 +17,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Live game", text: "Counting your chips is much easier: big buttons, one row for each colour, and your total always in view. Swapping chips with the host works the same way." },
       { type: "fix", category: "Live game", text: "If the host has changed what the chips are worth, your own count uses the new values too." },
       { type: "improvement", category: "Live game", text: "Count chips goes round the table one player at a time, and tells you what's still missing as you go.", adminOnly: true },
+      { type: "improvement", category: "Live game", text: "When seats are drawn, your phone shows the whole table with everyone in their place, instead of a list." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },
