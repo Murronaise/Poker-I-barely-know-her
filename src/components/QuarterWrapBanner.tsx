@@ -21,8 +21,8 @@ import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";
 import { hideIfWrapOpened, isWrapOpened } from "@/lib/wrap-opened";
 import InlineScript from "@/components/InlineScript";
 
-export default function QuarterWrapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
-  const season = useMemo(() => mostRecentFinishedQuarter(games, new Date()), [games]);
+export default function QuarterWrapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
+  const season = useMemo(() => mostRecentFinishedQuarter(games, now), [games, now]);
 
   // localStorage only exists client-side: treat it as "not opened" for the
   // server render and the first (hydrating) client render (both match, no

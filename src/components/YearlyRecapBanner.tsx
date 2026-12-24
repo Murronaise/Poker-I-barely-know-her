@@ -6,6 +6,7 @@
 // December for the current year (so it's hot off the press as you play
 // the last sessions of the year).
 //
+// `now` comes from Home: its page can be a saved copy from before midnight.
 // Self-suppresses when there's nothing to recap to avoid a dead link.
 
 import Link from "next/link";
@@ -13,9 +14,8 @@ import { useMemo } from "react";
 import { Trophy, Play } from "lucide-react";
 import { historicalGames, type HistoricalGame } from "@/lib/historical-games";
 
-export default function YearlyRecapBanner({ games = historicalGames }: { games?: HistoricalGame[] }) {
+export default function YearlyRecapBanner({ games = historicalGames, now }: { games?: HistoricalGame[]; now: Date }) {
   const target = useMemo<{ year: number; subtitle: string } | null>(() => {
-    const now = new Date();
     const thisYear = now.getFullYear();
     const lastYear = thisYear - 1;
 
@@ -35,7 +35,7 @@ export default function YearlyRecapBanner({ games = historicalGames }: { games?:
       return { year: lastYear, subtitle: "year in review" };
     }
     return null;
-  }, [games]);
+  }, [games, now]);
 
   if (!target) return null;
 

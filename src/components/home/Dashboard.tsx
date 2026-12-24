@@ -172,12 +172,12 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
           outside its window. Shown above the yearly one since it's the more
           recent, narrower event. */}
       <div className={GUTTER}>
-        <QuarterWrapBanner games={games} />
+        <QuarterWrapBanner games={games} now={now} />
       </div>
 
       {/* Yearly recap banner — self-suppresses outside its windows. */}
       <div className={GUTTER}>
-        <YearlyRecapBanner games={games} />
+        <YearlyRecapBanner games={games} now={now} />
       </div>
 
       <div className={GUTTER}>
