@@ -4,13 +4,13 @@
 //
 // Env vars:
 //   * VAPID_PRIVATE_KEY          — required to send (Vercel → Settings → Environment Variables)
-//   * SUPABASE_SERVICE_ROLE_KEY  — required (via createSupabaseServiceClient)
+//   * SUPABASE_SERVICE_ROLE_KEY  — required (it needs a service-role client passed in)
 //
 // Never throws: failures are collected into `errors`. Subscriptions the push
 // service reports as gone (HTTP 404/410) are deleted.
 
 import webpush, { type WebPushError } from "web-push";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/web-push-config";
 import type { PushMessage, PushResult } from "@/lib/push";
 import { createRsvpActionToken } from "@/lib/rsvp-action-token";
@@ -29,17 +29,10 @@ function endpointHost(endpoint: string): string {
 export async function sendWebPushToUsers(
   userIds: string[] | "all",
   message: PushMessage,
+  sb: SupabaseClient,
 ): Promise<PushResult> {
   const result: PushResult = { sent: 0, errors: [] };
   if (userIds !== "all" && userIds.length === 0) return result;
-
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    result.errors.push(`web push: ${err instanceof Error ? err.message : String(err)}`);
-    return result;
-  }
 
   let query = sb.from("web_push_subscriptions").select("endpoint, user_id, p256dh, auth");
   if (userIds !== "all") query = query.in("user_id", Array.from(new Set(userIds)));

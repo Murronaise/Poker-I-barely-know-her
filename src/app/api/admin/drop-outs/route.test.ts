@@ -4,9 +4,11 @@ import { loadDropOuts } from "@/lib/drop-outs";
 import { GET } from "./route";
 
 const who = vi.hoisted(() => ({ user: null as { id: string; email: string } | null, isHost: false }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: who.user } }) } }) }));
-vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: () => ({}) }));
-vi.mock("@/lib/auth", () => ({ isAdminDb: async () => who.isHost }));
+vi.mock("@/lib/groups/who", async () => {
+  const { NextResponse } = await import("next/server");
+  const no = (status: number, error: string) => ({ no: NextResponse.json({ ok: false, error }, { status }) });
+  return { requireHost: async (words: string) => (!who.user ? no(401, "Log in first.") : who.isHost ? { sb: {} } : no(403, words)) };
+});
 vi.mock("@/lib/drop-outs", () => ({ loadDropOuts: vi.fn() }));
 
 const dropOuts = { left: [], asked: {}, later: [], noAlerts: [] };

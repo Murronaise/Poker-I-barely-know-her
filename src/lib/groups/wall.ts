@@ -28,6 +28,9 @@ export const PEOPLE_VIEWS: Readonly<Record<string, string>> = {
   notification_preferences: "group_notification_preferences",
 };
 
+/** Database functions that take the group as p_group, and keep to it. */
+export const GROUP_FUNCTIONS: ReadonlySet<string> = new Set(["note_night_change"]);
+
 /** A phone that's stopped taking alerts can be forgotten, but only by naming it. */
 const FORGETTABLE: Readonly<Record<string, string>> = { push_tokens: "token", web_push_subscriptions: "endpoint" };
 
@@ -51,6 +54,13 @@ export function keepToGroup(groupId: string, input: string, method: string, body
   const url = new URL(input);
   // Files are reached by the path kept on a row, and the row's behind the wall.
   if (url.pathname.startsWith("/storage/v1/")) return { url: input, body };
+  const fn = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
+  if (fn) {
+    if (!GROUP_FUNCTIONS.has(fn) || method.toUpperCase() !== "POST") throw new GroupWallError(`${fn}() doesn't keep to a group`);
+    const given = parse(fn, body) as Record<string, unknown>;
+    if (given.p_group !== undefined && given.p_group !== groupId) throw new GroupWallError(`${fn}() was asked for another group`);
+    return { url: input, body: JSON.stringify({ ...given, p_group: groupId }) };
+  }
   const table = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname)?.[1];
   if (!table) throw new GroupWallError(`${url.pathname} isn't something a group can use`);
   // A night can bring its players with it. The rows joined on have to be this

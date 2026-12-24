@@ -4,6 +4,7 @@
 import { cache } from "react";
 import { inviteTeaser, type InviteState } from "./invite-words";
 import { findInvite, inviteState } from "./invites";
+import { GROUP_ONE } from "./groups/service";
 import { getSharedData } from "./shared-data";
 import { createSupabaseServiceClient } from "./supabase/service";
 import { nightsPlayed } from "./welcome-story";
@@ -14,7 +15,7 @@ export type InviteLook = { name: string; state: InviteState; teaser: string };
 export const lookAtInvite = cache(async (code: string): Promise<InviteLook | null> => {
   const [row, { statGames, directory }] = await Promise.all([
     findInvite(createSupabaseServiceClient(), code),
-    getSharedData(),
+    getSharedData(GROUP_ONE),
   ]);
   if (!row) return null;
   const name = row.player_name;

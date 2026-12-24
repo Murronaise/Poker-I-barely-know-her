@@ -222,7 +222,7 @@ export async function sendGameWeekendReminders(
       webUrl: `/games/poll?date=${fridayIso}`,
       type: "rsvp-reminder",
       rsvp: { optionIds, lastDate: lastOptionDate },
-    });
+    }, sb);
     sent = res.sent;
     errors.push(...res.errors);
   } catch (err) {

@@ -6,6 +6,7 @@ import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import AliasForm, { type NameChoice } from "@/components/AliasForm";
 import EmptyNote from "@/components/EmptyNote";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import AliasRow from "@/components/AliasRow";
 import BackLink from "@/components/BackLink";
@@ -21,7 +22,7 @@ export default async function AdminMergePage() {
   const [aliases, games, shared] = await Promise.all([
     fetchAliasRecords(sb),
     fetchEffectiveGames(sb),
-    getSharedData(),
+    getSharedData(GROUP_ONE),
   ]);
 
   // Detect candidate variants in the existing data — case-different

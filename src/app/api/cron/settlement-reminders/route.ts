@@ -230,7 +230,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
           url: "/",
           webUrl: outcome.webUrl,
           type: "money-owed",
-        });
+        }, sb);
         if (result.sent === 0) {
           if (result.errors.length === 0) {
             // No phone app / home-screen subscription for this account.

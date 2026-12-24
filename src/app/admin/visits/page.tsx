@@ -5,6 +5,7 @@ import { isAdminDb } from "@/lib/auth";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import BackLink from "@/components/BackLink";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { describeDevice, isRealVisit } from "@/lib/visit-filter";
 import RawVisitLog, { type RawVisitRow } from "@/components/admin/RawVisitLog";
@@ -64,7 +65,7 @@ export default async function AdminVisitsPage() {
       .order("visited_at", { ascending: false })
       .limit(RECENT_FETCH_LIMIT),
     loadAdminAlertsStatus(sb),
-    getSharedData(),
+    getSharedData(GROUP_ONE),
   ]);
   if (visitsErr) {
     console.error("[admin/visits] fetch failed", visitsErr);

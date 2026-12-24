@@ -5,6 +5,7 @@ import { qrPath } from "@/lib/qr-path";
 
 const { service, whatToShow } = vi.hoisted(() => ({ service: vi.fn(), whatToShow: vi.fn() }));
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: service }));
+vi.mock("@/lib/groups/service", () => ({ createGroupClient: (id: string) => ({ only: id }) }));
 vi.mock("@/lib/tv-show", () => ({ whatToShow }));
 
 import { GET, POST } from "./route";
@@ -70,10 +71,12 @@ describe("the QR code", () => {
 describe("a connected TV", () => {
   beforeEach(async () => {
     await call("POST");
-    db.tables.tv_screens[0].confirmed_at = new Date().toISOString();
+    Object.assign(db.tables.tv_screens[0], { confirmed_at: new Date().toISOString(), group_id: "a" });
   });
   it("gets the game", async () => {
     expect(await read(call("GET"))).toMatchObject({ status: 200, cache: "no-store", body: { v: "here", ...SHOW } });
+    // Its own group's, not whoever else is playing tonight.
+    expect(whatToShow).toHaveBeenCalledWith({ only: "a" }, "a", expect.any(Date));
   });
   it("gets nothing once it's forgotten", async () => {
     db.tables.tv_screens[0].forgotten_at = new Date().toISOString();

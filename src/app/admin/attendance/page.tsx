@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarDays, Moon, TrendingUp, UserX, Users } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
 import { formatGameDate, todayUk } from "@/lib/format";
@@ -46,7 +47,7 @@ export default async function AdminAttendancePage({
   const parsed = Number(weeksParam);
   const weeks = (WEEK_CHOICES as readonly number[]).includes(parsed) ? parsed : DEFAULT_WEEKS;
 
-  const shared = await getSharedData();
+  const shared = await getSharedData(GROUP_ONE);
   const aliases = aliasMapFromPairs(shared.aliasPairs);
   // Turning up for a points night counts as turning up.
   const games: NightPlayed[] = [

@@ -67,7 +67,7 @@ describe("telling people", () => {
     expect((await checkBlindAlerts(sb, START + 20 * MIN)).told).toBe(1);
     expect((await checkBlindAlerts(sb, START + 21 * MIN)).told).toBe(0);
     expect(sent).toHaveBeenCalledTimes(1);
-    expect(sent.mock.calls[0]).toMatchObject([["kai"], { title: "Blinds are up: £0.20 / £0.40", webUrl: "/games/g/watch", keepForSeconds: 120 }]);
+    expect(sent.mock.calls[0].slice(0, 2)).toMatchObject([["kai"], { title: "Blinds are up: £0.20 / £0.40", webUrl: "/games/g/watch", keepForSeconds: 120 }]);
     expect(db.blind_alerts[0].due_at).toBe(new Date(START + 40 * MIN).toISOString());
   });
   it("sends one, not two, when two checks run together", async () => {

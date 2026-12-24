@@ -15,9 +15,7 @@
 // Auth: the caller's cookie session, admin only.
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { sendPushToUsers } from "@/lib/push";
 import { claimPushSend, releasePushSend, reachablePushUserIds } from "@/lib/push-sends";
 import { fetchPollTiles } from "@/lib/poll-og-data";
@@ -38,22 +36,13 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const userClient = await createSupabaseServerClient();
-  const { data: authData } = await userClient.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(userClient, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
 
   const body = (await req.json().catch(() => null)) as { dryRun?: unknown; force?: unknown } | null;
   const dryRun = body?.dryRun === true;
   const force = body?.force === true;
-
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    return fail(500, err instanceof Error ? err.message : String(err));
-  }
 
   // ---- Last send (double-send guard) ---------------------------------------------
   const { data: lastRows, error: lastErr } = await sb
@@ -137,11 +126,11 @@ export async function POST(req: NextRequest) {
 
   const result = await sendPushToUsers(recipients, {
     title: VOTE_REMINDER_TITLE,
-    body: voteReminderPushBody((await loadAutoConfirmSettings()).quorum),
+    body: voteReminderPushBody((await loadAutoConfirmSettings(sb)).quorum),
     url: "/",
     webUrl: "/games/poll",
     type: "rsvp-reminder",
-  });
+  }, sb);
   if (result.errors.length > 0) console.error("[push/vote-reminder] send errors", result.errors);
   // Nothing delivered at all: free the guard so the admin can retry.
   if (result.sent === 0 && result.errors.length > 0) await releasePushSend(sb, "vote-reminder", ref);

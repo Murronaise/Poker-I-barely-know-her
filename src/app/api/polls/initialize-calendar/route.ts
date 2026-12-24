@@ -10,9 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { loadBankHolidays } from "@/lib/bank-holidays";
 import { calendarNights } from "@/lib/calendar-nights";
 import { NIGHT_START_TIME } from "@/lib/calendar-top-up";
@@ -21,22 +19,12 @@ import { insertYearlyCalendarPoll } from "@/lib/yearly-calendar-poll";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  const userClient = await createSupabaseServerClient();
-  const { data: authData } = await userClient.auth.getUser();
-  const user = authData.user;
-  
-  if (!user) {
-    return NextResponse.json({ ok: false, error: "unauthorised" }, { status: 401 });
-  }
-  const admin = await isAdminDb(userClient, user.email);
-  if (!admin) {
-    return NextResponse.json({ ok: false, error: "admin only" }, { status: 403 });
-  }
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
 
   const body = (await req.json().catch(() => ({}))) as { year?: number };
   const year = body.year ?? new Date().getFullYear();
-
-  const sb = createSupabaseServiceClient();
 
   // Check if calendar already initialized
   const weekendStartIso = `${year}-01-01`;
@@ -66,7 +54,7 @@ export async function POST(req: NextRequest) {
   const insertResult = await insertYearlyCalendarPoll(sb, {
     weekend_start_date: weekendStartIso,
     status: "open",
-    created_by: user.id,
+    created_by: who.userId,
     notes: `Yearly Calendar ${year}`,
     min_players: 4,
   });

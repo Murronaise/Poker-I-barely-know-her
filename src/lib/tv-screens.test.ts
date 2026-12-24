@@ -21,7 +21,7 @@ async function deal(sb: SupabaseClient, k = key(1), now = NOW, address = "203.0.
   if (!dealt.ok) throw new Error(dealt.error);
   return dealt;
 }
-const connect = (sb: SupabaseClient, code: string, now = NOW) => connectTv(sb, { code, userId: "host", now });
+const connect = (sb: SupabaseClient, code: string, now = NOW) => connectTv(sb, { code, groupId: "a", userId: "host", now });
 
 describe("dealing", () => {
   it("deals five different cards", () => {
@@ -33,6 +33,7 @@ describe("dealing", () => {
     const saved = JSON.stringify(tables.tv_screens);
     expect(saved).not.toContain(key(1));
     expect(saved).not.toContain("203.0.113.7");
+    expect(tables.tv_screens[0].group_id).toBeNull(); // nobody's yet
     expect(tables.tv_screens[0]).toMatchObject({ key_hash: hashTvKey(key(1)), name: "TCL TV" });
     expect(tables.tv_screens[0].address_hash).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -112,7 +113,7 @@ describe("what a key is good for", () => {
   it("stays connected for good, until it's forgotten", async () => {
     const { sb, tables } = fakeTvDb();
     await connect(sb, (await deal(sb)).code);
-    expect(await lookUpTv(sb, key(1), after(90 * 86_400_000))).toEqual({ state: "connected" });
+    expect(await lookUpTv(sb, key(1), after(90 * 86_400_000))).toEqual({ state: "connected", groupId: "a" });
     await forgetTv(sb, String(tables.tv_screens[0].id), NOW);
     expect(await lookUpTv(sb, key(1), NOW)).toEqual({ state: "neither" });
     expect(await dealTv(sb, { key: key(1), address: "a", userAgent: UA, now: NOW })).toMatchObject({ ok: false, status: 409 });

@@ -32,6 +32,7 @@ import { FOOD_PAYER, ADMIN_PLAYER } from "@/lib/local-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import { getSignedInUser } from "@/lib/supabase/current-user";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { fetchSettlementRecords } from "@/lib/settlements-db";
 import { computeGameSettlementAmountPence, computeTickStaleness } from "@/lib/settlement-amount";
@@ -68,7 +69,7 @@ export default async function HistoricalGamePage({
     // built-in seed figures.
     fetchSavedGameOrThrow(sb, id),
     getSignedInUser(sb),
-    getSharedData(),
+    getSharedData(GROUP_ONE),
     // B10: the rebuy/bust log, if this game has one — fails soft to `[]`
     // (older game, or the game_events migration not applied yet), in which
     // case GameHistoryDetails simply doesn't render the card.

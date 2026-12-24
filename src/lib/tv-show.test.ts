@@ -301,7 +301,7 @@ describe("what to show", () => {
     cache.next = calendar("2027-03-19");
     cache.shared = { games: [], avatarMap: {} };
   });
-  const show = (tables: Tables, now = NOW) => whatToShow(fakeDb(tables), now);
+  const show = (tables: Tables, now = NOW) => whatToShow(fakeDb(tables), "a", now);
 
   it("puts a running game first, skipping test, saved, old and broken rows", async () => {
     const answer = await show({
@@ -350,7 +350,7 @@ describe("what to show", () => {
 
   it("throws rather than guess", async () => {
     for (const table of ["live_games", "games"])
-      await expect(whatToShow(fakeDb({ live_games: [live()] }, table), NOW)).rejects.toThrow();
+      await expect(whatToShow(fakeDb({ live_games: [live()] }, table), "a", NOW)).rejects.toThrow();
     cache.next = null;
     await expect(show({})).rejects.toThrow();
   });

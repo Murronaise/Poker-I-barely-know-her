@@ -9,6 +9,7 @@ import PointsPlacings from "@/components/PointsPlacings";
 import { formatDuration, formatGameDate } from "@/lib/format";
 import { chipCount, placings } from "@/lib/points-night";
 import { fetchPointsNight } from "@/lib/points-nights-db";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import DeletePointsNight from "./DeletePointsNight";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PointsNightPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [night, { avatarMap }] = await Promise.all([loadNight(id), getSharedData()]);
+  const [night, { avatarMap }] = await Promise.all([loadNight(id), getSharedData(GROUP_ONE)]);
   if (!night) notFound();
   const rows = placings(night.players, night.startingChips);
   const top = rows.filter((r) => r.place === 1).map((r) => r.name);

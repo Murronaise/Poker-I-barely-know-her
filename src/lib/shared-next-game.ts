@@ -2,21 +2,22 @@
 // the card is in the HTML instead of waiting for the phone to sign in and ask.
 // SERVER ONLY: imports next/cache.
 //
-// Anonymous key and no cookies, so it holds only what a signed-out visitor can
-// read anyway; "my vote" is worked out in the browser. Every write to votes,
+// One group's nights and votes, for whoever's allowed to see that group; "my
+// vote" is worked out in the browser. Every write to votes,
 // nights or lock-ins drops NEXT_GAME_TAG (`refreshNextGameSafely()` from the
 // browser, `revalidateTag` in routes), and the browser reads it again after
 // loading, so a missed one only lasts until then.
 
 import { unstable_cache } from "next/cache";
 import { todayUkIso } from "./format";
+import { createGroupClient } from "./groups/service";
 import { readNights, voterIds, type NextGameData } from "./next-game-data";
-import { anonClient, SAFETY_REVALIDATE_SECONDS } from "./shared-data";
+import { SAFETY_REVALIDATE_SECONDS } from "./shared-data";
 import { NEXT_GAME_TAG } from "./shared-data-tag";
 
 // Throws on any read error so a failed read is never cached.
-async function loadNextGameData(): Promise<NextGameData> {
-  const sb = anonClient();
+async function loadNextGameData(groupId: string): Promise<NextGameData> {
+  const sb = createGroupClient(groupId);
   const nights = await readNights(sb, todayUkIso());
   const ids = voterIds(nights.rsvps);
   if (ids.length === 0) return { ...nights, voters: [] };
@@ -37,15 +38,15 @@ async function loadNextGameData(): Promise<NextGameData> {
   return { ...nights, voters };
 }
 
-const getCachedNextGameData = unstable_cache(loadNextGameData, ["next-game-v2"], {
+const getCachedNextGameData = unstable_cache(loadNextGameData, ["next-game-v3"], {
   tags: [NEXT_GAME_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });
 
 /** Null if it can't be read: the card then loads in the browser, as it would without this. */
-export async function getNextGameData(): Promise<NextGameData | null> {
+export async function getNextGameData(groupId: string): Promise<NextGameData | null> {
   try {
-    return await getCachedNextGameData();
+    return await getCachedNextGameData(groupId);
   } catch (err) {
     console.error("[next-game] database read failed:", err);
     return null;

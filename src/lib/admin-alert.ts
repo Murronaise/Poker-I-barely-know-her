@@ -31,7 +31,7 @@ export async function alertAdmins(title: string, body: string, url = "/admin"): 
     if (adminIds.length === 0) {
       return { sent: 0, errors: ["admin-alert: no admin accounts found"] };
     }
-    return await sendWebPushToUsers(adminIds, { title, body, url });
+    return await sendWebPushToUsers(adminIds, { title, body, url }, createSupabaseServiceClient());
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[admin-alert] failed:", message);

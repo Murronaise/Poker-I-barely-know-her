@@ -97,7 +97,7 @@ async function runWrap({ dryRun, now }: { dryRun: boolean; now: Date }) {
     // player who already turned Results off also skips the quarterly wrap,
     // rather than getting a brand-new, unswitchable push.
     type: "results",
-  });
+  }, sb);
   if (result.sent === 0) {
     const releaseErr = await releasePushSend(sb, "quarterly-wrap", ref);
     return {

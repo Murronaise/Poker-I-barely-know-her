@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crown, Play, Trophy } from "lucide-react";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatCurrency } from "@/lib/format";
@@ -43,7 +44,7 @@ export default async function YearlyRecapPage({
   const year = parseYear(yearParam);
   if (!year) notFound();
 
-  const { statGames: allGames, pointsNights, avatarMap } = await getSharedData();
+  const { statGames: allGames, pointsNights, avatarMap } = await getSharedData(GROUP_ONE);
   const games = allGames.filter((g) => yearOfDate(g.date) === year);
   if (games.length === 0) notFound();
 

@@ -148,7 +148,7 @@ async function askTheMaybes(
       type: "game-confirmed",
       // One calendar entry only, or "I'm in" could land on the wrong one.
       ...(optionIds.length === 1 ? { rsvp: { optionIds, lastDate: date } } : {}),
-    });
+    }, sb);
     if (errors.length > 0) console.error(`[drop-outs] ${date}: asking a maybe:`, errors.join("; "));
     if (sent > 0) return "asked";
     await releasePushSend(sb, "drop-out-ask", ref);
@@ -177,7 +177,7 @@ async function tellTheHosts(
     night.hosts.map(async (host) => {
       const about = news.filter((change) => change.user_id !== host);
       if (about.length === 0) return { sent: 0, errors: [] };
-      return sendPushToUsers([host], { ...words(about), webUrl: `/games/poll?date=${date}&open=1`, tag: `drop-out:${date}` });
+      return sendPushToUsers([host], { ...words(about), webUrl: `/games/poll?date=${date}&open=1`, tag: `drop-out:${date}` }, sb);
     }),
   );
   const errors = results.flatMap((r) => r.errors);

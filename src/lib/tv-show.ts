@@ -281,16 +281,16 @@ const ukHour = (now: Date) =>
   Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 /** A photo is only decoration, so a players list that can't be read just means initials. */
-async function avatarList(): Promise<Avatars> {
+async function avatarList(groupId: string): Promise<Avatars> {
   try {
-    return (await getSharedData()).avatarMap;
+    return (await getSharedData(groupId)).avatarMap;
   } catch {
     return {};
   }
 }
 
 /** The newest live game that's running: not a test, not already saved. */
-async function liveGame(sb: SupabaseClient, now: Date): Promise<TvGame | null> {
+async function liveGame(sb: SupabaseClient, groupId: string, now: Date): Promise<TvGame | null> {
   const { data, error } = await sb
     .from("live_games")
     .select(
@@ -316,7 +316,7 @@ async function liveGame(sb: SupabaseClient, now: Date): Promise<TvGame | null> {
     const game = gameFromRow(row, {}, now);
     if (!game) continue;
     // Only fetch the players list if the row is missing someone's photo.
-    return game.players.every((p) => p.photo) ? game : gameFromRow(row, await avatarList(), now);
+    return game.players.every((p) => p.photo) ? game : gameFromRow(row, await avatarList(groupId), now);
   }
   return null;
 }
@@ -361,23 +361,23 @@ async function lastNightOn(sb: SupabaseClient, today: string, playedThrough: str
   return confirmed?.game_date === yesterday;
 }
 
-/** What every connected TV should be showing. Throws if the database can't be read. */
-export async function whatToShow(sb: SupabaseClient, now: Date): Promise<TvShow> {
-  const game = await liveGame(sb, now);
+/** What a group's connected TVs should be showing. Throws if the database can't be read. */
+export async function whatToShow(sb: SupabaseClient, groupId: string, now: Date): Promise<TvShow> {
+  const game = await liveGame(sb, groupId, now);
   if (game) return game;
 
   const saved = await justSaved(sb, now);
   if (saved) {
     const full = await fetchSavedGameOrThrow(sb, saved.id);
-    const winner = full && winnerFromGame(full, await avatarList(), now);
+    const winner = full && winnerFromGame(full, await avatarList(groupId), now);
     if (winner) return winner;
   }
 
   const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
   const forPoints = await pointsNightSavedSince(sb, ago(WINNER_FOR), ago(PLAYED_WITHIN));
-  if (forPoints) return winnerFromPoints(forPoints, await avatarList());
+  if (forPoints) return winnerFromPoints(forPoints, await avatarList(groupId));
 
-  const [data, shared] = await Promise.all([getNextGameData(), getSharedData()]);
+  const [data, shared] = await Promise.all([getNextGameData(groupId), getSharedData(groupId)]);
   if (!data) throw new Error("next game read failed");
   const today = todayUkIso(now);
   // Tonight's gone once it's been played, even before the cache has caught up.

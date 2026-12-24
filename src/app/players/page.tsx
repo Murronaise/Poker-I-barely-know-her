@@ -1,3 +1,4 @@
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import PlayersClient from "./PlayersClient";
 
@@ -7,7 +8,7 @@ import PlayersClient from "./PlayersClient";
 export const revalidate = 300;
 
 export default async function PlayersIndexPage() {
-  const { games, aliasPairs, avatarMap, directory } = await getSharedData();
+  const { games, aliasPairs, avatarMap, directory } = await getSharedData(GROUP_ONE);
   return (
     <PlayersClient
       games={games}

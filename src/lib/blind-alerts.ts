@@ -110,7 +110,7 @@ export async function checkBlindAlerts(sb: SupabaseClient, now = Date.now()): Pr
         tag: `blinds:${game.id}`,
         // Old news is worse than none: a phone that's off for a while shouldn't get it later.
         keepForSeconds: 120,
-      });
+      }, sb);
       told += sent.sent;
       errors.push(...sent.errors);
     } catch (err) {

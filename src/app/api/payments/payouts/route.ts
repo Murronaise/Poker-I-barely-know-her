@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
         body: `${ADMIN_PLAYER} paid you ${formatPounds(owed.outstandingPence)} for ${when}.${whereToLook(body?.via)}`,
         url: "/",
         webUrl: `/games/history/${encodeURIComponent(game.id)}`,
-      });
+      }, sb);
       pushed = result.sent;
       if (result.errors.length > 0) console.warn("[payments/payouts] push errors", result.errors);
     }

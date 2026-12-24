@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy, Swords, Coins, Medal } from "lucide-react";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import {
   computeLeaderboardCategories,
@@ -31,7 +32,7 @@ export default async function LeaderboardsPage({
   // Games and avatars come from the shared server cache (no database call
   // on a warm cache); see src/lib/shared-data.ts.
   // statGames = games with admin name merges applied, so a merged player is one row.
-  const { statGames: effectiveGames, pointsNights, avatarMap, taglineMap } = await getSharedData();
+  const { statGames: effectiveGames, pointsNights, avatarMap, taglineMap } = await getSharedData(GROUP_ONE);
 
   const resolvedParams = searchParams ? await searchParams : {};
 

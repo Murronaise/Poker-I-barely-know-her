@@ -15,8 +15,9 @@ let asking: string | null;
 let code: string | null;
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers(code ? { "x-poker-group": code } : {}) }));
-vi.mock("next/cache", () => ({ revalidateTag: () => {} }));
-vi.mock("@/lib/push", () => ({ sendPushToUsers: async () => ({ sent: 0, errors: [] }) }));
+vi.mock("next/cache", () => ({ revalidateTag: () => {}, unstable_cache: (load: unknown) => load }));
+const told = vi.hoisted(() => [] as string[]);
+vi.mock("@/lib/push", () => ({ sendPushToUsers: async (ids: string[]) => (told.push(...ids), { sent: ids.length, errors: [] }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: asking ? { id: asking, email: `${asking}@example.com` } : null } }) } }),
 }));
@@ -25,6 +26,9 @@ const VIEWS: Record<string, () => Row[]> = {
   group_directory: () => db.group_members.filter((m) => m.user_id).map((m) => ({ group_id: m.group_id, user_id: m.user_id, player_name: m.display_name })),
 };
 VIEWS.group_people = VIEWS.group_directory;
+VIEWS.group_push_tokens = () => [];
+VIEWS.group_web_push_subscriptions = () => db.group_members.filter((m) => m.user_id && !m.left_at).map((m) => ({ group_id: m.group_id, user_id: m.user_id }));
+VIEWS.group_notification_preferences = () => [];
 
 /** Enough of the database's web interface to run the actions against. */
 const pretend = (async (address: string, init: RequestInit = {}) => {
@@ -59,6 +63,7 @@ const night = (id: string, group: string, winner: string, loser: string) => {
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.example");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "key");
+  told.length = 0;
   vi.stubGlobal("fetch", pretend);
   vi.spyOn(console, "error").mockImplementation(() => {});
   const member = (group_id: string, user_id: string | null, display_name: string, role: string, left_at: string | null = null) => ({ id: `${group_id}-${display_name}`, group_id, user_id, display_name, role, left_at });
@@ -71,6 +76,12 @@ beforeEach(() => {
     games: [], game_players: [], game_settlements: [], deleted_games: [], app_settings: [], audit_log: [],
     game_photos: [{ id: 1, group_id: A, game_id: "river", storage_path: "river-photo.jpg", uploaded_by: "nadia" }],
   };
+  db.polls = [{ id: "river-poll", group_id: A }, { id: "hill-poll", group_id: B }];
+  db.poll_options = [{ id: "river-date", poll_id: "river-poll", group_id: A, game_date: "2999-01-04", start_time: "19:30" }, { id: "hill-date", poll_id: "hill-poll", group_id: B, game_date: "2999-01-04", start_time: "19:30" }];
+  db.rsvps = [{ id: 1, group_id: A, poll_id: "river-poll", poll_option_id: "river-date", user_id: "tom", response: "yes" }];
+  db.push_sends = []; db.night_changes = []; db.blind_alerts = [];
+  db.live_games = [{ id: "river-live", group_id: A, updated_at: new Date().toISOString(), state: { players: [], blinds: {}, timer: {} } }];
+  db.tv_screens = [{ id: "00000000-0000-4000-8000-0000000000aa", group_id: A, name: "Riverside TV", confirmed_at: "2026-12-01", forgotten_at: null }];
   night("river", A, "Tom", "Nadia");
   night("hill", B, "Tom", "Marcus");
 });
@@ -84,7 +95,18 @@ const lockInRule = async () => (await import("@/app/api/admin/auto-confirm-setti
 const photos = async (id: string) => (await import("@/app/api/games/[id]/photos/route")).GET(new NextRequest("https://site.example/api"), params(id));
 const removePhoto = async (id: string) => (await import("@/app/api/games/[id]/photos/route")).DELETE(new NextRequest("https://site.example/api?photo=1", { method: "DELETE" }), params(id));
 
-const river = () => JSON.stringify(Object.values(db).map((rows) => rows.filter((r) => r.group_id === A)));
+const lockIn = async () => (await import("@/app/api/push/game-confirmed/route")).POST(post({ optionId: "river-date" }));
+const callOff = async () => (await import("@/app/api/push/game-cancelled/route")).POST(post({ optionId: "river-date", notify: true }));
+const results = async () => (await import("@/app/api/push/game-settled/route")).POST(post({ gameId: "river" }));
+const best = async () => (await import("@/app/api/push/personal-best/route")).POST(post({ gameId: "river" }));
+const tvLink = async () => (await import("@/app/api/tv/link/route")).POST(post({ gameId: "river-live" }));
+const blinds = async () => (await import("@/app/api/live/blind-alerts/route")).POST(post({ gameId: "river-live", on: true }));
+const tvs = async () => (await import("@/app/api/tv/screens/route")).GET();
+const forget = async () => (await import("@/app/api/tv/screens/route")).DELETE(new NextRequest("https://site.example/api", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "00000000-0000-4000-8000-0000000000aa" }) }));
+const dropOuts = async () => (await import("@/app/api/admin/drop-outs/route")).GET(new NextRequest("https://site.example/api?date=2999-01-04"));
+const nudge = async () => (await import("@/app/api/push/vote-reminder/route")).POST(post({}));
+
+const river = () => JSON.stringify(Object.values(db).map((rows) => rows.filter((r) => r.group_id === A)).filter((rows) => rows.length > 0));
 
 describe("reaching into Riverside", () => {
   const actions = { "mark paid": () => markPaid("river"), "pay out": () => payOut("river"), "settle up": settle, "see photos": () => photos("river"), "remove a photo": () => removePhoto("river") };
@@ -109,6 +131,50 @@ describe("reaching into Riverside", () => {
       });
     }
   }
+});
+
+describe("reaching into Riverside with alerts, votes and TVs", () => {
+  for (const [who, user] of [["signed out", null], ["Hilltop's host", "marcus"], ["a Riverside player who hosts elsewhere", "priya"], ["someone who's left", "elin"]] as const) {
+    for (const group of [null, "riverside-code", "hilltop-code"]) {
+      it(`${who}, asking for ${group ?? "no group"}`, async () => {
+        [asking, code] = [user, group];
+        const before = river();
+        // At Hilltop they're a real host there, so these are asked for and simply can't find it.
+        for (const [name, go] of Object.entries({ lockIn, callOff, results, best, tvLink })) expect([401, 403, 404], name).toContain((await go()).status);
+        const plays = user === "priya" && group !== "hilltop-code";
+        if (!plays) expect([401, 404]).toContain((await blinds()).status);
+        const hosts = user !== null && user !== "elin" && group === "hilltop-code";
+        const [list, gone, out] = [await tvs(), await forget(), await dropOuts()];
+        if (hosts) expect([(await list.json()).tvs, JSON.stringify((await out.json()).dropOuts ?? {}).includes("tom")]).toEqual([[], false]);
+        else for (const res of [list, gone, out]) expect([401, 403, 404]).toContain(res.status);
+        expect(river()).toBe(before);
+        expect(told).toEqual([]);
+      });
+    }
+  }
+
+  it("a Hilltop reminder only reaches Hilltop", async () => {
+    [asking, code] = ["marcus", "hilltop-code"];
+    expect(await (await nudge()).json()).toMatchObject({ ok: true });
+    expect([...told].sort()).toEqual(["marcus", "priya"]);
+    expect(db.push_sends).toMatchObject([{ group_id: B, kind: "vote-reminder" }]);
+  });
+
+  it("a player can follow the blinds at their own table", async () => {
+    [asking, code] = ["priya", null];
+    expect((await blinds()).status).not.toBe(403);
+  });
+
+  it("a one-tap answer counts in the night's own group, and only for someone in it", async () => {
+    const { createRsvpActionToken } = await import("@/lib/rsvp-action-token");
+    const { POST } = await import("@/app/api/rsvp/quick/route");
+    const answer = (user: string, nights: string[]) => POST(post({ token: createRsvpActionToken(user, nights, "2999-01-04"), response: "no" }));
+    db.rsvps = [];
+    expect((await answer("marcus", ["hill-date"])).status).toBe(200);
+    expect(db.rsvps).toMatchObject([{ group_id: B, user_id: "marcus" }]);
+    for (const [user, nights] of [["marcus", ["river-date"]], ["elin", ["river-date"]], ["priya", ["river-date", "hill-date"]]] as const) expect((await answer(user, [...nights])).status).toBe(410);
+    expect(db.rsvps).toHaveLength(1);
+  });
 });
 
 describe("the right people still can", () => {

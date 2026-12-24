@@ -18,7 +18,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { groupOfAnswerLink } from "@/lib/groups/who";
 import { noteChanges } from "@/lib/night-changes";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
 import { whoWillBeTold } from "@/lib/rsvp-client";
@@ -53,12 +53,15 @@ export async function POST(req: NextRequest) {
   }
   const { u: userId, o: optionIds } = verified.claims;
 
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
+  let theirs: Awaited<ReturnType<typeof groupOfAnswerLink>>;
   try {
-    sb = createSupabaseServiceClient();
+    theirs = await groupOfAnswerLink(userId, optionIds);
   } catch (err) {
-    return fail(500, err instanceof Error ? err.message : String(err));
+    console.error("[rsvp/quick] couldn't check the link", err);
+    return fail(503, "couldn't check that link, try again");
   }
+  if (!theirs) return fail(410, "that link doesn't work any more");
+  const { sb } = theirs;
 
   const { data: optionRows, error: optionsErr } = await sb
     .from("poll_options")

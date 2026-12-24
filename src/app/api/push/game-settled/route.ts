@@ -20,9 +20,7 @@
 // (409 when the game isn't fully settled yet).
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { fetchEffectiveGamesOrThrow, compareGamesNewestFirst } from "@/lib/game-store";
 import { fetchAliasMapOrThrow } from "@/lib/aliases-db";
 import { applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
@@ -49,23 +47,14 @@ function fail(status: number, error: string, extra?: Record<string, unknown>) {
 
 export async function POST(req: NextRequest) {
   // ---- Auth --------------------------------------------------------------------
-  const userClient = await createSupabaseServerClient();
-  const { data: authData } = await userClient.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(userClient, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
 
   // ---- Input -------------------------------------------------------------------
   const body = (await req.json().catch(() => null)) as { gameId?: unknown } | null;
   const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
   if (!gameId || gameId.length > 100) return fail(400, "gameId is required");
-
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    return fail(500, err instanceof Error ? err.message : String(err));
-  }
 
   // ---- Load the game (DB copy first, like the history page) ---------------------
   let game: HistoricalGame | null | undefined;
@@ -113,7 +102,7 @@ export async function POST(req: NextRequest) {
   const alreadyMessaged = new Set<string>();
   for (const p of game.players) {
     const ids = (userIdsByName.get(p.name.toLowerCase()) ?? []).filter(
-      (id) => id !== user.id && !alreadyMessaged.has(id),
+      (id) => id !== who.userId && !alreadyMessaged.has(id),
     );
     if (ids.length === 0) {
       if ((userIdsByName.get(p.name.toLowerCase()) ?? []).length === 0) unmatched.push(p.name);
@@ -150,7 +139,7 @@ export async function POST(req: NextRequest) {
         url: "/",
         webUrl,
         type: "results",
-      }),
+      }, sb),
     ),
   );
   const sent = results.reduce((n, r) => n + r.sent, 0);
@@ -202,7 +191,7 @@ export async function POST(req: NextRequest) {
                 url: "/",
                 webUrl,
                 type: "results",
-              }),
+              }, sb),
             ];
           }),
         );

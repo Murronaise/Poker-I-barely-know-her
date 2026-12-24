@@ -17,6 +17,7 @@ import { ADMIN_PLAYER } from "@/lib/local-store";
 import { formatMoneyPence } from "@/lib/money";
 import { SITE_URL } from "@/lib/og";
 import { getHandlesFor, loadPaymentHandlesForPlayers } from "@/lib/payment-links";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { whoOwes } from "@/lib/who-owes";
@@ -30,7 +31,7 @@ export default async function OwedPage() {
   if (!(await isAdminDb(sb, user?.email))) redirect(user ? "/" : "/login?message=login-required&next=/admin/owed");
 
   const [avatarMap, games, settlements, hostHandles, aliases] = await Promise.all([
-    getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
+    getSharedData(GROUP_ONE).then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
     loadPaymentHandlesForPlayers(sb, [ADMIN_PLAYER]),

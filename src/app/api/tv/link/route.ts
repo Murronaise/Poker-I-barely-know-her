@@ -5,8 +5,7 @@
 // its own origin. Admin-only, like the other host routes.
 
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { createTvToken } from "@/lib/tv-token";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +15,17 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(sb, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
 
   const body = (await req.json().catch(() => null)) as { gameId?: unknown } | null;
   const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
   if (!/^[0-9a-zA-Z_-]{1,64}$/.test(gameId)) return fail(400, "gameId is required");
+
+  // The link works for anyone who has it, so it's only made for this group's own table.
+  const { data: table, error } = await who.sb.from("live_games").select("id").eq("id", gameId).maybeSingle();
+  if (error) return fail(503, "Couldn't check that table. Try again.");
+  if (!table) return fail(404, "That table isn't running.");
 
   let token: string;
   try {

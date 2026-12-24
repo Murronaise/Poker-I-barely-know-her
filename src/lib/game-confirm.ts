@@ -23,7 +23,7 @@
 //
 // `dryRun` reads everything but writes nothing and sends nothing.
 //
-// Pass a service-role client (createSupabaseServiceClient).
+// Pass a service-role client (a group's: src/lib/groups/service.ts).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { namesPreview } from "@/lib/names";
@@ -200,7 +200,7 @@ export async function confirmDate(
           url: "/",
           webUrl,
           type: "game-confirmed",
-        })
+        }, sb)
       : Promise.resolve(empty),
     otherRecipients.length > 0
       ? sendPushToUsers(otherRecipients, {
@@ -210,7 +210,7 @@ export async function confirmDate(
           webUrl,
           type: "game-confirmed",
           rsvp: { optionIds: [optionId], lastDate: date },
-        })
+        }, sb)
       : Promise.resolve(empty),
   ]);
   errors.push(...yesResult.errors, ...othersResult.errors);
@@ -388,7 +388,7 @@ export async function cancelDate(
             url: "/",
             webUrl: `/games/poll?date=${date}`,
             type: "game-confirmed",
-          })
+          }, sb)
         : { sent: 0, errors: [] };
     errors.push(...result.errors);
     notified = { recipients: recipients.length, sent: result.sent };

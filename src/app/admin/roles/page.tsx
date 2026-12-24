@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAdminDb } from "@/lib/auth";
 import { unusedLogins } from "@/lib/unused-logins";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import AdminRolesList, { type RoleRow } from "@/components/admin/AdminRolesList";
@@ -21,7 +22,7 @@ export default async function AdminRolesPage() {
   const [{ data, error }, unused, { avatarMap }] = await Promise.all([
     sb.from("user_directory").select("user_id, player_name, is_admin, created_at"),
     unusedLogins(createSupabaseServiceClient()),
-    getSharedData(),
+    getSharedData(GROUP_ONE),
   ]);
 
   const rows: RoleRow[] = (data ?? []).map((r: { user_id: string; player_name: string; is_admin: boolean | null; created_at: string | null }) => ({

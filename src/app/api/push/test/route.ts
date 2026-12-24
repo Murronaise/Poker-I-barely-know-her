@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendPushToUsers } from "@/lib/push";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
     body: "You'll get a heads-up before each game weekend.",
     url: "/",
     webUrl: "/account",
-  });
+  }, createSupabaseServiceClient());
 
   if (result.sent === 0) {
     if (result.errors.length > 0) {

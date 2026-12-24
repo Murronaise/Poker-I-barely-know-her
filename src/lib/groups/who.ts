@@ -52,6 +52,22 @@ export async function wantedGroup(): Promise<Group | null> {
   return data as Group | null;
 }
 
+/**
+ * For a link that lets someone answer without logging in: the group those
+ * nights belong to, if it's just the one and they're still in it.
+ */
+export async function groupOfAnswerLink(userId: string, optionIds: string[]): Promise<{ groupId: string; sb: SupabaseClient } | null> {
+  const { data, error } = await createSupabaseServiceClient().from("poll_options").select("group_id").in("id", optionIds);
+  if (error) throw error;
+  const groups = new Set((data as { group_id: string }[]).map((o) => o.group_id));
+  if (groups.size !== 1) return null;
+  const [groupId] = groups;
+  const sb = createGroupClient(groupId);
+  const { data: member, error: failed } = await sb.from("group_members").select("id").eq("user_id", userId).is("left_at", null).maybeSingle();
+  if (failed) throw failed;
+  return member ? { groupId, sb } : null;
+}
+
 export async function requireMember(signedOut = "Log in first."): Promise<Who | Refused> {
   const mine = await createSupabaseServerClient();
   const { data } = await mine.auth.getUser();

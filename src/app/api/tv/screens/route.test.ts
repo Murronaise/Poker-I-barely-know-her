@@ -4,8 +4,11 @@ import { dealTv } from "@/lib/tv-screens";
 import { fakeTvDb } from "@/lib/tv-screens.fake";
 
 const { getUser, isAdminDb, service, whatToShow } = vi.hoisted(() => ({ getUser: vi.fn(), isAdminDb: vi.fn(), service: vi.fn(), whatToShow: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser } }) }));
-vi.mock("@/lib/auth", () => ({ isAdminDb }));
+vi.mock("@/lib/groups/who", async () => {
+  const { NextResponse } = await import("next/server");
+  const no = (status: number, error: string) => ({ no: NextResponse.json({ ok: false, error }, { status }) });
+  return { requireHost: async (words: string) => ((await getUser()).data.user === null ? no(401, "Log in first.") : (await isAdminDb()) ? { sb: service(), userId: "host", group: { id: "a", name: "A" } } : no(403, words)) };
+});
 vi.mock("@/lib/supabase/service", () => ({ createSupabaseServiceClient: service }));
 vi.mock("@/lib/tv-show", () => ({ whatToShow }));
 

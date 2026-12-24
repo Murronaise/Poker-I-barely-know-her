@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import AwardsNight from "@/components/AwardsNight";
@@ -42,7 +43,7 @@ export default async function QuarterWrapPage({
   // recap). This route is strictly a closing summary.
   if (!isSeasonFinished(season, now)) notFound();
 
-  const { statGames: allGames, avatarMap } = await getSharedData();
+  const { statGames: allGames, avatarMap } = await getSharedData(GROUP_ONE);
   const seasonGames = gamesInSeason(allGames, season);
   if (seasonGames.length === 0) notFound();
 

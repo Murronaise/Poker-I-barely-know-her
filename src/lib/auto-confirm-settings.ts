@@ -95,7 +95,7 @@ export async function saveAutoConfirmSettings(
 ): Promise<string | null> {
   const { error } = await sb.from("app_settings").upsert(
     { key: AUTO_CONFIRM_SETTINGS_KEY, value: settings, updated_at: new Date().toISOString() },
-    { onConflict: "key" },
+    { onConflict: "group_id,key" },
   );
   return error ? error.message : null;
 }

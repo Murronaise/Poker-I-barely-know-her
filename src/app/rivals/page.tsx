@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import {
   computeHeadToHead,
@@ -37,7 +38,7 @@ export default async function RivalsPage({
   searchParams: Search;
 }) {
   // Public data only: read from the shared server cache, no database call.
-  const { statGames: games, avatarMap } = await getSharedData();
+  const { statGames: games, avatarMap } = await getSharedData(GROUP_ONE);
   const params = await searchParams;
 
   const players = listRivalPlayers(games);

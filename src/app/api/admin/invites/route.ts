@@ -7,6 +7,7 @@ import { inviteMessage } from "@/lib/invite-words";
 import { createInvite } from "@/lib/invites";
 import { SITE_URL } from "@/lib/og";
 import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
 
   try {
     // Use the name their results are under, so their nights match up.
-    const { statGames, aliasPairs } = await getSharedData();
+    const { statGames, aliasPairs } = await getSharedData(GROUP_ONE);
     const known = canonicalisePlayerName(asked, aliasMapFromPairs(aliasPairs));
     const nights = nightsPlayed(statGames, known);
     const playerName = nights.at(-1)?.name ?? known;

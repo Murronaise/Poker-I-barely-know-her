@@ -5,7 +5,7 @@
 //   * "who can we reach?" (phone-app tokens + website subscriptions)
 //   * small formatters for notification copy
 //
-// Pass a service-role client (createSupabaseServiceClient): push_sends,
+// Pass a service-role client (a group's: src/lib/groups/service.ts): push_sends,
 // push_tokens and web_push_subscriptions are not writable/readable by
 // regular users. Never import this from a client component.
 //

@@ -105,7 +105,7 @@ export async function sendGameDayReminders(now: Date = new Date()): Promise<Game
           webUrl,
           type: "game-day",
           ...(withButtons ? buttons : {}),
-        });
+        }, sb);
 
   // sendPushToUsers is meant never to throw, but if it does after the claim
   // above, the reminder must not be lost for the day: release and report.

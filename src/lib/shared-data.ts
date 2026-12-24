@@ -14,21 +14,18 @@
 // deleted / settled game shows straight away. SAFETY_REVALIDATE_SECONDS is a
 // backstop for changes made outside the app (e.g. in the Supabase dashboard).
 //
-// Personal data (who is signed in, admin status, RSVPs) is never read here:
-// this uses the anonymous key with no cookies, so it only ever sees what RLS
-// shows to everyone. The one thing it asks the server for is which logins have
-// never been used, to leave them out of `directory`.
+// Personal data (who is signed in, admin status, RSVPs) is never read here. It
+// reads one group's things with that group's client, so whoever calls it must
+// have checked the visitor is allowed to see that group.
 
 import { unstable_cache } from "next/cache";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame } from "./historical-games";
 import { fetchSavedGamesOrThrow } from "./games-db";
 import { getEffectiveHistoricalGamesWith } from "./game-store";
 import { SHARED_DATA_TAG } from "./shared-data-tag";
 import { aliasMapFromRows, applyAliasesToGames, applyAliasesToPointsNights } from "./player-aliases";
 import { taglineMapFromRows } from "./player-tagline";
-import { createSupabaseServiceClient } from "./supabase/service";
-import { unusedLogins } from "./unused-logins";
+import { createGroupClient, loginsNeverUsed } from "./groups/service";
 import { readAll } from "./read-all";
 import type { PointsNight } from "./points-night";
 import { fetchPointsNights } from "./points-nights-db";
@@ -74,26 +71,18 @@ export type SharedData = {
   allPlayerNames: string[];
 };
 
-export function anonClient(): SupabaseClient {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-}
-
 /** Never fails: a build without the server key just counts every login as used. */
 async function neverUsed(): Promise<ReadonlySet<string>> {
   try {
-    return await unusedLogins(createSupabaseServiceClient());
+    return await loginsNeverUsed();
   } catch {
     return new Set();
   }
 }
 
 // Throws on any read error so a failed read is never cached.
-async function loadSharedData(): Promise<SharedData> {
-  const sb = anonClient();
+async function loadSharedData(groupId: string): Promise<SharedData> {
+  const sb = createGroupClient(groupId);
   const [saved, deleted, players, directory, settlements, aliasRows, taglines, unused, pointsNights] = await Promise.all([
     fetchSavedGamesOrThrow(sb),
     sb.from("deleted_games").select("game_id"),
@@ -172,8 +161,9 @@ async function loadSharedData(): Promise<SharedData> {
 }
 
 // Bump the key whenever SharedData changes shape, so an entry cached in the old
-// one is never served (v5: points nights).
-const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v5"], {
+// one is never served (v6: one per group;
+// the group's id is part of the key because it's passed in).
+const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v6"], {
   tags: [SHARED_DATA_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });
@@ -188,9 +178,9 @@ const getCachedSharedData = unstable_cache(loadSharedData, ["shared-data-v5"], {
  * route's error boundary (src/app/error.tsx) shows "Couldn't load, tap to
  * retry".
  */
-export async function getSharedData(): Promise<SharedData> {
+export async function getSharedData(groupId: string): Promise<SharedData> {
   try {
-    return await getCachedSharedData();
+    return await getCachedSharedData(groupId);
   } catch (err) {
     console.error("[shared-data] database read failed:", err);
     throw new Error("Couldn't load the latest games from the database.");

@@ -182,7 +182,7 @@ export async function POST(req: NextRequest) {
             : `Your ${formatPounds(plan.grossPence)} winnings cancel out what you owed from ${owedOn}. Nothing to pay either way.`,
         url: "/",
         webUrl: "/",
-      });
+      }, sb);
       pushed = result.sent;
     }
   } catch (err) {

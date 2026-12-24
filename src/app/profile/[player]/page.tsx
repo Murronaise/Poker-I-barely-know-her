@@ -1,3 +1,4 @@
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { playerNameFromSlug } from "@/lib/og-data";
 import { pointsRecord } from "@/lib/points-night";
@@ -19,7 +20,7 @@ export default async function ProfilePage({
   const { player } = await params;
 
   const { games, aliasPairs, avatarMap, taglineMap, taglinesAvailable, directory, settlements, allPlayerNames, pointsNights } =
-    await getSharedData();
+    await getSharedData(GROUP_ONE);
 
   // Find the real stored name whose profileSlug() matches this URL slug
   // (e.g. "jo-jo" -> "Jo-Jo", "dj" -> "DJ") instead of guessing it by

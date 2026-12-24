@@ -85,6 +85,14 @@ describe("the wall between groups", () => {
     expect((await sb.rpc("save_game")).error?.code).toBe(WALL_CODE);
   });
 
+  it("tells a function which group it's for, and won't be told otherwise", async () => {
+    const { sent, sb } = client();
+    await sb.rpc("note_night_change", { p_option_id: "o" });
+    expect(sent[0].body).toEqual({ p_option_id: "o", p_group: B });
+    expect(() => keepToGroup(B, at("rpc/note_night_change"), "POST", JSON.stringify({ p_group: A }))).toThrow("another group");
+    expect(() => keepToGroup(B, at("rpc/note_night_change?p_option_id=o"), "GET")).toThrow();
+  });
+
   it("only sees its own group's details", () => {
     expect(new URL(keepToGroup(B, at("groups?select=name"), "GET").url).searchParams.get("id")).toBe(`eq.${B}`);
     expect(() => keepToGroup(B, at("groups"), "POST", "{}")).toThrow();

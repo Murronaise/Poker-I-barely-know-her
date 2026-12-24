@@ -153,6 +153,7 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
       expect.objectContaining({
         rsvp: { optionIds: ["opt-dec31", "opt-jan1"], lastDate: "2028-01-01" },
       }),
+      expect.anything(),
     );
   });
 
@@ -174,6 +175,7 @@ describe("sendGameWeekendReminders: New Year boundary", () => {
         body: "Thu 31 Dec – Sun 3 Jan. 1 in so far. Tap to pick your days.",
         rsvp: { optionIds: ["sun", "eve"], lastDate: "2027-01-03" },
       }),
+      expect.anything(),
     );
   });
 

@@ -171,6 +171,7 @@ describe("confirmDate", () => {
         body: expect.stringContaining("Ann and Bob"),
         type: "game-confirmed",
       }),
+      expect.anything(),
     );
     // Second call: everyone else reachable, with the rsvp quick-action buttons.
     expect(mockedSend).toHaveBeenNthCalledWith(
@@ -180,6 +181,7 @@ describe("confirmDate", () => {
         title: "Game on, are you in?",
         rsvp: { optionIds: ["o1"], lastDate: FUTURE_DATE },
       }),
+      expect.anything(),
     );
   });
 });

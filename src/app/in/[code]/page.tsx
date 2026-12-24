@@ -3,6 +3,7 @@ import InviteFlow from "@/components/invite/InviteFlow";
 import InviteMessage from "@/components/invite/InviteMessage";
 import { deadInvite } from "@/lib/invite-words";
 import { lookAtInvite } from "@/lib/invite-page-data";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildWelcomeStory, houseFacts } from "@/lib/welcome-story";
@@ -41,7 +42,7 @@ async function whoIsHere(): Promise<string | null> {
 
 export default async function InvitePage({ params }: Props) {
   const { code } = await params;
-  const [invite, me, { statGames, avatarMap }] = await Promise.all([lookAtInvite(code), whoIsHere(), getSharedData()]);
+  const [invite, me, { statGames, avatarMap }] = await Promise.all([lookAtInvite(code), whoIsHere(), getSharedData(GROUP_ONE)]);
   const theirs = !!me && invite?.name.toLowerCase() === me.toLowerCase();
 
   if (me && !(theirs && invite?.state === "used")) {

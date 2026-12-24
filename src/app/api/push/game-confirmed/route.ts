@@ -20,9 +20,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { NEXT_GAME_TAG } from "@/lib/shared-data-tag";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { isAdminDb } from "@/lib/auth";
+import { requireHost } from "@/lib/groups/who";
 import { confirmDate } from "@/lib/game-confirm";
 
 export const dynamic = "force-dynamic";
@@ -33,25 +31,16 @@ function fail(status: number, error: string) {
 
 export async function POST(req: NextRequest) {
   // ---- Auth --------------------------------------------------------------------
-  const userClient = await createSupabaseServerClient();
-  const { data: authData } = await userClient.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
-  if (!(await isAdminDb(userClient, user.email))) return fail(403, "admin only");
+  const who = await requireHost();
+  if (who.no) return who.no;
+  const { sb } = who;
 
   // ---- Input -------------------------------------------------------------------
   const body = (await req.json().catch(() => null)) as { optionId?: unknown } | null;
   const optionId = typeof body?.optionId === "string" ? body.optionId.trim() : "";
   if (!optionId || optionId.length > 100) return fail(400, "optionId is required");
 
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    return fail(500, err instanceof Error ? err.message : String(err));
-  }
-
-  const result = await confirmDate(sb, optionId, { actorUserId: user.id });
+  const result = await confirmDate(sb, optionId, { actorUserId: who.userId });
   if (!result.ok) return fail(result.status, result.error);
   revalidateTag(NEXT_GAME_TAG, { expire: 0 });
   return NextResponse.json(result);

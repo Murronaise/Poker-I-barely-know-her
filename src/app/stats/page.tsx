@@ -1,4 +1,5 @@
 import StatsClient from "./StatsClient";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 
 // Built on the server from the shared cache (src/lib/shared-data.ts), so the
@@ -7,6 +8,6 @@ import { getSharedData } from "@/lib/shared-data";
 export const revalidate = 300;
 
 export default async function StatsPage() {
-  const { games, aliasPairs } = await getSharedData();
+  const { games, aliasPairs } = await getSharedData(GROUP_ONE);
   return <StatsClient initialGames={games} aliasPairs={aliasPairs} />;
 }

@@ -6,6 +6,8 @@
 // SERVER ONLY, like ../supabase/service.ts.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseServiceClient } from "../supabase/service";
+import { unusedLogins } from "../unused-logins";
 import { groupFetch } from "./wall";
 
 /** Toby's group: the one that was here before there were groups. */
@@ -20,3 +22,6 @@ export function createGroupClient(groupId: string): SupabaseClient {
     global: { fetch: groupFetch(groupId) },
   });
 }
+
+/** Logins nobody's ever got into, in any group. Only their ids, so there's nothing to give away. */
+export const loginsNeverUsed = async () => unusedLogins(createSupabaseServiceClient());

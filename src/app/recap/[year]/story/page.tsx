@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RecapStoryPlayer from "@/components/recap-story/RecapStoryPlayer";
 import { buildRecapStory } from "@/lib/recap-story";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 
 // Public data from the shared cache, same as the full recap page.
@@ -20,7 +21,7 @@ export default async function RecapStoryPage({ params }: Props) {
   const year = /^\d{4}$/.test(yearParam) ? Number(yearParam) : NaN;
   if (!(year >= 2000 && year <= 2100)) notFound();
 
-  const { statGames, pointsNights, avatarMap } = await getSharedData();
+  const { statGames, pointsNights, avatarMap } = await getSharedData(GROUP_ONE);
   const story = buildRecapStory(statGames, year, new Date(), pointsNights);
   if (!story) notFound();
 

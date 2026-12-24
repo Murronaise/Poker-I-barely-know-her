@@ -15,6 +15,7 @@ import type { NettingDebt } from "@/lib/payout-netting";
 import { ADMIN_PLAYER, FOOD_PAYER } from "@/lib/local-store";
 import { EMPTY_PAYMENT_HANDLES, type PaymentHandles } from "@/lib/payment-links";
 import { formatGameDate } from "@/lib/format";
+import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
 import PayoutsBoard, { type PayoutItem } from "@/components/PayoutsBoard";
@@ -32,7 +33,7 @@ export default async function PayoutsPage({
 
   const { game: gameParam } = await searchParams;
   const [avatarMap, allGames, settlements] = await Promise.all([
-    getSharedData().then((d) => d.avatarMap, () => ({}) as Record<string, string>),
+    getSharedData(GROUP_ONE).then((d) => d.avatarMap, () => ({}) as Record<string, string>),
     fetchEffectiveGamesOrThrow(sb, true),
     loadAllSettlements(sb, { throwOnError: true }),
   ]);

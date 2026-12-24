@@ -4,7 +4,7 @@
 // component.
 //
 // Env vars:
-//   * SUPABASE_SERVICE_ROLE_KEY — required (via createSupabaseServiceClient)
+//   * SUPABASE_SERVICE_ROLE_KEY — required (it needs a service-role client passed in)
 //   * EXPO_ACCESS_TOKEN         — optional; only needed if "Enhanced push
 //                                 security" is turned on for the Expo project.
 //
@@ -16,7 +16,7 @@
 //     or the token is stale, so that token is deleted from push_tokens.
 //   * Never throws: every failure is collected into `errors`.
 
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendWebPushToUsers } from "@/lib/web-push";
 import { optedOutUserIds } from "@/lib/notification-prefs";
 import { reachablePushUserIds } from "@/lib/push-sends";
@@ -186,22 +186,24 @@ async function postChunk(
 
 /**
  * Send a notification to every registered device of the given users, or of
- * everyone when `userIds === 'all'`.
+ * everyone when `userIds === 'all'`. `sb` decides who can be reached: with a
+ * group's client (src/lib/groups/service.ts) that's only its own members, "all" included.
  */
 export async function sendPushToUsers(
   userIds: string[] | "all",
   message: PushMessage,
+  sb: SupabaseClient,
 ): Promise<PushResult> {
   if (message.type) {
-    const filtered = await applyPreferences(userIds, message.type);
+    const filtered = await applyPreferences(userIds, message.type, sb);
     if ("errors" in filtered) return filtered;
     userIds = filtered.userIds;
     if (userIds.length === 0) return { sent: 0, errors: [] };
   }
   // Phone app (Expo) and website (Web Push) subscribers, in parallel.
   const [expo, web] = await Promise.all([
-    sendExpoPush(userIds, message),
-    sendWebPushToUsers(userIds, message),
+    sendExpoPush(userIds, message, sb),
+    sendWebPushToUsers(userIds, message, sb),
   ]);
   return { sent: expo.sent + web.sent, errors: [...expo.errors, ...web.errors] };
 }
@@ -213,13 +215,8 @@ export async function sendPushToUsers(
 async function applyPreferences(
   userIds: string[] | "all",
   type: NotificationType,
+  sb: SupabaseClient,
 ): Promise<{ userIds: string[] } | PushResult> {
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    return { sent: 0, errors: [`push: ${errorMessage(err)}`] };
-  }
   let ids: string[];
   if (userIds === "all") {
     try {
@@ -240,18 +237,11 @@ async function applyPreferences(
 async function sendExpoPush(
   userIds: string[] | "all",
   message: PushMessage,
+  sb: SupabaseClient,
 ): Promise<PushResult> {
   const result: PushResult = { sent: 0, errors: [] };
 
   if (userIds !== "all" && userIds.length === 0) return result;
-
-  let sb: ReturnType<typeof createSupabaseServiceClient>;
-  try {
-    sb = createSupabaseServiceClient();
-  } catch (err) {
-    result.errors.push(`push: ${errorMessage(err)}`);
-    return result;
-  }
 
   // ---- Load tokens ---------------------------------------------------------
   let tokens: string[] = [];

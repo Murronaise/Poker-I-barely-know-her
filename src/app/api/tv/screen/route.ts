@@ -6,6 +6,7 @@
 //       same five (api/tv/screens).
 
 import { NextRequest, NextResponse } from "next/server";
+import { createGroupClient } from "@/lib/groups/service";
 import { SITE_URL } from "@/lib/og";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { cardsOf, clothOf, startingLook } from "@/lib/table-looks";
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
     const tv = await lookUpTv(sb, key, now);
     if (tv.state === "neither") return reply({ show: "deal" });
     if (tv.state === "waiting") return reply(codeAnswer(req, tv.code, tv.expiresAt, now));
-    return reply(await whatToShow(sb, now));
+    return reply(await whatToShow(createGroupClient(tv.groupId), tv.groupId, now));
   } catch (err) {
     console.error("[tv/screen] couldn't say what to show", err);
     return reply({ error: FAILED }, 503);

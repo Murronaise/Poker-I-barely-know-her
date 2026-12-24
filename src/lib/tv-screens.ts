@@ -82,6 +82,7 @@ export function tvName(userAgent: string | null): string {
 }
 
 type KeyRow = {
+  group_id: string | null;
   id: string;
   code: string;
   code_expires_at: string;
@@ -91,7 +92,7 @@ type KeyRow = {
 };
 
 async function rowForKey(sb: SupabaseClient, keyHash: string): Promise<KeyRow | null> {
-  const { data, error } = await sb.from(TABLE).select("id, code, code_expires_at, confirmed_at, forgotten_at, last_seen_at").eq("key_hash", keyHash).maybeSingle();
+  const { data, error } = await sb.from(TABLE).select("id, group_id, code, code_expires_at, confirmed_at, forgotten_at, last_seen_at").eq("key_hash", keyHash).maybeSingle();
   if (error) throw new TvDbError("reading the TV", error);
   return data as KeyRow | null;
 }
@@ -147,6 +148,7 @@ export async function dealTv(
     const cleared = await sb.from(TABLE).delete().eq("code", code).is("confirmed_at", null).lte("code_expires_at", at);
     if (cleared.error) throw new TvDbError("clearing old cards", cleared.error);
     const { error } = await sb.from(TABLE).insert({
+      group_id: null, // nobody's until a host connects it
       key_hash: keyHash, code, code_expires_at: expiresAt, address_hash: addressHash, name: tvName(userAgent), created_at: at,
     });
     if (!error) {
@@ -165,18 +167,18 @@ export async function dealTv(
   return { ok: false, status: 503, error: "Couldn't deal. Trying again." };
 }
 
-export type TvState = { state: "waiting"; code: string; expiresAt: string } | { state: "connected" } | { state: "neither" };
+export type TvState = { state: "waiting"; code: string; expiresAt: string } | { state: "connected"; groupId: string } | { state: "neither" };
 
 /** What a TV's key is good for, noting that it's still there. */
 export async function lookUpTv(sb: SupabaseClient, key: string, now: Date): Promise<TvState> {
   const row = await rowForKey(sb, hashTvKey(key));
-  if (!row || row.forgotten_at || (!row.confirmed_at && !isWaiting(row, now))) return { state: "neither" };
+  if (!row || row.forgotten_at || (row.confirmed_at && !row.group_id) || (!row.confirmed_at && !isWaiting(row, now))) return { state: "neither" };
   if (!row.last_seen_at || now.getTime() - Date.parse(row.last_seen_at) >= SEEN_EVERY_MS) {
     const { error } = await sb.from(TABLE).update({ last_seen_at: now.toISOString() }).eq("id", row.id);
     // Only the "On now" in the host's list would be out, so the TV carries on.
     if (error) console.error("[tv] couldn't note a TV", error.message);
   }
-  return row.confirmed_at ? { state: "connected" } : { state: "waiting", code: row.code, expiresAt: row.code_expires_at };
+  return row.confirmed_at && row.group_id ? { state: "connected", groupId: row.group_id } : { state: "waiting", code: row.code, expiresAt: row.code_expires_at };
 }
 
 type ScreenRow = { id: string; name: string; last_seen_at: string | null; confirmed_at: string };
@@ -193,9 +195,9 @@ function hostTv(row: ScreenRow, now: Date): HostTv {
  * Connect whichever TV is holding these five. The update only matches cards
  * still waiting and in date, so two taps at once can't both win. Null = no TV.
  */
-export async function connectTv(sb: SupabaseClient, { code, userId, now }: { code: string; userId: string; now: Date }): Promise<HostTv | null> {
+export async function connectTv(sb: SupabaseClient, { code, groupId, userId, now }: { code: string; groupId: string; userId: string; now: Date }): Promise<HostTv | null> {
   const at = now.toISOString();
-  const { data, error } = await sb.from(TABLE).update({ confirmed_by: userId, confirmed_at: at, address_hash: null })
+  const { data, error } = await sb.from(TABLE).update({ group_id: groupId, confirmed_by: userId, confirmed_at: at, address_hash: null })
     .eq("code", code).is("confirmed_at", null).is("forgotten_at", null).gt("code_expires_at", at).select(SCREEN).maybeSingle();
   if (error) throw new TvDbError("connecting", error);
   return data ? hostTv(data as ScreenRow, now) : null;

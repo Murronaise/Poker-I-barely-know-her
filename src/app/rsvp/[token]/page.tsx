@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, History, Spade } from "lucide-react";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { groupOfAnswerLink } from "@/lib/groups/who";
 import { todayIsoLondon, formatStartTime } from "@/lib/push-sends";
 import RsvpButtons, { NightRsvp } from "./RsvpButtons";
 
@@ -54,12 +55,13 @@ export default async function RsvpTokenPage({
     return <ExpiredCard />;
   }
 
-  const { o: optionIds } = verified.claims;
+  const { u: userId, o: optionIds } = verified.claims;
 
   let options: OptionRow[] = [];
+  let sb: SupabaseClient | null = null;
   try {
-    const sb = createSupabaseServiceClient();
-    const { data, error } = await sb
+    sb = (await groupOfAnswerLink(userId, optionIds))?.sb ?? null;
+    const { data, error } = !sb ? { data: null, error: null } : await sb
       .from("poll_options")
       .select("id, game_date, start_time, label")
       .in("id", optionIds);
@@ -69,6 +71,8 @@ export default async function RsvpTokenPage({
     console.warn(`[rsvp] options lookup failed: ${err instanceof Error ? err.message : String(err)}`);
     return <ExpiredCard />;
   }
+
+  if (!sb) return <ExpiredCard />;
 
   // Same staleness check /api/rsvp/quick itself applies when the buttons are
   // actually pressed — a cheap recheck so a link that's gone stale since it
@@ -88,7 +92,6 @@ export default async function RsvpTokenPage({
   // "X already in" for the question state — read-only, best-effort, per night.
   let inByDate: Map<string, number> | null = null;
   try {
-    const sb = createSupabaseServiceClient();
     const { data: yesRows, error } = await sb
       .from("rsvps")
       .select("user_id, poll_option_id")

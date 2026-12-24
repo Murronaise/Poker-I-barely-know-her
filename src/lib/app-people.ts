@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unusedInvites, type InviteRow } from "./invites";
 import { aliasMapFromPairs, canonicalisePlayerName } from "./player-aliases";
+import { GROUP_ONE } from "./groups/service";
 import { getSharedData } from "./shared-data";
 import { unusedLogins } from "./unused-logins";
 import { nightsPlayed } from "./welcome-story";
@@ -28,7 +29,7 @@ export type AppPerson = {
 /** Everyone on the roster, in the results, with a login or sent a link, under one spelling each. */
 export async function loadAppPeople(sb: SupabaseClient, service: SupabaseClient): Promise<AppPerson[]> {
   const [{ statGames, avatarMap, aliasPairs, allPlayerNames }, directory, links, unused] = await Promise.all([
-    getSharedData(),
+    getSharedData(GROUP_ONE),
     sb.from("user_directory").select("user_id, player_name, is_admin"),
     unusedInvites(service),
     unusedLogins(service),

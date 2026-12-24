@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
         body,
         url: "/admin",
         webUrl: "/admin/feedback",
-      });
+      }, svc ?? createSupabaseServiceClient());
       if (result.sent === 0 && result.errors.length > 0) {
         console.error("[feedback] push failed", result.errors);
       }
