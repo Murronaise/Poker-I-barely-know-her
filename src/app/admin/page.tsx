@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   Banknote,
+  HandCoins,
   BarChart3,
   CalendarCheck,
   ChevronRight,
@@ -61,6 +62,13 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "Start New Game",
         blurb: "Pick players, buy-in and blinds, then open the live table.",
         icon: Plus,
+        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+      },
+      {
+        href: "/admin/owed",
+        title: "Who Owes You",
+        blurb: "Everyone who owes you, with one tap when they've paid.",
+        icon: HandCoins,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
       },
       {

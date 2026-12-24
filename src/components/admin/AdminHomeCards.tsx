@@ -130,7 +130,7 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
   if (!m) return <CardError title="Money" icon={Banknote} tone={tone} />;
   const { owedToYou, youOwe, owedCount, oweCount } = m;
   return (
-    <CardShell title="Money" icon={Banknote} tone={tone} href="/admin/payouts" linkLabel="Payouts">
+    <CardShell title="Money" icon={Banknote} tone={tone} href={owedToYou > 0 ? "/admin/owed" : "/admin/payouts"} linkLabel={owedToYou > 0 ? "Who owes you" : "Pay winners"}>
       {owedToYou === 0 && youOwe === 0 ? (
         <p className="text-sm text-white/60">All square. Nobody owes anything.</p>
       ) : (
