@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useEffect } from "react";
 import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { isAdminDb } from "@/lib/auth";
+import { lookupIsAdminOrUnknown } from "@/lib/auth";
 
 // Mounted by app/games/[id]/layout.tsx. A signed-in player who isn't the
 // admin can't host (live_games writes are admin-only), so opening the host
@@ -28,8 +28,9 @@ export default function SpectatorRedirect() {
         const { data } = await client.auth.getSession();
         const user = data.session?.user;
         if (!user || cancelled) return;
-        const admin = await isAdminDb(client, user.email);
-        if (admin || cancelled) return;
+        // Only on a clear "no". With no signal it can't tell, and a host mustn't lose their table.
+        const admin = await lookupIsAdminOrUnknown(client, user.email);
+        if (admin !== false || cancelled) return;
         // Anything the host's table said on the way past isn't meant for them.
         toast.dismiss();
         router.replace(`/games/${encodeURIComponent(gameId)}/watch`);

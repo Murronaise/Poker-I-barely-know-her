@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useIsMounted } from "@/lib/use-hydration";
 import LiveGameBootstrap from "./_live/LiveGameBootstrap";
 import LoadingSession from "./_live/LoadingSession";
@@ -13,12 +13,10 @@ import LoadingSession from "./_live/LoadingSession";
 
 function ActiveGameContent() {
   const routeParams = useParams<{ id?: string }>();
-  const gameId =
-    typeof routeParams?.id === "string"
-      ? routeParams.id
-      : Array.isArray(routeParams?.id)
-        ? routeParams.id[0]
-        : "";
+  // The address first: with no signal, one kept copy of this page stands in for
+  // every game, and its own idea of the id is the copy's (public/sw.js).
+  const inAddress = usePathname()?.match(/^\/games\/([^/]+)\/?$/)?.[1];
+  const gameId = inAddress ? decodeURIComponent(inAddress) : (routeParams?.id ?? "");
   // sessionStorage and the cloud only exist in the browser, so resolve the
   // starting snapshot after hydration. Rendering it during SSR would make
   // the server and client trees disagree on a refresh mid-game.

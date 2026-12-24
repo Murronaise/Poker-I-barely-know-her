@@ -15,6 +15,7 @@ import { loadRegisteredPlayers } from "@/lib/registered-players";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import BackLink from "@/components/BackLink";
 import { isAdminDb } from "@/lib/auth";
+import { keepList, keptList } from "@/lib/no-signal";
 import { TEST_GAME_PARAM } from "@/lib/test-games";
 import { useIsMounted } from "@/lib/use-hydration";
 import { getLastGameSetup, matchRoster, saveLastGameSetup, type LastGameSetup } from "@/lib/last-game-setup";
@@ -115,8 +116,11 @@ export default function CreateGamePage() {
   // A cash game, unless the host says otherwise. The others aren't offered until there's somewhere to save one.
   const [stakes, setStakes] = useState<Stakes>("money");
   const [stack, setStack] = useState(USUAL_STACK);
-  const [canPlayForPoints, setCanPlayForPoints] = useState(false);
-  const [canPlayTournament, setCanPlayTournament] = useState(false);
+  // Null until it's heard back, which with no signal is never: go by the last yes.
+  const [pointsReady, setPointsReady] = useState<boolean | null>(null);
+  const [cupReady, setCupReady] = useState<boolean | null>(null);
+  const canPlayForPoints = mounted && (pointsReady || keptList("points", false));
+  const canPlayTournament = mounted && (cupReady || keptList("tournaments", false));
   const choices: Stakes[] = ["money", ...(canPlayForPoints ? ["points" as const] : []), ...(canPlayTournament ? ["tournament" as const] : [])];
   const forPoints = stakes === "points";
   const forTournament = stakes === "tournament";
@@ -125,8 +129,8 @@ export default function CreateGamePage() {
   useEffect(() => {
     let cancelled = false;
     const sb = createSupabaseBrowserClient();
-    pointsNightsReady(sb).then((ready) => !cancelled && setCanPlayForPoints(ready));
-    tournamentsReady(sb).then((ready) => !cancelled && setCanPlayTournament(ready));
+    pointsNightsReady(sb).then((ready) => !cancelled && setPointsReady(ready && keepList("points", true)));
+    tournamentsReady(sb).then((ready) => !cancelled && setCupReady(ready && keepList("tournaments", true)));
     sb.auth.getUser().then(async ({ data }) => {
       const admin = await isAdminDb(sb, data.user?.email);
       if (!cancelled) setIsAdminUser(admin);
@@ -134,7 +138,9 @@ export default function CreateGamePage() {
     return () => { cancelled = true; };
   }, []);
   const [avatarMap, setAvatarMap] = useState<Record<string, string>>({});
-  const [extraPlayers, setExtraPlayers] = useState<string[]>([]);
+  const [heardPlayers, setExtraPlayers] = useState<string[] | null>(null);
+  // Whoever was here last time, until it's heard back.
+  const extraPlayers = useMemo(() => heardPlayers ?? (mounted ? keptList<string[]>("players", []) : []), [heardPlayers, mounted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,7 +163,8 @@ export default function CreateGamePage() {
           seen.add(lower);
         }
       });
-      if (!cancelled) setExtraPlayers(list);
+      // Nobody at all means it couldn't be fetched: use who was here last time.
+      if (!cancelled) setExtraPlayers(registered.size > 0 ? keepList("players", list) : [...new Set([...list, ...keptList<string[]>("players", [])])]);
     })();
     return () => { cancelled = true; };
   }, []);

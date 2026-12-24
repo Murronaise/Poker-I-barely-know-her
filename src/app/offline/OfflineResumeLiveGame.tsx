@@ -14,6 +14,7 @@
 
 import { useSyncExternalStore } from "react";
 import { CircleCheck } from "lucide-react";
+import { isTableOnPhone } from "@/lib/no-signal";
 import { getOfflineResumeGameIdIfFresh } from "@/lib/offline-resume";
 
 const noopSubscribe = () => () => {};
@@ -30,7 +31,23 @@ export default function OfflineResumeLiveGame() {
     serverSnapshot,
   );
 
-  if (!gameId) return null;
+  const canStart = useSyncExternalStore(noopSubscribe, isTableOnPhone, () => false);
+
+  // No table to go back to, but a host's phone can start one without signal.
+  if (!gameId) {
+    return canStart ? (
+      <div className="mt-5 flex flex-col gap-2">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load, so the phone's kept copy answers */}
+        <a
+          href="/games/create"
+          className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+        >
+          Start a game anyway
+        </a>
+        <p className="text-sm text-white/65">It runs on your phone, and saves when you&apos;re back online.</p>
+      </div>
+    ) : null;
+  }
 
   return (
     <div className="flex flex-col gap-3 mt-5">
@@ -46,7 +63,7 @@ export default function OfflineResumeLiveGame() {
 
       <a
         href={`/games/${gameId}`}
-        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
       >
         Resume live game
       </a>

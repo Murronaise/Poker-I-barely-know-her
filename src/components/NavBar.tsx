@@ -25,6 +25,7 @@ import { hasNoRealEmail } from "@/lib/no-email";
 import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { useTrackNavigation } from "@/lib/nav-history";
 import { forgetPages } from "@/lib/use-remembered";
+import { forgetTableOnPhone, keepTableOnPhone } from "@/lib/no-signal";
 import { noteTap } from "@/lib/page-moves";
 import { escapeIlike } from "@/lib/sql-escape";
 
@@ -98,6 +99,7 @@ export default function NavBar() {
       const name = data?.player_name ?? "";
       setPlayerName(name);
       setIAmAdmin(data?.is_admin === true);
+      if (data?.is_admin === true) keepTableOnPhone();
 
       if (name) {
         const { data: playerRow } = await supabase
@@ -136,7 +138,10 @@ export default function NavBar() {
       const next = session?.user
         ? { id: session.user.id, email: session.user.email }
         : null;
-      if (!next) forgetPages();
+      if (!next) {
+        forgetPages();
+        forgetTableOnPhone();
+      }
       setUser(next);
       refreshProfile(next?.email);
     });

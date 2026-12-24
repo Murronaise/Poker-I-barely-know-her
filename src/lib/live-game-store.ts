@@ -339,21 +339,33 @@ export function isLiveGameSnapshot(value: unknown): value is LiveGameSnapshot {
 
 export function saveLiveGameState(id: string, snapshot: LiveGameSnapshot): void {
   if (typeof window === "undefined") return;
-  try {
-    sessionStorage.setItem(stateKey(id), JSON.stringify(snapshot));
-  } catch {
-    // Quota / private mode — silently drop the snapshot rather than break
-    // the game.
+  // Two copies: this tab's own, and one that's still there if the phone closes
+  // the app, which matters when there's no signal to get it back from.
+  const raw = JSON.stringify(snapshot);
+  for (const store of [sessionStorage, localStorage]) {
+    try {
+      store.setItem(stateKey(id), raw);
+    } catch {
+      // Quota / private mode — silently drop the snapshot rather than break
+      // the game.
+    }
   }
 }
 
 export function loadLiveGameState(id: string): LiveGameSnapshot | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem(stateKey(id));
+    const mine = sessionStorage.getItem(stateKey(id));
+    const raw = mine ?? localStorage.getItem(stateKey(id));
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isLiveGameSnapshot(parsed) ? migrateLiveGameSnapshot(parsed) : null;
+    if (!isLiveGameSnapshot(parsed)) return null;
+    // A night left behind days ago isn't brought back.
+    if (mine === null && isStale(parsed.updatedAt ?? 0)) {
+      clearLiveGameState(id);
+      return null;
+    }
+    return migrateLiveGameSnapshot(parsed);
   } catch {
     return null;
   }
@@ -371,8 +383,10 @@ const SYNC_KEY_PREFIX = "liveGameSync:";
 export function saveLiveGameSyncBase(id: string, base: LiveGameSyncBase | null): void {
   if (typeof window === "undefined") return;
   try {
-    if (base) sessionStorage.setItem(`${SYNC_KEY_PREFIX}${id}`, JSON.stringify(base));
-    else sessionStorage.removeItem(`${SYNC_KEY_PREFIX}${id}`);
+    for (const store of [sessionStorage, localStorage]) {
+      if (base) store.setItem(`${SYNC_KEY_PREFIX}${id}`, JSON.stringify(base));
+      else store.removeItem(`${SYNC_KEY_PREFIX}${id}`);
+    }
   } catch {
     // Same as saveLiveGameState: never break the game over storage.
   }
@@ -381,7 +395,9 @@ export function saveLiveGameSyncBase(id: string, base: LiveGameSyncBase | null):
 export function loadLiveGameSyncBase(id: string): LiveGameSyncBase | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem(`${SYNC_KEY_PREFIX}${id}`);
+    // It goes with whichever copy of the table is used (see loadLiveGameState).
+    const store = sessionStorage.getItem(stateKey(id)) === null ? localStorage : sessionStorage;
+    const raw = store.getItem(`${SYNC_KEY_PREFIX}${id}`);
     if (!raw) return null;
     const b = JSON.parse(raw) as Partial<LiveGameSyncBase> | null;
     if (!b || typeof b.updatedAtMs !== "number") return null;
@@ -396,6 +412,15 @@ export function clearLiveGameState(id: string): void {
   saveLiveGameSyncBase(id, null);
   try {
     sessionStorage.removeItem(stateKey(id));
+    localStorage.removeItem(stateKey(id));
+    // And any other night left behind, so they don't pile up.
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(STATE_KEY_PREFIX)) continue;
+      const at = (JSON.parse(localStorage.getItem(key) ?? "null") as { updatedAt?: number } | null)?.updatedAt ?? 0;
+      if (!isStale(at)) continue;
+      localStorage.removeItem(key);
+      localStorage.removeItem(SYNC_KEY_PREFIX + key.slice(STATE_KEY_PREFIX.length));
+    }
   } catch {
     // ignore
   }

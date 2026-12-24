@@ -15,13 +15,23 @@
 //     (src/components/ServiceWorkerRegistration.tsx) posts SKIP_WAITING.
 //
 // What it does NOT do:
-//   * Cache app routes or RSC payloads (Next.js dynamic routes are tricky
-//     to cache safely; we'd rather miss-and-fetch than serve a stale
-//     pre-game screen).
+//   * Cache app routes or RSC payloads, apart from a host's own table and
+//     "Start a game" (see TABLE_CACHE). Those hold no results: everything on
+//     them is filled in by the page itself.
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v6";
+const CACHE_VERSION = "poker-tracker-v7";
+// The host's "Start a game" and live table, for nights with no signal. Only made
+// when the page asks (KEEP_TABLE, src/lib/no-signal.ts), and wiped at log out.
+const TABLE_CACHE = "poker-table-v1";
+const CREATE_URL = "/games/create";
+// Any game's table does for all of them: the page reads which game it is from the address.
+const TABLE_URL = "/games/no-signal";
+const NOT_A_TABLE = new Set(["create", "poll", "history", "points"]);
+const MAX_TABLE_FILES = 220;
+// With a copy to fall back on, one bar of signal isn't worth waiting on for longer.
+const TABLE_PATIENCE_MS = 6000;
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico", "/pictures/scene-offline.webp"];
 
@@ -108,7 +118,7 @@ self.addEventListener("activate", (event) => {
       // megabytes of dead assets after every deploy.
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)),
+        keys.filter((k) => k !== CACHE_VERSION && k !== TABLE_CACHE).map((k) => caches.delete(k)),
       );
       // Navigation preload starts the page request while this worker boots,
       // so routing navigations through it doesn't make them slower.
@@ -126,14 +136,81 @@ self.addEventListener("message", (event) => {
   if (data === "SKIP_WAITING" || (data && data.type === "SKIP_WAITING")) {
     self.skipWaiting();
   }
+  if (data && data.type === "FORGET_TABLE") event.waitUntil(caches.delete(TABLE_CACHE));
+  if (data && data.type === "KEEP_TABLE") {
+    event.waitUntil(
+      keepTable().then(
+        (ok) => event.ports[0] && event.ports[0].postMessage({ ok }),
+        () => event.ports[0] && event.ports[0].postMessage({ ok: false }),
+      ),
+    );
+  }
 });
 
+// Both pages and every build file they can lead to, however deep. Nothing the
+// phone already has is fetched again: a build file's name changes if it does.
+async function keepTable() {
+  const pages = await Promise.all(
+    [CREATE_URL, TABLE_URL].map(async (url) => {
+      const res = await fetch(new Request(url, { cache: "reload", credentials: "same-origin" }));
+      // Sent somewhere else (logged out, or not a host): there's nothing to keep.
+      if (!res.ok || res.redirected) throw new Error("not for this person");
+      return [url, res, await res.clone().text()];
+    }),
+  );
+  const cache = await caches.open(TABLE_CACHE);
+  const wanted = new Set();
+  let next = pages.flatMap((p) => offlineAssetUrls(p[2]));
+  while (next.length > 0 && wanted.size < MAX_TABLE_FILES) {
+    const batch = [...new Set(next)].filter((url) => !wanted.has(url)).slice(0, MAX_TABLE_FILES - wanted.size);
+    batch.forEach((url) => wanted.add(url));
+    const inside = [];
+    for (let i = 0; i < batch.length; i += 6) {
+      await Promise.all(
+        batch.slice(i, i + 6).map(async (url) => {
+          let res = await cache.match(url);
+          if (!res) {
+            // Its own copy, even of a file the offline page has: that one goes with the next version.
+            res = (await caches.match(url)) || (await fetch(url));
+            if (!res.ok) throw new Error("a file didn't come");
+            await cache.put(url, res.clone());
+          }
+          if (/\.(?:js|css)(?:\?|$)/.test(url)) inside.push(...offlineAssetUrls(await res.text()));
+        }),
+      );
+    }
+    next = inside;
+  }
+  // Last, so a copy is only ever swapped for a whole one.
+  await Promise.all(pages.map((p) => cache.put(p[0], p[1])));
+  const old = (await cache.keys()).filter((req) => {
+    const at = new URL(req.url);
+    return at.pathname.startsWith("/_next/") && !wanted.has(at.pathname + at.search);
+  });
+  await Promise.all(old.map((req) => cache.delete(req)));
+  return true;
+}
+
+/** The kept page for this address, if there is one. */
+async function keptPage(url) {
+  const match = url.pathname.match(/^\/games\/([^/]+)\/?$/);
+  if (!match) return null;
+  if (match[1] !== "create" && NOT_A_TABLE.has(match[1])) return null;
+  const cache = await caches.open(TABLE_CACHE);
+  return (await cache.match(match[1] === "create" ? CREATE_URL : TABLE_URL)) || null;
+}
+
 async function networkFirstNavigation(event) {
+  const kept = await keptPage(new URL(event.request.url)).catch(() => null);
+  const load = async () => (await event.preloadResponse) || (await fetch(event.request));
   try {
-    const preloaded = await event.preloadResponse;
-    if (preloaded) return preloaded;
-    return await fetch(event.request);
+    if (!kept) return await load();
+    return await Promise.race([
+      load(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("too slow")), TABLE_PATIENCE_MS)),
+    ]);
   } catch {
+    if (kept) return kept;
     const cached = await caches.match(OFFLINE_URL);
     return (
       cached ||
@@ -169,8 +246,10 @@ self.addEventListener("fetch", (event) => {
   // and fonts with no connection.
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
-      fetch(req).catch(() =>
-        caches.match(req).then((hit) => hit || Response.error()),
+      // Not there any more counts too: a kept page can be older than the site.
+      fetch(req).then(
+        (res) => (res.ok ? res : caches.match(req).then((hit) => hit || res)),
+        () => caches.match(req).then((hit) => hit || Response.error()),
       ),
     );
   }
