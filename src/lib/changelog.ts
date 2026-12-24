@@ -58,6 +58,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Me", text: "Download my data: points nights are in there too, with where you finished and your points." },
       { type: "fix", category: "Me", text: "Download my data: a night that ran past midnight in summer now has the right date." },
       { type: "improvement", category: "Design", text: "Times are written the same way all over the app: 7:30pm, not 19:30." },
+      { type: "fix", category: "Sound", text: "iPhones: sounds should carry on after a phone call or locking the screen." },
+      { type: "fix", category: "Sound", text: "Sounds you missed no longer all go off at once the first time you tap." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },
       { type: "fix", category: "Calendar", text: "A night you've played no longer shows up twice in your phone's calendar." },
