@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 14:35 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 17:15 UTC (Claude Desktop, Opus 5.6)
 
 ## The WhatsApp pictures: 2.12.222, LIVE. Start here
 
@@ -205,8 +205,29 @@ On Toby's "Go for it", 24 December. Finished at `94aa53b` on `groups` (not pushe
   break-in checks (same results as before: nobody gets in).
 - **Not checked:** a real alert on a real phone, a real calendar app, the site against the real test database (needs its secret key, which only Toby copies in),
   the two database timers calling the site.
-- **For step 8:** `checks.cross_over()` still shows a host can point their own nights' `member_id` at somebody in another group ("DONE 9", there since step 4).
-- **Next is step 8, and it needs Toby's yes:** trying to break it.
+- **A false alarm, corrected in step 8:** `checks.cross_over()` says "DONE 9" for pointing a night at another group's player. It doesn't stick: the `link_member`
+  trigger puts the right group's member back, and the (group_id, member_id) key would refuse it anyway.
+
+## Groups, step 8: trying to break it (done on the test side, NOT live, on the `groups` branch only)
+
+Toby, 24 December: "Start step 8". Commit `faaa9a0` on `groups`. Nothing pushed, merged or changed on the live database, and no real alerts sent.
+
+- **An eighth database change**, on the test database, last in the order: `20270106_groups_photo_list.sql`, with its undo (undone and put back).
+- **What gave way, now fixed:** (1) an invite link could log its holder in as somebody who's also in another group; (2) anybody could list every profile
+  photo's file name, and those have players' names in them; (3) crash reports could carry another group's secret code; (4) the Visits page logged pages in other
+  groups; (5) signing up for another group could set off Toby's name alert; (6) "Download my data" gave Toby's group's data whichever group it was asked from.
+- **`src/lib/groups/every-door.test.ts`** reads the list of server addresses from the files. Each needs an attack or a written reason, so a new one fails until it
+  has one. `pretend-db.ts` is the pretend database, shared with `every.test.ts`.
+- **`call checks.sneak()`** (test database) does logins, photos, phones, codes and saving nights, and complains about any new table or function nothing tries.
+- **Results:** every address refused signed-out people, another group's host and player, and somebody who's left; 534 tries at the built site's pages and pictures;
+  165 and 1,106 tries at the database (the four lines about Elin are right). A closed group leaves only people's own logins.
+- **Toby's group is unchanged:** there was no saved copy from before step 2, so the site from just before it (`98a74e8`) was built and compared on the same
+  10 nights: 60 pages, 930 amounts, all the same. The only new words are "Your groups" on Me. The server takes the same time, to within 2 ms.
+- **Checked:** 1,880 tests, types, lint, build, and the usual walk-throughs at 412.
+- **Not checked:** the site against the real test database (needs its secret key), live table updates under the new rules, a real phone or TV, speed on a slow phone.
+- **Still to do before another group is let in:** empty `NOT_MOVED_YET` and `ONLY_GROUP_ONE` in `ungrouped.test.ts` (invites, the sign-up name check, the TV page);
+  take the defaults off `group_id` and `p_group`; places that say "Ask Toby"; removing somebody from a group; a host who disappears.
+- **Side effect:** somebody in two groups who can't log in needs Forgot password, not an invite link.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
