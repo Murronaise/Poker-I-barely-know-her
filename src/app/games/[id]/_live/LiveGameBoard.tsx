@@ -299,6 +299,8 @@ export default function LiveGameBoard({
   // the same tick (before React re-renders); the state greys the button.
   const [finalizing, setFinalizing] = useState(false);
   const finalizingRef = useRef(false);
+  /** When End game was first tapped: a save that only gets through tomorrow mustn't make it a 12 hour night. */
+  const endedAtRef = useRef<number | null>(null);
   // E2: one consistent confirm sheet between validation passing and the
   // actual finalize — see calculateResults/finalizeGame below.
   const [showEndGameConfirm, setShowEndGameConfirm] = useState(false);
@@ -1123,7 +1125,8 @@ export default function LiveGameBoard({
     setFinalizing(true);
     setSaveState("saving");
     const browserClient = createSupabaseBrowserClient();
-    const durationMinutes = calculateSessionDuration(events);
+    endedAtRef.current ??= Date.now();
+    const durationMinutes = calculateSessionDuration(events, endedAtRef.current);
     void (async () => {
       try {
         // Push the final cash-outs to the cloud copy, check no other device
@@ -1257,6 +1260,7 @@ export default function LiveGameBoard({
         chipDiscrepancyPence={chipDiscrepancyPence}
         onBackToTable={() => {
           if (saveState === "saved") setReopened(true);
+          endedAtRef.current = null;
           setShowResults(false);
           sync.resume();
         }}

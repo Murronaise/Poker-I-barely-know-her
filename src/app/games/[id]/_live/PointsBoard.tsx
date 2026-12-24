@@ -44,6 +44,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
 import type { TableLook } from "@/lib/table-looks";
 import { useWearLook } from "@/lib/use-festive";
+import { useBackOnline } from "@/lib/use-back-online";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { PointsAddSheet, PointsCountSheet, PointsPlayerSheet } from "./PointsSheets";
 import ScanCodeSheet from "./ScanCodeSheet";
@@ -122,6 +123,8 @@ export default function PointsBoard({
   const [counted, setCounted] = useState<Record<string, number> | null>(null);
   const [saveState, setSaveState] = useState<"not-yet" | "saving" | "saved" | "failed" | "already-saved">("not-yet");
   const saving = useRef(false);
+  /** When saving was first tried: one that gets through tomorrow mustn't make the night longer. */
+  const endedAt = useRef<number | null>(null);
   const saved = saveState === "saved";
   const left = stillPlaying(points, names);
   const total = chipsInPlay(points, names);
@@ -272,6 +275,8 @@ export default function PointsBoard({
       return;
     }
     saving.current = true;
+    endedAt.current ??= Date.now();
+    const minutes = Math.min(2880, calculateSessionDuration(events, endedAt.current));
     setSaveState("saving");
     const client = createSupabaseBrowserClient();
     void (async () => {
@@ -295,7 +300,7 @@ export default function PointsBoard({
           savePointsNight(client, {
             id: gameId,
             playedAt: playedAtFromEvents(events).toISOString(),
-            minutes: Math.min(2880, calculateSessionDuration(events)),
+            minutes,
             location: venue.slice(0, 200),
             startingChips: points.chips,
             players: finishPoints(points, seats, counted),
@@ -318,6 +323,8 @@ export default function PointsBoard({
     })();
   };
 
+  useBackOnline(saveState === "failed", save);
+
   if (counted) {
     const rows = placings(finishPoints(points, seats, counted), points.chips);
     const top = rows.filter((r) => r.place === 1).map((r) => r.name);
@@ -332,7 +339,7 @@ export default function PointsBoard({
           </h1>
           <PointsPlacings rows={rows} faces={Object.fromEntries(seats.map((s) => [s.name, s.avatar_url]))} />
           <div className="mt-5 grid gap-2.5" aria-live="polite">
-            {saveState === "failed" && <p className="text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, so try again.</p>}
+            {saveState === "failed" && <p className="text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll try again when your signal&apos;s back.</p>}
             {saveState === "already-saved" && <p className="text-center font-bold text-[#ddd6fe]">This night was already saved on another phone.</p>}
             {saved || saveState === "already-saved" ? (
               <>
@@ -350,7 +357,10 @@ export default function PointsBoard({
                 <button type="button" onClick={save} disabled={saveState === "saving"} className={MAIN}>
                   {saveState === "saving" ? "Saving…" : saveState === "failed" ? "Try again" : isTest ? "End the test" : "Save the night"}
                 </button>
-                <button type="button" onClick={() => setCounted(null)} disabled={saveState === "saving"} className={QUIET}>
+                <button type="button" onClick={() => {
+                    endedAt.current = null;
+                    setCounted(null);
+                  }} disabled={saveState === "saving"} className={QUIET}>
                   Back to the table
                 </button>
               </>

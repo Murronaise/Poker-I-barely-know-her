@@ -17,6 +17,7 @@ import { formatMoney, formatMoneyPence } from "@/lib/money";
 import { posterVersion } from "@/lib/poster-version";
 import { isWin } from "@/lib/win-rule";
 import { markRevealed, shouldReveal } from "@/lib/standings-reveal";
+import { useBackOnline } from "@/lib/use-back-online";
 import { OffSeason } from "@/components/festive/Festive";
 
 // Felt-and-rail pieces shared with the live table (see TableAudit): a dark
@@ -167,6 +168,7 @@ export default function ResultsScreen({
 }) {
   // In `games` now, which is where the share image and reactions read from.
   const saved = saveState === "saved";
+  useBackOnline(saveState === "failed", onRetry);
   const shown: ResultsSaveState = isTest ? "saved" : saveState;
   const headline = HEADLINES[shown];
   const alarm = shown === "failed" || shown === "already-saved";
@@ -242,8 +244,8 @@ export default function ResultsScreen({
         {shown === "failed" && (
           <div className={`${NOTE} mt-0 mb-5 flex-wrap items-center before:bg-yellow-400/80`} role="alert">
             <p className="text-sm text-white/70 flex-1 min-w-[12rem]">
-              The save didn&apos;t go through. Your numbers are still on this phone, so don&apos;t close the app:
-              check your signal (and that you&apos;re still logged in), then save again.
+              The save didn&apos;t go through. Your numbers are still on this phone, so keep the app open. It&apos;ll
+              try again by itself when your signal&apos;s back. If it won&apos;t, check you&apos;re still logged in.
             </p>
             <button
               type="button"
