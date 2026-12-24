@@ -234,6 +234,13 @@ export default function SignupPage() {
       // Supabase returns no session when email confirmation is required.
       // Show the "check your inbox" view rather than dropping the user at a
       // login page that would just reject them.
+      // An email that already has an account gets a made-up answer with nothing behind it, and no email is sent.
+      if (!data.session && data.user.identities?.length === 0) {
+        setError("There's already an account with that email. Log in instead.");
+        setLoading(false);
+        return;
+      }
+
       if (!data.session) {
         setConfirmationSent(true);
         setLoading(false);

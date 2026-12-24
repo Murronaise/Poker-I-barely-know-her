@@ -213,7 +213,7 @@ export default function ResetPasswordPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-            {loading ? "Updating..." : "Update Password"}
+            {loading ? "Saving..." : "Save new password"}
           </button>
         </form>
       )}

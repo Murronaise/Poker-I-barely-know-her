@@ -197,7 +197,7 @@ export async function POST(req: NextRequest) {
             if (!names) return [];
             return [
               sendPushToUsers(m.userIds, {
-                title: names.length === 1 ? "Achievement unlocked" : "Achievements unlocked",
+                title: names.length === 1 ? "You've got a new badge" : "You've got new badges",
                 body: `${names.join(", ")} (${when}). Tap to see the game.`,
                 url: "/",
                 webUrl,

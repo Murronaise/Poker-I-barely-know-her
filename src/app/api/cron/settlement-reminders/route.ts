@@ -182,7 +182,7 @@ async function runReminder({ dryRun, now }: { dryRun: boolean; now: Date }) {
     const body =
       debts.length === 1
         ? `You owe ${amount} from ${when}. Tap to pay.`
-        : `You owe ${amount} from ${debts.length} games, the oldest from ${when}. Tap to pay.`;
+        : `You owe ${amount} from ${debts.length} nights, the oldest from ${when}. Tap to pay.`;
     // A night's own page only asks for that night. With more than one open, the
     // amount above is only on Me, which has one button for the lot.
     const webUrl =

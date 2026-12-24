@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
       backHref="/login"
       backLabel="Back to log in"
       plaque={sent ? "Spare key on its way" : "Lost your key?"}
-      title={sent ? "Check your email" : "Reset Password"}
+      title={sent ? "Check your email" : "Reset your password"}
       subtitle={sent ? "We sent you a reset link" : "We'll email you a link to set a new one"}
       emblem={sent ? "mail" : "key"}
       tone={sent ? "green" : "amber"}
@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
             <Mail size={16} aria-hidden="true" />
-            {loading ? "Sending..." : "Send Reset Link"}
+            {loading ? "Sending..." : "Send reset link"}
           </button>
         </form>
       )}
