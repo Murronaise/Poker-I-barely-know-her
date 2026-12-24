@@ -26,7 +26,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,554 tests (24 December, 07:25), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,557 tests (24 December, 07:40), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
@@ -117,6 +117,10 @@ The real SQL has never been run.
 - **Download my data** has points nights, with two extra columns if you've played any.
 - **Sound (`sound-pack.ts`):** it starts again after an iPhone's call or lock screen, and sounds missed while it was off are dropped
   instead of all playing at the first tap. Tested with a pretend iPhone state, not on a real one.
+- **Money reads that failed quietly:** `accountPlayerKeys` now throws, and a night's page reads payments strictly (two goes, then the
+  "try again" page). Before, a failed read could tell somebody who owes money that they're all square.
+- **An edit the database blocks isn't an error, it just changes nothing.** Add `.select()` and check a row came back. Payment details
+  and undoing a merge do now.
 - The code was searched for things an iPhone's browser lacks. Nothing turned up.
 - `points_nights` was read against the live database: everything it relies on is there. It still hasn't been run anywhere.
 
