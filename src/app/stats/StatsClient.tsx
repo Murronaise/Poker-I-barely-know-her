@@ -23,7 +23,7 @@ import { seatsPicture } from "@/lib/pictures";
 const PotChart = dynamic(() => import("./PotChart"), {
   ssr: false,
   loading: () => (
-    <div className="h-[260px] w-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
+    <div className="h-[260px] w-full flex items-center justify-center text-sm font-bold text-cyan-300/50">
       Counting the till…
     </div>
   ),
@@ -256,7 +256,7 @@ export default function StatsClient({
             />
             <Link
               href="/games"
-              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold tracking-wider uppercase text-white/65 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
             >
               All nights
               <ChevronRight size={12} aria-hidden="true" />
@@ -273,7 +273,7 @@ export default function StatsClient({
               an edge fade plus a "Swipe →" pill until the end is reached. */}
           <PotChart data={chartData} meta={chartMeta} multiYear={multiYear} biggestId={biggestGame?.id} />
           {/* Legend: what the two chip colours mean */}
-          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs font-bold tracking-wider uppercase text-white/60">
+          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-white/70">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]" />
               One night&apos;s pot
@@ -286,7 +286,7 @@ export default function StatsClient({
         </section>
 
         <section aria-label="Record nights" className="rise-in" style={{ "--rise-delay": "140ms" } as CSSProperties}>
-          <h2 className="mb-2 mt-1 text-base md:text-lg font-black tracking-widest uppercase leading-tight">Record nights</h2>
+          <h2 className="mb-2 mt-1 text-lg md:text-xl font-black tracking-tight leading-tight">Record nights</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
             {biggestSingleWin && biggestSingleWin.net > 0 && (
               <StatTile
@@ -344,7 +344,7 @@ export default function StatsClient({
           {/* Column headings */}
           <div
             aria-hidden
-            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] font-mono text-xs font-bold tracking-[0.12em] uppercase text-cyan-200/50"
+            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] text-sm font-bold text-cyan-200/50"
           >
             <span>#</span>
             <span>Player</span>
@@ -377,7 +377,7 @@ export default function StatsClient({
                       <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#39FF14] transition-colors">
                         <span className="truncate">{p.name}</span>
                         {top ? (
-                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px font-mono text-xs font-bold tracking-wide uppercase text-[#39FF14]">
+                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px text-xs font-bold text-[#39FF14]">
                             High roller
                           </span>
                         ) : null}
@@ -408,7 +408,7 @@ export default function StatsClient({
           {/* Ledger total, accountant-style double underline */}
           <div className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-3 border-t border-cyan-400/25 bg-cyan-400/[0.04] rounded-b-2xl">
             <span aria-hidden className="font-mono text-xs text-cyan-300/60">Σ</span>
-            <span className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-white/60">
+            <span className="text-sm font-bold text-white/70">
               Total bought in
             </span>
             <span className="font-black text-sm md:text-base text-white tabular-nums text-right border-b-[3px] border-double border-cyan-300/70 pb-0.5">
@@ -452,7 +452,7 @@ function LedgerHeading({
 }) {
   return (
     <div className="min-w-0">
-      <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase leading-tight">
+      <h2 className="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight leading-tight">
         <span className="grid place-items-center w-7 h-7 shrink-0 rounded-lg border border-white/10 bg-white/[0.04]">
           {icon}
         </span>

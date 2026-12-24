@@ -72,7 +72,7 @@ export default function WhatsNew({ recent, hasMore }: { recent: ChangelogEntry[]
 
           {others.length > 0 && (
             <section aria-labelledby="lately">
-              <h2 id="lately" className="mb-3 text-sm font-black uppercase tracking-[0.16em] text-white/70">Lately</h2>
+              <h2 id="lately" className="mb-3 text-sm font-black tracking-tight text-white/70">Lately</h2>
               <Days days={others} hostView={hostView} />
             </section>
           )}
@@ -123,7 +123,7 @@ function Latest({ day, version, hostView }: { day: ChangelogDay; version: string
   return (
     <article className="rise-in rounded-2xl border border-[#39FF14]/30 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(57,255,20,0.14),rgba(255,255,255,0.04)_55%)] p-4 shadow-[0_0_32px_rgba(57,255,20,0.08)] md:p-6">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/70">
-        <span className="rounded-md bg-[#39FF14] px-2 py-0.5 text-xs font-black uppercase tracking-wider text-black">Latest</span>
+        <span className="rounded-md bg-[#39FF14] px-2 py-0.5 text-sm font-black text-black">Latest</span>
         {sayDay(day.date)}
       </p>
       <h2 className="mt-2.5 text-2xl font-black leading-tight tracking-tight text-balance md:text-3xl">{dayHeadline(day)}</h2>
@@ -171,7 +171,7 @@ function Month({ month, startOpen, hostView }: { month: ChangelogMonth; startOpe
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-black uppercase tracking-[0.16em] text-white/70 transition-colors hover:text-[#39FF14]"
+          className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-black text-white/70 transition-colors hover:text-[#39FF14]"
         >
           {startOpen ? `Earlier in ${month.label}` : month.label}
           <span className="flex items-center gap-2 text-xs font-medium normal-case tracking-normal text-white/55">
@@ -211,7 +211,7 @@ function Items({ items, hostView }: { items: ChangelogItem[]; hostView: boolean 
         const { icon: Icon, text, disc, row } = LOOKS[type];
         return (
           <section key={type}>
-            <h3 className={`mb-2 text-xs font-black uppercase tracking-[0.16em] ${text}`}>{typeLabel(type)}</h3>
+            <h3 className={`mb-2 text-xs font-black tracking-tight ${text}`}>{typeLabel(type)}</h3>
             <ul className="space-y-2">
               {byType[type].map((item, i) => (
                 <li key={i} className={`flex items-start gap-3 rounded-xl border p-3 ${row}`}>

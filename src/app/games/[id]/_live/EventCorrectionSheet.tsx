@@ -155,7 +155,7 @@ export default function EventCorrectionSheet({
                   </div>
                   <button
                     type="submit"
-                    className="min-h-12 px-5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
+                    className="min-h-12 px-5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
                   >
                     Save
                   </button>

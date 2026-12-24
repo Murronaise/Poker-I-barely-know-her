@@ -204,11 +204,11 @@ export default function StandingsTable({
         />
         <div className="overflow-x-auto">
           <div className="sm:min-w-[560px]">
-            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-xs font-bold text-white/60 uppercase tracking-wider`}>
+            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-xs font-bold text-white/70`}>
               <div>Player</div>
               <div className="hidden sm:block text-right">Buy-in</div>
-              <div className="hidden sm:block text-right">Cash Out</div>
-              <div className="text-right text-[#39FF14]/90">Game Profit</div>
+              <div className="hidden sm:block text-right">Cash-out</div>
+              <div className="text-right text-[#39FF14]/90">Profit</div>
             </div>
             <div className="grid gap-1.5">
               {ranked.map((p, i) => {

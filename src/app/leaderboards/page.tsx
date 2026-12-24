@@ -101,8 +101,8 @@ export default async function LeaderboardsPage({
                     <Coins size={16} className="text-[#39FF14]" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-base md:text-lg font-black tracking-widest uppercase">
-                      {activeSeason ? `${activeSeason.label} Profit` : "Lifetime Profit"}
+                    <h2 className="text-lg md:text-xl font-black tracking-tight">
+                      {activeSeason ? `${activeSeason.label} profit` : "Lifetime profit"}
                     </h2>
                     <p className="text-sm text-white/55 mt-0.5">
                       {activeSeason
@@ -111,7 +111,7 @@ export default async function LeaderboardsPage({
                     </p>
                   </div>
                 </div>
-                <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-black tracking-[0.12em] uppercase text-yellow-300/90">
+                <span aria-hidden="true" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-black text-yellow-300/90">
                   <Trophy size={11} />
                   Chip count
                 </span>

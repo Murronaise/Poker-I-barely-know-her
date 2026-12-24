@@ -118,8 +118,8 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
           <UserRound size={14} className={tone(me.netLifetime)} aria-hidden />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-black tracking-widest uppercase truncate">Your game</p>
-          <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate tabular-nums">
+          <p className="text-sm font-black truncate">Your game</p>
+          <p className="text-sm font-bold text-white/70 truncate tabular-nums">
             {me.sessions} night{me.sessions === 1 ? "" : "s"} · {me.winRate}% won
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       {/* Hero: lifetime net with the running-net line beside it */}
       <div className="relative mt-3 flex items-end gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/55">Lifetime</p>
+          <p className="text-sm font-bold text-white/70">Lifetime</p>
           <p
             className={`-mx-4 -mb-4 -mt-3 truncate p-4 text-3xl md:text-4xl font-black tabular-nums leading-none ${tone(me.netLifetime)}`}
             style={{ textShadow: `0 0 18px rgba(${rgb},0.45)` }}
@@ -151,7 +151,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
       <div aria-hidden className="relative my-3 border-t border-dashed border-white/10" />
       <div className="relative flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+          <p className="text-sm font-bold text-white/70">
             {/* "Last · 4 Dec" */}
             Last{last ? ` · ${last.date.replace(/^(\d+ \w{3}).*/, "$1")}` : ""}
           </p>
@@ -160,7 +160,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
           </p>
         </div>
         <div className="ml-auto flex flex-col items-end shrink-0">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+          <p className="text-sm font-bold text-white/70">
             Form{results.length ? ` · ${wins}/${results.length}` : ""}
           </p>
           <div className="flex items-center gap-1.5 mt-1">

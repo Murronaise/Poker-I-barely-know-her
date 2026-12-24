@@ -46,7 +46,7 @@ export default function OfflineResumeLiveGame() {
 
       <a
         href={`/games/${gameId}`}
-        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black tracking-widest uppercase rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
       >
         Resume live game
       </a>

@@ -275,8 +275,8 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
             <button className="w-full md:w-auto relative group overflow-hidden rounded-xl p-[1px]">
               <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
               <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors whitespace-nowrap">
-                <span className="font-bold tracking-wide text-white group-hover:text-[#39FF14] transition-colors uppercase text-base">
-                  Add Player
+                <span className="font-bold text-white group-hover:text-[#39FF14] transition-colors text-base">
+                  Add a player
                 </span>
               </div>
             </button>
@@ -305,8 +305,8 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10 shrink-0 flex-wrap">
           <div className="flex items-center gap-3">
             <Users className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">All Players</h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/55 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
+            <h2 className="text-lg md:text-xl font-black tracking-tight">All players</h2>
+            <span className="text-xs font-bold text-white/70 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
               {isLoading ? "…" : visiblePlayers.length}
             </span>
           </div>
@@ -317,10 +317,10 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
               <button
                 key={opt.key}
                 onClick={() => setSortKey(opt.key)}
-                className={`whitespace-nowrap max-md:min-h-10 text-xs md:text-sm font-bold min-[360px]:tracking-widest uppercase px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
+                className={`whitespace-nowrap max-md:min-h-10 text-sm font-bold px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
                   sortKey === opt.key
                     ? "bg-[#39FF14]/15 text-[#39FF14]"
-                    : "text-white/60 hover:text-white"
+                    : "text-white/70 hover:text-white"
                 }`}
               >
                 {opt.label}
@@ -334,7 +334,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
             <SkeletonList rows={6} />
           ) : visiblePlayers.length === 0 ? (
             <div className="h-full flex items-center justify-center text-white/60">
-              <p className="text-base font-bold uppercase tracking-widest">
+              <p className="text-base font-bold">
                 No players match &ldquo;{query}&rdquo;
               </p>
             </div>
@@ -409,12 +409,12 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
                             )}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-xs font-bold uppercase tracking-wide text-white/60 tabular-nums">
+                          <p className="mt-1 flex items-center gap-1.5 max-[374px]:flex-wrap max-[374px]:gap-y-0 text-sm font-bold text-white/70 tabular-nums">
                             <span className="whitespace-nowrap">
                               {player.sessions} {player.sessions === 1 ? "night" : "nights"}
                             </span>
                             <span aria-hidden className="text-white/20 max-[374px]:hidden">·</span>
-                            <span className="truncate max-[374px]:basis-full normal-case tracking-normal font-semibold text-white/50">{lastPlayedText}</span>
+                            <span className="truncate max-[374px]:basis-full text-xs font-semibold text-white/60">{lastPlayedText}</span>
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
@@ -465,7 +465,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
 
                         <div className="mt-4 flex items-end justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/55 whitespace-nowrap">
+                            <p className="text-sm font-bold text-white/70 whitespace-nowrap">
                               Lifetime
                               {medal && (
                                 <span className="font-black" style={{ color: `rgb(${medal.rgb})` }}>
@@ -496,7 +496,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                         <div className="pt-3 flex items-end justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline justify-between gap-2">
-                              <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Win %</p>
+                              <p className="text-sm font-bold text-white/70">Win %</p>
                               <p className="text-sm font-black tabular-nums text-cyan-300">{player.winRate}%</p>
                             </div>
                             <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
@@ -507,7 +507,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </div>
                           </div>
                           <div className="text-right shrink-0 pl-3 border-l border-white/10">
-                            <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">Nights</p>
+                            <p className="text-sm font-bold text-white/70">Nights</p>
                             <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
                           </div>
                         </div>

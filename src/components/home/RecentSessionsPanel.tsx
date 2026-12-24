@@ -74,13 +74,13 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
       <div className="flex items-center justify-between mb-3 shrink-0">
         <div className="flex items-center gap-3">
           <History className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" size={18} />
-          <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Recent</h2>
+          <h2 className="text-lg md:text-xl font-black tracking-tight">Recent</h2>
         </div>
         <Link
           href="/games"
-          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-sm font-bold text-white/70 hover:text-[#39FF14] transition-colors"
         >
-          View All
+          View all
           <ChevronRight size={12} />
         </Link>
       </div>
@@ -149,7 +149,7 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                           <p className="text-[13px] font-bold text-white/90 truncate">{s.winner.name}</p>
                           {s.story && (
                             <span
-                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-xs font-black uppercase ${s.story.className}`}
+                              className={`ml-auto shrink-0 max-[359px]:hidden rounded-full border px-1.5 py-px text-xs font-black ${s.story.className}`}
                             >
                               {s.story.label}
                             </span>

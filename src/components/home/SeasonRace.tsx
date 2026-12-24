@@ -72,8 +72,8 @@ export default function SeasonRace({
             <Picture name="flag" eager className="w-full h-auto" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-black tracking-widest uppercase truncate">Season race</p>
-            <p className="text-xs font-bold tracking-widest uppercase text-white/55 truncate">
+            <p className="text-sm font-black truncate">Season race</p>
+            <p className="text-sm font-bold text-white/70 truncate">
               {season.label}
               {season.months && <span className="max-[383px]:hidden"> · {season.months}</span>} · {left} day{left === 1 ? "" : "s"} left
             </p>
@@ -99,7 +99,7 @@ export default function SeasonRace({
               </span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
               {i === 0 && row.eligible && row.net > 0 && (
-                <span className="text-xs font-black tracking-widest uppercase text-[#39FF14]">Leading</span>
+                <span className="text-sm font-black text-[#39FF14]">Leading</span>
               )}
               <span
                 className={`font-black tabular-nums ${row.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}

@@ -73,7 +73,7 @@ export default async function AdminMergePage() {
         {variantSuggestions.length > 0 && (
           <section className="bg-yellow-400/5 border border-yellow-400/30 rounded-2xl overflow-hidden mb-4">
             <div className="flex items-center justify-between gap-3 border-b border-yellow-400/20 bg-black/30 px-4 py-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-yellow-400">
+              <h2 className="text-xs font-bold text-yellow-400">
                 Spelt more than one way
               </h2>
               <span className="text-xs font-bold tabular-nums text-yellow-400/60">

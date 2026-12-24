@@ -31,7 +31,7 @@ export function GuestBadge() {
   return (
     <span
       title="One-night guest: counted in tonight's money, not in lifetime stats"
-      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-black uppercase tracking-wide text-cyan-300"
+      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-black text-cyan-300"
     >
       Guest
     </span>
@@ -122,7 +122,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             </div>
             {cashedOut && (
               <span
-                className={`text-xs font-black uppercase tracking-wide ${
+                className={`text-xs font-black ${
                   status === "busted" ? "text-red-300" : "text-white/75"
                 }`}
               >
@@ -234,7 +234,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             <button
               onClick={() => handlers.undoBust(p.name)}
               title="Undo cash-out"
-              className={`text-xs flex items-center gap-1 font-bold px-2.5 min-h-8 rounded-lg uppercase tracking-wider border transition-colors ${undoTone}`}
+              className={`text-sm flex items-center gap-1 font-bold px-2.5 min-h-8 rounded-lg border transition-colors ${undoTone}`}
             >
               <Undo2 size={10} /> Undo
             </button>
@@ -242,7 +242,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             <button
               onClick={() => handlers.bustPlayer(p.name)}
               title="Mark as busted (cash-out £0)"
-              className="text-xs flex items-center gap-1 bg-black/30 text-white/60 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 font-bold px-2.5 min-h-8 rounded-lg uppercase tracking-wider border border-white/10 transition-colors"
+              className="text-sm flex items-center gap-1 bg-black/30 text-white/60 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 font-bold px-2.5 min-h-8 rounded-lg border border-white/10 transition-colors"
             >
               <Skull size={10} /> Bust
             </button>

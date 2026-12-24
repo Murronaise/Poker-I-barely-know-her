@@ -107,7 +107,7 @@ export function labelForPath(path: string): string {
       if (seg[1] === "poll") return seg.length === 2 ? "Polls" : "Poll";
       if (seg[1] === "history") return "Game";
       if (seg[1] === "create") return "New Game";
-      return "Live Table";
+      return "Live table";
     case "players":
       return seg[1] === "new" ? "New player" : "Players";
     case "profile":

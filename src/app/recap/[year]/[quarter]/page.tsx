@@ -71,7 +71,7 @@ export default async function QuarterWrapPage({
                 </span>
               </div>
               <h1 className="mt-3 font-black tracking-tighter">
-                <span className="block pb-1 text-[3.6rem] leading-none min-[360px]:text-[4.2rem] md:text-[7rem] bg-gradient-to-br from-white via-[#39FF14] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
+                <span className="block pb-1 whitespace-nowrap text-[2.75rem] leading-none min-[360px]:text-[3.25rem] md:text-[7rem] bg-gradient-to-br from-white via-[#39FF14] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
                   {season.months ?? season.label}
                 </span>
                 <span className="block text-3xl leading-none tracking-tight md:text-5xl">{season.year}</span>

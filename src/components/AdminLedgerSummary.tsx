@@ -124,7 +124,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft size={14} className="text-[#39FF14]" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
+                <p className="text-sm font-bold text-white/70">
                   They owe you
                 </p>
                 <p className="text-base md:text-lg font-black text-[#39FF14] tabular-nums">
@@ -140,7 +140,7 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
             <div className="flex items-center gap-1.5">
               <ArrowUpRight size={14} className="text-red-400" />
               <div>
-                <p className="text-xs font-bold tracking-widest uppercase text-white/60">
+                <p className="text-sm font-bold text-white/70">
                   You owe
                 </p>
                 <p className="text-base md:text-lg font-black text-red-400 tabular-nums">

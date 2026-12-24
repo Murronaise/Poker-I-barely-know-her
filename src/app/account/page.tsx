@@ -411,7 +411,7 @@ export default function AccountPage() {
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-2 shrink-0">
             <Settings size={15} className="text-[#39FF14]/70" aria-hidden="true" />
-            <h2 className="text-xs font-black tracking-[0.25em] uppercase text-white/65">Settings</h2>
+            <h2 className="text-xs font-black tracking-tight text-white/65">Settings</h2>
           </div>
           <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/40 via-white/10 to-transparent" />
         </div>

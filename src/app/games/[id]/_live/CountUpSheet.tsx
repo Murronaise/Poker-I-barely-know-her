@@ -289,7 +289,7 @@ export default function CountUpSheet({
             type="button"
             onClick={onDone}
             disabled={totals.state !== "balanced"}
-            className={`w-full min-h-12 rounded-xl border-2 text-sm font-black uppercase tracking-widest transition-all ${
+            className={`w-full min-h-12 rounded-xl border-2 text-sm font-black transition-all ${
               totals.state === "balanced"
                 ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
                 : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]"

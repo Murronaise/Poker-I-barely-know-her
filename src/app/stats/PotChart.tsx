@@ -197,7 +197,7 @@ export default function PotChart({
           </div>
         </div>
       ) : (
-        <div className="w-full h-full flex items-center justify-center font-mono text-xs font-bold tracking-[0.3em] uppercase text-cyan-300/50">
+        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-cyan-300/50">
           Counting the till…
         </div>
       )}
@@ -211,7 +211,7 @@ export default function PotChart({
           />
           <div
             aria-hidden
-            className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 font-mono text-xs font-bold tracking-[0.12em] uppercase text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
+            className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
               chartScrolledToEnd ? "opacity-0" : "opacity-100"
             }`}
           >

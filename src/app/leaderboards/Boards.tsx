@@ -107,10 +107,10 @@ export default function Boards({
                   pick(i);
                 }}
                 aria-current={active ? "page" : undefined}
-                className={`group shrink-0 min-h-11 md:min-h-9 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase pl-1.5 pr-3 py-1 rounded-md border transition-all ${
+                className={`group shrink-0 min-h-11 md:min-h-9 inline-flex items-center gap-2 text-sm font-bold pl-1.5 pr-3 py-1 rounded-md border transition-all ${
                   active
                     ? "bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.06))] border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_16px_rgba(57,255,20,0.3),inset_0_1px_0_rgba(255,255,255,0.15)]"
-                    : "bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(0,0,0,0.25))] border-white/10 text-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                    : "bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(0,0,0,0.25))] border-white/10 text-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#39FF14]/40 hover:text-[#39FF14]"
                 }`}
               >
                 <span
@@ -149,12 +149,12 @@ export default function Boards({
                   });
                 }}
                 aria-current={active ? "page" : undefined}
-                className={`relative before:absolute before:inset-x-0 before:-inset-y-1 shrink-0 min-h-9 inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border transition-all ${
+                className={`relative before:absolute before:inset-x-0 before:-inset-y-1 shrink-0 min-h-9 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
                   active
                     ? "bg-[linear-gradient(135deg,rgba(57,255,20,0.22),rgba(57,255,20,0.06))] border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]"
                     : s.kind === "quarter"
-                      ? "bg-black/20 border-white/5 text-white/55 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
-                      : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                      ? "bg-black/20 border-white/5 text-white/70 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                      : "bg-black/30 border-white/10 text-white/70 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
                 }`}
               >
                 <span
@@ -208,7 +208,7 @@ export default function Boards({
               <Picture name={award.picture} eager />
             </span>
             <div className="over-picture relative min-w-0">
-              <p className="flex items-center gap-2 text-xs font-black tracking-widest uppercase mb-1">
+              <p className="flex items-center gap-2 text-sm font-black mb-1">
                 <span className="text-[#39FF14]">Leaderboards</span>
                 <span aria-hidden="true" className="w-1 h-1 rounded-full bg-white/30" />
                 <span className="text-yellow-300/80 truncate">{season ? season.label : "All time"}</span>

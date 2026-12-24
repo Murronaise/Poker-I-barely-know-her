@@ -74,7 +74,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
   const [startNewGameConfirmOpen, setStartNewGameConfirmOpen] = useState(false);
   const live = useLiveGameLink();
   const hosting = live?.role === "host";
-  // The host's running game, if there is one: "Start New Game" checks first.
+  // The host's running game, if there is one: "Start a new game" checks first.
   const resumableLiveGameId = hosting ? live.gameId : null;
 
   // Warm the browser-side games cache so other pages that still read it open instantly.
@@ -182,7 +182,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
     >
       {/* Resume banner for a game already live — same copy/styling as the
           Home page's hero (HomeHero.tsx) so the message reads the same
-          wherever a player sees it. Demotes "Start New Game" below. */}
+          wherever a player sees it. Demotes "Start a new game" below. */}
       {live && (
         <Link
           href={live.href}
@@ -193,14 +193,14 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-[15px] md:text-lg font-black tracking-normal md:tracking-widest uppercase text-red-400">
+            <p className="text-[15px] md:text-lg font-black text-red-400">
               {hosting ? "Your game's running" : "Game on now"}
             </p>
             <p className="text-xs md:text-sm text-white/60">
               {hosting ? "Pick up where you left off." : "Stacks, rebuys, busts and the blind clock, live."}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs md:text-sm font-black tracking-widest uppercase text-white/80 shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-sm font-black text-white/80 shrink-0">
             {hosting ? "Open table" : "Watch"}
             <ChevronRight size={16} aria-hidden="true" />
           </span>
@@ -221,7 +221,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           {/* Phones reach Polls from the tab bar, so this shortcut is desktop-only. */}
           <Link
             href="/games/poll"
-            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base tracking-wide uppercase transition-colors"
+            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 font-bold text-base transition-colors"
           >
             <Vote size={18} />
             Polls
@@ -231,7 +231,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             <Link
               href="/admin/test-games"
               title="Test games (admin)"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base tracking-wide uppercase transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-white/70 hover:text-amber-400 font-bold text-base transition-colors"
             >
               <FlaskConical size={18} />
               Tests
@@ -248,10 +248,10 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
               <button
                 type="button"
                 onClick={() => setStartNewGameConfirmOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/60 hover:text-white font-bold text-base tracking-wide uppercase transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-base transition-colors"
               >
                 <Plus size={18} />
-                Start New Game
+                Start a new game
               </button>
             ) : (
               <Link href="/games/create" className="w-full sm:w-auto">
@@ -259,8 +259,8 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                   <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
                   <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors">
                     <Plus className="text-[#39FF14]" size={18} />
-                    <span className="font-bold text-base tracking-wide text-white group-hover:text-[#39FF14] transition-colors uppercase">
-                      Start New Game
+                    <span className="font-bold text-base text-white group-hover:text-[#39FF14] transition-colors">
+                      Start a new game
                     </span>
                   </div>
                 </button>
@@ -283,7 +283,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-5 py-3 border-b border-white/10 shrink-0 gap-3">
           <div className="flex items-center gap-3">
             <History className="text-[#39FF14]" size={18} />
-            <h2 className="text-base md:text-lg font-black tracking-widest uppercase">Past nights</h2>
+            <h2 className="text-lg md:text-xl font-black tracking-tight">Past nights</h2>
           </div>
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
             <div className="relative w-full sm:w-auto">
@@ -296,7 +296,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                 className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
-            <span className="hidden md:inline text-xs text-white/60 font-mono uppercase tracking-widest shrink-0">
+            <span className="hidden md:inline text-sm text-white/70 shrink-0">
               {rows.length} night{rows.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -328,13 +328,13 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                 ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
                 : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
             const unsettledPill = unsettled && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black uppercase text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
                 Unsettled
               </span>
             );
             const storyPill = story && (
-              <span className={`shrink-0 rounded-full border px-1.5 py-px text-xs font-black uppercase ${story.className}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-px text-xs font-black ${story.className}`}>
                 {story.label}
               </span>
             );
@@ -392,7 +392,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 py-1 md:w-[230px] md:shrink-0 lg:w-[260px]">
-                      <span className="text-xs font-bold uppercase tracking-widest text-white/60">No players</span>
+                      <span className="text-sm font-bold text-white/70">No players</span>
                       <span className="ml-auto md:hidden">{unsettledPill}</span>
                     </div>
                   )}

@@ -23,7 +23,7 @@ describe("labelForPath", () => {
     expect(labelForPath("/")).toBe("Home");
     expect(labelForPath("/games/poll")).toBe("Polls");
     expect(labelForPath("/players")).toBe("Players");
-    expect(labelForPath("/games/ab12/watch")).toBe("Live Table");
+    expect(labelForPath("/games/ab12/watch")).toBe("Live table");
     expect(labelForPath("/games/history/ab12")).toBe("Game");
     expect(labelForPath("/recap/2026/story")).toBe("2026 Story");
   });

@@ -61,7 +61,7 @@ function RequestRow({
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold truncate">{row.playerName}</p>
         <p className="text-xs text-white/60 truncate">
-          <span className="font-bold uppercase tracking-wide text-xs text-cyan-300/80">
+          <span className="font-bold text-sm text-cyan-300/80">
             {row.kind === "final_count" ? "Cashing out" : "Swap"}
           </span>{" "}
           <span className="tabular-nums text-white/70">{summary}</span>
@@ -239,7 +239,7 @@ export default function ChipRequestsPanel({
         onClick={() => setOpen(true)}
         className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(34,211,238,0.18),rgba(34,211,238,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
-        <span className="flex items-center gap-2 uppercase tracking-widest text-xs">
+        <span className="flex items-center gap-2 text-sm">
           <span aria-hidden className="relative flex w-2 h-2 shrink-0">
             <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping opacity-70" />
             <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
@@ -247,7 +247,7 @@ export default function ChipRequestsPanel({
           <Coins size={14} />
           {requests.length === 1 ? "1 count to check" : `${requests.length} counts to check`}
         </span>
-        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-black uppercase tracking-wide shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-black shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           Check
         </span>
       </button>

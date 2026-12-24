@@ -24,8 +24,8 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
           <div className="flex items-end justify-between mb-3 gap-3 shrink-0">
             <div className="min-w-0">
               <ConsoleTag tone="green">P/L</ConsoleTag>
-              <h2 className="mt-1.5 text-base md:text-lg font-black tracking-widest uppercase">
-                Lifetime Profit
+              <h2 className="mt-1.5 text-lg md:text-xl font-black tracking-tight">
+                Lifetime profit
               </h2>
               <div className="text-sm text-white/55 mt-1 flex items-center gap-1">
                 <span>All nights ·</span>
@@ -41,7 +41,7 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
             </div>
             <Link
               href="/leaderboards"
-              className="inline-flex shrink-0 items-center gap-1 min-h-11 font-mono text-xs font-bold tracking-widest uppercase text-white/60 hover:text-[#39FF14] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 min-h-11 text-sm font-bold text-white/70 hover:text-[#39FF14] transition-colors"
             >
               <span className="hidden sm:inline">Full&nbsp;</span>Leaderboard
               <ChevronRight size={12} />

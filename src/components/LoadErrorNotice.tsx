@@ -26,7 +26,7 @@ export default function LoadErrorNotice({ what, onRetry, className = "" }: Props
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black tracking-widest uppercase border bg-[#39FF14]/10 border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 transition-colors shrink-0"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-black border bg-[#39FF14]/10 border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 transition-colors shrink-0"
       >
         <RefreshCw size={12} aria-hidden="true" />
         Tap to retry

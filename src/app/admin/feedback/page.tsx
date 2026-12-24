@@ -76,7 +76,7 @@ export default async function AdminFeedbackPage() {
 
         {missing ? (
           <div className="rounded-2xl bg-amber-400/5 border border-amber-400/30 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Not set up yet</p>
+            <p className="text-sm font-bold text-amber-300">Not set up yet</p>
             <p className="mt-2 text-sm text-white/60">
               The feedback inbox isn&apos;t switched on yet. It needs a one-off database update, which hasn&apos;t been
               applied. Until it is, players will see that feedback isn&apos;t available.
@@ -84,7 +84,7 @@ export default async function AdminFeedbackPage() {
           </div>
         ) : error ? (
           <div className="rounded-2xl bg-red-500/10 border border-red-500/30 p-4 text-center">
-            <p className="text-xs font-bold tracking-[0.2em] uppercase text-red-400">
+            <p className="text-sm font-bold text-red-400">
               Couldn&apos;t load the feedback. Try refreshing.
             </p>
           </div>

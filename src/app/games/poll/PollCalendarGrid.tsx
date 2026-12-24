@@ -241,7 +241,7 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
             <span className="text-lg">{suit.glyph}</span>
           </span>
           <div className="min-w-0">
-            <h3 className="text-xl font-black uppercase tracking-[0.12em] leading-none bg-gradient-to-r from-[#39FF14] to-cyan-300 bg-clip-text text-transparent">
+            <h3 className="text-xl font-black tracking-tight leading-none bg-gradient-to-r from-[#39FF14] to-cyan-300 bg-clip-text text-transparent">
               {monthName}
             </h3>
             <p className="mt-1 text-xs font-black tracking-wide text-white/50 tabular-nums">
@@ -250,7 +250,7 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
             </p>
           </div>
         </div>
-        <div className="shrink-0 flex flex-col items-end gap-1 text-xs font-black uppercase tracking-wide tabular-nums">
+        <div className="shrink-0 flex flex-col items-end gap-1 text-sm font-black tabular-nums">
           <span className="text-white/45">{nights} {nights === 1 ? "night" : "nights"}</span>
           {myIns > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
@@ -270,7 +270,7 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
           <div
             key={i}
-            className={`text-xs font-black uppercase tracking-wide ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
+            className={`text-sm font-black ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
           >
             {d}
           </div>

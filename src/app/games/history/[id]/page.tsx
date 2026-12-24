@@ -351,7 +351,7 @@ export default async function HistoricalGamePage({
           <dl className="relative grid grid-cols-3 border-t border-dashed border-white/15 divide-x divide-white/10 bg-black/25">
             {facts.map((f) => (
                 <div key={f.label} className="min-w-0 px-2.5 py-2.5 md:px-4 md:py-3">
-                  <dt className="flex items-center gap-1 text-xs font-black tracking-wider uppercase text-white/55">
+                  <dt className="flex items-center gap-1 text-sm font-black text-white/70">
                     <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
                     {f.label}
                   </dt>

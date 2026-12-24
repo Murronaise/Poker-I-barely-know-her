@@ -848,7 +848,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <button
               onClick={shareReminder}
               disabled={posterBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-xs uppercase transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-sm transition-all disabled:opacity-50"
             >
               {posterBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
               {posterBusy ? "Making poster…" : "Remind on WhatsApp"}
@@ -856,7 +856,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <button
               onClick={startPushReminder}
               disabled={pushBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs uppercase transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-sm transition-all disabled:opacity-50"
             >
               <Send size={13} />
               Send push reminder
@@ -874,7 +874,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Confirm push reminder"
           >
             <FoilEdge />
-            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14] mb-2">
+            <p className="flex items-center gap-1.5 text-sm font-black text-[#39FF14] mb-2">
               <Send size={11} aria-hidden="true" />
               Push reminder
             </p>
@@ -889,13 +889,13 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => setPushConfirm(null)}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={sendPushReminder}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-xs uppercase"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-sm"
               >
                 Send
               </button>
@@ -913,7 +913,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             aria-label="Cancel this game night"
           >
             <FoilEdge tone="red" />
-            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-red-400 mb-2">
+            <p className="flex items-center gap-1.5 text-sm font-black text-red-400 mb-2">
               <X size={11} aria-hidden="true" />
               Call it off
             </p>
@@ -936,14 +936,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               <button
                 onClick={() => setCancelSheet(null)}
                 disabled={cancelBusy}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-xs uppercase disabled:opacity-50"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm disabled:opacity-50"
               >
                 Never mind
               </button>
               <button
                 onClick={handleCancelNight}
                 disabled={cancelBusy}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-xs uppercase disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-sm disabled:opacity-50"
               >
                 {cancelBusy && <Loader2 size={13} className="animate-spin" />}
                 Cancel the night
@@ -957,7 +957,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         <div className="relative mb-8 bg-gradient-to-r from-yellow-500/15 via-yellow-500/5 to-transparent border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
           <FoilEdge tone="amber" />
           <div>
-            <h3 className="text-yellow-400 font-bold tracking-widest uppercase mb-1 flex items-center gap-2">
+            <h3 className="text-yellow-400 font-bold mb-1 flex items-center gap-2">
               <ShieldAlert size={18} />
               Action Required
             </h3>
@@ -971,7 +971,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 key={y}
                 onClick={() => handleInitialize(y)}
                 disabled={initializing}
-                className="px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black uppercase text-xs tracking-widest transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black text-sm transition-colors disabled:opacity-50"
               >
                 {initializing ? "Wait..." : `Init ${y}`}
               </button>
@@ -994,9 +994,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
           <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#39FF14]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
             <CalendarIcon className="text-white/50" size={40} />
           </div>
-          <h2 className="text-2xl font-black uppercase mb-2">No Calendar Data</h2>
+          <h2 className="text-2xl font-black tracking-tight mb-2">No nights to show yet</h2>
           <p className="text-white/60 text-base mb-6">
-            There are no initialized polls for this 6-month window.
+            The next dates to vote on will turn up here.
           </p>
         </div>
       ) : (
@@ -1013,8 +1013,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             stillToAnswer={(nights) => (answers.people ? stillToAnswer(answers.rowsFor(nights)) : null)}
           />
 
-          <h2 className="flex items-center gap-1.5 mb-3 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14]">
-            <CalendarIcon size={12} aria-hidden="true" />
+          <h2 className="flex items-center gap-2 mb-3 text-lg md:text-xl font-black tracking-tight">
+            <CalendarIcon size={18} className="text-[#39FF14]" aria-hidden="true" />
             Full calendar
           </h2>
           <VoteLegend />
@@ -1055,7 +1055,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               <button
                 type="button"
                 onClick={() => setVisibleMonths(6)}
-                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/60 hover:text-[#39FF14] font-black uppercase text-xs tracking-widest transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-black text-sm transition-colors"
               >
                 <ChevronDown size={14} aria-hidden="true" />
                 Show the next {6 - visibleMonths} months too
@@ -1065,7 +1065,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 <button
                   type="button"
                   onClick={() => setVisibleMonths(DEFAULT_VISIBLE_MONTHS)}
-                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/55 hover:text-white/70 font-black uppercase text-xs tracking-widest transition-colors"
+                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white/70 font-black text-sm transition-colors"
                 >
                   <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                   Show fewer months

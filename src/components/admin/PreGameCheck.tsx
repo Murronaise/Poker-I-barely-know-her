@@ -12,7 +12,7 @@ import { useState } from "react";
 import { ChevronDown, ClipboardCheck } from "lucide-react";
 
 const STEPS = [
-  "Create the game: Start New Game, tick Test game, confirm players/blinds/timer look right.",
+  "Create the game: Start a new game, tick Test game, confirm players/blinds/timer look right.",
   "Start the clock: levels advance on schedule, break shows when due, bell/tick sounds play.",
   "Rebuy and bust a test player, then tap Undo on each. Both should go back.",
   "Put the table on the TV, and check everyone can see it.",
@@ -37,7 +37,7 @@ export default function PreGameCheck() {
         <span className="flex items-center gap-3">
           <ClipboardCheck className="text-[#39FF14] shrink-0" size={20} aria-hidden="true" />
           <span>
-            <span className="block font-black uppercase tracking-widest text-sm">
+            <span className="block font-black text-sm">
               Pre-game check
             </span>
             <span className="block text-xs text-white/55 font-semibold mt-0.5">

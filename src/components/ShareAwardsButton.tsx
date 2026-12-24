@@ -8,7 +8,7 @@ export default function ShareAwardsButton({ year, version, className }: { year: 
   const { share, busy } = useSharePicture({
     src: `/api/share/awards/${year}?v=${version}`,
     fileName: `poker-awards-${year}.png`,
-    title: `${year} Awards Night`,
+    title: `${year} awards night`,
     link: `/recap/${year}#awards`,
   });
 

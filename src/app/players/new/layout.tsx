@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Add Player",
+  title: "Add a player",
 };
 
 // Server-side gate: only admins can add players to the shared roster (the

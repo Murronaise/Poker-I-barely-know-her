@@ -57,7 +57,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
         onClick={remove}
         disabled={pending}
         aria-label={`Stop counting ${alias.aliasLower} as ${alias.canonicalName}`}
-        className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/55 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/70 hover:text-red-400 text-sm font-bold transition-colors disabled:opacity-50 shrink-0"
       >
         {pending ? <Loader2 size={10} className="animate-spin" /> : <Trash2 size={10} />}
         Remove

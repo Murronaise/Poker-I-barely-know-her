@@ -66,7 +66,7 @@ export function ConsoleTag({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase leading-none tracking-[0.14em] ${TONES[tone].text} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-sm font-black leading-none ${TONES[tone].text} ${className}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${TONES[tone].led}`} />
       {children}

@@ -63,7 +63,7 @@ export function ChipBalanceFlag({
       }`}
       title="Open the chip counter"
     >
-      <span className="flex items-center gap-1.5 uppercase tracking-widest text-xs">
+      <span className="flex items-center gap-1.5 text-sm">
         {balanced ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
         {balanced ? "Chips balance the pot" : diffPence > 0 ? "Chips over the pot" : "Chips short of the pot"}
       </span>

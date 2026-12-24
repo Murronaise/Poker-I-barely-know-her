@@ -29,7 +29,7 @@ export default function YearlyRecapBanner({ games = historicalGames, now }: { ga
     // sessions appear right next to it. Otherwise show last year's recap
     // for January-November.
     if (now.getMonth() === 11 && has(thisYear)) {
-      return { year: thisYear, subtitle: "Awards Night" };
+      return { year: thisYear, subtitle: "awards night" };
     }
     if (has(lastYear)) {
       return { year: lastYear, subtitle: "year in review" };
@@ -48,7 +48,7 @@ export default function YearlyRecapBanner({ games = historicalGames, now }: { ga
       <span className="flex-1 min-w-0 text-sm font-bold truncate">
         <span className="text-yellow-400/90">{target.year}</span> {target.subtitle}
       </span>
-      <span className="inline-flex items-center gap-1 text-xs font-black tracking-wider uppercase text-yellow-400 shrink-0">
+      <span className="inline-flex items-center gap-1 text-sm font-black text-yellow-400 shrink-0">
         Play
         <Play size={11} fill="currentColor" aria-hidden="true" />
       </span>

@@ -93,7 +93,7 @@ export default function StatTile({
         <span>{typeof picture === "string" ? <Picture name={picture} eager /> : picture}</span>
       </span>
       <div className="over-picture relative">
-        <p className="text-xs font-bold tracking-wider uppercase text-[var(--tile)] truncate">{label}</p>
+        <p className="text-sm font-bold text-[var(--tile)] truncate">{label}</p>
         {ready ? (
           <p className="mt-1 text-[clamp(1.25rem,6vw,1.75rem)] font-black leading-tight text-white tabular-nums whitespace-nowrap animate-count-pop">
             <CountUpNumber text={value} />

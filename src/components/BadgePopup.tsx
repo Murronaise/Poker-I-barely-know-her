@@ -96,7 +96,7 @@ export default function BadgePopup({
             className="mx-auto h-[220px] w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
           />
         </motion.div>
-        <h2 id={`${id}-name`} className="mt-4 text-3xl leading-none font-black tracking-tight uppercase text-balance">
+        <h2 id={`${id}-name`} className="mt-4 text-3xl leading-none font-black tracking-tight text-balance">
           {badge.name}
         </h2>
         <p id={`${id}-how`} className="mt-2.5 text-base leading-snug text-balance text-white/80">

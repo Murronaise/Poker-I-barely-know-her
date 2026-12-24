@@ -246,10 +246,10 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
   return (
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
       <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-        <h2 className="text-base md:text-lg font-black tracking-widest uppercase text-white/70 flex items-center gap-2">
+        <h2 className="text-lg md:text-xl font-black tracking-tight text-white/70 flex items-center gap-2">
           <Armchair size={16} className="text-[#39FF14]/80" /> Seats
         </h2>
-        <span className="text-xs font-bold tracking-widest uppercase text-white/60">
+        <span className="text-sm font-bold text-white/70">
           First deal: {draw.seats[draw.dealerSeat]}
         </span>
       </div>

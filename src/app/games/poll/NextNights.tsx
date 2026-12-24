@@ -70,7 +70,7 @@ function NightButton({
           <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#39FF14]" : "text-black"} />
         </span>
       )}
-      <span aria-hidden="true" className="flex flex-wrap justify-center gap-x-1 text-xs font-black uppercase tracking-wide leading-tight opacity-70">
+      <span aria-hidden="true" className="flex flex-wrap justify-center gap-x-1 text-sm font-black leading-tight opacity-70">
         <span>{date.toLocaleDateString("en-GB", { weekday: "short" })}</span>
         {option.game_date.slice(0, 7) !== weekendMonth && (
           // No room beside the weekday on the narrowest phones, and a second
@@ -136,8 +136,8 @@ export function NextNights({
 
   return (
     <section aria-labelledby="next-nights-heading" className="mb-6 md:mb-8">
-      <h2 id="next-nights-heading" className="flex items-center gap-1.5 text-xs font-black tracking-[0.16em] uppercase text-[#39FF14]">
-        <CalendarClock size={12} aria-hidden="true" />
+      <h2 id="next-nights-heading" className="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight">
+        <CalendarClock size={18} className="text-[#39FF14]" aria-hidden="true" />
         Next nights
       </h2>
       <p className="mt-1 mb-3 text-sm text-white/65">
@@ -169,7 +169,7 @@ export function NextNights({
               {lit && (
                 <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
               )}
-              <h3 className="mb-2.5 text-sm font-black uppercase tracking-wide text-white">
+              <h3 className="mb-2.5 text-sm font-black tracking-tight text-white">
                 {w.position === "first" ? "First" : "Last"} weekend of {month}
               </h3>
 

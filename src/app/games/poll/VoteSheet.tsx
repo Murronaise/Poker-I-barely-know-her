@@ -207,7 +207,7 @@ export function VoteSheet({
               )}
             </p>
             {isConfirmed && (
-              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-xs font-black tracking-wider uppercase text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-xs font-black text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                 <Lock size={10} aria-hidden="true" />
                 Confirmed
               </span>

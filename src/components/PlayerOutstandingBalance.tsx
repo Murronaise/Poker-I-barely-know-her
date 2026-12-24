@@ -111,7 +111,7 @@ export default function PlayerOutstandingBalance({
           <div className={`p-1.5 rounded-lg bg-black/30 border border-white/10 shrink-0`}>
             <Coins size={14} className={labelColor} />
           </div>
-          <h2 className="text-sm md:text-base font-black tracking-widest uppercase">
+          <h2 className="text-sm md:text-base font-black tracking-tight">
             Running balance
           </h2>
         </div>

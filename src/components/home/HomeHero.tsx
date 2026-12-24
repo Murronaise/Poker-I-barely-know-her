@@ -100,7 +100,7 @@ function HeroCard({
             </span>
           </span>
           <span
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black uppercase tracking-wider [text-shadow:none] transition-shadow ${CTA[ctaStyle]}`}
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black [text-shadow:none] transition-shadow ${CTA[ctaStyle]}`}
           >
             {cta}
             <ChevronRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
@@ -270,10 +270,10 @@ export default function HomeHero({ playedThrough, start }: { playedThrough?: str
               <motion.span
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl font-mono text-xs font-bold tracking-[0.16em] uppercase text-white hover:text-[#39FF14] transition-all"
+                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl text-sm font-bold text-white hover:text-[#39FF14] transition-all"
               >
                 <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
-                Start New Game
+                Start a new game
               </motion.span>
             </Link>
           </div>

@@ -403,13 +403,13 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                     {/* Award number, title and what it's for, kept clear of the picture's middle */}
                     <div className="over-picture relative z-10 min-h-[6.75rem] md:min-h-[7.25rem]">
                       <p
-                        className="text-xs font-bold uppercase tracking-[0.2em] leading-none"
+                        className="text-sm font-bold leading-none"
                         style={{ color: `rgb(${metric.themeRgb})` }}
                       >
                         Award №{String((idx % metrics.length) + 1).padStart(2, "0")}
                       </p>
                       <h3
-                        className="mt-1 max-w-[64%] text-[15px] md:text-lg font-black uppercase tracking-wide leading-[1.1] text-white"
+                        className="mt-1 max-w-[64%] text-[15px] md:text-lg font-black tracking-tight leading-[1.1] text-white"
                         style={{ textShadow: `0 1px 2px rgb(9 14 20 / 0.85), 0 0 18px rgba(${metric.themeRgb},0.45)` }}
                       >
                         {metric.title}
@@ -473,7 +473,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                     <div className="mt-auto pt-3 relative z-10 flex items-end justify-between gap-3">
                       <div className="min-w-0">
                         <p
-                          className="text-xs font-bold tracking-wider uppercase truncate max-[359px]:whitespace-normal"
+                          className="text-sm font-bold truncate max-[359px]:whitespace-normal"
                           style={{ color: `rgba(${metric.themeRgb},0.9)` }}
                         >
                           {metric.lead}

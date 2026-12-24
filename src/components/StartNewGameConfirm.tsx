@@ -1,6 +1,6 @@
 "use client";
 
-// Confirmation shown when "Start New Game" is tapped while another live game
+// Confirmation shown when "Start a new game" is tapped while another live game
 // is already running (B9: guard against a second/abandoned live game).
 // Styling matches the live game page's own dialogs (LiveGameDialog in
 // src/app/games/[id]/_live/dialogs.tsx) — a fresh copy here instead of an

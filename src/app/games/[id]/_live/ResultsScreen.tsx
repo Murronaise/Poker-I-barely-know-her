@@ -30,7 +30,7 @@ const NOTE =
   "relative mt-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] pl-5 pr-4 py-3 before:absolute before:left-0 before:inset-y-2.5 before:w-[3px] before:rounded-r-full";
 /** Tactile button that presses down into the rail. */
 const BTN =
-  "min-h-11 px-5 py-3 rounded-xl font-bold tracking-widest uppercase text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
+  "min-h-11 px-5 py-3 rounded-xl font-bold text-sm border shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[border-color,box-shadow,background-color,transform]";
 
 /** The look of every button that isn't the main one. */
 const QUIET =

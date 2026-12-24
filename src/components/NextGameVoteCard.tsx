@@ -203,7 +203,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       <div className="flex items-center justify-between gap-3">
         <ConsoleTag tone={next ? tone : "grey"}>Next game</ConsoleTag>
         {next && (
-          <span className="font-mono text-xs font-bold tracking-wide text-white/75">
+          <span className="text-sm font-bold text-white/75">
             {next.kind === "confirmed" ? next.countdown : "Not locked in yet"}
           </span>
         )}

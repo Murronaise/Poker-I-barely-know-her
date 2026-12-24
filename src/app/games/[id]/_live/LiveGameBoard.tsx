@@ -1134,7 +1134,7 @@ export default function LiveGameBoard({
         if (ready === "conflict") {
           // Back to the table, where the "which copy?" prompt is showing.
           setShowResults(false);
-          toast.error("Not saved yet. Choose what to keep, then tap End Game again.", {
+          toast.error("Not saved yet. Choose what to keep, then tap End game again.", {
             duration: 10000,
           });
           return;
@@ -1283,8 +1283,9 @@ export default function LiveGameBoard({
         <div
           id="live-timer-details"
           ref={timerDetailsRef}
-          className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-20`}
+          className={`${showTimerDetails ? "flex rise-in" : "hidden"} xl:flex flex-col gap-3 min-h-0 scroll-mt-20 xl:flex-1 xl:overflow-y-auto xl:-mx-2 xl:px-2 xl:*:shrink-0`}
         >
+        {/* On a short screen this column scrolls, so the log never gets squeezed to nothing. */}
         {/* Timer card, built like a corner of the table: a dark padded rail
             (the thick border + inner highlight) around a felt face, with a
             stitched seam just inside the rail. The rail's edge takes the
@@ -1380,7 +1381,7 @@ export default function LiveGameBoard({
             <div className="flex gap-2 w-full mt-3">
               <button
                 onClick={toggleTimer}
-                className={`flex-1 min-h-11 py-2.5 rounded-xl flex items-center justify-center gap-2 text-base font-black tracking-widest uppercase transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px ${
+                className={`flex-1 min-h-11 py-2.5 rounded-xl flex items-center justify-center gap-2 text-base font-black transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px ${
                   isRunning
                     ? "bg-[#1c090c]/90 text-red-400 border border-red-500/50 hover:bg-[#2c0d11]/90"
                     : expired
@@ -1402,7 +1403,7 @@ export default function LiveGameBoard({
                 ) : (
                   <Play fill="currentColor" size={16} />
                 )}
-                {isRunning ? "Pause" : expired ? "Next Level" : "Start"}
+                {isRunning ? "Pause" : expired ? "Next level" : "Start"}
               </button>
               <button
                 onClick={resetTimer}
@@ -1419,7 +1420,7 @@ export default function LiveGameBoard({
 
         <TableAudit players={players} sessionSeconds={sessionSeconds} />
 
-        <div ref={logRef} className="scroll-mt-20 min-h-0 flex flex-col md:flex-1">
+        <div ref={logRef} className="scroll-mt-20 min-h-0 flex flex-col md:flex-1 xl:min-h-48">
           <EventLog events={events} onSelect={(ev) => setFixingId(ev.id)} />
         </div>
         </div>
@@ -1450,9 +1451,9 @@ export default function LiveGameBoard({
         <button
           onClick={calculateResults}
           disabled={finalizing}
-          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black tracking-widest uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:translate-y-px transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:translate-y-px transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
         >
-          End Game
+          End game
         </button>
       </aside>
 
@@ -1464,16 +1465,16 @@ export default function LiveGameBoard({
           border, a felt face, and a chip-tray header bar across the top. */}
       <section className="live-table order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate table-cloth border-[5px] table-rail rounded-[1.75rem] overflow-hidden flex flex-col">
         <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(rgba(5,7,9,0.84),rgba(5,7,9,0.72))]">
-          <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-black tracking-widest uppercase text-white/80">
+          <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-black tracking-tight text-white/80">
             <span aria-hidden className="relative flex w-2 h-2 shrink-0">
               <span className="absolute inset-0 rounded-full bg-[#39FF14] animate-ping opacity-60" />
               <span className="relative w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
             </span>
-            Live Table
+            Live table
           </h2>
           <div className="flex items-center gap-1.5 sm:gap-2 md:gap-1.5 min-w-0">
             <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-            <span className="inline-flex md:max-lg:hidden items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tabular-nums tracking-widest uppercase text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] whitespace-nowrap">
+            <span className="inline-flex md:max-lg:hidden items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-xs font-bold tabular-nums text-white/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] whitespace-nowrap">
               <span aria-hidden className="w-2 h-2 rounded-full border border-dashed border-white/50" />
               {players.length} <span className="hidden xl:inline">players</span>
             </span>
@@ -1484,7 +1485,7 @@ export default function LiveGameBoard({
                   : drawSeatsNow()
               }
               title={seating ? "Show the seat draw" : "Randomly draw seats and the first dealer"}
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Armchair size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Seats</span>
             </button>
@@ -1493,7 +1494,7 @@ export default function LiveGameBoard({
                 setHostTool({ kind: "chips", initialSet: chips?.set ?? loadRememberedChipSet() })
               }
               title="Count chips to fill in cash-outs"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Coins size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Chips</span>
             </button>
@@ -1504,35 +1505,35 @@ export default function LiveGameBoard({
               onClick={() => setShowLook((open) => !open)}
               aria-expanded={showLook}
               title="Change the felt, the card backs or the special night"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Palette size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Look</span>
             </button>
             <button
               onClick={() => setShowHandHelper(true)}
               title="See what you've got. Your cards never leave this phone"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Spade size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Hand Helper</span>
             </button>
             <button
               onClick={() => setShowWhoWins(true)}
               title="Put in the cards people have turned over and see who has the best hand"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <Crown size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only whitespace-nowrap">Who wins?</span>
             </button>
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
             >
               <UserPlus size={12} /> Add
             </button>
             <Link
               href="/how-it-works#omaha-rules"
               title="Settle an argument: how Omaha's rules actually work"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-xs uppercase tracking-widest shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 hover:border-white/25 text-white/70 hover:text-white font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px transition-colors"
             >
               <BookOpen size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Rules</span>
             </Link>
@@ -1593,12 +1594,12 @@ export default function LiveGameBoard({
             </span>
           </span>
           <span
-            className={`flex items-center gap-1 text-xs font-black uppercase tracking-widest shrink-0 transition-colors ${
+            className={`flex items-center gap-1 text-xs font-black shrink-0 transition-colors ${
               showTimerDetails ? "text-white" : "text-white/65"
             }`}
           >
             {/* The smallest phones need the room for the clock itself. */}
-            <span className="max-[359px]:sr-only">{showTimerDetails ? "Hide" : "Show"}</span> timer<span className="hidden sm:inline">&nbsp;& log</span>
+            <span className="max-[359px]:sr-only">{showTimerDetails ? "Hide" : "Show"} timer</span><span className="min-[360px]:hidden" aria-hidden="true">Timer</span><span className="hidden sm:inline">&nbsp;& log</span>
             <ChevronDown
               size={13}
               className={`transition-transform duration-300 ${showTimerDetails ? "rotate-180" : ""}`}
@@ -1612,7 +1613,7 @@ export default function LiveGameBoard({
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
             <thead className="sticky top-0 z-20 bg-[#07090b]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
-              <tr className="border-b border-black/70 text-xs font-bold uppercase whitespace-nowrap tracking-[0.1em] 2xl:tracking-[0.18em] text-white/60">
+              <tr className="border-b border-black/70 text-xs font-bold whitespace-nowrap text-white/60">
                 <th className="text-left px-3 2xl:px-4 py-2.5 sticky left-0 bg-[#07090b] z-30">
                   <div className="flex items-center gap-2">
                     <CircleDollarSign size={11} className="text-white/50" /> Player
@@ -1627,7 +1628,7 @@ export default function LiveGameBoard({
                 </th>
                 <th className="text-right px-1.5 py-2.5">
                   <span className="inline-flex items-center gap-1">
-                    <ArrowRightSquare size={11} className="text-red-400/70" /> Cash Out
+                    <ArrowRightSquare size={11} className="text-red-400/70" /> Cash-out
                   </span>
                 </th>
                 <th className="text-right px-1.5 py-2.5">Profit</th>
@@ -1902,7 +1903,7 @@ export default function LiveGameBoard({
             disabled={finalizing}
             className="shrink-0 px-4 min-h-11 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
-            End Game
+            End game
           </button>
         </div>
         {/* Phones only — tablets (md-xl) already show Seats/Chips/TV/Add

@@ -43,6 +43,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "fix", category: "Recap", text: "The end of season alert says who won, not who \"leads\"." },
       { type: "improvement", category: "Payments", text: "Paying winners works as well with Monzo as it does with PayPal, and the alert says which one to check.", adminOnly: true },
       { type: "improvement", category: "Sharing", text: "Links and pictures you send to WhatsApp have a new look. A live game, a points night, a season and a pair of rivals each get a picture of their own, and big amounts fit in their boxes." },
+      { type: "improvement", category: "Design", text: "Easier to read all over: bigger labels, and far fewer words in capitals." },
+      { type: "fix", category: "Live table", adminOnly: true, text: "On a laptop, the list of events beside the live table no longer gets squashed out of sight." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },
