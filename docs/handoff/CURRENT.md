@@ -1,8 +1,37 @@
-# Handoff — 24 December 2026, about 08:45 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 11:15 UTC (Claude Desktop, Opus 5.6)
 
-The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
+## What rivals have that we didn't: 2.12.221, built and NOT PUSHED. Start here
 
-## Two 5-hour sessions of building (started 24 December, 00:20). Start here
+Toby, 24 December: "Work your way through all the things you mentioned including Others have these, but you passed on them / Only one to
+not do is the light look." All on `december-improvements`, ahead of `main` (`697aa99`, 2.12.220, live).
+
+**Waiting on Toby:** a yes for the push, and for two database changes. Both go in first; both are safe with the old site running.
+- `20261227_blind_alerts.sql`: a table, its own key in the vault, and a 15 second timer that only calls the site when somebody's following a game.
+- `20261228_night_photos.sql`: shuts the `game-photos` bucket (it was public, but empty) so only the site's server can reach it.
+
+Until each is in, its feature hides itself.
+
+| Built | Where |
+|---|---|
+| Blinds called out loud (off by default) | `blind-voice.ts`, the sound box |
+| Tournament antes and one top-up each | `tournament.ts`, `TournamentSheets.tsx` |
+| Blinds alert, on the lock screen with what's next | `blind-alerts.ts`, `BlindAlertSwitch.tsx`, `/api/cron/blind-alerts` |
+| Add an old night (hosts) | `old-night.ts`, `/api/admin/old-nights`, `EditNightSheet.tsx` with `game: null` |
+| Pay each other instead (hosts, only a list to share) | `direct-payments.ts`, `PayEachOther.tsx` |
+| Photos from the night (logged in only) | `night-photos.ts`, `NightPhotos.tsx`, `/api/games/[id]/photos` |
+| A night with no signal (hosts) | `no-signal.ts`, `public/sw.js`, `live-game-store.ts` |
+
+**No signal, how it works:** a host's phone keeps a copy of `/games/create` and one live table page (`/games/no-signal`), refreshed after six
+hours and wiped at log out. The one table page stands in for any game, so `[id]/page.tsx` must keep reading the id from the address. The night is
+saved in localStorage as well as sessionStorage, for 18 hours.
+
+**Not done:** separate groups, and currencies with them (a group's own setting, so it belongs there). Languages: not started; the wording is in
+several hundred files, so it wants a real group that needs one. A ticking clock on the lock screen needs the phone app and a real phone.
+**Next for groups:** step 1 of `poker-mobile/SEPARATE-GROUPS-PLAN.md`, a second free database, which needs Toby's yes. Release 2.12.221 first.
+
+**Never checked:** a real phone, a real alert arriving, or the voice heard for real.
+
+## Two 5-hour sessions of building (started 24 December, 00:20)
 
 Toby, 24 December: "Keep working on the app until we hit the 5 hour limit. I authorise you to build as needed. Don't push any changes
 to live as I want to check what you've worked on before potentially pushing to live on the next 5 hour limit", then "make yourself a
@@ -16,7 +45,7 @@ added to the live database first.  Where the notes below say "not pushed" or "NO
 
 **2.12.220 (tournament nights) is live too** (`697aa99`, on Toby's "Yes, do both"). The database change went in first, and the 10
 nights were identical before and after. What's built and checked: `docs/handoff/tournament/README.md`. No tournament has been
-saved for real yet. The next free version is 2.12.221. Branch `table-tools` is merged.
+saved for real yet. 2.12.221 is described above. Branch `table-tools` is merged.
 
 **Checked live:** eight pages open with no errors, and the 10 games are untouched. No points night has been saved for real yet.
 
