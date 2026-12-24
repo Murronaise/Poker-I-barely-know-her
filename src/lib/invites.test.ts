@@ -14,11 +14,17 @@ const later = (days: number, ms = 0) => new Date(NOW.getTime() + days * 86_400_0
 function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
   users.forEach((u) => (u.outside ??= false));
   const tables: Record<string, Row[]> = { users, player_invites: [], players: [{ name: "Jake" }], group_members: [] };
+  // Everybody in `users` is in Toby's group, unless they came in through another. The rest is in group_members.
+  const people = () => [
+    ...users.filter((u) => !u.outside && !u.away).map((u) => ({ ...u, group_id: GROUP_ONE })),
+    ...tables.group_members.filter((m) => m.user_id && !m.left_at && m.group_id !== GROUP_ONE).map((m) => ({ user_id: m.user_id, group_id: m.group_id, player_name: m.display_name, is_admin: (m.role ?? "player") !== "player" })),
+  ];
   const from = (table: string) => {
+    const rowsOf = () => (table === "group_people" ? people() : tables[table]) as Row[];
     const tests: ((r: Row) => boolean)[] = [];
     let patch: Row | null = null;
     const run = () => {
-      const hit = tables[table].filter((r) => tests.every((t) => t(r)));
+      const hit = rowsOf().filter((r) => tests.every((t) => t(r)));
       if (patch) hit.forEach((r) => Object.assign(r, patch));
       return hit.map((r) => ({ ...r }));
     };
@@ -30,7 +36,7 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
       is: (k: string, v: null) => (tests.push((r) => (r[k] ?? null) === v), q),
       gt: (k: string, v: string) => (tests.push((r) => String(r[k]) > v), q),
       ilike: (k: string, v: string) => (tests.push((r) => String(r[k]).toLowerCase() === v.replace(/\\(.)/g, "$1").toLowerCase()), q),
-      insert: async (r: Row) => (tables[table].push({ id: `i${tables[table].length + 1}`, used_at: null, cancelled_at: null, ...r }), { error: null }),
+      insert: async (r: Row) => table === "group_members" && tables[table].some((m) => m.group_id === r.group_id && String(m.display_name).toLowerCase() === String(r.display_name).toLowerCase()) ? { error: { code: "23505", message: "taken" } } : (tables[table].push({ id: `i${tables[table].length + 1}`, used_at: null, cancelled_at: null, ...r }), { error: null }),
       order: () => q,
       limit: () => q,
       maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
@@ -40,19 +46,20 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
   };
   const admin = {
     getUserById: async (id: string) => ({ data: { user: users.find((u) => u.user_id === id) ?? null }, error: null }),
-    createUser: async (u: { email: string; user_metadata: { player_name: string } }) => {
-      const name = u.user_metadata.player_name;
-      if (users.some((x) => String(x.player_name).toLowerCase() === name.toLowerCase())) return { data: { user: null }, error: { message: "taken" } };
-      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: name, is_admin: false, outside: false });
+    createUser: async (u: { email: string; user_metadata: { player_name: string; outside?: string } }) => {
+      const name = u.user_metadata.player_name, outside = u.user_metadata.outside === "true";
+      if (!outside && users.some((x) => !x.outside && String(x.player_name).toLowerCase() === name.toLowerCase())) return { data: { user: null }, error: { message: "taken" } };
+      users.push({ user_id: `u${users.length + 1}`, email: u.email, player_name: name, is_admin: false, outside });
       return { data: { user: { id: `u${users.length}` } }, error: null };
     },
+    deleteUser: async (id: string) => (users.splice(users.findIndex((u) => u.user_id === id), 1), { error: null }),
     generateLink: async ({ email }: { email: string }) =>
       opts.signInFails ? { data: null, error: { message: "down" } } : { data: { properties: { hashed_token: `login:${email}` } }, error: null },
   };
   return { sb: { from, auth: { admin } } as unknown as SupabaseClient, tables };
 }
 const send = async (sb: SupabaseClient, playerName = "Jake", now = NOW) => {
-  const made = await createInvite(sb, { playerName, createdBy: "toby", now });
+  const made = await createInvite(sb, { groupId: GROUP_ONE, playerName, createdBy: "toby", now });
   if (!made.ok) throw new Error(made.error);
   return made;
 };
@@ -78,15 +85,97 @@ describe("sending a link", () => {
     // They've started a group of their own since.
     tables.group_members.push({ id: "m2", user_id: "c", group_id: "hilltop", left_at: null });
     expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: false, status: 403 });
-    expect(await createInvite(sb, { playerName: "Connor", createdBy: "toby", now: NOW })).toMatchObject({ ok: false, error: HAS_OWN_LOGIN });
+    expect(await createInvite(sb, { groupId: GROUP_ONE, playerName: "Connor", createdBy: "toby", now: NOW })).toMatchObject({ ok: false, error: HAS_OWN_LOGIN });
     tables.group_members[1].left_at = "2026-12-20";
     expect(await playInvite(sb, (await send(sb, "Connor")).code, NOW)).toMatchObject({ ok: true });
   });
   it("won't make one for an admin", async () => {
     const { sb, tables } = makeDb([{ user_id: "t", player_name: "Toby", is_admin: true, email: "t@x.y" }]);
-    expect(await createInvite(sb, { playerName: "toby", createdBy: "t", now: NOW })).toMatchObject({ ok: false, error: ADMIN_NEEDS_PASSWORD });
+    expect(await createInvite(sb, { groupId: GROUP_ONE, playerName: "toby", createdBy: "t", now: NOW })).toMatchObject({ ok: false, error: ADMIN_NEEDS_PASSWORD });
     expect(tables.player_invites).toHaveLength(0);
   });
+});
+
+describe("a link into any other group", () => {
+  const B = "hilltop";
+  const seat = (display_name: string, user_id: string | null = null, more: Row = {}) => ({ id: `s-${display_name}`, group_id: B, display_name, user_id, role: "player", left_at: null, ...more });
+  const sendB = (sb: SupabaseClient, playerName: string) => createInvite(sb, { groupId: B, playerName, createdBy: "marcus", now: NOW });
+  const codeB = async (sb: SupabaseClient, playerName: string) => {
+    const made = await sendB(sb, playerName);
+    if (!made.ok) throw new Error(made.error);
+    return made.code;
+  };
+
+  it("gives them the name that's waiting, and nothing in Toby's", async () => {
+    const { sb, tables } = makeDb();
+    tables.group_members.push(seat("Vic", null, { left_at: "2026-10-01" }));
+    expect(await playInvite(sb, await codeB(sb, "Vic"), NOW)).toMatchObject({ ok: true, groupId: B, isNew: true });
+    expect(tables.users).toMatchObject([{ player_name: "Vic", outside: true }]);
+    expect(tables.group_members).toMatchObject([{ display_name: "Vic", user_id: tables.users[0].user_id, left_at: null }]);
+    expect(tables.players).toHaveLength(1);
+  });
+  it("can have the same name as somebody in Toby's, without being them", async () => {
+    const { sb, tables } = makeDb([{ user_id: "t", player_name: "Tom", is_admin: false, email: "tom@x.y", last_sign_in_at: "2026-01-01" }]);
+    const played = await playInvite(sb, await codeB(sb, "Tom"), NOW);
+    expect(played).toMatchObject({ ok: true, isNew: true });
+    expect(played).not.toMatchObject({ tokenHash: "login:tom@x.y" });
+    expect(tables.group_members).toHaveLength(1);
+  });
+  it("never opens a login somebody made for themselves, whenever they made it", async () => {
+    const { sb, tables } = makeDb([{ user_id: "d", player_name: "Dana", is_admin: false, outside: true, email: "dana@x.y", last_sign_in_at: "2026-01-01" }]);
+    tables.group_members.push(seat("Dana", "d"));
+    expect(await sendB(sb, "Dana")).toMatchObject({ ok: false, error: HAS_OWN_LOGIN });
+    // Sent before they joined by themselves.
+    tables.group_members[0].user_id = null;
+    const code = await codeB(sb, "Dana");
+    tables.group_members[0].user_id = "d";
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: false, status: 403 });
+  });
+  it("lets them back in to a login a link made, on a new phone", async () => {
+    const { sb, tables } = makeDb();
+    const first = await playInvite(sb, await codeB(sb, "Vic"), NOW);
+    tables.users[0].last_sign_in_at = "2026-12-22";
+    expect(await playInvite(sb, await codeB(sb, "vic"), NOW)).toMatchObject({ ok: true, isNew: false, tokenHash: (first as { tokenHash: string }).tokenHash });
+    expect(tables.users).toHaveLength(1);
+  });
+  it("isn't for a host, or a co-host", async () => {
+    const { sb, tables } = makeDb();
+    tables.group_members.push(seat("Priya", "p", { role: "cohost" }));
+    expect(await sendB(sb, "Priya")).toMatchObject({ ok: false, error: ADMIN_NEEDS_PASSWORD });
+  });
+  it("leaves the other group's link for the same name alone", async () => {
+    const { sb } = makeDb();
+    const ours = await send(sb, "Jake");
+    const theirs = await codeB(sb, "Jake");
+    expect(await playInvite(sb, ours.code, NOW)).toMatchObject({ ok: true, groupId: GROUP_ONE });
+    expect(await playInvite(sb, theirs, NOW)).toMatchObject({ ok: true, groupId: B });
+  });
+  it("takes the new login away again if somebody sat down first", async () => {
+    const { sb, tables } = makeDb();
+    const code = await codeB(sb, "Vic");
+    const real = sb.auth.admin.createUser;
+    sb.auth.admin.createUser = async (u) => {
+      const made = await real(u);
+      tables.group_members.push(seat("Vic", "quicker"));
+      return made;
+    };
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: false, status: 403 });
+    expect(tables.users).toHaveLength(0);
+    expect(tables.group_members).toMatchObject([{ user_id: "quicker" }]);
+  });
+  it("brings back somebody who was taken out", async () => {
+    const { sb, tables } = makeDb();
+    await playInvite(sb, await codeB(sb, "Vic"), NOW);
+    Object.assign(tables.group_members[0], { removed_user: tables.group_members[0].user_id, user_id: null, left_at: "2026-12-20" });
+    expect(await playInvite(sb, await codeB(sb, "Vic"), NOW)).toMatchObject({ ok: true });
+  });
+});
+
+it("Toby can still send somebody who's left his group a way back in", async () => {
+  const { sb, tables } = makeDb([{ user_id: "k", player_name: "Kai", is_admin: false, away: true, email: "kai@x.y", last_sign_in_at: "2026-01-01" }]);
+  tables.group_members.push({ id: "m", group_id: GROUP_ONE, display_name: "Kai", user_id: null, left_at: "2026-12-01" });
+  expect(await playInvite(sb, (await send(sb, "Kai")).code, NOW)).toMatchObject({ ok: true, tokenHash: "login:kai@x.y" });
+  expect(tables.group_members).toMatchObject([{ user_id: "k", left_at: null }]);
 });
 
 describe("a login made so a host could answer for them", () => {

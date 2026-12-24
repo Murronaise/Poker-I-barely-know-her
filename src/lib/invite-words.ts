@@ -14,9 +14,10 @@ export const hideInviteCodes = (text: string) => text.replace(/\/(in|join|g)\/[\
 export const inviteCodeIn = (text: string): string | null => /\/in\/([\w-]{22})(?![\w-])/.exec(text)?.[1] ?? null;
 
 /** The WhatsApp message, ready to send. */
-export function inviteMessage(name: string, nights: number, hasAccount: boolean, url: string): string {
+export function inviteMessage(name: string, nights: number, hasAccount: boolean, url: string, group: string | null = null): string {
   const already = hasAccount ? "" : nights === 1 ? " Your first night's already on it." : nights > 1 ? ` Your ${nights} nights are already on it.` : "";
-  const intro = hasAccount ? "here's a new way into Poker Tracker." : "this is your way into Poker Tracker.";
+  const where = group ?? "Poker Tracker";
+  const intro = hasAccount ? `here's a new way into ${where}.` : `this is your way into ${where}.`;
   return `${name}, ${intro}${already} It's just for you, so don't pass it on.\n\n${url}`;
 }
 
@@ -42,12 +43,12 @@ export function inviteNote(sentAt: string, expiresAt: string, now: Date): string
 export function deadInvite(state: Exclude<InviteState, "ready"> | null): { title: string; text: string } {
   switch (state) {
     case "used":
-      return { title: "This card's been played", text: "Each link only works once. If you need back in, ask Toby to send you a new one." };
+      return { title: "This card's been played", text: "Each link only works once. If you need back in, ask whoever sent it for a new one." };
     case "expired":
-      return { title: "This card's run out", text: "Links last a week. Ask Toby to send you a new one." };
+      return { title: "This card's run out", text: "Links last a week. Ask whoever sent it for a new one." };
     case "cancelled":
-      return { title: "There's a newer card", text: "Toby's sent you another link since this one. Look for the latest message." };
+      return { title: "There's a newer card", text: "You've been sent another link since this one. Look for the latest message." };
     default:
-      return { title: "We don't know this card", text: "Check you've got the whole link, or ask Toby to send you a new one." };
+      return { title: "We don't know this card", text: "Check you've got the whole link, or ask whoever sent it for a new one." };
   }
 }

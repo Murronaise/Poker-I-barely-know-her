@@ -73,7 +73,7 @@ export type DeleteOwnAccountResult =
   | { ok: false; status: number; error: string };
 
 export const DELETE_ACCOUNT_GENERIC_FAILURE =
-  "This account can't be deleted automatically right now. Ask Toby.";
+  "This account can't be deleted automatically right now. Send us feedback from What's New and we'll sort it out.";
 
 export const DELETE_ACCOUNT_ADMIN_BLOCKED =
   "You're a host, so you can't delete your own account here. Ask another host to take you off the hosts list first.";

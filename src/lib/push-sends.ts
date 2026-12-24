@@ -34,6 +34,7 @@ export type PushSendKind =
   | "whatsapp-reminder-nudge"
   | "player-claim-alert"
   | "quarterly-wrap"
+  | "host-claim"
   | "tv-try";
 
 export type ClaimResult =

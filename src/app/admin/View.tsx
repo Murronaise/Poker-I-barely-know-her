@@ -53,8 +53,6 @@ type Tool = {
   download?: boolean;
   /** About the whole app, so only its owner sees it. */
   about?: "the app";
-  /** Not ready for other groups yet: a player can only have one name across the whole app. */
-  firstGroupOnly?: true;
 };
 
 // Every admin-only destination in one place. Before this page, Merge and
@@ -86,7 +84,6 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         tone: "text-blue-300 bg-blue-500/10 border-blue-400/25",
       },
       {
-        firstGroupOnly: true,
         href: "/admin/invites",
         title: "Invites",
         blurb: "Send a player their own link into the app.",
@@ -210,7 +207,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const itsTheFirst = groupId === GROUP_ONE;
   const owner = itsTheFirst && (await ownsTheApp(user.id));
   const asking = await askingToJoin(groupId).catch(() => []);
-  const sections = SECTIONS.map((s) => ({ ...s, tools: s.tools.filter((t) => (!t.about || owner) && (!t.firstGroupOnly || itsTheFirst)) }));
+  const sections = SECTIONS.map((s) => ({ ...s, tools: s.tools.filter((t) => (!t.about || owner)) }));
 
   return (
     <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">

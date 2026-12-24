@@ -22,7 +22,7 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { createGroupClient, GROUP_ONE } from "@/lib/groups/service";
 import { alertAdmins } from "@/lib/admin-alert";
 import { claimPushSend } from "@/lib/push-sends";
 import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
@@ -50,7 +50,8 @@ export async function POST(_req: NextRequest) {
 
   // Claim before looking anything up: a duplicate means this user was
   // already checked (name is locked, so the answer can't have changed).
-  const svc = createSupabaseServiceClient();
+  // Only Toby's group needs this. Anywhere else, a name that's played before waits for the host's yes.
+  const svc = createGroupClient(GROUP_ONE);
   const claim = await claimPushSend(svc, "player-claim-alert", user.id);
   if (claim.status !== "claimed") {
     return NextResponse.json({ ok: true, alerted: false });

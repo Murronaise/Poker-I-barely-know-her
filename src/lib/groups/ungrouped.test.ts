@@ -4,7 +4,7 @@
 // code can't join: it should start with requireMember() or requireHost(). As
 // each file moves over, its name has to come off, or this fails too.
 //
-// NOT_MOVED_YET and ONLY_GROUP_ONE must be empty before another group is let in.
+// Everything has moved over. What's left on a list is there on purpose, with the reason.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -18,6 +18,7 @@ import { GROUP_TABLES, PEOPLE_VIEWS } from "./wall";
 const FOR_THE_WHOLE_APP = [
   "app/api/account/delete/route.ts",
   "app/api/admin/answers/route.ts", // walled, but for making a login in Toby's group
+  "app/api/admin/invites/route.ts", // has to know about logins, and is told which group (invites.test.ts)
   "app/api/client-error/route.ts",
   // The timers' keys are the app's. What they set off is done a group at a time.
   "app/api/cron/blind-alerts/route.ts",
@@ -25,6 +26,7 @@ const FOR_THE_WHOLE_APP = [
   "app/api/cron/visit-cleanup/route.ts",
   "app/api/cron/weekly-backup/route.ts",
   "app/api/feedback/route.ts",
+  "app/api/invites/use/route.ts", // the link's own code says whose it is
   "app/api/keep-login/route.ts",
   "app/api/push/test/route.ts",
   "app/api/track-visit/route.ts",
@@ -34,6 +36,7 @@ const FOR_THE_WHOLE_APP = [
   "lib/admin-alert.ts",
   "lib/auth.ts",
   "lib/cron-run.ts",
+  "lib/delete-account.ts", // your login, wherever you play
   "lib/groups/alerts.ts", // whether somebody's in more than one
   "lib/groups/calendar-link.ts", // the address says whose it is
   "lib/groups/every.ts", // the list of groups, for the timed jobs
@@ -42,6 +45,8 @@ const FOR_THE_WHOLE_APP = [
   "lib/groups/roles.ts",
   "lib/groups/service.ts",
   "lib/groups/who.ts",
+  "lib/invite-page-data.ts", // the link's own code says whose it is
+  "lib/live-games-db.ts", // on the phone, as whoever's holding it
   "lib/push.ts",
   "lib/rsvp-action-token.ts",
   "lib/tv-screens.ts",
@@ -49,25 +54,15 @@ const FOR_THE_WHOLE_APP = [
   "lib/web-push.ts",
 ];
 
-const NOT_MOVED_YET = [
-  "app/api/admin/invites/route.ts",
-  "app/api/invites/use/route.ts",
-  "app/api/signup/check-existing-player/route.ts",
-  "app/tv/[code]/page.tsx",
-  "lib/delete-account.ts",
-  "lib/invite-page-data.ts",
-  "lib/live-games-db.ts",
-];
-
-/** These still show Toby's group whichever address they're opened at. */
+/** These treat Toby's group differently, or are only for it. */
 const ONLY_GROUP_ONE = [
-  "app/admin/invites/page.tsx",
   // Only his group can answer for somebody with no login: names can only be used once across the app.
   "app/api/admin/answers/route.ts",
-  "app/api/admin/invites/route.ts",
-  "app/in/[code]/page.tsx",
-  "lib/invite-page-data.ts",
-  "lib/invites.ts", // a link never opens a login that's in another group too
+  "app/api/admin/invites/route.ts", // the message names any other group
+  // Anywhere else, a name that's played before waits for the host's yes.
+  "app/api/signup/check-existing-player/route.ts",
+  "app/in/[code]/page.tsx", // the welcome story, and what's shown for a link we never made
+  "lib/invites.ts", // Toby can send his players a way back in to any login. Other hosts only to ones a link made.
   // What it is unless it's told another.
   "lib/supabase/server.ts",
 ];
@@ -78,6 +73,7 @@ const SHORT_ADDRESSES = [
   "app/admin/auto-confirm/page.tsx",
   "app/admin/group/close/page.tsx",
   "app/admin/group/page.tsx",
+  "app/admin/invites/page.tsx",
   "app/admin/live-games/page.tsx",
   "app/admin/merge/page.tsx",
   "app/admin/owed/page.tsx",
@@ -118,7 +114,7 @@ const files = (readdirSync(src, { recursive: true }) as string[])
 
 it("nothing new sees every group at once", () => {
   const seesAll = files.filter((f) => f.name !== "lib/supabase/service.ts" && /createSupabaseServiceClient|SUPABASE_SERVICE_ROLE_KEY|\bisAdminDb\b/.test(f.text)).map((f) => f.name).sort();
-  expect(seesAll).toEqual([...FOR_THE_WHOLE_APP, ...NOT_MOVED_YET].sort());
+  expect(seesAll).toEqual([...FOR_THE_WHOLE_APP].sort());
 });
 
 it("nothing new is fixed to the first group", () => {
@@ -130,13 +126,13 @@ const NOT_A_GROUPS = ["cron_runs", "feedback", "groups", "site_visits", "start_c
 
 it("the wall knows about every table the site uses", () => {
   const used = new Set(files.flatMap((f) => [...f.text.matchAll(/(?:\.from\(|TABLE\w* = )"([a-z_]+)"/g)].map((m) => m[1])));
-  const unknown = [...used].filter((t) => !GROUP_TABLES.has(t) && !(t in PEOPLE_VIEWS) && !NOT_A_GROUPS.includes(t) && t !== "avatars");
+  const unknown = [...used].filter((t) => !GROUP_TABLES.has(t) && !(t in PEOPLE_VIEWS) && !Object.values(PEOPLE_VIEWS).includes(t) && !NOT_A_GROUPS.includes(t) && t !== "avatars");
   expect(unknown).toEqual([]);
 });
 
 it("every page under a group's address checks who's asking", () => {
   const pages = files.filter((f) => f.name.startsWith("app/g/[code]/") && f.name.endsWith("page.tsx"));
-  expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES, ...ASK_ON_THE_PHONE].sort());
+  expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES, ...ASK_ON_THE_PHONE, "app/tv/[cards]/page.tsx"].sort());
   for (const f of pages) expect(f.text, f.name).toContain("await groupPage((await params).code);");
 });
 

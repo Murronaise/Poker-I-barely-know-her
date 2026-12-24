@@ -4,6 +4,8 @@ import InviteMessage from "@/components/invite/InviteMessage";
 import { deadInvite } from "@/lib/invite-words";
 import { lookAtInvite } from "@/lib/invite-page-data";
 import { GROUP_ONE } from "@/lib/groups/service";
+import { pageIn } from "@/lib/groups/page";
+import { drawForGroup } from "@/lib/groups/settings-db";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildWelcomeStory, houseFacts } from "@/lib/welcome-story";
@@ -32,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** The name on whichever account this phone is logged in to. */
-async function whoIsHere(): Promise<string | null> {
-  const sb = await createSupabaseServerClient();
+async function whoIsHere(groupId: string): Promise<string | null> {
+  const sb = await createSupabaseServerClient(groupId);
   const { data } = await sb.auth.getUser();
   if (!data.user) return null;
   const { data: row } = await sb.from("user_directory").select("player_name").eq("user_id", data.user.id).maybeSingle();
@@ -42,7 +44,9 @@ async function whoIsHere(): Promise<string | null> {
 
 export default async function InvitePage({ params }: Props) {
   const { code } = await params;
-  const [invite, me, { statGames, avatarMap }] = await Promise.all([lookAtInvite(code), whoIsHere(), getSharedData(GROUP_ONE)]);
+  const invite = await lookAtInvite(code);
+  const groupId = invite?.groupId ?? GROUP_ONE;
+  const [me, { statGames, avatarMap }] = await Promise.all([whoIsHere(groupId), getSharedData(groupId), drawForGroup(groupId)]);
   const theirs = !!me && invite?.name.toLowerCase() === me.toLowerCase();
 
   if (me && !(theirs && invite?.state === "used")) {
@@ -71,6 +75,9 @@ export default async function InvitePage({ params }: Props) {
       story={story}
       house={houseFacts(statGames)}
       alreadyIn={theirs}
+      home={theirs ? await pageIn(groupId, "/") : "/"}
+      // The nights to vote on at the end go by the address, and this one is Toby's.
+      welcome={groupId === GROUP_ONE}
     />
   );
 }

@@ -335,14 +335,14 @@ describe("a group's settings", () => {
 
 describe("people coming, going and taking over", () => {
   const ID = "11111111-1111-4111-8111-111111111111";
-  const ask = async (what: "answer" | "leave" | "host" | "close" | "link", body: object) => {
+  const ask = async (what: "answer" | "leave" | "host" | "close" | "link" | "remove" | "claim", body: object) => {
     const { POST } = (await import(`@/app/api/groups/${what}/route.ts`)) as { POST: (r: NextRequest) => Promise<Response> };
     return POST(json("POST", body));
   };
-  const TOOLS = [["answer", { request: ID, yes: true }], ["close", { name: "Riverside" }], ["close", { keep: true }], ["link", {}]] as const;
+  const TOOLS = [["answer", { request: ID, yes: true }], ["close", { name: "Riverside" }], ["close", { keep: true }], ["link", {}], ["remove", { member: ID }]] as const;
 
   for (const [who, user] of [["signed out", null], ["Hilltop's host", "marcus"], ["a Riverside player who's a co-host elsewhere", "priya"], ["a Riverside player", "tom"], ["someone who's left", "elin"]] as const) {
-    it(`${who} can't let people into Riverside, close it or change its link`, async () => {
+    it(`${who} can't let people into Riverside or put them out, close it or change its link`, async () => {
       for (const at of [null, "riverside-code"]) {
         [asking, code] = [user, at];
         const before = river() + JSON.stringify(db.groups[0]);
@@ -354,27 +354,36 @@ describe("people coming, going and taking over", () => {
     });
   }
 
-  it("nobody can leave or answer for a group they're not in", async () => {
+  it("nobody can leave, answer for or take over a group they're not in", async () => {
     for (const user of [null, "marcus", "elin"]) {
       [asking, code] = [user, "riverside-code"];
       expect([401, 404]).toContain((await ask("leave", {})).status);
       expect([401, 404]).toContain((await ask("host", { yes: true })).status);
+      for (const wants of [true, false]) expect([401, 404]).toContain((await ask("claim", { ask: wants })).status);
     }
     expect(decided).toEqual([]);
   });
 
   it("the database is told who's really asking and which group, whatever's sent", async () => {
     [asking, code] = ["priya", "hilltop-code"];
-    says = { answer_join: { user: "newcomer", name: "Tom" }, leave_group: { name: "Priya" }, offer_host: { no: "host-only" } };
+    says = { answer_join: { user: "newcomer", name: "Tom" }, remove_member: { user: "x", name: "Tom" }, ask_for_host: { host: "marcus", name: "Priya" }, stop_claim: {}, leave_group: { name: "Priya" }, offer_host: { no: "host-only" } };
     const lies = { p_group: A, p_user: "marcus", group: A, user: "marcus" };
     expect((await ask("answer", { request: ID, yes: true, ...lies })).status).toBe(200);
     expect((await ask("host", { member: ID, money: true, ...lies })).status).toBe(403);
+    expect((await ask("remove", { member: ID, ...lies })).status).toBe(200);
+    expect((await ask("claim", { ask: true, ...lies })).status).toBe(200);
+    expect((await ask("claim", { ask: false, ...lies })).status).toBe(200);
     expect((await ask("leave", lies)).status).toBe(200);
     expect(decided).toEqual([
       { fn: "answer_join", p_group: B, p_user: "priya", p_request: ID, p_yes: true },
       { fn: "offer_host", p_group: B, p_user: "priya", p_member: ID, p_money: true },
+      { fn: "remove_member", p_group: B, p_user: "priya", p_member: ID },
+      { fn: "ask_for_host", p_group: B, p_user: "priya" },
+      { fn: "stop_claim", p_group: B, p_user: "priya" },
       { fn: "leave_group", p_group: B, p_user: "priya" },
     ]);
+    // Whoever's been let in, the host who's been asked, then both hosts when one leaves. Not somebody who's been taken out.
+    expect(told).toEqual(["newcomer", "marcus", "marcus", "priya"]);
   });
 
   it("a new link is only that group's", async () => {

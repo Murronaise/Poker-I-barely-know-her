@@ -16,6 +16,11 @@ export async function addCard(who: Who, name: string, card: Card): Promise<Saved
   if (!who.isHost) return { ok: false, status: 403, error: "Only a host can add a player." };
   const { error } = await who.sb.from("group_members").insert({ display_name: name, ...card });
   if (!error) return { ok: true };
+  // Taken, but maybe by somebody who's gone. Their nights come back with the name.
+  if (error.code === "23505") {
+    const back = await who.sb.from("group_members").update({ left_at: null, ...card }).ilike("display_name", escapeIlike(name)).is("user_id", null).not("left_at", "is", null).select("id");
+    if (!back.error && back.data.length > 0) return { ok: true };
+  }
   return error.code === "23505" ? { ok: false, status: 409, error: `The name "${name}" is already taken.` } : FAILED;
 }
 

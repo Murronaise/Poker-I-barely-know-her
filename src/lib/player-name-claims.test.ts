@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fallbackPlayerName, RENAME_HINT } from "./player-name-claims";
+import { fallbackPlayerName, renameHint } from "./player-name-claims";
 import { validatePlayerName } from "./validation";
 
 describe("fallbackPlayerName", () => {
@@ -17,8 +17,8 @@ describe("fallbackPlayerName", () => {
   });
 });
 
-describe("RENAME_HINT", () => {
+describe("renameHint", () => {
   it("points players at Toby", () => {
-    expect(RENAME_HINT).toBe("Ask Toby to rename");
+    expect(renameHint("Marcus")).toBe("Ask Marcus to rename");
   });
 });

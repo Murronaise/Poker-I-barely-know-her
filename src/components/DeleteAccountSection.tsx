@@ -44,7 +44,7 @@ export default function DeleteAccountSection() {
 
       if (!res.ok || !data.ok) {
         setError(
-          plainError(data.error, "That didn't work. Try again, and tell Toby if it keeps happening."),
+          plainError(data.error, "That didn't work. Try again, and send us feedback if it keeps happening."),
         );
         setDeleting(false);
         return;
@@ -60,7 +60,7 @@ export default function DeleteAccountSection() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("That didn't work. Try again, and tell Toby if it keeps happening.");
+      setError("That didn't work. Try again, and send us feedback if it keeps happening.");
       setDeleting(false);
     }
   };

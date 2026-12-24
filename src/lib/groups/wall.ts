@@ -33,7 +33,7 @@ export const PEOPLE_VIEWS: Readonly<Record<string, string>> = {
 
 /** Database functions that take the group as p_group, and keep to it. */
 export const GROUP_FUNCTIONS: ReadonlySet<string> = new Set([
-  "answer_host", "answer_join", "close_group", "keep_group", "leave_group", "note_night_change", "offer_host", "save_game", "save_group_settings", "save_live_game_cas",
+  "answer_host", "answer_join", "ask_for_host", "close_group", "keep_group", "leave_group", "note_night_change", "offer_host", "remove_member", "save_game", "save_group_settings", "save_live_game_cas", "stop_claim",
 ]);
 
 /** A phone that's stopped taking alerts can be forgotten, but only by naming it. */

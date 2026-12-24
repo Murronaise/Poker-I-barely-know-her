@@ -11,7 +11,7 @@ const IN_GROUP = /^\/g\/([^/?#]*)(?=[/?#]|$)/;
  * Pages about one group. The rest (logging in, What's New, the app's own inbox) are the same
  * whichever you're in. So is a TV's link: nobody's logged in on a TV, and its key says which night.
  */
-const GROUP_PAGE = /^\/(?!games\/[^/?#]+\/tv(?=[/?#]|$)|admin\/(?:feedback|visits|starters)(?=[/?#]|$))(games|stats|leaderboards|rivals|players|profile|recap|admin|account|api)(?=[/?#]|$)|^\/(?=[?#]|$)/;
+const GROUP_PAGE = /^\/(?!games\/[^/?#]+\/tv(?=[/?#]|$)|admin\/(?:feedback|visits|starters)(?=[/?#]|$))(games|stats|leaderboards|rivals|players|profile|recap|admin|account|api|tv(?=\/[^/?#]))(?=[/?#]|$)|^\/(?=[?#]|$)/;
 
 /** Whether a short address is about a group, or the same for everybody. */
 export const isGroupPage = (path: string): boolean => GROUP_PAGE.test(path);

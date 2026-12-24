@@ -6,6 +6,7 @@
 // is laid out, same props in, same JSX out.
 
 import Link from "@/lib/groups/nav";
+import { hostHere } from "@/lib/groups/settings";
 import { UserX, BadgeCheck, Camera, ChevronRight } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import WelcomeCard from "@/components/WelcomeCard";
@@ -66,7 +67,7 @@ export default function MemberDashboard({
               <p className="text-sm text-white/60 mt-1.5 max-w-xl">
                 You&apos;re logged in, but there&apos;s no player called{" "}
                 <span className="font-bold text-white">{displayName || "your name"}</span>{" "}
-                on the roster, so there are no games to show. Ask Toby to add you as a player,
+                on the roster, so there are no games to show. Ask {hostHere()} to add you as a player,
                 or to rename your account if you already play under a different name.
               </p>
             </div>

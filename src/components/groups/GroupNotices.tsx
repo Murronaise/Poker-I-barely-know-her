@@ -37,6 +37,7 @@ export default function GroupNotices({ userId }: { userId: string | null }) {
   return (
     <>
       {here.closes && <Closing group={here} closes={here.closes} />}
+      {here.claim && <Claimed group={here} claim={here.claim} />}
       {here.askedToHost && <Asked group={here} by={here.askedToHost.by} money={here.askedToHost.money} />}
     </>
   );
@@ -59,6 +60,29 @@ function Closing({ group, closes }: { group: MyGroup; closes: string }) {
       <CalendarX2 size={20} aria-hidden="true" className="shrink-0 text-yellow-300" />
       <p className="min-w-0 flex-1 text-[15px] leading-snug"><b className="text-[#fde68a]">{group.name} closes on {day(closes)}.</b> {group.role === "host" ? "You can undo it until then." : "Everything in it goes, so save what you want to keep."}</p>
       {group.role === "host" && <button type="button" disabled={busy} onClick={() => void undo()} className={SMALL}>{busy ? "One moment…" : "Undo"}</button>}
+    </div>
+  );
+}
+
+function Claimed({ group, claim }: { group: MyGroup; claim: NonNullable<MyGroup["claim"]> }) {
+  const [busy, setBusy] = useState(false);
+  const host = group.role === "host";
+  const stop = async () => {
+    setBusy(true);
+    const said = await askGroup("claim", { ask: false });
+    setBusy(false);
+    if (!said.ok) return void toast.error(said.error);
+    toast.success(host ? "You're still the host" : "You've taken it back");
+    forgetMyGroups();
+  };
+  return (
+    <div role="status" className={ROW}>
+      <Crown size={20} aria-hidden="true" className="shrink-0 text-yellow-300" />
+      <p className="min-w-0 flex-1 text-[15px] leading-snug">
+        {host ? <><b className="text-[#fde68a]">Still hosting {group.name}?</b> {claim.by} takes over on {day(claim.on)} if you don&apos;t answer.</>
+          : <><b className="text-[#fde68a]">{claim.mine ? "You take" : `${claim.by} takes`} over as host on {day(claim.on)}</b> unless {group.host} says they&apos;re still here.</>}
+      </p>
+      {(host || claim.mine) && <button type="button" disabled={busy} onClick={() => void stop()} className={SMALL}>{busy ? "One moment…" : host ? "I'm still here" : "Take it back"}</button>}
     </div>
   );
 }

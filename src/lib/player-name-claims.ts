@@ -8,7 +8,7 @@
 // Pure: no Supabase calls.
 
 /** Shown on the Account page under the (read-only) player name. */
-export const RENAME_HINT = "Ask Toby to rename";
+export const renameHint = (host: string) => `Ask ${host} to rename`;
 
 /**
  * The name given to an account with no usable name, mirroring the SQL

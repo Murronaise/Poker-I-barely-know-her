@@ -29,15 +29,15 @@ export default function PasteLink() {
         aria-expanded={open}
         className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold text-cyan-300 hover:text-cyan-200"
       >
-        <Link2 size={16} aria-hidden="true" /> No password? Use a link from Toby
+        <Link2 size={16} aria-hidden="true" /> No password? Use the link you were sent
       </button>
       {open && (
         <div className="rise-in pb-1">
           <p id="paste-link-hint" className="mb-3 text-sm leading-relaxed text-white/70">
-            Copy Toby&apos;s message and paste it here. Each link works once, so if yours has been used, ask for another.
+            Copy the message from your host and paste it here. Each link works once, so if yours has been used, ask for another.
           </p>
           <input
-            aria-label="Toby's message or link"
+            aria-label="Your host's message or link"
             aria-describedby="paste-link-hint"
             aria-invalid={wrong || undefined}
             autoFocus

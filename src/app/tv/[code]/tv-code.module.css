@@ -30,6 +30,10 @@
 .message { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 28px 18px; text-align: center; }
 .message h1 { font-size: 30px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 
+.pick { display: flex; align-items: center; justify-content: center; min-height: 62px; margin-top: 12px; padding: 10px 16px; border-radius: 16px; border: 1px solid rgb(57 255 20 / 0.45); background: rgb(6 14 9 / 0.86); color: #fff; font-size: 18px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.pick:active { transform: translateY(1px); }
+.pick:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
 /* Once it's connected: the sheet's own pieces. */
 .title { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .after { padding: 0 10px 22px; }

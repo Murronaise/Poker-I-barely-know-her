@@ -9,7 +9,7 @@ describe("a group's addresses", () => {
     expect([codeIn(path), withoutGroup(path)]).toEqual([code, plain]);
   });
   it.each([["/stats", "/g/hilltop-code/stats"], ["/", "/g/hilltop-code"], ["/?tab=x", "/g/hilltop-code?tab=x"], ["/#next", "/g/hilltop-code#next"], ["/api/rsvp", "/g/hilltop-code/api/rsvp"], ["/profile/Kai?x=1", "/g/hilltop-code/profile/Kai?x=1"],
-    ["/account#balance", "/g/hilltop-code/account#balance"], ["/admin/starters", "/admin/starters"], ["/login?next=/admin", "/login?next=/admin"], ["/statsy", "/statsy"], ["https://x.test/stats", "https://x.test/stats"], ["//x.test/stats", "//x.test/stats"], ["#top", "#top"], ["?a=1", "?a=1"], ["/g/other-code/stats", "/g/other-code/stats"]])("sends %s to %s", (href, to) => {
+    ["/account#balance", "/g/hilltop-code/account#balance"], ["/admin/starters", "/admin/starters"], ["/tv/7h2c9sJdQs", "/g/hilltop-code/tv/7h2c9sJdQs"], ["/tv", "/tv"], ["/login?next=/admin", "/login?next=/admin"], ["/statsy", "/statsy"], ["https://x.test/stats", "https://x.test/stats"], ["//x.test/stats", "//x.test/stats"], ["#top", "#top"], ["?a=1", "?a=1"], ["/g/other-code/stats", "/g/other-code/stats"]])("sends %s to %s", (href, to) => {
     expect(inGroup(C, href)).toBe(to);
     expect(inGroup(null, href)).toBe(href);
   });

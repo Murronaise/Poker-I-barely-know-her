@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { PHOTO_BUCKET, smallPath } from "../night-photos";
 import { sendPushToUsers } from "../push";
+import { claimPushSend } from "../push-sends";
 import { NEXT_GAME_TAG, SHARED_DATA_TAG } from "../shared-data-tag";
 import { createSupabaseServerClient } from "../supabase/server";
 import { createSupabaseServiceClient } from "../supabase/service";
@@ -78,7 +79,16 @@ export async function atTheDoor(code: string): Promise<(AtTheDoor & { id: string
   return { id: raw.id, name: raw.name, host, days, weeks, closing: raw.closing, names: raw.names.map(({ id, name, taken, played }) => ({ id, name, taken, played })), ...lookOf(raw) };
 }
 
-export type MyGroup = Look & { code: string | null; name: string; me: string; role: "host" | "cohost" | "player"; voteWaiting: boolean; askedToHost: { by: string; money: boolean } | null; closes: string | null };
+export type MyGroup = Look & { code: string | null; name: string; me: string; role: "host" | "cohost" | "player"; voteWaiting: boolean; askedToHost: { by: string; money: boolean } | null; closes: string | null;
+  host: string;
+  /** Somebody's asked to take over from a host who's gone quiet. */
+  claim: { by: string; mine: boolean; on: string } | null;
+  /** You could be the one to ask. */
+  canClaim: boolean };
+
+export const CLAIM_DAYS = 14;
+/** "7 January" */
+export const dayOf = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
 
 /** Every group somebody's in. The one they joined first comes first. */
 export async function groupsOf(userId: string): Promise<MyGroup[]> {
@@ -88,25 +98,27 @@ export async function groupsOf(userId: string): Promise<MyGroup[]> {
   if (mine.length === 0) return [];
   const ids = mine.map((m) => m.group_id as string);
   const [groups, polls, votes] = await Promise.all([
-    sb.from("groups").select("id, name, link_code, colour, emblem, closes_at, next_host, next_host_gets_money").in("id", ids),
+    sb.from("groups").select("id, name, link_code, colour, emblem, closes_at, next_host, next_host_gets_money, claim_by, claim_at").in("id", ids),
     sb.from("polls").select("id, group_id").eq("status", "open").in("group_id", ids),
     sb.from("rsvps").select("poll_id").eq("user_id", userId).in("group_id", ids).order("created_at", { ascending: false }).limit(200),
   ]);
   const wrong = groups.error ?? polls.error ?? votes.error;
   if (wrong) throw wrong;
-  const offers = groups.data!.filter((g) => mine.some((m) => m.id === g.next_host)).map((g) => g.id as string);
-  const hosts = new Map<string, string>();
-  if (offers.length > 0) {
-    const { data, error: unread } = await sb.from("group_members").select("group_id, display_name").eq("role", "host").is("left_at", null).in("group_id", offers);
-    if (unread) throw unread;
-    for (const h of data) hosts.set(h.group_id, h.display_name);
-  }
+  const [runs, askers] = await Promise.all([
+    sb.from("group_members").select("group_id, display_name, role, user_id").in("role", ["host", "cohost"]).is("left_at", null).in("group_id", ids),
+    sb.from("group_members").select("id, display_name").in("id", groups.data!.flatMap((g) => (g.claim_by ? [g.claim_by as string] : []))),
+  ]);
+  if (runs.error ?? askers.error) throw runs.error ?? askers.error;
+  const hosts = new Map(runs.data!.filter((r) => r.role === "host").map((r) => [r.group_id as string, r.display_name as string]));
   const voted = new Set((votes.data ?? []).map((v) => v.poll_id));
   return mine.flatMap((m) => {
     const g = groups.data!.find((x) => x.id === m.group_id);
     if (!g) return [];
     return [{
       code: codeFor(g.id, g.link_code), name: g.name, me: m.display_name, role: m.role, ...lookOf(g), closes: g.closes_at, askedToHost: g.next_host === m.id ? { by: hosts.get(g.id) ?? "The host", money: g.next_host_gets_money === true } : null,
+      host: hosts.get(g.id) ?? "The host",
+      claim: g.claim_at ? { by: askers.data!.find((a) => a.id === g.claim_by)?.display_name ?? "Somebody", mine: g.claim_by === m.id, on: new Date(Date.parse(g.claim_at) + CLAIM_DAYS * 86_400_000).toISOString() } : null,
+      canClaim: g.id !== GROUP_ONE && !g.closes_at && !g.claim_at && (m.role === "cohost" || (m.role === "player" && !runs.data!.some((r) => r.group_id === g.id && r.role === "cohost" && r.user_id))),
       voteWaiting: (polls.data ?? []).some((p) => p.group_id === g.id && !voted.has(p.id)),
     }];
   });
@@ -229,6 +241,39 @@ export async function removeClosedGroups(now = new Date()): Promise<number> {
   if (gone > 0) peopleChanged();
   if (stuckOn) throw stuckOn;
   return gone;
+}
+
+/** The timed job: a host who's been asked if they're still here gets one more nudge, then the group changes hands. */
+export async function handOverGroups(now = new Date()): Promise<number> {
+  const sb = createSupabaseServiceClient();
+  const { data: asked, error } = await sb.from("groups").select("id, name, claim_at").not("claim_at", "is", null).is("closes_at", null);
+  if (error) throw error;
+  let changed = 0;
+  let stuckOn: unknown = null;
+  for (const g of asked) try {
+    const days = (now.getTime() - Date.parse(g.claim_at)) / 86_400_000;
+    if (days >= CLAIM_DAYS) {
+      const { data, error: failedTo } = await sb.rpc("take_over_group", { p_group: g.id });
+      if (failedTo) throw failedTo;
+      const done = data as Answer;
+      if (done.no) continue;
+      changed++;
+      await tell(g.id, "everyone", { title: `${done.name} hosts ${g.name} now`, body: done.old ? `${done.old} didn't answer, so it's changed hands. The money's still with whoever held it.` : "The money's still with whoever held it.", path: "/", tag: "host-claim" });
+    } else if (days >= CLAIM_DAYS - 3) {
+      const group = createGroupClient(g.id);
+      const { data: host, error: unread } = await group.from("group_members").select("user_id").eq("role", "host").is("left_at", null).maybeSingle();
+      if (unread) throw unread;
+      if (!host?.user_id || (await claimPushSend(group, "host-claim", g.claim_at)).status !== "claimed") continue;
+      await tell(g.id, [host.user_id], { title: `Are you still hosting ${g.name}?`, body: `If you don't answer by ${dayOf(new Date(Date.parse(g.claim_at) + CLAIM_DAYS * 86_400_000))}, it changes hands.`, path: "/", tag: "host-claim" });
+    }
+  } catch (err) {
+    // The next one still goes. This one's tried again tomorrow.
+    console.error(`[closed-groups] couldn't see to ${g.id}`, err);
+    stuckOn = err;
+  }
+  if (changed > 0) peopleChanged();
+  if (stuckOn) throw stuckOn;
+  return changed;
 }
 
 /** The same letters, and as hard to guess, as new_join_code() in the database. */

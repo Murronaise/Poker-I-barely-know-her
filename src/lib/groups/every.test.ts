@@ -30,7 +30,8 @@ vi.mock("@/lib/supabase/server", async () => {
   return { createSupabaseServerClient: async (group = A) => Object.assign(createGroupClient(group), { auth: { getSession: async () => ({ data: { session: null } }), getUser: async () => ({ data: { user: asking ? { id: asking } : null } }) } }) };
 });
 
-const pretend = (address: string | URL, init?: RequestInit) => pretendDb(db, (t, g) => broken(t, g))(address, init);
+let rpc: ((fn: string, args: Row) => unknown) | undefined;
+const pretend = (address: string | URL, init?: RequestInit) => pretendDb(db, (t, g) => broken(t, g), rpc)(address, init);
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000001${String(n).padStart(2, "0")}`;
 const ANN = id(1), BOB = id(2), CAT = id(3);
@@ -70,6 +71,7 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   buzzes.length = 0;
   broken = () => false;
+  rpc = undefined;
   asking = null;
   head.code = null;
   const member = (n: number, group: string, who: string, role: string) => ({ id: id(n), group_id: group, user_id: who, display_name: NAMES[who], role, left_at: null });
@@ -182,6 +184,43 @@ describe("the morning job", () => {
     db.group_members[3].left_at = "2026-11-01";
     await cron("poll-housekeeping");
     expect(to("Cat")).toEqual([]);
+  });
+});
+
+describe("a host who's disappeared", () => {
+  const asked: string[] = [];
+  beforeEach(() => {
+    asked.length = 0;
+    rpc = (fn, args) => (asked.push(`${fn} ${args.p_group}`), { name: "Cat", old: "Bob" });
+    Object.assign(db.groups[1], { claim_by: id(22), claim_at: "2026-11-01T09:00:00Z" });
+  });
+  it("gets a nudge near the end, once, and nobody else does", async () => {
+    for (const day of ["2026-11-02", "2026-11-11"]) {
+      at(`${day}T10:00:00Z`);
+      expect((await cron("closed-groups")).status).toBe(200);
+    }
+    expect(buzzes).toEqual([]);
+    for (const day of ["2026-11-12", "2026-11-13"]) {
+      at(`${day}T10:00:00Z`);
+      await cron("closed-groups");
+    }
+    expect(buzzes.map((b) => [b.to, b.body, b.url])).toEqual([["Bob", "If you don't answer by 15 November, it changes hands.", `/g/${CODE}`]]);
+    expect(asked).toEqual([]);
+  });
+  it("loses it after two weeks, and only that group's told", async () => {
+    at("2026-11-15T10:00:00Z");
+    expect(await (await cron("closed-groups")).json()).toMatchObject({ handedOver: 1 });
+    expect(asked).toEqual([`take_over_group ${B}`]);
+    expect(buzzes.map((b) => b.to).sort()).toEqual(["Bob", "Cat"]);
+  });
+  it("keeps it if the group's closing, or the database says it's too soon", async () => {
+    at("2026-11-15T10:00:00Z");
+    rpc = () => ({ no: "gone" });
+    expect(await (await cron("closed-groups")).json()).toMatchObject({ handedOver: 0 });
+    db.groups[1].closes_at = "2026-11-18T10:00:00Z";
+    rpc = undefined;
+    expect((await cron("closed-groups")).status).toBe(200);
+    expect(buzzes).toEqual([]);
   });
 });
 

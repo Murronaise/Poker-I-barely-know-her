@@ -12,8 +12,7 @@ import WelcomeStory from "./WelcomeStory";
 import styles from "./invite.module.css";
 
 /** A full load, so the top bar and the rest of the app notice they've logged in. */
-// eslint-disable-next-line @next/next/no-location-assign-relative-destination -- on purpose, see above
-const goHome = () => window.location.assign("/");
+const goTo = (home: string) => window.location.assign(home);
 
 /** The face-down card, turning it over (which logs them in), then their story. */
 export default function InviteFlow({
@@ -24,6 +23,8 @@ export default function InviteFlow({
   story,
   house,
   alreadyIn = false,
+  home: known,
+  welcome,
 }: {
   code: string;
   name: string;
@@ -35,7 +36,13 @@ export default function InviteFlow({
   house: HouseFacts;
   /** They've turned it over on this phone before, and have come back to it. */
   alreadyIn?: boolean;
+  /** Their group's Home, if they're in it. Otherwise it's found out by turning the card over. */
+  home: string;
+  /** Whether there's a story to show them first. */
+  welcome: boolean;
 }) {
+  const [home, setHome] = useState(known);
+  const goHome = () => goTo(home);
   const [phase, setPhase] = useState<"down" | "turning" | "up" | "story">(alreadyIn ? "up" : "down");
   const [isNew, setIsNew] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
@@ -60,9 +67,10 @@ export default function InviteFlow({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
-      const json = (await res.json().catch(() => null)) as { ok?: boolean; isNew?: boolean; error?: string } | null;
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; isNew?: boolean; home?: string; error?: string } | null;
       if (res.ok && json?.ok) {
         setIsNew(json.isNew === true);
+        if (json.home) setHome(json.home);
         setPhase("up");
         return;
       }
@@ -105,14 +113,14 @@ export default function InviteFlow({
             {isNew ? `You're in, ${name}` : `Welcome back, ${name}`}
           </h1>
           <p>This {device === "desktop" ? "computer" : "phone"} will remember you.</p>
-          {isNew ? (
+          {isNew && welcome ? (
             <button type="button" className={styles.button} onClick={() => setPhase("story")}>
               {story ? "See how you've done" : "Carry on"}
             </button>
           ) : (
             <button type="button" className={styles.button} onClick={goHome}>Go to Home</button>
           )}
-          {alreadyIn && <button type="button" className={styles.quiet} onClick={goHome}>Go to Home</button>}
+          {alreadyIn && welcome && <button type="button" className={styles.quiet} onClick={goHome}>Go to Home</button>}
         </div>
       ) : (
         <div key="down">
@@ -130,7 +138,7 @@ export default function InviteFlow({
             <p className={styles.small}>
               Just for you, and it only works once.
               <br />
-              Not {name}? Let Toby know.
+              Not {name}? Let whoever sent it know.
             </p>
           )}
         </div>

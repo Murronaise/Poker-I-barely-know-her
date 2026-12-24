@@ -14,7 +14,7 @@ import type { Look } from "@/lib/groups/look";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { profileSlug } from "@/lib/registered-players";
 import { askGroup } from "./ask";
-import GroupCard, { GO, PANEL, PLAIN, QUIET, SMALL, WARN } from "./GroupCard";
+import GroupCard, { GO, PANEL, PLAIN, QUIET, RED, SMALL, WARN } from "./GroupCard";
 import QrSquare from "./QrSquare";
 import Sheet from "./Sheet";
 import { Face, inviteWords } from "./StartGroup";
@@ -40,6 +40,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
   const [busy, setBusy] = useState("");
   const [gone, setGone] = useState<string[]>([]);
   const [open, setOpen] = useState<Person | "link" | null>(null);
+  const [taking, setTaking] = useState(false);
   const [code, setCode] = useState(join);
   const link = `${site}/join/${code}`;
 
@@ -56,6 +57,13 @@ export default function People({ group, site, join, people, asking, me, iHost, o
   const answer = async (a: Asking, yes: boolean) => {
     if (!yes && !(await askToConfirm({ title: `Not ${a.name}?`, body: `They won't get in as ${a.name}, but they can still pick another name.`, confirmLabel: `No, that isn't ${a.name}`, cancelLabel: "Go back" }))) return;
     if (await run(a.id, () => askGroup("answer", { request: a.id, yes }), yes ? `${a.name} is in` : "They've been turned away")) setGone((g) => [...g, a.id]);
+  };
+  const shut = () => {
+    setOpen(null);
+    setTaking(false);
+  };
+  const takeOut = async (p: Person) => {
+    if (await run("out", () => askGroup("remove", { member: p.id }), p.userId ? `${p.name} is out of the group` : `${p.name} is off the list`)) shut();
   };
   const copy = async () => {
     try {
@@ -115,7 +123,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
             <li key={p.id}>
               {!p.userId || !p.joined ? (
                 <div className="flex min-h-[62px] items-center gap-3">
-                  {row}
+                  {ownInvites ? row : <button type="button" onClick={() => setOpen(p)} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3 text-left">{row}</button>}
                   {ownInvites
                     ? <Link href="/admin/invites" className={SMALL}>Invite</Link>
                     : <a href={whatsappShareUrl(inviteWords(group.name, link))} target="_blank" rel="noopener noreferrer" aria-label={`Remind ${p.name} on WhatsApp`} className={SMALL}>Remind</a>}
@@ -157,11 +165,31 @@ export default function People({ group, site, join, people, asking, me, iHost, o
           </div>
         </Sheet>
       )}
-      {open && open !== "link" && (
-        <Sheet title={open.name} close={() => setOpen(null)}>
+      {open && open !== "link" && !taking && (
+        <Sheet title={open.name} close={shut}>
           <div className="mt-4 grid gap-2.5">
             <Link href={`/profile/${profileSlug(open.name)}`} className={PLAIN}>See their page</Link>
-            <Link href="/admin/roles" className={PLAIN}>{open.role === "cohost" ? "Stop them being a co-host" : "Make them a co-host"}</Link>
+            {open.userId && <Link href="/admin/roles" className={PLAIN}>{open.role === "cohost" ? "Stop them being a co-host" : "Make them a co-host"}</Link>}
+            {!open.userId && <Link href="/admin/invites" className={PLAIN}>Send them their own link</Link>}
+            {(iHost || open.role === "player") && <button type="button" onClick={() => setTaking(true)} className={QUIET}>{open.userId ? "Take them out of the group" : "Take them off the list"}</button>}
+          </div>
+        </Sheet>
+      )}
+      {open && open !== "link" && taking && (
+        <Sheet title={open.userId ? `Take ${open.name} out?` : `Take ${open.name} off the list?`} close={shut}>
+          <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-1`}>
+            {(open.userId ? [
+              ["Their nights stay", "And so does anything that's owed, either way"],
+              [ownInvites ? "They won't be in the group any more" : "They won't see the group any more", "They aren't sent an alert about it"],
+              ["They can't walk back in", "If they ask to come back, you decide. If you're worried they'll try with a new login, make a new link too"],
+            ] : [
+              ["Any nights stay", "And so does anything that's owed"],
+              ["Changed your mind?", "Add the name again and it's all still there"],
+            ]).map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-base font-extrabold">{what}</span><span className="text-[15px] text-white/65">{why}</span></p>)}
+          </div>
+          <div className="mt-4 grid gap-2.5">
+            <button type="button" onClick={shut} className={PLAIN}>Keep {open.name}</button>
+            <button type="button" disabled={!!busy} onClick={() => void takeOut(open)} className={RED}>{busy === "out" ? "One moment…" : `Take ${open.name} ${open.userId ? "out" : "off"}`}</button>
           </div>
         </Sheet>
       )}

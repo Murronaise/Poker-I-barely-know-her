@@ -8,7 +8,8 @@ import GroupRows from "@/components/groups/GroupRows";
 import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
-import { fallbackPlayerName, RENAME_HINT } from "@/lib/player-name-claims";
+import { hostHere } from "@/lib/groups/settings";
+import { fallbackPlayerName, renameHint } from "@/lib/player-name-claims";
 import { emitProfileUpdated } from "@/lib/profile-events";
 import { profileSlug } from "@/lib/registered-players";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -319,7 +320,7 @@ export default function AccountPage() {
         if (looksLikeMissingColumn) console.error("[account] payment handle columns missing:", msg);
         setPmError(
           looksLikeMissingColumn
-            ? "That didn't save. Try again, and tell Toby if it keeps happening."
+            ? `That didn't save. Try again, and tell ${hostHere()} if it keeps happening.`
             : plainError(msg, "Couldn't save those. Try again."),
         );
         return;
@@ -459,7 +460,7 @@ export default function AccountPage() {
                   />
                   <LockedTag />
                 </div>
-                <p id="player-name-hint" className={HINT}>{RENAME_HINT}</p>
+                <p id="player-name-hint" className={HINT}>{renameHint(hostHere())}</p>
               </div>
 
               {!linkOnly && (
@@ -491,10 +492,10 @@ export default function AccountPage() {
               How you get in
             </PanelHeading>
             <p className="text-base text-white/80">
-              Toby sent you a link, so there&apos;s no email or password to remember. This phone stays logged in.
+              {hostHere()} sent you a link, so there&apos;s no email or password to remember. This phone stays logged in.
             </p>
             <p className="mt-3 text-base text-white/60">
-              Changed phone, or logged out by mistake? Ask Toby to send you a new link.
+              Changed phone, or logged out by mistake? Ask {hostHere()} to send you a new link.
             </p>
           </div>
           ) : (

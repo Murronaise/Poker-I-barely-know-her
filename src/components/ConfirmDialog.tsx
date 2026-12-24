@@ -29,7 +29,7 @@ export const logOutQuestion = (email: string | null | undefined): ConfirmOptions
   title: "Log out?",
   body: `${
     hasNoRealEmail(email)
-      ? "You came in with a link, so you’ll need a new one from Toby to get back in."
+      ? "You came in with a link, so you’ll need a new one from your host to get back in."
       : "You’ll need your password to get back in."
   } If this phone gets alerts, they’ll be switched off too.`,
   confirmLabel: "Log out",

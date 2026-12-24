@@ -158,7 +158,7 @@ async function assertGuestsSupported(client: SupabaseClient): Promise<void> {
   if (!error) return;
   if (isMissingGuestColumn(error)) {
     throw new Error(
-      "Guest players need a database update that hasn't been applied yet. Remove the guest, or ask Toby to apply it.",
+      "Guest players need a database update that hasn't been applied yet. Remove the guest, then try again.",
     );
   }
   throw error;

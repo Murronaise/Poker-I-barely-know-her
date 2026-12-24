@@ -1,10 +1,10 @@
 // Turning the card over: uses the link up and signs this phone in. Only this
 // POST does that. Opening the page never does.
 
-import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { peopleChanged } from "@/lib/groups/joining-db";
+import { pageIn } from "@/lib/groups/page";
 import { playInvite, returnInvite } from "@/lib/invites";
-import { SHARED_DATA_TAG } from "@/lib/shared-data-tag";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -34,8 +34,9 @@ export async function POST(req: NextRequest) {
       throw error;
     }
     // The list of who has an account has just grown.
-    if (played.isNew) revalidateTag(SHARED_DATA_TAG, { expire: 0 });
-    return reply(200, { ok: true, playerName: played.playerName, isNew: played.isNew });
+    peopleChanged();
+    const home = await pageIn(played.groupId, "/").catch(() => "/groups");
+    return reply(200, { ok: true, playerName: played.playerName, isNew: played.isNew, home });
   } catch (err) {
     console.error("[invites/use] failed", err);
     return reply(500, { ok: false, error: FAILED });
