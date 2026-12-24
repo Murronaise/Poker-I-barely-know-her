@@ -33,6 +33,8 @@ import {
   putOut,
   stacksOf,
   stillPlaying,
+  takeStackBack,
+  withoutPlayer,
   type PointsState,
 } from "@/lib/points-night";
 import { isPointsNightSaved, savePointsNight } from "@/lib/points-nights-db";
@@ -210,6 +212,23 @@ export default function PointsBoard({
     setSheet(null);
     addEvent({ type: "rebuy", player, label: `${player} took another ${chipCount(points.chips)} chips` });
     playSound("rebuy");
+  };
+  const stackBack = (player: string) => {
+    setPoints(takeStackBack(points, player));
+    setSheet(null);
+    setEvents((prev) => {
+      const i = prev.findIndex((e) => e.type === "rebuy" && e.player === player);
+      return prev.filter((_, n) => n !== i);
+    });
+    playSound("undo");
+  };
+  const removePlayer = (player: string) => {
+    setSeats((prev) => prev.filter((s) => s.name !== player));
+    setPoints(withoutPlayer(points, player));
+    setSheet(null);
+    setEvents((prev) => prev.filter((e) => e.player !== player));
+    playSound("undo");
+    toast(`${player} is off the table. Add them again if that was a slip.`);
   };
   const addPlayer = (typed: string, guest: boolean) => {
     if (names.some((n) => n.toLowerCase() === typed.toLowerCase())) {
@@ -451,9 +470,11 @@ export default function PointsBoard({
             name={chosen}
             out={isOut(points, chosen)}
             stack={points.chips}
-            onOut={() => goOut(chosen)}
+            onOut={left.length > 1 ? () => goOut(chosen) : null}
             onStack={() => moreChips(chosen)}
             onNotOut={() => notOut(chosen)}
+            onStackBack={stacksOf(points, chosen) > 1 ? () => stackBack(chosen) : null}
+            onRemove={names.length > 2 ? () => removePlayer(chosen) : null}
             onClose={() => setSheet(null)}
           />
         )}

@@ -35,10 +35,19 @@ export async function pointsNightsReady(sb: SupabaseClient): Promise<boolean> {
 }
 
 /** Null means it couldn't be checked, which isn't "no". */
-export async function isPointsNightSaved(sb: SupabaseClient, id: string): Promise<boolean | null> {
-  const { data, error } = await sb.from("points_nights").select("id").eq("id", id).maybeSingle();
-  if (isMissing(error)) return false;
-  return error ? null : !!data;
+export async function isPointsNightSaved(sb: SupabaseClient, id: string, timeoutMs = 6000): Promise<boolean | null> {
+  // Opening any live game waits for this, so a bad signal mustn't hold it up.
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), timeoutMs);
+  try {
+    const { data, error } = await sb.from("points_nights").select("id").eq("id", id).abortSignal(abort.signal).maybeSingle();
+    if (isMissing(error)) return false;
+    return error ? null : !!data;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Which of these have finished as points nights. None if it can't be read. */

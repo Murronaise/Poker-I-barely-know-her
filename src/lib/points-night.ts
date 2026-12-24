@@ -116,6 +116,12 @@ export function takeStackBack(s: PointsState, name: string, wasOut?: number): Po
   return withSeat(s, name, wasOut === undefined ? seat : { ...seat, out: wasOut });
 }
 
+/** As if they'd never sat down. */
+export const withoutPlayer = (s: PointsState, name: string): PointsState => ({
+  ...s,
+  seats: Object.fromEntries(Object.entries(s.seats).filter(([n]) => n !== name)),
+});
+
 /** Everyone's result, from the chips counted at the end. Anyone out has none. */
 export function finishPoints(
   s: PointsState,

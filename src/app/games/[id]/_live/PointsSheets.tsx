@@ -4,7 +4,7 @@
 // counting the chips at the end.
 
 import { useState } from "react";
-import { Layers, LogOut, Undo2, UserPlus, type LucideIcon } from "lucide-react";
+import { Layers, LogOut, Undo2, UserMinus, UserPlus, type LucideIcon } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { chipCount } from "@/lib/points-night";
 import ToolSheet, { DO_IT } from "./ToolSheet";
@@ -36,14 +36,21 @@ export function PointsPlayerSheet({
   onOut,
   onStack,
   onNotOut,
+  onStackBack,
+  onRemove,
   onClose,
 }: {
   name: string;
   out: boolean;
   stack: number;
-  onOut: () => void;
+  /** Null for the last one in, who can't go out. */
+  onOut: (() => void) | null;
   onStack: () => void;
   onNotOut: () => void;
+  /** Null if they've only had the one. */
+  onStackBack: (() => void) | null;
+  /** Null when there'd be too few left. */
+  onRemove: (() => void) | null;
   onClose: () => void;
 }) {
   return (
@@ -52,7 +59,7 @@ export function PointsPlayerSheet({
         {out ? (
           <Choice icon={Undo2} title="Not out after all" words="Puts them back as they were." onClick={onNotOut} />
         ) : (
-          <Choice icon={LogOut} title="Out of chips" words="They've lost the lot." onClick={onOut} />
+          onOut && <Choice icon={LogOut} title="Out of chips" words="They've lost the lot." onClick={onOut} />
         )}
         <Choice
           icon={Layers}
@@ -60,6 +67,8 @@ export function PointsPlayerSheet({
           words={`${chipCount(stack)} more chips. It comes off their score at the end.`}
           onClick={onStack}
         />
+        {onStackBack && <Choice icon={Undo2} title="Take a stack back" words={`For a slip. ${chipCount(stack)} fewer chips on the table.`} onClick={onStackBack} />}
+        {onRemove && <Choice icon={UserMinus} title="Not playing after all" words="Takes them and their chips off the table." onClick={onRemove} />}
       </div>
     </ToolSheet>
   );

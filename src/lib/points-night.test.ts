@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anotherStack, blindsFor, chipsInPlay, finishPoints, isOut, parsePoints, placings, pointsNightFromRow, putBack, putOut,
-  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord } from "./points-night";
+  stackFromParam, startPoints, stillPlaying, takeStackBack, whyNotSaved, likelyFinish, pointsRecord, withoutPlayer } from "./points-night";
 
 const names = ["Ann", "Bob", "Cat", "Dan"];
 
@@ -57,6 +57,14 @@ describe("a points night", () => {
     const row = { id: "x", played_at: "2026-12-26T20:00:00Z", minutes: 90, location: "Home", starting_chips: 1000, players: [{ name: "Ann", stacks: 1, chips: 2000 }, { name: "Bob", stacks: 1, chips: 0, out: 1 }] };
     expect(pointsNightFromRow(row)?.players).toHaveLength(2);
     expect(pointsNightFromRow({ ...row, players: [{ name: "Ann" }] })).toBeNull();
+  });
+});
+
+describe("somebody added by mistake", () => {
+  it("takes them and their chips away", () => {
+    const s = withoutPlayer(anotherStack(startPoints(1000, ["Ann", "Bob", "Cat"]), "Cat"), "Cat");
+    expect(s.seats).toEqual({ Ann: { stacks: 1 }, Bob: { stacks: 1 } });
+    expect(chipsInPlay(s, ["Ann", "Bob"])).toBe(2000);
   });
 });
 
