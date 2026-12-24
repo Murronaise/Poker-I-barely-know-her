@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { fetchPlayerAvatars } from "@/lib/player-avatars";
 import { buildWhatsAppReminder } from "@/lib/poll-reminder";
 import { hostsWillBeTold } from "@/lib/drop-out-words";
-import { voteSavedMessage } from "@/lib/rsvp-client";
+import { saveRsvp, voteSavedMessage } from "@/lib/rsvp-client";
 import { posterVersion } from "@/lib/poster-version";
 import { formatIsoDateShort, nightStarts, todayUk, todayUkIso } from "@/lib/format";
 import { finishLockIn, noteLocked, noteLockedDates, noteUnlocked, pendingLockIns } from "./lock-in-memory";
@@ -433,24 +433,11 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, optimistic) } : p));
 
     try {
-      if (plan.action === "delete" && existing) {
-        const { error } = await supabase.from("rsvps").delete().eq("id", existing.id);
-        if (error) throw error;
-      } else if (plan.action === "update" && existing && response) {
-        const { error } = await supabase.from("rsvps").update({ response }).eq("id", existing.id);
-        if (error) throw error;
-      } else if (response) {
-        const { data, error } = await supabase
-          .from("rsvps")
-          .insert({ poll_id: targetPollId, poll_option_id: optionId, user_id: myId, response })
-          .select("id")
-          .maybeSingle();
-        if (error) throw error;
-        // Swap the temporary id for the real one so the next tap on this day updates/deletes the right row.
-        if (data?.id && optimistic) {
-          const saved: Rsvp = { ...optimistic, id: data.id as string };
-          setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
-        }
+      const id = await saveRsvp(supabase, { pollId: targetPollId, optionId, userId: myId, response });
+      // Swap the temporary id for the real one, so the next tap on this day isn't ignored.
+      if (id && optimistic) {
+        const saved: Rsvp = { ...optimistic, id };
+        setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
       }
     } catch {
       toast.error("Failed to save vote");

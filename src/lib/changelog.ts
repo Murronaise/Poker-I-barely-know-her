@@ -51,6 +51,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Live game", text: "The table's ••• menu is sorted into groups, and it's on computers and tablets too.", adminOnly: true },
       { type: "improvement", category: "Live game", text: "Table Audit shows the average stack of everyone still in.", adminOnly: true },
       { type: "fix", category: "Polls", text: "Polls and balances keep working however many answers and payments build up over the years." },
+      { type: "fix", category: "Polls", text: "Changing your answer always saves, even if you'd already answered on another phone or a host had put you down." },
       { type: "fix", category: "Live game", text: "Logging in from a link to the live game takes you back to the game, instead of Home." },
     ],
   },

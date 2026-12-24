@@ -13,6 +13,7 @@ import {
 } from "@/lib/polls";
 import { todayUk } from "@/lib/format";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
+import { saveRsvp } from "@/lib/rsvp-client";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 
 const FRESH_LOGIN_KEY = "pt:freshLogin";
@@ -152,36 +153,14 @@ export default function PollLoginPrompt() {
       }
 
       const current = voted[optionId];
-      if (current === response) {
-        const { error } = await supabase
-          .from("rsvps")
-          .delete()
-          .eq("poll_id", pollId)
-          .eq("poll_option_id", optionId)
-          .eq("user_id", data.user.id);
-        if (error) throw error;
-        setVoted((v) => {
-          const next = { ...v };
-          delete next[optionId];
-          return next;
-        });
-      } else {
-        const { error: deleteError } = await supabase
-          .from("rsvps")
-          .delete()
-          .eq("poll_id", pollId)
-          .eq("poll_option_id", optionId)
-          .eq("user_id", data.user.id);
-        if (deleteError) throw deleteError;
-        const { error: insertError } = await supabase.from("rsvps").insert({
-          poll_id: pollId,
-          poll_option_id: optionId,
-          user_id: data.user.id,
-          response,
-        });
-        if (insertError) throw insertError;
-        setVoted((v) => ({ ...v, [optionId]: response }));
-      }
+      const wanted = current === response ? null : response;
+      await saveRsvp(supabase, { pollId, optionId, userId: data.user.id, response: wanted });
+      setVoted((v) => {
+        const next = { ...v };
+        if (wanted) next[optionId] = wanted;
+        else delete next[optionId];
+        return next;
+      });
       void refreshNextGameSafely();
     } catch (err) {
       setVoted((v) => {
