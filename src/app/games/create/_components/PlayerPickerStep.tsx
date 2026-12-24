@@ -1,6 +1,6 @@
 "use client";
 
-// Step 1 ("Seat Players") of the create-game setup sheet — split out of
+// Step 1 ("Who's playing") of the create-game setup sheet — split out of
 // page.tsx as a pure display piece: given the roster data (already loaded/
 // derived by the page) and the three selection handlers, it renders the
 // horizontal player-picker strip. The page still owns selectedPlayers,
@@ -36,7 +36,7 @@ export default function PlayerPickerStep({
   return (
     <SetupStep
       step={1}
-      title="Seat Players"
+      title="Who's playing"
       icon={Users}
       accent="green"
       ready={selectedPlayers.length >= 2}
@@ -52,14 +52,14 @@ export default function PlayerPickerStep({
           <button
             type="button"
             onClick={onSelectAll}
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
           >
-            <CheckCheck size={12} /> Select All
+            <CheckCheck size={12} /> Select all
           </button>
           <button
             type="button"
             onClick={onClearAll}
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-400/40 text-white/70 hover:text-red-400 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-400/40 text-white/70 hover:text-red-400 transition-colors"
           >
             <X size={12} /> Clear
           </button>

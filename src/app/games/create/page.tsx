@@ -457,10 +457,10 @@ export default function CreateGamePage() {
               <ClipboardList className="text-[#39FF14]" size={22} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#39FF14]/70">
+              <p className="text-xs font-bold text-[#39FF14]/70">
                 Deal them in
               </p>
-              <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
+              <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
                 New game
               </h1>
             </div>

@@ -21,12 +21,12 @@ import { formatMoney } from "@/lib/money";
 import MoneySlider from "@/components/MoneySlider";
 import SetupStep from "./SetupStep";
 
-const LABEL = "block font-mono text-xs font-bold text-white/60 uppercase tracking-wider mb-1";
+const LABEL = "mb-1 block text-sm font-bold text-white/70";
 const FIELD =
   "w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
 const HINT = "text-sm text-white/60 mt-2";
 const CHIP =
-  "text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center";
+  "text-sm font-bold min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center";
 
 const blindPresets = [
   { sb: 0.10, bb: 0.20, label: "£0.10 / £0.20" },
@@ -86,7 +86,7 @@ export function BlindsStep({
   return (
     <SetupStep
       step={3}
-      title="Initial Blinds"
+      title="Starting blinds"
       icon={CircleDollarSign}
       accent="cyan"
       ready={smallBlind > 0 && bigBlind > smallBlind}
@@ -146,23 +146,23 @@ export function BlindsStep({
             setTemplates(getBlindTemplates());
             toast.success(`Saved blind template: ${templateName}`);
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase min-h-9 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-3 py-1.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
         >
-          <BookmarkPlus size={12} /> Save as Template
+          <BookmarkPlus size={12} /> Save this set-up
         </button>
       </div>
 
       {/* Saved Templates */}
       {templates.length > 0 && (
         <div className="mt-4 pt-3 border-t border-dashed border-white/10">
-          <p className={`${LABEL} mb-2`}>Saved Templates</p>
+          <p className={`${LABEL} mb-2`}>Saved set-ups</p>
           <div className="flex flex-wrap gap-1.5">
             {templates.map((t) => {
               const active = smallBlind === t.sb && bigBlind === t.bb && blindTimer === t.timerMinutes;
               return (
                 <div
                   key={t.name}
-                  className={`flex items-center gap-1 text-xs font-bold tracking-widest uppercase min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-lg border transition-colors ${
+                  className={`flex items-center gap-1 text-sm font-bold min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-lg border transition-colors ${
                     active
                       ? "bg-purple-400/15 border-purple-400/60 text-purple-300"
                       : "bg-black/30 border-white/10 text-white/60"
@@ -186,7 +186,7 @@ export function BlindsStep({
                       toast.success(`Deleted template: ${t.name}`);
                     }}
                     className="ml-1 text-red-400/60 hover:text-red-400 transition-colors"
-                    title="Delete template"
+                    title="Delete this set-up"
                   >
                     <X size={12} />
                   </button>
@@ -208,7 +208,7 @@ export function TimerStep({
   setBlindTimer: (v: number) => void;
 }) {
   return (
-    <SetupStep step={4} title="Blind Timer" icon={Timer} accent="yellow" ready={blindTimer > 0}>
+    <SetupStep step={4} title="Blind timer" icon={Timer} accent="yellow" ready={blindTimer > 0}>
       <label htmlFor="create-game-blind-timer" className={LABEL}>
         Increase every (mins)
       </label>

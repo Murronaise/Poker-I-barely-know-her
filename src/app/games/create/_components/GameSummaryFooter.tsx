@@ -56,7 +56,7 @@ export default function GameSummaryFooter({
       className="rise-in relative shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
     >
       <div className="px-4 pt-3 pb-3">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55 mb-2">
+        <p className="text-xs font-bold text-white/55 mb-2">
           Tonight&apos;s table
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -104,7 +104,7 @@ export default function GameSummaryFooter({
             />
             <FlaskConical className={testMode ? "text-amber-400" : "text-white/55"} size={18} />
             <span className="flex flex-col min-w-0">
-              <span className={`text-sm font-black tracking-widest uppercase ${testMode ? "text-amber-400" : "text-white/80"}`}>
+              <span className={`text-sm font-black ${testMode ? "text-amber-400" : "text-white/80"}`}>
                 Test game
               </span>
               <span className="text-sm text-white/60">
@@ -115,7 +115,7 @@ export default function GameSummaryFooter({
         )}
         <StartButton disabled={selectedPlayers.length < 2} test={testMode && isAdminUser} onStart={onStart} />
         {selectedPlayers.length < 2 && (
-          <p className="text-center text-xs font-bold tracking-widest uppercase text-red-400/80 animate-pulse mt-1">
+          <p className="text-center text-xs font-bold text-red-400/80 animate-pulse mt-1">
             Select at least 2 players to start
           </p>
         )}

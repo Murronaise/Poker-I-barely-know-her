@@ -20,7 +20,7 @@ export default function StartButton({
       type="button"
       onClick={onStart}
       disabled={disabled}
-      className={`w-full py-3.5 rounded-xl font-black text-lg tracking-widest uppercase flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${
+      className={`w-full py-3.5 rounded-xl font-black tracking-tight text-lg flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${
         disabled
           ? "bg-white/10 text-white/50 cursor-not-allowed"
           : test

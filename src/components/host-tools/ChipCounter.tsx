@@ -94,34 +94,37 @@ export function ChipSetEditor({
   return (
     <div className="rounded-2xl bg-black/30 border border-white/10 p-3 md:p-4 flex flex-col gap-2">
       {set.map((d) => (
-        <div key={d.id} className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <ChipSwatch color={d.color} size={28} />
-          <select
-            aria-label={`Colour of the ${d.label} chip`}
-            value={d.color}
-            onChange={(e) => {
-              const c = CHIP_COLOURS.find((x) => x.color === e.target.value);
-              // Keep a custom name; follow the colour if the name was a colour.
-              const wasColourName = CHIP_COLOURS.some((x) => x.label === d.label);
-              update(d.id, { color: e.target.value, ...(c && wasColourName ? { label: c.label } : {}) });
-            }}
-            className="bg-black/40 border border-white/10 rounded-lg px-2 py-2 text-base font-bold focus:outline-none focus:border-[#39FF14]"
-          >
-            {CHIP_COLOURS.map((c) => (
-              <option key={c.color} value={c.color}>
-                {c.label}
-              </option>
-            ))}
-            {!CHIP_COLOURS.some((c) => c.color === d.color) && <option value={d.color}>Custom</option>}
-          </select>
+        <div key={d.id} className="flex items-center gap-2">
+          {/* The chip is the colour picker: a see-through menu lies over it. */}
+          <span className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-black/40 focus-within:border-[#39FF14]">
+            <ChipSwatch color={d.color} size={28} />
+            <select
+              aria-label={`Colour of the ${d.label} chip`}
+              value={d.color}
+              onChange={(e) => {
+                const c = CHIP_COLOURS.find((x) => x.color === e.target.value);
+                // Keep a custom name; follow the colour if the name was a colour.
+                const wasColourName = CHIP_COLOURS.some((x) => x.label === d.label);
+                update(d.id, { color: e.target.value, ...(c && wasColourName ? { label: c.label } : {}) });
+              }}
+              className="absolute inset-0 cursor-pointer text-base opacity-0"
+            >
+              {CHIP_COLOURS.map((c) => (
+                <option key={c.color} value={c.color}>
+                  {c.label}
+                </option>
+              ))}
+              {!CHIP_COLOURS.some((c) => c.color === d.color) && <option value={d.color}>Custom</option>}
+            </select>
+          </span>
           <input
             aria-label="Chip name"
             value={d.label}
             onChange={(e) => update(d.id, { label: e.target.value })}
-            className="flex-1 min-w-[90px] bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-bold focus:outline-none focus:border-[#39FF14]"
+            className="min-h-11 min-w-0 flex-1 bg-black/40 border border-white/10 rounded-lg px-2 text-base font-bold sm:px-3 focus:outline-none focus:border-[#39FF14]"
           />
-          <div className="relative w-28">
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
+          <div className="relative w-[4.75rem] shrink-0 sm:w-28">
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">£</span>
             <input
               aria-label={`Value of one ${d.label} chip in pounds`}
               type="text"
@@ -141,13 +144,13 @@ export function ChipSetEditor({
                   return rest;
                 })
               }
-              className="w-full bg-black/40 border border-white/10 rounded-lg py-2 pl-6 pr-2 text-right font-bold tabular-nums text-[#39FF14] focus:outline-none focus:border-[#39FF14]"
+              className="min-h-11 w-full bg-black/40 border border-white/10 rounded-lg pl-5 pr-2 text-right text-base font-bold tabular-nums text-[#39FF14] focus:outline-none focus:border-[#39FF14]"
             />
           </div>
           <button
             onClick={() => onChange(set.filter((x) => x.id !== d.id))}
             disabled={set.length <= 1}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-20 disabled:hover:bg-transparent transition-colors"
+            className="-mr-1.5 inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-20 disabled:hover:bg-transparent"
             aria-label={`Remove the ${d.label} chip`}
           >
             <Trash2 size={16} />
@@ -160,15 +163,15 @@ export function ChipSetEditor({
             const c = nextColour();
             onChange([...set, { id: newDenomId(), label: c.label, color: c.color, pence: 100 }]);
           }}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#39FF14]/5 hover:bg-[#39FF14]/15 border border-[#39FF14]/20 text-[#39FF14] font-bold text-xs uppercase tracking-widest transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] font-bold text-sm transition-colors"
         >
-          <Plus size={12} /> Add chip
+          <Plus size={16} aria-hidden="true" /> Add a chip
         </button>
         <button
           onClick={() => onChange(DEFAULT_CHIP_SET)}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 font-bold text-xs uppercase tracking-widest transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 font-bold text-sm transition-colors"
         >
-          <RotateCcw size={12} /> Defaults
+          <RotateCcw size={15} aria-hidden="true" /> Start again
         </button>
         <span className="text-xs text-white/60 ml-auto hidden sm:inline">Remembered for your next game</span>
       </div>

@@ -18,9 +18,9 @@ const MODES: { id: ScheduleMode; label: string; hint: string }[] = [
   {
     id: "double",
     label: "Auto-double",
-    hint: "Blinds double every level, from the initial blinds and timer above, until the cap.",
+    hint: "Blinds double every level, from the starting blinds and timer above, until the cap.",
   },
-  { id: "custom", label: "Custom", hint: "Your own levels and breaks. Replaces the initial blinds and timer above." },
+  { id: "custom", label: "Custom", hint: "Your own levels and breaks. Replaces the starting blinds and timer above." },
 ];
 
 const PREVIEW_COUNT = 6;
@@ -84,7 +84,7 @@ export default function BlindScheduleEditor({
   return (
     <SetupStep
       step={step}
-      title="Blind Schedule"
+      title="Blind schedule"
       icon={ListOrdered}
       accent="cyan"
       ready={mode === "off" || !!preview}
@@ -100,7 +100,7 @@ export default function BlindScheduleEditor({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onMode(m.id)}
-                className={`relative text-xs font-bold tracking-widest uppercase min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-lg border transition-colors ${
+                className={`relative text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-lg border transition-colors ${
                   active
                     ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
                     : "border-transparent text-white/60 hover:text-cyan-300"
@@ -137,7 +137,7 @@ export default function BlindScheduleEditor({
           >
             {mode === "double" && (
               <div className="mt-3 max-w-xs">
-                <label htmlFor="schedule-cap" className="block font-mono text-xs font-bold text-white/60 uppercase tracking-wider mb-1">
+                <label htmlFor="schedule-cap" className="block text-xs font-bold text-white/60 mb-1">
                   Cap big blind at (£)
                 </label>
                 <input
@@ -154,10 +154,10 @@ export default function BlindScheduleEditor({
 
             {mode === "custom" && (
               <div className="mt-3 space-y-1.5">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 font-mono text-xs font-bold tracking-wider uppercase text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-xs font-bold text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
                   <span>#</span>
-                  <span>SB (£)</span>
-                  <span>BB (£)</span>
+                  <span>Small £</span>
+                  <span>Big £</span>
                   <span>Mins</span>
                   <span />
                 </div>
@@ -189,7 +189,7 @@ export default function BlindScheduleEditor({
                           {l.isBreak ? <Coffee size={14} aria-label="Break" /> : `L${label}`}
                         </span>
                         {l.isBreak ? (
-                          <span className="col-span-2 text-xs font-black tracking-[0.25em] uppercase text-amber-300/80">
+                          <span className="col-span-2 text-xs font-black text-amber-300/80">
                             Break
                           </span>
                         ) : (
@@ -237,7 +237,7 @@ export default function BlindScheduleEditor({
                     type="button"
                     onClick={addLevel}
                     disabled={customLevels.length >= MAX_LEVELS}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 text-cyan-300 disabled:opacity-30 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 text-cyan-300 disabled:opacity-30 transition-colors"
                   >
                     <Plus size={12} /> Add level
                   </button>
@@ -245,7 +245,7 @@ export default function BlindScheduleEditor({
                     type="button"
                     onClick={addBreak}
                     disabled={customLevels.length >= MAX_LEVELS || !lastPlaying}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 disabled:opacity-30 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 disabled:opacity-30 transition-colors"
                   >
                     <Coffee size={12} /> Add break
                   </button>
@@ -255,7 +255,7 @@ export default function BlindScheduleEditor({
 
             {/* Compact preview of what the live clock will step through. */}
             <div className="mt-4 pt-3 border-t border-dashed border-white/10">
-              <p className="font-mono text-xs font-bold text-white/55 uppercase mb-2 tracking-wider">
+              <p className="text-xs font-bold text-white/55 mb-2">
                 {preview
                   ? `Preview · ${preview.length} step${preview.length === 1 ? "" : "s"} · ${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m, then the last level repeats`
                   : "Preview"}
@@ -298,7 +298,7 @@ export default function BlindScheduleEditor({
               ) : (
                 <p className="text-xs font-bold text-red-400/80">
                   {mode === "double"
-                    ? "Check the initial blinds and timer above: big blind must be greater than the small blind."
+                    ? "Check the starting blinds and timer above: big blind must be greater than the small blind."
                     : "Add at least one level with a big blind greater than its small blind."}
                 </p>
               )}

@@ -117,7 +117,7 @@ export default function SetupStep({
           <Icon className={`${a.text} shrink-0`} size={16} aria-hidden />
           <h2
             id={`setup-step-${step}`}
-            className="text-sm md:text-base font-black tracking-widest uppercase truncate"
+            className="text-sm md:text-base font-black truncate"
           >
             {title}
           </h2>
