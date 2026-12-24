@@ -151,7 +151,7 @@ export function PointsSlide({ points, photos }: { points: NonNullable<RecapStory
       award={{
         title: "Played for pride",
         player: nameList(points.best),
-        stat: points.best.length > 1 ? `${spelled(points.wins, "win")} each` : spelled(points.wins, "win"),
+        stat: `${points.wins} ${points.wins === 1 ? "win" : "wins"}${points.best.length > 1 ? " each" : ""}`,
         detail: `from ${spelled(points.nights, "points night")}`,
         figure: { kind: "count", on: points.wins, of: points.nights },
         quip: "Not a penny in it. Still not letting it go.",
