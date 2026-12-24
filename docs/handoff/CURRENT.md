@@ -1,6 +1,19 @@
-# Handoff: 24 December 2026, about 18:15 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 19:05 UTC (Claude Desktop, Opus 5.6)
 
-## The WhatsApp pictures: 2.12.222, LIVE. Start here
+## Groups: rehearsing the go-live (24 December, test side only). Start here
+
+Toby's "Yes" to "Shall I plan and rehearse putting groups live, without changing anything live?" came through the Pickup session. It covers nothing more.
+**Going live needs its own yes from Toby, and so does the tenth change a week later.**
+
+- **The steps** are in `docs/groups-go-live.md` on the `groups` branch (`430a6a6`, not pushed). `supabase/checks/structure.sql` compares two databases.
+- **Result:** all ten changes went on, off, on and off cleanly on `poker-groups-test`, in a transaction that cancels itself. No old name, amount or date changed. Today's
+  site did the same 72 things after each of the nine, except saving the lock-in rule. The tenth stops an old site saving, as meant.
+- **Left on the test project on purpose:** the `rehearsal` schema (scripts and tools; nobody signed out or in can read it). Drop it once groups are live.
+- **Next, waiting on Toby:** the test project's secret key, pasted by them into `wt-groups/.env.rehearsal` (git ignores it). Then
+  `run-real.mjs check|build|start ../turbo 3305` (in the review scratch folder) runs the site against the real test database. It refuses any other project.
+- **Open for Toby:** should the weekly backup leave out other groups' nights? It covers every group and Toby can open it, which doesn't fit "No, only if invited".
+
+## The WhatsApp pictures: 2.12.222, LIVE
 
 Toby, 24 December: "Can we try comfyui for the images we post into whatsapp?", then "Build them". Live since about 15:23 UTC on Toby's
 "Push it" (`d372609`). The next free version is 2.12.223. No database change. 2.12.222 also tells people about the payment name fix, which is already on the live database.
