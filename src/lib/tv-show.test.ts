@@ -294,6 +294,7 @@ const calendar = (date: string): NextGameData => ({
   rsvps: [],
   lockedDates: [date],
   voters: [],
+  lastPointsNight: "",
 });
 
 describe("what to show", () => {
@@ -321,6 +322,18 @@ describe("what to show", () => {
     const tables = { live_games: [live()], games: [game("g1", 1.9)] };
     expect(await show(tables)).toMatchObject({ show: "winner", id: "g1", title: "ANN TAKES IT", money: "+£10" });
     expect(await show({ games: [game("g1", 2.1)] })).toMatchObject({ show: "next" });
+  });
+
+  it("gives a points night its winner, then moves on", async () => {
+    const points = (savedHours: number) => ({
+      id: "g1", created_at: ago(savedHours), played_at: ago(savedHours + 3), minutes: 180, location: "", starting_chips: 1000,
+      players: [{ name: "Ann", stacks: 1, chips: 2500 }, { name: "Bob", stacks: 1, chips: 500 }, { name: "Cat", stacks: 1, chips: 0, out: 1 }],
+    });
+    expect(await show({ live_games: [live()], points_nights: [points(0.1)] })).toMatchObject({
+      show: "winner", id: "g1", title: "ANN TAKES IT", money: "3 points", others: [{ name: "Bob" }, { name: "Cat" }],
+    });
+    cache.next = { ...calendar("2027-03-12"), lastPointsNight: "2027-03-12" };
+    expect(await show({ points_nights: [points(2.1)] })).toMatchObject({ show: "next", word: "SOON" });
   });
 
   it("never announces an old night that's only just been typed in, or a deleted game", async () => {

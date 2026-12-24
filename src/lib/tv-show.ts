@@ -16,6 +16,8 @@ import { getSharedData } from "./shared-data";
 import { getNextGameData } from "./shared-next-game";
 import { cardsOf, clothOf, parseTableLook, startingLook, type TableLook } from "./table-looks";
 import type { TvGame, TvLook, TvNext, TvPerson, TvPlayer, TvShow, TvWinner } from "./tv-types";
+import { placings, type PointsNight } from "./points-night";
+import { pointsNightSavedSince, savedPointsNightIds } from "./points-nights-db";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -179,6 +181,30 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
 
 const WAYS = ["THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN"];
 
+function winnersTitle(names: string[]): string {
+  const [first, second] = names.map((name) => name.toLocaleUpperCase("en-GB"));
+  if (names.length === 1) return `${first} TAKES IT`;
+  return names.length === 2 ? `${first} & ${second} SPLIT IT` : `A ${WAYS[names.length - 3] ?? names.length}-WAY SPLIT`;
+}
+
+/** The result of a points night. */
+export function winnerFromPoints(night: PointsNight, avatars: Avatars): TvWinner {
+  const placed = placings(night.players, night.startingChips);
+  const person = ({ name }: { name: string }): TvPerson => ({ name, photo: listPhoto(name, avatars) });
+  const top = placed.filter((p) => p.place === 1);
+  const points = top[0].points;
+  return {
+    show: "winner",
+    id: night.id,
+    look: { cloth: "purple", cards: "neon" },
+    winners: top.map(person),
+    title: winnersTitle(top.map((p) => p.name)),
+    // A guest has no points, so it's their chips.
+    money: points === null ? `${chipCount(top[0].chips)} chips` : `${points} points${top.length > 1 ? " each" : ""}`,
+    others: placed.filter((p) => p.place > 1).map(person),
+  };
+}
+
 /** The result of a saved game, or null if nobody made a profit. */
 export function winnerFromGame(game: HistoricalGame, avatars: Avatars, now: Date): TvWinner | null {
   const everyone = [...game.players, ...(game.guests ?? [])];
@@ -188,7 +214,6 @@ export function winnerFromGame(game: HistoricalGame, avatars: Avatars, now: Date
   const top = winners.filter((w) => pence(w.net) === pence(winners[0].net));
   const names = new Set(top.map((w) => w.name));
   const person = (name: string): TvPerson => ({ name, photo: listPhoto(name, avatars) });
-  const shout = (name: string) => name.toLocaleUpperCase("en-GB");
   const won = formatMoney(top[0].net, { signed: true, short: true });
 
   return {
@@ -196,12 +221,7 @@ export function winnerFromGame(game: HistoricalGame, avatars: Avatars, now: Date
     id: game.id,
     look: lookOf(startingLook(now, null)),
     winners: top.map((w) => person(w.name)),
-    title:
-      top.length === 1
-        ? `${shout(top[0].name)} TAKES IT`
-        : top.length === 2
-          ? `${shout(top[0].name)} & ${shout(top[1].name)} SPLIT IT`
-          : `A ${WAYS[top.length - 3] ?? top.length}-WAY SPLIT`,
+    title: winnersTitle(top.map((w) => w.name)),
     money: top.length === 1 ? won : `${won} each`,
     others: everyone.filter((p) => !names.has(p.name)).map((p) => person(p.name)),
   };
@@ -283,7 +303,10 @@ async function liveGame(sb: SupabaseClient, now: Date): Promise<TvGame | null> {
   // End Game saves to `games` first, so a row that's in both is over.
   const saved = await sb.from("games").select("id").in("id", rows.map((r) => r.id));
   if (saved.error) throw new Error(`games read: ${saved.error.message}`);
-  const over = new Set(((saved.data ?? []) as { id: string }[]).map((g) => g.id));
+  const over = new Set([
+    ...((saved.data ?? []) as { id: string }[]).map((g) => g.id),
+    ...(await savedPointsNightIds(sb, rows.map((r) => r.id))),
+  ]);
 
   for (const row of rows) {
     if (over.has(row.id)) continue;
@@ -347,11 +370,15 @@ export async function whatToShow(sb: SupabaseClient, now: Date): Promise<TvShow>
     if (winner) return winner;
   }
 
+  const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
+  const forPoints = await pointsNightSavedSince(sb, ago(WINNER_FOR), ago(PLAYED_WITHIN));
+  if (forPoints) return winnerFromPoints(forPoints, await avatarList());
+
   const [data, shared] = await Promise.all([getNextGameData(), getSharedData()]);
   if (!data) throw new Error("next game read failed");
   const today = todayUkIso(now);
   // Tonight's gone once it's been played, even before the cache has caught up.
-  const playedThrough = [gameDateKey(shared.games[0]?.date), gameDateKey(saved?.played_at)].sort()[1];
+  const playedThrough = [gameDateKey(shared.games[0]?.date), gameDateKey(saved?.played_at), data.lastPointsNight].sort()[2];
   const next = workOutNextGame(data, { userId: null, todayIso: today, playedThrough });
   const lateNight = ukHour(now) < 6 && (await lastNightOn(sb, today, playedThrough));
   return nextFromNight(next, today, now, lateNight);

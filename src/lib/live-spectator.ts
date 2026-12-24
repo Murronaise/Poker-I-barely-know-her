@@ -28,6 +28,7 @@ import {
   migrateLiveGameSnapshot,
   type LiveGameSnapshot,
 } from "./live-game-store";
+import { isPointsNightSaved } from "./points-nights-db";
 
 const TABLE = "live_games";
 
@@ -56,7 +57,7 @@ export type SpectatorFeed =
 async function isFinished(client: SupabaseClient, gameId: string): Promise<boolean> {
   const { data, error } = await client.from("games").select("id").eq("id", gameId).maybeSingle();
   if (error) throw error;
-  return !!data;
+  return !!data || !!(await isPointsNightSaved(client, gameId));
 }
 
 type RowPayload = {

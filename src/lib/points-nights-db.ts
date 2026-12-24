@@ -2,9 +2,9 @@
 // Until that's applied there are none, and the new-game page doesn't offer them.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { pointsNightFromRow, whyNotSaved, type PointsNight, type PointsRow } from "./points-night";
+import { pointsNightDate, pointsNightFromRow, whyNotSaved, type PointsNight, type PointsRow } from "./points-night";
 import { readAll } from "./read-all";
-import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { refreshNextGameSafely, refreshSharedDataSafely } from "./refresh-shared-data";
 
 const COLUMNS = "id, played_at, minutes, location, starting_chips, players";
 /** The table isn't there: PostgREST says PGRST205, Postgres 42P01. */
@@ -41,6 +41,34 @@ export async function isPointsNightSaved(sb: SupabaseClient, id: string): Promis
   return error ? null : !!data;
 }
 
+/** Which of these have finished as points nights. None if it can't be read. */
+export async function savedPointsNightIds(sb: SupabaseClient, ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const { data } = await sb.from("points_nights").select("id").in("id", ids);
+  return new Set(((data ?? []) as { id: string }[]).map((n) => n.id));
+}
+
+/** The date of the last one, YYYY-MM-DD, or "" if there isn't one or it can't be read. */
+export async function lastPointsNightDate(sb: SupabaseClient): Promise<string> {
+  const { data } = await sb.from("points_nights").select(COLUMNS).order("played_at", { ascending: false }).limit(1);
+  const night = data?.[0] && pointsNightFromRow(data[0] as PointsRow);
+  return night ? pointsNightDate(night) : "";
+}
+
+/** The one that finished most recently, if that was since this time. For the TV. */
+export async function pointsNightSavedSince(sb: SupabaseClient, since: string, playedSince: string): Promise<PointsNight | null> {
+  const { data, error } = await sb
+    .from("points_nights")
+    .select(COLUMNS)
+    .gte("created_at", since)
+    .gte("played_at", playedSince)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (isMissing(error)) return null;
+  if (error) throw new Error(`points nights: ${error.message}`);
+  return data?.[0] ? pointsNightFromRow(data[0] as PointsRow) : null;
+}
+
 /** Throws if it isn't saved. Never writes over a night that already is. */
 export async function savePointsNight(sb: SupabaseClient, night: PointsNight): Promise<void> {
   const problem = whyNotSaved(night.players, night.startingChips);
@@ -54,7 +82,7 @@ export async function savePointsNight(sb: SupabaseClient, night: PointsNight): P
     players: night.players,
   });
   if (error) throw error;
-  await refreshSharedDataSafely();
+  await Promise.all([refreshSharedDataSafely(), refreshNextGameSafely()]);
 }
 
 /** Host only. Throws if nothing was deleted. */
@@ -62,5 +90,5 @@ export async function deletePointsNight(sb: SupabaseClient, id: string): Promise
   const { data, error } = await sb.from("points_nights").delete().eq("id", id).select("id");
   if (error) throw error;
   if (!data?.length) throw new Error("Nothing was deleted.");
-  await refreshSharedDataSafely();
+  await Promise.all([refreshSharedDataSafely(), refreshNextGameSafely()]);
 }

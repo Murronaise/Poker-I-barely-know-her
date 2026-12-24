@@ -58,7 +58,7 @@ export function weekendKeyOf(iso: string): string {
  * are already confirmed (manually or automatically); it should include the
  * dates of the whole weekend, including days before `today`. A weekend with
  * any confirmed date is skipped. Otherwise the night with the most yes votes
- * wins, ties going to the EARLIER night, and it is returned only if it has
+ * wins (see below for a tie), and it is returned only if it has
  * at least `threshold` yes votes and falls inside the window
  * (today .. today + windowDays). Nights before `today` are never candidates.
  * If the best night of a weekend is still beyond the window it waits for a

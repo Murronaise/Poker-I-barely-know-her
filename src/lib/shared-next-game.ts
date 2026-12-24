@@ -37,7 +37,7 @@ async function loadNextGameData(): Promise<NextGameData> {
   return { ...nights, voters };
 }
 
-const getCachedNextGameData = unstable_cache(loadNextGameData, ["next-game-v1"], {
+const getCachedNextGameData = unstable_cache(loadNextGameData, ["next-game-v2"], {
   tags: [NEXT_GAME_TAG],
   revalidate: SAFETY_REVALIDATE_SECONDS,
 });
