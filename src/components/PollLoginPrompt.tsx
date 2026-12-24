@@ -76,7 +76,8 @@ export default function PollLoginPrompt() {
 
     const [{ data: opts }, { data: rsvps }] = await Promise.all([
       supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
-      supabase.from("rsvps").select("*").in("poll_id", pollIds),
+      // Only their own: it asks about nights they haven't answered.
+      supabase.from("rsvps").select("*").in("poll_id", pollIds).eq("user_id", userId),
     ]);
 
     const pollWithDetails = {

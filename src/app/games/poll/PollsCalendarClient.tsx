@@ -3,6 +3,7 @@
 import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { askToConfirm } from "@/components/ConfirmDialog";
+import { readAll } from "@/lib/read-all";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -212,9 +213,9 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     const seq = ++rsvpSeqRef.current;
     const pollIds = [...new Set(current.options.map((o) => o.poll_id))];
     try {
-      const { data } = await supabase.from("rsvps").select("*").in("poll_id", pollIds);
+      const { data } = await readAll<Rsvp>((from, to) => supabase.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to));
       if (!data || seq !== rsvpSeqRef.current) return;
-      const rsvps = overlayPendingVotes(data as Rsvp[], pendingVotesRef.current);
+      const rsvps = overlayPendingVotes(data, pendingVotesRef.current);
       setPollsAggregated((p) => (p ? { ...p, rsvps } : p));
       // Someone who's joined, or been answered for, since the names were read.
       if (rsvps.some((r) => !usersRef.current[r.user_id])) {
@@ -263,7 +264,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
       const [{ data: optionsData, error: optionsError }, { data: rsvpsData, error: rsvpsError }, everyone, { data: confirmedData, error: confirmedError }] = await Promise.all([
         supabase.from("poll_options").select("*").in("poll_id", pollIds).order("game_date"),
-        supabase.from("rsvps").select("*").in("poll_id", pollIds),
+        readAll<Rsvp>((from, to) => supabase.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to)),
         readUsers(),
         // Missing table (migration not applied) just means nothing confirmed.
         supabase.from("push_sends").select("ref").eq("kind", "game-confirmed"),
@@ -278,7 +279,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       // A vote tapped while this load was in flight must survive it: keep what's on screen when a newer
       // vote started, and put back any vote that hasn't reached the database yet.
       const votedMeanwhile = rsvpSeqRef.current !== seqAtStart;
-      const freshRsvps = overlayPendingVotes((rsvpsData as Rsvp[]) ?? [], pendingVotesRef.current);
+      const freshRsvps = overlayPendingVotes(rsvpsData ?? [], pendingVotesRef.current);
       setPollsAggregated((prev) => ({
         ...(pollsData[0] as Poll),
         id: "aggregated",

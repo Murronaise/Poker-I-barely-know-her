@@ -671,6 +671,9 @@ export default function LiveGameBoard({
     timerKeysRef.current = { toggle: toggleTimer, reset: resetTimer, advance: openConfig };
   });
 
+  /** To the penny: the save refuses a pot that's out by a fraction of one. */
+  const toPence = (pounds: number) => Math.round(pounds * 100) / 100;
+
   const setPlayerInput = (name: string, field: keyof PlayerState, val: string) => {
     // Preserve the raw keystrokes so "2." and "0.5" survive a re-render.
     // parseFloat would otherwise strip the trailing "." / leading "0" and
@@ -692,12 +695,12 @@ export default function LiveGameBoard({
           if (val === "") return { ...p, cashOut: null };
           const num = parseFloat(val.replace(",", "."));
           if (!Number.isFinite(num) || num < 0) return { ...p, cashOut: 0 };
-          return { ...p, cashOut: num };
+          return { ...p, cashOut: toPence(num) };
         }
         if (val === "") return { ...p, [field]: 0 };
         const num = parseFloat(val.replace(",", "."));
         if (!Number.isFinite(num) || num < 0) return { ...p, [field]: 0 };
-        return { ...p, [field]: num };
+        return { ...p, [field]: toPence(num) };
       })
     );
   };

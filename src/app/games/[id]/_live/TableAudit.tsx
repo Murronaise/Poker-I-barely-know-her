@@ -95,6 +95,12 @@ export default function TableAudit({
             style={{ width: `${stillInPct}%` }}
           />
         </div>
+        {stillIn.length > 0 && (
+          <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
+            <span>Average stack</span>
+            <span className="tabular-nums text-cyan-300">{formatMoney((totalBuyIns - totalCashOuts) / stillIn.length)}</span>
+          </div>
+        )}
         <div className="flex justify-between items-center text-xs tracking-widest uppercase font-bold text-white/85 pt-1">
           <span>Night so far</span>
           <span className="font-mono text-white/70">{formatSessionTime(sessionSeconds)}</span>

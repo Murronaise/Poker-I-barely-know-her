@@ -29,6 +29,7 @@ import { aliasMapFromRows, applyAliasesToGames } from "./player-aliases";
 import { taglineMapFromRows } from "./player-tagline";
 import { createSupabaseServiceClient } from "./supabase/service";
 import { unusedLogins } from "./unused-logins";
+import { readAll } from "./read-all";
 
 export { SHARED_DATA_TAG };
 
@@ -97,7 +98,9 @@ async function loadSharedData(): Promise<SharedData> {
       .select("user_id, player_name")
       .order("created_at", { ascending: false })
       .limit(500),
-    sb.from("game_settlements").select("game_id, player_key, settled_amount_pence"),
+    readAll<{ game_id: string; player_key: string; settled_amount_pence: number | null }>((from, to) =>
+      sb.from("game_settlements").select("game_id, player_key, settled_amount_pence").order("game_id").order("player_key").range(from, to),
+    ),
     sb.from("player_aliases").select("alias_lower, canonical_name"),
     // Taglines are read on their own so a missing column (migration not yet
     // applied) can never fail the rest of the shared data. Errors are ignored.
@@ -153,7 +156,7 @@ async function loadSharedData(): Promise<SharedData> {
     taglinesAvailable,
     directory: directoryEntries,
     settlements: (settlements.data ?? []).map(
-      (r: { game_id: string; player_key: string; settled_amount_pence: number | null }) =>
+      (r) =>
         [r.game_id, r.player_key, r.settled_amount_pence] as [string, string, number | null],
     ),
     allPlayerNames: Array.from(allPlayerNamesSet),

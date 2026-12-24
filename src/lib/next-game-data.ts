@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Poll, PollOption, Rsvp } from "./polls";
 import type { VoterAvatar } from "./player-avatars";
+import { readAll } from "./read-all";
 
 export type NextGameVote = Pick<Rsvp, "poll_option_id" | "user_id" | "response" | "added_by">;
 
@@ -40,7 +41,7 @@ export async function readNights(sb: SupabaseClient, todayIso: string): Promise<
   const pollIds = found.map((p) => p.id);
   const [opts, votes, locks] = await Promise.all([
     sb.from("poll_options").select("*").in("poll_id", pollIds).gte("game_date", todayIso).order("game_date"),
-    sb.from("rsvps").select("*").in("poll_id", pollIds),
+    readAll<Rsvp>((from, to) => sb.from("rsvps").select("*").in("poll_id", pollIds).order("id").range(from, to)),
     sb.from("push_sends").select("ref").eq("kind", "game-confirmed"),
   ]);
   const error = opts.error ?? votes.error ?? locks.error;
@@ -54,7 +55,7 @@ export async function readNights(sb: SupabaseClient, todayIso: string): Promise<
     (o, i) => i === 0 || o.game_date <= until || lockedDates.includes(o.game_date) || confirmedOptionIds.includes(o.id),
   );
   const kept = new Set(options.map((o) => o.id));
-  const rsvps = ((votes.data ?? []) as Rsvp[])
+  const rsvps = (votes.data ?? [])
     .filter((r) => kept.has(r.poll_option_id))
     .map(({ poll_option_id, user_id, response, added_by }) => ({ poll_option_id, user_id, response, added_by }));
   return { confirmedOptionIds, options, rsvps, lockedDates };

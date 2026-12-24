@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Plus } from "lucide-react";
 import { playSound, preloadSounds } from "@/lib/sound-pack";
 import { addShotTime, pauseShot, runShot, shotLeft, type ShotClock } from "@/lib/table-tools";
-import { useWakeLock } from "@/lib/use-wake-lock";
 import { PILL, PILL_OFF, PILL_ON } from "./cardSheet";
 import ToolSheet from "./ToolSheet";
 
@@ -40,7 +39,6 @@ export default function ShotClockSheet({ onClose }: { onClose: () => void }) {
   // Extra time can take it past its usual length; the ring just stays full.
   const share = Math.min(1, left / (seconds * 1000));
   const close = running && shown <= 5;
-  useWakeLock();
 
   useEffect(() => preloadSounds(["tick", "mismatch", "seat"]), []);
   useEffect(() => {

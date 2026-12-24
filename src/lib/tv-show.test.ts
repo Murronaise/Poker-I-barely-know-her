@@ -263,6 +263,7 @@ function fakeDb(tables: Tables, failing = ""): SupabaseClient {
           return q;
         },
         limit: (n: number) => ((rows = rows.slice(0, n)), q),
+        range: (from: number, to: number) => ((rows = rows.slice(from, to + 1)), q),
         maybeSingle: async () => answer(rows[0] ?? null),
         then: (done: (v: unknown) => unknown) => done(answer(rows)),
       };

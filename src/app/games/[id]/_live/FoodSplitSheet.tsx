@@ -1,7 +1,7 @@
 "use client";
 
 // One takeaway bill, split evenly between whoever ate. It fills in everybody's
-// food box on the table. Who paid the bill is chosen when settling up, as usual.
+// food box on the table, and it settles up the same way as food typed in by hand.
 
 import { useState } from "react";
 import { Check } from "lucide-react";
