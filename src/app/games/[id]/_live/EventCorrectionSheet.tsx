@@ -13,7 +13,7 @@ import {
   noActionsReason,
   type CorrectionKind,
 } from "./corrections";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, typedNumber } from "@/lib/money";
 
 /**
  * Bottom sheet (centred card on wider screens) opened by tapping an event in
@@ -44,7 +44,7 @@ export default function EventCorrectionSheet({
     if (onApply(kind, amount)) onClose();
   };
   const submitAmount = () => {
-    const n = parseFloat(draft.trim().replace(",", "."));
+    const n = typedNumber(draft);
     run("amount", Number.isFinite(n) ? n : undefined);
   };
 

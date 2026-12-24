@@ -21,7 +21,7 @@ import {
   type ChipDenom,
 } from "@/lib/chip-count";
 import { playSound } from "@/lib/sound-pack";
-import { formatMoney, formatMoneyPence } from "@/lib/money";
+import { formatMoney, formatMoneyPence, typedNumber } from "@/lib/money";
 
 // Chip counter for cash-outs (host only), one player at a time. The parent turns
 // each counted stack into that player's £ cash-out (see `onChange`), and the total
@@ -134,7 +134,7 @@ export function ChipSetEditor({
               onChange={(e) => {
                 const raw = e.target.value;
                 setDrafts((s) => ({ ...s, [d.id]: raw }));
-                const n = parseFloat(raw.replace(",", "."));
+                const n = typedNumber(raw);
                 if (Number.isFinite(n) && n >= 0) update(d.id, { pence: toPence(n) });
               }}
               onBlur={() =>

@@ -88,6 +88,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Admin", text: "Co-hosts shows faces.", adminOnly: true },
       { type: "fix", category: "New game", text: "Blinds and buy-ins read as money, like 0.10, and you can clear a box or type 0.50 without the 0 getting in the way.", adminOnly: true },
       { type: "fix", category: "New game", text: "A game can't start with a small blind of £0.", adminOnly: true },
+      { type: "fix", category: "Live table", text: "Typing 1,250 or £20 for an amount is read as you meant it. 1,250 used to turn into £1.25.", adminOnly: true },
       { type: "improvement", category: "Speed", text: "Pictures on tiles and badges are about a third lighter, so Stats, Games and profiles fill in sooner." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },

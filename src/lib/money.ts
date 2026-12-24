@@ -51,3 +51,12 @@ export function formatMoneyPence(pence: number, options: FormatMoneyOptions = {}
 export function isNegativeFormatted(text: string | null | undefined): boolean {
   return !!text && (text.startsWith(MINUS) || text.startsWith("-"));
 }
+
+/**
+ * A number somebody's typed: "20", "£20", "12,50" and "1,250" all work. A comma with exactly three figures after
+ * it splits thousands; any other is a decimal point. NaN when it isn't a number.
+ */
+export function typedNumber(text: string): number {
+  const clean = text.trim().replace(/^£\s*/, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  return /^(\d+\.?\d*|\.\d+)$/.test(clean) ? parseFloat(clean) : NaN;
+}

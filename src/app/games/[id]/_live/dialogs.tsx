@@ -5,7 +5,7 @@ import { CheckCircle, Keyboard, X } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, typedNumber } from "@/lib/money";
 import { GUEST_NAME_MAX } from "@/lib/guests";
 
 /**
@@ -298,7 +298,7 @@ export function AddPlayerDialog({
             />
             <MoneySlider
               label="Buy-in for the new player"
-              value={parseFloat(buyIn.replace(",", ".")) || 0}
+              value={typedNumber(buyIn) || 0}
               onChange={(v) => onBuyIn(v === 0 ? "" : String(v))}
             />
           </div>

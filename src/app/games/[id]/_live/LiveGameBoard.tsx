@@ -92,7 +92,7 @@ import { undoCashOutLabel } from "./rowStatus";
 import { latestOpenBust, planCorrection, type CorrectionKind } from "./corrections";
 import ResultsScreen, { NoPlayersScreen, type ResultsSaveState } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, typedNumber } from "@/lib/money";
 import { nextLevelText } from "@/lib/blind-schedule";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 import { ChipStackTimer } from "@/components/ChipStackTimer";
@@ -703,12 +703,12 @@ export default function LiveGameBoard({
         // split across players who didn't type a bad number.
         if (field === "cashOut") {
           if (val === "") return { ...p, cashOut: null };
-          const num = parseFloat(val.replace(",", "."));
+          const num = typedNumber(val);
           if (!Number.isFinite(num) || num < 0) return { ...p, cashOut: 0 };
           return { ...p, cashOut: toPence(num) };
         }
         if (val === "") return { ...p, [field]: 0 };
-        const num = parseFloat(val.replace(",", "."));
+        const num = typedNumber(val);
         if (!Number.isFinite(num) || num < 0) return { ...p, [field]: 0 };
         return { ...p, [field]: toPence(num) };
       })
@@ -941,7 +941,7 @@ export default function LiveGameBoard({
       toast.error(check.error);
       return;
     }
-    const buyIn = addBuyIn.trim() === "" ? 0 : parseFloat(addBuyIn.replace(",", "."));
+    const buyIn = addBuyIn.trim() === "" ? 0 : typedNumber(addBuyIn);
     if (!Number.isFinite(buyIn) || buyIn < 0) {
       toast.error("Enter a buy-in of £0 or more.");
       return;
@@ -981,7 +981,7 @@ export default function LiveGameBoard({
       toast.error(`${typed} is already in this game. Use Rebuy, or Undo if they busted.`);
       return;
     }
-    const buyIn = addBuyIn.trim() === "" ? 0 : parseFloat(addBuyIn.replace(",", "."));
+    const buyIn = addBuyIn.trim() === "" ? 0 : typedNumber(addBuyIn);
     if (!Number.isFinite(buyIn) || buyIn < 0) {
       toast.error("Enter a buy-in of £0 or more.");
       return;
