@@ -226,7 +226,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
           <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
           <p className="text-lg font-black tracking-tight">No winners to pay</p>
           <p className="text-sm text-white/60 mt-1">
-            {singleGame ? "Nobody finished up on this game." : "Every winner has been paid."}
+            {singleGame ? "Nobody finished up on this night." : "Every winner has been paid."}
           </p>
         </div>
       </div>
@@ -275,8 +275,8 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
           </span>
         </p>
         {allGamesHref && (
-          <Link href={allGamesHref} className="inline-block text-xs font-bold text-cyan-400 hover:text-cyan-300 mt-2">
-            See winners across all unsettled games →
+          <Link href={allGamesHref} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-cyan-400 hover:text-cyan-300">
+            See every winner you still owe
           </Link>
         )}
         </div>
@@ -317,7 +317,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
               <div className="flex-1 min-w-0">
                 <p className="text-base md:text-lg font-black truncate">{g.name}</p>
                 <p className="text-xs text-white/55">
-                  {g.items.length} game{g.items.length === 1 ? "" : "s"}
+                  {g.items.length} night{g.items.length === 1 ? "" : "s"}
                 </p>
               </div>
               {allPaid ? (
@@ -383,7 +383,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                     </div>
                     <p className="text-xs text-cyan-100/60 mt-2">
                       {netWays.length > 0 ? "Pay first, then tap this. It marks" : "It marks"} their winnings as paid and the{" "}
-                      {plan.offsets.length === 1 ? "game they owed on" : "games they owed on"} as settled, in one go.
+                      {plan.offsets.length === 1 ? "night they owed on" : "nights they owed on"} as settled, in one go.
                     </p>
                   </div>
                 )}
@@ -392,7 +392,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
                     <Info size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       {g.name} also owes you {formatCurrency(plan.skipped.reduce((n, d) => n + d.owedPence, 0) / 100)} from{" "}
-                      {dateList(plan.skipped)}, which is too big to cancel against this payout (a game can&apos;t be
+                      {dateList(plan.skipped)}, which is too big to cancel against this payout (a night can&apos;t be
                       settled in part), so it stays open to collect separately.
                     </span>
                   </p>

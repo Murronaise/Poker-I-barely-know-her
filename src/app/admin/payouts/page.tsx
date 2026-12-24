@@ -137,8 +137,8 @@ export default async function PayoutsPage({
             {singleGame
               ? `${singleGame.date} · ${singleGame.location}`
               : gameParam
-                ? "That game wasn't found."
-                : "Everyone you still owe, across every unsettled game."}
+                ? "That night wasn't found."
+                : "Everyone you still owe, from every night that isn't settled."}
           </p>
         </header>
 

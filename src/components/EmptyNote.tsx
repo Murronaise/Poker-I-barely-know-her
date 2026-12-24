@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Picture from "@/components/Picture";
 import type { PictureName } from "@/lib/pictures";
 
@@ -10,7 +11,7 @@ export default function EmptyNote({
 }: {
   picture: PictureName;
   title: string;
-  children: string;
+  children: ReactNode;
   className?: string;
 }) {
   return (

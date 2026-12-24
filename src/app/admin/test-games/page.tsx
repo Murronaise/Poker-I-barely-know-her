@@ -1,6 +1,6 @@
-import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { redirect } from "next/navigation";
-import { ChevronLeft, FlaskConical } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAdminDb } from "@/lib/auth";
 import TestGamesManager from "@/components/TestGamesManager";
@@ -20,13 +20,7 @@ export default async function AdminTestGamesPage() {
         className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-4xl mx-auto">
-        <Link
-          href="/games"
-          className="inline-flex items-center gap-2 text-base text-white/60 hover:text-cyan-300 font-semibold transition-colors mb-6 min-h-11 py-2"
-        >
-          <ChevronLeft size={18} aria-hidden="true" />
-          <span>Back to Games</span>
-        </Link>
+        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-6">
           <div className="flex items-center gap-3">

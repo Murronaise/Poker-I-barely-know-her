@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyNote from "@/components/EmptyNote";
 import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -95,14 +96,11 @@ export default function TestGamesManager() {
   const rows = load.rows;
   if (rows.length === 0) {
     return (
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="text-sm font-bold text-white/80">No test games</p>
-        <p className="text-sm text-white/60 mt-2">
-          Tick &ldquo;Test game&rdquo; on the{" "}
-          <Link href="/games/create" className="text-amber-400 hover:underline">create game</Link>{" "}
-          screen to start one.
-        </p>
-      </div>
+      <EmptyNote picture="deck" title="No test games">
+        Want a practice run? Start a{" "}
+        <Link href="/games/create" className="font-bold text-amber-400 underline underline-offset-4">new game</Link> and
+        tick &ldquo;Test game&rdquo;.
+      </EmptyNote>
     );
   }
 
