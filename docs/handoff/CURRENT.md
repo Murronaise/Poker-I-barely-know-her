@@ -1,4 +1,4 @@
-# Handoff — 24 December 2026, about 08:10 UTC (Claude Desktop, Opus 5.6)
+# Handoff — 24 December 2026, about 08:35 UTC (Claude Desktop, Opus 5.6)
 
 The section just below is current. Share to TV is from 23:30 on 23 December, and the rest from earlier that evening.
 
@@ -26,7 +26,7 @@ Friday 1 and Saturday 2 January, so it would nag people who've already said yes 
   - `read-all.ts`: poll answers and payments are read a page at a time. The database returns 1,000 rows at most, and answers would have
     passed that during 2027. Use it for any new read that grows with every night.
   - Typed amounts are rounded to the penny, and Table Audit shows the average stack.
-- **Checked:** 1,570 tests (24 December, 08:05), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
+- **Checked:** 1,576 tests (24 December, 08:30), 25 pages at three sizes, and eight whole pretend nights saved right to the penny (rebuys, food, reloads and
   miscounts). The same player can't rebuy twice within 1.2 seconds: that's the double-tap guard, not a bug.
 - **Not checked:** a real phone, scanning the code with a real camera, and iPhones.
 - **Pictures for Toby:** `../ui-pictures/` 7 to 16 (real names, so keep them out of the project).
@@ -127,6 +127,12 @@ The real SQL has never been run.
   - **Coming back to the app after 5 minutes** brings the page and balances up to date (`use-come-back.ts`, `FreshOnReturn.tsx`).
     Nights kept in memory (`game-store.ts`) go out of date after a minute.
   - `loadAutoConfirmSettingsOrThrow`: the lock-in job stops if it can't read the rule. `fetchGameNote` returns "failed" if it can't.
+  - **Deleting a night is for everyone or not at all.** The old per-phone hidden list (`pt:deletedGameIds`) is gone.
+  - `makeSureLoggedIn` (`really-gone.ts`) is for removals of rows only logged-in people can read, where looking again can't tell.
+    `discardLiveGame` uses it. Add a player no longer falls back to saving on the phone.
+  - **Typed amounts go through `typedNumber` (`money.ts`)**, so "1,250" isn't £1.25. Number boxes on New game are `NumberBox.tsx`.
+    A small blind of £0 is refused on New game and in the live table's settings.
+  - Attendance's best day goes by players a night (`bestTurnoutDay`), needing three nights. `EmptyNote` takes links now.
   - Signing up with an email that's already used says so. Only read through: the test copy can't act it out.
 - **Money reads that failed quietly:** `accountPlayerKeys` now throws, and a night's page reads payments strictly (two goes, then the
   "try again" page). Before, a failed read could tell somebody who owes money that they're all square.
