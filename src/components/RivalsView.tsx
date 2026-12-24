@@ -166,7 +166,7 @@ function Fighter({
         {name}
       </span>
       <span
-        className={`whitespace-nowrap text-lg min-[360px]:text-xl md:text-3xl font-black tabular-nums leading-none px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/10 ${netClass(net)}`}
+        className={`whitespace-nowrap text-base min-[360px]:text-xl md:text-3xl font-black tabular-nums leading-none px-2 min-[360px]:px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/10 ${netClass(net)}`}
       >
         {formatCurrency(net, true)}
       </span>
