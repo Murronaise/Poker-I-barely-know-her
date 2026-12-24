@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 17:15 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 18:15 UTC (Claude Desktop, Opus 5.6)
 
 ## The WhatsApp pictures: 2.12.222, LIVE. Start here
 
@@ -186,7 +186,7 @@ before any `groups` code ships. It's on the test database only, with its undo in
   card said "first and last weekend" when it should say "every week".
 - **Checked:** 1,811 tests, types, lint, a build, and every screen in a browser at 412, 375 and 320 against pretend databases, plus the older group checks.
 - **Not checked:** the site against the real test database (it needs that project's secret key, which only Toby copies in), a real phone, alerts, the Android scanner.
-- **Joining it to `main`:** five files clash, all WhatsApp pictures from 2.12.222: `api/share/poll-poster`, `poll`, `game-poster/[id]`, `game/[id]`, `podium/[year]`.
+- **Joining it to `main`:** done the safe way round on 24 December: `main` (2.12.222) is now inside `groups` (`8d4dd52`). See step 9.
 
 ## Groups, step 7: jobs, alerts and calendars (built, NOT live, on the `groups` branch only)
 
@@ -253,7 +253,11 @@ Toby said "Yes, start them" on 24 December, for the test side only. Nothing's pu
 - **Checked:** 1,897 tests, types, lint, build; `break_in` (only its four expected lines), `sneak` (none), 534 tries at the built site, all refused; every new
   screen at 412 and 320; the usual walk-throughs; Toby's pages the same as before groups.
 - **Not checked:** the site against the real test database, a real alert, phone or TV, and the two-week handover on a real clock (tested with a pretend one).
-- **Next, each needing Toby:** joining `main` (five picture routes clash), putting the database changes on the live one, then a friendly group. Also open: photo
+- **`main` is joined into `groups`** (`8d4dd52`, not pushed), on Toby's "Yes, join them". The five WhatsApp pictures draw for the group they're asked for
+  (`votePicture(layout, groupId)`), so `groups` now goes into `main` with no clashes, unless `main` moves on. Checked again: 1,902 tests, types, lint, build, all five
+  pictures for both pretend groups, 534 tries refused, the walk-throughs, and three before-and-after runs with the same 930 amounts.
+  Run `sameas` and `newgroups` on fresh data, by themselves: other scripts change the shared pretend data and give false alarms.
+- **Next, each needing Toby:** putting the database changes on the live one with a push (2.12.223), then a friendly group. Also open: photo
   folders per group, and whether the weekly backup should hold other groups' nights where Toby could open them.
 
 ## Found on the way: nobody could save a payment name (fixed)
