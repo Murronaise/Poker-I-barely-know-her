@@ -1087,6 +1087,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         users={users}
         isSignedIn={me !== null}
         isAdmin={iAmAdmin}
+        quorum={quorum}
         short={isShort ? { night: { date: open.game_date, startTime: open.start_time, today, inCount, quorum }, dropOuts } : null}
         onAddAnswer={hostId && voteSheet ? () => openAnswers(voteSheet.option) : undefined}
         onVote={(response) => {
