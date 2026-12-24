@@ -15,6 +15,7 @@ import {
   listSeasons,
   parseSeasonId,
 } from "@/lib/seasons";
+import { replayNights } from "@/lib/standings-replay";
 import Boards from "./Boards";
 
 /** The two buttons beside Back. */
@@ -73,6 +74,7 @@ export default async function LeaderboardsPage({
         ]}
         avatarMap={avatarMap}
         taglineMap={taglineMap}
+        nights={replayNights(allGames)}
         standings={seasonResult && <SeasonStandings result={seasonResult} avatarMap={avatarMap} taglineMap={taglineMap} />}
         // The same profits as chips: the race shows the order, this shows how
         // far apart the stacks are. Only profit gets one, because the other

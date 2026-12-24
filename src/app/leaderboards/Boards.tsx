@@ -15,9 +15,11 @@ import EmptyNote from "@/components/EmptyNote";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
 import LeaderboardRace from "@/components/LeaderboardRace";
 import Picture from "@/components/Picture";
+import StandingsReplayButton from "@/components/StandingsReplay";
 import { AWARDS, type AwardSlug } from "@/lib/award-list";
 import { picture } from "@/lib/pictures";
 import type { LeaderboardCategory } from "@/lib/leaderboard-data";
+import type { ReplayNight } from "@/lib/standings-replay";
 
 /** The board you land on. */
 export const RICH_LIST = "overall-leader";
@@ -35,6 +37,7 @@ export default function Boards({
   taglineMap,
   standings,
   profits,
+  nights,
 }: {
   /** Every board, in the strip's order. */
   boards: LeaderboardCategory[];
@@ -46,6 +49,8 @@ export default function Boards({
   standings: ReactNode;
   /** The chips chart, which only goes with the profit board. */
   profits: ReactNode;
+  /** What each player won or lost each night, for the replay on the profit board. */
+  nights: ReplayNight[];
 }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -238,6 +243,8 @@ export default function Boards({
             metricLabel={board.metricLabel}
           />
         )}
+
+        {isRichList && <StandingsReplayButton nights={nights} label={season?.label ?? "All time"} avatarMap={avatarMap} />}
 
         {isRichList && profits}
       </motion.div>
