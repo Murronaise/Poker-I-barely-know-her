@@ -2,11 +2,10 @@
 //
 // Public-safe by construction: only dates and yes-vote COUNTS leave this
 // module. No user ids, names or per-person responses are ever returned.
-// It reads with the service client because rsvps are not anon-readable, but
+// It reads with the group's own server client because rsvps are not anon-readable, but
 // the rsvps query selects just the option id of each "yes".
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { fetchPushSendRefs, todayIsoLondon } from "@/lib/push-sends";
 import { DEFAULT_MIN_PLAYERS } from "@/lib/polls";
 import { loadAutoConfirmSettings } from "@/lib/auto-confirm-settings";
@@ -131,11 +130,10 @@ export type PollTilesResult = {
 /**
  * Upcoming poll tiles. `ok: false` signals a data error (so the image routes
  * can avoid caching a blank card); having nothing to show is `ok: true` with
- * no tiles. Pass `sb` to reuse a service client.
+ * no tiles.
  */
-export async function fetchPollTiles(sb?: SupabaseClient): Promise<PollTilesResult> {
+export async function fetchPollTiles(client: SupabaseClient): Promise<PollTilesResult> {
   try {
-    const client = sb ?? createSupabaseServiceClient();
     const today = todayIsoLondon();
     const empty: PollTilesResult = { ok: true, tiles: [], optionIds: new Set() };
     const { data: polls, error: pErr } = await client

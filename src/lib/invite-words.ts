@@ -7,8 +7,8 @@ export type InviteState = "ready" | "used" | "expired" | "cancelled";
 
 /** An invite's own page. Its address lets someone in, so it's never written down anywhere. */
 export const isInvitePath = (pathname: string) => pathname.startsWith("/in/");
-/** The same text with any invite's code taken out, for logs and alerts. */
-export const hideInviteCodes = (text: string) => text.replace(/\/in\/[\w-]+/g, "/in/(hidden)");
+/** The same text with any invite's or group's code taken out, for logs and alerts. */
+export const hideInviteCodes = (text: string) => text.replace(/\/(in|join|g)\/[\w-]+/g, "/$1/(hidden)");
 
 /** The code in a pasted link, or in the whole message it came in. */
 export const inviteCodeIn = (text: string): string | null => /\/in\/([\w-]{22})(?![\w-])/.exec(text)?.[1] ?? null;

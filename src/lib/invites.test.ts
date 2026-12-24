@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { inviteMessage, inviteNote } from "./invite-words";
-import { ADMIN_NEEDS_PASSWORD, createInvite, findInvite, inviteState, loginToAnswerFor, playInvite, unusedInvites } from "./invites";
+import { ADMIN_NEEDS_PASSWORD, createInvite, HAS_OWN_LOGIN, findInvite, inviteState, loginToAnswerFor, playInvite, unusedInvites } from "./invites";
+import { GROUP_ONE } from "./groups/wall";
 import { hasNoRealEmail } from "./no-email";
 
 type Row = Record<string, unknown>;
@@ -12,7 +13,7 @@ const later = (days: number, ms = 0) => new Date(NOW.getTime() + days * 86_400_0
 // account calls. `users` rows stand in for both accounts and profiles.
 function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
   users.forEach((u) => (u.outside ??= false));
-  const tables: Record<string, Row[]> = { users, player_invites: [], players: [{ name: "Jake" }] };
+  const tables: Record<string, Row[]> = { users, player_invites: [], players: [{ name: "Jake" }], group_members: [] };
   const from = (table: string) => {
     const tests: ((r: Row) => boolean)[] = [];
     let patch: Row | null = null;
@@ -25,6 +26,7 @@ function makeDb(users: Row[] = [], opts: { signInFails?: boolean } = {}) {
       select: () => q,
       update: (p: Row) => ((patch = p), q),
       eq: (k: string, v: unknown) => (tests.push((r) => r[k] === v), q),
+      neq: (k: string, v: unknown) => (tests.push((r) => r[k] !== v), q),
       is: (k: string, v: null) => (tests.push((r) => (r[k] ?? null) === v), q),
       gt: (k: string, v: string) => (tests.push((r) => String(r[k]) > v), q),
       ilike: (k: string, v: string) => (tests.push((r) => String(r[k]).toLowerCase() === v.replace(/\\(.)/g, "$1").toLowerCase()), q),
@@ -68,6 +70,17 @@ describe("sending a link", () => {
     const second = await send(sb, "jake");
     expect(await playInvite(sb, first.code, NOW)).toMatchObject({ ok: false, status: 410 });
     expect(await playInvite(sb, second.code, NOW)).toMatchObject({ ok: true });
+  });
+  it("can't be a way into another group", async () => {
+    const { sb, tables } = makeDb([{ user_id: "c", player_name: "Connor", is_admin: false, email: "c@x.y", last_sign_in_at: "2026-12-01" }]);
+    tables.group_members.push({ id: "m1", user_id: "c", group_id: GROUP_ONE, left_at: null });
+    const { code } = await send(sb, "Connor");
+    // They've started a group of their own since.
+    tables.group_members.push({ id: "m2", user_id: "c", group_id: "hilltop", left_at: null });
+    expect(await playInvite(sb, code, NOW)).toMatchObject({ ok: false, status: 403 });
+    expect(await createInvite(sb, { playerName: "Connor", createdBy: "toby", now: NOW })).toMatchObject({ ok: false, error: HAS_OWN_LOGIN });
+    tables.group_members[1].left_at = "2026-12-20";
+    expect(await playInvite(sb, (await send(sb, "Connor")).code, NOW)).toMatchObject({ ok: true });
   });
   it("won't make one for an admin", async () => {
     const { sb, tables } = makeDb([{ user_id: "t", player_name: "Toby", is_admin: true, email: "t@x.y" }]);

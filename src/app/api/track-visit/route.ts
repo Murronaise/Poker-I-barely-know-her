@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { GROUP_HEADER } from "@/lib/groups/address";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { isAutomatedUserAgent, isLocalHost } from "@/lib/visit-filter";
 
@@ -114,6 +115,9 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json({ ok: true, skipped: true });
   }
+
+  // The visits page is Toby's, and what people do in another group isn't theirs to see.
+  if (request.headers.get(GROUP_HEADER)) return NextResponse.json({ ok: true, skipped: true });
 
   const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();

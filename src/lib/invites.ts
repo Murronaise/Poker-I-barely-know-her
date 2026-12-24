@@ -5,6 +5,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deadInvite, type InviteState } from "@/lib/invite-words";
+import { GROUP_ONE } from "@/lib/groups/wall";
 import { NO_EMAIL_DOMAIN } from "@/lib/no-email";
 import { escapeIlike } from "@/lib/sql-escape";
 
@@ -25,6 +26,16 @@ type Failure = { ok: false; status: number; error: string };
 const COLUMNS = "id, player_name, created_at, expires_at, used_at, cancelled_at";
 export const ADMIN_NEEDS_PASSWORD =
   "They can run the game, so a link can't log them in. If they're stuck, take co-host away, send the link, then give it back.";
+
+/** A link logs in whoever holds it, so it can't be a way into a group its sender isn't in. */
+export const HAS_OWN_LOGIN = "They already have a login of their own, so a link can't log them in. They can use Forgot password on the log-in page.";
+
+/** Whether their login opens another group too. */
+async function inAnotherGroup(sb: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await sb.from("group_members").select("id").eq("user_id", userId).neq("group_id", GROUP_ONE).is("left_at", null).limit(1);
+  if (error) throw new Error(`looking up their groups failed: ${error.message}`);
+  return data.length > 0;
+}
 
 export function hashInviteCode(code: string): string {
   return createHash("sha256").update(code).digest("hex");
@@ -79,6 +90,7 @@ export async function createInvite(
 ): Promise<{ ok: true; code: string; playerName: string; hasAccount: boolean; expiresAt: string } | Failure> {
   const account = await findAccount(sb, playerName);
   if (account?.is_admin) return { ok: false, status: 400, error: ADMIN_NEEDS_PASSWORD };
+  if (account && (await inAnotherGroup(sb, account.user_id))) return { ok: false, status: 400, error: HAS_OWN_LOGIN };
   const name = account?.player_name ?? playerName.trim();
   // A login nobody's used yet is as good as none: this is still their first way in.
   const hasAccount = !!account && (await login(sb, account.user_id)).used;
@@ -122,9 +134,11 @@ export async function returnInvite(sb: SupabaseClient, id: string): Promise<void
  * The sign-in address for a player, making their account if they haven't one.
  * `isNew` = they've never been in before, so they get the welcome.
  */
-async function signInEmail(sb: SupabaseClient, name: string): Promise<{ email: string; isNew: boolean } | "admin"> {
+async function signInEmail(sb: SupabaseClient, name: string): Promise<{ email: string; isNew: boolean } | "admin" | "elsewhere"> {
   const account = await findAccount(sb, name);
   if (account?.is_admin) return "admin";
+  // They may have joined one since the link was made.
+  if (account && (await inAnotherGroup(sb, account.user_id))) return "elsewhere";
   if (account) {
     const { email, used } = await login(sb, account.user_id);
     return { email, isNew: !used };
@@ -175,6 +189,7 @@ export async function playInvite(
   try {
     const who = await signInEmail(sb, invite.player_name);
     if (who === "admin") return { ok: false, status: 403, error: ADMIN_NEEDS_PASSWORD };
+    if (who === "elsewhere") return { ok: false, status: 403, error: "You already have a login of your own. Log in with your email and password." };
     const tokenHash = await signInCode(sb, who.email);
     if (who.isNew) await addToRoster(sb, invite.player_name);
     return { ok: true, id: invite.id, playerName: invite.player_name, isNew: who.isNew, tokenHash };

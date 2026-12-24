@@ -42,6 +42,8 @@ export async function POST(_req: NextRequest) {
     .from("users")
     .select("player_name")
     .eq("user_id", user.id)
+    // Made to join another group: nothing to do with a player here of the same name.
+    .eq("outside", false)
     .maybeSingle();
   const playerName = (me as { player_name: string | null } | null)?.player_name?.trim();
   if (!playerName) return NextResponse.json({ ok: true, alerted: false });

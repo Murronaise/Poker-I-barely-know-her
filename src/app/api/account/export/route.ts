@@ -13,6 +13,7 @@
 // applies too. The builder itself is in src/lib/my-data-export.ts.
 
 import { NextResponse } from "next/server";
+import { requireMember } from "@/lib/groups/who";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
@@ -28,16 +29,16 @@ function fail(status: number, error: string) {
 }
 
 export async function GET() {
-  const sb = await createSupabaseServerClient();
-  const { data: authData } = await sb.auth.getUser();
-  const user = authData.user;
-  if (!user) return fail(401, "unauthorised");
+  const who = await requireMember();
+  if (who.no) return who.no;
+  // By their own login, for the group whose page they asked on.
+  const sb = await createSupabaseServerClient(who.group.id);
 
   // Roster names this account answers to (player name + admin-set aliases).
   // Empty when the account isn't linked to a player — nothing to export.
   let acct: Awaited<ReturnType<typeof accountPlayerKeys>>;
   try {
-    acct = await accountPlayerKeys(sb, user.id);
+    acct = await accountPlayerKeys(sb, who.userId);
   } catch (err) {
     console.error("[account/export] names failed", err);
     return fail(500, TRY_AGAIN);

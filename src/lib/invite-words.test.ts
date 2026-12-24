@@ -19,6 +19,7 @@ describe("keeping codes out of logs", () => {
   it("hides them wherever they are", () => {
     expect(hideInviteCodes(`${URL}: broke on /in/${CODE}`)).not.toContain(CODE);
     expect(hideInviteCodes("/install: broke")).toBe("/install: broke");
+    expect(hideInviteCodes("/join/hilltop-code and /g/hilltop-code/games: broke")).not.toContain("hilltop");
   });
   it("knows an invite's page", () => {
     expect(isInvitePath(`/in/${CODE}`)).toBe(true);

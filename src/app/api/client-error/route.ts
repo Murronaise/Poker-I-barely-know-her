@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { alertAdmins } from "@/lib/admin-alert";
 import { mayAlertCrash } from "@/lib/client-error-limit";
+import { codeIn, withoutGroup } from "@/lib/groups/address";
 import { hideInviteCodes } from "@/lib/invite-words";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -37,7 +38,9 @@ export async function POST(req: NextRequest) {
   // Next.js hides a server error's real message in production; the digest is
   // what finds it in the server logs.
   const safeDigest = typeof digest === "string" && /^[\w@;:.-]{1,64}$/.test(digest) ? digest : null;
-  const report = hideInviteCodes(`${safePath}: ${safeMessage}${safeDigest ? ` (ref ${safeDigest})` : ""}`);
+  // In another group, which page is enough to go on. Whose it was, or which night, isn't ours to know.
+  const where = codeIn(safePath) ? `${withoutGroup(safePath).split("/", 2).join("/")} in another group` : safePath;
+  const report = hideInviteCodes(`${where}: ${safeMessage}${safeDigest ? ` (ref ${safeDigest})` : ""}`);
   console.error("[client-error]", JSON.stringify(report));
 
   try {

@@ -57,7 +57,6 @@ const NOT_MOVED_YET = [
   "lib/delete-account.ts",
   "lib/invite-page-data.ts",
   "lib/live-games-db.ts",
-  "lib/poll-og-data.ts",
 ];
 
 /** These still show Toby's group whichever address they're opened at. */
@@ -68,6 +67,7 @@ const ONLY_GROUP_ONE = [
   "app/api/admin/invites/route.ts",
   "app/in/[code]/page.tsx",
   "lib/invite-page-data.ts",
+  "lib/invites.ts", // a link never opens a login that's in another group too
   // What it is unless it's told another.
   "lib/supabase/server.ts",
 ];
