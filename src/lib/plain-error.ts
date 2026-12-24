@@ -1,4 +1,6 @@
 export const NO_SIGNAL = "No signal. Check your connection and try again.";
+/** The database turned a change away: almost always a login that's run out. */
+export const NOT_ALLOWED = "That didn't save. You may have been logged out, so log in and try again.";
 const LOGGED_OUT = "You've been logged out. Log in and try again.";
 
 // How browsers say a request never got there: Chrome, Safari and Firefox in turn, then our own timeouts.
@@ -12,6 +14,7 @@ const KNOWN: [RegExp, string][] = [
   [/already registered/i, "There's already an account with that email. Log in instead."],
   [/auth session missing|session.*not found/i, "That link has run out. Ask for a new one."],
   [/^unauthorised$|jwt expired/i, LOGGED_OUT],
+  [/row-level security/i, NOT_ALLOWED],
   [/^admin only$/i, "Only the host can do that."],
 ];
 

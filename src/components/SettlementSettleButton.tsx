@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { togglePlayerSettledDb } from "@/lib/settlements-db";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -97,7 +98,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
       setSettled(previous);
       stop();
       console.error("[settlement] toggle failed", err);
-      toast.error("That didn't save. Check your signal and try again.");
+      toast.error(plainError(err, "That didn't save. Check your signal and try again."));
     } finally {
       setPending(false);
     }

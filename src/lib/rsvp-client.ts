@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { hostsWillBeTold } from "@/lib/drop-out-words";
 import { nightStarts } from "@/lib/format";
 import type { PollOption, RsvpResponse } from "@/lib/polls";
+import { makeSureGone } from "@/lib/really-gone";
 
 /** What the pop-up says once a vote is saved. null = the vote was taken away. */
 export function voteSavedMessage(response: RsvpResponse | null, gameDate: string): string {
@@ -50,8 +51,9 @@ export async function saveRsvp(
   { pollId, optionId, userId, response }: { pollId: string; optionId: string; userId: string; response: RsvpResponse | null },
 ): Promise<string | null> {
   if (response === null) {
-    const { error } = await sb.from("rsvps").delete().eq("poll_option_id", optionId).eq("user_id", userId);
+    const { data: removed, error } = await sb.from("rsvps").delete().eq("poll_option_id", optionId).eq("user_id", userId).select("id");
     if (error) throw error;
+    await makeSureGone(removed, () => sb.from("rsvps").select("id").eq("poll_option_id", optionId).eq("user_id", userId));
     return null;
   }
   const { data, error } = await sb

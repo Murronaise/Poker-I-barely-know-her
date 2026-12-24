@@ -53,15 +53,16 @@ describe("whoWillBeTold", () => {
 });
 
 describe("saving an answer", () => {
-  const fake = (error: { message: string } | null = null) => {
+  const fake = (error: { message: string } | null = null, stillThere = false) => {
     const calls: unknown[] = [];
+    let looks = 0;
     const q = {
       upsert: (row: unknown, how: unknown) => (calls.push(["upsert", row, how]), q),
       delete: () => (calls.push(["delete"]), q),
       eq: (col: string, v: string) => (calls.push([col, v]), q),
       select: () => q,
       single: async () => ({ data: error ? null : { id: "r1" }, error }),
-      then: (done: (v: unknown) => unknown) => done({ error }),
+      then: (done: (v: unknown) => unknown) => done({ data: stillThere && looks++ > 0 ? [{ id: "r1" }] : [], error }),
     };
     return { calls, sb: { from: () => q } as unknown as SupabaseClient };
   };
@@ -72,9 +73,12 @@ describe("saving an answer", () => {
     expect(yes.calls).toEqual([["upsert", { poll_id: "p", poll_option_id: "o", user_id: "u", response: "yes" }, { onConflict: "poll_option_id,user_id" }]]);
     const none = fake();
     expect(await saveRsvp(none.sb, { ...vote, response: null })).toBeNull();
-    expect(none.calls).toEqual([["delete"], ["poll_option_id", "o"], ["user_id", "u"]]);
+    expect(none.calls.slice(0, 3)).toEqual([["delete"], ["poll_option_id", "o"], ["user_id", "u"]]);
   });
   it("says so when it didn't save", async () => {
     for (const response of ["no", null] as const) await expect(saveRsvp(fake({ message: "down" }).sb, { ...vote, response })).rejects.toBeTruthy();
+  });
+  it("says so when the answer is still there after taking it away", async () => {
+    await expect(saveRsvp(fake(null, true).sb, { ...vote, response: null })).rejects.toThrow("logged out");
   });
 });

@@ -10,6 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { recordAudit } from "./audit-log";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
+import { makeSureGone } from "./really-gone";
 
 const TABLE = "deleted_games";
 
@@ -109,8 +110,9 @@ export async function softDeleteGame(
 
 export async function restoreGame(gameId: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
-  const { error } = await sb.from(TABLE).delete().eq("game_id", gameId);
+  const { data: removed, error } = await sb.from(TABLE).delete().eq("game_id", gameId).select("game_id");
   if (error) throw error;
+  await makeSureGone(removed, () => sb.from(TABLE).select("game_id").eq("game_id", gameId));
   await refreshSharedDataSafely();
   void recordAudit("game", gameId, "restore");
 }

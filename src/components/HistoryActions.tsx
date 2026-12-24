@@ -13,6 +13,7 @@ import { HistoricalGame } from "@/lib/historical-games";
 import { AnimatePresence } from "framer-motion";
 import { onSettlementToggled, emitSettlementToggled } from "@/lib/settlement-events";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { clearGameStoreCache } from "@/lib/game-store";
 
@@ -130,7 +131,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                     await clearGameSettlementDb(gameId);
                   } catch (err) {
                     console.error("[settlement] reset failed", err);
-                    toast.error("Couldn't clear the ticks. Everyone still shows as paid. Try again.");
+                    toast.error(plainError(err, "Couldn't clear the ticks. Everyone still shows as paid. Try again."));
                     return;
                   }
                   setSettledKeys(new Set());

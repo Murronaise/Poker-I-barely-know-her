@@ -440,8 +440,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         const saved: Rsvp = { ...optimistic, id };
         setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, saved) } : p));
       }
-    } catch {
-      toast.error("Your answer didn't save. Try again.");
+    } catch (err) {
+      toast.error(plainError(err, "Your answer didn't save. Try again."));
       // Undo just this day; other votes still in flight are left alone.
       setPollsAggregated((p) => (p ? { ...p, rsvps: setMyRsvp(p.rsvps, myId, optionId, existing) } : p));
       pendingVotesRef.current.delete(optionId);

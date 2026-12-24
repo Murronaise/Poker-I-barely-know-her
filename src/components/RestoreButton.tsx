@@ -7,6 +7,7 @@ import { restoreGame } from "@/lib/soft-delete-db";
 import { undeleteGame } from "@/lib/local-store";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 
 export default function RestoreButton({ gameId }: { gameId: string }) {
   const [pending, setPending] = useState(false);
@@ -25,7 +26,7 @@ export default function RestoreButton({ gameId }: { gameId: string }) {
       router.refresh();
     } catch (err) {
       console.error("[restore] failed", err);
-      toast.error("That didn't work. Check your signal and try again.");
+      toast.error(plainError(err, "That didn't work. Check your signal and try again."));
       setPending(false);
     }
   };

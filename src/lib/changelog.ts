@@ -74,6 +74,8 @@ export const changelog: ChangelogEntry[] = [
       { type: "feature", category: "Me", text: "See what the app knows about you, who can see it, and how to take it away. It's on your Me page." },
       { type: "fix", category: "Me", text: "Deleting your account also clears your visits. They used to stay in the log for up to six months." },
       { type: "improvement", category: "Players", text: "Players without a photo get their initials straight away. They used to be fetched from another site, which was sent their name." },
+      { type: "fix", category: "Reliability", text: "If you've been logged out without noticing, voting tells you. Taking a vote away used to say it had worked." },
+      { type: "fix", category: "Admin", text: "The same goes for unticking a payment, resetting a night's payments, restoring a night and removing a side bet.", adminOnly: true },
       { type: "improvement", category: "Speed", text: "Pictures on tiles and badges are about a third lighter, so Stats, Games and profiles fill in sooner." },
       { type: "improvement", category: "Speed", text: "Home's big picture appears about a second sooner on a slow connection, and the login page's is quicker too." },
       { type: "fix", category: "Payments", text: "On a night's Payments tab, only the host sees links to pay the winners. Everyone else pays the host, as always." },

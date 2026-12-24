@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";
+import { plainError } from "@/lib/plain-error";
 import AddedForYou from "@/components/AddedForYou";
 import { Skeleton } from "@/components/Skeleton";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -164,8 +165,8 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       const description = await whoWillBeTold(sb, user.id, pulledOut ? [night] : []);
       toast.success(voteSavedMessage(after, night.game_date), { description });
       reload();
-    } catch {
-      toast.error("Couldn't save your answer. Try again.");
+    } catch (err) {
+      toast.error(plainError(err, "Couldn't save your answer. Try again."));
       setTapped(null);
     } finally {
       setBusy(false);

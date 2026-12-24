@@ -13,6 +13,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
+import { makeSureGone } from "./really-gone";
 
 const TABLE = "game_side_bets";
 
@@ -134,6 +135,7 @@ export async function resolveSideBet(id: string, winnerName: string | null): Pro
 /** Host only (RLS). */
 export async function deleteSideBet(id: string): Promise<void> {
   const sb = createSupabaseBrowserClient();
-  const { error } = await sb.from(TABLE).delete().eq("id", id);
+  const { data: removed, error } = await sb.from(TABLE).delete().eq("id", id).select("id");
   if (error) throw new Error(error.message);
+  await makeSureGone(removed, () => sb.from(TABLE).select("id").eq("id", id));
 }

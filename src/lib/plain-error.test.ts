@@ -26,7 +26,6 @@ describe("plainError", () => {
     for (const m of [
       "rsvps fetch: permission denied for table rsvps",
       "Couldn't record that: duplicate key value violates unique constraint.",
-      'new row violates row-level security policy for table "rsvps"',
       "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
       "{}",
       "",
