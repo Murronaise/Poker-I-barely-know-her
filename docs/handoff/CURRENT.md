@@ -229,6 +229,33 @@ Toby, 24 December: "Start step 8". Commit `faaa9a0` on `groups`. Nothing pushed,
   take the defaults off `group_id` and `p_group`; places that say "Ask Toby"; removing somebody from a group; a host who disappears.
 - **Side effect:** somebody in two groups who can't log in needs Forgot password, not an invite link.
 
+## Groups, step 9: the jobs left before another group can join (built, NOT live, on the `groups` branch only)
+
+Toby said "Yes, start them" on 24 December, for the test side only. Nothing's pushed or merged, and the live database is untouched.
+
+- **Two more database changes**, on the test database, each with an undo (tried and rolled back):
+  - `20270107_groups_people.sql`: goes on with the other eight, last in the order, before any `groups` code ships.
+  - `20270108_groups_no_default.sql`: **goes on later, by itself**, about a week after the new site is live and before another group joins. It stops anything
+    unlabelled landing in Toby's group. A phone with the old site still open would fail to save after it.
+- **Invites** work at `/g/<code>/admin/invites`. In Toby's group a link can still open any player's own login, as before. In any other group it only opens
+  logins a link made, never one somebody made with their own email, a host's, or one that's also in another group.
+- **The TV's code** (`/tv/<cards>`): one group goes straight there, several get "Which group is this TV for?". Other groups' page is `/g/<code>/tv/<cards>`.
+- **The sign-up name check** is only for Toby's group on purpose: anywhere else a name that's played waits for the host's yes.
+- **Taking somebody out** (`remove_member`, People): nights and debts stay, no alert to them, and they can't come back under a new name with the same login.
+  Not the host, yourself, or whoever holds the money. Only the host can take a co-host out.
+- **A missing host** (`ask_for_host`, `stop_claim`, `take_over_group`): a co-host asks from Me (a player can if there's no co-host). The host has 14 days to tap
+  "I'm still here", with a nudge about 3 days before. Otherwise the asker hosts, the old host becomes a co-host, and the money doesn't move. After an
+  "I'm still here" nobody can ask again for 14 days. Not for Toby's group. The daily `closed-groups` job does it.
+- **Rules I chose and told Toby about:** the 14 days, who can ask, no alert when taken out. No objection yet; he may change them.
+- **`ungrouped.test.ts`:** `NOT_MOVED_YET` is gone. `ONLY_GROUP_ONE` now holds only what's on purpose, each with its reason.
+- **Known limit:** answering a vote for somebody with no login works in Toby's group only. Somebody taken out could still come back with a brand new login, so
+  the page suggests a new group link.
+- **Checked:** 1,897 tests, types, lint, build; `break_in` (only its four expected lines), `sneak` (none), 534 tries at the built site, all refused; every new
+  screen at 412 and 320; the usual walk-throughs; Toby's pages the same as before groups.
+- **Not checked:** the site against the real test database, a real alert, phone or TV, and the two-week handover on a real clock (tested with a pretend one).
+- **Next, each needing Toby:** joining `main` (five picture routes clash), putting the database changes on the live one, then a friendly group. Also open: photo
+  folders per group, and whether the weekly backup should hold other groups' nights where Toby could open them.
+
 ## Found on the way: nobody could save a payment name (fixed)
 
 Saving a Monzo or PayPal name on the Account page failed for everybody with "infinite recursion detected in policy for relation users". Nothing
