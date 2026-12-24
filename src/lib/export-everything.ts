@@ -44,6 +44,9 @@ export const BACKUP_TABLES = [
   "feedback",
   "notification_preferences",
   "push_sends",
+  // Skipped until 20261230_groups_groundwork.sql is applied.
+  "groups",
+  "group_members",
 ] as const;
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];
@@ -72,6 +75,8 @@ const ORDER_BY: Record<BackupTable, string[]> = {
   feedback: ["id"],
   notification_preferences: ["user_id"],
   push_sends: ["kind", "ref"],
+  groups: ["id"],
+  group_members: ["id"],
 };
 
 /** Postgres / PostgREST "that table doesn't exist" (migration not applied). */

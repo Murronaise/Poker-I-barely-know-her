@@ -24,7 +24,7 @@ saved in localStorage as well as sessionStorage, for 18 hours.
 
 **Not done:** separate groups, and currencies with them (a group's own setting, so it belongs there). Languages: not started; the wording is in
 several hundred files, so it wants a real group that needs one. A ticking clock on the lock screen needs the phone app and a real phone.
-**Groups, step 1 is done except for one thing** (24 December, on Toby's "Yes, create it"). See "The test database", below.
+**Groups: step 2 is built on the test database, and step 1 is done except for one thing** (24 December, on Toby's "Yes, create it"). See "The test database", below.
 
 ## The test database (`poker-groups-test`)
 
@@ -41,6 +41,25 @@ A second, free Supabase project. Same structure as the live one, none of its dat
   group's member can read 15, and somebody signed out 14. Members and signed-out people can't change or remove anything.
 - **Still to add before step 4:** the 13 tables in `not_covered`, adding rows, the functions, the website's own addresses, and Priya as an attacker.
 - **`.env.local` still points at the live database.** Moving it needs the test project's secret key, which Toby has to copy in.
+
+## Groups, step 2: the groundwork (built, NOT on the live database)
+
+On Toby's "Yes, start it", 24 December. `supabase/migrations/20261230_groups_groundwork.sql`, with its undo in `supabase/undo/`. It only adds:
+`groups`, `group_members`, a `group_id` on 24 tables (it fills itself in with group one), and a `member_id` beside each player's name on 8.
+Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3, so it's best put in just before.
+
+- **Checked on the test database:** no data changed, every row got a group and a member, and hosts and players could still save, edit, vote and
+  react as the site does now. Then Hilltop was split off, and the two Toms became two people. Also tried locally on awkward names
+  (nicknames of nicknames, guests, capitals), with the undo.
+- **`rebuild_members()`** works the members out from names. New rows get a group but no member, so run it again just before step 3. It
+  refuses once there are two groups. **Step 3 must drop it.**
+- **Step 4 must remove the `group_id` default**, and add the rule that a child row's group matches its game's. The database already refuses to link a row
+  to another group's member.
+- **Money stays under the name used on the night.** Two nicknames for one person can owe separately for one game, so step 3 can't simply key
+  payments on (game_id, member_id), as the plan says.
+- Group one is called "Home game" for now. Toby can pick the name in step 5.
+- Not done from the plan's step 2: `is_app_owner`. Logins can add their own `users` row, so it needs guarding first.
+- The weekly backup now includes both new tables, and skips them until they exist.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
