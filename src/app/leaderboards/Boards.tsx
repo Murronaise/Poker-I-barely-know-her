@@ -1,6 +1,6 @@
 "use client";
 
-// The boards on the Leaderboards page. All fifteen arrive together, so changing
+// The boards on the Leaderboards page. They all arrive together, so changing
 // board never waits for the server: pick one from the strip, swipe the board
 // sideways, or use the two buttons under it. Seasons still come from the server.
 // The address keeps up, so a board can be shared or reloaded, but Back leaves

@@ -1,5 +1,5 @@
 import { type HistoricalGame } from "./historical-games";
-import { formatCurrency } from "./format";
+import { formatCurrency, parseDurationMinutes } from "./format";
 import { isWin, isLoss } from "./win-rule";
 import { AWARDS, FORM_WINDOW, type AwardSlug } from "./award-list";
 
@@ -40,6 +40,7 @@ export const leaderboardCategoryOrder: AwardSlug[] = [
   "the-jackpot",
   "the-hedge-fund",
   "the-bread-winner",
+  "the-hourly",
   "the-heater",
   "the-in-form",
   "the-lazarus",
@@ -55,7 +56,7 @@ export const leaderboardCategoryOrder: AwardSlug[] = [
 /** A sliver either side of zero counts as breaking even, not a win/loss. */
 const EPS = 0.005;
 
-type Session = { net: number; buyIn: number; food: number };
+type Session = { net: number; buyIn: number; food: number; minutes: number | null };
 
 function longestRun(sessions: Session[], pred: (s: Session) => boolean): number {
   let best = 0;
@@ -78,12 +79,14 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   const chronoGames = [...safeGames].reverse();
   chronoGames.forEach((g) => {
     if (!g || !g.players) return;
+    // Zero means nobody noted when it ended, not a very short night.
+    const minutes = parseDurationMinutes(g.duration) || null;
     g.players.forEach((p) => {
       if (!p || !p.name) return;
       const net = (p.cashOut ?? 0) - (p.buyIn ?? 0);
       const lower = p.name.toLowerCase();
       if (!byPlayer.has(lower)) byPlayer.set(lower, []);
-      byPlayer.get(lower)!.push({ net, buyIn: p.buyIn ?? 0, food: p.food ?? 0 });
+      byPlayer.get(lower)!.push({ net, buyIn: p.buyIn ?? 0, food: p.food ?? 0, minutes });
     });
   });
 
@@ -115,6 +118,12 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       n > 0 ? Math.sqrt(sessions.reduce((sum, s) => sum + (s.net - avgNet) ** 2, 0) / n) : 0;
     const roi = totalBuyIn > 0 ? (netLifetime / totalBuyIn) * 100 : 0;
 
+    // Per hour counts only nights we know the length of. It's the whole night's
+    // length for everyone: when somebody left early isn't kept.
+    const timed = sessions.filter((s) => s.minutes !== null);
+    const hours = timed.reduce((sum, s) => sum + s.minutes!, 0) / 60;
+    const perHour = hours > 0 ? timed.reduce((sum, s) => sum + s.net, 0) / hours : 0;
+
     // Biggest comeback: the largest climb in running lifetime net from a
     // point where the player was down overall to any later point. Players
     // who were never in the red score £0.
@@ -143,6 +152,8 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
       avgNet,
       stdDev,
       roi,
+      perHour,
+      timedSessions: timed.length,
       comeback,
       formNet,
       winStreak: longestRun(sessions, (s) => isWin(s.net)),
@@ -224,6 +235,13 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
   // 10. Breadwinner — average net per session
   const breadRows = rankBy(rated, desc((p) => p.avgNet), (p) => formatCurrency(p.avgNet, true));
 
+  // Meter's Running — profit for every hour at the table
+  const hourlyRows = rankBy(
+    playerStats.filter((p) => p.timedSessions >= MIN_SESSIONS_FOR_RATE_AWARDS),
+    desc((p) => p.perHour),
+    (p) => formatCurrency(p.perHour, true),
+  );
+
   // 11. On a Heater — longest run of winning sessions (ties → more profit)
   const heaterRows = rankBy(
     playerStats.filter((p) => p.winStreak > 0),
@@ -271,6 +289,7 @@ export function computeLeaderboardCategories(games: HistoricalGame[] = []): Reco
     board("the-jackpot", "Best Night", jackpotRows, { signed: true }),
     board("the-hedge-fund", "Return", hedgeRows, { signed: true, rated: true }),
     board("the-bread-winner", "Avg / Night", breadRows, { signed: true, rated: true }),
+    board("the-hourly", "Per Hour", hourlyRows, { signed: true, rated: true }),
     board("the-heater", "Win Streak", heaterRows),
     board("the-in-form", `Last ${FORM_WINDOW}`, formRows, { signed: true }),
     board("the-lazarus", "Comeback", lazarusRows, { signed: true }),

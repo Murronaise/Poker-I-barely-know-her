@@ -48,6 +48,12 @@ export const AWARDS = {
     picture: "loaf",
     rgb: "251,146,60",
   },
+  "the-hourly": {
+    title: "Meter's Running",
+    line: "Most profit for every hour played. Dearer than a black cab.",
+    picture: "meter",
+    rgb: "34,211,238",
+  },
   "the-heater": {
     title: "On a Heater",
     line: "Most winning nights in a row. Someone check the deck.",

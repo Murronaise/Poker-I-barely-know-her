@@ -3,7 +3,7 @@ import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); out = os.path.join(HERE, "final", sys.argv[1]); os.makedirs(out, exist_ok=True)
-TONE = {"safe": (34, 211, 238), "lamp": (96, 165, 250), "shades": (167, 139, 250), "summit": (251, 146, 60), "moth": (148, 163, 184), "pizza": (244, 114, 182), "hourglass": (96, 165, 250), "sleeve": (57, 255, 20),
+TONE = {"bomb": (251, 146, 60), "safe": (34, 211, 238), "meter": (34, 211, 238), "lamp": (96, 165, 250), "shades": (167, 139, 250), "summit": (251, 146, 60), "moth": (148, 163, 184), "pizza": (244, 114, 182), "hourglass": (96, 165, 250), "sleeve": (57, 255, 20),
         "house": (34, 211, 238), "gremlin": (251, 146, 60), "heap": (34, 211, 238), "aces": (57, 255, 20), "notes": (34, 211, 238), "printer": (250, 204, 21), "pit": (248, 113, 113), "chair": (96, 165, 250), "jolt": (192, 132, 252),
         "flag": (250, 204, 21), "belt": (250, 204, 21), "slots": (250, 204, 21), "hedge": (57, 255, 20), "loaf": (251, 146, 60), "heater": (251, 146, 60), "patch": (192, 132, 252), "lazarus": (148, 163, 184), "iced": (96, 165, 250),
         "ladder": (148, 163, 184), "table": (167, 139, 250), "seat": (167, 139, 250), "tray": (96, 165, 250), "stack": (96, 165, 250), "card": (96, 165, 250),
