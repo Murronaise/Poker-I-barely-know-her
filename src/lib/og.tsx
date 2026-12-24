@@ -266,7 +266,7 @@ export function DefaultCard({ tall = false }: { tall?: boolean }) {
     <OgFrame tall={tall}>
       <div style={{ display: "flex", flex: 1, flexDirection: tall ? "column" : "row", alignItems: "center", justifyContent: tall ? "center" : "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <Headline size={size} align="flex-start" top="Poker I barely" bottom="know her." />
+          <Headline size={size} align="flex-start" top="Poker? I barely" bottom="know her." />
           <div style={{ display: "flex", fontSize: 32, color: "rgba(250,250,250,0.75)", marginTop: 34 }}>
             Game nights, results and leaderboards
           </div>
