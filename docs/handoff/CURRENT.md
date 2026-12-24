@@ -77,13 +77,25 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
   one-tap answers, TV links and TVs. The shared cache is kept per group.
 - **`src/lib/groups/ungrouped.test.ts` is the to-do list:** `NOT_MOVED_YET` (43) and `ONLY_GROUP_ONE` (22 files, mostly pages). They may only shrink.
   Add each moved action to `break-in.test.ts`.
-- **Checked:** 1,702 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
+- **Checked:** 1,739 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
   the private copy (pretend database); the database changes on the test database. **Not checked:** the new site against the real test database (needs its
   secret key, which only Toby may copy in), a real phone.
-- **Left, in order:** (1) `/g/<code>/` addresses in `src/proxy.ts` (it must remove any `x-poker-group` header from outside), then the pages, what phones
-  keep, and the browser's own reads; (2) timed jobs, one group at a time; the calendar feed. **Waits for step 4** (the database still thinks "host" means
+- **Addresses:** `/g/<code>/…` works for Home, Games, Stats, Leaderboards, Rivals, Players, a profile and the recaps. The short addresses are Toby's
+  group. `page.ts` (`groupPage`) is the door: logged out goes to log in, anyone who isn't a member gets "not found", and a made-up code looks the same.
+  A page is now `View.tsx` (takes `groupId`) with a small `page.tsx` for each address. `src/proxy.ts` sends `/g/<code>/api/…` to the ordinary action and
+  drops any `x-poker-group` from outside.
+- **In components, always use** `Link`, `useRouter` and `usePathname` from `src/lib/groups/nav.tsx`, and `askSite("/api/…")` from `ask-site.ts`. A test fails
+  otherwise.
+- **The phone's own database reads** go through the wall too (`here.ts`). Going from one group to another reloads the page, so nothing remembered in memory
+  carries over. Until step 4 lets phones read the group's own list of people, another group's pages can't tell who you are, so no "Your game" card or host
+  buttons there.
+- **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
+- **Left, in order:** (1) the pages with no group address yet: a night's results, polls, points nights, New night, the live table, the host pages (links to
+  them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); share pictures; personal pages such as
+  Account always lead back to Toby's group; (2) timed jobs, one group at a time; the calendar feed. **Waits for step 4** (the database still thinks "host" means
   Toby's group): saving nights and the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
-  because a name can only have one login across the whole app. **Needs an "app owner"** apart from "host": feedback, visits, and the full backup, which
+  because a name can only have one login across the whole app. **Step 5:** Toby's name is written in as the host and the one who holds the money
+  (`FOOD_PAYER` and `ADMIN_PLAYER` in `src/lib/local-store.ts`, one line in `PasteLink.tsx`), so another group's payments say "Toby". **Needs an "app owner"** apart from "host": feedback, visits, and the full backup, which
   would otherwise give a co-host every group's data. When `group_id` becomes required, leave `tv_screens` out: a waiting TV belongs to nobody.
 
 ## Found on the way: nobody could save a payment name (fixed)
