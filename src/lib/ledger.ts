@@ -17,7 +17,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HistoricalGame } from "./historical-games";
 import { ADMIN_PLAYER, FOOD_PAYER } from "./local-store";
-import { fetchEffectiveGames } from "./game-store";
+import { fetchEffectiveGamesOrThrow } from "./game-store";
 import { formatMoneyPence } from "./money";
 import { readAll } from "./read-all";
 
@@ -166,14 +166,15 @@ export function ledgerEntryFor(
 
 /**
  * Server-side helper that bundles the fetch + compute so callers don't
- * have to assemble both halves themselves.
+ * have to assemble both halves themselves. Throws if either can't be read:
+ * a guess at who owes what is worse than none.
  */
 export async function loadLedger(
   client: SupabaseClient,
   games?: HistoricalGame[],
 ): Promise<Map<string, LedgerEntry>> {
-  const settlements = await loadAllSettlements(client);
-  const gamesList = games ?? await fetchEffectiveGames(client);
+  const settlements = await loadAllSettlements(client, { throwOnError: true });
+  const gamesList = games ?? await fetchEffectiveGamesOrThrow(client);
   return computeLedger(gamesList, settlements);
 }
 

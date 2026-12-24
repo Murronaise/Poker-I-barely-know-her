@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLedger } from "@/lib/ledger";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { formatMoneyPence } from "@/lib/money";
 import { fetchActiveLiveGame } from "@/lib/live-games-active";
 import { fetchPollTiles, type PollTile } from "@/lib/poll-og-data";
@@ -103,7 +103,7 @@ export function CardSkeleton({ className = "" }: { className?: string }) {
 
 async function loadMoney(sb: SupabaseClient) {
   try {
-    const games = await fetchEffectiveGames(sb, true);
+    const games = await fetchEffectiveGamesOrThrow(sb, true);
     const ledger = await loadLedger(sb, games);
     let owedToYou = 0;
     let youOwe = 0;

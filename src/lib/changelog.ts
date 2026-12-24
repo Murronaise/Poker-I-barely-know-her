@@ -33,6 +33,7 @@ export const changelog: ChangelogEntry[] = [
       { type: "improvement", category: "Live table", text: "Side bets are easier to use on a phone, and the winner of each one is a single tap on their photo." },
       { type: "fix", category: "Games", text: "On an iPhone, tapping the search box in Past Nights or a box in the blind schedule no longer zooms the page in." },
       { type: "improvement", category: "Live table", adminOnly: true, text: "Changing what chips are worth is one line per chip: tap the chip itself to change its colour. The new game page is in plainer words." },
+      { type: "fix", category: "Reliability", text: "If the app can't reach its records for a moment, your phone's poker calendar keeps its nights, and nobody gets a badge or personal best alert by mistake." },
       { type: "improvement", category: "Recap", text: "The year in review and Rivals have a fresh look, and the recap counts points nights too." },
       { type: "improvement", category: "Admin", adminOnly: true, text: "Pay winners shows everyone's photo, and Attendance counts points nights, so nobody who came to one looks like they've drifted away." },
       { type: "improvement", category: "Stats", text: "Record nights: the best, the longest, the biggest pot and the smallest, all in one place." },

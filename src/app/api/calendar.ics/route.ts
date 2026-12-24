@@ -18,10 +18,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { fetchPushSendRefs } from "@/lib/push-sends";
 import { gameDateKey } from "@/lib/format";
-import { fetchEffectiveGames } from "@/lib/game-store";
+import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { withGuests } from "@/lib/guests";
 import { DEFAULT_VENUE } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
+import type { HistoricalGame } from "@/lib/historical-games";
 import { foldIcsLine as foldLine } from "@/lib/ics-fold";
 
 export const dynamic = "force-dynamic";
@@ -186,7 +187,14 @@ export async function GET(): Promise<NextResponse> {
 
   // Dates already played get an all-day "historical" event below; a
   // confirmed date that has since been played is left to that one.
-  const games = await fetchEffectiveGames(sb);
+  // Strict: the soft version falls back to the few built-in games, which would
+  // take every other night out of people's calendars.
+  let games: HistoricalGame[];
+  try {
+    games = await fetchEffectiveGamesOrThrow(sb);
+  } catch (err) {
+    return unavailable(`games read failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
   const playedDates = new Set(games.map((g) => gameDateKey(g.playedAt ?? g.date)));
   const emittedDates = new Set<string>();
 
@@ -253,9 +261,9 @@ export async function GET(): Promise<NextResponse> {
     lines.push(`DTSTART;VALUE=DATE:${start}`);
     // See the SEQUENCE comment in pushTimedEvent above — same limitation.
     lines.push("SEQUENCE:0");
-    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker — ${withGuests(g).players.length} players · ${formatMoney(g.totalPot)}`)}`));
+    lines.push(foldLine(`SUMMARY:${icsEscape(`Poker: ${withGuests(g).players.length} players · ${formatMoney(g.totalPot)}`)}`));
     lines.push(foldLine(`LOCATION:${icsEscape(g.location)}`));
-    lines.push(foldLine(`DESCRIPTION:${icsEscape(`Duration ${g.duration} · Blinds ${g.blinds}`)}`));
+    lines.push(foldLine(`DESCRIPTION:${icsEscape(`Lasted ${g.duration}, blinds ${g.blinds}`)}`));
     lines.push("END:VEVENT");
   }
 
