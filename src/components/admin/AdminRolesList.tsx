@@ -52,7 +52,7 @@ export default function AdminRolesList({
       toast.success(
         pending.makeAdmin
           ? `${json.playerName ?? "They"} can now host.`
-          : `${json.playerName ?? "They"} is no longer an admin.`,
+          : `${json.playerName ?? "They"} is no longer a host.`,
       );
       setPending(null);
     } catch (err) {
@@ -66,24 +66,23 @@ export default function AdminRolesList({
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-[#39FF14]/20 bg-[#39FF14]/5 px-4 py-3">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-white/55">Clearance</p>
-          <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[#39FF14]">
-            {adminCount} <span className="text-sm text-white/60">{adminCount === 1 ? "admin" : "admins"}</span>
+          <p className="text-xs font-bold text-white/65">Hosts</p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-[#39FF14]">
+            {adminCount}
           </p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-white/55">Standard</p>
-          <p className="mt-1 font-mono text-2xl font-black tabular-nums text-white/80">
-            {rows.length - adminCount}{" "}
-            <span className="text-sm text-white/60">{rows.length - adminCount === 1 ? "player" : "players"}</span>
+          <p className="text-xs font-bold text-white/65">Players</p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-white/80">
+            {rows.length - adminCount}
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Access roster</span>
-          <span className="font-mono text-xs font-bold tabular-nums text-white/50">{rows.length} accounts</span>
+          <span className="text-sm font-bold text-white/80">Everyone with a login</span>
+          <span className="text-xs font-bold tabular-nums text-white/50">{rows.length}</span>
         </div>
 
         <ul className="divide-y divide-white/5">
@@ -112,22 +111,22 @@ export default function AdminRolesList({
                     <p className="font-black truncate">
                       {r.playerName}
                       {isMe && (
-                        <span className="ml-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wide text-cyan-300 align-middle">
+                        <span className="ml-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-cyan-300 align-middle">
                           you
                         </span>
                       )}
                     </p>
-                    <p className="font-mono text-xs text-white/55">{joined ? `Joined ${joined}` : "Player account"}</p>
+                    <p className="text-xs text-white/55">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
                   <span
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-black uppercase tracking-[0.08em] border ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black uppercase tracking-[0.08em] border ${
                       r.isAdmin
                         ? "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/30"
                         : "text-white/60 bg-white/5 border-white/15"
                     }`}
                   >
                     {r.isAdmin ? <ShieldCheck size={13} aria-hidden="true" /> : null}
-                    {r.isAdmin ? "Admin" : "Player"}
+                    {r.isAdmin ? "Host" : "Player"}
                   </span>
                 </div>
 
@@ -135,19 +134,19 @@ export default function AdminRolesList({
                   <p className="mt-3 flex items-start gap-2 text-sm text-white/60">
                     <Lock size={14} className="mt-0.5 shrink-0 text-cyan-300/70" aria-hidden="true" />
                     <span>
-                      You can&apos;t change your own access here. That stops you locking yourself out. Ask another admin if
-                      you ever need to step down.
+                      You can&apos;t change this for yourself, so you can&apos;t lock yourself out. Another host can do it for
+                      you.
                     </span>
                   </p>
                 ) : confirming ? (
                   <div className="mt-3 rounded-xl bg-yellow-400/5 border border-yellow-400/30 p-3">
-                    <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-yellow-300">
-                      <ShieldAlert size={12} aria-hidden="true" /> Confirm access change
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-yellow-300">
+                      <ShieldAlert size={12} aria-hidden="true" /> Are you sure?
                     </p>
                     <p className="text-sm text-white/80">
                       {confirming.makeAdmin
-                        ? `Make ${r.playerName} an admin? They'll be able to start, edit and delete games, pay winners and use every tool on the Admin page, including changing who else is an admin.`
-                        : `Remove admin from ${r.playerName}? They'll go back to being a normal player and lose access to the Admin page.`}
+                        ? `Make ${r.playerName} a host? They'll be able to start, edit and delete games, pay winners and use everything in Admin tools, including choosing who else is a host.`
+                        : `Stop ${r.playerName} being a host? They'll go back to being a player and won't see Admin tools.`}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
@@ -160,7 +159,7 @@ export default function AdminRolesList({
                             : "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.35)]"
                         }`}
                       >
-                        {busy ? "Saving…" : confirming.makeAdmin ? "Yes, make admin" : "Yes, remove admin"}
+                        {busy ? "Saving…" : confirming.makeAdmin ? "Yes, make them a host" : "Yes, stop them"}
                       </button>
                       <button
                         type="button"
@@ -184,7 +183,7 @@ export default function AdminRolesList({
                     }`}
                   >
                     {r.isAdmin ? <ShieldOff size={15} aria-hidden="true" /> : <ShieldCheck size={15} aria-hidden="true" />}
-                    {r.isAdmin ? "Remove admin" : "Make admin"}
+                    {r.isAdmin ? "Stop being a host" : "Make a host"}
                   </button>
                 )}
               </li>

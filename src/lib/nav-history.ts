@@ -121,7 +121,7 @@ export function labelForPath(path: string): string {
     case "account":
       return "Account";
     case "admin":
-      return seg[1] === "visits" ? "Site Activity" : "Admin";
+      return seg[1] === "visits" ? "Who's about" : "Admin";
     case "changelog":
       return "Changelog";
     case "recap":

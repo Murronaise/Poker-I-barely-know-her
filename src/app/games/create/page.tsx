@@ -458,15 +458,15 @@ export default function CreateGamePage() {
             </div>
             <div className="min-w-0">
               <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#39FF14]/70">
-                TD Setup Sheet
+                Deal them in
               </p>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
-                Configure Game
+                New game
               </h1>
             </div>
           </div>
           <p className="text-white/60 text-sm md:text-base mt-3">
-            Work down the sheet: seat the table, set the blinds and the clock, then deal.
+            Pick who&apos;s playing, set the blinds and the clock, then deal.
           </p>
           <SetupRail
             steps={forPoints ? [

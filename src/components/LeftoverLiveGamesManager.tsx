@@ -63,7 +63,7 @@ export default function LeftoverLiveGamesManager() {
     try {
       await deleteLiveGame(createSupabaseBrowserClient(), row.id);
       notifyLiveGamesChanged();
-      toast.success("Live game discarded.");
+      toast.success("Game discarded.");
       setLoad((prev) =>
         prev.kind === "ready" ? { kind: "ready", rows: prev.rows.filter((r) => r.id !== row.id) } : prev,
       );
@@ -83,14 +83,14 @@ export default function LeftoverLiveGamesManager() {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-cyan-300/60">
         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        <span className="font-mono text-xs font-bold tracking-[0.25em] uppercase">Scanning live tables</span>
+        <span className="text-sm">Looking for games</span>
       </div>
     );
   }
   if (load.kind === "error") {
     return (
       <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load live games</p>
+        <p className="text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load live games</p>
         <button
           onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
           className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-white hover:border-white/30 transition-colors"
@@ -105,11 +105,11 @@ export default function LeftoverLiveGamesManager() {
   if (rows.length === 0) {
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+        <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
           <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-          All clear · nothing leftover
+          Nothing left over
         </p>
-        <p className="text-sm text-white/60 mt-2">Every live table is either running or already ended.</p>
+        <p className="text-sm text-white/60 mt-2">Every game that&apos;s been started has been ended.</p>
       </div>
     );
   }
@@ -117,9 +117,9 @@ export default function LeftoverLiveGamesManager() {
   return (
     <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Abandoned tables</span>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-red-300">
-          {rows.length} found
+        <span className="text-sm font-bold text-white/80">Never ended</span>
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 text-xs font-bold tabular-nums text-red-300">
+          {rows.length}
         </span>
       </div>
       <div className="divide-y divide-white/5">
@@ -142,8 +142,8 @@ export default function LeftoverLiveGamesManager() {
                   <MapPin size={14} className="text-white/55 shrink-0" aria-hidden="true" />
                   {r.venue || "Unknown location"}
                 </p>
-                <p className="font-mono text-xs text-white/55 mt-1 tabular-nums">
-                  <span className="uppercase tracking-widest text-white/50">Idle since</span> {fmtSince(r.updatedAt)}
+                <p className="text-xs text-white/55 mt-1 tabular-nums">
+                  Last touched {fmtSince(r.updatedAt)}
                 </p>
               </div>
               <div className="flex gap-2 shrink-0">

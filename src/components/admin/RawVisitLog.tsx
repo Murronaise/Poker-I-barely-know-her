@@ -42,10 +42,10 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
         aria-expanded={open}
         className="group w-full flex items-center justify-between gap-3 min-h-11 px-4 py-3 bg-black/20 hover:bg-black/30 transition-colors"
       >
-        <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55 group-hover:text-white/60 transition-colors">
+        <span className="flex items-center gap-2 text-sm font-bold text-white/80 group-hover:text-white/60 transition-colors">
           <ListTree size={14} className="shrink-0" aria-hidden="true" />
-          Raw visit log · debug
-          <span className="tabular-nums text-white/50 normal-case tracking-normal">(last {visits.length})</span>
+          Every visit
+          <span className="tabular-nums text-white/50 normal-case tracking-normal">(the last {visits.length})</span>
         </span>
         <ChevronDown
           size={16}
@@ -57,11 +57,11 @@ export default function RawVisitLog({ visits }: { visits: RawVisitRow[] }) {
       {open && (
         <div className="border-t border-white/10">
           {visits.length === 0 ? (
-            <p className="px-4 py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
+            <p className="px-4 py-6 text-center text-sm font-bold text-white/80">
               No visits recorded yet
             </p>
           ) : (
-            <div className="divide-y divide-white/5 max-h-96 overflow-auto font-mono">
+            <div className="divide-y divide-white/5 max-h-96 overflow-auto">
               {visits.map((v) => (
                 <div key={v.id} className="grid grid-cols-12 gap-3 px-4 py-2 items-center text-xs">
                   <div className="col-span-4 min-w-0 truncate font-sans text-xs text-white/70">{v.label}</div>

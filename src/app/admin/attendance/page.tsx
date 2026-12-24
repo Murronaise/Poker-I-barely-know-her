@@ -79,11 +79,7 @@ export default async function AdminAttendancePage({
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" direct className="mb-6" />
 
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Attendance analytics
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <CalendarDays className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
@@ -128,7 +124,7 @@ export default async function AdminAttendancePage({
         {/* ---- Who hasn't played in N weeks ---- */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="px-4 py-2.5 border-b border-white/10 bg-black/30 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+            <h2 className="text-sm font-bold text-white/80">
               Hasn&apos;t played in {weeks}+ weeks
               {away.length > 0 && (
                 <span className="ml-2 inline-flex items-center rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 tabular-nums tracking-normal text-amber-300">
@@ -144,7 +140,7 @@ export default async function AdminAttendancePage({
                   replace
                   scroll={false}
                   aria-current={w === weeks ? "true" : undefined}
-                  className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border font-mono text-xs font-bold uppercase tabular-nums transition-colors ${
+                  className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-xs font-bold uppercase tabular-nums transition-colors ${
                     w === weeks
                       ? "bg-cyan-400/10 border-cyan-400/50 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
                       : "bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25"
@@ -157,7 +153,7 @@ export default async function AdminAttendancePage({
           </div>
           {away.length === 0 ? (
             <div className="px-4 py-8 text-center">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
                 <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
                 All clear · nobody away
               </p>
@@ -172,12 +168,12 @@ export default async function AdminAttendancePage({
                   <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-amber-400/70" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-white truncate">{a.name}</p>
-                    <p className="font-mono text-xs tabular-nums text-white/55">
+                    <p className="text-xs tabular-nums text-white/55">
                       <span className="uppercase tracking-widest text-white/50">Last played</span>{" "}
                       {formatGameDate(a.lastPlayedKey)} · {a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} total
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 font-mono text-xs font-bold tabular-nums text-amber-300">
+                  <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-xs font-bold tabular-nums text-amber-300">
                     {a.weeksAgo} wks
                   </span>
                 </div>
@@ -186,7 +182,7 @@ export default async function AdminAttendancePage({
           )}
           {neverPlayed.length > 0 && (
             <p className="text-xs text-white/60 px-4 py-3 border-t border-white/10 bg-black/20">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-white/50">Never played</span>{" "}
+              <span className="text-xs font-bold uppercase tracking-wider text-white/50">Never played</span>{" "}
               {neverPlayed.map((p) => p.name).join(", ")}
             </p>
           )}
@@ -195,11 +191,11 @@ export default async function AdminAttendancePage({
         {/* ---- Turnout by weekday ---- */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+            <h2 className="text-sm font-bold text-white/80">
               Turnout by day of the week
             </h2>
             {busiest && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
                 Peak · {busiest.short}
               </span>
             )}
@@ -210,7 +206,7 @@ export default async function AdminAttendancePage({
               return (
                 <div key={d.day} className="flex items-center gap-3">
                   <span
-                    className={`w-10 font-mono text-xs font-bold uppercase tracking-wider shrink-0 ${
+                    className={`w-10 text-xs font-bold uppercase tracking-wider shrink-0 ${
                       isPeak ? "text-cyan-300" : "text-white/60"
                     }`}
                   >
@@ -227,7 +223,7 @@ export default async function AdminAttendancePage({
                       style={{ width: `${(d.games / maxDayGames) * 100}%` }}
                     />
                   </div>
-                  <span className="w-24 text-right font-mono text-xs tabular-nums text-white/60 shrink-0">
+                  <span className="w-24 text-right text-xs tabular-nums text-white/60 shrink-0">
                     <span className="font-black text-white">{d.games}</span> {d.games === 1 ? "night" : "nights"}
                     {d.games > 0 && <span className="block text-white/55">{d.avgPlayers.toFixed(1)} avg</span>}
                   </span>
@@ -241,13 +237,13 @@ export default async function AdminAttendancePage({
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
           <div className="flex items-center gap-2 border-b border-white/10 bg-black/30 px-4 py-2.5">
             <TrendingUp size={13} className="text-cyan-400" aria-hidden="true" />
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+            <h2 className="text-sm font-bold text-white/80">
               Players per night, by month
             </h2>
           </div>
           <div className="p-4">
             {trend.length === 0 ? (
-              <p className="py-6 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
+              <p className="py-6 text-center text-sm font-bold text-white/80">
                 No nights yet
               </p>
             ) : (
@@ -255,7 +251,7 @@ export default async function AdminAttendancePage({
                 <div className="flex items-end gap-1.5 h-36 border-b border-cyan-400/20">
                   {trend.map((t) => (
                     <div key={t.key} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1">
-                      <span className="font-mono text-xs font-bold tabular-nums text-white/70">
+                      <span className="text-xs font-bold tabular-nums text-white/70">
                         {t.avgPlayers !== null ? t.avgPlayers.toFixed(1) : ""}
                       </span>
                       {t.avgPlayers !== null ? (
@@ -272,8 +268,8 @@ export default async function AdminAttendancePage({
                 <div className="flex gap-1.5 mt-2">
                   {trend.map((t) => (
                     <div key={t.key} className="flex-1 min-w-0 text-center">
-                      <p className="font-mono text-xs uppercase tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
-                      <p className="font-mono text-xs tabular-nums text-cyan-300/70">
+                      <p className="text-xs uppercase tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
+                      <p className="text-xs tabular-nums text-cyan-300/70">
                         {t.games > 0 ? `${t.games}×` : "–"}
                       </p>
                     </div>
@@ -307,11 +303,11 @@ function Stat({
 }) {
   return (
     <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white/55">
+      <p className="flex items-center gap-1.5 text-xs font-bold text-white/65">
         <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
         <span className="truncate">{label}</span>
       </p>
-      <p className={`mt-1 font-mono text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
+      <p className={`mt-1 text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
     </div>
   );
 }

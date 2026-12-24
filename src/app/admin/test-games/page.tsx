@@ -29,19 +29,15 @@ export default async function AdminTestGamesPage() {
         </Link>
 
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Sandbox
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-amber-400/10 border-amber-400/30">
               <FlaskConical className="text-amber-400" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Test Games</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Games started with &ldquo;Test game&rdquo; ticked. They never count towards stats,
-            leaderboards, history, recaps or settlements.
+            Practice games, started with &ldquo;Test game&rdquo; ticked. They never count towards
+            anything.
           </p>
         </header>
 

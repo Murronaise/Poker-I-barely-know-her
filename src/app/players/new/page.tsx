@@ -174,13 +174,13 @@ export default function NewPlayerPage() {
           <div className="min-w-0">
             <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.14em] uppercase text-[#39FF14]/70">
               <Spade size={11} aria-hidden="true" />
-              Card press · new issue
+              New to the table
             </p>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none mt-1">
               Add New Player
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-2">
-              Pick a photo, frame it, name them, and print their rookie card.
+              Give them a name and a photo, and their player card&apos;s made.
             </p>
           </div>
         </div>

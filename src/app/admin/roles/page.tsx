@@ -39,18 +39,14 @@ export default async function AdminRolesPage() {
       <div className="relative max-w-2xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
         <header className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Access control
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
               <UserCog className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">Co-hosts</h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Choose who else can run the game. Admins can start and edit games, pay winners and use every tool on the Admin page.
+            Choose who else can run the game. A host can start and edit games, pay winners and use everything in Admin tools.
           </p>
         </header>
         {error ? (

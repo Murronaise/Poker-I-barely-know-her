@@ -57,39 +57,33 @@ export default async function AdminMergePage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-purple-400/30 bg-purple-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-purple-300">
-            <span className="size-1.5 rounded-full bg-purple-400 shadow-[0_0_6px_rgba(192,132,252,0.9)]" aria-hidden="true" />
-            Admin · Record correction
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-purple-400/10 rounded-xl border border-purple-400/30 shrink-0">
               <GitMerge className="text-purple-400" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase leading-none">
-              Player Merge
+              Merge names
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Merge duplicate names (case variants, typos) so they count as one player in leaderboards, seasons, awards, badges and profiles. Who owes what stays under the name written on the night.
+            If someone&apos;s been written down two ways, join them up so they count as one player everywhere. What they owe stays under the name used on the night.
           </p>
         </header>
 
         {variantSuggestions.length > 0 && (
           <section className="bg-yellow-400/5 border border-yellow-400/30 rounded-2xl overflow-hidden mb-4">
             <div className="flex items-center justify-between gap-3 border-b border-yellow-400/20 bg-black/30 px-4 py-2.5">
-              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-yellow-400">
-                Detected variants
+              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-yellow-400">
+                Spelt more than one way
               </h2>
-              <span className="font-mono text-xs font-bold tabular-nums text-yellow-400/60">
+              <span className="text-xs font-bold tabular-nums text-yellow-400/60">
                 {variantSuggestions.length}
               </span>
             </div>
             <div className="p-4">
             <p className="text-xs text-white/60 mb-3">
-              These names show up with multiple capitalisations across the
-              game log. Capitalisation differences already count as the same
-              player in the stats; add a merge below for real spelling
-              differences (typos, nicknames).
+              Only the capital letters are different, so these already count as one
+              player. You only need to join names that are spelt differently.
             </p>
             <ul className="flex flex-col gap-1.5">
               {variantSuggestions.map((s) => (
@@ -97,7 +91,7 @@ export default async function AdminMergePage() {
                   key={s.lower}
                   className="text-xs text-white/70 bg-black/30 rounded-md px-2 py-1.5 tabular-nums"
                 >
-                  <span className="font-mono text-yellow-400">{s.lower}</span>
+                  <span className="text-yellow-400">{s.lower}</span>
                   {" → "}
                   {s.variants.join(", ")}
                 </li>
@@ -111,16 +105,16 @@ export default async function AdminMergePage() {
 
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mt-4">
           <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
-              Existing aliases
+            <h2 className="text-sm font-bold text-white/80">
+              Joined up
             </h2>
-            <span className="font-mono text-xs font-bold tabular-nums text-purple-300/70">
-              {aliases.length} active
+            <span className="text-xs font-bold tabular-nums text-purple-300/70">
+              {aliases.length}
             </span>
           </header>
           {aliases.length === 0 ? (
             <p className="px-4 py-8 text-center text-xs text-white/60">
-              No aliases yet. Add one above to merge duplicate names.
+              Nothing joined up yet.
             </p>
           ) : (
             <ul className="divide-y divide-white/5">

@@ -26,6 +26,8 @@ I={
 "top-nights":(WIDE,W_,"an old wooden shelf holding a long row of well-used playing card boxes in deep green, red and blue, packed like books, with one box pulled half out and a few poker chips on the shelf."),
 "top-polls":(WIDE,W_,"a small brass hotel desk bell on the green felt of a poker table beside a chunky wooden perpetual calendar block with blank faces and one green poker chip leaning on it."),
 "top-stats":(WIDE,W_,"five tall neat stacks of glossy green and white poker chips standing in a row on green felt, each stack taller than the one before it like a rising bar chart."),
+"top-news":(WIDE,W_,"a thick rolled-up newspaper with blank blurry pages tied with a glossy green ribbon, lying on the green felt of a poker table, leaning against a short stack of green and gold poker chips."),
+"top-horn":(WIDE,W_,"a big polished brass megaphone lying on the green felt of a poker table, pointing towards us at an angle, with glossy green and gold poker chips bursting out of its mouth."),
 "top-hand":(WIDE,W_,"four playing cards fanned out upright on green felt: the ace of spades, ace of hearts, king of spades and king of hearts, with poker chips in front."),
 "top-login":(WIDE,W_,"a heavy dark wooden basement door standing half open at the bottom of brick steps, warm golden light spilling out, and through the gap a glimpse of a green poker table with chips on it."),
 "room-plain":(ROOM,W_,""),

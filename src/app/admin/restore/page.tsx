@@ -58,11 +58,7 @@ export default async function AdminRestorePage() {
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
-            Admin · Deleted games
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shrink-0">
               <Undo2 className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
@@ -71,20 +67,20 @@ export default async function AdminRestorePage() {
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3">
-            Games soft-deleted across all devices. Restoring puts them back on the games index.
+            Games that have been deleted. Restoring one puts it back everywhere, results and all.
           </p>
         </header>
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">Bin</span>
-            <span className="font-mono text-xs font-bold tabular-nums text-cyan-300/70">
-              {decorated.length} deleted
+            <span className="text-sm font-bold text-white/80">In the bin</span>
+            <span className="text-xs font-bold tabular-nums text-cyan-300/70">
+              {decorated.length}
             </span>
           </div>
         {decorated.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55">
+            <p className="text-sm font-bold text-white/80">
               Nothing in the bin
             </p>
             <p className="text-xs text-white/60 mt-2">
@@ -116,7 +112,7 @@ export default async function AdminRestorePage() {
                         {r.game ? r.game.date : <span className="text-yellow-400">Unknown game · {r.gameId}</span>}
                       </p>
                       {!r.game && (
-                        <span title="Game not found in current historical-games.ts" className="shrink-0 inline-flex">
+                        <span title="This game's details can't be found" className="shrink-0 inline-flex">
                           <AlertTriangle size={12} className="text-yellow-400" />
                         </span>
                       )}
@@ -124,9 +120,9 @@ export default async function AdminRestorePage() {
                     <p className="text-xs text-white/55 tabular-nums">
                       {r.game ? `${r.game.location} · ${r.game.duration} · ${formatCurrency(r.game.totalPot)}` : "—"}
                     </p>
-                    <p className="font-mono text-xs font-bold text-white/55 mt-1.5 tracking-wider uppercase tabular-nums">
-                      Deleted {new Date(r.deletedAt).toLocaleString()}
-                      {actor ? ` · by ${actor}` : ""}
+                    <p className="text-xs text-white/60 mt-1 tabular-nums">
+                      Deleted {new Date(r.deletedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}
+                      {actor ? ` by ${actor}` : ""}
                       {r.reason ? ` · ${r.reason}` : ""}
                     </p>
                   </div>

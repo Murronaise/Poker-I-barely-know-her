@@ -122,11 +122,7 @@ export default async function PayoutsPage({
         />
 
         <header className="mb-6 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#39FF14]">
-            <span className="size-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" aria-hidden="true" />
-            Admin · Money out
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0">
               <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
             </div>

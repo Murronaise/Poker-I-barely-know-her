@@ -81,14 +81,14 @@ export default function TestGamesManager() {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-cyan-300/60">
         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        <span className="font-mono text-xs font-bold tracking-[0.25em] uppercase">Loading sandbox</span>
+        <span className="text-xs font-bold tracking-[0.25em] uppercase">Loading</span>
       </div>
     );
   }
   if (load.kind === "error") {
     return (
       <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load test games</p>
+        <p className="text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load test games</p>
         <button
           onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
           className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-white hover:border-white/30 transition-colors"
@@ -103,7 +103,7 @@ export default function TestGamesManager() {
   if (rows.length === 0) {
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-white/55">Sandbox empty · no test games</p>
+        <p className="text-sm font-bold text-white/80">No test games</p>
         <p className="text-sm text-white/60 mt-2">
           Tick &ldquo;Test game&rdquo; on the{" "}
           <Link href="/games/create" className="text-amber-400 hover:underline">create game</Link>{" "}
@@ -118,7 +118,7 @@ export default function TestGamesManager() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55 tabular-nums">
+        <span className="text-sm font-bold text-white/80 tabular-nums">
           {rows.length} {rows.length === 1 ? "test game" : "test games"} · {endedIds.length} ended
         </span>
         {endedIds.length > 1 && (
@@ -163,7 +163,7 @@ export default function TestGamesManager() {
               >
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 font-mono text-xs font-black tracking-[0.08em] uppercase px-2 py-0.5 rounded-md border ${
+                    className={`inline-flex items-center gap-1.5 text-xs font-black tracking-[0.08em] uppercase px-2 py-0.5 rounded-md border ${
                       ended
                         ? "bg-white/5 border-white/15 text-white/60"
                         : "bg-amber-400/15 border-amber-400/50 text-amber-400"
@@ -184,7 +184,7 @@ export default function TestGamesManager() {
                     className={`text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`}
                   />
                 </div>
-                <p className="font-mono text-xs text-white/55 tabular-nums flex items-center gap-1.5 flex-wrap">
+                <p className="text-xs text-white/55 tabular-nums flex items-center gap-1.5 flex-wrap">
                   <Users size={12} aria-hidden="true" /> {s.players.length} players · {formatCurrency(pot)} in ·
                   {" "}started {fmtWhen(r.createdAt)}
                   {ended && s.meta?.testEndedAt ? ` · ended ${fmtWhen(new Date(s.meta.testEndedAt).toISOString())}` : ""}
@@ -211,7 +211,7 @@ export default function TestGamesManager() {
             </div>
             {expanded && (
               <div className="border-t border-white/10 bg-black/40 px-4 py-3">
-                <div className="grid grid-cols-4 gap-2 border-b border-white/10 font-mono text-xs font-bold tracking-[0.08em] uppercase text-cyan-300/60 pb-2 mb-1">
+                <div className="grid grid-cols-4 gap-2 border-b border-white/10 text-xs font-bold tracking-[0.08em] uppercase text-cyan-300/60 pb-2 mb-1">
                   <div>Player</div>
                   <div className="text-right">Buy-in</div>
                   <div className="text-right">Cash out</div>
@@ -220,16 +220,16 @@ export default function TestGamesManager() {
                 {ranked.map((p) => (
                   <div key={p.name} className="grid grid-cols-4 gap-2 py-1.5 text-sm tabular-nums border-b border-white/[0.04] last:border-b-0">
                     <div className="font-bold truncate">{p.name}</div>
-                    <div className="text-right font-mono text-white/70">{formatCurrency(p.buyIn)}</div>
-                    <div className="text-right font-mono text-white/70">
+                    <div className="text-right text-white/70">{formatCurrency(p.buyIn)}</div>
+                    <div className="text-right text-white/70">
                       {p.cashOut === null ? "—" : formatCurrency(p.cashOut)}
                     </div>
-                    <div className={`text-right font-mono font-black ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+                    <div className={`text-right font-black ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
                       {p.cashOut === null ? "—" : formatCurrency(p.net, true)}
                     </div>
                   </div>
                 ))}
-                <p className="font-mono text-xs text-white/55 mt-3 tracking-wider uppercase tabular-nums">
+                <p className="text-xs text-white/55 mt-3 tracking-wider uppercase tabular-nums">
                   {s.events.length} events · level {s.blinds.blindLevel} · blinds {formatMoney(s.blinds.smallBlind)} / {formatMoney(s.blinds.bigBlind)}
                 </p>
               </div>

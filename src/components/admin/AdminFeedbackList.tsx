@@ -115,13 +115,13 @@ function PublicNoteEditor({
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={`note-${row.id}`}
-          className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300/80"
+          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300/80"
         >
           <Globe size={12} aria-hidden="true" />
           Public note · What&apos;s New
         </label>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wide ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
             live ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]" : "border-white/15 bg-white/5 text-white/55"
           }`}
         >
@@ -214,7 +214,7 @@ export default function AdminFeedbackList({
     return (
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-8 text-center">
         <Inbox className="mx-auto text-cyan-300/40" size={32} aria-hidden="true" />
-        <p className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+        <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
           <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
           Inbox empty · nothing yet
         </p>
@@ -234,7 +234,7 @@ export default function AdminFeedbackList({
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-xl border font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors ${
+            className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-xl border text-xs font-bold uppercase tracking-[0.15em] transition-colors ${
               filter === f
                 ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
                 : "border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/25"
@@ -249,10 +249,10 @@ export default function AdminFeedbackList({
 
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+          <span className="text-sm font-bold text-white/80">
             {filter === "all" ? "Inbox" : STATUS_LABELS[filter]}
           </span>
-          <span className="inline-flex items-center gap-2 font-mono text-xs font-bold tabular-nums text-white/50">
+          <span className="inline-flex items-center gap-2 text-xs font-bold tabular-nums text-white/50">
             {counts.new > 0 && (
               <span className="rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-0.5 text-[#39FF14]">
                 {counts.new} new
@@ -263,7 +263,7 @@ export default function AdminFeedbackList({
         </div>
 
         {shown.length === 0 ? (
-          <p className="px-4 py-8 text-center font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/55">
+          <p className="px-4 py-8 text-center text-sm font-bold text-white/80">
             Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}
           </p>
         ) : (
@@ -286,13 +286,13 @@ export default function AdminFeedbackList({
                     <p className="font-black truncate max-w-full">{r.playerName}</p>
                     {r.category && CatIcon && (
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wide border ${CATEGORY_TONES[r.category]}`}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wide border ${CATEGORY_TONES[r.category]}`}
                       >
                         <CatIcon size={12} aria-hidden="true" />
                         {CATEGORY_LABELS[r.category]}
                       </span>
                     )}
-                    <time dateTime={r.createdAt} className="font-mono text-xs tabular-nums text-white/55 ml-auto">
+                    <time dateTime={r.createdAt} className="text-xs tabular-nums text-white/55 ml-auto">
                       {whenLabel(r.createdAt)}
                     </time>
                   </div>
@@ -311,7 +311,7 @@ export default function AdminFeedbackList({
                         aria-pressed={r.status === s}
                         disabled={busyId === r.id}
                         onClick={() => setStatus(r.id, s)}
-                        className={`min-h-11 rounded-lg border font-mono text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-60 ${
+                        className={`min-h-11 rounded-lg border text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-60 ${
                           r.status === s
                             ? STATUS_TONES[s]
                             : "border-white/10 bg-black/20 text-white/55 hover:text-white hover:bg-white/5"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupChangelogByMonth, releaseKind, type ChangelogEntry } from "./changelog";
+import { dayCounts, dayHeadline, groupChangelogByMonth, recentEntries, sayDay, type ChangelogEntry } from "./changelog-view";
 
 const entry = (version: string, date: string, summary?: string): ChangelogEntry => ({
   version,
@@ -43,18 +43,21 @@ describe("groupChangelogByMonth", () => {
   });
 });
 
-describe("releaseKind", () => {
-  it("is major when a release adds a feature or changes how things work", () => {
-    expect(releaseKind([{ type: "fix", text: "a" }, { type: "feature", text: "b" }])).toBe("major");
-    expect(releaseKind([{ type: "breaking", text: "a" }])).toBe("major");
+describe("the words for a day", () => {
+  const list = [entry("4", "December 15, 2026"), entry("3", "December 13, 2026", "Three"), entry("2", "December 13, 2026", "Two"), entry("1", "December 1, 2026")];
+  it("says the day the way we would", () => {
+    expect(sayDay("December 24, 2026")).toBe("Thursday 24 December");
+    expect(sayDay("sometime")).toBe("sometime");
   });
-  it("is minor when a release is only fixes and improvements", () => {
-    expect(releaseKind([{ type: "fix", text: "a" }, { type: "improvement", text: "b" }])).toBe("minor");
-    expect(releaseKind([])).toBe("minor");
+  it("has a headline whether or not it was given one", () => {
+    const [{ days }] = groupChangelogByMonth(list);
+    expect(days.map(dayHeadline)).toEqual(["item for 4", "Three", "item for 1"]);
   });
-  it("counts major and minor releases per day", () => {
-    const fix: ChangelogEntry = { version: "1.0.5", date: "December 15, 2026", items: [{ type: "fix", text: "x" }] };
-    const [month] = groupChangelogByMonth([fix, entry("1.0.4", "December 15, 2026")]);
-    expect([month.days[0].majorCount, month.days[0].minorCount]).toEqual([1, 1]);
+  it("counts what's in it", () => {
+    expect(dayCounts([{ type: "fix", text: "a" }, { type: "feature", text: "b" }, { type: "feature", text: "c" }])).toBe("2 new, 1 fixed");
+  });
+  it("starts with whole days", () => {
+    expect(recentEntries(list, 2).map((e) => e.version)).toEqual(["4", "3", "2"]);
+    expect(recentEntries(list, 9)).toHaveLength(4);
   });
 });

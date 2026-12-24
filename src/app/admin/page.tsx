@@ -80,7 +80,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       {
         href: "/players/new",
         title: "Add Player",
-        blurb: "Put a new face on the roster.",
+        blurb: "Put a new face at the table.",
         icon: UserPlus,
         tone: "text-yellow-400 bg-yellow-400/10 border-yellow-400/25",
       },
@@ -98,7 +98,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
     tools: [
       {
         href: "/admin/visits",
-        title: "Site Activity",
+        title: "Who's about",
         blurb: "Who hasn't opened the app lately.",
         icon: Eye,
         tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
@@ -106,14 +106,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       {
         href: "/admin/attendance",
         title: "Attendance",
-        blurb: "Who hasn't played lately, best night of the week, turnout trend.",
+        blurb: "Who hasn't played lately, the best night of the week, and whether turnout's up or down.",
         icon: BarChart3,
         tone: "text-cyan-400 bg-cyan-400/10 border-cyan-400/25",
       },
       {
         href: "/admin/auto-confirm",
-        title: "Auto-confirm Rules",
-        blurb: "How many yes votes lock a night in, and how far ahead.",
+        title: "Locking in nights",
+        blurb: "How many people it takes to lock a night in, and how far ahead.",
         icon: CalendarCheck,
         tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
       },
@@ -133,7 +133,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       },
       {
         href: "/admin/merge",
-        title: "Merge Names",
+        title: "Merge names",
         blurb: "Fold duplicate spellings into one player.",
         icon: GitMerge,
         tone: "text-purple-400 bg-purple-400/10 border-purple-400/25",
@@ -147,7 +147,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
       },
       {
         href: "/admin/live-games",
-        title: "Leftover Live Games",
+        title: "Leftover games",
         blurb: "Find and discard live tables nobody ended.",
         icon: AlertTriangle,
         tone: "text-red-400 bg-red-500/10 border-red-400/25",
@@ -181,16 +181,12 @@ export default async function AdminHubPage() {
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)] animate-pulse" aria-hidden="true" />
-            Restricted · Admin clearance
-          </span>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shadow-[0_0_18px_rgba(34,211,238,0.2)] shrink-0">
               <Shield className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
-              Admin <span className="text-cyan-400">Console</span>
+              Admin <span className="text-cyan-400">tools</span>
             </h1>
           </div>
           <p className="text-white/60 text-base mt-3 max-w-2xl">
@@ -198,7 +194,7 @@ export default async function AdminHubPage() {
           </p>
         </header>
 
-        <h2 className="mb-3 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
+        <h2 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
           <span>Status</span>
           <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
         </h2>
@@ -224,9 +220,8 @@ export default async function AdminHubPage() {
 
         {SECTIONS.map((section, sectionIndex) => (
           <section key={section.title} className="mb-8">
-            <h2 className="mb-3 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
+            <h2 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-cyan-300/70">
               <span>{section.title}</span>
-              <span className="text-white/25">[{section.tools.length}]</span>
               <span className="h-px flex-1 bg-gradient-to-r from-cyan-400/30 to-transparent" aria-hidden="true" />
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -250,8 +245,8 @@ export default async function AdminHubPage() {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block font-mono text-xs font-bold tracking-wider text-white/50 group-hover:text-cyan-300/80 transition-colors">
-                        {tool.download ? `${code} · DOWNLOAD` : code}
+                      <span className="block text-xs font-bold tracking-wider text-white/50 group-hover:text-cyan-300/80 transition-colors">
+                        {code}
                       </span>
                       <span className="block text-base font-black tracking-wide uppercase group-hover:text-cyan-300 transition-colors">
                         {tool.title}
@@ -302,9 +297,6 @@ export default async function AdminHubPage() {
           </section>
         ))}
 
-        <p className="mt-2 mb-4 text-center font-mono text-xs uppercase tracking-widest text-white/20">
-          Session verified · admin only
-        </p>
       </div>
     </main>
   );

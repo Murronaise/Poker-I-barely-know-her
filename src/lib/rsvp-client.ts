@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hostsWillBeTold } from "@/lib/drop-out-words";
 import { nightStarts } from "@/lib/format";
-import type { PollOption, Rsvp, RsvpResponse } from "@/lib/polls";
+import type { PollOption, RsvpResponse } from "@/lib/polls";
 
 /** What the pop-up says once a vote is saved. null = the vote was taken away. */
 export function voteSavedMessage(response: RsvpResponse | null, gameDate: string): string {

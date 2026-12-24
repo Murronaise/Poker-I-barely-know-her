@@ -217,7 +217,7 @@ export async function AlertsSection({ sb }: { sb: SupabaseClient }) {
 // admin-only read that the cookie-bound client has no special access to.
 
 const CRON_JOBS: { job: string; label: string }[] = [
-  { job: "poll-housekeeping", label: "Auto-confirm & reminders" },
+  { job: "poll-housekeeping", label: "Locking in nights, and reminders" },
   { job: "settlement-reminders", label: "Settlement reminders" },
   { job: "weekly-backup", label: "Weekly backup" },
 ];
@@ -269,7 +269,7 @@ export async function CronStatusSection() {
     return (
       <div className="mb-8">
         <CardShell title={title} icon={Timer} tone={tone}>
-          <p className="text-sm text-white/60">Not yet tracked — run-history migration is pending.</p>
+          <p className="text-sm text-white/60">Not being tracked yet.</p>
         </CardShell>
       </div>
     );

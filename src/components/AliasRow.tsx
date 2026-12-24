@@ -23,10 +23,10 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
     setPending(true);
     try {
       await deleteAlias(alias.aliasLower);
-      toast.success("Alias removed.");
+      toast.success("They're separate again.");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't remove alias.");
+      toast.error(err instanceof Error ? err.message : "Couldn't separate them.");
       setPending(false);
     }
   };
@@ -40,7 +40,7 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
       />
       <div className="min-w-0 flex flex-col gap-1">
         <div className="min-w-0 flex items-center gap-2 flex-wrap">
-          <code className="font-mono text-xs text-white/60 bg-black/30 border border-white/5 rounded px-1.5 py-0.5">
+          <code className="text-xs text-white/60 bg-black/30 border border-white/5 rounded px-1.5 py-0.5">
             {alias.aliasLower}
           </code>
           <ArrowRight size={12} className="text-purple-400/50 shrink-0" aria-hidden="true" />
@@ -48,15 +48,15 @@ export default function AliasRow({ alias }: { alias: AliasRecord }) {
             {alias.canonicalName}
           </span>
         </div>
-        <span className="font-mono text-xs font-bold text-white/50 tracking-[0.12em] uppercase tabular-nums">
-          {new Date(alias.createdAt).toLocaleDateString()}
-          {alias.createdByName ? ` · ${alias.createdByName}` : ""}
+        <span className="text-xs text-white/55 tabular-nums">
+          {new Date(alias.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+          {alias.createdByName ? `, by ${alias.createdByName}` : ""}
         </span>
       </div>
       <button
         onClick={remove}
         disabled={pending}
-        aria-label={`Remove the ${alias.aliasLower} alias`}
+        aria-label={`Stop counting ${alias.aliasLower} as ${alias.canonicalName}`}
         className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/55 hover:text-red-400 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50 shrink-0"
       >
         {pending ? <Loader2 size={10} className="animate-spin" /> : <Trash2 size={10} />}
