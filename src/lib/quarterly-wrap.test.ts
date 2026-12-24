@@ -50,7 +50,7 @@ describe("buildWrapPush", () => {
     const push = buildWrapPush(q4, wrap);
     expect(push).not.toBeNull();
     expect(push!.title).toBe("Q4 2026 is in the books");
-    expect(push!.body).toContain("Toby leads the quarter at");
+    expect(push!.body).toContain("Toby won the season with");
     expect(push!.webUrl).toBe("/recap/2026/q4#awards");
   });
 

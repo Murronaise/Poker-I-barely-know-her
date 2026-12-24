@@ -79,7 +79,7 @@ export function buildWrapPush(season: Season, wrap: QuarterAwardsNight): WrapPus
   if (!champion || champion.id !== "quarter-champion") return null;
   return {
     title: `${season.label} is in the books`,
-    body: `${champion.player} leads the quarter at ${champion.stat}. See who else picked up a trophy →`,
+    body: `${champion.player} won the season with ${champion.stat}. Tap to see who else picked up a trophy.`,
     webUrl: `/recap/${season.year}/q${season.quarter}#awards`,
   };
 }
