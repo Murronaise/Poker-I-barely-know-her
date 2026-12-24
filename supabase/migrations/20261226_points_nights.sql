@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED. Needs Toby's yes first.
+-- STATUS: APPLIED to production on 24 December 2026.
 --
 -- Points nights: an evening played for no money. Everyone starts with the same
 -- chips, and where they finish counts towards Top of the League.
