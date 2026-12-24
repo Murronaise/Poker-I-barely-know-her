@@ -10,7 +10,7 @@
 // table, watch and TV screens only. That artwork is in public/looks.
 
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 import { isSnowFree, shouldSnow, SNOW_SECONDS } from "@/lib/festive";
 import { useFestive, useHat, useNight } from "@/lib/use-festive";
 import styles from "./festive.module.css";

@@ -2,6 +2,7 @@
 // and what happens when a host taps an answer. PollsCalendarClient still holds
 // the votes themselves; this hands it each one that's saved.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -19,7 +20,7 @@ const POPUP = { id: "host-answer", duration: 6000, action: undefined };
 
 async function save({ person, changes, message }: AnswerJob): Promise<SaveResult> {
   try {
-    const res = await fetch("/api/admin/answers", {
+    const res = await askSite("/api/admin/answers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ playerName: person.name, answers: changes, undo: message === null }),
@@ -36,7 +37,7 @@ async function save({ person, changes, message }: AnswerJob): Promise<SaveResult
 /** Everyone there is to answer for, or null if that couldn't be read. */
 async function readPeople(): Promise<AnswerPerson[] | null> {
   try {
-    const res = await fetch("/api/admin/answers");
+    const res = await askSite("/api/admin/answers");
     const json = (await res.json()) as { people?: AnswerPerson[]; error?: string };
     if (!json.people) throw new Error(json.error);
     return json.people;

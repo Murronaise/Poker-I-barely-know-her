@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Crown, Flag } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import TvScreen from "./TvScreen";
 import styles from "./tv-code.module.css";
 

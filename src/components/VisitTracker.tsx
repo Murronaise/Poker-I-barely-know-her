@@ -1,7 +1,8 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 import { isInvitePath } from "@/lib/invite-words";
 
 const RATE_LIMIT_MS = 60_000; // one visit row per path per 60s per browser
@@ -25,7 +26,7 @@ export default function VisitTracker() {
     if (now - last < RATE_LIMIT_MS) return;
     lastSentRef.current.set(pathname, now);
 
-    fetch("/api/track-visit", {
+    askSite("/api/track-visit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path: pathname }),

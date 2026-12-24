@@ -2,7 +2,7 @@
 // purple, with chips where the pot would be.
 
 import { nameList } from "@/lib/winner-words";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Clock, Users } from "lucide-react";
 import Picture from "@/components/Picture";
 import PlayerAvatar from "@/components/PlayerAvatar";

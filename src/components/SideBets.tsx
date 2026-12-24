@@ -15,7 +15,7 @@
 // the database (RLS) is what actually refuses a non-host resolving a bet.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Dices, Plus, Trash2, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";

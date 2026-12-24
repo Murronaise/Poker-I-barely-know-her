@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -71,7 +72,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
     if (!canSend) return;
     setSending(true);
     try {
-      const res = await fetch("/api/feedback", {
+      const res = await askSite("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed, category }),

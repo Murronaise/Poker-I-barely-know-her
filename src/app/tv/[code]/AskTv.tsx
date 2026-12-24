@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import TvCard from "@/components/host-tools/TvCard";
 import TvPanel from "@/components/host-tools/TvPanel";
 import { connectTv, spokenCard } from "@/components/host-tools/tv-api";

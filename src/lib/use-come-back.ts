@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef } from "react";
 
 /** Long enough that a night could have been saved, or a vote changed, since they last looked. */
@@ -26,7 +27,7 @@ export function useComeBack(again: () => void): void {
       if (leftAt === null || Date.now() - leftAt < AWAY_MS) return;
       const path = window.location.pathname;
       try {
-        const reply = await fetch("/api/server-time", { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        const reply = await askSite("/api/server-time", { cache: "no-store", signal: AbortSignal.timeout(8000) });
         if (!reply.ok) return; // leftAt stays, so the next time they look it's tried again
       } catch {
         return;

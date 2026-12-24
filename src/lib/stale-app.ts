@@ -1,3 +1,5 @@
+import { askSite } from "@/lib/groups/ask-site";
+
 // Some parts of the app are only fetched when they're needed. If it's been
 // updated since the page was opened, the old parts are gone, so the first tap
 // on one breaks the page. "Try again" can't fix that: only a fresh page can.
@@ -31,7 +33,7 @@ export async function freshStart(asked = false): Promise<"reloading" | "no-signa
   }
   if (!asked && Date.now() - last < AGAIN_AFTER_MS) return "just-did";
   try {
-    const reply = await fetch("/api/server-time", { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const reply = await askSite("/api/server-time", { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (!reply.ok) return "no-signal";
   } catch {
     return "no-signal";

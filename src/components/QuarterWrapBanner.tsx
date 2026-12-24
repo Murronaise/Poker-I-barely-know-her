@@ -12,7 +12,7 @@
 // opened on render). Self-suppresses with no DB read: everything here is
 // derived from the same effective games list every other Home card uses.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
 import { Trophy, ArrowRight } from "lucide-react";
 import { useIsMounted } from "@/lib/use-hydration";

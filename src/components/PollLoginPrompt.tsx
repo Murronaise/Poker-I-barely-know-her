@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link, { usePathname } from "@/lib/groups/nav";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Check, X, ArrowRight } from "lucide-react";
 import { toast } from "sonner";

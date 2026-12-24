@@ -5,7 +5,7 @@ import { DEFAULT_CROP, photoFileName, pickedPhotoProblem, renderCrop, type CropV
 import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { Camera, User, Save, UserPlus, Spade, Sparkles, Crop, ImagePlus } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AvatarCropper from "@/components/AvatarCropper";

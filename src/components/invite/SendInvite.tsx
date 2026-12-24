@@ -3,6 +3,7 @@
 // Sending someone their link: asks the server for one, opens WhatsApp with the
 // message written, and leaves buttons behind in case WhatsApp didn't open.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Check, Copy, MessageCircle, Send, X } from "lucide-react";
 import { toast } from "sonner";
@@ -28,7 +29,7 @@ export function useSendInvite() {
     if (busy !== null) return null;
     setBusy(playerName);
     try {
-      const res = await fetch("/api/admin/invites", {
+      const res = await askSite("/api/admin/invites", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ playerName }),

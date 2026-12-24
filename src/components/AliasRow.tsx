@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { Loader2, Trash2, ArrowRight } from "lucide-react";
 import { deleteAlias, type AliasRecord } from "@/lib/aliases-db";
 import { toast } from "sonner";

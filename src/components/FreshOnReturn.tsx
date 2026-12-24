@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { clearGameStoreCache } from "@/lib/game-store";
 import { useComeBack } from "@/lib/use-come-back";
 

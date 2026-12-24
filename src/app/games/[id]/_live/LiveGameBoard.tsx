@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import {
   Play,
   Pause,

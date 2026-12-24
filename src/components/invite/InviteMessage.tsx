@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { CARD_BACK } from "./card-back";
 import InviteScreen from "./InviteScreen";
 import styles from "./invite.module.css";

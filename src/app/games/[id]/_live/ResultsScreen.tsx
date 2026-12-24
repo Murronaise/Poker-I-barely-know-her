@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { useReducedMotion } from "framer-motion";
 import { Banknote, Check, Crown, History, LoaderCircle, Plus, RefreshCw, Scale, TriangleAlert, UserRound, Users } from "lucide-react";
 import LeaderboardShifts from "@/components/LeaderboardShifts";

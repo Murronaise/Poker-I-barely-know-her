@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { X, Keyboard } from "lucide-react";
 
 const shortcuts: { keys: string[]; label: string }[] = [

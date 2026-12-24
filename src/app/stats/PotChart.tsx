@@ -4,7 +4,7 @@
 // is only fetched once the page is up (see StatsClient).
 
 import { useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { ArrowLeft } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { niceAxis } from "@/components/LifetimeProfitChart";

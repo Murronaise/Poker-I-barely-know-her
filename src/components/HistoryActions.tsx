@@ -7,7 +7,7 @@ import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";
 import { useIsMounted } from "@/lib/use-hydration";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { HistoricalGame } from "@/lib/historical-games";
 import { AnimatePresence } from "framer-motion";
 import { onSettlementToggled, emitSettlementToggled } from "@/lib/settlement-events";

@@ -1,11 +1,12 @@
 // Hosts only: who's pulled out of a locked-in night, and who's been asked instead (5.13).
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useState } from "react";
 import type { DropOuts } from "@/lib/drop-out-words";
 
 async function readDropOuts(date: string): Promise<DropOuts | null> {
   try {
-    const res = await fetch(`/api/admin/drop-outs?date=${date}`);
+    const res = await askSite(`/api/admin/drop-outs?date=${date}`);
     const json = (await res.json()) as { dropOuts?: DropOuts; error?: string };
     if (!json.dropOuts) throw new Error(json.error);
     return json.dropOuts;

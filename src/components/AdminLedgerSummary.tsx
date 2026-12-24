@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { useRemembered } from "@/lib/use-remembered";

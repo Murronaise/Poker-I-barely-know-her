@@ -6,7 +6,7 @@
 // they the owner / an admin) run in the browser.
 
 import { useState, useEffect, useMemo, type ReactNode, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import RankMedal from "@/components/RankMedal";
 import {
   Camera,

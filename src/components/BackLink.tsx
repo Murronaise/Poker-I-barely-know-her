@@ -8,8 +8,7 @@
 // (shared link, home-screen launch) it falls back to the page's logical
 // parent, given by `fallbackHref` / `fallbackLabel`.
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { ChevronLeft } from "lucide-react";
 import { labelForPath, usePreviousPath } from "@/lib/nav-history";
 import { noteTap } from "@/lib/page-moves";

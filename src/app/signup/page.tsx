@@ -1,8 +1,8 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BadgeCheck, Info, Eye, EyeOff, X, KeyRound } from "lucide-react";
 import {
@@ -250,7 +250,7 @@ export default function SignupPage() {
       // Best-effort, fire-and-forget: alerts Toby if this name matches a
       // real player's existing game history (backlog A3). Never blocks
       // navigation — a failed check just means no alert, nothing else.
-      fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
+      askSite("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
 
       // Back to what they were in the middle of, such as a vote. Otherwise land
       // on /account, not Home, so a brand-new signup actually sees the

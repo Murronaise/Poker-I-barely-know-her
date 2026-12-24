@@ -5,7 +5,7 @@
 // fetch (games, keys, balance) itself — this file only owns how that data
 // is laid out, same props in, same JSX out.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { UserX, BadgeCheck, Camera, ChevronRight } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import WelcomeCard from "@/components/WelcomeCard";

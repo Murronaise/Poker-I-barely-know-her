@@ -1,3 +1,5 @@
+import { askSite } from "@/lib/groups/ask-site";
+
 // Browser side of the "personal best" push (see /api/push/personal-best).
 
 /**
@@ -9,7 +11,7 @@
 export function notifyPersonalBests(gameId: string): void {
   if (typeof window === "undefined") return;
   try {
-    void fetch("/api/push/personal-best", {
+    void askSite("/api/push/personal-best", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ gameId }),

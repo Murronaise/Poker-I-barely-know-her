@@ -10,7 +10,7 @@
 // small glowing handle on its right edge.
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, KeyRound, LockOpen, Mail, ShieldX, Loader2 } from "lucide-react";
 import Picture from "@/components/Picture";

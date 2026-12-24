@@ -10,7 +10,7 @@
 // are in lib/page-moves.ts.
 
 import { PresenceContext } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 import { useEffect, useLayoutEffect, useSyncExternalStore, ViewTransition, type ReactNode } from "react";
 import { PHONE, goOn, goTo, readTrail, slides, startTrail, wayTo, type Stop } from "@/lib/page-moves";
 

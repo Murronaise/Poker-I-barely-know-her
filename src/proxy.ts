@@ -1,17 +1,30 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
+import { codeIn, GROUP_HEADER, withoutGroup } from "@/lib/groups/address";
+
 const VISITOR_COOKIE = "pt_visitor_id";
 // 1 year — enough that we can recognise an anon visitor across separate
 // browsing sessions (which is the whole point of the cookie).
 const VISITOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  });
+  // Which group an action is for comes from its address, never from what the
+  // caller says: /g/<code>/api/… is the same action as /api/…, for that group.
+  // Being allowed is still checked by the action itself (src/lib/groups/who.ts).
+  const headers = new Headers(request.headers);
+  headers.delete(GROUP_HEADER);
+  const code = codeIn(request.nextUrl.pathname);
+  const path = withoutGroup(request.nextUrl.pathname);
+  let response: NextResponse;
+  if (code && path.startsWith("/api/")) {
+    headers.set(GROUP_HEADER, code);
+    const to = request.nextUrl.clone();
+    to.pathname = path;
+    response = NextResponse.rewrite(to, { request: { headers } });
+  } else {
+    response = NextResponse.next({ request: { headers } });
+  }
 
   // Stable per-browser identifier for anonymous visitor tracking. Signed-in
   // requests prefer the auth user_id, but every visitor (anon or not) gets a

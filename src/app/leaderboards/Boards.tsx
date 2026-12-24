@@ -6,8 +6,8 @@
 // The address keeps up, so a board can be shared or reloaded, but Back leaves
 // the page rather than going through everything you looked at.
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";

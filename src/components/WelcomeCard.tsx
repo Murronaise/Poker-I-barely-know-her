@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
 import { Spade, CalendarCheck, Download, Trophy } from "lucide-react";
 

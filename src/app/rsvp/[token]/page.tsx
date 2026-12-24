@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { CalendarClock, History, Spade } from "lucide-react";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
 import type { SupabaseClient } from "@supabase/supabase-js";

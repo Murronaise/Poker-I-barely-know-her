@@ -4,7 +4,7 @@
 // as a night's own Payments tab. The app never moves money.
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import BackLink from "@/components/BackLink";

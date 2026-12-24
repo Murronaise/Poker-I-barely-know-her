@@ -15,8 +15,7 @@
 // - Phones: while it's up, a gap of the same height is added to the end of the
 //   page, so the last thing on it can always be scrolled clear of the card.
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link, { usePathname } from "@/lib/groups/nav";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LogIn, X } from "lucide-react";

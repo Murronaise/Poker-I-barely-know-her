@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";

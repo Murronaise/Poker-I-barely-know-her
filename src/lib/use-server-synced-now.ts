@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -54,7 +55,7 @@ export function useServerSyncedNow(): number {
   useEffect(() => {
     let cancelled = false;
     const requestSentAtMs = Date.now();
-    fetch("/api/server-time", { cache: "no-store" })
+    askSite("/api/server-time", { cache: "no-store" })
       .then((res) => res.json())
       .then((body: { now?: unknown }) => {
         if (cancelled) return;

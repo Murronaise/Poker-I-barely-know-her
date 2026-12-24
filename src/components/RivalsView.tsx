@@ -10,8 +10,7 @@
 // the shared games read as a bout record. Every effect here is static or a
 // one-time entrance — nothing loops, so no paint containment is needed.
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { useTransition, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { Swords, ArrowLeftRight, Users, Trophy, ChevronDown, Crown, LineChart } from "lucide-react";

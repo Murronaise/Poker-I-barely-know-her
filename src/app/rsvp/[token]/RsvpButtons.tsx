@@ -4,6 +4,7 @@
 // /api/rsvp/quick (the same endpoint the service worker's notification action
 // buttons call) — no verification/write logic is duplicated here.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { plainError } from "@/lib/plain-error";
@@ -24,7 +25,7 @@ function useQuickRsvp(token: string, date?: string) {
   const submit = async (response: Response) => {
     setStatus({ kind: "submitting", response });
     try {
-      const res = await fetch("/api/rsvp/quick", {
+      const res = await askSite("/api/rsvp/quick", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, response, date }),

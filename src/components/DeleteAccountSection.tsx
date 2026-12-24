@@ -9,8 +9,9 @@
 // sheet that requires typing DELETE before the real (separately styled,
 // disabled-until-confirmed) "Yes, delete it" button does anything.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { AlertTriangle, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ export default function DeleteAccountSection() {
     setDeleting(true);
     setError("");
     try {
-      const res = await fetch("/api/account/delete", { method: "POST" });
+      const res = await askSite("/api/account/delete", { method: "POST" });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
 
       if (!res.ok || !data.ok) {

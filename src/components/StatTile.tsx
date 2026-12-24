@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactElement, ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/Skeleton";
 import CountUpNumber from "@/components/CountUpNumber";

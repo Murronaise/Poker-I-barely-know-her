@@ -18,7 +18,7 @@
 // instead of calling getSignedInUser() itself.
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { ChevronRight, BellOff } from "lucide-react";
 import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/lib/owe-chip-snooze";
 import { useMyBalance } from "@/lib/use-my-balance";

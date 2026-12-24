@@ -16,9 +16,10 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "../supabase/server";
 import { createSupabaseServiceClient } from "../supabase/service";
+import { GROUP_HEADER, isGroupCode } from "./address";
 import { createGroupClient, GROUP_ONE } from "./service";
 
-export const GROUP_HEADER = "x-poker-group";
+
 
 export type Group = { id: string; name: string };
 export type GroupRole = "host" | "cohost" | "player";
@@ -45,7 +46,7 @@ const refuse = (status: number, error: string): Refused => ({ no: NextResponse.j
 /** The group the address names: null if there's no such group. Throws if it couldn't be looked up. */
 export async function wantedGroup(): Promise<Group | null> {
   const code = (await headers()).get(GROUP_HEADER);
-  if (code !== null && !/^[A-Za-z0-9_-]{8,64}$/.test(code)) return null;
+  if (code !== null && !isGroupCode(code)) return null;
   const all = createSupabaseServiceClient().from("groups").select("id, name");
   const { data, error } = await (code === null ? all.eq("id", GROUP_ONE) : all.eq("link_code", code)).maybeSingle();
   if (error) throw error;

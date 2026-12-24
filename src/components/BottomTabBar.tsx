@@ -15,9 +15,8 @@
 //   every page, so it's always one tap away: the host gets "Open table",
 //   everyone else gets "Watch".
 
-import Link from "next/link";
+import Link, { usePathname } from "@/lib/groups/nav";
 import { SnowCap } from "@/components/festive/Festive";
-import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import {
   ChevronRight,

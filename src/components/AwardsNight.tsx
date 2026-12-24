@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { Trophy, Sparkles } from "lucide-react";
 import type { CSSProperties } from "react";

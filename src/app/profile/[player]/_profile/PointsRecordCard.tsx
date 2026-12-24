@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { ChevronRight } from "lucide-react";
 import Picture from "@/components/Picture";
 import type { PointsRecord } from "@/lib/points-night";

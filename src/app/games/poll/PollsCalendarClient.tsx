@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -7,7 +8,7 @@ import { readAll } from "@/lib/read-all";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
@@ -364,7 +365,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const handleInitialize = async (yearToInit: number) => {
     setInitializing(true);
     try {
-      const res = await fetch("/api/polls/initialize-calendar", {
+      const res = await askSite("/api/polls/initialize-calendar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ year: yearToInit }),
@@ -548,7 +549,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     });
     if (!sure) return;
     try {
-      const res = await fetch("/api/push/game-confirmed", {
+      const res = await askSite("/api/push/game-confirmed", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ optionId: option.id }),
@@ -597,7 +598,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     if (!option || cancelBusy) return;
     setCancelBusy(true);
     try {
-      const res = await fetch("/api/push/game-cancelled", {
+      const res = await askSite("/api/push/game-cancelled", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ optionId: option.id, notify: cancelAlert }),
@@ -661,7 +662,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     const startedAt = Date.now();
     posterLoadingSigRef.current = sig;
     try {
-      const res = await fetch(`/api/share/poll-poster?v=${posterVersion(sig)}`);
+      const res = await askSite(`/api/share/poll-poster?v=${posterVersion(sig)}`);
       if (!res.ok) throw new Error("Couldn't make the poster.");
       // The route draws an empty card (and says so) when it couldn't read the poll.
       if (res.headers.get("x-poster-empty")) throw new Error(POSTER_LOAD_FAILED);
@@ -758,7 +759,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   };
 
   const callVoteReminder = async (payload: { dryRun?: boolean; force?: boolean }) => {
-    const res = await fetch("/api/push/vote-reminder", {
+    const res = await askSite("/api/push/vote-reminder", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link, { usePathname } from "@/lib/groups/nav";
 import SceneScreen, { sceneMainAction, sceneOtherAction } from "@/components/SceneScreen";
 import { reportClientError } from "@/lib/report-client-error";
 import { freshStart, isMissingPart } from "@/lib/stale-app";

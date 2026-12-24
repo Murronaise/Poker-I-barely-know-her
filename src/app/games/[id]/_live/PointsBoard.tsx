@@ -6,7 +6,7 @@
 // its own table (src/lib/points-nights-db.ts).
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { ChevronsUp, Hourglass, Pause, Play, QrCode, UserPlus } from "lucide-react";

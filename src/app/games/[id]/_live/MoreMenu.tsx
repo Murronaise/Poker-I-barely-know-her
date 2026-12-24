@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Armchair, ArrowUp, Bomb, BookOpen, Coins, Crown, HandCoins, Layers, MonitorPlay, MoreHorizontal, Palette, Pizza, QrCode, Spade, Timer, Undo2, UserPlus,

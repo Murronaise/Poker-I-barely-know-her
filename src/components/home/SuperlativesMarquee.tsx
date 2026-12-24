@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link, { useRouter } from "@/lib/groups/nav";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 import Sparkline from "@/components/Sparkline";

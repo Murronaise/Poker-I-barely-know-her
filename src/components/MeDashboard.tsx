@@ -4,7 +4,7 @@
 // money card is <AccountBalance>, both rendered by the page alongside this.
 
 import { useMemo } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { ChevronRight, Activity } from "lucide-react";
 import { formatMoney } from "@/lib/money";

@@ -17,6 +17,7 @@
 // The route marks data failures with the x-poster-empty header (and
 // Cache-Control: no-store); that counts as a failure here.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +41,7 @@ export function useResultsPosterShare(
 
   const loadPoster = useCallback(async (): Promise<File> => {
     const requestId = ++latestRequestRef.current;
-    const res = await fetch(`/api/share/game-poster/${encodeURIComponent(gameId)}?v=${posterVersion(fingerprint)}`);
+    const res = await askSite(`/api/share/game-poster/${encodeURIComponent(gameId)}?v=${posterVersion(fingerprint)}`);
     if (!res.ok || res.headers.get("x-poster-empty")) throw new Error("Couldn't make the poster.");
     const blob = await res.blob();
     const file = new File([blob], `poker-results-${gameId}.png`, { type: "image/png" });

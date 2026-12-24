@@ -9,7 +9,7 @@
 // `now` comes from Home: its page can be a saved copy from before midnight.
 // Self-suppresses when there's nothing to recap to avoid a dead link.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
 import { Trophy, Play } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";

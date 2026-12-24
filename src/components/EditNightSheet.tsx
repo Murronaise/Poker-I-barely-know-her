@@ -4,6 +4,7 @@
 // money. It only saves when what came out matches what went in. With no `game`,
 // it adds a night from before the app instead.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -169,7 +170,7 @@ export default function EditNightSheet({
   type Players = { name: string; buyIn: number; cashOut: number; food: number; guest?: boolean }[];
   const addNight = async (players: Players, sure: boolean): Promise<void> => {
     try {
-      const res = await fetch("/api/admin/old-nights", {
+      const res = await askSite("/api/admin/old-nights", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...details, id: newId, players, paidUp, sure }),

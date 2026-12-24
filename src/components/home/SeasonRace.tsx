@@ -8,7 +8,7 @@
 // Used by the home dashboard (components/home/Dashboard.tsx); the wrapper
 // there gives the card its CSS entrance.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import RankMedal from "@/components/RankMedal";

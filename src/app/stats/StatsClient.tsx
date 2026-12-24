@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import dynamic from "next/dynamic";
 import {
   ChevronRight,

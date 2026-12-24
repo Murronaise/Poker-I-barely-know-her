@@ -10,6 +10,7 @@
 //
 // The other half is /api/keep-login.
 
+import { askSite } from "@/lib/groups/ask-site";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRunningStandalone } from "@/lib/standalone";
 
@@ -49,7 +50,7 @@ export function keepLoggedIn(sb: Pick<SupabaseClient, "auth">): void {
 
     call = new AbortController();
     const own = needsItsOwn();
-    fetch("/api/keep-login", {
+    askSite("/api/keep-login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ own }),

@@ -2,7 +2,7 @@
 
 // Recap section: the year champion plus each quarter's champion.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
 import { Trophy, Crown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

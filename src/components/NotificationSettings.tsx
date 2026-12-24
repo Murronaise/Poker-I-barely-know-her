@@ -13,8 +13,9 @@
 // results, money owed) stored in public.notification_preferences. They apply
 // to every device of the account, phone app included; all on by default.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Bell, BellOff, BellRing, ChevronDown, Send, Smartphone } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -213,7 +214,7 @@ export default function NotificationSettings() {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) throw new Error("Please log in again.");
-      const res = await fetch("/api/push/test", {
+      const res = await askSite("/api/push/test", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });

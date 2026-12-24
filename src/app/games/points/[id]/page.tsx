@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { wonWords } from "@/lib/winner-words";
 import { ChevronRight, Clock, Layers, MapPin } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import BackLink from "@/components/BackLink";
 import PointsPlacings from "@/components/PointsPlacings";
 import { formatDuration, formatGameDate } from "@/lib/format";

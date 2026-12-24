@@ -3,7 +3,7 @@
 import EmptyNote from "@/components/EmptyNote";
 import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { ChevronDown, Loader2, Play, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";

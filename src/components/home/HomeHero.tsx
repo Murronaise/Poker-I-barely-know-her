@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { formatStartTime } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
 import { useLiveGameLink } from "@/lib/use-live-game-link";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
 import { ArrowRight, UserRound } from "lucide-react";
 import Sparkline from "@/components/Sparkline";

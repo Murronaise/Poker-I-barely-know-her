@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useRouter } from "@/lib/groups/nav";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { SkeletonList } from "@/components/Skeleton";
 import {

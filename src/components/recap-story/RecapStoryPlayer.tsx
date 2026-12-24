@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMyIdentity } from "@/lib/my-identity";

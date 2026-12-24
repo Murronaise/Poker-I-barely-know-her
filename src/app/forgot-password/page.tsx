@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Mail } from "lucide-react";
 import {

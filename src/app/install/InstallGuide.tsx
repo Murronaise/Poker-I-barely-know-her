@@ -10,7 +10,7 @@
 
 import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,

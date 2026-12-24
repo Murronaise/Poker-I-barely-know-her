@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
 import { formatMoney } from "@/lib/money";
 

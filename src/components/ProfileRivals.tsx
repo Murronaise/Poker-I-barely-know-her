@@ -4,7 +4,7 @@
 // shared games (best opponent) and the one they lose most against (nemesis),
 // each linking to the head-to-head page.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
 import { Swords, ChevronRight, Smile, Skull } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

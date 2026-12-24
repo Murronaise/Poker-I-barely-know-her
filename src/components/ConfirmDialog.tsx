@@ -8,7 +8,7 @@
 // <ConfirmHost> draws it, and is mounted once in the root layout.
 
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, HelpCircle } from "lucide-react";
 import { hasNoRealEmail } from "@/lib/no-email";

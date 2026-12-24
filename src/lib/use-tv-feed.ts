@@ -6,6 +6,7 @@
 // Without a key the page uses the normal signed-in feed
 // (useLiveGameFeed) instead.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useState } from "react";
 import { isLiveGameSnapshot, migrateLiveGameSnapshot } from "./live-game-store";
 import type { SpectatorFeed } from "./live-spectator";
@@ -37,7 +38,7 @@ export function useKeyedTvFeed(gameId: string, key: string): TvFeed {
       // Don't let one hung request stall the loop (TV browsers can be flaky).
       const abortTimer = setTimeout(() => ctl?.abort(), 8000);
       try {
-        const res = await fetch(`/api/tv/${encodeURIComponent(gameId)}?k=${encodeURIComponent(key)}`, {
+        const res = await askSite(`/api/tv/${encodeURIComponent(gameId)}?k=${encodeURIComponent(key)}`, {
           cache: "no-store",
           signal: ctl.signal,
         });

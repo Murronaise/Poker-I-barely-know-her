@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { ReactNode } from "react";
 import { BookOpen, Coins, Repeat, Spade, type LucideIcon } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

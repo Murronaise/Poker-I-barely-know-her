@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUp, ChevronDown, Minus, Sparkles, TrendingUp } from "lucide-react";
 import type { HistoricalGame } from "@/lib/historical-games";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";

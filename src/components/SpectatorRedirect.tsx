@@ -2,7 +2,8 @@
 
 import { toast } from "sonner";
 import { useEffect } from "react";
-import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { useParams, useSelectedLayoutSegment } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdminOrUnknown } from "@/lib/auth";
 

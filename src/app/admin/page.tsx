@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import {

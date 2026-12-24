@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { ArrowRight } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import BragScene from "./_night/BragScene";

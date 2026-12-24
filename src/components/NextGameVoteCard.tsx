@@ -9,8 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatStartTime } from "@/lib/format";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
 import { toast } from "sonner";

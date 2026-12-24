@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -38,7 +39,7 @@ export default function AutoConfirmSettingsForm({
     if (!valid || busy) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/auto-confirm-settings", {
+      const res = await askSite("/api/admin/auto-confirm-settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quorum: q, windowDays: w }),

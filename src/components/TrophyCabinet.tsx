@@ -4,7 +4,7 @@
 // each year. Tapping one opens that season's leaderboard. Shows nothing when
 // they haven't won any.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
 import { Trophy } from "lucide-react";
 import { OnShelf, Shelves } from "@/components/Shelf";

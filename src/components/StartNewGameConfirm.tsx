@@ -9,7 +9,7 @@
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { AlertTriangle, X } from "lucide-react";
 

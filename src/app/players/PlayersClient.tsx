@@ -2,7 +2,7 @@
 
 import { SkeletonList } from "@/components/Skeleton";
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import {
   Users,
   TrendingUp,

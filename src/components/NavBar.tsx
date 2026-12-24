@@ -1,8 +1,7 @@
 "use client";
 
 import { getSignedInUser } from "@/lib/supabase/current-user";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link, { usePathname, useRouter } from "@/lib/groups/nav";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {

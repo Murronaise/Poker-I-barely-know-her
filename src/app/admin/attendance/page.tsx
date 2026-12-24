@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { redirect } from "next/navigation";
 import { CalendarDays, Moon, TrendingUp, UserX, Users } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";

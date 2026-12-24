@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { Loader2, Undo2 } from "lucide-react";
 import { restoreGame } from "@/lib/soft-delete-db";
 import { clearGameStoreCache } from "@/lib/game-store";

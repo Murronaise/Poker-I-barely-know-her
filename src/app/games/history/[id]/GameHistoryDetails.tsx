@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/Skeleton";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import {
   Crown,
   ArrowRightSquare,

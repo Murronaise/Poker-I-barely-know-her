@@ -2,7 +2,7 @@
 // async component wrapped in <Suspense> by the page, and catches its own
 // query failure so one bad query shows "Couldn't load" in that card only.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import {
   ArrowDownLeft,
   ArrowUpRight,

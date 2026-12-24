@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "lucide-react";
@@ -45,7 +46,7 @@ export default function AdminRolesList({
     if (!pending || busy) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/roles", {
+      const res = await askSite("/api/admin/roles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(pending),

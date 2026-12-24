@@ -2,7 +2,7 @@
 
 import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Loader2, MapPin, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";

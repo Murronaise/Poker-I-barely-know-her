@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Bug, Globe, Inbox, Lightbulb, MessageCircle, type LucideIcon } from "lucide-react";
@@ -58,7 +59,7 @@ type Filter = "all" | FeedbackStatus;
 
 /** Small client call shared by the status buttons and the note editor. */
 async function patchFeedback(body: { id: string; status?: FeedbackStatus; publicNote?: string | null }) {
-  const res = await fetch("/api/admin/feedback", {
+  const res = await askSite("/api/admin/feedback", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

@@ -5,6 +5,7 @@
 // saves it. The server decides whose data it is — this component sends no
 // id or name, it only triggers the download.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { plainError } from "@/lib/plain-error";
@@ -17,7 +18,7 @@ export default function DownloadMyDataSection() {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/account/export", { cache: "no-store" });
+      const res = await askSite("/api/account/export", { cache: "no-store" });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         setError(plainError(body?.error, "Couldn't download your data right now."));

@@ -4,8 +4,9 @@
 // way they take money (PayPal, Monzo) with that total filled in, and one row per
 // game with "Mark paid". The app only opens the link; the host pays, then marks it.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Check, ExternalLink, Info, Loader2, PartyPopper, Scale } from "lucide-react";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -122,7 +123,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
     if (paid.has(k) || busy.has(k)) return true;
     setBusy((s) => new Set(s).add(k));
     try {
-      const res = await fetch("/api/payments/payouts", {
+      const res = await askSite("/api/payments/payouts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -159,7 +160,7 @@ export default function PayoutsBoard({ items, avatarMap, handles, debts, scopeGa
     if (netBusy.has(pk)) return;
     setNetBusy((s) => new Set(s).add(pk));
     try {
-      const res = await fetch("/api/payments/payouts/settle-difference", {
+      const res = await askSite("/api/payments/payouts/settle-difference", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

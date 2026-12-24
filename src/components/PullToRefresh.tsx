@@ -17,7 +17,7 @@
 //   re-run, so those get a full location.reload().
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/lib/groups/nav";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { RefreshCw } from "lucide-react";
 import { useInstallEnvironment } from "@/lib/install-platform";

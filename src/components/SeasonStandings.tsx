@@ -8,7 +8,7 @@
 // Drawn as a trophy plaque: a season "date stub" on the header, a gold
 // title plate for the champion/leader, and medal coins down the rank column.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
 import { Trophy, Crown } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

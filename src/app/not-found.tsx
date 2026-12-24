@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import SceneScreen, { sceneMainAction } from "@/components/SceneScreen";
 
 export default function NotFound() {

@@ -5,6 +5,7 @@
 // SELECT for everyone. Writes happen client-side from the admin's settle
 // button; RLS rejects non-admins even if the UI guard is bypassed.
 
+import { askSite } from "@/lib/groups/ask-site";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 import { refreshSharedDataSafely } from "./refresh-shared-data";
@@ -212,7 +213,7 @@ export async function togglePlayerSettledDb(
   // client. See /api/settlements/mark-paid and settlement-amount.ts. The
   // route also writes the audit entry (it already has the actor and the
   // amount to hand), so this path doesn't call recordAudit itself.
-  const res = await fetch("/api/settlements/mark-paid", {
+  const res = await askSite("/api/settlements/mark-paid", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ gameId, playerName }),
@@ -234,7 +235,7 @@ export async function togglePlayerSettledDb(
 export function notifyGameSettled(gameId: string): void {
   if (typeof window === "undefined") return;
   try {
-    void fetch("/api/push/game-settled", {
+    void askSite("/api/push/game-settled", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ gameId }),

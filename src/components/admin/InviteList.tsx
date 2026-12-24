@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import { ChevronRight, Plus } from "lucide-react";
 import { SentPanel, useSendInvite } from "@/components/invite/SendInvite";
 import PlayerAvatar from "@/components/PlayerAvatar";

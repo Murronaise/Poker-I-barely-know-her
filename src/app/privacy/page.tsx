@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Camera, Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "lucide-react";
 import BackLink from "@/components/BackLink";
 import Picture from "@/components/Picture";

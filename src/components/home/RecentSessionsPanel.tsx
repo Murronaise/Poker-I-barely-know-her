@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
 import { Crown, ChevronRight, History, Clock, Users } from "lucide-react";
 import PlayerAvatar from "@/components/PlayerAvatar";

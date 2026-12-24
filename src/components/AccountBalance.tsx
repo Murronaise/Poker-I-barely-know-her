@@ -8,7 +8,7 @@
 // (src/lib/use-my-balance.ts), also used by the Home dashboard's balance
 // chip (src/components/home/BalanceChip.tsx) — this component is JSX only.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { Scale, ChevronRight } from "lucide-react";
 import { type MyBalance } from "@/lib/use-my-balance";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";

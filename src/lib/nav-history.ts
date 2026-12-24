@@ -10,7 +10,7 @@
 // back navigation and pops instead.
 
 import { useEffect, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 
 const KEY = "pt_nav_stack";
 const EVENT = "poker-tracker:nav-stack";

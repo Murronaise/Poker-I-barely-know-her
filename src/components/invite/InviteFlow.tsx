@@ -1,5 +1,6 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import type { Photos } from "@/components/recap-story/slides";
 import { openInSafari, useInstallEnvironment } from "@/lib/install-platform";
@@ -54,7 +55,7 @@ export default function InviteFlow({
     setPhase("turning");
     setProblem(null);
     try {
-      const res = await fetch("/api/invites/use", {
+      const res = await askSite("/api/invites/use", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),

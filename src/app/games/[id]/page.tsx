@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense } from "react";
-import { useParams, usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
+import { usePathname } from "@/lib/groups/nav";
 import { useIsMounted } from "@/lib/use-hydration";
 import LiveGameBootstrap from "./_live/LiveGameBootstrap";
 import LoadingSession from "./_live/LoadingSession";

@@ -1,6 +1,7 @@
 // What the host's phone asks /api/tv/screens, and the small rules both screens
 // (the sheet and the page behind the TV's QR code) share.
 
+import { askSite } from "@/lib/groups/ask-site";
 import type { HostConnected, HostTvError, HostTvs } from "@/lib/tv-types";
 import { TV_RANKS, drawnRank } from "@/lib/tv-code";
 
@@ -21,7 +22,7 @@ export function readReply<T>(status: number, body: unknown): Reply<T> {
 
 async function ask<T>(method: "GET" | "POST" | "DELETE", body?: object): Promise<Reply<T>> {
   try {
-    const res = await fetch("/api/tv/screens", {
+    const res = await askSite("/api/tv/screens", {
       method,
       cache: "no-store",
       headers: body ? { "Content-Type": "application/json" } : undefined,

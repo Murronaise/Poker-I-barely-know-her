@@ -29,6 +29,7 @@ const FOR_THE_WHOLE_APP = [
   "lib/admin-alert.ts",
   "lib/auth.ts",
   "lib/cron-run.ts",
+  "lib/groups/page.ts",
   "lib/groups/service.ts",
   "lib/groups/who.ts",
   "lib/push.ts",
@@ -94,9 +95,15 @@ const ONLY_GROUP_ONE = [
   "app/admin/visits/page.tsx",
   "app/api/admin/invites/route.ts",
   "app/games/history/[id]/page.tsx",
-  "app/games/page.tsx",
   "app/games/points/[id]/page.tsx",
   "app/in/[code]/page.tsx",
+  "lib/app-people.ts",
+  "lib/invite-page-data.ts",
+];
+
+/** The short addresses are Toby's group's own. Each has a twin under app/g/[code] for everyone else. */
+const SHORT_ADDRESSES = [
+  "app/games/page.tsx",
   "app/leaderboards/page.tsx",
   "app/page.tsx",
   "app/players/page.tsx",
@@ -106,8 +113,6 @@ const ONLY_GROUP_ONE = [
   "app/recap/[year]/story/page.tsx",
   "app/rivals/page.tsx",
   "app/stats/page.tsx",
-  "lib/app-people.ts",
-  "lib/invite-page-data.ts",
 ];
 
 const src = join(__dirname, "../..");
@@ -121,7 +126,7 @@ it("nothing new sees every group at once", () => {
 });
 
 it("nothing new is fixed to the first group", () => {
-  expect(files.filter((f) => !f.name.startsWith("lib/groups/") && f.text.includes("GROUP_ONE")).map((f) => f.name).sort()).toEqual([...ONLY_GROUP_ONE].sort());
+  expect(files.filter((f) => !f.name.startsWith("lib/groups/") && f.text.includes("GROUP_ONE")).map((f) => f.name).sort()).toEqual([...ONLY_GROUP_ONE, ...SHORT_ADDRESSES].sort());
 });
 
 /** Tables that are about the app or a person's own phone, never one group. */
@@ -131,4 +136,16 @@ it("the wall knows about every table the site uses", () => {
   const used = new Set(files.flatMap((f) => [...f.text.matchAll(/(?:\.from\(|TABLE\w* = )"([a-z_]+)"/g)].map((m) => m[1])));
   const unknown = [...used].filter((t) => !GROUP_TABLES.has(t) && !(t in PEOPLE_VIEWS) && !NOT_A_GROUPS.includes(t) && t !== "avatars");
   expect(unknown).toEqual([]);
+});
+
+it("every page under a group's address checks who's asking", () => {
+  const pages = files.filter((f) => f.name.startsWith("app/g/[code]/") && f.name.endsWith("page.tsx"));
+  expect(pages.map((f) => f.name.replace("g/[code]/", "")).sort()).toEqual([...SHORT_ADDRESSES].sort());
+  for (const f of pages) expect(f.text, f.name).toContain("await groupPage((await params).code);");
+});
+
+it("links and actions stay in the group you're in", () => {
+  const wrong = files.filter((f) => !f.name.startsWith("lib/groups/") && !f.name.startsWith("app/api/"))
+    .filter((f) => /from "next\/link"|import \{[^}]*\b(useRouter|usePathname)\b[^}]*\} from "next\/navigation"|(?<![\w.])fetch\([`"]\/api\//.test(f.text));
+  expect(wrong.map((f) => f.name)).toEqual([]);
 });

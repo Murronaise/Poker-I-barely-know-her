@@ -1,9 +1,10 @@
 "use client";
 
+import { askSite } from "@/lib/groups/ask-site";
 import { safeNext } from "@/lib/safe-next";
 import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link, { useRouter } from "@/lib/groups/nav";
+import { useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { CheckCircle, Eye, EyeOff, KeyRound } from "lucide-react";
 import {
@@ -95,7 +96,7 @@ export default function LoginPage() {
       // missed (e.g. email confirmation was required, so this is this
       // account's first real session). Server-side idempotency means a
       // login that's already been checked does nothing (backlog A3).
-      fetch("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
+      askSite("/api/signup/check-existing-player", { method: "POST" }).catch(() => {});
 
       // `replace` (not `push`) so the login page isn't in history, and skip
       // the manual `refresh()` — the Supabase auth listener already triggers

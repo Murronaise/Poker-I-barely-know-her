@@ -19,8 +19,7 @@
 
 import { useId, useSyncExternalStore, type ComponentType } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link, { usePathname } from "@/lib/groups/nav";
 import { isInvitePath } from "@/lib/invite-words";
 import { AnimatePresence, motion } from "framer-motion";
 import {

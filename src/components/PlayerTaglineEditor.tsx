@@ -4,6 +4,7 @@
 // for the player themself or an admin (the profile page decides that). The
 // server re-checks who may save, and the length, in /api/players/tagline.
 
+import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ export default function PlayerTaglineEditor({
     setSaving(true);
     setError("");
     try {
-      const res = await fetch("/api/players/tagline", {
+      const res = await askSite("/api/players/tagline", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: playerName, tagline: draft }),

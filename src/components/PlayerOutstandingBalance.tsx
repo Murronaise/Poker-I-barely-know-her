@@ -9,7 +9,7 @@
 // don't want a "£0 outstanding" stub cluttering profiles for new accounts.
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { aliasLedgerEntry } from "@/lib/alias-ledger-entry";
 import { aliasMapFromPairs } from "@/lib/player-aliases";

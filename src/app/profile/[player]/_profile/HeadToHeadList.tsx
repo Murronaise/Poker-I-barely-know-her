@@ -2,7 +2,7 @@
 // ProfileClient.tsx. Pure relocation: same JSX, now taking `entries` (the
 // already-computed `h2hEntries`) as a prop instead of closing over it.
 
-import Link from "next/link";
+import Link from "@/lib/groups/nav";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 
