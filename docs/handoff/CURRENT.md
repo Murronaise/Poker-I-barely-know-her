@@ -10,7 +10,11 @@ to live as I want to check what you've worked on before potentially pushing to l
 task list to keep yourself busy over 2 5 hour sessions". So: build on `december-improvements`, **push nothing**, change nothing in the
 live database, and leave pictures and a plain write-up for Toby to check.
 
-**Built, committed, waiting for Toby's "push it":** 2.12.216 and 2.12.217. The next free version is 2.12.218.
+**Built, committed, waiting for Toby's "push it":** 2.12.216, 2.12.217 and 2.12.218. The next free version is 2.12.219.
+
+**Best pushed before 08:00 UTC on Monday 28 December.** The live reminder counts Thursday 31 December as a different weekend from
+Friday 1 and Saturday 2 January, so it would nag people who've already said yes to the Thursday, and the app could lock in both nights.
+2.12.218 fixes it (`weekendKeyOf` in `auto-confirm.ts`).
 
 - **2.12.216:** new chips on the graphs, the blind clock, night tickets and celebrations, and bigger page pictures.
 - **2.12.217:** no database change in any of it.
@@ -34,8 +38,22 @@ live database, and leave pictures and a plain write-up for Toby to check.
 (`supabase/migrations/20261226_points_nights.sql`, **NOT APPLIED**, needs Toby's yes), so no money screen can count one. Until it's
 applied the app works as before and doesn't offer them. Order: apply the change, then push. Rules are in `points-night.ts`, storage in
 `points-nights-db.ts`, the table in `_live/PointsBoard.tsx`, the night's page at `/games/points/<id>`. They count towards Top of the
-League and Part of the Furniture only: badges, profiles and recaps don't know about them. The `table-tools` branch has its own
+League and Part of the Furniture; badges and the recap story don't know about them. The `table-tools` branch has its own
 "cash or tournament" picker, so join the two when it's merged (`useBlindScheduleTimer`'s `blindWords` is the same in both).
+**Also in 2.12.218, none of it needing the database change:**
+- What's New rewritten, and the host pages in plain words. Poll answers always save (`656b1f5`).
+- Profiles for people who haven't played yet; hand-typed profile addresses are forgiving; room kept for the host's buttons.
+- A night's page opens with who won (`wonWords` in `night-result.ts`). Payments says "Paid Toby", not "owes Toby", once it's paid.
+- Stats has one Record nights group. The yearly recap and Rivals use the picture tiles (`StatTile`).
+- When a night ends, `/games/<id>/tv` and the watch page name the winner (`use-night-result.ts`). That's the old TV page, which
+  can still go once Share to TV is proven; the watch page part stays.
+- Pay winners shows photos.
+
+**Points nights, added since:** slips can be undone (take a stack back, not playing after all), "Should be done around", and
+`isPointsNightSaved` gives up after 6 seconds so a bad signal can't hold up a live game. Home, Games, Attendance, profiles and the
+yearly recap count them as nights; money figures never do. A tie, the winner on the TV and the finish time are tested in a browser.
+The real SQL has never been run.
+
 **Toby said on 24 December: work through both 5-hour sessions, don't stop to ask questions.** Save questions for the write-up.
 
 **Testing at computer size:** headless Chrome gets stuck photographing the live table at exactly 1280 wide. The page itself is fine
