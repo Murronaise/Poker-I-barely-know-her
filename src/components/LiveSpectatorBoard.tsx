@@ -193,7 +193,7 @@ function Notice({
           {href && cta && (
             <Link
               href={href}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-bold tracking-widest uppercase text-sm hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-base hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
             >
               {cta} <ChevronRight size={14} />
             </Link>

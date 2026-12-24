@@ -101,7 +101,7 @@ export default function AutoConfirmSettingsForm({
             <span className="block text-sm text-white/60">
               Only nights this many days away or less are locked in ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
             </span>
-            <span className="mt-1 block text-xs text-white/50">Now: {saved.windowDays} days</span>
+            <span className="mt-1 block text-xs text-white/50">Now: {saved.windowDays} {saved.windowDays === 1 ? "day" : "days"}</span>
           </span>
           <input
             type="number"

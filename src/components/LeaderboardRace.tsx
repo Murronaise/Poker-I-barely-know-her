@@ -97,7 +97,7 @@ export default function LeaderboardRace({
               )}
               <Link
                 href={`/profile/${encodeURIComponent(row.player.toLowerCase().replace(/ /g, "-"))}`}
-                aria-label={`Rank ${row.rank}: ${row.player}, ${metricLabel} ${row.value}, win rate ${row.winRate}, ${row.sessions} nights${trend ? `, ${trend}` : ""}`}
+                aria-label={`Rank ${row.rank}: ${row.player}, ${metricLabel} ${row.value}, win rate ${row.winRate}, ${row.sessions} ${row.sessions === 1 ? "night" : "nights"}${trend ? `, ${trend}` : ""}`}
                 className={`group flex items-center gap-2 md:gap-4 px-3 md:px-4 min-h-[62px] py-1.5 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60 ${
                   leader ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.10),rgba(250,204,21,0.02)_60%,transparent)]" : ""
                 }`}

@@ -139,7 +139,7 @@ export default function SeasonStandings({
                   )}
                   <Link
                     href={href}
-                    aria-label={`Rank ${row.rank}: ${row.player}, net ${formatMoney(row.net, { signed: true })}, ${row.nights} nights${isChampion ? `, ${badge}` : ""}`}
+                    aria-label={`Rank ${row.rank}: ${row.player}, net ${formatMoney(row.net, { signed: true })}, ${row.nights} ${row.nights === 1 ? "night" : "nights"}${isChampion ? `, ${badge}` : ""}`}
                     className={`group block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60 hover:bg-white/[0.06] transition-colors ${
                       isChampion ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.09),rgba(250,204,21,0.015)_60%,transparent)]" : ""
                     }`}

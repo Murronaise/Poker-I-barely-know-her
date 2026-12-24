@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
       backLabel="Back to log in"
       plaque={sent ? "Spare key on its way" : "Lost your key?"}
       title={sent ? "Check your email" : "Reset Password"}
-      subtitle={sent ? "We sent you a reset link" : "Enter your email to receive a reset link"}
+      subtitle={sent ? "We sent you a reset link" : "We'll email you a link to set a new one"}
       emblem={sent ? "mail" : "key"}
       tone={sent ? "green" : "amber"}
       slot={sent ? "Check the letterbox" : "Knock knock"}

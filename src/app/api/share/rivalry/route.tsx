@@ -69,7 +69,7 @@ function RivalryCard({ data, avatars }: { data: RivalryCardData; avatars: Record
           fontWeight: 800,
         }}
       >
-        {leader ? `${leader}'s ${money(netLeadPence / 100)} better off` : "Dead level on money"} after {sharedGames} nights together
+        {leader ? `${leader}'s ${money(netLeadPence / 100)} better off` : "Dead level on money"} after {sharedGames === 1 ? "one night" : `${sharedGames} nights`} together
       </div>
     </OgFrame>
   );

@@ -175,7 +175,7 @@ export function useBlindScheduleTimer(params: {
         { duration: 8000 },
       );
     } else if (level.isBreak) {
-      toast.success(`Break time: ${level.minutes} minutes`, { duration: 6000 });
+      toast.success(`Break time: ${level.minutes} ${level.minutes === 1 ? "minute" : "minutes"}`, { duration: 6000 });
     } else {
       toast.success(`Blinds up: ${blinds}`);
     }

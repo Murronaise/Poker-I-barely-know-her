@@ -171,7 +171,7 @@ export default async function AdminVisitsPage() {
                 {staleCount} overdue
               </span>
             ) : (
-              <span className="text-xs font-bold tabular-nums text-white/50">{people.length} people</span>
+              <span className="text-xs font-bold tabular-nums text-white/50">{people.length === 1 ? "1 person" : `${people.length} people`}</span>
             )}
           </div>
           <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 text-sm font-bold text-white/70">

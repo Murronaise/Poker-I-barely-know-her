@@ -36,6 +36,6 @@ export default function SceneScreen({
 
 /** The one thing to do, and the way out underneath it. */
 export const sceneMainAction =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#39FF14] px-6 text-base font-black uppercase tracking-wider text-black transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#39FF14] px-6 text-base font-black text-black transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white";
 export const sceneOtherAction =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-black uppercase tracking-wider text-white/75 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-black text-white/75 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60";

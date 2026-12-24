@@ -643,7 +643,7 @@ export default function GameHistoryDetails({
                         className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-sm font-black border bg-blue-600/15 border-blue-500/40 text-blue-300 hover:bg-blue-600/25 hover:border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.12)] transition-colors"
                       >
                         <Banknote size={14} aria-hidden="true" />
-                        Pay winners with PayPal
+                        Pay the winners
                       </Link>
                     </div>
                   )}
@@ -698,7 +698,7 @@ export default function GameHistoryDetails({
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                               {/* Left part: Payment links or Settled text */}
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                {providers.length > 0 && !meta ? (
+                                {userIsAdmin && providers.length > 0 && !meta ? (
                                   <>
                                     <span className="text-xs font-black text-white/60 mr-1">
                                       Pay:

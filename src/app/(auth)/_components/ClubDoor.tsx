@@ -218,19 +218,19 @@ export function DoorLoading() {
   return (
     <main className="flex-1 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_62%)] text-[#FAFAFA]">
       <DoorMedallion emblem="checking" />
-      <div className="text-white/55 text-sm tracking-widest uppercase">Loading…</div>
+      <div className="text-white/55 text-sm font-bold">Loading…</div>
     </main>
   );
 }
 
 export const doorLabelClass =
-  "block text-xs font-black text-white/60 uppercase mb-2 tracking-[0.12em]";
+  "block text-sm font-bold text-white/70 mb-2";
 
 export const doorInputClass =
   "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none focus:border-[#39FF14]/70 focus:ring-2 focus:ring-[#39FF14]/25 transition-colors";
 
 export const doorPrimaryClass =
-  "group w-full inline-flex items-center justify-center gap-2 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/60 text-[#39FF14] font-black uppercase tracking-wider text-sm py-3.5 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none";
+  "group w-full inline-flex items-center justify-center gap-2 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/60 text-[#39FF14] font-black text-base min-h-12 py-3 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none";
 
 export const doorRevealButtonClass =
   "absolute right-0 top-0 h-full w-12 flex items-center justify-center text-white/55 hover:text-white/70 transition-colors";

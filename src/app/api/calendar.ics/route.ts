@@ -202,7 +202,7 @@ export async function GET(): Promise<NextResponse> {
   for (const poll of polls ?? []) {
     if (!poll.confirmed_option_id) continue;
     const opt = optionsById.get(poll.confirmed_option_id);
-    if (!opt) continue;
+    if (!opt || playedDates.has(opt.game_date)) continue;
     emittedDates.add(opt.game_date);
     pushTimedEvent(
       `poker-poll-${poll.id}`,
