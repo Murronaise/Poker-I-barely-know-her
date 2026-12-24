@@ -160,6 +160,9 @@ New in the design: a colour for each group, the group's name at the top only whe
 suggests: the host says yes only to a name that's played before; the join page shows names but no money or results; a host must hand over before leaving, and
 the money moves only if they say so (use `save_group_settings`); closing a group takes 7 days and can be undone until then.
 
+**Pictures** (Toby asked about ComfyUI, then "Sure"): in `../ui-pictures/joining-groups/art/`. `gen.py` makes them, `finish.py` recolours the one green table into five
+group colours, `final/` is ready to use. A group has a colour and one of six gold emblems. The log in page's doors are reused, recoloured. A phone needs only its own group's.
+
 ## Found on the way: nobody could save a payment name (fixed)
 
 Saving a Monzo or PayPal name on the Account page failed for everybody with "infinite recursion detected in policy for relation users". Nothing
