@@ -89,6 +89,8 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
 - **The phone's own database reads** go through the wall too (`here.ts`). Going from one group to another reloads the page, so nothing remembered in memory
   carries over. Until step 4 lets phones read the group's own list of people, another group's pages can't tell who you are, so no "Your game" card or host
   buttons there.
+- **Decided by Toby, 24 December:** he can't see inside other people's groups unless he's invited. The app's owner gets no way in, in the pages or in the
+  database rules (step 4). Crash reports and backups are still his.
 - **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
 - **Left, in order:** (1) the pages with no group address yet: a night's results, polls, points nights, New night, the live table, the host pages (links to
   them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); share pictures; personal pages such as
