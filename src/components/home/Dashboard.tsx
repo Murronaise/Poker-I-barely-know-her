@@ -158,7 +158,7 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}
       <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
-        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} />
+        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} renderedAt={renderedAt} />
       </div>
 
       {/* Admin-only outstanding-balance summary — self-suppresses. */}

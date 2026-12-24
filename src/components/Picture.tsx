@@ -9,11 +9,14 @@ import { picture, type PictureName } from "@/lib/pictures";
 export default function Picture({
   name,
   eager = false,
+  first = false,
   className,
 }: {
   name: PictureName;
   /** Load it straight away: for pictures at the top of a page. */
   eager?: boolean;
+  /** Ahead of the other pictures: only for the biggest one at the top. */
+  first?: boolean;
   className?: string;
 }) {
   return (
@@ -23,6 +26,7 @@ export default function Picture({
       unoptimized
       draggable={false}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={first ? "high" : undefined}
       className={className}
     />
   );

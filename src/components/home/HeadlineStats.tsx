@@ -119,6 +119,7 @@ export default function HeadlineStats({ games, pointsDates, loaded, playersLoade
             <StatTile
               label={s.label}
               value={s.value}
+              below
               caption={s.caption}
               picture={s.picture}
               hue={s.hue}

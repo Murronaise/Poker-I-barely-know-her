@@ -11,7 +11,7 @@ import type { VoterAvatar } from "@/lib/player-avatars";
 import { nameNights } from "@/lib/playable-weekends";
 import { useNextGame, type NextGame, type NextGameStart } from "./use-next-game";
 import KeepSpace from "./KeepSpace";
-import SeasonRoom from "./SeasonRoom";
+import SeasonRoom, { PageMadeAt } from "./SeasonRoom";
 import { DateStub, nightPart, VoterStack } from "./night-bits";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag, type ConsoleTone } from "./console-kit";
 import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
@@ -198,7 +198,15 @@ function OpenHero({ next }: { next: Extract<NextGame, { kind: "open" }> }) {
  * renders: a live game (join or watch), the next confirmed night, an open poll
  * to vote on, or a quiet "no game planned".
  */
-export default function HomeHero({ playedThrough, start }: { playedThrough?: string; start?: NextGameStart | null }) {
+export default function HomeHero({
+  playedThrough,
+  start,
+  renderedAt,
+}: {
+  playedThrough?: string;
+  start?: NextGameStart | null;
+  renderedAt: string;
+}) {
   const live = useLiveGameLink();
   const isAdmin = useIsAdmin();
   const { loading, next } = useNextGame(playedThrough, start);
@@ -261,7 +269,7 @@ export default function HomeHero({ playedThrough, start }: { playedThrough?: str
 
   return (
     <div>
-      {body}
+      <PageMadeAt value={renderedAt}>{body}</PageMadeAt>
       {/* Hosts only, hidden while a game is live. */}
       <KeepSpace id="start" notNow={!!live}>
         {isAdmin && !live && (
