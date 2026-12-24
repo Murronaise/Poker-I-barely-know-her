@@ -61,24 +61,30 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
 - Not done from the plan's step 2: `is_app_owner`. Logins can add their own `users` row, so it needs guarding first.
 - The weekly backup now includes both new tables, and skips them until they exist.
 
-## Groups, step 3: teaching the site (started, on the `groups` branch only)
+## Groups, step 3: teaching the site (about half done, on the `groups` branch only)
 
-On Toby's "Yes, start it", 24 December. Work in `../wt-groups` (branch `groups`), so ordinary fixes can still ship from here. **Nothing is pushed or live.**
+On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-groups` (branch `groups`), so ordinary fixes can still ship from here.
+**Nothing is pushed or live.**
 
-- **Database:** `20261231_groups_site.sql` and its undo, on the test database only. It drops `rebuild_members()`, fills in `member_id` by itself, refuses
-  anything that crosses groups, and gives each group its own view of its people. **It and `20261230` must both be live before any of this code ships**
-  (the moved actions look people up in `group_members`).
-- **`src/lib/groups/wall.ts`:** sits between the server's database client and the network. Every read and write is kept to one group; anything it doesn't
-  know about is refused. New tables must be added there. **`who.ts`:** `requireMember()` / `requireHost()` start every server action.
-- **Moved so far (5):** mark paid, pay out, settle the difference, night photos, the lock-in rule.
-- **Still to move (65 files):** `NOT_MOVED_YET` in `src/lib/groups/ungrouped.test.ts`. That list may only shrink, and a new file fails the test. Add each
-  moved action to `break-in.test.ts`.
-- **The four built-in nights are gone** from `historical-games.ts` (all four are in the live database). If the nights can't be read, Create a night and Sign up now
-  start with an empty list instead of those four.
-- **Checked:** 1,685 tests, types, lint, a full build; the database change on the test database. **Not checked:** the moved actions against the real
-  test database (that needs its secret key, which only Toby may copy in), or the pages in a browser.
-- **Next:** the simple host actions, then the ones using `save_game` and `save_live_game_cas` (those functions need to be told the group first), then
-  `/g/<code>/` addresses in `src/proxy.ts` (it must remove any `x-poker-group` header that comes in from outside), then pages, caches and what phones keep.
+- **Database, on the test one only, three changes that go on together, in this order, before any of this code ships:** `20261230_groups_groundwork`,
+  `20261231_groups_site` (links names to members by itself, refuses anything that crosses groups, each group's own view of its people) and
+  `20270101_groups_own_keys` (settings, alerts sent, nicknames and calendars are once per group). Between the last one and the new site going up, the live
+  site can't save the lock-in rule. Each has an undo; run them newest first.
+- **`src/lib/groups/wall.ts`** sits between the server's database client and the network: every read and write is kept to one group, and anything it doesn't
+  know is refused. New tables, and database functions (they need a `p_group`), must be added there. **`who.ts`**: `requireMember()` / `requireHost()` start
+  every server action. **`sendPushToUsers` needs the group's client**, so "everyone" means that group.
+- **Moved:** payments (3), night photos, lock-in rule, lock in, call off, results, personal best, vote reminder, drop-outs, blinds alert, yearly calendar,
+  one-tap answers, TV links and TVs. The shared cache is kept per group.
+- **`src/lib/groups/ungrouped.test.ts` is the to-do list:** `NOT_MOVED_YET` (43) and `ONLY_GROUP_ONE` (22 files, mostly pages). They may only shrink.
+  Add each moved action to `break-in.test.ts`.
+- **Checked:** 1,702 tests, types, lint, a full build; all 25 main pages at phone width, a whole pretend night, photos, payments, blinds alerts and a TV on
+  the private copy (pretend database); the database changes on the test database. **Not checked:** the new site against the real test database (needs its
+  secret key, which only Toby may copy in), a real phone.
+- **Left, in order:** (1) `/g/<code>/` addresses in `src/proxy.ts` (it must remove any `x-poker-group` header from outside), then the pages, what phones
+  keep, and the browser's own reads; (2) timed jobs, one group at a time; the calendar feed. **Waits for step 4** (the database still thinks "host" means
+  Toby's group): saving nights and the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
+  because a name can only have one login across the whole app. **Needs an "app owner"** apart from "host": feedback, visits, and the full backup, which
+  would otherwise give a co-host every group's data. When `group_id` becomes required, leave `tv_screens` out: a waiting TV belongs to nobody.
 
 ## Found on the way: nobody could save a payment name (fixed)
 
