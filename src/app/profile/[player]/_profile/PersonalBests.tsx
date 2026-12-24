@@ -62,7 +62,7 @@ export default function PersonalBests({
         <Plaque label="Longest win streak">
           <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
             {longestWinStreak}{" "}
-            <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
+            <span className="text-sm font-bold text-white/70">
               night{longestWinStreak === 1 ? "" : "s"}
             </span>
           </p>
@@ -70,7 +70,7 @@ export default function PersonalBests({
         <Plaque label="Longest losing streak">
           <p className="text-lg md:text-xl font-black text-red-400 tabular-nums">
             {longestLossStreak}{" "}
-            <span className="text-xs font-bold text-white/55 uppercase tracking-widest">
+            <span className="text-sm font-bold text-white/70">
               night{longestLossStreak === 1 ? "" : "s"}
             </span>
           </p>
@@ -100,7 +100,7 @@ function SectionHead({ icon, tone, title }: { icon: ReactNode; tone: keyof typeo
   return (
     <div className="flex items-center gap-2 mb-3">
       <div className={`p-1.5 rounded-lg border shrink-0 ${SECTION_TONES[tone]}`}>{icon}</div>
-      <h2 className="text-sm md:text-base font-black tracking-widest uppercase">{title}</h2>
+      <h2 className="text-lg md:text-xl font-black tracking-tight">{title}</h2>
       <span aria-hidden="true" className="ml-1 h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
     </div>
   );
@@ -130,7 +130,7 @@ function Plaque({ label, gold = false, children }: { label: string; gold?: boole
           />
         ))}
         <p
-          className={`flex items-center gap-1 text-xs font-bold tracking-widest uppercase pb-1 mb-1.5 border-b ${
+          className={`flex items-center gap-1 text-xs font-bold pb-1 mb-1.5 border-b ${
             gold ? "text-yellow-300 border-yellow-400/25" : "text-white/55 border-white/10"
           }`}
         >

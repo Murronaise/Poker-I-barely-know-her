@@ -27,7 +27,7 @@ import { profileSlug } from "@/lib/registered-players";
 import { HatRoom } from "@/components/festive/Festive";
 
 const card = "relative overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
-const tileLabel = "text-xs font-bold tracking-widest uppercase text-white/55";
+const tileLabel = "text-sm font-bold text-white/70";
 
 /** Staggered CSS entrance (`rise-in` in globals.css), so the page shows before its code arrives. */
 const after = (i: number) => ({ "--rise-delay": `${i * 50}ms` }) as CSSProperties;
@@ -56,7 +56,7 @@ function SplitFoil() {
   );
 }
 
-/** Small section heading: icon tile + uppercase title + fading rule. */
+/** Small section heading: icon tile + title + fading rule. */
 function SectionHeading({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) {
   return (
     <div className="flex items-center gap-2.5 min-w-0">
@@ -68,8 +68,8 @@ function SectionHeading({ icon, title, sub }: { icon: React.ReactNode; title: st
         {icon}
       </span>
       <div className="min-w-0">
-        <h2 className="text-base md:text-lg font-black tracking-widest uppercase leading-none">{title}</h2>
-        {sub && <p className="text-sm text-white/60 mt-1">{sub}</p>}
+        <h2 className="text-lg md:text-xl font-black tracking-tight leading-tight">{title}</h2>
+        {sub && <p className="text-sm text-white/70 mt-0.5">{sub}</p>}
       </div>
     </div>
   );
@@ -136,7 +136,7 @@ function Fighter({
 }) {
   return (
     <Link href={`/profile/${profileSlug(name)}`} className="flex flex-col items-center gap-2 min-w-0 flex-1 group text-center">
-      <span className="text-xs font-black tracking-wider md:tracking-[0.2em] uppercase whitespace-nowrap" style={{ color }}>
+      <span className="text-sm font-black whitespace-nowrap" style={{ color }}>
         {corner}<span className="max-[359px]:hidden"> corner</span>
       </span>
       <HatRoom className="h-2" />
@@ -162,7 +162,7 @@ function Fighter({
           </span>
         </span>
       </span>
-      <span className="text-base md:text-2xl font-black uppercase tracking-tight truncate max-w-full group-hover:text-[#39FF14] transition-colors">
+      <span className="text-base md:text-2xl font-black tracking-tight truncate max-w-full group-hover:text-[#39FF14] transition-colors">
         {name}
       </span>
       <span
@@ -171,7 +171,7 @@ function Fighter({
         {formatCurrency(net, true)}
       </span>
       <span className={tileLabel}>
-        net<span className="hidden md:inline"> on shared nights</span>
+        in total<span className="hidden md:inline"> on nights together</span>
       </span>
     </Link>
   );
@@ -218,14 +218,13 @@ export default function RivalsView({
           <Swords className="text-white" size={24} />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-black tracking-[0.2em] uppercase text-white/55">Head to head</p>
           <h1
-            className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-clip-text text-transparent mt-1"
+            className="text-3xl md:text-4xl w-fit font-black tracking-tight leading-tight bg-clip-text text-transparent"
             style={{ backgroundImage: `linear-gradient(90deg, ${RIVAL_A_COLOR}, #ffffff 50%, ${RIVAL_B_COLOR})` }}
           >
             Rivals
           </h1>
-          <p className="text-white/60 text-sm md:text-base mt-1.5">Head-to-head over the nights you both played.</p>
+          <p className="text-white/70 text-[15px] md:text-base leading-snug">Who comes out ahead when they&apos;re both at the table?</p>
         </div>
       </div>
 
@@ -268,10 +267,10 @@ export default function RivalsView({
             </span>
           </div>
           <Users className="mx-auto text-white/20 mb-2" size={22} />
-          <p className="text-sm font-bold tracking-widest uppercase text-white/60">
+          <p className="text-lg font-black tracking-tight text-white/85">
             {h2h ? `${a} and ${b} haven't shared a table yet` : "Pick two players to compare"}
           </p>
-          {h2h && <p className="text-sm text-white/50 mt-2">The bout&apos;s still to be booked.</p>}
+          {h2h && <p className="text-[15px] text-white/70 mt-1">The bout&apos;s still to be booked.</p>}
         </section>
       ) : (
         <>
@@ -291,7 +290,7 @@ export default function RivalsView({
               className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rotate-[8deg] scale-y-125 bg-gradient-to-b from-transparent via-white/15 to-transparent"
             />
             <div className="relative flex items-center justify-between gap-2 mb-3 min-h-9">
-              <span className="text-xs font-black tracking-[0.16em] uppercase text-white/55">
+              <span className="text-sm font-bold text-white/70">
                 {shared} round{shared === 1 ? "" : "s"} on the card
               </span>
               {shared >= MIN_SHARED_GAMES_FOR_RIVAL && (
@@ -318,7 +317,7 @@ export default function RivalsView({
                     </span>
                   </div>
                 </div>
-                <span className={`${tileLabel} mt-2 text-center text-xs`}>finished ahead</span>
+                <span className={`${tileLabel} mt-2 text-center`}>finished ahead</span>
                 {h2h.level > 0 && (
                   <span className="text-xs text-white/65 mt-1 px-2 py-0.5 rounded-full border border-white/10 bg-black/30">
                     {h2h.level} level
@@ -345,7 +344,7 @@ export default function RivalsView({
               {/* Centre notch: the halfway mark. */}
               <span className="absolute left-1/2 -top-1 -bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-white/70" />
             </div>
-            <p className="relative text-sm text-white/60 mt-3 text-center">
+            <p className="relative text-[15px] leading-snug text-white/75 mt-3 text-center">
               {h2h.aAhead === h2h.bAhead ? (
                 <>Dead even across {shared} shared night{shared === 1 ? "" : "s"}.</>
               ) : (
@@ -393,8 +392,8 @@ export default function RivalsView({
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <SectionHeading
                 icon={<LineChart size={15} className="text-white/80" />}
-                title="Running net"
-                sub="Profit added up, over the nights they both played."
+                title="Night by night"
+                sub="Everything won and lost, added up as it went."
               />
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white/80">
                 {[
@@ -421,9 +420,9 @@ export default function RivalsView({
           <section style={after(5)} className={`rise-in ${card} p-3 md:p-5`}>
             <SplitFoil />
             <div className="mb-3">
-              <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Shared nights" sub="Every round, newest first." />
+              <SectionHeading icon={<Trophy size={15} className="text-white/80" />} title="Every round" sub="Newest first. Tap one to see the night." />
             </div>
-            <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 md:gap-x-6 px-2 pb-2 text-xs font-bold tracking-widest uppercase text-white/60">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-x-2 md:gap-x-6 px-2 pb-2 text-sm font-bold text-white/70">
               <span>Date</span>
               <span className="text-right truncate max-w-[5.5rem] min-w-[4.5rem]" style={{ color: tint(RIVAL_A_COLOR, 0.8) }}>
                 {a}
@@ -473,7 +472,7 @@ export default function RivalsView({
         <section style={after(6)} className={`rise-in ${card} p-3 md:p-5`}>
           <SplitFoil />
           <div className="mb-3">
-            <SectionHeading icon={<Trophy size={15} className="text-yellow-400" />} title="Most-played rivalries" />
+            <SectionHeading icon={<Trophy size={15} className="text-yellow-400" />} title="Most played" />
           </div>
           <div className="flex flex-wrap gap-2">
             {pairs.map((p) => {
@@ -484,7 +483,7 @@ export default function RivalsView({
                   key={`${p.a}-${p.b}`}
                   href={rivalsHref(p.a, p.b)}
                   aria-current={active ? "page" : undefined}
-                  className={`min-h-10 inline-flex items-stretch overflow-hidden text-xs font-bold tracking-wide rounded-lg border transition-[border-color,box-shadow,color] ${
+                  className={`min-h-11 inline-flex items-stretch overflow-hidden text-sm font-bold rounded-lg border transition-[border-color,box-shadow,color] ${
                     active
                       ? "bg-[#39FF14]/10 border-[#39FF14]/60 text-white shadow-[0_0_16px_rgba(57,255,20,0.25)]"
                       : "bg-black/30 border-white/10 text-white/75 hover:border-[#39FF14]/40 hover:text-white hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"

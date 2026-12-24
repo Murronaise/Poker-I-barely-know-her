@@ -140,19 +140,19 @@ export default async function YearlyRecapPage({
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
               <Trophy className="text-yellow-400" size={14} />
-              <span className="text-xs font-black tracking-[0.2em] uppercase text-white/70">
+              <span className="text-sm font-bold text-white/80">
                 Your year at the table
               </span>
             </div>
 
-            <h1 className="mt-4 font-black uppercase tracking-tighter">
+            <h1 className="mt-4 font-black tracking-tighter">
               <span className="block text-[5.5rem] md:text-[9rem] leading-[0.82] bg-gradient-to-br from-white via-[#39FF14] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
                 {year}
               </span>
-              <span className="block text-3xl md:text-5xl leading-none mt-1 text-white">in Poker</span>
+              <span className="block text-3xl md:text-5xl leading-none mt-1 text-white">in poker</span>
             </h1>
 
-            <p className="mt-4 text-sm md:text-base text-white/60 max-w-md">
+            <p className="mt-4 text-[15px] md:text-base text-white/75 max-w-md">
               <span className="text-white font-bold">{totalGames}</span> night{totalGames === 1 ? "" : "s"},{" "}
               <span className="text-white font-bold">{uniquePlayers}</span> players and{" "}
               <span className="text-[#39FF14] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
@@ -284,7 +284,7 @@ export default async function YearlyRecapPage({
             plain list for scannability; only the podium gets a tint. */}
         <ChapterHeading title="How it finished" />
         <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-8">
-          <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.75rem] min-[360px]:grid-cols-[1.75rem_minmax(0,1fr)_3.5rem_4.75rem] sm:grid-cols-12 gap-2 sm:gap-3 px-4 py-2 border-b border-white/10 text-xs font-black tracking-wider uppercase text-white/50">
+          <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_4.75rem] min-[360px]:grid-cols-[1.75rem_minmax(0,1fr)_3.5rem_4.75rem] sm:grid-cols-12 gap-2 sm:gap-3 px-4 py-2 border-b border-white/10 text-xs font-black text-white/50">
             <div className="sm:col-span-1 text-center">#</div>
             <div className="sm:col-span-5">Player</div>
             <div className="hidden min-[360px]:block sm:col-span-2 text-right">Nights</div>
@@ -356,7 +356,7 @@ export default async function YearlyRecapPage({
           </div>
         </section>
 
-        <p className="text-center text-xs font-black tracking-[0.25em] uppercase text-white/50 pb-4">
+        <p className="text-center text-base font-black text-white/70 pb-4">
           That&rsquo;s a wrap on {year}
         </p>
       </div>
@@ -395,7 +395,7 @@ function RecapCard({
       <span className="pointer-events-none absolute right-2 top-3 block h-24 w-24 md:h-28 md:w-28">
         <Picture name={picture} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]" />
       </span>
-      <p className={`relative text-sm font-black tracking-wider uppercase truncate ${t.text}`}>{title}</p>
+      <p className={`relative text-base font-black truncate ${t.text}`}>{title}</p>
       <p className={`relative mt-3 text-4xl md:text-5xl font-black tabular-nums leading-none tracking-tight break-words ${t.text}`}>
         {value}
       </p>

@@ -37,7 +37,7 @@ function RivalTile({
           <Icon size={18} className="text-white/20" />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-bold tracking-widest uppercase text-white/55">{label}</p>
+          <p className="text-sm font-bold text-white/70">{label}</p>
           <p className="text-sm text-white/60">{best ? "No profitable rivalry yet" : `Nobody has ${isMine ? "your" : `${player}'s`} number`}</p>
         </div>
       </div>
@@ -75,7 +75,7 @@ function RivalTile({
         </span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-xs font-black tracking-widest uppercase ${accent}`}>{label}</p>
+        <p className={`text-sm font-black ${accent}`}>{label}</p>
         <p className="text-base font-bold text-white/90 truncate">{record.opponent}</p>
         <p className="text-xs text-white/55 tabular-nums">
           {record.sharedGames} shared · ahead {record.ahead}–{record.behind}
@@ -119,12 +119,12 @@ export default function ProfileRivals({
           <div className="p-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
             <Swords size={14} className="text-cyan-400" />
           </div>
-          <h2 className="text-sm md:text-base font-black tracking-widest uppercase">Rivals</h2>
+          <h2 className="text-lg md:text-xl font-black tracking-tight">Rivals</h2>
         </div>
         <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
         <Link
           href={rivalsHref(playerName)}
-          className="shrink-0 inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-cyan-400 transition-colors"
+          className="shrink-0 inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 text-sm font-bold text-white/60 hover:text-cyan-400 transition-colors"
         >
           Compare →
         </Link>

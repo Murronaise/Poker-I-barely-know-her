@@ -90,10 +90,10 @@ export default function LeftoverLiveGamesManager() {
   if (load.kind === "error") {
     return (
       <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="text-xs font-bold tracking-[0.2em] uppercase text-red-400">Couldn&rsquo;t load live games</p>
+        <p className="text-base font-black text-red-400">Couldn&rsquo;t load live games</p>
         <button
           onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
-          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-xs font-bold tracking-widest uppercase text-white/60 hover:text-white hover:border-white/30 transition-colors"
+          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-sm font-bold text-white/60 hover:text-white hover:border-white/30 transition-colors"
         >
           Try again
         </button>
@@ -105,7 +105,7 @@ export default function LeftoverLiveGamesManager() {
   if (rows.length === 0) {
     return (
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-        <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-cyan-300/80">
+        <p className="inline-flex items-center gap-2 text-base font-black text-cyan-300">
           <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
           Nothing left over
         </p>
@@ -149,14 +149,14 @@ export default function LeftoverLiveGamesManager() {
               <div className="flex gap-2 shrink-0">
                 <Link
                   href={`/games/${encodeURIComponent(r.id)}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/30 text-white/60 hover:text-cyan-200 font-black uppercase text-xs tracking-widest transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/30 text-white/60 hover:text-cyan-200 font-black text-sm transition-colors"
                 >
                   <Play size={12} aria-hidden="true" /> Open
                 </Link>
                 <button
                   onClick={() => void discard(r)}
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black uppercase text-xs tracking-widest transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
                   Discard

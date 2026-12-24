@@ -29,17 +29,15 @@ const STYLE: Record<AwardId, { text: string; border: string; glow: string; grad:
 };
 
 export default function AwardsNight({
-  year, awards, avatarMap, heading, subtitle, shareButton,
+  year, awards, avatarMap, heading, shareButton,
 }: {
   /** Required unless `heading`/`shareButton` are both given (the quarterly
    *  wrap page passes those instead — see computeQuarterAwards). */
   year?: number;
   awards: Award[];
   avatarMap: Record<string, string>;
-  /** Overrides the default "{year} Awards Night" heading. */
+  /** Overrides the default "{year} awards night" heading. */
   heading?: string;
-  /** Small line under the heading, e.g. "Oct–Dec · 8 sessions played". */
-  subtitle?: string;
   /** Overrides the default ShareAwardsButton. */
   shareButton?: React.ReactNode;
 }) {
@@ -58,7 +56,6 @@ export default function AwardsNight({
     show: { opacity: 1, y: 0, scale: 1, transition: { duration: reduce ? 0 : 0.45, ease: "easeOut" } },
   };
   const total = awards.length;
-  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
     <section id="awards" className="mb-10 scroll-mt-4">
@@ -70,13 +67,9 @@ export default function AwardsNight({
             <Sparkles className="text-[#39FF14] absolute -top-1.5 -right-1.5" size={12} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-black tracking-[0.2em] uppercase text-yellow-400/80">
-              The awards · {total} {total === 1 ? "slide" : "slides"}
-            </p>
-            <h2 className="text-xl md:text-3xl font-black tracking-tight uppercase leading-none mt-1 break-words">
-              {heading ?? `${year} Awards Night`}
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight leading-tight break-words">
+              {heading ?? `${year} awards night`}
             </h2>
-            {subtitle && <p className="text-xs text-white/60 mt-1.5 break-words">{subtitle}</p>}
           </div>
         </div>
         {shareButton ?? (year !== undefined && (
@@ -126,11 +119,11 @@ export default function AwardsNight({
                 </div>
 
                 <div className="relative flex items-center justify-between gap-2 mb-3 min-w-0">
-                  <p className={`over-picture min-w-0 text-xs font-black tracking-widest uppercase truncate ${s.text}`}>
+                  <p className={`over-picture min-w-0 text-base font-black truncate ${s.text}`}>
                     {a.title}
                   </p>
-                  <span className="over-picture text-xs font-black tracking-wider text-white/60 tabular-nums shrink-0">
-                    {pad(i + 1)}/{pad(total)}
+                  <span className="over-picture text-sm font-bold text-white/70 tabular-nums shrink-0">
+                    {i + 1} of {total}
                   </span>
                 </div>
 
@@ -142,7 +135,7 @@ export default function AwardsNight({
                   {stacked ? number : a.stat}
                   {stacked && <span className="mt-1 block text-lg leading-tight font-extrabold tracking-normal">{unit}</span>}
                 </p>
-                <p className="over-picture relative text-sm text-white/70 mt-2 break-words">{a.detail}</p>
+                <p className="over-picture relative text-[15px] text-white/80 mt-2 break-words">{a.detail}</p>
 
                 <div className="relative mt-auto pt-4">
                   <div className="flex items-center gap-3 min-w-0 pt-3 border-t border-white/10">
@@ -153,13 +146,13 @@ export default function AwardsNight({
                       className={`rounded-full border-2 shrink-0 ${s.border}`}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="over-picture text-xs font-black tracking-[0.16em] uppercase text-white/60">Goes to</p>
+                      <p className="over-picture text-sm font-bold text-white/70">Goes to</p>
                       <p className={`over-picture font-black text-white truncate leading-tight ${hero ? "text-2xl md:text-3xl" : "text-lg"}`}>
                         {a.player}
                       </p>
                     </div>
                   </div>
-                  <p className="over-picture text-sm italic text-white/65 mt-2.5 break-words text-pretty">&ldquo;{a.quip}&rdquo;</p>
+                  <p className="over-picture text-[15px] leading-snug italic text-white/75 mt-2.5 break-words text-pretty">&ldquo;{a.quip}&rdquo;</p>
                 </div>
               </Link>
             </motion.div>

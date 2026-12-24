@@ -172,7 +172,7 @@ export default function SignInNudge() {
                 <Link
                   href={`/login?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}
                   onClick={() => setShownOn(null)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-xs font-black uppercase tracking-widest text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-sm font-black text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
                 >
                   <LogIn size={14} />
                   Log in
@@ -180,7 +180,7 @@ export default function SignInNudge() {
                 <button
                   type="button"
                   onClick={dismiss}
-                  className="min-h-10 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-white/60 transition-colors hover:text-white"
+                  className="min-h-10 rounded-lg px-3 text-sm font-bold text-white/60 transition-colors hover:text-white"
                 >
                   Not now
                 </button>

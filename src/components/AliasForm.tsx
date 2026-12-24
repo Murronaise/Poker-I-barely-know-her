@@ -49,7 +49,7 @@ export default function AliasForm({
       </div>
       <div className="p-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
       <div>
-        <label htmlFor="alias-form-alias" className="block text-xs font-bold text-white/60 uppercase mb-1.5 tracking-[0.12em]">
+        <label htmlFor="alias-form-alias" className="block text-sm font-bold text-white/70 mb-1.5">
           Wrong name
         </label>
         <input
@@ -64,7 +64,7 @@ export default function AliasForm({
         />
       </div>
       <div>
-        <label htmlFor="alias-form-canonical" className="block text-xs font-bold text-white/60 uppercase mb-1.5 tracking-[0.12em]">
+        <label htmlFor="alias-form-canonical" className="block text-sm font-bold text-white/70 mb-1.5">
           Counts as
         </label>
         <input
@@ -87,7 +87,7 @@ export default function AliasForm({
       <button
         type="submit"
         disabled={pending || !alias.trim() || !canonical.trim()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-11 rounded-lg bg-purple-400/15 hover:bg-purple-400/25 border border-purple-400/40 hover:border-purple-400/70 hover:shadow-[0_0_14px_rgba(192,132,252,0.25)] text-purple-300 font-black uppercase text-xs tracking-widest transition-[color,background-color,border-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none"
+        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-11 rounded-lg bg-purple-400/15 hover:bg-purple-400/25 border border-purple-400/40 hover:border-purple-400/70 hover:shadow-[0_0_14px_rgba(192,132,252,0.25)] text-purple-300 font-black text-sm transition-[color,background-color,border-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none"
       >
         {pending ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
         Join up

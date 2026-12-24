@@ -68,7 +68,7 @@ export default function AutoConfirmSettingsForm({
           The rule
         </span>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${statusTone}`}
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${statusTone}`}
         >
           <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
           {status}
@@ -78,7 +78,7 @@ export default function AutoConfirmSettingsForm({
       <div className="p-4 sm:p-5 flex flex-col gap-4">
         <label className={ROW}>
           <span>
-            <span className="block font-black uppercase tracking-wide">People needed</span>
+            <span className="block font-black">People needed</span>
             <span className="block text-sm text-white/60">
               A night is locked in once this many people say yes ({QUORUM_RANGE.min}-{QUORUM_RANGE.max}).
             </span>
@@ -97,7 +97,7 @@ export default function AutoConfirmSettingsForm({
 
         <label className={ROW}>
           <span>
-            <span className="block font-black uppercase tracking-wide">How far ahead</span>
+            <span className="block font-black">How far ahead</span>
             <span className="block text-sm text-white/60">
               Only nights this many days away or less are locked in ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
             </span>
@@ -130,7 +130,7 @@ export default function AutoConfirmSettingsForm({
             type="button"
             onClick={save}
             disabled={!valid || !changed || busy}
-            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black uppercase tracking-wide shadow-[0_0_18px_rgba(34,211,238,0.35)] hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
+            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black shadow-[0_0_18px_rgba(34,211,238,0.35)] hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
           >
             {busy ? "Saving…" : "Save"}
           </button>

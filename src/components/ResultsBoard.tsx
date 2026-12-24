@@ -39,7 +39,7 @@ export default function ResultsBoard({
   return (
     <div className="-mx-5 -mt-5 md:mx-0 md:mt-0 md:rounded-2xl md:border md:border-white/10 overflow-hidden bg-black/20">
       {/* Box-score header row: rank / player / lost-won scale */}
-      <div className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] border-b border-white/10 font-mono text-xs font-black tracking-[0.12em] uppercase">
+      <div className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] border-b border-white/10 text-xs font-black">
         <span className="w-6 shrink-0 text-center text-white/50">#</span>
         <span className="flex-1 min-w-0 flex justify-between gap-2 pl-[44px]">
           <span className="text-red-400/90">&larr; Lost</span>
@@ -110,7 +110,7 @@ export default function ResultsBoard({
                       <span className="truncate">{p.name}</span>
                       {winner && <Crown size={13} aria-label="Winner" className="shrink-0 fill-yellow-400 text-yellow-400" />}
                       {p.guest && (
-                        <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-xs font-black uppercase tracking-wider text-cyan-300">
+                        <span className="shrink-0 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-px text-xs font-black text-cyan-300">
                           Guest
                         </span>
                       )}
@@ -153,7 +153,7 @@ export default function ResultsBoard({
                 {!p.guest && (
                   <Link
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="ml-auto min-h-8 inline-flex items-center whitespace-nowrap font-sans font-black uppercase tracking-widest text-white/60 hover:text-[#39FF14]"
+                    className="ml-auto min-h-8 inline-flex items-center whitespace-nowrap font-sans font-black text-white/60 hover:text-[#39FF14]"
                   >
                     Profile →
                   </Link>

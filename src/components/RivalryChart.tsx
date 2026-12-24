@@ -58,7 +58,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
     <>
       <p className="sr-only">{chartSummary}</p>
       <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <LineChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
         <defs>
           {/* Soft neon bloom under each rival's line (static, no animation). */}
           {/* userSpaceOnUse: a flat line has a zero-height bounding box, which would blank an objectBoundingBox filter. */}
@@ -112,8 +112,8 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
                   className="pointer-events-none absolute top-0 inset-x-3 h-px"
                   style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
                 />
-                <p className="text-xs font-black tracking-widest uppercase text-white/60 mb-2">
-                  {p.n === 0 ? "Start" : `Night ${p.n} · ${p.date}`}
+                <p className="text-sm font-black text-white/75 mb-2">
+                  {p.n === 0 ? "Start" : `Night ${p.n}, ${p.date}`}
                 </p>
                 <div className="flex flex-col gap-1">
                   {row(a, RIVAL_A_COLOR, p.a, p.aNet)}

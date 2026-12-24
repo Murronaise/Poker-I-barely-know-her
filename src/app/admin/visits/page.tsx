@@ -174,7 +174,7 @@ export default async function AdminVisitsPage() {
               <span className="text-xs font-bold tabular-nums text-white/50">{people.length} people</span>
             )}
           </div>
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 text-xs font-bold text-white/50 uppercase tracking-wider">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 text-sm font-bold text-white/70">
             <div className="col-span-5">Person</div>
             <div className="col-span-4 text-right">Seen</div>
             <div className="col-span-3 text-right">Alerts</div>
@@ -207,14 +207,14 @@ export default async function AdminVisitsPage() {
                         {p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}
                       </span>
                       {stale && (
-                        <span className="block text-xs font-bold uppercase tracking-wide text-amber-400/80">
+                        <span className="block text-xs font-bold text-amber-400/80">
                           {STALE_DAYS}+ days
                         </span>
                       )}
                     </div>
                     <div className="col-span-3 text-right">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${
                           p.alertsOn
                             ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]"
                             : "border-white/15 bg-white/5 text-white/60"

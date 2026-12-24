@@ -67,7 +67,7 @@ export default function PlayerTaglineEditor({
 
   return (
     <div className="w-full max-w-md">
-      <label className="block text-xs font-bold tracking-widest uppercase text-white/60 mb-1.5" htmlFor="player-tagline">
+      <label className="block text-sm font-bold text-white/70 mb-1.5" htmlFor="player-tagline">
         Tagline
       </label>
       <input
@@ -95,7 +95,7 @@ export default function PlayerTaglineEditor({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] disabled:opacity-50"
+          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save"}
         </button>
@@ -103,7 +103,7 @@ export default function PlayerTaglineEditor({
           type="button"
           onClick={() => setEditing(false)}
           disabled={saving}
-          className="min-h-11 text-xs font-bold tracking-widest uppercase px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70"
+          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70"
         >
           Cancel
         </button>

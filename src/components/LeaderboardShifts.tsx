@@ -112,7 +112,7 @@ export default function LeaderboardShifts({
         <div>
           <h2
             id="leaderboard-shifts-title"
-            className="text-xl md:text-2xl font-black tracking-tight uppercase leading-none"
+            className="text-xl md:text-2xl font-black tracking-tight leading-none"
           >
             Leaderboard Shake-up
           </h2>
@@ -192,10 +192,10 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
         href={`/leaderboards?category=${board.slug}`}
         className="flex items-baseline justify-between gap-3 px-4 py-2.5 border-b border-white/10 bg-black/30 hover:bg-black/40 transition-colors"
       >
-        <h3 className="font-black uppercase tracking-widest text-sm text-white/80 truncate">
+        <h3 className="font-black text-sm text-white/80 truncate">
           {board.title}
         </h3>
-        <span className="text-xs font-bold uppercase tracking-widest text-white/60 shrink-0">
+        <span className="text-sm font-bold text-white/70 shrink-0">
           {board.metricLabel}
         </span>
       </Link>
