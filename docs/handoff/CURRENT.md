@@ -1,4 +1,4 @@
-# Handoff: 24 December 2026, about 13:55 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 24 December 2026, about 14:45 UTC (Claude Desktop, Opus 5.6)
 
 ## What rivals have that we didn't: 2.12.221, LIVE. Start here
 
@@ -63,7 +63,7 @@ Applying it needs Toby's yes, and there's no hurry: nothing uses it until step 3
 - Not done from the plan's step 2: `is_app_owner`. Logins can add their own `users` row, so it needs guarding first.
 - The weekly backup now includes both new tables, and skips them until they exist.
 
-## Groups, step 3: teaching the site (about half done, on the `groups` branch only)
+## Groups, step 3: teaching the site (nearly done, on the `groups` branch only)
 
 On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-groups` (branch `groups`), so ordinary fixes can still ship from here.
 **Nothing is pushed or live.**
@@ -98,13 +98,18 @@ On Toby's "Yes, start it" and "Yes, carry on", 24 December. Work in `../wt-group
 - **Decided by Toby, 24 December:** he can't see inside other people's groups unless he's invited. The app's owner gets no way in, in the pages or in the
   database rules (step 4). Crash reports and backups are still his.
 - **Decided by Toby, 24 December:** a new group's results are private (`groups.signed_out_can_view` false). Toby's own group stays open to signed-out visitors.
-- **Left, in order:** (1) the pages with no group address yet: New night, the live table, the host pages (links to
-  them from another group say "not found"); what phones keep in storage (the live table's copy, last night's set-up); links inside alerts (always the short address); personal pages such as
-  Account always lead back to Toby's group; (2) timed jobs, one group at a time; the calendar feed. **No longer waiting, now step 4 is built:** saving nights and
-  the live table, old nights, co-hosts, taglines. **Waits for the new screens:** invites, answering for someone and sign-up,
-  because a name can only have one login across the whole app. **Step 5:** Toby's name is written in as the host and the one who holds the money
-  (`FOOD_PAYER` and `ADMIN_PLAYER` in `src/lib/local-store.ts`, one line in `PasteLink.tsx`), so another group's payments say "Toby". **Needs an "app owner"** apart from "host": feedback, visits, and the full backup, which
-  would otherwise give a co-host every group's data. When `group_id` becomes required, leave `tv_screens` out: a waiting TV belongs to nobody.
+- **New night, the live table and the host pages** (`27c028f`, on Toby's "Yes, carry on", 24 December) work at `/g/<code>/…`. `hostPage(groupId, path)` in
+  `page.ts` guards each one; `ownerPage` guards Who's about and Feedback, which are now for the app's owner only, so co-hosts no longer get them. Invites
+  stays Toby's group only. A test fails if a host page has no guard. New players in other groups go through `/api/players/card`.
+- **What a phone keeps is per group** (`src/lib/groups/kept.ts`, `keyHere()`): live tables, last night's set-up, counts, the no-signal copy. Use it for anything new
+  that's kept. Toby's group's names haven't changed, so nothing on phones now is lost.
+- **Fixed on the way:** with no signal, New night only listed people with a login. It now keeps everyone who's played.
+- **Checked:** 1,764 tests, types, lint, build. On the private copy: every host page as another group's host, its player, Toby and nobody; a whole night, a TV and a
+  no-signal night in the second group; the usual checks in Toby's. **Not checked:** the real test database with the site, live updates under the new rules, a real phone.
+- **Left:** (1) links inside alerts (always the short address), timed jobs one group at a time, the calendar feed (step 7); (2) photo folders per group; (3) taking the
+  default off `group_id` and `p_group`. Leave `tv_screens` out: a waiting TV belongs to nobody. **Waits for new screens (designs first):** invites, sign-up, answering for
+  someone with no login, scanning a TV when you host more than one group. **Step 5:** Toby's name and "Toby's House" are written in (`FOOD_PAYER`, `ADMIN_PLAYER` and
+  `DEFAULT_VENUE` in `src/lib/local-store.ts`, one line in `PasteLink.tsx`), so other groups' nights and payments still say them.
 
 ## Groups, step 4: the database's own rules (built, NOT on the live database)
 
