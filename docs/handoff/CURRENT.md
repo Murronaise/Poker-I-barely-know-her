@@ -1,10 +1,13 @@
-# Handoff: 28 December 2026, about 13:45 UTC (Claude Desktop, Opus 5.6)
+# Handoff: 28 December 2026, about 23:00 UTC (Claude Desktop, Opus 5.6, second account)
 
 ## The new design. Start here
 
-- **What's being worked on:** a new look for the whole app, as a mock-up only. It lives outside this repo, in `../scenes`. **Read `../scenes/HANDOFF.md` first, then `../scenes/TO-DO.md`** (139 planned changes).
-- **State:** the list is finished and handed over. `../scenes/HANDOFF.md` has what's been done, the order to build in, and every outside tool (Blender, ComfyUI, Ollama and the rest). Start with its part 3. The first account's weekly limit was at 95% on the first account, resetting 28 December 18:00 UTC.
-- **The live app hasn't changed since 24 December:** 2.12.223, `575f9a6`. No code is waiting to be merged or pushed. Commits after it are notes only and aren't pushed.
+- **What's being worked on:** a new look for the whole app, as a mock-up only. It lives outside this repo, in `../scenes`. **Read `../scenes/HANDOFF.md` first, then `../scenes/TO-DO.md`.**
+- **State:** 12 of the 13 pages that had the old look are rebuilt and tested. The list has 61 done and 78 left. Nothing is half finished.
+- **Waiting on Toby:** whether they're happy with Year story, Host tools and Me, and whether to start on How it works. Asked on 28 December, not answered yet.
+- **Next steps:** part 3 of `../scenes/HANDOFF.md`, in order.
+- **Saving tokens matters to Toby:** use the outside tools, and don't start helper agents without asking.
+- **The live app hasn't changed since 24 December:** 2.12.223, `575f9a6`. No code is waiting to be merged or pushed. The next free version is 2.12.224. Commits after it are notes only and aren't pushed.
 - **Uncommitted, left alone:** `AGENTS.md` (rewritten by `next dev`) and `.claude/launch.json`.
 - **This repo is public:** keep player names, photos and private page links in `../scenes`, not here.
 - Everything below is from 24 December and still true. It covers the live app and groups.
