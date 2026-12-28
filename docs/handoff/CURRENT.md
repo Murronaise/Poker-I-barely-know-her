@@ -3,7 +3,7 @@
 ## The new design. Start here
 
 - **What's being worked on:** a new look for the whole app, as a mock-up only. It lives outside this repo, in `../scenes`. **Read `../scenes/HANDOFF.md` first, then `../scenes/TO-DO.md`** (139 planned changes).
-- **State:** Toby is still adding to the list. Build nothing until they say so. Weekly limit was at 95% on the first account, resetting 28 December 18:00 UTC.
+- **State:** the list is finished and handed over. `../scenes/HANDOFF.md` has what's been done, the order to build in, and every outside tool (Blender, ComfyUI, Ollama and the rest). Start with its part 3. The first account's weekly limit was at 95% on the first account, resetting 28 December 18:00 UTC.
 - **The live app hasn't changed since 24 December:** 2.12.223, `575f9a6`. No code is waiting to be merged or pushed. Commits after it are notes only and aren't pushed.
 - **Uncommitted, left alone:** `AGENTS.md` (rewritten by `next dev`) and `.claude/launch.json`.
 - **This repo is public:** keep player names, photos and private page links in `../scenes`, not here.
