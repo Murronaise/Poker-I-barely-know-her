@@ -22,7 +22,7 @@
 - **Next free version: 2.12.224.** `december-improvements`, `groups` and `main` have the same code; the commits after `575f9a6` are notes only and aren't pushed.
 - Shown to Toby by another session, not built: a tutorial and full-screen pictures. Build from `main` once Toby says yes.
 
-## Groups: rehearsing the go-live (24 December, test side only). Start here
+## Groups: rehearsing the go-live (24 December, test side only; since done, groups are live)
 
 Toby's "Yes" to "Shall I plan and rehearse putting groups live, without changing anything live?" came through the Pickup session. It covers nothing more.
 **Going live needs its own yes from Toby, and so does the tenth change a week later.**
