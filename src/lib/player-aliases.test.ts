@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   aliasMapFromPairs,
   aliasMapFromRows,
-  aliasMapToPairs,
   applyAliasesToGames,
   canonicalisePlayerName,
 } from "./player-aliases";
@@ -49,7 +48,7 @@ describe("canonicalisePlayerName", () => {
   });
 
   it("round-trips through pairs (how the shared cache stores it)", () => {
-    expect(canonicalisePlayerName("tobby", aliasMapFromPairs(aliasMapToPairs(aliases)))).toBe("Toby");
+    expect(canonicalisePlayerName("tobby", aliasMapFromPairs([...aliases]))).toBe("Toby");
   });
 });
 

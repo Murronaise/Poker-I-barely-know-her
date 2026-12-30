@@ -115,12 +115,6 @@ export function rebuysFor(buyIn: number, standard: number): number {
   return Math.ceil((buyIn - standard) / standard - 1e-9);
 }
 
-/** Estimated rebuys per player of a game, in the same order as `game.players`. */
-export function estimateRebuys(game: HistoricalGame): number[] {
-  const standard = standardBuyIn(game);
-  return (game.players ?? []).map((p) => rebuysFor(p?.buyIn ?? 0, standard));
-}
-
 function hash(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;

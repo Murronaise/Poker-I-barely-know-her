@@ -6,21 +6,9 @@
 // the user-visible action. Errors are logged to console; the audit row is
 // best-effort.
 
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "./supabase/client";
 
 export type AuditEntityType = "game" | "settlement" | "player" | "note" | "alias" | "settings";
-
-export type AuditEntry = {
-  id: number;
-  ts: string;
-  actorId: string | null;
-  actorName: string | null;
-  entityType: AuditEntityType;
-  entityId: string;
-  action: string;
-  details: Record<string, unknown> | null;
-};
 
 /**
  * Insert one audit row, best-effort. Resolves to true on success and false
@@ -60,45 +48,5 @@ export async function recordAudit(
   } catch (err) {
     console.warn("[audit] unexpected error", err);
     return false;
-  }
-}
-
-/**
- * Admin-only read of recent audit entries. Returns at most `limit` rows
- * (default 100) ordered newest first. RLS rejects non-admins and yields
- * an empty array.
- */
-export async function fetchRecentAudit(
-  client: SupabaseClient,
-  limit = 100,
-): Promise<AuditEntry[]> {
-  try {
-    const { data, error } = await client
-      .from("audit_log")
-      .select("id, ts, actor_id, actor_name, entity_type, entity_id, action, details")
-      .order("ts", { ascending: false })
-      .limit(limit);
-    if (error || !data) return [];
-    return data.map((r: {
-      id: number;
-      ts: string;
-      actor_id: string | null;
-      actor_name: string | null;
-      entity_type: string;
-      entity_id: string;
-      action: string;
-      details: Record<string, unknown> | null;
-    }) => ({
-      id: r.id,
-      ts: r.ts,
-      actorId: r.actor_id,
-      actorName: r.actor_name,
-      entityType: r.entity_type as AuditEntityType,
-      entityId: r.entity_id,
-      action: r.action,
-      details: r.details,
-    }));
-  } catch {
-    return [];
   }
 }

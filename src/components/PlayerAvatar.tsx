@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { getImageProps } from "next/image";
 import { getAvatarPosition, type AvatarPosition, defaultAvatarPosition } from "@/lib/local-store";
 import { useIsMounted } from "@/lib/use-hydration";

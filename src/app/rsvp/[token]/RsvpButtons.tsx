@@ -126,11 +126,9 @@ export function NightRsvp({
 export default function RsvpButtons({
   token,
   dateLabel,
-  initialInCount,
 }: {
   token: string;
   dateLabel: string;
-  initialInCount: number | null;
 }) {
   const { status, submit } = useQuickRsvp(token);
 

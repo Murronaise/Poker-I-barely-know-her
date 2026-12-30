@@ -209,7 +209,6 @@ export function Avatar({
 /** Space round the edge, and what's left across for the card itself. */
 const PAD = { wide: 44, tall: 66 };
 export const WIDE_INNER = OG_SIZE.width - PAD.wide * 2;
-export const TALL_INNER = TALL_SIZE.width - PAD.tall * 2;
 
 /** The page every card sits on, with the logo along the top: the same one the posters use. */
 export function OgFrame({ eyebrow, tall = false, children }: { eyebrow?: string; tall?: boolean; children: ReactNode }) {

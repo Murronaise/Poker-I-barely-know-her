@@ -181,7 +181,7 @@ export default async function RsvpTokenPage({
               ))}
             </ul>
           ) : (
-            <RsvpButtons token={token} dateLabel={first.label} initialInCount={first.inCount} />
+            <RsvpButtons token={token} dateLabel={first.label} />
           )
         }
       />

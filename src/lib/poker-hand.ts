@@ -332,49 +332,6 @@ export function omahaTrap(holeCards: Card[], board: Card[]): OmahaTrap | null {
   };
 }
 
-export interface DrawOuts {
-  category: HandCategory;
-  label: string;
-  outs: number;
-  cards: Card[];
-}
-
-export interface OutsResult {
-  current: HandValue;
-  draws: DrawOuts[];
-}
-
-/**
- * For each unseen card, simulate it landing on the board and re-check whether
- * the best hand improves (reaches a higher category). Only meaningful with a
- * 3- or 4-card board (flop/turn) — with 5 the hand is already final.
- */
-export function computeOuts(variant: Variant, holeCards: Card[], board: Card[]): OutsResult {
-  if (board.length !== 3 && board.length !== 4) {
-    throw new Error(`outs only apply at the flop or turn, got a ${board.length}-card board`);
-  }
-  const current = bestHand(variant, holeCards, board);
-  const unseen = unseenCards([holeCards, board]);
-  const byCategory = new Map<HandCategory, Card[]>();
-  for (const card of unseen) {
-    const next = bestHand(variant, holeCards, [...board, card]);
-    if (compareHandValues(next, current) > 0) {
-      const list = byCategory.get(next.category) ?? [];
-      list.push(card);
-      byCategory.set(next.category, list);
-    }
-  }
-  const draws = [...byCategory.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .map(([category, cards]) => ({
-      category,
-      label: categoryName(category),
-      outs: cards.length,
-      cards,
-    }));
-  return { current, draws };
-}
-
 const SUIT_NAMES: Record<Suit, string> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
 
 /** A card shown in a threat's example — `rank`/`suit` is `null` where that part doesn't matter ("any 9", "any two hearts"). */

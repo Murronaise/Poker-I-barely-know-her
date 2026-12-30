@@ -22,8 +22,3 @@ export function isWin(net: number): boolean {
 export function isLoss(net: number): boolean {
   return net < -WIN_EPS;
 }
-
-/** Break-even: neither a win nor a loss. */
-export function isBreakEven(net: number): boolean {
-  return !isWin(net) && !isLoss(net);
-}

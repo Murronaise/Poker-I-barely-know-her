@@ -310,11 +310,6 @@ export function newestFirst<E extends { id: number }>(events: readonly E[]): E[]
   return [...events].sort((a, b) => b.id - a.id);
 }
 
-/** True for an admin test game (see `meta.test`). */
-export function isTestSnapshot(s: LiveGameSnapshot | null | undefined): boolean {
-  return s?.meta?.test === true;
-}
-
 function stateKey(id: string): string {
   return keyHere(`${STATE_KEY_PREFIX}${id}`);
 }

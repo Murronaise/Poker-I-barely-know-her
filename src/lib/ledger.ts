@@ -184,17 +184,6 @@ export function moneyTotals(ledgers: readonly BankerLedger[]) {
 }
 
 /**
- * Convenience: outstanding entry for a single player, or null if they're
- * all-square / never played.
- */
-export function ledgerEntryFor(
-  ledger: Map<string, LedgerEntry>,
-  playerName: string,
-): LedgerEntry | null {
-  return ledger.get(playerName.toLowerCase()) ?? null;
-}
-
-/**
  * Format pence for a player-centric view: positive ⇒ they're owed money,
  * negative ⇒ they owe. Returns a sign + £ amount string ready for render.
  */

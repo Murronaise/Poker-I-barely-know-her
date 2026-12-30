@@ -130,37 +130,6 @@ export function planVoteChange(
   return { action: "insert", rowId: null, next, previous };
 }
 
-/** Suggested winner = option with most yes votes; ties broken by maybe count. */
-export function suggestWinner(poll: PollWithDetails): PollOption | null {
-  if (poll.options.length === 0) return null;
-  const tallies = tallyPoll(poll);
-  return [...poll.options].sort((a, b) => {
-    const ta = tallies.get(a.id)!;
-    const tb = tallies.get(b.id)!;
-    if (tb.yes !== ta.yes) return tb.yes - ta.yes;
-    if (tb.maybe !== ta.maybe) return tb.maybe - ta.maybe;
-    return a.game_date.localeCompare(b.game_date);
-  })[0];
-}
-
-/**
- * Given any date, return the Friday of that calendar weekend (Fri-Sun).
- * If the input is already Fri/Sat/Sun, we walk back to the Friday.
- * If it's Mon-Thu, we walk forward to the upcoming Friday.
- */
-export function fridayOf(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const dow = d.getDay(); // 0=Sun, 5=Fri, 6=Sat
-  let delta = 0;
-  if (dow === 0) delta = -2;        // Sun → back to Fri
-  else if (dow === 6) delta = -1;   // Sat → back to Fri
-  else if (dow === 5) delta = 0;    // Fri → today
-  else delta = 5 - dow;             // Mon-Thu → forward to Fri
-  d.setDate(d.getDate() + delta);
-  return d;
-}
-
 /** Default minimum players for a viable game. */
 export const DEFAULT_MIN_PLAYERS = 4;
 

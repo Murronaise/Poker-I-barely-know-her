@@ -284,22 +284,3 @@ export function playSound(cue: SoundCue, opts: { delay?: number; gain?: number }
     if (buf && late < 1.5) fire(buf, late);
   });
 }
-
-// ---- Named helpers (existing call sites) --------------------------------------
-// The `muted` option is still honoured so older callers behave, but mute is
-// now a saved, site-wide setting (setSoundSettings / useSoundSettings).
-
-type LegacyOptions = { muted?: boolean };
-const legacy = (cue: SoundCue) => (opts?: LegacyOptions) => {
-  if (opts?.muted) return;
-  playSound(cue);
-};
-
-export const playLevelUpSound = legacy("level");
-export const playBustSound = legacy("bust");
-export const playRebuySound = legacy("rebuy");
-export const playFinalizeSound = legacy("finalize");
-export const playStartSound = legacy("start");
-export const playCashOutSound = legacy("cashout");
-export const playMismatchSound = legacy("mismatch");
-export const playUndoSound = legacy("undo");

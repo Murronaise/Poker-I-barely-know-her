@@ -31,11 +31,6 @@ export function aliasMapFromRows(
   return out;
 }
 
-/** Rows as a plain list, so an AliasMap can travel through a JSON cache. */
-export function aliasMapToPairs(aliases: AliasMap): [string, string][] {
-  return [...aliases.entries()];
-}
-
 export function aliasMapFromPairs(pairs: [string, string][]): AliasMap {
   return new Map(pairs);
 }

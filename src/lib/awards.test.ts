@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeAwards, computeQuarterAwards, estimateRebuys, rebuysFor, standardBuyIn, type AwardId } from "./awards";
+import { computeAwards, computeQuarterAwards, rebuysFor, standardBuyIn, type AwardId } from "./awards";
 import type { HistoricalGame } from "./historical-games";
 import { parseSeasonId } from "./seasons";
 
@@ -32,7 +32,6 @@ describe("rebuy estimate", () => {
     const game = g("a", "2026-05-01", [["A", 25, 0], ["B", 25, 0], ["C", 50, 0], ["D", 0, 0]]);
     expect(standardBuyIn(game)).toBe(25);
     expect(standardBuyIn(g("b", "2026-05-01", [["A", 20, 0], ["B", 50, 0]]))).toBe(20);
-    expect(estimateRebuys(game)).toEqual([0, 0, 1, 0]);
   });
 });
 

@@ -12,7 +12,6 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deleteTestGames, fetchTestGames, type TestGameRow } from "@/lib/test-games";
 import { dayAndTime, formatCurrency } from "@/lib/format";
 import { blindWords } from "@/lib/live-spectator";
-import { formatMoney } from "@/lib/money";
 
 type Load =
   | { kind: "loading" }

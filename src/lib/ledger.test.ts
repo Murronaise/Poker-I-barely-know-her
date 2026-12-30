@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeLedger, ledgerEntryFor, formatLedgerPence, settlementsByGame, type SettlementsByGame } from "./ledger";
+import { computeLedger, formatLedgerPence, settlementsByGame, type SettlementsByGame } from "./ledger";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 import { THE_USUAL } from "./groups/settings";
 
@@ -68,7 +68,7 @@ describe("computeLedger", () => {
     const old = game("g1", "1 Apr 2026", [P("ann", 25, 35)]);
     const recent = game("g2", "1 May 2026", [P("Ann", 25, 20)]);
     const l = computeLedger([recent, old], none); // most-recent-first
-    const e = ledgerEntryFor(l, "ANN");
+    const e = l.get("ann");
     expect(e?.displayName).toBe("Ann");
     expect(e?.outstandingPence).toBe(500);
     expect(e?.unsettled.map((u) => u.gameId)).toEqual(["g1", "g2"]); // oldest first
@@ -82,7 +82,6 @@ describe("computeLedger", () => {
     expect(l.get("ann")?.outstandingPence).toBe(500);
     expect(l.get("ann")?.unsettled).toHaveLength(1);
     expect(l.has("bob")).toBe(false);
-    expect(ledgerEntryFor(l, "nobody")).toBeNull();
   });
 
   it("rounding to pence is per-game exact: float sums never leak a penny", () => {

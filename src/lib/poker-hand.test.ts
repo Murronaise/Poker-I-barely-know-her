@@ -5,7 +5,6 @@ import {
   boardThreats,
   combinations,
   compareHandValues,
-  computeOuts,
   describeHand,
   evaluate5,
   HandCategory,
@@ -240,33 +239,6 @@ describe("bestOmahaHand — exactly 2 hole + exactly 3 board", () => {
 
   it("requires at least a 3-card board", () => {
     expect(() => bestOmahaHand(cards(["As", "Ks", "Qs", "Js"]), cards(["2h", "3h"]))).toThrow();
-  });
-});
-
-describe("computeOuts — draws at the flop and turn", () => {
-  it("counts flush outs on the flop", () => {
-    // Four hearts between hole + board (flush draw), 9 hearts remain unseen.
-    const hole = cards(["Ah", "Kh", "3c", "7d"]);
-    const board = cards(["2h", "9h", "4d"]);
-    const result = computeOuts("omaha", hole, board);
-    const flushDraw = result.draws.find((d) => d.category === HandCategory.Flush);
-    expect(flushDraw?.outs).toBe(9);
-  });
-
-  it("counts straight outs on the turn", () => {
-    // Open-ended straight draw: 9,10 in hand-ish shape with 7,8 on board — any
-    // 6 or J completes it. Use Hold'em for a simple, unambiguous setup.
-    const hole = cards(["9s", "10d"]);
-    const board = cards(["7h", "8d", "2c", "3s"]);
-    const result = computeOuts("holdem", hole, board);
-    const straightDraw = result.draws.find((d) => d.category === HandCategory.Straight);
-    expect(straightDraw?.outs).toBe(8); // four 6s + four Jacks
-  });
-
-  it("throws once the river is down — nothing left to draw to", () => {
-    const hole = cards(["9s", "10d"]);
-    const board = cards(["7h", "8d", "2c", "3s", "4h"]);
-    expect(() => computeOuts("holdem", hole, board)).toThrow();
   });
 });
 

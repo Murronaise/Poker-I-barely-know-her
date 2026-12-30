@@ -1,9 +1,5 @@
-// RFC 5545 §3.1 line folding, shared by the calendar feed
-// (src/app/api/calendar.ics/route.ts) and the one-off single-event ICS
-// builder (src/lib/calendar-share.ts). Pulled out of both because the
-// byte-safe algorithm below is non-trivial and worth not duplicating —
-// unlike `icsEscape`, which is a one-line regex chain and stays duplicated
-// in each file per the existing house style.
+// RFC 5545 §3.1 line folding, for the calendar feeds
+// (src/lib/groups/calendar-feed.ts).
 //
 // The spec measures the 75-char limit in OCTETS (UTF-8 bytes), not JS
 // UTF-16 code units, and requires that folding never split a single
