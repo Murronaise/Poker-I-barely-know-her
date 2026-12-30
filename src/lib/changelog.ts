@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.224",
+    date: "December 30, 2026",
+    summary: "A tidy-up behind the scenes",
+    items: [
+      { type: "improvement", category: "Admin", text: "Cleared out old code that nothing used any more. Everything looks and works as it did", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.223",
     date: "December 24, 2026",
     summary: "Room for more than one group",
