@@ -13,6 +13,9 @@ import { useMyIdentity } from "@/lib/my-identity";
 import { playSound } from "@/lib/sound-pack";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
+/** Whoever "asked" in a test game. It never reached the database, so answering doesn't go there either. */
+export const PRETEND = "pretend";
+
 export default function RebuyAsks({
   asks,
   players,
@@ -47,7 +50,7 @@ export default function RebuyAsks({
     const amount = ask.claimedTotalPence;
     const args = { id: ask.id, resolved: { amount }, resolvedTotalPence: amount, resolvedBy: identity.userId };
     const client = createSupabaseBrowserClient();
-    const result = give ? await confirmChipCountRequest(client, args) : await rejectChipCountRequest(client, args);
+    const result = ask.userId === PRETEND ? { ok: true as const } : give ? await confirmChipCountRequest(client, args) : await rejectChipCountRequest(client, args);
     if (!result.ok) toast.error(`Nothing was changed. ${result.error}`);
     else {
       setAnswered((ids) => [...ids, ask.id]);

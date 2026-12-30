@@ -18,7 +18,7 @@ export type TableTool =
   | "helper" | "who-wins" | "side-pots" | "shot-clock" | "bomb-pots"
   | "chips" | "hand-out"
   | "add" | "seats" | "scan" | "food" | "tv" | "look"
-  | "fix";
+  | "fix" | "pretend-rebuy";
 
 type Item = { tool: TableTool; label: string; icon: LucideIcon; tone: string };
 const GREY = "text-white/65", GREEN = "text-[#39FF14]", GOLD = "text-amber-300", CYAN = "text-cyan-300", ORANGE = "text-orange-300";
@@ -57,11 +57,14 @@ const GROUPS: { title: string; items: Item[] }[] = [
 
 export default function MoreMenu({
   expired,
+  isTest,
   onNextLevel,
   onPick,
 }: {
   /** Next Level only makes sense once the current level has run out. */
   expired: boolean;
+  /** A test game has nobody else in it, so the host can pretend somebody asked for chips. */
+  isTest: boolean;
   onNextLevel: () => void;
   onPick: (tool: TableTool) => void;
 }) {
@@ -186,6 +189,11 @@ export default function MoreMenu({
                         <span className={well}><Icon size={14} className={tone} /></span> {label}
                       </button>
                     ))}
+                    {isTest && group.title === "The table" && (
+                      <button type="button" role="menuitem" onClick={pick(() => onPick("pretend-rebuy"))} className={`${item} col-span-2`}>
+                        <span className={well}><HandCoins size={14} className="text-amber-300" /></span> Pretend somebody wants chips
+                      </button>
+                    )}
                     {group.title === "The table" && (
                       <Link href="/how-it-works#omaha-rules" role="menuitem" onClick={() => setAt(null)} className={`${item} col-span-2`}>
                         <span className={well}><BookOpen size={14} className="text-white/65" /></span> Omaha rules

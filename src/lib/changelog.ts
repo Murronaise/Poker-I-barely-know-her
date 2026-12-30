@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.225",
+    date: "December 30, 2026",
+    summary: "Try out rebuy requests",
+    items: [
+      { type: "feature", category: "Admin", text: "Test games: open the \"...\" menu and tap Pretend somebody wants chips, to see a rebuy request come in and answer it on your own", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.224",
     date: "December 30, 2026",
     summary: "A tidy-up behind the scenes",

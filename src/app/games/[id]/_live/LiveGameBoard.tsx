@@ -78,8 +78,8 @@ import SidePotsSheet, { createSidePotsDraft, type SidePotsDraft } from "./SidePo
 import { createShowdown, type ShowdownState } from "./showdown";
 import { findNightHand, nightHandLabel, type NightHand } from "@/lib/hand-of-the-night";
 import ChipRequestsPanel from "./ChipRequestsPanel";
-import RebuyAsks from "./RebuyAsks";
-import { usePendingChipRequests } from "@/lib/chip-requests-db";
+import RebuyAsks, { PRETEND } from "./RebuyAsks";
+import { usePendingChipRequests, type ChipCountRequestRow } from "@/lib/chip-requests-db";
 import MobileActionBar from "./MobileActionBar";
 import MoreMenu, { type TableTool } from "./MoreMenu";
 import { BombPotBanner, BombPotSheet, useBombPots } from "./BombPots";
@@ -310,7 +310,8 @@ export default function LiveGameBoard({
   // Rebuys are answered at the top of the table instead (RebuyAsks).
   const { requests: allRequests, answered } = usePendingChipRequests(gameId);
   const chipRequests = useMemo(() => allRequests.filter((r) => r.kind !== "rebuy"), [allRequests]);
-  const rebuyAsks = useMemo(() => allRequests.filter((r) => r.kind === "rebuy"), [allRequests]);
+  const [pretendAsks, setPretendAsks] = useState<ChipCountRequestRow[]>([]);
+  const rebuyAsks = useMemo(() => [...allRequests.filter((r) => r.kind === "rebuy"), ...pretendAsks], [allRequests, pretendAsks]);
   const [reviewRequestId, setReviewRequestId] = useState<string | null>(null);
   const [showHandHelper, setShowHandHelper] = useState(false);
   // HH3: owned here (not inside the sheet) so closing/reopening the sheet
@@ -771,6 +772,22 @@ export default function LiveGameBoard({
     });
   };
 
+  /** Test games only: somebody at the table "asks" for another buy-in, as if from their own phone. */
+  const pretendRebuy = () => {
+    const able = players.filter((p) => p.cashOut === null || p.cashOut === 0);
+    const who = able[Math.floor(Math.random() * able.length)];
+    if (!who) return void toast.error("Nobody is left in to ask.");
+    const amount = Math.round((defaultBuyIn || who.buyIn || 20) * 100);
+    setPretendAsks((asks) => [
+      ...asks,
+      {
+        id: `${PRETEND}-${asks.length}`, gameId, userId: PRETEND, playerName: who.name, kind: "rebuy", chipSet: [], claimed: { amount },
+        claimedTotalPence: amount, status: "pending", resolved: null, resolvedTotalPence: null,
+        createdAt: new Date().toISOString(), resolvedAt: null, resolvedBy: null,
+      },
+    ]);
+  };
+
   /** A rebuy asked for from the player's own phone. If they'd gone bust, they're back in. */
   const giveRebuy = (name: string, amount: number) => {
     if (liveRef.current.players.find((p) => p.name === name)?.cashOut === 0) undoBust(name);
@@ -909,6 +926,7 @@ export default function LiveGameBoard({
       case "tv": return setShowTv(true);
       case "look": return setShowLook(true);
       case "fix": return openDetails("log");
+      case "pretend-rebuy": return pretendRebuy();
       default: return setOpenTool(tool);
     }
   };
@@ -1539,7 +1557,7 @@ export default function LiveGameBoard({
             >
               <BookOpen size={12} /> <span className="sr-only min-[1160px]:not-sr-only xl:max-[1579px]:sr-only">Rules</span>
             </Link>
-            <MoreMenu expired={expired} onNextLevel={advanceToNextLevel} onPick={openFromMenu} />
+            <MoreMenu expired={expired} isTest={isTest} onNextLevel={advanceToNextLevel} onPick={openFromMenu} />
           </div>
         </div>
 
