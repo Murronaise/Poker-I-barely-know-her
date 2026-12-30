@@ -7,7 +7,7 @@
 - **Waiting on Toby:** whether they're happy with Year story, Host tools and Me, and whether to start on How it works. Asked on 28 December, not answered yet.
 - **Next steps:** part 3 of `../scenes/HANDOFF.md`, in order.
 - **Saving tokens matters to Toby:** use the outside tools, and don't start helper agents without asking.
-- **The live app hasn't changed since 24 December:** 2.12.223, `575f9a6`. No code is waiting to be merged or pushed. The next free version is 2.12.224. Commits after it are notes only and aren't pushed.
+- **Live is 2.12.224, `7ed0cc3`** (30 December, Toby's "Push it"): code nothing used was cleared out, nothing looks different. No code is waiting to be merged or pushed. The next free version is 2.12.225.
 - **Uncommitted, left alone:** `AGENTS.md` (rewritten by `next dev`) and `.claude/launch.json`.
 - **This repo is public:** keep player names, photos and private page links in `../scenes`, not here.
 - Everything below is from 24 December and still true. It covers the live app and groups.
@@ -22,7 +22,7 @@
 - **Waiting, each needs Toby's yes:** the tenth change (`20270108_groups_no_default`) from about 31 December, not on a game day; only then a start code for a first friendly group.
 - **Before a second group joins:** decide whether the weekly backup Toby can open leaves out other groups' nights. Photo folders for each group too.
 - **If something's wrong:** put the old site back in Vercel and leave the database alone. That only works while there's one group. See `docs/groups-go-live.md`.
-- **Next free version: 2.12.224.** `groups` and `main` have the same code. `december-improvements` also has `5d84856`, which takes out code nothing used (30 December, all tests pass, nothing looks different). **It waits for Toby's "push it"** and needs a changelog entry. `parseClaim`, the chip count checker, was left in: it was never connected, and Toby hasn't said whether to connect it or delete it.
+- `parseClaim`, the chip count checker, was left in by the 30 December clear-out: it was never connected, and Toby hasn't said whether to connect it or delete it.
 - Shown to Toby by another session, not built: a tutorial and full-screen pictures. Build from `main` once Toby says yes.
 
 ## Groups: rehearsing the go-live (24 December, test side only; since done, groups are live)
