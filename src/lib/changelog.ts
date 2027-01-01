@@ -3,6 +3,20 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.227",
+    date: "January 1, 2027",
+    summary: "Inside the vault: a whole new look",
+    items: [
+      { type: "feature", category: "Design", text: "Every page has been rebuilt to look like the inside of a vault, with new pictures, trophies, lettering and buttons. Your nights, money and votes are all as they were" },
+      { type: "feature", category: "Hand Helper", text: "New cards and a new layout. Hold to look at your cards and let go to hide them, or tap to keep them showing. When they're hidden, so are your chances, so you can leave your phone on the table" },
+      { type: "feature", category: "Live table", text: "Watching from your phone puts you in your own chair, with everybody else round the table" },
+      { type: "feature", category: "Games", text: "Each year has a new story to play, from the biggest pot to who ate the most" },
+      { type: "improvement", category: "Live table", text: "The TV has a new room with everybody's faces, the clock and the blinds big enough to read from the sofa" },
+      { type: "improvement", category: "Polls", text: "Slide the bolt to say if you're in, or tap a word" },
+      { type: "improvement", category: "Games", text: "Edit, Delete and Mark everyone as not paid are under the three dots on a past night", adminOnly: true },
+    ],
+  },
+  {
     version: "2.12.226",
     date: "January 1, 2027",
     summary: "Nothing in the way when you log in",

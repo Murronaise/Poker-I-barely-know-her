@@ -3,13 +3,13 @@
 .pair { --u: calc(100cqw / 390); position: relative; height: calc(109 * var(--u)); background: url(/vault/v-pair.webp) 0 calc(-1 * var(--u)) / 100% calc(111 * var(--u)) no-repeat; }
 .box { position: absolute; left: calc(13 * var(--u)); top: calc(10 * var(--u)); width: calc(169 * var(--u)); height: calc(88 * var(--u)); padding: calc(9 * var(--u)) calc(9 * var(--u)) 0 calc(16 * var(--u)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; align-content: start; gap: calc(12 * var(--u)) calc(6 * var(--u)); }
 .box[data-right] { left: calc(206 * var(--u)); }
-.box small { flex: 0 0 100%; display: flex; justify-content: space-between; padding: 0 calc(32 * var(--u)) 0 calc(8 * var(--u)); font-size: calc(14.5 * var(--u)); line-height: calc(26 * var(--u)); font-weight: 700; color: #0d0802; text-shadow: 0 1px #ffe3a880; white-space: nowrap; }
-.box i { font-style: normal; font-size: calc(13 * var(--u)); }
-.box span { flex: 1; min-width: 0; font-size: calc(16 * var(--u)); line-height: 1.2; font-weight: 700; color: #fbf2e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box small { flex: 0 0 100%; display: flex; justify-content: space-between; padding: 0 calc(32 * var(--u)) 0 calc(8 * var(--u)); font-size: max(12px, calc(14.5 * var(--u))); line-height: calc(26 * var(--u)); font-weight: 700; color: #0d0802; text-shadow: 0 1px #ffe3a880; white-space: nowrap; }
+.box i { font-style: normal; font-size: max(12px, calc(13 * var(--u))); }
+.box span { flex: 1; min-width: 0; font-size: max(12px, calc(16 * var(--u))); line-height: 1.2; font-weight: 700; color: #fbf2e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box b { margin-left: auto; font-size: calc(18 * var(--u)); line-height: 1; font-weight: 700; color: #7dff62; white-space: nowrap; }
-.box em { font-style: normal; font-size: calc(13.5 * var(--u)); line-height: 1.2; font-weight: 600; color: #ffb45c; white-space: nowrap; }
+.box em { font-style: normal; font-size: max(12px, calc(13.5 * var(--u))); line-height: 1.2; font-weight: 600; color: #ffb45c; white-space: nowrap; }
 /* A long name or a big win: the amount goes underneath. */
 .box[data-two] { row-gap: calc(4 * var(--u)); }
 .box[data-two] span { flex: 0 0 100%; margin-top: calc(3 * var(--u)); }
-.box[data-two] b[data-long] { font-size: calc(16 * var(--u)); }
+.box[data-two] b[data-long] { font-size: max(12px, calc(16 * var(--u))); }
 .box[data-picked] { border-radius: 4px; outline: 2px solid #e8c98f; }

@@ -8,7 +8,7 @@
 .box:hover .door { filter: brightness(1.12); }
 .box[aria-expanded="true"] .door { transform: rotateY(-102deg); }
 .name { display: flex; align-items: center; gap: calc(5 * var(--u)); white-space: nowrap; font-size: calc(16.5 * var(--u)); line-height: 1.15; font-weight: 700; color: #f5e2b8; }
-.name[data-long] { gap: calc(3 * var(--u)); font-size: calc(14 * var(--u)); }
+.name[data-long] { gap: calc(3 * var(--u)); font-size: max(12px, calc(14 * var(--u))); }
 .line { font-size: max(12px, calc(13.5 * var(--u))); line-height: 1.15; font-weight: 600; }
 .line[data-tone="plain"] { color: #d6d0c3; }
 .line[data-tone="wait"] { color: #ffad4d; }
