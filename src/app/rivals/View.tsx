@@ -8,8 +8,8 @@ import {
   resolvePlayerName,
   topRivalryPairs,
 } from "@/lib/rivalries";
-import BackLink from "@/components/BackLink";
 import RivalsView from "@/components/RivalsView";
+import { gamesIn, spansOf } from "@/lib/spans";
 
 type Search = Promise<{ [key: string]: string | string[] | undefined }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -63,14 +63,16 @@ export default async function RivalsPage({
     a = computeRivalRecords(games, b).sort((x, y) => y.sharedGames - x.sharedGames)[0]?.opponent ?? null;
   }
 
-  const h2h = a && b ? computeHeadToHead(games, a, b) : null;
+  // ?when=2026 or ?when=3m counts only those of the nights they shared.
+  const now = new Date();
+  const together = a && b ? games.filter((g) => [a, b].every((n) => g.players.some((p) => p.name.trim().toLowerCase() === n!.toLowerCase()))) : [];
+  const spans = spansOf(together, now);
+  const span = spans.find((s) => s.key === first(params.when))?.key ?? "all";
+  const h2h = a && b ? computeHeadToHead(gamesIn(games, span, now), a, b) : null;
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      <div className="max-w-5xl mx-auto">
-        <BackLink fallbackHref="/leaderboards" fallbackLabel="Leaderboards" className="mb-4" />
-        <RivalsView players={players.map((p) => p.name)} h2h={h2h} pairs={pairs} avatarMap={avatarMap} />
-      </div>
+    <main className="flex-1 bg-[#070909] text-white md:min-h-0 md:overflow-y-auto">
+      <RivalsView players={players.map((p) => p.name)} h2h={h2h} pairs={pairs} avatarMap={avatarMap} spans={spans} span={span} />
     </main>
   );
 }

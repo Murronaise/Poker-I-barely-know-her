@@ -5,7 +5,8 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Check, Copy, MessageCircle, Send, X } from "@/components/icons";
+import { Brass, Check, Copy, MessageCircle, X } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { toast } from "sonner";
 import { whatsappShareUrl } from "@/lib/calendar-share";
 import { plainError } from "@/lib/plain-error";
@@ -96,15 +97,16 @@ export function SentPanel({ sent, onClose, className = "" }: { sent: SentInvite;
 }
 
 /** The host's button on someone's own page. */
-export function InviteButton({ playerName, hasAccount, className }: { playerName: string; hasAccount: boolean; className: string }) {
+/** A row that makes somebody a link of their own, on their page. */
+export function InviteButton({ playerName, hasAccount }: { playerName: string; hasAccount: boolean }) {
   const { busy, sent, send, clear } = useSendInvite();
   return (
     <>
-      <button type="button" onClick={(e) => { e.stopPropagation(); void send(playerName); }} disabled={busy !== null} className={className}>
-        <Send size={14} aria-hidden="true" />
-        {busy ? "Making it…" : hasAccount ? "Send new link" : "Send invite"}
+      <button type="button" onClick={() => void send(playerName)} disabled={busy !== null} className={ROW}>
+        <Brass name="mail" size={27} />
+        <RowWords title={busy ? "Making it…" : hasAccount ? "Send new link" : "Send invite"} detail={hasAccount ? "So they can get back into their account" : "So they can join and see their own page"} />
       </button>
-      {sent && <SentPanel sent={sent} onClose={clear} className="basis-full" />}
+      {sent && <SentPanel sent={sent} onClose={clear} className="mt-3" />}
     </>
   );
 }

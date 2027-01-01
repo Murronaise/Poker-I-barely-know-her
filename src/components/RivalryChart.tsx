@@ -1,9 +1,6 @@
 "use client";
 
-// Cumulative poker net for two players across the games they both played.
-// Two series on one £ axis: A in the site's neon green, B in cyan (picked
-// for CVD separation from the green; names are also in the legend and the
-// tooltip so identity never rests on colour alone).
+// Two players' running totals across the nights they both played, on one scale.
 
 import { symbolHere } from "@/lib/groups/settings";
 import {
@@ -18,7 +15,11 @@ import {
 } from "recharts";
 import type { SharedGame } from "@/lib/rivalries";
 import { formatCurrency, formatGameDate } from "@/lib/format";
-import { RIVAL_A_COLOR, RIVAL_B_COLOR } from "@/components/rival-colors";
+
+// The first is a solid line with round dots, the second a dashed one with square dots, so it isn't only a colour.
+const A = "#7DFF62";
+const B = "#E8C98F";
+const square = ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => <rect key={index} x={(cx ?? 0) - 4} y={(cy ?? 0) - 4} width={8} height={8} fill={B} stroke="#070909" strokeWidth={1.5} />;
 
 
 function poundTick(v: number): string {
@@ -65,28 +66,17 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
       <p className="sr-only">{chartSummary}</p>
       <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
-        <defs>
-          {/* Soft neon bloom under each rival's line (static, no animation). */}
-          {/* userSpaceOnUse: a flat line has a zero-height bounding box, which would blank an objectBoundingBox filter. */}
-          <filter id="rival-glow" filterUnits="userSpaceOnUse">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
         <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="2 6" vertical={false} />
         <XAxis
           dataKey="n"
-          tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
+          tick={{ fill: "#C9C4B8", fontSize: 13 }}
           tickFormatter={(n: number) => (n === 0 ? "" : dateTick(data[n]?.date))}
           axisLine={false}
           tickLine={false}
           minTickGap={24}
         />
         <YAxis
-          tick={{ fill: "#ffffff70", fontSize: 12, fontWeight: 700 }}
+          tick={{ fill: "#C9C4B8", fontSize: 13 }}
           tickFormatter={poundTick}
           axisLine={false}
           tickLine={false}
@@ -98,33 +88,19 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           content={({ active, payload }) => {
             const p = payload?.[0]?.payload as Point | undefined;
             if (!active || !p) return null;
-            const row = (name: string, color: string, total: number, net: number) => (
-              <div
-                className="flex items-center gap-2 tabular-nums rounded-lg bg-black/30 pl-2 pr-2 py-1"
-                style={{ boxShadow: `inset 3px 0 0 ${color}` }}
-              >
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-                <span className="font-bold text-white/90 truncate max-w-[7rem]">{name}</span>
-                <span className="ml-auto pl-3 font-black text-white">{formatCurrency(total, true)}</span>
-                {p.n > 0 && (
-                  <span className="text-white/60 text-xs">({formatCurrency(net, true)})</span>
-                )}
-              </div>
+            const row = (name: string, line: string, total: number, net: number) => (
+              <p className="flex items-center gap-2">
+                <i className={`w-5 shrink-0 border-t-[3px] ${line}`} />
+                <span className="max-w-[7rem] truncate">{name}</span>
+                <b className="ml-auto pl-3 font-bold">{formatCurrency(total, true)}</b>
+                {p.n > 0 && <span className="text-[13px] text-[#C9C4B8]">{formatCurrency(net, true)} that night</span>}
+              </p>
             );
             return (
-              <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#070909]/95 backdrop-blur-md px-3 py-2.5 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.5)] min-w-[13rem]">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-3 h-px"
-                  style={{ background: `linear-gradient(to right, transparent, ${RIVAL_A_COLOR}, ${RIVAL_B_COLOR}, transparent)` }}
-                />
-                <p className="text-sm font-black text-white/75 mb-2">
-                  {p.n === 0 ? "Start" : `Night ${p.n}, ${p.date}`}
-                </p>
-                <div className="flex flex-col gap-1">
-                  {row(a, RIVAL_A_COLOR, p.a, p.aNet)}
-                  {row(b, RIVAL_B_COLOR, p.b, p.bNet)}
-                </div>
+              <div className="rounded-xl bg-[#15171A] px-3 py-2 text-[14.5px] text-white shadow-[inset_0_0_0_1px_#59636B,0_10px_30px_#000]">
+                <p className="mb-1 font-bold">{p.n === 0 ? "Start" : `Night ${p.n}, ${p.date}`}</p>
+                {row(a, "border-[#7DFF62]", p.a, p.aNet)}
+                {row(b, "border-dashed border-[#E8C98F]", p.b, p.bNet)}
               </div>
             );
           }}
@@ -133,23 +109,22 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           type="linear"
           dataKey="a"
           name={a}
-          stroke={RIVAL_A_COLOR}
+          stroke={A}
           strokeWidth={2.5}
-          filter="url(#rival-glow)"
-          dot={showDots ? { r: 4, fill: RIVAL_A_COLOR, stroke: "#070909", strokeWidth: 2 } : false}
+          dot={showDots ? { r: 4, fill: A, stroke: "#070909", strokeWidth: 2 } : false}
           activeDot={{ r: 6, stroke: "#070909", strokeWidth: 2 }}
-          animationDuration={900}
+          isAnimationActive={false}
         />
         <Line
           type="linear"
           dataKey="b"
           name={b}
-          stroke={RIVAL_B_COLOR}
+          stroke={B}
           strokeWidth={2.5}
-          filter="url(#rival-glow)"
-          dot={showDots ? { r: 4, fill: RIVAL_B_COLOR, stroke: "#070909", strokeWidth: 2 } : false}
+          dot={showDots ? square : false}
+          strokeDasharray="7 5"
           activeDot={{ r: 6, stroke: "#070909", strokeWidth: 2 }}
-          animationDuration={900}
+          isAnimationActive={false}
         />
       </LineChart>
       </ResponsiveContainer>

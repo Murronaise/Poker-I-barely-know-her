@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Move, RotateCcw, ZoomIn } from "@/components/icons";
+import { WORDS } from "@/components/vault/kit";
 import {
   DEFAULT_CROP,
   MAX_ZOOM,
@@ -136,15 +136,9 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-center gap-2 text-xs font-bold text-white/55">
-        <Move size={11} className="text-[#7DFF62]" />
-        Drag to move · pinch or scroll to zoom
-      </div>
+      <p className="text-center text-[14.5px] text-[#C9C4B8]">Drag to move it. Pinch or scroll to zoom.</p>
 
-      <div
-        className="mx-auto rounded-2xl p-2 bg-white/5 backdrop-blur-xl border border-white/10"
-        style={{ width: size + 16 }}
-      >
+      <div className="mx-auto" style={{ width: size }}>
         <div
           ref={stageRef}
           role="application"
@@ -184,7 +178,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           />
 
           {!dims && (
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/55">
+            <div className="absolute inset-0 flex items-center justify-center text-[14.5px] font-semibold text-[#C9C4B8]">
               {failed ? "Can't open that photo. Try another." : <span className="animate-pulse">Loading…</span>}
             </div>
           )}
@@ -226,12 +220,10 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
       <div>
         <label
           htmlFor="avatar-cropper-zoom"
-          className="flex items-center justify-between gap-3 text-xs font-bold text-white/60 mb-2"
+          className="flex items-center justify-between gap-3 text-[14.5px] font-semibold text-[#C9C4B8]"
         >
-          <span className="flex items-center gap-1.5">
-            <ZoomIn size={12} className="text-[#7DFF62]" /> Zoom
-          </span>
-          <span className="font-mono text-white/55">{view.zoom.toFixed(2)}×</span>
+          <span>Zoom</span>
+          <span>{view.zoom.toFixed(2)}×</span>
         </label>
         <input
           id="avatar-cropper-zoom"
@@ -242,7 +234,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           value={view.zoom}
           disabled={!dims}
           onChange={(e) => update({ ...view, zoom: Number(e.target.value) })}
-          className="w-full accent-[#7DFF62]"
+          className="h-11 w-full accent-[#7DFF62]"
         />
       </div>
 
@@ -250,9 +242,9 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
         type="button"
         onClick={() => update(DEFAULT_CROP)}
         disabled={!dims || !dirty}
-        className="w-full flex items-center justify-center gap-2 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-colors disabled:opacity-40 disabled:pointer-events-none"
+        className={`w-full justify-center ${WORDS}`}
       >
-        <RotateCcw size={12} /> Reset
+        Start again
       </button>
     </div>
   );

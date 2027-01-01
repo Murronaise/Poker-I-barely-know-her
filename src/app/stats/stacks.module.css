@@ -1,0 +1,15 @@
+/* A stack for every night on one long shelf, drawn for a phone 390 wide. --u is one of those units. */
+.box { container-type: inline-size; }
+.stage { --u: calc(100cqw / 390); position: relative; height: calc(360 * var(--u)); background: #070909 url(/vault/stats/shelf.webp) 0 0 / 100% 100%; }
+.stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 22%; background: linear-gradient(#070909, #07090900); pointer-events: none; }
+.scale p { position: absolute; left: calc(54 * var(--u)); right: 0; border-top: 1px dashed #ffffff2b; }
+.scale p:first-child { border-color: #0000; }
+.scale span { position: absolute; z-index: 2; right: 100%; top: -10px; margin-right: 7px; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 4px #000, 0 0 6px #000; }
+.row { position: absolute; z-index: 1; left: calc(54 * var(--u)); right: 0; top: 0; bottom: 0; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #0000, #000 5px); mask: linear-gradient(90deg, #0000, #000 5px); }
+.row::-webkit-scrollbar { display: none; }
+.row > div { display: flex; margin: 0 auto; padding: 0 4px; }
+.night { flex: none; position: relative; width: max(50px, calc(54 * var(--u))); height: 100%; cursor: pointer; }
+.night > svg { position: absolute; left: 0; top: 0; width: 100%; height: calc(300 * var(--u)); overflow: visible; }
+.night span { position: absolute; left: 1px; right: 1px; top: calc(306 * var(--u)); display: grid; padding: 3px 0; border-radius: 7px; text-align: center; font-size: 13px; line-height: 1.15; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+.night b { font-size: 15px; font-weight: 700; }
+.night[aria-selected="true"] span { background: #0a1a07e6; box-shadow: inset 0 0 0 1.5px #7dff62; text-shadow: none; }

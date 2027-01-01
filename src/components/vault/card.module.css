@@ -1,0 +1,25 @@
+/* A player's card, drawn for a phone 390 wide. --u is one of those units. */
+.box { container-type: inline-size; width: 100%; }
+.space { --u: calc(100cqw / 390); position: relative; height: calc(366 * var(--u)); display: grid; place-items: center; perspective: calc(900 * var(--u)); }
+.card { position: relative; width: calc(236 * var(--u)); height: calc(336 * var(--u)); transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); user-select: none; outline-offset: 10px; touch-action: pan-y; }
+.card[role] { cursor: grab; }
+.card[data-over] { transform: rotateX(var(--rx, 0deg)) rotateY(calc(180deg + var(--ry, 0deg))); }
+.card[data-held] { transition: none; cursor: grabbing; }
+.front, .back { position: absolute; inset: 0; overflow: hidden; border-radius: calc(16 * var(--u)); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #000; box-shadow: inset 0 0 0 calc(5 * var(--u)) #e8c98f; }
+.photo, .foil, .gleam { position: absolute; inset: calc(5 * var(--u)); border-radius: calc(12 * var(--u)); overflow: hidden; pointer-events: none; }
+.gleam { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), #fff7, #fff0 42%); opacity: 0.3; mix-blend-mode: soft-light; }
+/* Only over the words, never over a face. */
+.foil { background: linear-gradient(115deg, #0000 calc(var(--gx, 50%) - 26%), #7dff6233 calc(var(--gx, 50%) - 10%), #fbf2e02e var(--gx, 50%), #e8c98f30 calc(var(--gx, 50%) + 10%), #0000 calc(var(--gx, 50%) + 26%)); mix-blend-mode: screen; -webkit-mask: linear-gradient(#0000 58%, #000 80%); mask: linear-gradient(#0000 58%, #000 80%); }
+.words { position: absolute; inset: auto calc(5 * var(--u)) calc(5 * var(--u)); padding: calc(54 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); background: linear-gradient(#0000, #000e 62%); }
+.words b { display: block; font-size: calc(32 * var(--u)); line-height: 1.05; font-weight: 700; overflow-wrap: anywhere; }
+.words > div { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(8 * var(--u)); margin-top: calc(4 * var(--u)); }
+.words > div > span:first-child { min-width: 0; font-size: calc(14.5 * var(--u)); line-height: 1.2; overflow-wrap: anywhere; }
+.back { transform: rotateY(180deg); padding: calc(18 * var(--u)) calc(20 * var(--u)); background: linear-gradient(150deg, #15300f, #0a1a07); }
+.back img { float: left; width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-right: calc(10 * var(--u)); border-radius: 50%; }
+.back b { display: flex; align-items: center; min-height: calc(40 * var(--u)); font-size: calc(24 * var(--u)); line-height: 1.05; font-weight: 700; overflow-wrap: anywhere; }
+.back dl { margin-top: calc(8 * var(--u)); }
+.back dl > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: calc(39 * var(--u)); border-bottom: 1px solid #ffffff17; }
+.back dt { font-size: calc(14.5 * var(--u)); color: #c9c4b8; }
+.back dd { font-size: calc(18 * var(--u)); font-weight: 700; white-space: nowrap; }
+.shadow { position: absolute; bottom: calc(-4 * var(--u)); width: calc(210 * var(--u)); height: calc(22 * var(--u)); border-radius: 50%; background: radial-gradient(closest-side, #000d, #0000); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

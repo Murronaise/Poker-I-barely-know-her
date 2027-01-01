@@ -5,35 +5,13 @@
 // numbers are in the HTML. Only the personal checks (who is signed in, are
 // they the owner / an admin) run in the browser.
 
-import { useState, useEffect, useMemo, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
-import RankMedal from "@/components/RankMedal";
-import {
-  Camera,
-  Calendar,
-  Pizza,
-  ChevronRight,
-  X,
-  Crop,
-  Swords,
-  Settings,
-  Shield,
-  Crown,
-  BadgeCheck,
-  Flame,
-  CalendarCheck,
-  Spade,
-} from "@/components/icons";
-import PlayerAvatar from "@/components/PlayerAvatar";
-import KeepSpace from "@/components/home/KeepSpace";
-import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
-import PlayerTagline from "@/components/PlayerTagline";
+import { BadgeCheck, Brass, CalendarCheck, ChevronRight, Flame, X } from "@/components/icons";
 import PlayerTaglineEditor from "@/components/PlayerTaglineEditor";
 import AvatarCropper from "@/components/AvatarCropper";
-import CollapsibleSection from "@/components/CollapsibleSection";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
-import { isWin, isLoss } from "@/lib/win-rule";
 import { attendanceStreak } from "@/lib/streaks";
 import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
 import { settlementsByGame } from "@/lib/ledger";
@@ -41,27 +19,37 @@ import { useIsMounted } from "@/lib/use-hydration";
 import { toast } from "sonner";
 import PlayerOutstandingBalance from "@/components/PlayerOutstandingBalance";
 import AchievementsGrid from "@/components/AchievementsGrid";
-import NightBars from "@/components/NightBars";
-import StatTile from "@/components/StatTile";
 import { computeLeaderboardCategories } from "@/lib/leaderboard-data";
 import BackLink from "@/components/BackLink";
 import WelcomeCard from "@/components/WelcomeCard";
 import { InviteButton } from "@/components/invite/SendInvite";
 import ProfileRivals from "@/components/ProfileRivals";
-import { compareNets } from "@/lib/rivalries";
-import { ordinal } from "@/lib/format";
+import Facts from "@/components/vault/Facts";
+import PlayerCard from "@/components/vault/PlayerCard";
+import Row, { Heading, ROW, RowWords } from "@/components/vault/Row";
+import Seg from "@/components/vault/Seg";
+import { GO, PLAIN, SHEET, VEIL, WORDS } from "@/components/vault/kit";
+import { compareNets, rivalsHref } from "@/lib/rivalries";
+import { formatGameDate, ordinal } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { gamesIn, spansOf, type Span } from "@/lib/spans";
 import TrophyCabinet from "@/components/TrophyCabinet";
 import { playerTrophies } from "@/lib/seasons";
 import { useViewerPermissions } from "./_profile/useViewerPermissions";
 import { useAvatarUpload } from "./_profile/useAvatarUpload";
 import NotPlayedYet from "./_profile/NotPlayedYet";
 import PointsRecordCard from "./_profile/PointsRecordCard";
-import PersonalBests from "./_profile/PersonalBests";
 import HeadToHeadList from "./_profile/HeadToHeadList";
-import { HatRoom, NightHat } from "@/components/festive/Festive";
-import { stampsPicture } from "@/lib/pictures";
+import NightChart from "./_profile/NightChart";
+import { addUp, runsOf, type PlayerNight } from "./_profile/summary";
 import type { PointsRecord } from "@/lib/points-night";
+
+/** How many past nights show before "Show all". */
+const RECENT = 5;
+const signed = (n: number) => formatMoney(n, { signed: true });
+const short = (n: number) => formatMoney(n, { short: true });
+const tone = (n: number) => (n > 0 ? ("up" as const) : n < 0 ? ("down" as const) : undefined);
+const inARow = (n: number) => (n ? `${n} in a row` : "None");
 
 type Props = {
   /** Display name derived from the URL slug. */
@@ -105,9 +93,10 @@ export default function ProfileClient({
   const isMounted = useIsMounted();
   // Starts from the server's tagline; the editor updates it after a save.
   const [tagline, setTagline] = useState<string | null>(initialTagline);
+  const [span, setSpan] = useState<Span>("all");
+  const [allNights, setAllNights] = useState(false);
 
   const rawGames = initialGames;
-  const loaded = true;
 
   // Warm the browser-side games cache (names as written on the night, since
   // money screens read it) so other pages open instantly.
@@ -123,11 +112,9 @@ export default function ProfileClient({
 
   const settlements = useMemo(() => settlementsByGame(settlementPairs), [settlementPairs]);
 
-  // Verified = a registered user owns this player_name. "(You)" = it's the
-  // logged-in viewer's own profile. `canEdit` gates the avatar upload + frame
-  // controls so randoms can't overwrite someone else's picture (only the
-  // owner of the linked account or an admin should be able to change it).
-  // `iAmAdmin` separately gates admin-only entry points (e.g. Site Activity).
+  // Verified = a registered user owns this player_name. `canEdit` gates the
+  // photo and tagline so nobody can change someone else's (only the owner of
+  // the linked account or an admin). `iAmAdmin` separately gates host-only rows.
   const isVerified = Boolean(ownerUserId);
   const { isMine, canEdit, iAmAdmin } = useViewerPermissions(ownerUserId);
 
@@ -139,16 +126,18 @@ export default function ProfileClient({
     setCropView,
     cropReady,
     setCropReady,
-    showAvatarMenu,
-    setShowAvatarMenu,
     posBump,
     fileInputRef,
-    handleAvatarClick,
     openCropper,
     closeCropper,
     handleFileChange,
     handleCropSave,
-  } = useAvatarUpload({ playerName, initialAvatarUrl, isMounted, canEdit });
+  } = useAvatarUpload({ playerName, initialAvatarUrl, isMounted });
+
+  // "Change photo" on Me comes here with ?photo, so it opens at the photo.
+  useEffect(() => {
+    if (canEdit && new URLSearchParams(window.location.search).has("photo")) document.getElementById("their-card")?.scrollIntoView({ block: "center" });
+  }, [canEdit]);
 
   // Seasons (quarters/years) this player has won. Only finished seasons
   // count; the cabinet hides itself when empty.
@@ -159,100 +148,50 @@ export default function ProfileClient({
     [games, playerName, now],
   );
 
-  // Filter sessions where this player participated and link them to history.
-  // `net` here is the *poker* net (cash-out minus buy-in). Food is settled
-  // separately via the food-payer (Toby) and never folded into "net".
-  const playerSessions = useMemo(() => {
-    return games
-      .filter((g) => g.players.some((p) => p.name.toLowerCase() === playerName.toLowerCase()))
-      .map((g) => {
+  // The nights they played. `net` here is the *poker* net (cash-out minus
+  // buy-in). Food is settled separately and never folded into "net".
+  const theirGames = useMemo(() => games.filter((g) => g.players.some((p) => p.name.toLowerCase() === playerName.toLowerCase())), [games, playerName]);
+  const playerSessions = useMemo<PlayerNight[]>(
+    () =>
+      theirGames.map((g) => {
         const me = g.players.find((p) => p.name.toLowerCase() === playerName.toLowerCase())!;
+        const net = me.cashOut - me.buyIn;
         return {
           id: g.id,
           date: g.date,
           buyIn: me.buyIn,
           cashOut: me.cashOut,
           food: me.food,
-          net: me.cashOut - me.buyIn,
+          net,
+          place: g.players.filter((p) => compareNets(p.cashOut - p.buyIn, net) > 0).length + 1,
+          of: g.players.length,
         };
-      });
-  }, [games, playerName]);
-
-  const { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn } = useMemo(() => {
-    const sessions = playerSessions;
-    const biggestWin = sessions.length > 0 ? Math.max(...sessions.map((s) => s.net)) : 0;
-    const biggestLoss = sessions.length > 0 ? Math.min(...sessions.map((s) => s.net)) : 0;
-    const totalFoodSpend = sessions.reduce((sum, s) => sum + s.food, 0);
-    const totalNet = sessions.reduce((sum, s) => sum + s.net, 0);
-    const winsCount = sessions.filter((s) => isWin(s.net)).length;
-    const winRatePct = sessions.length > 0 ? Math.round((winsCount / sessions.length) * 100) : 0;
-    const avgBuyIn = sessions.length > 0 ? sessions.reduce((sum, s) => sum + s.buyIn, 0) / sessions.length : 0;
-    return { biggestWin, biggestLoss, totalFoodSpend, totalNet, winsCount, winRatePct, avgBuyIn };
-  }, [playerSessions]);
-
-  const showWelcome = loaded && isMine && playerSessions.length === 0;
-
-  const notPlayed = loaded && playerSessions.length === 0;
-
-  const formatNet = (n: number) =>
-    formatMoney(n, { signed: true });
-
-  const { streakCount, streakWin, longestWinStreak, longestLossStreak } = useMemo(() => {
-    // Current streak, newest night first. A break-even night is neither a win
-    // nor a loss, so it breaks a streak (and a streak that starts with one
-    // doesn't exist).
-    let streakCount = 0;
-    let streakWin = true;
-    for (const s of playerSessions) {
-      const win = isWin(s.net);
-      const loss = isLoss(s.net);
-      if (!win && !loss) break;
-      if (streakCount === 0) {
-        streakWin = win;
-        streakCount = 1;
-      } else if (win === streakWin) {
-        streakCount++;
-      } else {
-        break;
-      }
-    }
-
-    let longestWinStreak = 0;
-    let longestLossStreak = 0;
-    let runWin = 0;
-    let runLoss = 0;
-    for (const s of [...playerSessions].reverse()) {
-      runWin = isWin(s.net) ? runWin + 1 : 0;
-      runLoss = isLoss(s.net) ? runLoss + 1 : 0;
-      if (runWin > longestWinStreak) longestWinStreak = runWin;
-      if (runLoss > longestLossStreak) longestLossStreak = runLoss;
-    }
-    return { streakCount, streakWin, longestWinStreak, longestLossStreak };
-  }, [playerSessions]);
-
-  // Where they sit on the Rich List, for the player card.
-  const allTimeRank = useMemo(
-    () =>
-      computeLeaderboardCategories(games)["overall-leader"]?.rows.find(
-        (r) => r.player.toLowerCase() === playerName.toLowerCase(),
-      )?.rank ?? null,
-    [games, playerName],
+      }),
+    [theirGames, playerName],
   );
+  const everything = useMemo(() => addUp(playerSessions), [playerSessions]);
 
-  // Small streak lines under the name (roadmap R3). The win streak reuses the
-  // current streak above and only shows from 2 wins in a row; the attendance
-  // streak comes from the same games and shows only when it's notable.
-  const showWinStreak = streakWin && streakCount >= 2;
+  // Which nights the figures below the card are for.
+  const spans = useMemo(() => spansOf(theirGames, now), [theirGames, now]);
+  const shownGames = useMemo(() => gamesIn(games, span, now), [games, span, now]);
+  const nights = useMemo(() => {
+    const ids = new Set(shownGames.map((g) => g.id));
+    return playerSessions.filter((s) => ids.has(s.id));
+  }, [shownGames, playerSessions]);
+  const sums = useMemo(() => addUp(nights), [nights]);
+  const runs = useMemo(() => runsOf(nights), [nights]);
+
+  const notPlayed = playerSessions.length === 0;
+  const showWelcome = isMine && notPlayed;
+
+  // Where they sit on the Rich List.
+  const richList = useMemo(() => computeLeaderboardCategories(shownGames)["overall-leader"]?.rows ?? [], [shownGames]);
+  const rank = richList.find((r) => r.player.toLowerCase() === playerName.toLowerCase())?.rank ?? null;
+
+  // Only worth saying from two wins in a row, or when they've turned up every time for a while.
+  const streak = useMemo(() => runsOf(playerSessions), [playerSessions]);
+  const showWinStreak = streak.winning && streak.now >= 2;
   const attendance = useMemo(() => attendanceStreak(games, playerName), [games, playerName]);
-
-  // The session that produced biggestWin / biggestLoss (for date stamps).
-  const { biggestWinSession, biggestLossSession, firstSession, mostRecentSession } = useMemo(() => {
-    const biggestWinSession = playerSessions.find((s) => s.net === biggestWin) ?? null;
-    const biggestLossSession = playerSessions.find((s) => s.net === biggestLoss) ?? null;
-    const firstSession = playerSessions[playerSessions.length - 1] ?? null;
-    const mostRecentSession = playerSessions[0] ?? null;
-    return { biggestWinSession, biggestLossSession, firstSession, mostRecentSession };
-  }, [playerSessions, biggestWin, biggestLoss]);
 
   // H2H comparison must use the *same* net definition on both sides — the
   // player's `session.net` is `cashOut - buyIn` (food is settled separately
@@ -281,483 +220,257 @@ export default function ProfileClient({
       .slice(0, 5);
   }, [playerSessions, games, playerName]);
 
+  // The map's keys are stored names, which don't always match a game's capitals.
+  const photoOf = (name: string) => {
+    const key = Object.keys(avatarMap).find((n) => n.toLowerCase() === name.toLowerCase());
+    return key ? avatarMap[key] : undefined;
+  };
+
+  const figure = signed(sums.totalNet);
+  const first = playerSessions[playerSessions.length - 1];
+  const latest = playerSessions[0];
+  const nightLink = (s: PlayerNight | null, show: boolean) => (s && show ? { href: `/games/history/${s.id}`, note: formatGameDate(s.date) } : {});
 
   return (
-    <main
-      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
-    >
-      <div className="max-w-7xl mx-auto flex flex-col gap-4">
-        <BackLink fallbackHref="/players" fallbackLabel="Players" />
-
-        {/* Card front. The foil border is a gradient behind the card; no
-            overflow-hidden on the card itself, so the photo menu can drop
-            outside it (the sheen has its own clipped layer). Raised above
-            the later sections so that menu paints over them. */}
-        <Reveal i={0} className="relative z-10">
-        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(232,201,143,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
-        <div className="relative rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] p-4 md:p-6">
-          {/* Holographic sheen + fine card texture */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22.5px] overflow-hidden">
-            <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(232,201,143,0.07),rgba(57,255,20,0.06),rgba(232,201,143,0.05),transparent)] blur-xl" />
-            <div className="absolute inset-0 opacity-[0.35] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
-          </div>
-          {/* Corner flourishes */}
-          <CardCorner className="top-2 left-2" />
-          <CardCorner className="top-2 right-2 rotate-90" />
-          <CardCorner className="bottom-2 right-2 rotate-180" />
-          <CardCorner className="bottom-2 left-2 -rotate-90" />
-
-          {/* Card strip: series label on the left, credentials on the right */}
-          <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black text-white/55">
-              <Spade size={11} className="text-[#7DFF62]/70" aria-hidden="true" />
-              Player card
-            </span>
-            {(isVerified || isMine) && (
-              <div className="flex items-center gap-1.5">
-                {isVerified && (
-                  <span
-                    className="inline-flex items-center gap-1 text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
-                    title="Linked to a registered account"
-                  >
-                    <BadgeCheck size={11} />
-                    Verified
-                  </span>
-                )}
-                {isMine && (
-                  <span className="inline-flex items-center text-xs font-black text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">
-                    You
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-        <HatRoom className="h-3 md:h-8" />
-        <div className="relative flex gap-3.5 md:gap-6 items-center">
-          <div
-            className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 rounded-full shrink-0 ${
-              canEdit ? "cursor-pointer" : ""
-            }`}
-            role={canEdit ? "button" : undefined}
-            tabIndex={canEdit ? 0 : -1}
-            aria-haspopup={canEdit ? "menu" : undefined}
-            aria-expanded={canEdit ? showAvatarMenu : undefined}
-            aria-label={canEdit ? (avatarUrl ? "Change or reframe profile picture" : "Upload profile picture") : `${playerName}'s profile picture`}
-            onClick={canEdit ? handleAvatarClick : undefined}
-            onKeyDown={(e) => {
-              // Keys on the menu buttons bubble up here; leave them alone.
-              if (!canEdit || e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleAvatarClick();
-              }
-            }}
-          >
+    <main className="flex-1 md:min-h-0 md:overflow-y-auto bg-[#070909] text-white">
+      <h1 className="sr-only">{playerName}</h1>
+      <div className="relative mx-auto w-full max-w-[520px] pb-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[url(/vault/wall.webp)] bg-cover bg-top brightness-[0.7] [mask-image:linear-gradient(#000_60%,transparent)]" />
+        <div className="relative">
+          <div className="flex min-h-12 items-center justify-between gap-3 px-5 pt-1">
+            <BackLink fallbackHref="/players" fallbackLabel="Players" />
             {canEdit && (
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept="image/*"
-                onChange={handleFileChange}
-                // Its programmatic click must not reach the wrapper and reopen the menu.
-                onClick={(e) => e.stopPropagation()}
-              />
+              <a href="#their-card" className={WORDS}>
+                <Brass name="fix" size={20} />
+                Edit
+              </a>
             )}
-            {/* Glowing foil ring around the portrait */}
-            <div
-              className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#7DFF62,#E8C98F,rgba(255,255,255,0.15),#E8C98F,#7DFF62)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
-                isUploading ? "animate-pulse" : canEdit ? "group-hover:shadow-[0_0_34px_rgba(57,255,20,0.5)]" : ""
-              }`}
-            >
-              <div
-                className={`w-[84px] h-[84px] md:w-32 md:h-32 rounded-full border-[3px] border-[#15171A] overflow-hidden transition-all duration-300 ${
-                  isUploading ? "opacity-70" : ""
-                }`}
-              >
-                {/* Two exact sizes, not one responsive box: PlayerAvatar renders
-                    at a literal pixel size via inline style (className can't
-                    override that), so a single instance here would mismatch
-                    this wrapper's responsive width and clip off-center. */}
-                <PlayerAvatar key={posBump} name={playerName} avatarUrl={avatarUrl} size={84} className="md:hidden" festiveHat="none" />
-                <PlayerAvatar key={`${posBump}-md`} name={playerName} avatarUrl={avatarUrl} size={128} className="hidden md:block" festiveHat="none" />
-              </div>
-            </div>
-            {/* Out here because the frame above cuts off anything past its edge. */}
-            <span className="pointer-events-none absolute inset-[6px]">
-              <NightHat gold={allTimeRank === 1} />
-            </span>
-            {allTimeRank && (
-              <span className="absolute -bottom-1 -right-1 rounded-full ring-[3px] ring-[#121a17]">
-                <RankMedal rank={allTimeRank} size={30} />
+          </div>
+
+          <PlayerCard
+            key={posBump}
+            name={playerName}
+            avatarUrl={avatarUrl}
+            line={tagline}
+            corner={
+              <span className="shrink-0 text-right leading-none">
+                <span className="block text-[13px] font-semibold text-[#C9C4B8]">{notPlayed ? "New" : "All time"}</span>
+                {!notPlayed && <span className={`mt-1 block text-[19px] font-bold ${everything.totalNet >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{signed(everything.totalNet)}</span>}
               </span>
-            )}
-            {canEdit && (
-              <div className="absolute inset-[3px] bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <Camera className="text-white mb-1" size={20} />
-                <span className="text-xs font-bold text-white">
-                  {avatarUrl ? "Edit" : "Upload"}
-                </span>
-              </div>
-            )}
-            {/* Options menu — drops BELOW the avatar so it never lands above
-                the top of the viewport. */}
-            {canEdit && showAvatarMenu && (
-              <div
-                className="absolute top-full left-0 mt-3 bg-[#070909] border border-white/15 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.6)] z-30 overflow-hidden min-w-[200px]"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  onClick={() => { setShowAvatarMenu(false); fileInputRef.current?.click(); }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-base font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left"
-                >
-                  <Camera size={15} className="text-[#7DFF62]" />
-                  {avatarUrl ? "Replace Image" : "Upload Image"}
-                </button>
-                <div className="border-t border-white/5" />
-                <button
-                  type="button"
-                  disabled={!avatarUrl}
-                  onClick={() => { setShowAvatarMenu(false); if (avatarUrl) openCropper(avatarUrl); }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-base font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left disabled:text-white/25 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                >
-                  <Crop size={15} className="text-cyan-400" /> Reposition / Crop
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none break-words">
-              {playerName}
-            </h1>
-            <PlayerTagline text={tagline} className="text-sm md:text-base" />
-            {!showWelcome && (
-              loaded ? (
-                <p className={`mt-1.5 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#7DFF62] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
-                  <span className="sr-only">Lifetime profit </span>
-                  {formatNet(totalNet)}
-                </p>
-              ) : (
-                <span className="mt-1 block h-8 w-32 rounded bg-white/10 animate-pulse" />
+            }
+            back={
+              notPlayed ? undefined : (
+                <dl>
+                  {(
+                    [
+                      ["All time", signed(everything.totalNet), everything.totalNet],
+                      ["Nights", String(playerSessions.length), 0],
+                      ["Won", String(everything.winsCount), 0],
+                      ["Win rate", `${everything.winRatePct}%`, 0],
+                      ["Best night", everything.biggestWin > 0 ? signed(everything.biggestWin) : "None yet", everything.biggestWin],
+                      ["Food bill", formatMoney(everything.totalFoodSpend), 0],
+                    ] as const
+                  ).map(([name, value, n]) => (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd className={n > 0 ? "text-[#7DFF62]" : n < 0 ? "text-[#FF6F61]" : undefined}>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )
-            )}
-            {!showWelcome && loaded && (
-              <p aria-hidden="true" className="mt-0.5 text-xs font-black text-white/50">
-                All time
-              </p>
-            )}
-          </div>
-        </div>
+            }
+          />
+          {!notPlayed && <p className="mt-1 text-center text-[14.5px] text-[#C9C4B8]">Drag to tilt it. Tap to turn it over.</p>}
+          {(isVerified || isMine) && (
+            <p className="mt-1 flex items-center justify-center gap-1.5 text-[14.5px] font-semibold">
+              {isVerified && (
+                <>
+                  <BadgeCheck size={16} className="text-[#7DFF62]" aria-hidden="true" />
+                  Verified
+                </>
+              )}
+              {isMine && <span className="text-[#E8C98F]">{isVerified && ", "}this is you</span>}
+            </p>
+          )}
 
-            {(allTimeRank || showWinStreak || attendance) && (
-              <div className="relative flex flex-wrap items-center gap-1.5 mt-3 text-xs font-black">
-                {allTimeRank && (
-                  // Gold is for the top three.
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 ${allTimeRank <= 3 ? "border-yellow-400/35 bg-yellow-400/10 text-yellow-400" : "border-white/15 bg-white/5 text-white/70"}`}>
-                    {allTimeRank <= 3 && <Crown size={12} aria-hidden="true" />}
-                    {ordinal(allTimeRank)} all time
-                  </span>
-                )}
-                {showWinStreak && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#7DFF62]/30 bg-[#7DFF62]/10 px-2.5 py-1 text-[#7DFF62]">
-                    <Flame size={12} aria-hidden="true" />
-                    {streakCount}-game win streak
-                  </span>
-                )}
-                {attendance && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-cyan-400">
-                    <CalendarCheck size={12} aria-hidden="true" className="shrink-0" />
-                    Hasn&apos;t missed a game night in {attendance.weeks} weeks
-                  </span>
-                )}
-              </div>
-            )}
-
-          <SignedInUserProvider>
-          <KeepSpace id={`profile-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-          {canEdit && (
-            <div className="relative pt-3 flex flex-wrap items-center gap-2">
-              {taglinesAvailable && <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
-                className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
-              >
-                <Camera size={14} aria-hidden="true" /> Photo
-              </button>
-              {isMine && (
-                <Link
-                  href="/account"
-                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                >
-                  <Settings size={14} aria-hidden="true" /> Settings
-                </Link>
-              )}
-              {isMine && iAmAdmin && (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-white/70 hover:text-cyan-400 transition-colors"
-                  title="Everything only a host can do"
-                >
-                  <Shield size={14} aria-hidden="true" /> Host tools
-                </Link>
-              )}
-              {!isMine && iAmAdmin && (
-                <InviteButton
-                  playerName={playerName}
-                  hasAccount={ownerUserId !== null}
-                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2.5 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/40 text-[#7DFF62] transition-colors disabled:opacity-60"
-                />
-              )}
+          {showWelcome && (
+            <div className="mt-5 px-5">
+              <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />
             </div>
           )}
-          </KeepSpace>
-          </SignedInUserProvider>
+          {notPlayed && !isMine && <NotPlayedYet name={playerName} played={points !== null} />}
 
-        {!notPlayed && (
-          <div className="relative mt-4">
-            {/* Stat-sheet divider */}
-            <div aria-hidden="true" className="flex items-center gap-2 mb-2.5">
-              <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
-              <span className="text-xs font-black text-white/50">Career stats</span>
-              <span className="h-px flex-1 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-              <StatTile
-                label="Turned up"
-                value={String(playerSessions.length)}
-                caption={`of ${games.length} night${games.length === 1 ? "" : "s"}`}
-                picture={stampsPicture(playerSessions.length)}
-                hue="blue"
-                ready={loaded}
-              />
-              <StatTile
-                label="Win rate"
-                value={`${winRatePct}%`}
-                caption={`${winsCount} of ${playerSessions.length} won`}
-                picture="aces"
-                hue="green"
-                ready={loaded}
-              />
-              <StatTile
-                label="Buy-in"
-                value={formatMoney(avgBuyIn)}
-                caption="on average"
-                picture="notes"
-                hue="cyan"
-                ready={loaded}
-              />
-              <StatTile
-                label="Food bill"
-                value={formatMoney(totalFoodSpend)}
-                caption="all nights"
-                picture="pizza"
-                hue="pink"
-                ready={loaded}
-              />
-            </div>
-          </div>
-        )}
-        </div>
-        </div>
-        </Reveal>
+          {/* Shows nothing unless they've something still to settle. */}
+          <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} aliasPairs={aliasPairs} />
 
-        {/* First-run state: the signed-in owner of an empty profile gets a
-            welcome instead of a wall of zeros and an empty chart. */}
-        {showWelcome && <WelcomeCard playerName={playerName} rsvpHref="/account#next-game" />}
-        {notPlayed && !isMine && <NotPlayedYet name={playerName} played={points !== null} />}
-        {points && <PointsRecordCard record={points} />}
+          {!notPlayed && (
+            <>
+              <div className="px-5">
+                {spans.length > 0 && <Seg label="Which nights" options={spans} value={span} onChange={setSpan} className="mt-5" />}
 
-        {/* Running balance tile — only renders for non-admin players with an
-            actual outstanding balance. Self-suppresses for the admin and
-            for genuinely-clean accounts. */}
-        <PlayerOutstandingBalance playerName={playerName} games={rawGames} settlements={settlements} aliasPairs={aliasPairs} />
+                <p className="mt-4 text-center">
+                  <span
+                    className={`block whitespace-nowrap font-bold leading-none ${sums.totalNet >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}
+                    style={{ fontSize: figure.length > 9 ? "min(50px, 13vw)" : "min(63px, 16vw)" }}
+                  >
+                    <span className="sr-only">Profit </span>
+                    {figure}
+                  </span>
+                  <span className="mt-2 block text-[14.5px] text-[#C9C4B8]">
+                    {rank ? `${ordinal(rank)} of ${richList.length}, over` : "Over"} {nights.length} {nights.length === 1 ? "night" : "nights"}
+                  </span>
+                </p>
+                {(showWinStreak || attendance) && (
+                  <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[14.5px] font-semibold">
+                    {showWinStreak && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Flame size={18} aria-hidden="true" />
+                        {streak.now} wins in a row
+                      </span>
+                    )}
+                    {attendance && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarCheck size={18} aria-hidden="true" className="shrink-0" />
+                        Hasn&apos;t missed a game night in {attendance.weeks} weeks
+                      </span>
+                    )}
+                  </div>
+                )}
 
-        {loaded && playerSessions.length > 0 && (
-          <Reveal i={1}>
-            <NightBars nights={[...playerSessions].reverse()} />
-          </Reveal>
-        )}
+                <section aria-label="How it's gone" className="mt-6">
+                  <Heading>How it&apos;s gone</Heading>
+                  <NightChart key={span} nights={[...nights].reverse()} />
+                </section>
 
-        {/* Achievements grid — always renders so locked badges encourage
-            new accounts to keep playing. */}
-        {playerSessions.length > 0 && (
-          <Reveal i={2}>
-            <AchievementsGrid playerName={playerName} games={games} now={now} avatarMap={avatarMap} />
-          </Reveal>
-        )}
-
-        <TrophyCabinet trophies={trophies} />
-
-        {/* Personal Bests — derived from playerSessions. Self-suppresses
-            for accounts with no history so a brand-new signup doesn't see
-            a wall of "—". Laid out as engraved plaques; the biggest win is
-            the gold one. */}
-        {playerSessions.length > 0 && (
-          <Reveal i={3}>
-            <PersonalBests
-              biggestWin={biggestWin}
-              biggestWinSession={biggestWinSession}
-              biggestLoss={biggestLoss}
-              biggestLossSession={biggestLossSession}
-              longestWinStreak={longestWinStreak}
-              longestLossStreak={longestLossStreak}
-              firstSession={firstSession}
-              mostRecentSession={mostRecentSession}
-              formatNet={formatNet}
-            />
-          </Reveal>
-        )}
-
-        {/* Recent Sessions — collapsible, links to history. Each night is a
-            ticket stub: the date on a torn-off stub, the money on the body. */}
-        {!notPlayed && (
-        <Reveal i={4}>
-        <CollapsibleSection
-          title="Recent nights"
-          icon={<Calendar className="text-[#7DFF62]" size={18} />}
-          rightSlot={
-            <Link
-              href="/games"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-sm font-bold text-white/60 hover:text-[#7DFF62] transition-colors"
-            >
-              <span className="hidden sm:inline">View </span>All →
-            </Link>
-          }
-          collapseUnderHeight={900}
-        >
-            <ul className="flex flex-col gap-2">
-              {playerSessions.map((s) => {
-                const positive = s.net >= 0;
-                const [day, month, year] = s.date.split(" ");
-                return (
-                  <li key={s.id}>
-                    <Link
-                      href={`/games/history/${s.id}`}
-                      className={`group relative flex items-stretch rounded-xl border border-white/10 bg-[linear-gradient(100deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 ${
-                        positive
-                          ? "hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
-                          : "hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.18)]"
-                      }`}
-                    >
-                      {/* Stub: the date */}
-                      <div className="flex w-14 md:w-16 shrink-0 flex-col items-center justify-center rounded-l-xl bg-black/25 py-2">
-                        {day && month ? (
+                <section aria-label="Recent nights" className="mt-7">
+                  <Heading more={{ href: "/games", label: "Everybody's nights" }}>Recent nights</Heading>
+                  {nights.slice(0, allNights ? undefined : RECENT).map((s) => (
+                    <Link key={s.id} href={`/games/history/${s.id}`} className={ROW}>
+                      <span className="w-8 shrink-0 text-[15px] font-semibold text-[#C9C4B8]">{ordinal(s.place)}</span>
+                      <RowWords
+                        title={formatGameDate(s.date, { weekday: true })}
+                        detail={
                           <>
-                            <span className="text-xs font-black text-white/60">{month}</span>
-                            <span className="text-xl leading-none font-black tabular-nums text-white my-0.5">{day}</span>
-                            <span className="text-xs font-bold tracking-wide text-white/50 tabular-nums">{year}</span>
+                            <span className="whitespace-nowrap">{short(s.buyIn)} in,</span> <span className="whitespace-nowrap">{short(s.cashOut)} out,</span>{" "}
+                            <span className="whitespace-nowrap">{short(s.food)} food</span>
                           </>
-                        ) : (
-                          <span className="px-1 text-center text-xs font-bold leading-tight text-white/70">{s.date}</span>
-                        )}
-                      </div>
-                      {/* Perforation with punched notches */}
-                      <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
-                        <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#15171A] border-b border-white/10" />
-                        <span className="absolute -bottom-[6px] -left-[5px] h-[10px] w-[11px] rounded-t-full bg-[#15171A] border-t border-white/10" />
-                      </div>
-                      {/* Body: the money */}
-                      <div className="flex flex-1 min-w-0 items-center gap-2 px-3 py-2.5">
-                        <div className="flex-1 min-w-0">
-                          <p className="sr-only">{s.date}</p>
-                          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs md:text-sm tabular-nums">
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-xs font-black text-white/50">In</span>
-                              <span className="font-bold text-white/75">{formatMoney(s.buyIn)}</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <span className="text-xs font-black text-white/50">Out</span>
-                              <span className="font-bold text-white/75">{formatMoney(s.cashOut)}</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                              <Pizza size={11} className="text-pink-400/60" aria-hidden="true" /><span className="sr-only">Food</span>
-                              <span className="font-bold text-white/75">{formatMoney(s.food)}</span>
-                            </span>
-                          </div>
-                        </div>
-                        <div className="shrink-0 flex items-center gap-1">
-                          <span
-                            className={`text-base md:text-lg font-black tabular-nums ${
-                              positive ? "text-[#7DFF62]" : "text-red-400"
-                            }`}
-                          >
-                            {formatMoney(s.net, { signed: true })}
-                          </span>
-                          <ChevronRight
-                            size={14}
-                            className="text-white/20 group-hover:text-[#7DFF62] transition-colors"
-                          />
-                        </div>
-                      </div>
+                        }
+                      />
+                      <span className={`shrink-0 text-[17px] font-bold ${s.net >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{signed(s.net)}</span>
+                      <ChevronRight size={16} aria-hidden="true" className="-ml-2 shrink-0 text-[#C9C4B8]" />
                     </Link>
-                  </li>
-                );
-              })}
-            </ul>
-        </CollapsibleSection>
-        </Reveal>
-        )}
-        {/* Rivals — best opponent / nemesis, links to /rivals */}
-        {playerSessions.length > 0 && (
-          <Reveal i={5}>
-            <ProfileRivals playerName={playerName} games={games} avatarMap={avatarMap} isMine={isMine} />
-          </Reveal>
-        )}
+                  ))}
+                  {nights.length > RECENT && (
+                    <button type="button" aria-expanded={allNights} onClick={() => setAllNights((v) => !v)} className={WORDS}>
+                      {allNights ? "Show fewer" : `Show all ${nights.length}`}
+                    </button>
+                  )}
+                </section>
 
-        {/* Head-to-Head — a fight card per opponent */}
-        {h2hEntries.length > 0 && (
-          <Reveal i={6}>
-          <CollapsibleSection
-            title="Head-to-Head"
-            icon={<Swords className="text-cyan-400" size={18} />}
-            collapseUnderHeight={900}
-          >
-            <HeadToHeadList entries={h2hEntries} playerName={playerName} isMine={isMine} />
-          </CollapsibleSection>
-          </Reveal>
-        )}
+                <section aria-label="The numbers" className="mt-7">
+                  <Heading>The numbers</Heading>
+                  <Facts
+                    facts={[
+                      { name: "Turned up", value: `${nights.length} of ${shownGames.length}` },
+                      { name: "Win rate", value: `${sums.winRatePct}%`, note: `Won ${sums.winsCount} of ${nights.length}` },
+                      { name: "Best night", value: sums.biggestWin > 0 ? signed(sums.biggestWin) : "None yet", tone: tone(sums.biggestWin), ...nightLink(sums.biggestWinNight, sums.biggestWin > 0) },
+                      { name: "Worst night", value: sums.biggestLoss < 0 ? signed(sums.biggestLoss) : "None yet", tone: tone(Math.min(0, sums.biggestLoss)), ...nightLink(sums.biggestLossNight, sums.biggestLoss < 0) },
+                      { name: "Buy-in", value: formatMoney(sums.avgBuyIn), note: "On average" },
+                      { name: "Food bill", value: formatMoney(sums.totalFoodSpend), note: "All nights" },
+                    ]}
+                  />
+                </section>
+
+                <section aria-label="Runs" className="mt-7">
+                  <Heading>Runs</Heading>
+                  <Facts
+                    facts={[
+                      { name: "Right now", value: runs.now ? `${runs.now} ${runs.winning ? "won" : "lost"}` : "Level", tone: runs.now ? (runs.winning ? "up" : "down") : undefined },
+                      { name: "Best run", value: inARow(runs.longestWin), note: "Nights won" },
+                      { name: "Worst run", value: inARow(runs.longestLoss), note: "Nights lost" },
+                    ]}
+                  />
+                </section>
+              </div>
+
+              <div className="mt-7">
+                <AchievementsGrid playerName={playerName} games={games} now={now} avatarMap={avatarMap} />
+              </div>
+              <TrophyCabinet trophies={trophies} />
+
+              <section aria-label="Against the others" className="mt-7 px-5">
+                <Heading more={{ href: rivalsHref(playerName), label: "Compare" }}>Against the others</Heading>
+                <p className="mb-2 text-[14.5px] text-[#C9C4B8]">{isMine ? "Your profit on the nights you both played." : `${playerName}'s profit on the nights they both played.`}</p>
+                <ProfileRivals playerName={playerName} games={games} photoOf={photoOf} isMine={isMine} />
+                {h2hEntries.length > 0 && (
+                  <>
+                    <h3 className="mt-6 text-[17px] font-bold">Head to head</h3>
+                    <p className="mb-2 text-[14.5px] text-[#C9C4B8]">How far ahead or behind {isMine ? "you are" : `${playerName} is`}, all added up.</p>
+                    <HeadToHeadList entries={h2hEntries} photoOf={photoOf} />
+                  </>
+                )}
+              </section>
+            </>
+          )}
+
+          {(points || !notPlayed) && (
+            <section aria-label="Firsts and points" className="mt-7 px-5">
+              <Heading>{notPlayed ? "Points" : "Firsts and points"}</Heading>
+              {!notPlayed && (
+                <Facts
+                  facts={[
+                    { name: "First night", value: formatGameDate(first.date) },
+                    { name: "Latest", value: formatGameDate(latest.date) },
+                  ]}
+                />
+              )}
+              {points && <PointsRecordCard record={points} />}
+            </section>
+          )}
+
+          {canEdit && (
+            <section id="their-card" aria-label={isMine ? "Your card" : "Host tools"} className="mt-7 scroll-mt-28 px-5">
+              <Heading>{isMine ? "Your card" : "Host tools"}</Heading>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+              <button type="button" disabled={isUploading} onClick={() => fileInputRef.current?.click()} className={ROW}>
+                <Brass name="camera" size={27} />
+                <RowWords title={avatarUrl ? "Change the photo" : "Add a photo"} />
+              </button>
+              {avatarUrl && (
+                <button type="button" disabled={isUploading} onClick={() => openCropper(avatarUrl)} className={ROW}>
+                  <Brass name="picture" size={27} />
+                  <RowWords title="Move or crop the photo" />
+                </button>
+              )}
+              {taglinesAvailable && <PlayerTaglineEditor playerName={playerName} tagline={tagline} onSaved={setTagline} />}
+              {isMine && <Row icon="gear" title="Settings" href="/account" />}
+              {isMine && iAmAdmin && <Row icon="host" title="Host tools" detail="Everything only a host can do" href="/admin" />}
+              {!isMine && iAmAdmin && <InviteButton playerName={playerName} hasAccount={ownerUserId !== null} />}
+            </section>
+          )}
+        </div>
       </div>
 
-      {/* Crop dialog. The stage is capped to the viewport so it never
-          overflows on a 375px phone. */}
+      {/* The photo is capped to the screen, so it always fits. */}
       {cropSrc && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Crop profile picture"
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-          onClick={() => { if (!isUploading) closeCropper(); }}
+          aria-label="Frame the photo"
+          className={VEIL}
+          onClick={() => {
+            if (!isUploading) closeCropper();
+          }}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="rounded-3xl p-[1.5px] w-full max-w-[min(92vw,22rem)] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_45%,rgba(255,255,255,0.08)_70%,rgba(232,201,143,0.45))] shadow-[0_0_40px_rgba(57,255,20,0.15)]"
-          >
-          <div className="bg-[linear-gradient(160deg,#141d19,#070909_60%)] rounded-[22.5px] p-4 sm:p-6 max-h-[92dvh] overflow-y-auto relative">
-            <button
-              onClick={closeCropper}
-              disabled={isUploading}
-              className="absolute top-2 right-2 inline-flex items-center justify-center w-11 h-11 text-white/60 hover:text-white disabled:opacity-40"
-              aria-label="Cancel and close crop dialog"
-            >
-              <X size={20} />
+          <div onClick={(e) => e.stopPropagation()} className={`${SHEET} max-h-[92dvh]`}>
+            <button onClick={closeCropper} disabled={isUploading} className="absolute right-3 top-3 grid size-11 place-items-center text-[#C9C4B8] hover:text-white disabled:opacity-40" aria-label="Cancel">
+              <X size={22} aria-hidden="true" />
             </button>
-            <p className="inline-flex items-center gap-1.5 text-xs font-black text-white/55 mb-1">
-              <Spade size={10} className="text-[#7DFF62]/70" aria-hidden="true" /> Card portrait
-            </p>
-            <h3 className="text-xl font-black tracking-tight mb-1 pr-10">
-              Crop your picture
-            </h3>
-            <p className="text-sm text-white/60 mb-4">
-              Line your face up inside the circle. That&apos;s exactly what everyone will see.
-            </p>
+            <h2 className="pr-12 text-[22px] font-bold leading-tight">Frame the photo</h2>
+            <p className="mb-4 mt-1 text-[15px] text-[#C9C4B8]">Line your face up inside the circle. That&apos;s exactly what everyone will see.</p>
             <AvatarCropper
               src={cropSrc}
-              size={Math.min(240, typeof window !== "undefined" ? window.innerWidth - 96 : 240)}
+              size={Math.min(240, window.innerWidth - 96)}
               view={cropView}
               onViewChange={setCropView}
               onLoadState={(ok) => {
@@ -765,50 +478,17 @@ export default function ProfileClient({
                 if (!ok) toast.error("Couldn't open that picture. Try a different one.");
               }}
             />
-            <div className="grid grid-cols-2 gap-3 mt-5">
-              <button
-                type="button"
-                onClick={closeCropper}
-                disabled={isUploading}
-                className="px-3 py-3 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition-colors disabled:opacity-40"
-              >
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button type="button" onClick={closeCropper} disabled={isUploading} className={PLAIN}>
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={handleCropSave}
-                disabled={isUploading || !cropReady}
-                className="px-3 py-3 rounded-xl text-sm font-black bg-[#7DFF62] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
-              >
-                {isUploading ? <span className="animate-pulse">Saving…</span> : "Save"}
+              <button type="button" onClick={handleCropSave} disabled={isUploading || !cropReady} className={GO}>
+                {isUploading ? "Saving…" : "Save"}
               </button>
             </div>
-          </div>
           </div>
         </div>
       )}
     </main>
   );
 }
-
-/** Staggered entrance for each section of the card's stat sheet. Pure CSS
- *  (the site's `rise-in`), so the server-rendered numbers are visible before
- *  the page hydrates; reduced-motion users get no animation (globals.css). */
-function Reveal({ i, className = "", children }: { i: number; className?: string; children: ReactNode }) {
-  return (
-    <div className={`rise-in ${className}`} style={{ "--rise-delay": `${i * 70}ms` } as CSSProperties}>
-      {children}
-    </div>
-  );
-}
-
-/** An L-shaped foil bracket for a corner of the player card. */
-function CardCorner({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#7DFF62]/45 ${className}`}
-    />
-  );
-}
-

@@ -1,44 +1,39 @@
 "use client";
 
+// Every night the group has played, added up. The games come with the page from
+// the shared server cache, so the numbers are in the HTML and the phone makes no
+// database calls for them.
+
+import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
-import dynamic from "next/dynamic";
-import {
-  ChevronRight,
-  Users,
-} from "@/components/icons";
-import PageTitle from "@/components/PageTitle";
-import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
-import { type HistoricalGame } from "@/lib/historical-games";
-import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
-import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
-import { formatCurrency, formatGameDate, parseGameDate, parseDurationMinutes } from "@/lib/format";
-import StatTile from "@/components/StatTile";
-import PotBucket from "@/components/icons/PotBucket";
+import { ChevronRight } from "@/components/icons";
 import BackLink from "@/components/BackLink";
-import { withGuests } from "@/lib/guests";
-import { seatsPicture } from "@/lib/pictures";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import Facts from "@/components/vault/Facts";
+import { Heading, ROW, RowWords } from "@/components/vault/Row";
+import Seg from "@/components/vault/Seg";
+import { formatCurrency, formatGameDate, parseDurationMinutes, parseGameDate } from "@/lib/format";
+import { compareGamesNewestFirst, setGameStoreCache } from "@/lib/game-store";
+import { rankTable, withGuests } from "@/lib/guests";
+import { type HistoricalGame } from "@/lib/historical-games";
+import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
+import { profileSlug } from "@/lib/registered-players";
+import { averageDuration } from "@/lib/session-habits";
+import { gamesIn, spansOf, type Span } from "@/lib/spans";
+import NightStacks, { type ShelfNight } from "./NightStacks";
 
-// Loaded after the page, so the chart library isn't in the way of the numbers.
-// The placeholder is what the chart's own box shows before it's measured.
-const PotChart = dynamic(() => import("./PotChart"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-[260px] w-full flex items-center justify-center text-sm font-bold text-cyan-300/50">
-      Counting the till…
-    </div>
-  ),
-});
-
-// Rendered by the server page (./page.tsx) with the games from the shared
-// server cache, so the numbers are in the HTML and the phone makes no
-// Supabase calls for them.
 export default function StatsClient({
   initialGames,
   aliasPairs,
+  avatarMap,
+  today,
 }: {
   initialGames: HistoricalGame[];
   /** Admin name merges as [alias, canonical] pairs. */
   aliasPairs: [string, string][];
+  avatarMap: Record<string, string>;
+  /** When the page was made, so "3 months" means the same there and here. */
+  today: number;
 }) {
   // Stats use the games with name merges applied; the cache below keeps the
   // names as written on the night because money screens read it.
@@ -46,9 +41,6 @@ export default function StatsClient({
     () => applyAliasesToGames(initialGames, aliasMapFromPairs(aliasPairs)),
     [initialGames, aliasPairs],
   );
-  // Data always arrives with the page now; kept so the skeleton branch below
-  // stays available if that ever changes.
-  const loaded = true;
 
   // Warm the browser-side games cache so pages that still read it open
   // instantly.
@@ -56,13 +48,16 @@ export default function StatsClient({
     setGameStoreCache(initialGames);
   }, [initialGames]);
 
+  const [span, setSpan] = useState<Span>("all");
+  const spans = useMemo(() => spansOf(gamesList, new Date(today)), [gamesList, today]);
+
   // Oldest → newest by real date. (Sorting by id was wrong: DB ids are
   // random, which put "30 May 2026" before Dec 2020.)
   const games = useMemo(
-    () => [...gamesList].sort(compareGamesNewestFirst).reverse(),
-    [gamesList],
+    () => [...gamesIn(gamesList, span, new Date(today))].sort(compareGamesNewestFirst).reverse(),
+    [gamesList, span, today],
   );
-  const sessionCount = useMemo(() => games.length, [games]);
+  const sessionCount = games.length;
   const totalVolume = useMemo(() => games.reduce((sum, g) => sum + g.totalPot, 0), [games]);
   const totalBuyIns = useMemo(() => games.reduce(
     (sum, g) => sum + g.players.reduce((s, p) => s + p.buyIn, 0),
@@ -72,14 +67,10 @@ export default function StatsClient({
     (sum, g) => sum + g.players.reduce((s, p) => s + p.food, 0),
     0,
   ), [games]);
-  const avgPot = useMemo(() => sessionCount > 0 ? totalVolume / sessionCount : 0, [totalVolume, sessionCount]);
-  const avgPlayers = useMemo(
-    () => sessionCount > 0
-      ? games.reduce((sum, g) => sum + g.players.length, 0) / sessionCount
-      : 0,
-    [games, sessionCount],
-  );
-  
+  const avgPot = sessionCount > 0 ? totalVolume / sessionCount : 0;
+  const avgPlayers = sessionCount > 0 ? games.reduce((sum, g) => sum + g.players.length, 0) / sessionCount : 0;
+  const usualNight = useMemo(() => averageDuration(games), [games]);
+
   const biggestGame = useMemo(() => games.reduce(
     (best, g) => (g.totalPot > (best?.totalPot ?? 0) ? g : best),
     games[0] || null,
@@ -90,8 +81,6 @@ export default function StatsClient({
     games[0] || null,
   ), [games]);
 
-  // Hall of records (F9): longest game, by parsed duration — games with an
-  // unparseable duration label are skipped rather than wrongly sorting as 0.
   const longestGame = useMemo(() => {
     let best: HistoricalGame | null = null;
     let bestMins = -1;
@@ -105,8 +94,12 @@ export default function StatsClient({
     return best ? { game: best, minutes: bestMins } : null;
   }, [games]);
 
-  // Hall of records: biggest single-night win — the best (cashOut - buyIn)
-  // by any one player in any one session, not a lifetime total.
+  // The most people round one table, guests and all.
+  const biggestTable = useMemo(
+    () => games.reduce((best, g) => (withGuests(g).players.length > withGuests(best).players.length ? g : best), games[0]),
+    [games],
+  );
+
   const biggestSingleWin = useMemo(() => {
     let bestPlayer: string | null = null;
     let bestGame: HistoricalGame | null = null;
@@ -124,7 +117,6 @@ export default function StatsClient({
     return bestGame && bestPlayer ? { game: bestGame, player: bestPlayer, net: bestNet } : null;
   }, [games]);
 
-  // Volume per player (sum of buy-ins across every session they joined).
   const playerVolume = useMemo(() => {
     const playerVolumeMap: Record<string, number> = {};
     games.forEach((g) =>
@@ -137,328 +129,148 @@ export default function StatsClient({
       .sort((a, b) => b.buyIn - a.buyIn);
   }, [games]);
 
-  // Per-session bar chart data (chronological). Axis labels are one short
-  // format ("1 May"); when sessions span more than one year a small "'26"
-  // line sits under each label so same-month sessions stay distinguishable.
-  const { chartData, chartMeta, multiYear } = useMemo(() => {
-    const rows = games.map((g) => {
-      const parsed = parseGameDate(g.date);
-      return {
-        id: g.id,
-        pot: g.totalPot,
-        short: formatGameDate(g.date, { year: false }),
-        // Same date split in two, for the stacked axis label ("31" / "Dec").
-        dayLabel: parsed ? String(parsed.day) : "",
-        monthLabel: parsed ? parsed.monthShort : "",
-        year: parsed ? `’${String(parsed.year).slice(-2)}` : "",
-        full: formatGameDate(g.date),
-        yearNum: parsed?.year ?? null,
-      };
-    });
-    const years = new Set(rows.map((r) => r.yearNum).filter((y) => y !== null));
-    return {
-      chartData: rows,
-      chartMeta: new Map(rows.map((r) => [r.id, r])),
-      multiYear: years.size > 1,
-    };
+  const shelf = useMemo<ShelfNight[]>(
+    () =>
+      games.map((g) => {
+        const table = rankTable(g);
+        return {
+          id: g.id,
+          date: g.date,
+          pot: g.totalPot,
+          played: table.length,
+          minutes: parseDurationMinutes(g.duration),
+          winner: table[0]?.name ?? "",
+          won: Math.max(0, table[0]?.net ?? 0),
+        };
+      }),
+    [games],
+  );
+
+  // Which days of the week, and whose place, most often first.
+  const habits = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const g of games) {
+      const on = parseGameDate(g.date);
+      const day = on && new Date(Date.UTC(on.year, on.month - 1, on.day)).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+      for (const what of [day && `${day}s`, g.location?.trim() && `At ${g.location.trim()}`]) if (what) count.set(what, (count.get(what) ?? 0) + 1);
+    }
+    return [...count].sort((a, b) => Number(a[0].startsWith("At ")) - Number(b[0].startsWith("At ")) || b[1] - a[1]);
   }, [games]);
 
-  const headline = useMemo(() => [
-    {
-      label: "Total pot",
-      value: formatCurrency(totalVolume),
-      caption: `across ${sessionCount} night${sessionCount === 1 ? "" : "s"}`,
-      picture: "safe" as const,
-      hue: "cyan" as const,
-    },
-    {
-      label: "Average pot",
-      value: formatCurrency(avgPot),
-      caption: "per night",
-      picture: "heap" as const,
-      hue: "cyan" as const,
-    },
-    {
-      // Replaces "Total Buy-ins", which always equalled Total Volume.
-      label: "Seats filled",
-      value: avgPlayers.toFixed(1),
-      caption: "on average",
-      picture: seatsPicture(avgPlayers),
-      hue: "violet" as const,
-    },
-    {
-      label: "Food bill",
-      value: formatCurrency(totalFood),
-      caption: sessionCount > 0 ? `${formatCurrency(totalFood / sessionCount)} a night` : "none yet",
-      picture: "pizza" as const,
-      hue: "pink" as const,
-    },
-  ], [totalVolume, avgPot, avgPlayers, totalFood, sessionCount]);
+  // The map's keys are stored names, which don't always match a game's capitals.
+  const photos = useMemo(() => new Map(Object.entries(avatarMap).map(([n, url]) => [n.toLowerCase(), url])), [avatarMap]);
+  const photoOf = (name: string) => photos.get(name.toLowerCase());
+
+  const record = (title: string, game: HistoricalGame, value: string, detail: string, who = rankTable(game)[0]?.name ?? "") => (
+    <Link key={title} href={`/games/history/${game.id}`} className={ROW}>
+      <PlayerAvatar name={who} avatarUrl={photoOf(who)} size={46} className="rounded-full" />
+      <RowWords title={title} detail={detail} />
+      <span className="shrink-0 whitespace-nowrap text-[17px] font-bold">{value}</span>
+      <ChevronRight size={16} aria-hidden="true" className="-ml-2 shrink-0 text-[#C9C4B8]" />
+    </Link>
+  );
+  const on = (g: HistoricalGame) => formatGameDate(g.date);
+  const table = (g: HistoricalGame) => `${withGuests(g).players.length} players`;
 
   return (
-    // CSS entrance (`rise-in`) so it plays before the JavaScript loads.
-    <main
-      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(ellipse_at_top,_rgba(232,201,143,0.07)_0%,_rgba(57,255,20,0.03)_35%,_rgba(7,9,9,1)_65%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
-    >
-      <div className="max-w-7xl mx-auto flex flex-col gap-4">
-        <BackLink fallbackHref="/" fallbackLabel="Home" />
-
-        <header>
-          <PageTitle
-            picture="top-stats"
-            eyebrow="Follow the money"
-            title="Stats"
-            subtitle={`How much money has changed hands over ${sessionCount} night${sessionCount === 1 ? "" : "s"}.`}
-          />
-        </header>
-
-        {!loaded ? (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="bg-cyan-400/[0.04] border border-cyan-400/15 rounded-2xl h-[88px] animate-pulse" />
-              ))}
-            </div>
-            <div className="bg-cyan-400/[0.04] border border-cyan-400/15 rounded-2xl h-[320px] animate-pulse" />
-            <div className="grid grid-cols-2 gap-2 md:gap-3">
-              <div className="bg-cyan-400/[0.04] border border-cyan-400/15 rounded-2xl h-[104px] animate-pulse" />
-              <div className="bg-cyan-400/[0.04] border border-cyan-400/15 rounded-2xl h-[104px] animate-pulse" />
-            </div>
-            <div className="bg-cyan-400/[0.04] border border-cyan-400/15 rounded-2xl h-[240px] animate-pulse" />
-          </div>
-        ) : (
-          <>
-        {/* Headline metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-          {headline.map((m) => (
-            <StatTile key={m.label} label={m.label} value={m.value} caption={m.caption} picture={m.picture} hue={m.hue} />
-          ))}
+    <main className="flex-1 bg-[#070909] text-white md:min-h-0 md:overflow-y-auto">
+      <div className="mx-auto w-full max-w-[520px] pb-8">
+        <div className="px-5 pt-1">
+          <BackLink fallbackHref="/" fallbackLabel="Home" />
+          <h1 className="text-[26px] font-bold leading-tight">Stats</h1>
+          <p className="mb-3 mt-0.5 text-[15px] text-[#C9C4B8] text-balance">
+            How much money has changed hands over {sessionCount} night{sessionCount === 1 ? "" : "s"}.
+          </p>
         </div>
 
-        {/* Pot per session bar chart — the "till roll" */}
-        <section
-          aria-label="Pot size per night"
-          className={`${LEDGER_CARD} rise-in p-4 md:p-5`}
-          style={{ "--rise-delay": "80ms" } as CSSProperties}
-        >
-          <LedgerSheen />
-          <div className="relative flex items-end justify-between mb-3 gap-3">
-            <LedgerHeading
-              title="Every pot so far"
-              icon={<PotBucket size={15} className="text-cyan-300" aria-hidden="true" />}
-              subtitle={
-                <>
-                  <span className="pointer-coarse:hidden">Click</span>
-                  <span className="hidden pointer-coarse:inline">Tap</span>
-                  {" "}a stack to open that night.
-                </>
-              }
-            />
-            <Link
-              href="/games"
-              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold text-white/70 hover:text-[#7DFF62] hover:border-[#7DFF62]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
-            >
-              All nights
-              <ChevronRight size={12} aria-hidden="true" />
-            </Link>
-          </div>
-          {/* Concise screen-reader stand-in for the bar shapes a sighted user
-              scans at a glance (the `aria-label` on the <section> above only
-              names the region, it doesn't describe the data). */}
-          <p className="sr-only">
-            {`Bar chart of the pot size for each of ${sessionCount} night${sessionCount === 1 ? "" : "s"}, oldest to newest, from ${formatCurrency(smallestGame.totalPot)} to ${formatCurrency(biggestGame.totalPot)}, averaging ${formatCurrency(avgPot)} per night.`}
-          </p>
-          {/* Fits the card width (oldest → newest). Only when there are too
-              many sessions for ~22px bars does it scroll, and then it shows
-              an edge fade plus a "Swipe →" pill until the end is reached. */}
-          <PotChart data={chartData} meta={chartMeta} multiYear={multiYear} biggestId={biggestGame?.id} />
-          {/* Legend: what the two chip colours mean */}
-          <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-white/70">
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.7)]" />
-              One night&apos;s pot
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.7)]" />
-              Biggest ever
-            </span>
-          </div>
-        </section>
+        <NightStacks key={span} nights={shelf} photoOf={photoOf} />
 
-        <section aria-label="Record nights" className="rise-in" style={{ "--rise-delay": "140ms" } as CSSProperties}>
-          <h2 className="mb-2 mt-1 text-lg md:text-xl font-black tracking-tight leading-tight">Record nights</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-            {biggestSingleWin && biggestSingleWin.net > 0 && (
-              <StatTile
-                label="Best night"
-                value={formatCurrency(biggestSingleWin.net, true)}
-                caption={`${biggestSingleWin.player}, ${formatGameDate(biggestSingleWin.game.date)}`}
-                picture="horseshoe"
-                hue="green"
-                href={`/games/history/${biggestSingleWin.game.id}`}
-              />
-            )}
-            {longestGame && (
-              <StatTile
-                label="Longest night"
-                value={longestGame.game.duration}
-                caption={formatGameDate(longestGame.game.date)}
-                picture="hourglass"
-                hue="blue"
-                href={`/games/history/${longestGame.game.id}`}
-              />
-            )}
-            <StatTile
-              label="Biggest pot"
-              value={formatCurrency(biggestGame.totalPot)}
-              caption={`${formatGameDate(biggestGame.date)}, ${withGuests(biggestGame).players.length} players`}
-              picture="summit"
-              hue="orange"
-              href={`/games/history/${biggestGame.id}`}
-            />
-            <StatTile
-              label="Smallest pot"
-              value={formatCurrency(smallestGame.totalPot)}
-              caption={`${formatGameDate(smallestGame.date)}, ${withGuests(smallestGame).players.length} players`}
-              picture="moth"
-              hue="slate"
-              href={`/games/history/${smallestGame.id}`}
-            />
-          </div>
-        </section>
+        <div className="px-5">
+          {spans.length > 0 && <Seg label="Which nights" options={spans} value={span} onChange={setSpan} className="mt-4" />}
 
-        {/* Volume per player, as a ruled ledger with a double-underlined total */}
-        <section
-          aria-label="Who's put the most in"
-          className={`${LEDGER_CARD} rise-in`}
-          style={{ "--rise-delay": "200ms" } as CSSProperties}
-        >
-          <LedgerSheen />
-          <div className="relative flex items-end justify-between gap-3 px-4 md:px-5 pt-4 md:pt-5 pb-3">
-            <LedgerHeading
-              title="Who's put the most in"
-              icon={<Users size={15} className="text-yellow-400" aria-hidden="true" />}
-              subtitle="Every buy-in and rebuy, added up."
+          <section aria-label="Altogether" className="mt-6">
+            <Heading more={{ href: "/games", label: "All nights" }}>Altogether</Heading>
+            <Facts
+              facts={[
+                { name: "Game nights", value: sessionCount },
+                { name: "All pots", value: formatCurrency(totalVolume) },
+                { name: "Average pot", value: formatCurrency(avgPot) },
+                { name: "Seats filled", value: avgPlayers.toFixed(1), note: "On average" },
+                { name: "Food bill", value: formatCurrency(totalFood), note: `${formatCurrency(totalFood / sessionCount)} a night` },
+                ...(usualNight ? [{ name: "Usual night", value: usualNight, note: "On average" }] : []),
+              ]}
             />
-          </div>
-          {/* Column headings */}
-          <div
-            aria-hidden
-            className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-1.5 border-y border-cyan-400/15 bg-cyan-400/[0.04] text-sm font-bold text-cyan-200/50"
-          >
-            <span>#</span>
-            <span>Player</span>
-            <span className="text-right">Buy-ins</span>
-            <span className="text-right">Share</span>
-          </div>
-          <ul className="relative divide-y divide-white/[0.06]">
-            {playerVolume.map((p, i) => {
-              const pct =
-                totalBuyIns > 0 ? Math.round((p.buyIn / totalBuyIns) * 100) : 0;
-              const top = i === 0;
-              return (
-                <li
-                  key={p.name}
-                  className="rise-in odd:bg-white/[0.015]"
-                  style={{ "--rise-delay": `${240 + Math.min(i, 12) * 35}ms` } as CSSProperties}
-                >
-                  <Link
-                    href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-3 hover:bg-cyan-400/[0.05] transition-colors min-h-[56px] group"
-                  >
-                    <span
-                      className={`font-mono text-xs font-bold tabular-nums ${
-                        top ? "text-[#7DFF62] [text-shadow:0_0_8px_rgba(57,255,20,0.6)]" : "text-white/50"
-                      }`}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#7DFF62] transition-colors">
-                        <span className="truncate">{p.name}</span>
-                        {top ? (
-                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#7DFF62]/40 bg-[#7DFF62]/10 px-1.5 py-px text-xs font-bold text-[#7DFF62]">
-                            High roller
-                          </span>
-                        ) : null}
-                      </p>
-                      {/* Bar on a ruled track (a tick every 10%) */}
-                      <div className="relative mt-1.5 h-2 rounded-full bg-white/[0.05] overflow-hidden">
-                        <div
-                          aria-hidden
-                          className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),rgba(255,255,255,0.08)_calc(10%-1px),rgba(255,255,255,0.08)_10%)]"
-                        />
-                        <div
-                          className="relative h-full rounded-full bg-gradient-to-r from-[#7DFF62] to-cyan-400 shadow-[0_0_10px_rgba(232,201,143,0.5)]"
-                          style={{ width: `${Math.min(100, Math.max(4, pct))}%` }}
-                        />
-                      </div>
-                    </div>
-                    <span className="font-black text-sm md:text-base text-cyan-300 tabular-nums text-right">
-                      {formatCurrency(p.buyIn)}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-white/60 tabular-nums text-right">
-                      {pct}%
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {/* Ledger total, accountant-style double underline */}
-          <div className="relative grid grid-cols-[1.5rem_1fr_4.75rem_2.25rem] md:grid-cols-[1.75rem_1fr_6.5rem_2.75rem] items-center gap-2.5 md:gap-3 px-4 md:px-5 py-3 border-t border-cyan-400/25 bg-cyan-400/[0.04] rounded-b-2xl">
-            <span aria-hidden className="font-mono text-xs text-cyan-300/60">Σ</span>
-            <span className="text-sm font-bold text-white/70">
-              Total bought in
-            </span>
-            <span className="font-black text-sm md:text-base text-white tabular-nums text-right border-b-[3px] border-double border-cyan-300/70 pb-0.5">
-              {formatCurrency(totalBuyIns)}
-            </span>
-            <span className="font-mono text-xs font-bold text-white/60 tabular-nums text-right">100%</span>
-          </div>
-        </section>
+          </section>
 
-          </>
-        )}
+          <section aria-label="Record nights" className="mt-7">
+            <Heading>Record nights</Heading>
+            {biggestSingleWin && biggestSingleWin.net > 0 && record("Best night", biggestSingleWin.game, formatCurrency(biggestSingleWin.net, true), `${biggestSingleWin.player}, ${on(biggestSingleWin.game)}`, biggestSingleWin.player)}
+            {longestGame && record("Longest night", longestGame.game, longestGame.game.duration, on(longestGame.game))}
+            {record("Biggest pot", biggestGame, formatCurrency(biggestGame.totalPot), `${on(biggestGame)}, ${table(biggestGame)}`)}
+            {record("Smallest pot", smallestGame, formatCurrency(smallestGame.totalPot), `${on(smallestGame)}, ${table(smallestGame)}`)}
+            {record("Biggest table", biggestTable, table(biggestTable), on(biggestTable))}
+          </section>
+
+          <section aria-label="Who's put the most in" className="mt-7">
+            <Heading>Who&apos;s put the most in</Heading>
+            <p className="text-[14.5px] text-[#C9C4B8]">Every buy-in and rebuy, added up, and their share of it all.</p>
+            <ol>
+              {playerVolume.map((p, i) => {
+                const pct = totalBuyIns > 0 ? Math.round((p.buyIn / totalBuyIns) * 100) : 0;
+                return (
+                  <li key={p.name}>
+                    <Link href={`/profile/${profileSlug(p.name)}`} className={ROW}>
+                      <span className="w-5 shrink-0 text-center text-[17px] font-bold text-[#C9C4B8]">{i + 1}</span>
+                      <PlayerAvatar name={p.name} avatarUrl={photoOf(p.name)} size={40} className="rounded-full" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span className="min-w-0 break-words text-[17px] font-bold leading-tight">{p.name}</span>
+                          <span className="shrink-0 text-[17px] font-bold">{formatCurrency(p.buyIn)}</span>
+                        </span>
+                        {i === 0 && <span className="block text-[14.5px] font-semibold text-[#E8C98F]">High roller</span>}
+                        <Share of={pct} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="flex min-h-12 items-center justify-between text-[17px] font-bold">
+              <span>Total bought in</span>
+              <span>{formatCurrency(totalBuyIns)}</span>
+            </p>
+          </section>
+
+          {habits.length > 0 && (
+            <section aria-label="When and where" className="mt-7">
+              <Heading>When and where</Heading>
+              {habits.map(([what, n]) => (
+                <div key={what} className="border-b border-white/[0.08] py-2.5">
+                  <p className="flex items-baseline justify-between gap-3 text-[17px] font-bold">
+                    <span className="min-w-0 break-words">{what}</span>
+                    <span className="shrink-0 text-[14.5px] font-semibold text-[#C9C4B8]">
+                      {n} {n === 1 ? "night" : "nights"}
+                    </span>
+                  </p>
+                  <Share of={Math.round((n / sessionCount) * 100)} />
+                </div>
+              ))}
+            </section>
+          )}
+        </div>
       </div>
     </main>
   );
 }
 
-// Shared chrome for the page's three ledger sections: cyan-tinted glass.
-// No overflow clipping, so the pot chart's chips can still drop in from above.
-const LEDGER_CARD =
-  "relative rounded-2xl border border-cyan-400/15 bg-[linear-gradient(180deg,rgba(232,201,143,0.06)_0%,rgba(255,255,255,0.03)_40%,rgba(255,255,255,0.02)_100%)] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
-
-/** A bright hairline along the top edge of a ledger card. Static. */
-function LedgerSheen() {
+/** A part of the whole, as a bar and a number. */
+function Share({ of: pct }: { of: number }) {
   return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent"
-    />
-  );
-}
-
-/** Section heading: an icon and a title. */
-function LedgerHeading({
-  title,
-  icon,
-  subtitle,
-}: {
-  title: string;
-  icon: ReactNode;
-  subtitle?: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <h2 className="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight leading-tight">
-        <span className="grid place-items-center w-7 h-7 shrink-0 rounded-lg border border-white/10 bg-white/[0.04]">
-          {icon}
-        </span>
-        {title}
-      </h2>
-      {subtitle ? <p className="text-sm text-white/55 mt-1.5">{subtitle}</p> : null}
-    </div>
+    <span className="mt-1 flex items-center gap-3">
+      <span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+        <i className="block h-full rounded-full bg-[#7DFF62]" style={{ width: `${Math.min(100, Math.max(3, pct))}%` }} />
+      </span>
+      <span className="w-10 shrink-0 text-right text-[14.5px] font-semibold text-[#C9C4B8]">{pct}%</span>
+    </span>
   );
 }

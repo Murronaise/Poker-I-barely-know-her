@@ -1,134 +1,36 @@
 "use client";
 
-import { SkeletonList } from "@/components/Skeleton";
-
 import Link from "@/lib/groups/nav";
-import {
-  Users,
-  TrendingUp,
-  TrendingDown,
-  Search,
-  ChevronRight,
-  ArrowUpDown,
-  X,
-  BadgeCheck,
-  Crown,
-  CalendarDays,
-  Trophy,
-  Swords,
-  BarChart3,
-} from "@/components/icons";
+import { BadgeCheck, Brass, Search, X } from "@/components/icons";
 import KeepSpace from "@/components/home/KeepSpace";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
-import PageTitle from "@/components/PageTitle";
+import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import RankMedal from "@/components/RankMedal";
 import Sparkline from "@/components/Sparkline";
-import { padSparklineTrend } from "@/lib/sparkline";
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { getStoredPlayers, removeStoredPlayer } from "@/lib/local-store";
+import { ROW } from "@/components/vault/Row";
+import Seg from "@/components/vault/Seg";
+import { FIELD, WORDS } from "@/components/vault/kit";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { removeStoredPlayer } from "@/lib/local-store";
 import { mergeAvatarMaps } from "@/lib/merge-avatars";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
-import { isWin } from "@/lib/win-rule";
-import { aliasMapFromPairs, applyAliasesToGames } from "@/lib/player-aliases";
-import { isRegistered, type RegisteredPlayerMap } from "@/lib/registered-players";
-import { formatCurrency, formatGameDate } from "@/lib/format";
+import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
+import { isRegistered, profileSlug, type RegisteredPlayerMap } from "@/lib/registered-players";
+import { formatCurrency, formatGameDate, ordinal } from "@/lib/format";
 import { useIsMounted } from "@/lib/use-hydration";
 import { useIsAdmin } from "@/lib/use-is-admin";
+import PhotoWheel from "./PhotoWheel";
+import { computeLocalPlayers, computeSeedPlayers, SORTS, type PlayerRow, type SortKey } from "./player-rows";
 
-type PlayerRow = {
-  name: string;
-  profit: number;
-  winRate: number;
-  sessions: number;
-  lastPlayed: string;
-  trend: number[];
-  avatarUrl?: string | null;
-  /** True if this player only exists in localStorage (not in any historical
-   *  game). Local-only players can be removed; seed players cannot. */
-  isLocal?: boolean;
-};
-
-// Derive the roster + per-player stats from real game history. Means the
-// leaderboard, profile chart, and roster all stay in sync as new sessions
-// land in historical-games.ts.
-function computeSeedPlayers(games: HistoricalGame[]): PlayerRow[] {
-  const byName = new Map<string, { date: string; net: number }[]>();
-  // games is stored most-recent-first; reverse so we walk
-  // chronologically for the running-net trend.
-  [...games].reverse().forEach((g) => {
-    g.players.forEach((p) => {
-      // Poker net only — food is handled via the food settlement, never
-      // baked into a player's headline profit.
-      const net = p.cashOut - p.buyIn;
-      if (!byName.has(p.name)) byName.set(p.name, []);
-      byName.get(p.name)!.push({ date: g.date, net });
-    });
-  });
-
-  return [...byName.entries()].map(([name, sessions]) => {
-    const profit = sessions.reduce((sum, s) => sum + s.net, 0);
-    const wins = sessions.filter((s) => isWin(s.net)).length;
-    const winRate = Math.round((wins / sessions.length) * 100);
-    // Running cumulative net — drives the sparkline trend.
-    const trend = sessions.reduce<number[]>((acc, s) => {
-      const last = acc.length > 0 ? acc[acc.length - 1] : 0;
-      acc.push(Number((last + s.net).toFixed(2)));
-      return acc;
-    }, []);
-    return {
-      name,
-      profit: Number(profit.toFixed(2)),
-      winRate,
-      sessions: sessions.length,
-      lastPlayed: sessions[sessions.length - 1].date,
-      // Padded to 6 points for 3+ sessions so the shape matches; 1-2 stay raw.
-      trend: padSparklineTrend(trend),
-    };
-  });
-}
-
-// The phone tab bar only has room for Players, so these hang off it.
+// The bottom menu only has room for Players, so these hang off it.
 const MORE_PAGES = [
-  { href: "/leaderboards", label: "Leaderboards", icon: Trophy, color: "text-yellow-400" },
-  { href: "/rivals", label: "Rivals", icon: Swords, color: "text-red-400" },
-  { href: "/stats", label: "Stats", icon: BarChart3, color: "text-cyan-400" },
+  { href: "/leaderboards", label: "Leaderboards", icon: "trophy" },
+  { href: "/rivals", label: "Rivals", icon: "swords" },
+  { href: "/stats", label: "Stats", icon: "chart" },
 ];
-
-type SortKey = "name" | "profit" | "winRate" | "sessions";
-
-const sortOptions: { key: SortKey; label: string }[] = [
-  { key: "name", label: "A → Z" },
-  { key: "profit", label: "Profit" },
-  { key: "winRate", label: "Win %" },
-  { key: "sessions", label: "Nights" },
-];
-
-const formatProfit = (p: number) => formatCurrency(p, true);
-
-function computeLocalPlayers(seed: PlayerRow[]): { rows: PlayerRow[]; avatarMap: Record<string, string> } {
-  if (typeof window === "undefined") return { rows: [], avatarMap: {} };
-  const stored = getStoredPlayers();
-  const seedNames = new Set(seed.map((p) => p.name.toLowerCase()));
-  const rows: PlayerRow[] = stored
-    .filter((p) => !seedNames.has(p.name.toLowerCase()))
-    .map((p) => ({
-      name: p.name,
-      profit: 0,
-      winRate: 0,
-      sessions: 0,
-      lastPlayed: "Never",
-      trend: [0, 0, 0, 0, 0, 0],
-      avatarUrl: p.avatarUrl ?? null,
-      isLocal: true,
-    }));
-  const avatarMap: Record<string, string> = {};
-  stored.forEach((p) => {
-    if (p.avatarUrl) avatarMap[p.name] = p.avatarUrl;
-  });
-  return { rows, avatarMap };
-}
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
@@ -140,7 +42,16 @@ type Props = {
   registeredNames: string[];
 };
 
-export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: serverAvatarMap, registeredNames }: Props) {
+// Who's logged in is asked once, and shared with everything below.
+export default function PlayersClient(props: Props) {
+  return (
+    <SignedInUserProvider>
+      <Players {...props} />
+    </SignedInUserProvider>
+  );
+}
+
+function Players({ games: rawGames, aliasPairs, avatarMap: serverAvatarMap, registeredNames }: Props) {
   // The roster and its stats use the games with name merges applied.
   const games = useMemo(
     () => applyAliasesToGames(rawGames, aliasMapFromPairs(aliasPairs)),
@@ -162,7 +73,6 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
   }, [serverAvatarMap, local, removedLocal]);
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("name");
-  const isLoading = false;
   const registered = useMemo<RegisteredPlayerMap>(() => {
     const m: RegisteredPlayerMap = new Map();
     for (const name of registeredNames) m.set(name.toLowerCase(), name);
@@ -212,6 +122,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
         profit: 0,
         winRate: 0,
         sessions: 0,
+        best: 0,
         lastPlayed: "Never",
         trend: [0, 0, 0, 0, 0, 0],
       }));
@@ -223,396 +134,131 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
     return [...seedPlayers, ...localRows, ...registeredOnly];
   }, [seedPlayers, extraPlayers, registeredOnly]);
 
-  const visiblePlayers = useMemo(() => {
-    const filtered = allPlayers.filter((p) =>
-      p.name.toLowerCase().includes(query.trim().toLowerCase())
-    );
-    const sorted = [...filtered].sort((a, b) => {
-      switch (sortKey) {
-        case "profit":
-          return b.profit - a.profit;
-        case "winRate":
-          return b.winRate - a.winRate;
-        case "sessions":
-          return b.sessions - a.sessions;
-        case "name":
-          return a.name.localeCompare(b.name);
-      }
-    });
-    return sorted;
-  }, [allPlayers, query, sortKey]);
+  const sortedPlayers = useMemo(
+    () =>
+      [...allPlayers].sort((a, b) => {
+        switch (sortKey) {
+          case "profit":
+            return b.profit - a.profit;
+          case "winRate":
+            return b.winRate - a.winRate;
+          case "sessions":
+            return b.sessions - a.sessions;
+          case "name":
+            return a.name.localeCompare(b.name);
+        }
+      }),
+    [allPlayers, sortKey],
+  );
+  const visiblePlayers = useMemo(
+    () => sortedPlayers.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())),
+    [sortedPlayers, query],
+  );
+  const myName = useMyPlayerName();
+  const me = myName ? canonicalisePlayerName(myName, aliasMapFromPairs(aliasPairs)) : null;
+  const find = useRef<HTMLInputElement>(null);
 
   return (
-    <main
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
-    >
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
-        <PageTitle
-          picture="top-players"
-          eyebrow="The regulars"
-          title="Players"
-          subtitle="Everyone's lifetime stats."
-        />
-
-        <div className="flex flex-col md:flex-row w-full md:w-auto">
-          <div className="w-full md:w-72 relative">
-            <Search
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55"
-              size={16}
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search players..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-base text-white focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
-            />
-          </div>
-
-          <SignedInUserProvider>
-          <KeepSpace id="add-player">
-          {isAdminUser && (
-            <Link href="/players/new" className="w-full pt-3 md:w-auto md:pl-3 md:pt-0">
-            <button className="w-full md:w-auto relative group overflow-hidden rounded-xl p-[1px]">
-              <span className="absolute inset-0 bg-gradient-to-r from-[#7DFF62] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
-              <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#7DFF62]/50 transition-colors whitespace-nowrap">
-                <span className="font-bold text-white group-hover:text-[#7DFF62] transition-colors text-base">
-                  Add a player
-                </span>
-              </div>
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[#070909] text-white">
+      <div className="mx-auto w-full max-w-[520px] pb-8">
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 px-5 pt-1">
+          <h1 className="text-[26px] font-bold leading-tight">Players</h1>
+          <div className="flex items-center gap-4 max-[359px]:gap-3 max-[359px]:[&_img]:hidden">
+            <button type="button" className={WORDS} onClick={() => find.current?.focus()}>
+              <Brass name="search" size={20} />
+              Find
             </button>
-          </Link>
-          )}
-          </KeepSpace>
-          </SignedInUserProvider>
-        </div>
-      </div>
-
-      {/* Phones only: these are in the top bar on bigger screens. */}
-      <nav aria-label="More about the players" className="mb-4 grid shrink-0 grid-cols-3 gap-2 md:hidden">
-        {MORE_PAGES.map((p) => (
-          <Link
-            key={p.href}
-            href={p.href}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white/85 transition-colors active:border-[#7DFF62]/50 active:text-[#7DFF62]"
-          >
-            <p.icon size={18} className={p.color} aria-hidden="true" />
-            {p.label}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col md:overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10 shrink-0 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Users className="text-[#7DFF62]" size={18} />
-            <h2 className="text-lg md:text-xl font-black tracking-tight">All players</h2>
-            <span className="text-xs font-bold text-white/70 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
-              {isLoading ? "…" : visiblePlayers.length}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 bg-black/30 border border-white/10 rounded-lg p-1">
-            <ArrowUpDown size={12} className="hidden min-[360px]:block text-white/50 ml-1.5 mr-0.5" />
-            {sortOptions.map((opt) => (
-              <button
-                key={opt.key}
-                onClick={() => setSortKey(opt.key)}
-                className={`whitespace-nowrap max-md:min-h-10 text-sm font-bold px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
-                  sortKey === opt.key
-                    ? "bg-[#7DFF62]/15 text-[#7DFF62]"
-                    : "text-white/70 hover:text-white"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            <KeepSpace id="add-player">
+              {isAdminUser && (
+                <Link href="/players/new" className={WORDS}>
+                  <Brass name="guest" size={20} />
+                  Add a player
+                </Link>
+              )}
+            </KeepSpace>
           </div>
         </div>
 
-        <div className="md:flex-1 md:min-h-0 md:overflow-auto p-3 md:p-4">
-          {isLoading ? (
-            <SkeletonList rows={6} />
-          ) : visiblePlayers.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-white/60">
-              <p className="text-base font-bold">
-                No players match &ldquo;{query}&rdquo;
-              </p>
-            </div>
+        {sortedPlayers.length > 0 && <PhotoWheel players={sortedPlayers} photos={avatarMap} me={me} nights={games.length} sort={sortKey} onSort={setSortKey} />}
+
+        <nav aria-label="More about the players" className="mx-5 mt-5 grid grid-cols-3 border-y border-white/[0.08] py-2">
+          {MORE_PAGES.map((p) => (
+            <Link key={p.href} href={p.href} className="flex min-h-[66px] flex-col items-center justify-center gap-1 text-[14.5px] font-semibold text-white transition-colors hover:text-[#7DFF62]">
+              <Brass name={p.icon} size={28} />
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+
+        <section aria-label="All players" className="mt-6 px-5">
+          <h2 className="text-[19px] font-bold">
+            All players <span className="font-semibold text-[#C9C4B8]">{visiblePlayers.length}</span>
+          </h2>
+          <label className="relative mt-3 block">
+            <span className="sr-only">Find a player</span>
+            <Search size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input ref={find} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a player" className={`${FIELD} pl-12 scroll-mt-28`} />
+          </label>
+          <Seg label="Put them in order of" options={SORTS} value={sortKey} onChange={setSortKey} className="mt-3" />
+
+          {visiblePlayers.length === 0 ? (
+            <p className="py-10 text-center text-[17px] text-[#C9C4B8]">
+              {query ? <>No players match &ldquo;{query}&rdquo;</> : "Nobody yet. Players show up here once they've joined or played."}
+            </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 md:gap-4">
+            <ul className="mt-2">
               {visiblePlayers.map((player) => {
-                const isPositive = player.profit >= 0;
-                // Card tint: green when up, red when down, neutral before a first game.
-                const rgb = player.sessions === 0 ? NEUTRAL_RGB : isPositive ? GREEN_RGB : RED_RGB;
-                // Medal for the three biggest lifetime earners. Based on profit
-                // across the whole roster, not grid position, so it stays put
-                // whatever the sort or search.
-                const earnerRank =
-                  player.profit > 0 ? allPlayers.filter((p) => p.profit > player.profit).length : -1;
-                const medal = earnerRank >= 0 && earnerRank < 3 ? MEDALS[earnerRank] : null;
-                const verified = isRegistered(registered, player.name);
-                const avatarUrl = avatarMap[player.name] ?? player.avatarUrl ?? undefined;
-                const lastPlayedText = player.sessions === 0 ? "Yet to play" : player.lastPlayed;
-                // Phones only have room for "31 Dec", or "Oct 2024" if it's a while back.
+                // The three biggest earners of all time wear a medal, whatever the order or search.
+                const earnerRank = player.profit > 0 ? allPlayers.filter((p) => p.profit > player.profit).length + 1 : 0;
                 const [lastDay, lastMonth, lastYear] = formatGameDate(player.lastPlayed).split(" ");
-                const lastPlayedShort =
-                  player.sessions === 0 || !lastYear
-                    ? lastPlayedText
-                    : lastYear === latestYear
-                      ? `${lastDay} ${lastMonth}`
-                      : `${lastMonth} ${lastYear}`;
+                const last = lastYear === latestYear ? `${lastDay} ${lastMonth}` : `${lastMonth} ${lastYear}`;
+                const fresh = player.sessions === 0;
                 return (
-                  <div key={player.name}>
-                  <Link
-                    href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
-                  >
-                    <div
-                      className={`relative group overflow-hidden h-full rounded-2xl backdrop-blur-xl border border-[rgba(var(--card-rgb),0.2)] hover:border-[rgba(var(--card-rgb),0.55)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_22px_rgba(var(--card-rgb),0.28),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 cursor-pointer p-3 sm:p-4 ${player.isLocal ? "max-sm:pr-11" : ""}`}
-                      style={{
-                        "--card-rgb": rgb,
-                        background: `radial-gradient(120% 90% at 0% 0%, rgba(${rgb},0.12) 0%, rgba(${rgb},0.03) 45%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015))`,
-                      } as CSSProperties}
-                    >
-                      {/* Foil edge along the top — gold/silver/bronze for the top
-                          three earners, otherwise tinted up/down. */}
-                      <div
-                        aria-hidden
-                        className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
-                        style={{
-                          background: medal
-                            ? `linear-gradient(90deg, transparent, rgba(${medal.rgb},0.95) 25%, rgba(255,255,255,0.85) 50%, rgba(${medal.rgb},0.95) 75%, transparent)`
-                            : `linear-gradient(90deg, transparent, rgba(${rgb},0.7) 30%, rgba(255,255,255,0.5) 50%, rgba(${rgb},0.7) 70%, transparent)`,
-                        }}
-                      />
-
-                      {/* Remove button — only for local-only players (Test
-                          accounts etc). Stops propagation so it doesn't
-                          navigate into the profile page. */}
-                      {player.isLocal && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            void handleRemoveLocalPlayer(player.name);
-                          }}
-                          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md hover:bg-red-500/25 border border-dashed border-white/20 hover:border-red-400/70 text-white/60 hover:text-red-400 hover:shadow-[0_0_12px_rgba(248,113,113,0.45)] flex items-center justify-center transition-all"
-                          title={`Remove ${player.name} from local roster`}
-                          aria-label={`Remove ${player.name}`}
-                        >
-                          <X size={13} />
-                        </button>
-                      )}
-
-                      {/* Phones: one slim row */}
-                      <div className="sm:hidden relative flex items-center gap-3 max-[374px]:gap-2">
-                        <WinRateRing winRate={player.winRate} sessions={player.sessions} size={54} medal={medal}>
-                          <PlayerAvatar name={player.name} avatarUrl={avatarUrl} size={44} className="rounded-full" />
-                        </WinRateRing>
-                        <div className="flex-1 min-w-0">
-                          <p className="flex items-center gap-1.5 text-base font-black text-white/95 leading-tight">
-                            <span className="truncate">{player.name}</span>
-                            {verified && (
-                              <BadgeCheck size={14} className="text-[#7DFF62] shrink-0" aria-label="Verified" />
-                            )}
-                          </p>
-                          {/* The date wraps on to a hidden line if there isn't room for all of it. */}
-                          <p className="mt-1 flex h-5 flex-wrap items-center gap-x-1.5 overflow-hidden max-[374px]:h-auto text-sm font-bold text-white/70 tabular-nums">
-                            <span className="whitespace-nowrap">
-                              {player.sessions} {player.sessions === 1 ? "night" : "nights"}
-                            </span>
-                            <span className="whitespace-nowrap max-[374px]:basis-full text-xs font-semibold leading-5 text-white/60">
-                              <span aria-hidden className="mr-1.5 text-white/30 max-[374px]:hidden">·</span>
-                              {lastPlayedShort}
-                            </span>
-                          </p>
-                        </div>
-                        <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className={`font-black text-lg max-[374px]:text-base leading-none tabular-nums ${isPositive ? "text-[#7DFF62]" : "text-red-400"}`}>
-                            {formatProfit(player.profit)}
+                  <li key={player.name} className="flex items-center border-b border-white/[0.08]">
+                    <Link href={`/profile/${profileSlug(player.name)}`} className={`${ROW} min-w-0 border-0`}>
+                      <span className="relative shrink-0">
+                        <PlayerAvatar name={player.name} avatarUrl={avatarMap[player.name] ?? player.avatarUrl} size={48} className="rounded-full" />
+                        {earnerRank > 0 && earnerRank < 4 && (
+                          <span className="absolute -bottom-1 -right-1.5 rounded-full ring-2 ring-[#070909]" role="img" aria-label={`${earnerRank === 1 ? "Top" : ordinal(earnerRank)} earner`}>
+                            <RankMedal rank={earnerRank} size={21} />
                           </span>
-                          <Sparkline data={player.trend} positive={isPositive} width={56} height={18} />
-                        </div>
-                      </div>
-
-                      {/* Tablet and up: full roster card */}
-                      <div className="hidden sm:flex relative flex-col h-full">
-                        <div className="flex items-center gap-3.5">
-                          <WinRateRing winRate={player.winRate} sessions={player.sessions} size={72} medal={medal}>
-                            <PlayerAvatar
-                              name={player.name}
-                              avatarUrl={avatarUrl}
-                              size={60}
-                              className="rounded-full transition-transform duration-300 group-hover:scale-[1.04]"
-                            />
-                          </WinRateRing>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <h3 className="text-lg font-black text-white/95 group-hover:text-white transition-colors leading-tight line-clamp-2 break-words">
-                                {player.name}
-                              </h3>
-                              {verified && (
-                                <BadgeCheck
-                                  size={15}
-                                  className="text-[#7DFF62] shrink-0"
-                                  aria-label="Has a login"
-                                />
-                              )}
-                            </div>
-                            <p
-                              className="mt-1 flex items-center gap-1 text-xs text-white/55 min-w-0"
-                              title={player.sessions === 0 ? undefined : `Last played ${player.lastPlayed}`}
-                            >
-                              <CalendarDays size={12} className="shrink-0 text-white/50" aria-hidden />
-                              <span className="truncate">{lastPlayedText}</span>
-                            </p>
-                          </div>
-                          <ChevronRight
-                            size={18}
-                            className={`text-white/25 group-hover:text-[rgb(var(--card-rgb))] group-hover:translate-x-0.5 transition-all shrink-0 self-start mt-1 ${player.isLocal ? "invisible" : ""}`}
-                          />
-                        </div>
-
-                        <div className="mt-4 flex items-end justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-bold text-white/70 whitespace-nowrap">
-                              Lifetime
-                              {medal && (
-                                <span className="font-black" style={{ color: `rgb(${medal.rgb})` }}>
-                                  {" "}· {medal.label}
-                                </span>
-                              )}
-                            </p>
-                            <div className="flex items-center gap-1.5 mt-1">
-                              {isPositive ? (
-                                <TrendingUp size={14} className="text-[#7DFF62] shrink-0" />
-                              ) : (
-                                <TrendingDown size={14} className="text-red-400 shrink-0" />
-                              )}
-                              <span
-                                className={`font-black text-2xl leading-none tabular-nums truncate ${
-                                  isPositive ? "text-[#7DFF62]" : "text-red-400"
-                                }`}
-                              >
-                                {formatProfit(player.profit)}
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 text-[17px] font-bold leading-tight">
+                          <span className="min-w-0 break-words">{player.name}</span>
+                          {isRegistered(registered, player.name) && <BadgeCheck size={16} className="shrink-0 text-[#7DFF62]" aria-label="Has a login" />}
+                        </span>
+                        <span className="mt-0.5 block text-[14.5px] leading-snug text-[#C9C4B8]">
+                          {fresh ? (
+                            "Not played yet"
+                          ) : (
+                            <>
+                              <span className="whitespace-nowrap">
+                                {player.sessions} {player.sessions === 1 ? "night" : "nights"}, {player.winRate}% won
                               </span>
-                            </div>
-                          </div>
-                          <Sparkline data={player.trend} positive={isPositive} width={84} height={30} className="shrink-0" />
-                        </div>
-
-                        <div aria-hidden className="mt-auto pt-3" />
-                        <div aria-hidden className="border-t border-dashed border-white/10" />
-                        <div className="pt-3 flex items-end justify-between gap-3">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-baseline justify-between gap-2">
-                              <p className="text-sm font-bold text-white/70">Win %</p>
-                              <p className="text-sm font-black tabular-nums text-cyan-300">{player.winRate}%</p>
-                            </div>
-                            <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_8px_rgba(232,201,143,0.6)]"
-                                style={{ width: `${player.winRate}%` }}
-                              />
-                            </div>
-                          </div>
-                          <div className="text-right shrink-0 pl-3 border-l border-white/10">
-                            <p className="text-sm font-bold text-white/70">Nights</p>
-                            <p className="text-base font-black tabular-nums text-white/85 leading-tight">{player.sessions}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                  </div>
+                              <span className="block">Last on {last}</span>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1.5">
+                        <span className={`text-[19px] font-bold leading-none ${fresh ? "text-[#C9C4B8]" : player.profit >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{formatCurrency(player.profit, true)}</span>
+                        <Sparkline data={player.trend} positive={player.profit >= 0} width={64} height={18} />
+                      </span>
+                    </Link>
+                    {player.isLocal && (
+                      <button type="button" aria-label={`Remove ${player.name}`} onClick={() => void handleRemoveLocalPlayer(player.name)} className="grid size-11 shrink-0 place-items-center text-[#C9C4B8] hover:text-red-400">
+                        <X size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       </div>
     </main>
-  );
-}
-
-const GREEN_RGB = "57,255,20";
-const RED_RGB = "248,113,113";
-const NEUTRAL_RGB = "255,255,255";
-
-type Medal = { rgb: string; label: string };
-const MEDALS: Medal[] = [
-  { rgb: "250,204,21", label: "Top earner" },
-  { rgb: "203,213,225", label: "2nd earner" },
-  { rgb: "217,140,82", label: "3rd earner" },
-];
-
-/** Avatar wrapped in a cyan ring that fills with the player's win rate, a
- *  small chip at the bottom reading the percentage, and a crown for the top
- *  three earners. */
-function WinRateRing({
-  winRate,
-  sessions,
-  size,
-  medal,
-  children,
-}: {
-  winRate: number;
-  sessions: number;
-  size: number;
-  medal: Medal | null;
-  children: ReactNode;
-}) {
-  const stroke = size >= 70 ? 3.5 : 3;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const filled = sessions === 0 ? 0 : (Math.max(0, Math.min(100, winRate)) / 100) * c;
-  return (
-    <div
-      className="relative shrink-0 flex items-center justify-center"
-      style={{ width: size, height: size }}
-      aria-label={sessions === 0 ? "No nights yet" : `${winRate}% of nights won`}
-      role="img"
-    >
-      <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
-        {filled > 0 && (
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke="#E8C98F"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={`${filled} ${c}`}
-            style={{ filter: "drop-shadow(0 0 3px rgba(232,201,143,0.7))" }}
-          />
-        )}
-      </svg>
-      {children}
-      <span
-        aria-hidden
-        className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#070909]/95 font-black tabular-nums text-cyan-300 leading-none ${
-          size >= 70 ? "text-xs px-1.5 py-[3px]" : "text-xs px-1 py-px"
-        }`}
-      >
-        {sessions === 0 ? "–" : `${winRate}%`}
-      </span>
-      {medal && (
-        <span
-          aria-hidden
-          className={`absolute -top-1 -right-1 rounded-full flex items-center justify-center border ${size >= 70 ? "w-6 h-6" : "w-5 h-5"}`}
-          style={{
-            background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(${medal.rgb},0.95) 45%, rgba(${medal.rgb},0.6))`,
-            borderColor: `rgba(${medal.rgb},0.9)`,
-            boxShadow: `0 0 10px rgba(${medal.rgb},0.55)`,
-          }}
-        >
-          <Crown size={size >= 70 ? 12 : 10} className="text-[#070909]" strokeWidth={2.5} />
-        </span>
-      )}
-    </div>
   );
 }
