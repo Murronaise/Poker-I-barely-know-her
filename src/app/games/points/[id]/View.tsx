@@ -2,12 +2,12 @@ import { drawForGroup } from "@/lib/groups/settings-db";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { wonWords } from "@/lib/winner-words";
-import { ChevronRight, Clock, Layers, MapPin } from "@/components/icons";
-import Link from "@/lib/groups/nav";
 import BackLink from "@/components/BackLink";
 import PointsPlacings from "@/components/PointsPlacings";
+import NightDrawer from "@/components/vault/NightDrawer";
+import Row from "@/components/vault/Row";
 import { formatDuration, formatGameDate } from "@/lib/format";
-import { chipCount, placings } from "@/lib/points-night";
+import { chipCount, placings, pointsNightDate } from "@/lib/points-night";
 import { fetchPointsNight } from "@/lib/points-nights-db";
 import { getSharedData } from "@/lib/shared-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -25,38 +25,33 @@ export default async function PointsNightPage({ groupId, params }: { groupId: st
   const top = rows.filter((r) => r.place === 1).map((r) => r.name);
   const lasted = `${Math.floor(night.minutes / 60)}h ${String(night.minutes % 60).padStart(2, "0")}m`;
   return (
-    <main className="flex-1 bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.18),transparent_55%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-y-auto md:px-6">
-      <div className="mx-auto w-full max-w-xl">
-        <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4" />
-        <p className="text-sm font-bold text-[#C3CCD2]">Points night, {formatGameDate(new Date(night.playedAt))}</p>
-        <h1 className="mt-1 text-balance text-3xl font-black leading-tight tracking-tight md:text-4xl">
-          {wonWords(top)}
-        </h1>
-        <ul className="mb-4 mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-white/75">
-          <li className="inline-flex items-center gap-1.5">
-            <Layers size={15} className="text-[#C3CCD2]" aria-hidden /> {chipCount(night.startingChips)} chips each
-          </li>
-          {night.minutes > 0 && (
-            <li className="inline-flex items-center gap-1.5">
-              <Clock size={15} className="text-[#C3CCD2]" aria-hidden /> {formatDuration(lasted)}
-            </li>
-          )}
-          {night.location && (
-            <li className="inline-flex items-center gap-1.5">
-              <MapPin size={15} className="text-[#C3CCD2]" aria-hidden /> {night.location}
-            </li>
-          )}
-        </ul>
-        <PointsPlacings rows={rows} faces={avatarMap} />
-        <Link
-          href="/leaderboards?category=the-league"
-          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 text-base font-bold transition-colors hover:border-[#A9B4BD]/60"
-        >
-          Top of the League
-          <ChevronRight size={20} className="text-[#C3CCD2]" aria-hidden />
-        </Link>
-        <p className="mt-2.5 text-sm text-white/65">No money changed hands, so The Rich List doesn&apos;t count this one.</p>
-        <DeletePointsNight id={night.id} />
+    <main className="flex-1 overflow-x-hidden bg-[#070909] text-white md:min-h-0 md:overflow-y-auto">
+      <div className="mx-auto w-full max-w-[520px] pb-8">
+        <header className="flex min-h-14 items-center gap-1 pl-1.5 pr-5">
+          <BackLink fallbackHref="/games" fallbackLabel="Games" arrow />
+          <h1 className="mr-auto whitespace-nowrap text-[22px] font-bold leading-tight max-[359px]:text-[19px]">{formatGameDate(pointsNightDate(night), { weekday: true })}</h1>
+          <span className="text-right text-[15px] font-medium leading-tight text-[#C9C4B8]">Points night</span>
+        </header>
+        <NightDrawer
+          rows={rows.map((r) => ({
+            name: r.name,
+            net: r.chips - r.stacks * night.startingChips,
+            chips: r.chips,
+            // To the chip in the list underneath.
+            words: r.chips >= 10_000 ? `${+(r.chips / 1000).toFixed(1)}k` : r.chips > 0 ? chipCount(r.chips) : r.out ? "Out" : "None",
+          }))}
+          avatarMap={avatarMap}
+          me={[]}
+          pot={chipCount(night.startingChips)}
+          where={`chips each${night.location ? ` at ${night.location}` : ""}${night.minutes > 0 ? `, ${formatDuration(lasted)}` : ""}`}
+        />
+        <div className="px-5">
+          <h2 className="pb-1.5 text-balance text-[22px] font-bold leading-tight">{wonWords(top)}</h2>
+          <PointsPlacings rows={rows} faces={avatarMap} />
+          <p className="mb-4 mt-3 text-[15px] font-medium leading-snug text-[#C9C4B8]">No money changed hands, so The Rich List doesn&apos;t count this one.</p>
+          <Row icon="ladder" title="Top of the League" detail="Where these points leave everybody" href="/leaderboards?category=the-league" />
+          <DeletePointsNight id={night.id} />
+        </div>
       </div>
     </main>
   );

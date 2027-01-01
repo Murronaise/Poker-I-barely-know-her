@@ -5,11 +5,12 @@
 // cards are dealt out when it scrolls into view.
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Star } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayingCard from "@/components/PlayingCard";
 import { nightHandCards, nightHandValue, type NightHand } from "@/lib/hand-of-the-night";
 import { cardKey, describeHand, rankWord } from "@/lib/poker-hand";
+
+const SUITS = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
 
 /** Fanned out like a hand you're holding: the middle card highest and straight. */
 const DEAL: Variants = {
@@ -31,14 +32,13 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
       animate={reduceMotion ? "dealt" : "hidden"}
       whileInView="dealt"
       viewport={{ once: true, amount: 0.5 }}
-      className="relative isolate my-5 overflow-hidden rounded-2xl border border-amber-300/35 bg-[#0a0d0f] bg-[radial-gradient(ellipse_at_50%_0%,rgba(252,211,77,0.16),rgb(var(--cloth)/0.4)_45%,rgba(0,0,0,0.6))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_30px_rgba(252,211,77,0.1)] md:p-5"
+      className="mt-7"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-1.5 -z-10 rounded-xl border border-dashed border-white/[0.08]" />
       <h2
         id="hand-of-the-night"
-        className="flex items-center gap-2 text-sm font-black tracking-tight text-amber-200 md:text-base"
+        className="text-[19px] font-bold leading-tight"
       >
-        <Star size={16} fill="currentColor" aria-hidden /> Hand of the Night
+        Hand of the night
       </h2>
 
       <ul className="flex justify-center pb-8 pt-6">
@@ -48,7 +48,7 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
               card={card}
               size="lg"
               still
-              label={`${rankWord(card.rank)} of ${{ s: "spades", h: "hearts", d: "diamonds", c: "clubs" }[card.suit]}${own ? `, ${hand.player}'s own` : ""}`}
+              label={`${rankWord(card.rank)} of ${SUITS[card.suit]}${own ? `, ${hand.player}'s own` : ""}`}
               className={own ? "ring-[3px] ring-[#7DFF62]" : ""}
             />
           </motion.li>
@@ -56,17 +56,17 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
       </ul>
 
       <div className="flex items-center gap-3">
-        <PlayerAvatar name={hand.player} avatarUrl={avatarUrl} size={48} className="shrink-0 ring-2 ring-amber-300/70" />
+        <PlayerAvatar name={hand.player} avatarUrl={avatarUrl} size={48} festiveHat="none" className="shrink-0 rounded-full" />
         <div className="min-w-0">
-          <p className="text-lg font-black leading-tight">{hand.player}</p>
-          <p className="text-base font-bold leading-snug text-white/90">{describeHand(nightHandValue(hand))}</p>
+          <p className="text-[17px] font-bold leading-tight">{hand.player}</p>
+          <p className="text-[15px] font-medium leading-snug text-[#C9C4B8]">{describeHand(nightHandValue(hand))}</p>
         </div>
       </div>
-      <p className="mt-2 text-sm leading-snug text-white/70">
+      <p className="mt-2 text-[14.5px] font-medium leading-snug text-[#C9C4B8]">
         {hand.beat && <>Beat {hand.beat}. </>}
         {hand.own.length > 0 && (
           <>
-            <b className="font-black text-[#7DFF62]">Green</b> {hand.own.length === 1 ? "was" : "were"} {hand.player}&apos;s own.
+            The {hand.own.length === 1 ? "card" : "cards"} with a green edge {hand.own.length === 1 ? "was" : "were"} {hand.player}&apos;s own: {hand.own.map((c) => `${rankWord(c.rank)} of ${SUITS[c.suit]}`).join(", ")}.
           </>
         )}
       </p>

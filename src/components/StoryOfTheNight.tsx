@@ -53,20 +53,20 @@ export default function StoryOfTheNightCard({
   }
 
   return (
-    <section className="mb-4 mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 md:p-5">
-      <h2 className="text-lg font-black leading-tight tracking-tight">Story of the night</h2>
-      <ul className="mt-3 flex flex-col gap-3">
+    <section className="mt-6">
+      <h2 className="text-[19px] font-bold leading-tight">Story of the night</h2>
+      <ul className="mt-1">
         {lines.map((l) => (
-          <li key={l.headline} className="flex items-center gap-3">
+          <li key={l.headline} className="flex min-h-[66px] items-center gap-3.5 border-b border-white/[0.08] py-2">
             <span className="relative shrink-0">
-              <PlayerAvatar name={l.player} avatarUrl={avatarMap[l.player]} size={44} className="rounded-full border border-white/10" />
-              <span className="absolute -bottom-1 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#070909]">
+              <PlayerAvatar name={l.player} avatarUrl={avatarMap[l.player]} size={44} festiveHat="none" className="rounded-full" />
+              <span className="absolute -bottom-1 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#070909]">
                 <l.icon size={13} className={l.tint} aria-hidden="true" />
               </span>
             </span>
             <span className="min-w-0">
-              <span className="block text-[15px] font-bold leading-snug text-white">{l.headline}</span>
-              <span className="block text-sm leading-snug tabular-nums text-white/70">{l.detail}</span>
+              <span className="block text-[17px] font-bold leading-tight text-white">{l.headline}</span>
+              <span className="block mt-0.5 text-[14.5px] font-medium leading-snug text-[#C9C4B8]">{l.detail.replace(/([+−-])(?=\D)/g, "$1\u2060")}</span>
             </span>
           </li>
         ))}

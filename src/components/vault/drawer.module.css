@@ -1,0 +1,27 @@
+/* An open bank box from above, drawn for a phone 390 wide: --u is one of those units. */
+.wall { container-type: inline-size; width: 100%; }
+.scene { --u: calc(100cqw / 390); position: relative; height: calc(365 * var(--u)); overflow: hidden; }
+.tin { position: absolute; left: 0; top: calc(-43 * var(--u)); width: 100%; height: auto; max-width: none; }
+.scene::after { content: ""; position: absolute; inset: auto 0 0; height: calc(30 * var(--u)); background: linear-gradient(#07090900, #070909); pointer-events: none; }
+.scene::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(110 * var(--u)); background: linear-gradient(#070909f2 45%, #07090900); pointer-events: none; }
+.pot { position: absolute; z-index: 2; left: calc(16 * var(--u)); right: calc(16 * var(--u)); top: calc(12 * var(--u)); text-align: center; }
+.pot b { display: block; font-size: calc(54 * var(--u)); line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: #fbf2e0; }
+.pot b[data-long] { font-size: calc(41 * var(--u)); }
+.pot span { display: block; margin-top: calc(3 * var(--u)); font-size: calc(14.5 * var(--u)); line-height: 1.3; font-weight: 500; color: #c9c4b8; }
+.shelf { position: absolute; z-index: 1; inset: 0; overflow: hidden; }
+.shelf[data-slides] { overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; mask-image: linear-gradient(90deg, #0000, #000 3%, #000 97%, #0000); }
+.shelf::-webkit-scrollbar { display: none; }
+.stacks { position: relative; height: 100%; }
+.stacks canvas { position: absolute; left: 0; top: 0; width: 100%; }
+.who { position: absolute; top: 0; width: calc(60 * var(--u)); margin-left: calc(-30 * var(--u)); display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.who b { font-size: calc(14.5 * var(--u)); line-height: calc(20 * var(--u)); font-weight: 700; white-space: nowrap; color: #fbf2e0; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+.who b[data-long] { font-size: calc(13 * var(--u)); }
+.who b[data-tone="up"] { color: #7dff62; }
+.who b[data-tone="down"] { color: #ff8376; }
+.who b[data-high] { translate: 0 calc(-15 * var(--u)); }
+.face { display: block; border-radius: 50%; box-shadow: 0 0 0 1.5px #0009, 0 4px 10px #000; }
+.face[data-me] { box-shadow: 0 0 0 2.5px #7dff62; }
+.name { position: absolute; top: calc(322 * var(--u)); transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5 * var(--u)); line-height: 1.3; font-weight: 600; text-shadow: 0 1px 4px #000; }
+.name[data-low] { top: calc(338 * var(--u)); }
+/* On a computer the sides of the box fade out, as the page carries on past them. */
+@media (min-width: 540px) { .scene { mask-image: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); } }

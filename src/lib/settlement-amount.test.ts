@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeGameSettlementAmountPence, computeTickStaleness } from "./settlement-amount";
+import { computeGameSettlementAmountPence, computeTickStaleness, stillOpenPence } from "./settlement-amount";
 import { THE_USUAL } from "./groups/settings";
 import type { HistoricalGame } from "./historical-games";
 
@@ -103,5 +103,19 @@ describe("computeTickStaleness", () => {
         openPence: open,
       });
     }
+  });
+});
+
+describe("stillOpenPence", () => {
+  it("is the whole line with no tick, and nothing once it's ticked", () => {
+    expect(stillOpenPence(null, -4500)).toBe(-4500);
+    expect(stillOpenPence({ settledAmountPence: -4500 }, -4500)).toBe(0);
+    // Ticked before amounts were kept.
+    expect(stillOpenPence({ settledAmountPence: null }, 3000)).toBe(0);
+  });
+  it("is what an edit since left open, whichever way it goes", () => {
+    expect(stillOpenPence({ settledAmountPence: -4000 }, -4500)).toBe(-500);
+    expect(stillOpenPence({ settledAmountPence: -4500 }, -4000)).toBe(500);
+    expect(stillOpenPence({ settledAmountPence: 3000 }, 2000)).toBe(-1000);
   });
 });

@@ -4,6 +4,6 @@ import GamesClient from "./GamesClient";
 
 export default async function GamesIndexPage({ groupId }: { groupId: string }) {
   await drawForGroup(groupId);
-  const { games, pointsNights, avatarMap, settlements } = await getSharedData(groupId);
-  return <GamesClient initialGames={games} pointsNights={pointsNights} avatarMap={avatarMap} settlementPairs={settlements} />;
+  const { games, pointsNights, avatarMap, aliasPairs, settlements } = await getSharedData(groupId);
+  return <GamesClient initialGames={games} pointsNights={pointsNights} avatarMap={avatarMap} aliasPairs={aliasPairs} settlementPairs={settlements} />;
 }

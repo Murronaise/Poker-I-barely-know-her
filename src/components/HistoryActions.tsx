@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
-import { BadgeCheck, Edit2, Trash2, RotateCcw } from "@/components/icons";
+import { Brass, Ellipsis, X } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";
@@ -68,6 +69,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     notifyGameSettled(gameId);
   }, [settled, isAdmin, gameId]);
 
+  const [open, setOpen] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
   // Re-derive when any per-player toggle on this game fires elsewhere on the
@@ -105,68 +107,64 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     router.push("/games");
   };
 
-  if (!isMounted) return null;
+  const clearTicks = async () => {
+    const sure = await askToConfirm({
+      title: "Mark everyone as not paid?",
+      body: "Every tick on this game is cleared, so you’d need to tick each person again.",
+      confirmLabel: "Clear the ticks",
+      tone: "danger",
+    });
+    if (!sure) return;
+    try {
+      await clearGameSettlementDb(gameId);
+    } catch (err) {
+      console.error("[settlement] reset failed", err);
+      toast.error(plainError(err, "Couldn't clear the ticks. Everyone still shows as paid. Try again."));
+      return;
+    }
+    setSettledKeys(new Set());
+    // Empty playerName signals a game-wide clear — every per-player
+    // button on the page re-reads its state in response.
+    emitSettlementToggled({ gameId, playerName: "", settled: false });
+  };
+
+  if (!isMounted || !isAdmin) return null;
+
+  const jobs = [
+    { icon: "fix", title: "Change this night", detail: "The players, money, food or date", go: () => setShowEditModal(true) },
+    ...(settled && !isDeleted ? [{ icon: "undo", title: "Mark everyone as not paid", detail: "Clears every tick on this night", go: () => void clearTicks() }] : []),
+    { icon: "bin", title: "Delete this night", detail: "You can bring it back from Host tools", go: () => void handleDelete() },
+  ];
 
   return (
     <>
-      <div className="flex items-center flex-wrap gap-2">
-        {settled && (
-          <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62] font-bold text-sm">
-            <BadgeCheck size={14} />
-            Settled
-            {isAdmin && !isDeleted && (
-              <button
-                onClick={async () => {
-                  const sure = await askToConfirm({
-                    title: "Mark everyone as not paid?",
-                    body: "Every tick on this game is cleared, so you’d need to tick each person again.",
-                    confirmLabel: "Clear the ticks",
-                    tone: "danger",
-                  });
-                  if (!sure) return;
-                  try {
-                    await clearGameSettlementDb(gameId);
-                  } catch (err) {
-                    console.error("[settlement] reset failed", err);
-                    toast.error(plainError(err, "Couldn't clear the ticks. Everyone still shows as paid. Try again."));
-                    return;
-                  }
-                  setSettledKeys(new Set());
-                  // Empty playerName signals a game-wide clear — every per-player
-                  // button on the page re-reads its state in response.
-                  emitSettlementToggled({ gameId, playerName: "", settled: false });
-                }}
-                title="Mark everyone as not paid"
-                aria-label="Mark everyone as not paid"
-                className="ml-1 -my-1 inline-flex items-center justify-center w-11 h-11 rounded-md text-[#7DFF62]/70 hover:text-white hover:bg-[#7DFF62]/20 transition-colors"
-              >
-                <RotateCcw size={16} />
-              </button>
-            )}
-          </div>
-        )}
-
-        {isAdmin && (
-          <>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-white"
+      >
+        {open ? <X size={20} aria-hidden="true" /> : <Ellipsis size={22} aria-hidden="true" />}
+        <span className="sr-only">{open ? "Close" : "Change or delete this night"}</span>
+      </button>
+      {open && (
+        <div className="absolute inset-x-0 top-full z-20 bg-[#15171A] px-5 shadow-[0_24px_40px_#000c]">
+          {jobs.map((job) => (
             <button
-              onClick={() => setShowEditModal(true)}
-              className="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-white/5 hover:bg-cyan-400/10 border border-white/15 hover:border-cyan-400/40 text-white/75 hover:text-cyan-400 font-bold text-sm transition-all"
-              title="Edit game details"
+              key={job.title}
+              type="button"
+              className={ROW}
+              onClick={() => {
+                setOpen(false);
+                job.go();
+              }}
             >
-              <Edit2 size={16} aria-hidden="true" />
-              Edit
+              <Brass name={job.icon} size={27} />
+              <RowWords title={job.title} detail={job.detail} />
             </button>
-            <button
-              onClick={() => void handleDelete()}
-              className="inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/15 hover:border-red-500/40 text-white/75 hover:text-red-400 font-bold text-sm transition-all"
-              title="Delete game"
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              Delete
-            </button>
-          </>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       <AnimatePresence>
         {showEditModal && (

@@ -50,19 +50,17 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   // Read-only badge for non-admins — they should still see who's paid.
   if (!isAdmin) {
     return settled ? (
-      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 shrink-0">
-        <Check size={10} />
+      <span className="inline-flex shrink-0 items-center gap-1 text-[15px] font-semibold text-[#7DFF62]">
+        <Check size={16} aria-hidden="true" />
         Paid
       </span>
     ) : (
-      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-black text-white/55 bg-white/5 border border-white/10 shrink-0">
-        Owing
-      </span>
+      <span className="shrink-0 text-[15px] font-semibold text-[#FFB45C]">Not paid</span>
     );
   }
 
   if (!isMounted) {
-    return <div aria-hidden="true" className="w-[118px] min-h-11 shrink-0" />;
+    return <div aria-hidden="true" className="w-[112px] min-h-11 shrink-0" />;
   }
 
   const handleClick = async () => {
@@ -113,12 +111,12 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
           disabled={pending}
           aria-pressed={settled}
           aria-label={settled ? `Mark ${playerName} as not paid` : `Mark ${playerName} as paid`}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-xl text-sm font-black border transition-colors shrink-0 ${
+          className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-full text-[14.5px] font-bold border-2 transition-colors shrink-0 ${
             playing ? "" : "disabled:opacity-60"
           } ${
             settled
-              ? "text-[#7DFF62] bg-[#7DFF62]/15 border-[#7DFF62]/40 hover:bg-[#7DFF62]/25"
-              : "text-white/60 bg-white/5 border-white/15 hover:bg-white/10 hover:text-white"
+              ? "border-[#7DFF62] text-[#7DFF62] hover:bg-[#7DFF62]/10"
+              : "border-[#FF9F2E] text-[#FFB45C] hover:bg-[#FF9F2E]/10"
           }`}
         >
           {playing ? (
@@ -126,9 +124,9 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
           ) : pending ? (
             <Loader2 size={14} className="animate-spin" />
           ) : (
-            <Check size={14} className={settled ? "" : "opacity-40"} />
+            settled && <Check size={16} />
           )}
-          {settled ? "Paid" : "Mark paid"}
+          {settled ? "Paid" : "Mark as paid"}
         </button>
         {playing && <PaidBurst />}
       </span>
