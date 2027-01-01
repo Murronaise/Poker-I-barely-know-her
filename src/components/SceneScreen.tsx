@@ -25,9 +25,9 @@ export default function SceneScreen({
   return (
     <div className="relative isolate flex-1 min-h-0 overflow-auto px-6 pb-10 text-center">
       <Picture name={picture} eager className="pointer-events-none absolute left-1/2 top-0 -z-10 w-full max-w-lg -translate-x-1/2" />
-      <div className="over-picture mx-auto max-w-md pt-[min(68vw,340px)]">
+      <div className="over-picture mx-auto max-w-md pt-[min(74vw,350px)]">
         <p className="mb-1 text-[15px] font-semibold text-[#E8C98F]">{eyebrow}</p>
-        <h1 className="text-[32px] font-bold leading-tight text-balance">{title}</h1>
+        <h1 className="text-[clamp(26px,8.2vw,32px)] font-bold leading-tight text-balance">{title}</h1>
         <div className="mb-6 mt-3 text-[17px] leading-snug text-[#C9C4B8]">{children}</div>
         <div className="flex flex-col gap-2.5 [text-shadow:none]">{actions}</div>
       </div>

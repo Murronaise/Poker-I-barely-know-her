@@ -89,7 +89,6 @@ export default function WhatsNew({ recent, hasMore }: { recent: ChangelogEntry[]
                 disabled={fetching}
                 className={PLAIN}
               >
-                <History size={20} aria-hidden="true" />
                 {fetching ? "Getting it\u2026" : "Show older news"}
               </button>
             )

@@ -152,10 +152,10 @@ export default function LoginPage() {
           <Brass name={showPassword ? "eyeoff" : "eye"} size={24} />
         </button>
         <button type="submit" disabled={loading} data-busy={loading || undefined} className={css.open}>
-          {loading ? "Opening…" : vote ? "Log in and vote" : "Log in"}
+          <span>{loading ? "Opening…" : vote ? "Log in and vote" : "Log in"}</span>
         </button>
-        <Link href="/forgot-password" className={`${css.side} left-[6.5%]`}>Forgot password</Link>
-        <Link href={signup} className={`${css.side} right-[6.5%]`}>New here?</Link>
+        <Link href="/forgot-password" className={`${css.side} left-[5%]`}>Forgot password</Link>
+        <Link href={signup} className={`${css.side} right-[5%]`}>New here?</Link>
       </form>
       <div className="px-7">
         <PasteLink />

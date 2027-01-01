@@ -22,7 +22,6 @@ import {
   Compass,
   Copy,
   Download,
-  Globe,
   Menu,
   MonitorSmartphone,
   Pin,
@@ -176,7 +175,7 @@ function iphoneBrowserSteps(browser: string): Step[] {
 
 const ANDROID_STEPS: Step[] = [
   {
-    icon: Globe,
+    icon: Compass,
     title: "Open this page in Chrome",
     body: <>Most Android browsers work, but Chrome gives the smoothest install.</>,
   },

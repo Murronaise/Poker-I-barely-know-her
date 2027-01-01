@@ -140,8 +140,8 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
           done={() => (setLoggedIn(true), join(pick))}
           above={<>
             <div className={`${styles.place} mx-auto mt-5 w-[210px] !text-center`}>
-              <span className="block truncate text-2xl font-bold ">{pick.name}</span>
-              <span className="block truncate text-[14.5px] font-semibold text-[#3d4a41]">{door.name}</span>
+              <span className="block text-[22px] font-bold leading-tight [overflow-wrap:anywhere]">{pick.name}</span>
+              <span className="block text-[14.5px] leading-tight font-semibold text-[#3d4a41]">{door.name}</span>
             </div>
             <h1 className={`${TITLE} mt-5 text-center`}>Nearly there, {pick.name}</h1>
             <p className={`${LEAD} mt-1 text-center`}>So you can get back in on any phone.</p>
@@ -179,7 +179,7 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
       <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-[21px]">
         {free.map((n) => (
           <button key={n.id} type="button" disabled={busy} onClick={() => void choose({ member: n.id, name: n.name })} className={styles.place}>
-            <span className="block truncate text-[19px] font-bold ">{n.name}</span>
+            <span className="block text-[19px] font-bold leading-tight [overflow-wrap:anywhere]">{n.name}</span>
             <span className="text-[14.5px] font-semibold text-[#3d4a41]">{n.played ? "Played before" : "New to the table"}</span>
           </button>
         ))}
@@ -208,7 +208,9 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
 const Doors = ({ door }: { door: AtTheDoor }) => <WidePicture src={doorPicture(door.colour)} width={740} height={685} fade />;
 
 /** An empty chair, and the card in front of it. */
-function Seat({ door, name }: { door: AtTheDoor; name: string }) {
+function Seat({ door, name: whole }: { door: AtTheDoor; name: string }) {
+  // The card in the picture is small: a long name is cut to its first word.
+  const name = whole.length > 12 ? whole.split(" ")[0] : whole;
   return (
     <WidePicture src={seatPicture(door.colour)} width={780} height={534} fade>
       <span aria-hidden="true" className="absolute left-[43%] top-[58.2%] grid h-[10.6%] w-[13.4%] place-items-center overflow-hidden whitespace-nowrap font-bold leading-none  text-[#1b2a20]" style={{ fontSize: `clamp(6px, ${Math.min(15, 78 / Math.max(name.length, 4))}px, 15px)` }}>

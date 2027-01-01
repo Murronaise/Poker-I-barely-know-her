@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(#07090966, #07090999 34%, #070909 62%), #070909 url(/vault/login/door.webp) 50% calc(var(--top) + 76px + var(--w) * 0.7 - min(100vw, 430px) * 0.664) / min(100%, 430px) auto no-repeat;
+  background: linear-gradient(#07090966, #07090999 34%, #070909 53%), #070909 url(/vault/login/door.webp) 50% calc(var(--top) + 76px + var(--w) * 0.7 - min(100vw, 430px) * 0.664) / min(100%, 430px) auto no-repeat;
 }
 .brand {
   position: absolute;
@@ -332,6 +332,14 @@
   font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+.chips li {
+  white-space: nowrap;
+}
+@media (max-width: 340px) {
+  .chips li {
+    font-size: 12.5px;
+  }
 }
 .chips svg {
   width: min(84px, 19vw);
