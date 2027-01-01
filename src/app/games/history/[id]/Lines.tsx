@@ -22,7 +22,7 @@ function madeUpOf({ buyInPence, cashOutPence, foodPence }: Payment): string {
     [-foodPence, "food back"],
   ]
     .filter(([pence]) => (pence as number) > 0)
-    .map(([pence, words]) => `${formatCurrency((pence as number) / 100)} ${words}`)
+    .map(([pence, words]) => `${formatCurrency((pence as number) / 100)}\u00a0${words}`)
     .join(", ");
 }
 

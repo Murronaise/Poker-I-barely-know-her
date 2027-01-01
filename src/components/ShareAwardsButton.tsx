@@ -20,7 +20,7 @@ export default function ShareAwardsButton({ year, version }: { year: number; ver
       className="inline-flex min-h-11 shrink-0 items-center gap-2 px-1 text-[15px] font-semibold text-[#7DFF62] disabled:opacity-60"
     >
       <Share2 size={20} aria-hidden="true" />
-      {busy ? "Preparing…" : <>Share<span className="max-[359px]:sr-only"> awards</span></>}
+      {busy ? "Preparing…" : <span>Share<span className="max-[359px]:sr-only"> awards</span></span>}
     </button>
   );
 }

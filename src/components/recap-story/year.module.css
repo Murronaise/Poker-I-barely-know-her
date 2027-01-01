@@ -64,8 +64,8 @@
 .card { position: relative; height: 100%; max-height: calc(400 * var(--u)); aspect-ratio: 0.74; transform: rotate(-4deg); }
 .card > span { position: absolute; inset: 0; overflow: hidden; border: calc(6 * var(--u)) solid #fff8ea; border-radius: calc(22 * var(--u)); background: #15171a; box-shadow: 0 22px 40px -12px #000a; }
 .card .thing { position: absolute; right: -29%; bottom: -9%; width: 62%; transform: rotate(8deg); }
-.card + .card { position: absolute; z-index: -1; height: 88%; transform: translateX(34%) rotate(7deg); }
-.card:has(+ .card) { translate: -14% 0; }
+.card + .card { position: absolute; z-index: -1; height: 88%; max-height: calc(282 * var(--u)); transform: translateX(34%) rotate(7deg); }
+.card:has(+ .card) { translate: -14% 0; max-height: calc(320 * var(--u)); }
 
 /* On top */
 .top { bottom: calc(250 * var(--u)); padding-top: calc(86 * var(--u)); }
@@ -134,7 +134,7 @@
   .front { bottom: calc(8 * var(--u)); }
   .front h1 { font-size: calc(34 * var(--u)); }
   .end { top: calc(66 * var(--u)); font-size: calc(34 * var(--u)); }
-  .tiles { top: calc(108 * var(--u)); bottom: calc(116 * var(--u)); gap: calc(6 * var(--u)); }
+  .tiles { top: calc(108 * var(--u)); bottom: max(106px, calc(116 * var(--u))); gap: calc(6 * var(--u)); }
   .done { bottom: calc(6 * var(--u)); }
 }
 

@@ -5,6 +5,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { ChevronRight, Play } from "@/components/icons";
 import Link from "@/lib/groups/nav";
+import { symbolHere } from "@/lib/groups/settings";
 import { nameList } from "@/lib/winner-words";
 import type { QuestionId, RecapStory, StoryQuestion, StoryYou } from "@/lib/recap-story";
 import { Picture, type Photos } from "./slides";
@@ -119,7 +120,7 @@ export function QuestionPage({ question: q, story, photos, onLeave }: { question
     <You you={mine} photos={photos} year={story.year} />
   ) : q.pots ? (
     <>
-      <Runs text="£££" />
+      <Runs text={symbolHere().repeat(3)} />
       <div className={css.pots} aria-hidden="true">
         <Thing id={q.id} />
         <div>

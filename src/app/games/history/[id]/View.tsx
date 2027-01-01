@@ -263,8 +263,8 @@ export default async function HistoricalGamePage({
       <div className="mx-auto w-full max-w-[520px] pb-8">
         <header className="relative flex min-h-14 items-center gap-1 pl-1.5 pr-3">
           <BackLink fallbackHref="/games" fallbackLabel="Games" arrow />
-          <h1 className="mr-auto whitespace-nowrap text-[22px] font-bold leading-tight max-[359px]:text-[19px]">{formatGameDate(game.date, { weekday: true })}</h1>
-          <ShareResultsButton short gameId={game.id} version={posterVersion(JSON.stringify(rawGame))} className="inline-flex min-h-11 items-center gap-2 px-2 text-[15px] font-semibold text-white disabled:opacity-60" />
+          <h1 className="mr-auto whitespace-nowrap text-[20px] font-bold leading-tight max-[359px]:text-[19px]">{formatGameDate(game.date, { weekday: true })}</h1>
+          <ShareResultsButton short gameId={game.id} version={posterVersion(JSON.stringify(rawGame))} className="inline-flex min-h-11 items-center min-w-11 justify-center gap-2 px-1.5 text-[15px] font-semibold text-white disabled:opacity-60" />
           <HistoryActions
             gameId={game.id}
             isAdmin={userIsAdmin}
