@@ -1,80 +1,62 @@
 "use client";
 
-// The end of a tournament: the trophy, the podium and what everyone won or lost.
+// The end of a tournament: the cup with the winner's name on it, and what everyone won or lost.
 // The host sees it before saving, with a way back; players see it on their phones.
 
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { cupMoney, listNames, type TournamentResult } from "@/lib/tournament";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { ROW, RowEnd, RowWords } from "@/components/vault/Row";
+import WinnersCup from "@/components/vault/WinnersCup";
+import { cupMoney, listNames, ordinal, type TournamentResult } from "@/lib/tournament";
 
 const signed = (pence: number) => `${pence > 0 ? "+" : pence < 0 ? "−" : ""}${cupMoney(Math.abs(pence))}`;
 
-export default function TournamentWinner({ results, children }: { results: TournamentResult[]; children?: ReactNode }) {
+export default function TournamentWinner({
+  results,
+  faces,
+  children,
+}: {
+  results: TournamentResult[];
+  /** Photos, by name. */
+  faces: Record<string, string | undefined>;
+  children?: ReactNode;
+}) {
   const winners = results.filter((r) => r.place === 1);
   const top = winners[0];
   const won = top.prizePence + top.bountyPence;
-  const second = results.find((r) => r.place === 2);
-  const third = results.find((r) => r.place === 3);
   const alone = winners.length === 1;
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-black pb-4">
-      <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-0 w-[36rem] max-w-none -translate-x-1/2" />
-      <div className="relative px-3 pt-5 text-center [text-shadow:0_2px_10px_#000]">
-        <h1 className="text-balance text-3xl font-bold leading-tight">
+    <div className="mx-auto w-full max-w-[460px] px-4 pb-6">
+      <div className="text-center">
+        <h1 className="text-balance text-[28px] font-bold leading-tight [overflow-wrap:anywhere]">
           {alone ? `${top.name} wins it` : `${listNames(winners.map((w) => w.name))} share it`}
         </h1>
-        <p className="mt-0.5 font-bold text-[#E8C98F]">
+        <p className="mt-0.5 text-[17px] font-semibold text-[#E8C98F]">
           {alone
             ? `${cupMoney(won)} in all${top.knockOuts > 0 ? `, with ${top.knockOuts} knock-out${top.knockOuts === 1 ? "" : "s"}` : ""}`
             : `${cupMoney(top.prizePence)} each from the prizes`}
         </p>
       </div>
-      {alone ? (
-        <div className="relative mx-auto mt-2 h-[21rem] w-[21.5rem] max-w-full">
-          <Image src="/tournament/trophy.webp" alt="" width={460} height={616} priority className="absolute left-1/2 top-0 z-10 h-[11.6rem] w-auto -translate-x-1/2" />
-          <Image src="/tournament/podium.webp" alt="" width={616} height={292} priority className="absolute bottom-0 left-0 w-full" />
-          {second && <Name className="left-0 top-[9.7rem]">{second.name}</Name>}
-          {third && <Name className="right-0 top-[10.2rem]">{third.name}</Name>}
-        </div>
-      ) : (
-        <Image src="/tournament/trophy.webp" alt="" width={460} height={616} priority className="relative mx-auto my-4 h-56 w-auto" />
-      )}
-      <table className="relative mx-3 mt-3 block rounded-2xl border border-white/15 bg-[#15171A]/95 px-3 py-1.5 tabular-nums">
-        <thead className="block">
-          <tr className="flex items-center gap-2 py-1 text-right text-[13px] text-white/60">
-            <th scope="col" className="w-7 text-left font-semibold">
-              <span className="sr-only">Place</span>
-            </th>
-            <th scope="col" className="flex-1 text-left font-semibold">
-              <span className="sr-only">Player</span>
-            </th>
-            <th scope="col" className="w-[4.6rem] font-semibold">won</th>
-            <th scope="col" className="w-[5.6rem] font-semibold">on the night</th>
-          </tr>
-        </thead>
-        <tbody className="block">
-          {results.map((r) => {
-            const net = r.prizePence + r.bountyPence - r.paidPence;
-            return (
-              <tr key={r.name} className="flex min-h-9 items-center gap-2 border-t border-white/10 text-right">
-                <td className={`w-7 text-left font-bold ${r.place <= 3 ? "text-[#E8C98F]" : "text-white/70"}`}>{r.place}</td>
-                <td className="min-w-0 flex-1 truncate text-left font-semibold">{r.name}</td>
-                <td className="w-[4.6rem] text-white/85">{cupMoney(r.prizePence + r.bountyPence)}</td>
-                <td className={`w-[5.6rem] font-extrabold ${net > 0 ? "text-[#7DFF62]" : net < 0 ? "text-red-400" : "text-white/70"}`}>{signed(net)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {children && <div className="relative mt-4 px-3">{children}</div>}
+      <div className="mx-auto -mt-1 w-[min(100%,46svh)]">
+        <WinnersCup winners={winners.map((w) => ({ name: w.name, avatarUrl: faces[w.name] }))} />
+      </div>
+      <p className="flex justify-between text-[14px] text-[#C9C4B8]">
+        <span>What they won</span>
+        <span>On the night</span>
+      </p>
+      <ol>
+        {results.map((r) => {
+          const net = r.prizePence + r.bountyPence - r.paidPence;
+          return (
+            <li key={r.name} className={ROW}>
+              <PlayerAvatar name={r.name} avatarUrl={faces[r.name]} size={42} festiveHat="none" className="shrink-0 rounded-full" />
+              <RowWords title={r.name} detail={`${ordinal(r.place)}, won ${cupMoney(r.prizePence + r.bountyPence)}`} />
+              <RowEnd tone={net > 0 ? "go" : net < 0 ? "owe" : "plain"}>{signed(net)}</RowEnd>
+            </li>
+          );
+        })}
+      </ol>
+      {children && <div className="mt-5">{children}</div>}
     </div>
-  );
-}
-
-function Name({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <span className={`absolute z-10 flex w-[34%] justify-center ${className}`}>
-      <span className="max-w-full truncate rounded-full border border-[#B98A45]/60 bg-black/85 px-3 py-0.5 text-[15px] font-extrabold text-[#E8C98F]">{children}</span>
-    </span>
   );
 }

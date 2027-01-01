@@ -1,0 +1,7 @@
+/* The picture is 390 x 845 of its own units. This shows the cup and the chips round it: from 185 down, or 60 with faces. */
+.cup { --top: 185; position: relative; width: 100%; aspect-ratio: 390 / 410; overflow: hidden; container-type: inline-size; mask-image: linear-gradient(#000 84%, #0000 99%), linear-gradient(90deg, #0000, #000 14% 86%, #0000); mask-composite: intersect; }
+.cup[data-faces] { --top: 62; aspect-ratio: 390 / 530; }
+.picture { position: absolute; left: 0; width: 100cqw; top: calc(var(--top) * -100cqw / 390); height: calc(845 * 100cqw / 390); background: url(/vault/win/cup-lit.webp) 0 0 / 100% 100%, url(/vault/win/cup-dark.webp) 0 0 / 100% 100%; }
+.faces { position: absolute; inset-inline: 0; top: calc((128 - var(--top)) * 100cqw / 390); translate: 0 -50%; display: flex; justify-content: center; gap: 2.3cqw; filter: drop-shadow(0 0 26px #ffcf8a59); }
+.face { width: var(--face) !important; height: var(--face) !important; border-radius: 50%; box-shadow: 0 0 0 3px #b98a45, 0 8px 24px #000; }
+.name { position: absolute; left: 29.5cqw; width: 41cqw; top: calc((484 - var(--top)) * 100cqw / 390); translate: 0 -50%; text-align: center; line-height: 1; font-weight: 700; white-space: nowrap; color: #e8c98f; text-shadow: 0 1px 0 #000, 0 0 12px #e8c98f55; }

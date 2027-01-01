@@ -361,8 +361,13 @@ export default function TournamentBoard({
   if (results) {
     return (
       <main className="flex-1 overflow-y-auto px-2 py-2 text-white md:py-6">
-        {isTest && <TestGameBanner ended={saved} />}
-        <TournamentWinner results={results}>
+        {isTest && (
+          <>
+            <TestGameBanner ended={saved} named />
+            <p className="pb-2 text-center text-[15px] font-bold text-[#FF9F2E]">A test game. Nothing gets saved.</p>
+          </>
+        )}
+        <TournamentWinner results={results} faces={Object.fromEntries(players.map((p) => [p.name, p.avatar_url]))}>
           {saved ? (
             <div className="grid gap-2">
               {!isTest && (
@@ -383,7 +388,7 @@ export default function TournamentBoard({
             </div>
           ) : (
             <>
-              {saveState === "failed" && <p className="mb-2 text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll save itself when you&apos;re back online.</p>}
+              {saveState === "failed" && <p className="mb-2 text-center font-bold text-[#FF6F61]">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll save itself when you&apos;re back online.</p>}
               {saveState === "already-saved" && (
                 <p className="mb-2 text-center font-bold text-[#E8C98F]">
                   This night&apos;s already saved.{" "}

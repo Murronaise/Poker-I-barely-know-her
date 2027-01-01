@@ -332,17 +332,22 @@ export default function PointsBoard({
     const top = rows.filter((r) => r.place === 1).map((r) => r.name);
     const night = `/games/points/${encodeURIComponent(gameId)}`;
     return (
-      <main className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.2),transparent_55%)] px-4 py-5 text-white">
+      <main className="flex-1 overflow-y-auto px-4 py-5 text-white">
         <div className="mx-auto w-full max-w-lg">
-          {isTest && <TestGameBanner ended={saved} />}
-          <p className="text-sm font-bold text-[#C3CCD2]">Points night</p>
+          {isTest && (
+          <>
+            <TestGameBanner ended={saved} named />
+            <p className="pb-2 text-center text-[15px] font-bold text-[#FF9F2E]">A test game. Nothing gets saved.</p>
+          </>
+        )}
+          <p className="text-[15px] text-[#C9C4B8]">Points night</p>
           <h1 className="mb-4 mt-1 text-balance text-3xl font-bold leading-tight">
             {top.length === 1 ? `${top[0]} wins the night` : `${top.slice(0, -1).join(", ")} and ${top.at(-1)} share it`}
           </h1>
           <PointsPlacings rows={rows} faces={Object.fromEntries(seats.map((s) => [s.name, s.avatar_url]))} />
           <div className="mt-5 grid gap-2.5" aria-live="polite">
-            {saveState === "failed" && <p className="text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll try again when your signal&apos;s back.</p>}
-            {saveState === "already-saved" && <p className="text-center font-bold text-[#DFE5E9]">This night was already saved on another phone.</p>}
+            {saveState === "failed" && <p className="text-center font-bold text-[#FF6F61]">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll try again when your signal&apos;s back.</p>}
+            {saveState === "already-saved" && <p className="text-center font-bold text-[#E8C98F]">This night was already saved on another phone.</p>}
             {saved || saveState === "already-saved" ? (
               <>
                 {!isTest && (

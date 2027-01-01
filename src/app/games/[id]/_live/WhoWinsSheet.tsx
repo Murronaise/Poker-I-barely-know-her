@@ -275,6 +275,7 @@ export default function WhoWinsSheet({
                             name={w.name}
                             avatarUrl={pictureOf(w.name)}
                             size={54}
+                            festiveHat="none"
                             className="ring-2 ring-[#7DFF62] shadow-[0_0_16px_rgba(57,255,20,0.45)]"
                           />
                         ))}
@@ -347,7 +348,7 @@ export default function WhoWinsSheet({
                 <ShownRow
                   key={hand.name}
                   hand={hand}
-                  face={<PlayerAvatar name={hand.name} avatarUrl={pictureOf(hand.name)} size={44} />}
+                  face={<PlayerAvatar name={hand.name} avatarUrl={pictureOf(hand.name)} size={44} festiveHat="none" />}
                   text={result ? describeHand(result.value) : null}
                   won={winners.some((w) => w.name === hand.name)}
                   lost={winners.length > 0 && !!result && !winners.some((w) => w.name === hand.name)}
@@ -373,7 +374,7 @@ export default function WhoWinsSheet({
                     onClick={() => change(addHand(draft, p.name))}
                     className="grid min-w-0 justify-items-center gap-1 text-[14px] font-semibold leading-tight"
                   >
-                    <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={50} />
+                    <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={50} festiveHat="none" />
                     <span className="w-full truncate text-center">{p.name}</span>
                   </button>
                 ))}

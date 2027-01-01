@@ -70,7 +70,7 @@ export default function TournamentWatch({
   if (results) {
     return (
       <main className="flex-1 px-2 py-2 text-white md:py-6">
-        <TournamentWinner results={results}>
+        <TournamentWinner results={results} faces={Object.fromEntries(snapshot.players.map((p) => [p.name, p.avatar_url]))}>
           <p className="text-center text-[15px] text-white/80">The host still has to save the night.</p>
         </TournamentWinner>
       </main>
