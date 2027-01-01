@@ -1,0 +1,29 @@
+/* The photos stand on a brass wheel and turn with it. Drawn for a phone 390 wide; --u is one of those units. */
+.box { container-type: inline-size; width: 100%; }
+.all { --u: calc(100cqw / 390); }
+.stage { position: relative; height: calc(386 * var(--u)); overflow: hidden; background: url(/vault/players/stage.webp) 0 0 / 100% 100%; touch-action: pan-y; cursor: grab; user-select: none; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#070909, #07090900 12%), linear-gradient(0deg, #070909, #07090900 10%); }
+/* Twelve pictures of the wheel, one above the other, a twelfth of a stud apart. */
+.wheel { position: absolute; left: 0; top: calc(276 * var(--u)); width: 100%; height: calc(110 * var(--u)); background: url(/vault/players/wheel.webp) 0 calc(var(--turn) * -110 * var(--u)) / 100% auto; -webkit-mask: linear-gradient(#0000, #000 8% 82%, #0000); mask: linear-gradient(#0000, #000 8% 82%, #0000); }
+.ring { position: absolute; inset: 0; z-index: 1; perspective: calc(760 * var(--u)); perspective-origin: 50% 40%; }
+.card { position: absolute; left: calc(101 * var(--u)); top: calc(22 * var(--u)); width: calc(188 * var(--u)); height: calc(264 * var(--u)); transform-style: preserve-3d; }
+.front, .back { position: absolute; inset: 0; border-radius: calc(12 * var(--u)); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.front { box-shadow: 0 0 0 1px #b98a45, 0 14px 26px #000c; }
+.front b { position: absolute; inset: auto 0 0; padding: calc(58 * var(--u)) calc(13 * var(--u)) calc(13 * var(--u)); text-align: left; font-size: calc(22 * var(--u)); line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; background: linear-gradient(#0000, #000b 48%, #000e); text-shadow: 0 1px 4px #000; }
+.back { transform: rotateY(180deg); background: radial-gradient(#15300f, #0a1a07); box-shadow: inset 0 0 0 5px #b98a45, inset 0 0 0 8px #0a1a07; filter: brightness(0.6); }
+.arrow { position: absolute; z-index: 2; top: calc(130 * var(--u)); width: 48px; height: 64px; display: grid; place-items: center; filter: drop-shadow(0 0 4px #000); }
+
+.bars { display: grid; gap: 2px; }
+.bars > div { display: grid; grid-template-columns: 80px 1fr minmax(84px, auto); align-items: center; gap: 10px; min-height: 26px; }
+.bars b { text-align: right; font-size: 17px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.bar { position: relative; height: 8px; border-radius: 4px; background: #ffffff1f; }
+.bar[data-mid]::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #c9c4b8; }
+.bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #7dff62; transition: width 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), left 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.bar i[data-down] { background: #ff6f61; }
+
+.minis { position: relative; height: 74px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+.minis > div { position: absolute; left: 50%; top: 0; height: 74px; }
+.mini { position: absolute; top: 11px; left: -24px; width: 48px; height: 52px; display: grid; place-items: center; }
+.mini > span { position: relative; display: block; width: 42px; height: 52px; border-radius: 7px; overflow: hidden; }
+.mini[data-on] > span { box-shadow: 0 0 0 2px #7dff62, 0 0 10px #39ff1499; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }

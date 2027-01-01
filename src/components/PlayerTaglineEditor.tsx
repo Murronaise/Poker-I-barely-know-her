@@ -1,6 +1,6 @@
 "use client";
 
-// "Add a tagline" / "Edit tagline" control on a profile page. Only rendered
+// Changing the line under the name on a profile page. Only rendered
 // for the player themself or an admin (the profile page decides that). The
 // server re-checks who may save, and the length, in /api/players/tagline.
 
@@ -8,6 +8,8 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Pencil } from "@/components/icons";
 import { toast } from "sonner";
+import { ROW, RowWords } from "@/components/vault/Row";
+import { FIELD, GO, PLAIN } from "@/components/vault/kit";
 import { TAGLINE_MAX } from "@/lib/player-tagline";
 import { plainError } from "@/lib/plain-error";
 
@@ -57,20 +59,18 @@ export default function PlayerTaglineEditor({
 
   if (!editing) {
     return (
-        <button
-          type="button"
-          onClick={open}
-          className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
-        >
-          <Pencil size={14} aria-hidden="true" /> Tagline
-        </button>
+      <button type="button" onClick={open} className={ROW}>
+        <Pencil size={27} aria-hidden="true" />
+        <RowWords title="Change the line under the name" detail={tagline ?? "Nothing there yet"} />
+      </button>
     );
   }
 
+  const letters = [...draft].length;
   return (
-    <div className="w-full max-w-md">
-      <label className="block text-sm font-bold text-white/70 mb-1.5" htmlFor="player-tagline">
-        Tagline
+    <div className="border-b border-white/[0.08] py-4">
+      <label className="mb-2 block text-[17px] font-bold" htmlFor="player-tagline">
+        The line under the name
       </label>
       <input
         id="player-tagline"
@@ -82,31 +82,23 @@ export default function PlayerTaglineEditor({
           if (e.key === "Enter") void save();
           if (e.key === "Escape") setEditing(false);
         }}
-        placeholder="e.g. Always bluffs on a Tuesday"
-        className="w-full rounded-lg bg-white/5 border border-white/10 focus:border-[#7DFF62]/50 px-3 py-2 text-base text-white placeholder:text-white/50 outline-none"
+        placeholder="Such as Always one more hand"
+        className={FIELD}
         autoFocus
       />
-      <div className="mt-1.5 flex items-center justify-between gap-2">
-        <span className="text-xs text-white/55 tabular-nums">
-          {draft.length}/{TAGLINE_MAX}
-        </span>
-        {error && <span className="text-xs text-red-400">{error}</span>}
-      </div>
-      <div className="mt-2 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={saving}
-          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-[#7DFF62]/15 border border-[#7DFF62]/40 text-[#7DFF62] disabled:opacity-50"
-        >
+      <p className="mt-1.5 text-[14.5px] text-[#C9C4B8]">
+        {letters} of {TAGLINE_MAX} letters
+      </p>
+      {error && (
+        <p role="alert" className="mt-1 text-[14.5px] text-red-400">
+          {error}
+        </p>
+      )}
+      <div className="mt-3 flex items-center gap-3">
+        <button type="button" onClick={() => void save()} disabled={saving} className={GO}>
           {saving ? "Saving…" : "Save"}
         </button>
-        <button
-          type="button"
-          onClick={() => setEditing(false)}
-          disabled={saving}
-          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70"
-        >
+        <button type="button" onClick={() => setEditing(false)} disabled={saving} className={PLAIN}>
           Cancel
         </button>
       </div>

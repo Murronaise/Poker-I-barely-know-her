@@ -1,0 +1,8 @@
+/* The lit stand, drawn for a phone 390 wide. --u is one of those units. */
+.box { container-type: inline-size; width: 100%; }
+.stage { --u: calc(100cqw / 390); position: relative; height: calc(226 * var(--u)); overflow: hidden; background: #070909 url(/vault/stage.webp) 0 100% / 100% auto no-repeat; }
+.stage[data-tall] { height: calc(284 * var(--u)); }
+/* Each object was photographed on this stand, so its edges fade into it. */
+.stage > img { position: absolute; left: calc(95 * var(--u)); bottom: 0; width: calc(200 * var(--u)); height: calc(226 * var(--u)); -webkit-mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); animation: on-show 0.3s ease-out both; }
+.stage[data-tall] > img { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 9%); mask-image: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 9%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+@keyframes on-show { from { opacity: 0; } }

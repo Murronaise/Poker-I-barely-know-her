@@ -1,12 +1,4 @@
-// The avatar upload/crop/reframe flow for the profile page — split out of
-// ProfileClient.tsx. Pure relocation: every comment, variable name and line
-// of logic below is copied unchanged from ProfileClient; only the closures
-// became explicit inputs (`playerName`, `initialAvatarUrl`, `isMounted`,
-// `canEdit`) and outputs (everything returned). ProfileClient destructures
-// the return value using these exact same names, so the avatar/crop JSX
-// (the card portrait, the options menu, the crop dialog) is an unchanged
-// reference to the same values, just sourced from the hook instead of local
-// state.
+// Changing the photo on a player's page: picking one, framing it, and saving it.
 
 import { plainError } from "@/lib/plain-error";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -23,10 +15,8 @@ export function useAvatarUpload(params: {
   /** This player's avatar from the database, if they have one. */
   initialAvatarUrl: string | null;
   isMounted: boolean;
-  /** Only the owning account (or an admin) can change the picture. */
-  canEdit: boolean;
 }) {
-  const { playerName, initialAvatarUrl, isMounted, canEdit } = params;
+  const { playerName, initialAvatarUrl, isMounted } = params;
 
   // A picture set in this browser session (upload / preview). Takes priority
   // over the server's avatar.
@@ -48,36 +38,8 @@ export function useAvatarUpload(params: {
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [cropView, setCropView] = useState<CropView>(DEFAULT_CROP);
   const [cropReady, setCropReady] = useState(false);
-  const [showAvatarMenu, setShowAvatarMenu] = useState(false);
-  const [posBump, setPosBump] = useState(0); // forces PlayerAvatar to re-read its framing after a save
+  const [posBump, setPosBump] = useState(0); // makes the card read its framing again after a save
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleAvatarClick = () => {
-    // Only the owning account (or an admin) can change the picture. We've
-    // already hidden the edit affordances when canEdit is false, but this
-    // belt-and-braces guard stops the menu from opening if the click reaches
-    // the avatar through some other path (keyboard focus, etc.).
-    if (!canEdit) return;
-    // Always toggle the menu so users can choose between Replace and Adjust.
-    // (Previously, with no avatar set we jumped straight to the file picker,
-    // which hid the menu entirely once supabase fell back to a placeholder.)
-    setShowAvatarMenu((m) => !m);
-  };
-
-  // "Change photo" on Me comes here with ?photo, so the choices are already open.
-  useEffect(() => {
-    if (!canEdit || !new URLSearchParams(window.location.search).has("photo")) return;
-    const id = window.setTimeout(() => setShowAvatarMenu(true), 0);
-    return () => window.clearTimeout(id);
-  }, [canEdit]);
-
-  // Close avatar menu when clicking outside
-  useEffect(() => {
-    if (!showAvatarMenu) return;
-    const close = () => setShowAvatarMenu(false);
-    document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
-  }, [showAvatarMenu]);
 
   const openCropper = (src: string) => {
     setCropView(DEFAULT_CROP);
@@ -184,11 +146,8 @@ export function useAvatarUpload(params: {
     setCropView,
     cropReady,
     setCropReady,
-    showAvatarMenu,
-    setShowAvatarMenu,
     posBump,
     fileInputRef,
-    handleAvatarClick,
     openCropper,
     closeCropper,
     handleFileChange,

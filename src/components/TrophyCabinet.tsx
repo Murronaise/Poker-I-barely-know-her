@@ -1,13 +1,11 @@
 "use client";
 
-// What a player has won, on their page: a belt for each quarter and a cup for
-// each year. Tapping one opens that season's leaderboard. Shows nothing when
-// they haven't won any.
+// The seasons a player has won, on their page: a belt for each quarter and a cup for each year. Tapping one
+// opens that season's leaderboard. Shows nothing when they haven't won any.
 
 import Link from "@/lib/groups/nav";
-import type { CSSProperties } from "react";
-import { Trophy } from "@/components/icons";
-import { OnShelf, Shelves } from "@/components/Shelf";
+import { ChevronRight } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { formatMoney } from "@/lib/money";
 import type { SeasonTrophy } from "@/lib/seasons";
 
@@ -17,42 +15,27 @@ export default function TrophyCabinet({ trophies }: { trophies: SeasonTrophy[] }
   const quarters = trophies.length - years;
 
   return (
-    <section
-      aria-label="Trophy cabinet"
-      className="rise-in bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-5 mb-4"
-    >
-      <div className="flex items-center gap-2 mb-3">
-        <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 shrink-0">
-          <Trophy size={14} className="text-yellow-400" />
-        </div>
-        <h2 className="text-lg md:text-xl font-black tracking-tight">Trophy cabinet</h2>
-        <span className="ml-auto text-sm font-bold text-white/70">
+    <section aria-label="Seasons won" className="mt-7 px-5">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h2 className="text-[19px] font-bold leading-tight">Seasons won</h2>
+        <span className="text-[15px] font-semibold text-[#C9C4B8]">
           {years > 0 && `${years} year${years === 1 ? "" : "s"}`}
-          {years > 0 && quarters > 0 && " · "}
+          {years > 0 && quarters > 0 && ", "}
           {quarters > 0 && `${quarters} quarter${quarters === 1 ? "" : "s"}`}
         </span>
       </div>
-      <Shelves>
-        {trophies.map((t, i) => {
-          const isYear = t.season.kind === "year";
-          const net = formatMoney(t.net, { signed: true });
-          return (
-            <li
-              key={t.season.id}
-              className="rise-in"
-              style={{ "--rise-delay": `${Math.min(i, 8) * 50}ms` } as CSSProperties}
-            >
-              <Link
-                href={`/leaderboards?season=${t.season.id}`}
-                aria-label={`${t.season.label} ${isYear ? "year" : "quarter"} champion, ${net}`}
-                className="block h-full rounded-xl transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              >
-                <OnShelf picture={isYear ? "cup" : "belt"} colour="yellow" name={t.season.label} line={net} />
-              </Link>
-            </li>
-          );
-        })}
-      </Shelves>
+      {trophies.map((t) => {
+        const year = t.season.kind === "year";
+        return (
+          <Link key={t.season.id} href={`/leaderboards?season=${t.season.id}`} className={ROW}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed file */}
+            <img src={year ? "/vault/trophies/cup.webp" : "/pictures/small/belt.webp"} alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 object-contain" />
+            <RowWords title={t.season.label} detail={`Champion of the ${year ? "year" : "quarter"}`} />
+            <span className="shrink-0 text-[17px] font-bold text-[#7DFF62]">{formatMoney(t.net, { signed: true })}</span>
+            <ChevronRight size={16} aria-hidden="true" className="-ml-2 shrink-0 text-[#C9C4B8]" />
+          </Link>
+        );
+      })}
     </section>
   );
 }
