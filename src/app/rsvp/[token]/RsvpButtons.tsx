@@ -7,6 +7,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Check, Loader2 } from "@/components/icons";
+import { GO, PLAIN, choice } from "@/components/vault/kit";
 import { plainError } from "@/lib/plain-error";
 
 type Response = "yes" | "no";
@@ -76,16 +77,14 @@ export function NightRsvp({
   const inCount = saved?.inCount ?? initialInCount;
   const submitting = status.kind === "submitting" ? status.response : null;
 
-  const choice = (response: Response, label: string, on: string) => (
+  const answer = (response: Response, label: string) => (
     <button
       type="button"
       disabled={submitting !== null}
       aria-pressed={saved?.response === response}
       aria-label={`${label}, ${dateLabel}`}
       onClick={() => submit(response)}
-      className={`min-h-12 rounded-2xl border text-sm font-black flex items-center justify-center gap-2 transition-[background-color,box-shadow,transform] active:scale-[0.98] disabled:opacity-60 ${
-        saved?.response === response ? on : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
-      }`}
+      className={`${choice(saved?.response === response)} flex min-h-12 items-center justify-center gap-2 !text-[17px]`}
     >
       {submitting === response ? (
         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
@@ -100,22 +99,22 @@ export function NightRsvp({
 
   return (
     <div>
-      <p className="text-base font-black leading-tight text-white">{dateLabel}</p>
-      <p className="mt-1 text-xs font-bold text-white/55">
-        Doors {startTime || "TBC"} · Seats taken{" "}
-        <span className="text-[#7DFF62] tabular-nums">{inCount ?? "–"}</span>
+      <p className="text-[19px] font-bold leading-tight">{dateLabel}</p>
+      <p className="mt-1 text-[15px] text-[#C9C4B8]">
+        Doors {startTime || "TBC"}, seats taken{" "}
+        <span className="font-bold text-white tabular-nums">{inCount ?? "–"}</span>
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        {choice("yes", "In", "border-[#7DFF62] bg-[#7DFF62] text-black shadow-[0_0_24px_rgba(57,255,20,0.3)]")}
-        {choice("no", "Can't", "border-white/50 bg-white/15 text-white")}
+        {answer("yes", "In")}
+        {answer("no", "Can't")}
       </div>
       {status.kind === "done" && status.told && (
-        <p role="status" className="mt-3 text-sm text-white/60">
+        <p role="status" className="mt-3 text-[15px] text-[#C9C4B8]">
           {status.told}
         </p>
       )}
       {status.kind === "error" && (
-        <p role="alert" className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="mt-3 text-[15px] font-semibold leading-snug text-red-400">
           {status.message}
         </p>
       )}
@@ -135,33 +134,17 @@ export default function RsvpButtons({
   if (status.kind === "done") {
     const isIn = status.response === "yes";
     return (
-      <div className="animate-fade-up">
-        {/* Rubber stamp across the stub */}
-        <div className="animate-count-pop mb-4 flex justify-center">
-          <div
-            className={`-rotate-6 inline-flex items-center gap-2 rounded-xl border-[3px] border-double px-4 py-1.5 font-mono text-sm font-black ${
-              isIn
-                ? "border-[#7DFF62] text-[#7DFF62] shadow-[0_0_24px_rgba(57,255,20,0.3)] bg-[#7DFF62]/[0.06]"
-                : "border-white/50 text-white/70 bg-white/[0.04]"
-            }`}
-          >
-            <Check size={18} strokeWidth={3} aria-hidden="true" />
-            {isIn ? "Admitted" : "Seat released"}
-          </div>
-        </div>
-        <p className={`text-xl font-black mb-1 ${isIn ? "text-[#7DFF62]" : "text-white"}`}>
+      <div role="status" className="pt-5 text-center">
+        <p className={`flex items-center justify-center gap-2 text-[26px] font-bold leading-tight ${isIn ? "text-[#7DFF62]" : ""}`}>
+          {isIn && <Check size={26} strokeWidth={3} aria-hidden="true" />}
           {isIn ? "You're in!" : "Noted, see you next time"}
         </p>
-        <p className="text-sm text-white/60 mb-6">
+        <p className="mb-5 mt-1.5 text-[17px] leading-snug text-[#C9C4B8]">
           {dateLabel}
-          {status.inCount !== null ? ` · ${status.inCount} in so far` : ""}
+          {status.inCount !== null ? `, ${status.inCount} in so far` : ""}
           {status.told && <span className="mt-1 block">{status.told}</span>}
         </p>
-        <button
-          type="button"
-          onClick={() => submit(isIn ? "no" : "yes")}
-          className="w-full min-h-12 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] px-4 text-sm font-bold text-white/60 transition-colors hover:border-white/35 hover:bg-white/10 hover:text-white"
-        >
+        <button type="button" onClick={() => submit(isIn ? "no" : "yes")} className={`${PLAIN} w-full`}>
           Changed your mind? Switch to {isIn ? "I'm out" : "I'm in"}
         </button>
       </div>
@@ -171,37 +154,19 @@ export default function RsvpButtons({
   const submitting = status.kind === "submitting" ? status.response : null;
 
   return (
-    <div>
-      <p className="mb-4 font-mono text-xs font-bold text-white/65">
-        Are you in?
-      </p>
-
-      <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          disabled={status.kind === "submitting"}
-          onClick={() => submit("yes")}
-          className="group relative w-full min-h-14 overflow-hidden rounded-2xl bg-[#7DFF62] text-black font-black text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,0.25)] transition-[box-shadow,transform] hover:shadow-[0_0_36px_rgba(57,255,20,0.45)] active:scale-[0.98] disabled:opacity-60"
-        >
-          {/* Sheen sweep */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[300%]"
-          />
+    <div className="pt-5">
+      <p className="mb-3 text-center text-[19px] font-bold">Are you in?</p>
+      <div className="grid gap-2.5">
+        <button type="button" disabled={status.kind === "submitting"} onClick={() => submit("yes")} className={`${GO} w-full`}>
           {submitting === "yes" ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : "I'm in"}
         </button>
-        <button
-          type="button"
-          disabled={status.kind === "submitting"}
-          onClick={() => submit("no")}
-          className="w-full min-h-14 rounded-2xl bg-white/5 border border-white/15 text-white/70 font-black text-base flex items-center justify-center gap-2 transition-[background-color,transform] hover:bg-white/10 active:scale-[0.98] disabled:opacity-60"
-        >
+        <button type="button" disabled={status.kind === "submitting"} onClick={() => submit("no")} className={`${PLAIN} w-full`}>
           {submitting === "no" ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : "I'm out"}
         </button>
       </div>
 
       {status.kind === "error" && (
-        <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="mt-4 text-center text-[15px] font-semibold leading-snug text-red-400">
           {status.message}
         </p>
       )}

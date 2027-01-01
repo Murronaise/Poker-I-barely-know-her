@@ -16,6 +16,7 @@ import { DAYS, twoLetters, whenTheyPlay } from "@/lib/groups/words";
 import { validatePlayerName, PLAYER_NAME_MAX } from "@/lib/validation";
 import { askApp } from "./ask";
 import GroupCard, { BOX, GO, LEAD, PANEL, PLAIN, QUIET, SMALL, TITLE } from "./GroupCard";
+import { choice } from "@/components/vault/kit";
 import { ColourPicker, EmblemPicker } from "./LookPicker";
 import MakeLogin from "./MakeLogin";
 import { forgetMyGroups } from "./use-my-groups";
@@ -40,7 +41,7 @@ function Question({ title, children }: { title: string; children: (id: string) =
   );
 }
 
-const chip = (on: boolean) => `min-h-11 rounded-[14px] border px-3.5 font-bold transition-colors ${on ? "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62]" : "border-white/15 bg-black/30 text-white/80 hover:border-white/40"}`;
+const chip = (on: boolean) => `${choice(on)} px-3.5`;
 
 export default function StartGroup({ signedIn, owner, myName, startCode }: { signedIn: boolean; owner: boolean; myName: string; startCode: string }) {
   const router = useRouter();
@@ -201,7 +202,7 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
               {DAYS.map(([n, short, long]) => {
                 const on = d.days.includes(n);
                 const next = on ? d.days.filter((x) => x !== n) : [...d.days, n].sort();
-                return <button key={n} type="button" aria-label={long} aria-pressed={on} onClick={() => next.length > 0 && set({ days: next })} className={`${chip(on)} !px-0 text-sm`}>{short}</button>;
+                return <button key={n} type="button" aria-label={long} aria-pressed={on} onClick={() => next.length > 0 && set({ days: next })} className={`${chip(on)} !px-0`}>{short}</button>;
               })}
             </div>
           )}
@@ -242,7 +243,7 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
         <label className="flex min-h-[70px] items-center gap-3 py-2">
           <Face name={d.host || "?"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm text-[#C9C4B8]">You. You&apos;re the host.</span>
+            <span className="block text-[15px] text-[#C9C4B8]">You. You&apos;re the host.</span>
             <input value={d.host} maxLength={PLAYER_NAME_MAX} onChange={(e) => set({ host: e.target.value })} aria-label="Your name" placeholder="Your first name" autoComplete="given-name" className={`${BOX} mt-1 !min-h-11`} />
           </span>
         </label>
@@ -251,7 +252,7 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
             <Face name={p} />
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block truncate text-[17px] font-bold">{p}</span>
-              <span className="text-sm text-[#C9C4B8]">Hasn&apos;t joined yet</span>
+              <span className="text-[15px] text-[#C9C4B8]">Hasn&apos;t joined yet</span>
             </span>
             <button type="button" onClick={() => set({ players: d.players.filter((x) => x !== p) })} aria-label={`Take ${p} off`} className="-mr-3 grid size-11 place-items-center text-white/60 hover:text-white"><X size={18} aria-hidden="true" /></button>
           </div>
@@ -295,7 +296,7 @@ function TheTablesSet({ d, made }: { d: Draft; made: Made }) {
         <p className={`${LEAD} mt-1`}>Now get everyone in.</p>
       </div>
       <GroupCard look={d} name={d.name.trim()} className="mt-4" art={<QrSquare text={link} className="w-[7.5rem] p-2.5" />}>
-        <p className="mt-2 text-sm">Scan it, or type</p>
+        <p className="mt-2 text-[15px]">Scan it, or type</p>
         <p className="text-[1.35rem] font-bold leading-tight tracking-[0.05em] text-white">{showCode(made.join)}</p>
       </GroupCard>
     </Stage>

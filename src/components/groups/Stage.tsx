@@ -43,7 +43,7 @@ export default function Stage({ colour, glow, back, step, wide, foot, children, 
               )}
               {step && (
                 <div role="img" aria-label={`Step ${step} of 3`} className="flex flex-1 gap-1.5">
-                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.5)]" : "bg-white/15"}`} />)}
+                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#7DFF62]" : "bg-white/15"}`} />)}
                 </div>
               )}
             </div>

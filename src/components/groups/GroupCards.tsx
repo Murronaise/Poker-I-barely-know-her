@@ -15,7 +15,7 @@ export default function GroupCards({ groups, here }: { groups: MyGroup[]; here?:
             <a href={inGroup(g.code, "/")} aria-current={g === here ? "true" : undefined} className="block rounded-[22px] transition-transform hover:-translate-y-0.5 motion-reduce:transform-none">
               <GroupCard look={g} name={g.name} size={50}>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>You&apos;re {g.me} here{g.role === "host" ? " · Host" : g.role === "cohost" ? " · Co-host" : ""}</span>
+                  <span>You&apos;re {g.me} here{g.role === "host" ? ", host" : g.role === "cohost" ? ", co-host" : ""}</span>
                   {g.askedToHost ? <Waiting>They want you to host</Waiting> : g.voteWaiting && <Waiting>Vote waiting</Waiting>}
                 </span>
                 {g === here && <span className="absolute right-4 top-1/2 -mt-[15px] grid size-[30px] place-items-center rounded-full bg-[#7DFF62] text-[#04140a]"><Check size={18} strokeWidth={3.5} aria-label="You're here" /></span>}

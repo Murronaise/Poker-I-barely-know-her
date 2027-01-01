@@ -45,41 +45,32 @@ export default function GlobalError({
             maxWidth: 420,
             width: "100%",
             textAlign: "center",
-            background: "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,111,97,0.2)",
-            borderRadius: 24,
-            padding: "2.5rem",
           }}
         >
           <h1
             style={{
-              fontSize: "1.75rem",
-              fontWeight: 900,
-              
-              letterSpacing: "0.05em",
-              color: "rgba(255,255,255,0.9)",
+              fontSize: 26,
+              fontWeight: 700,
               marginBottom: "0.5rem",
             }}
           >
             Well, that&apos;s broken
           </h1>
-          <p style={{ color: "rgba(255,255,255,0.5)", marginBottom: "2rem" }}>
-            Poker Tracker didn&apos;t load. Try it again, and if it keeps happening, tell the host.
+          <p style={{ fontSize: 17, lineHeight: 1.4, color: "#C9C4B8", marginBottom: "2rem" }}>
+            The app didn&apos;t load. Try it again, and if it keeps happening, tell the host.
           </p>
           <button
             onClick={() => (isMissingPart(error) ? void freshStart(true) : reset())}
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "0.75rem 1.5rem",
-              background: "rgba(57,255,20,0.1)",
-              border: "1px solid rgba(57,255,20,0.4)",
+              width: "100%",
+              minHeight: 48,
+              background: "none",
+              border: "2px solid #7DFF62",
               color: "#7DFF62",
-              fontWeight: 900,
-              
-              letterSpacing: "0.05em",
-              borderRadius: 16,
+              font: "inherit",
+              fontSize: 17,
+              fontWeight: 700,
+              borderRadius: 999,
               cursor: "pointer",
             }}
           >

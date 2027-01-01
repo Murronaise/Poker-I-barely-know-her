@@ -155,7 +155,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
       {open === "link" && (
         <Sheet title="The group's link" close={() => setOpen(null)}>
           <GroupCard look={group} name={group.name} className="mt-4" art={<QrSquare text={link} className="w-[7.5rem] p-2.5" />}>
-            <p className="mt-2 text-sm">Scan it, or type</p>
+            <p className="mt-2 text-[15px]">Scan it, or type</p>
             <p className="text-[1.35rem] font-bold leading-tight tracking-[0.05em] text-white">{showCode(code)}</p>
           </GroupCard>
           <div className="mt-4 grid gap-2.5">

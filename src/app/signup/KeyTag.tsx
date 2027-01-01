@@ -1,31 +1,19 @@
 "use client";
 
-// A clubhouse key fob with the new member's name stamped on it, updating live
-// as they type. Decorative only: the name field below is the real input.
+// The new member's brass key tag, stamped with their name as they type.
+// Decorative only: the name field below is the real input.
 
 export default function KeyTag({ name }: { name: string }) {
-  const hasName = name.length > 0;
   return (
     <div aria-hidden="true" className="flex items-center justify-center pb-1">
-      <div className="relative flex items-center">
-        {/* Key ring */}
-        <div className="h-7 w-7 -mr-2 rounded-full border-2 border-white/25 bg-transparent" />
-        {/* Fob */}
-        <div className="relative flex h-12 min-w-0 max-w-[15rem] items-center gap-3 rounded-l-full rounded-r-xl border border-[#7DFF62]/40 bg-gradient-to-r from-[#7DFF62]/15 via-[#7DFF62]/[0.06] to-white/[0.03] pl-3 pr-4 shadow-[0_0_18px_rgba(57,255,20,0.15)]">
-          {/* Punched hole */}
-          <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20 bg-[#070909] shadow-[inset_0_1px_3px_rgba(0,0,0,0.9)]" />
-          <div className="min-w-0">
-            <div className="text-xs font-black text-[#7DFF62]/70">Member</div>
-            <div
-              className={`truncate font-black leading-tight ${
-                hasName ? "text-white text-base" : "text-white/50 text-sm"
-              }`}
-            >
-              {hasName ? name : "Your name here"}
-            </div>
-          </div>
-        </div>
-      </div>
+      <span className="-mr-3 size-9 shrink-0 rounded-full border-[3px] border-[#93692F]" />
+      <span className="relative flex h-14 min-w-44 max-w-64 items-center gap-3 rounded-l-full rounded-r-md bg-[linear-gradient(170deg,#F3DDA9,#C89A55_45%,#93692F)] pl-4 pr-5 text-[#15171A] shadow-[0_4px_10px_#000]">
+        <span className="size-3.5 shrink-0 rounded-full bg-[#070909] shadow-[inset_0_0_0_1px_#5a3c12]" />
+        <span className="min-w-0">
+          <span className="block text-[13px] font-semibold leading-tight">Member</span>
+          <span className="block truncate text-[19px] font-bold leading-tight">{name || "Your name here"}</span>
+        </span>
+      </span>
     </div>
   );
 }

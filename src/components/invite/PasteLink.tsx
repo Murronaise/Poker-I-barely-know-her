@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Link2 } from "@/components/icons";
-import { doorInputClass } from "@/app/(auth)/_components/ClubDoor";
+import { FIELD, WORDS } from "@/components/vault/kit";
 import { inviteCodeIn } from "@/lib/invite-words";
 
 /**
@@ -22,18 +21,18 @@ export default function PasteLink() {
   const wrong = text.trim().length > 20 && !inviteCodeIn(text);
 
   return (
-    <div className="mt-5 border-t border-white/10 pt-3">
+    <div className="pt-3">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold text-cyan-300 hover:text-cyan-200"
+        className={`${WORDS} w-full justify-center`}
       >
-        <Link2 size={16} aria-hidden="true" /> No password? Use the link you were sent
+        No password? Use the link you were sent
       </button>
       {open && (
         <div className="rise-in pb-1">
-          <p id="paste-link-hint" className="mb-3 text-sm leading-relaxed text-white/70">
+          <p id="paste-link-hint" className="mb-3 mt-1 text-[15px] leading-snug text-[#C9C4B8]">
             Copy the message from your host and paste it here. Each link works once, so if yours has been used, ask for another.
           </p>
           <input
@@ -47,9 +46,9 @@ export default function PasteLink() {
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            className={doorInputClass}
+            className={FIELD}
           />
-          {wrong && <p role="alert" className="mt-2 text-sm font-semibold text-red-300">There&apos;s no link in that. Copy the whole message and try again.</p>}
+          {wrong && <p role="alert" className="mt-2 text-[15px] font-semibold text-red-400">There&apos;s no link in that. Copy the whole message and try again.</p>}
         </div>
       )}
     </div>

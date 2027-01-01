@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "@/lib/groups/nav";
-import { Camera, Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "@/components/icons";
+import { Camera, Bell, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "@/components/icons";
 import BackLink from "@/components/BackLink";
-import Picture from "@/components/Picture";
+import { GO } from "@/components/vault/kit";
 
 // What the app keeps and who sees it, in plain words. Every line here was read off the
 // database's own rules and the code on 24 December 2026, so if one of those changes,
@@ -11,7 +11,7 @@ import Picture from "@/components/Picture";
 
 export const metadata: Metadata = {
   title: "Your privacy",
-  description: "What Poker Tracker keeps about you, who can see it, and how to take it away.",
+  description: "What the app keeps about you, who can see it, and how to take it away.",
 };
 
 const KEPT: { icon: LucideIcon; title: string; text: string }[] = [
@@ -24,37 +24,36 @@ const KEPT: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Bell, title: "Your alerts", text: "Where to send them, if you turn them on, and which ones you want." },
 ];
 
-const SEEN: { icon: LucideIcon; tone: string; who: string; text: string }[] = [
-  { icon: Users, tone: "text-cyan-300", who: "Anyone with the link", text: "Names, profile photos, results, the leaderboards, who's in for a night and who's paid. You don't need to log in to see those. A host's Monzo or PayPal name is there too, so people can pay them." },
-  { icon: Camera, tone: "text-amber-300", who: "Anyone who's logged in", text: "Photos from a night." },
-  { icon: Lock, tone: "text-violet-300", who: "Only you and the hosts", text: "Your email address, your own Monzo or PayPal name, your visits, your feedback, and chip counts you send in. Hosts can keep private notes about a night as well." },
-  { icon: Smartphone, tone: "text-[#7DFF62]", who: "Nobody but you", text: "The cards you put into the Hand Helper. They stay on your phone and are never sent anywhere." },
+const SEEN: { icon: LucideIcon; who: string; text: string }[] = [
+  { icon: Users, who: "Anyone with the link", text: "Names, profile photos, results, the leaderboards, who's in for a night and who's paid. You don't need to log in to see those. A host's Monzo or PayPal name is there too, so people can pay them." },
+  { icon: Camera, who: "Anyone who's logged in", text: "Photos from a night." },
+  { icon: Lock, who: "Only you and the hosts", text: "Your email address, your own Monzo or PayPal name, your visits, your feedback, and chip counts you send in. Hosts can keep private notes about a night as well." },
+  { icon: Smartphone, who: "Nobody but you", text: "The cards you put into the Hand Helper. They stay on your phone and are never sent anywhere." },
 ];
 
 export default function PrivacyPage() {
   return (
-    <main className="relative flex-1 overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.08)_0%,_rgba(7,9,9,1)_55%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-y-auto md:px-6 xl:px-12">
-      <div className="relative mx-auto max-w-3xl">
-        <BackLink fallbackHref="/account" fallbackLabel="Me" className="mb-5" />
+    <main className="flex-1 bg-[#070909] text-white md:min-h-0 md:overflow-y-auto">
+      <div className="mx-auto w-full max-w-[520px] px-5 pb-12 pt-3">
+        <BackLink fallbackHref="/account" fallbackLabel="Me" className="mb-3" />
 
-        <header className="rise-in flex items-center gap-4">
+        <header className="flex items-center gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-balance md:text-5xl">What the app knows about you</h1>
-            <p className="mt-3 text-base text-white/70 md:text-lg">It keeps what the game needs. There are no adverts, and nothing&apos;s sold.</p>
+            <h1 className="text-[26px] font-bold leading-tight text-balance">What the app knows about you</h1>
+            <p className="mt-1.5 text-[17px] leading-snug text-[#C9C4B8]">It keeps what the game needs. There are no adverts, and nothing&apos;s sold.</p>
           </div>
-          <Picture name="safe" eager className="h-auto w-28 shrink-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] md:w-44" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- already the right size */}
+          <img src="/vault/obj/lock.webp" alt="" className="h-auto w-24 shrink-0" />
         </header>
 
         <Part title="What it keeps">
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul>
             {KEPT.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-cyan-400/25 bg-cyan-400/10">
-                  <Icon size={19} className="text-cyan-300" aria-hidden="true" />
-                </span>
+              <li key={title} className="flex gap-3.5 border-b border-white/[0.08] py-3.5">
+                <Icon size={27} className="shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <h3 className="font-black tracking-tight">{title}</h3>
-                  <p className="mt-0.5 text-[15px] leading-snug text-white/70">{text}</p>
+                  <h3 className="text-[17px] font-bold leading-tight">{title}</h3>
+                  <p className="mt-0.5 text-[15px] leading-snug text-[#C9C4B8]">{text}</p>
                 </div>
               </li>
             ))}
@@ -62,13 +61,13 @@ export default function PrivacyPage() {
         </Part>
 
         <Part title="Who can see it">
-          <ul className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
-            {SEEN.map(({ icon: Icon, tone, who, text }) => (
-              <li key={who} className="flex gap-3.5 border-b border-white/10 p-4 last:border-b-0 md:p-5">
-                <Icon size={22} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden="true" />
+          <ul>
+            {SEEN.map(({ icon: Icon, who, text }) => (
+              <li key={who} className="flex gap-3.5 border-b border-white/[0.08] py-3.5">
+                <Icon size={27} className="shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <h3 className={`text-lg font-black leading-tight tracking-tight ${tone}`}>{who}</h3>
-                  <p className="mt-1 text-[15px] leading-snug text-white/75">{text}</p>
+                  <h3 className="text-[17px] font-bold leading-tight">{who}</h3>
+                  <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">{text}</p>
                 </div>
               </li>
             ))}
@@ -76,7 +75,7 @@ export default function PrivacyPage() {
         </Part>
 
         <Part title="Where it lives">
-          <p className="text-[15px] leading-relaxed text-white/75">
+          <p className="text-[17px] leading-snug text-[#C9C4B8]">
             A company called Supabase stores it, and one called Vercel runs the site. Alerts reach your phone through
             whoever makes your browser, like Apple or Google. A backup&apos;s made every week and the last eight are kept.
             The app also leaves small files called cookies on your phone, to keep you logged in and to count visits.
@@ -84,17 +83,16 @@ export default function PrivacyPage() {
         </Part>
 
         <Part title="Taking it away">
-          <p className="text-[15px] leading-relaxed text-white/75">
+          <p className="text-[17px] leading-snug text-[#C9C4B8]">
             On your Me page you can download your nights, turn alerts off, or delete your account. Deleting it removes your
             email, votes, feedback, alerts and visits. Backups can hold them for up to eight weeks more. The nights you
             played stay, with your name, because they&apos;re everyone else&apos;s history too. If you&apos;d like your photo or name taken off, ask a host.
           </p>
           <Link
             href="/account"
-            className="group mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#7DFF62]/50 bg-[#7DFF62]/10 px-5 text-base font-black text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/20"
+            className={`${GO} mt-5 w-full`}
           >
             Open Me
-            <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         </Part>
       </div>
@@ -104,8 +102,8 @@ export default function PrivacyPage() {
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-9">
-      <h2 className="mb-3 text-xl font-black tracking-tight md:text-2xl">{title}</h2>
+    <section className="mt-7">
+      <h2 className="mb-1 text-[22px] font-bold">{title}</h2>
       {children}
     </section>
   );

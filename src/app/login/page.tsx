@@ -6,16 +6,9 @@ import { useState, useEffect } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { CheckCircle, Eye, EyeOff, KeyRound } from "@/components/icons";
-import {
-  ClubDoor,
-  DoorLoading,
-  DoorFooterLink,
-  doorInputClass,
-  doorLabelClass,
-  doorPrimaryClass,
-  doorRevealButtonClass,
-} from "@/app/(auth)/_components/ClubDoor";
+import { Brass } from "@/components/icons";
+import { WORDS } from "@/components/vault/kit";
+import { DoorLoading, DoorRoom, doorStyles as css } from "@/app/(auth)/_components/ClubDoor";
 import PasteLink from "@/components/invite/PasteLink";
 import { loginMessageFor } from "@/lib/login-messages";
 import { markFreshLogin } from "@/components/PollLoginPrompt";
@@ -36,6 +29,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [letIn, setLetIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   // An answer tapped on the polls page while signed out, waiting for this log-in.
@@ -102,6 +96,7 @@ export default function LoginPage() {
       // the manual `refresh()` — the Supabase auth listener already triggers
       // a re-render of server-component data on cookie change, and the
       // extra refresh occasionally double-renders the dashboard.
+      setLetIn(true);
       router.replace(nextTarget(next));
     } catch (err) {
       const errorMsg = plainError(err, "That didn't work. Please try again.");
@@ -111,100 +106,61 @@ export default function LoginPage() {
   };
 
   if (!authChecked) {
-    return <DoorLoading />;
+    return <DoorLoading whole />;
   }
 
+  const signup = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
+  const waiting = vote ? `Log in to save your ${describeSignedOutVote(vote)}` : null;
   return (
-    <ClubDoor
-      backHref="/"
-      backLabel="Back to Home"
-      plaque="Members' entrance"
-      title="Let yourself in"
-      subtitle={vote ? `Log in to save your ${describeSignedOutVote(vote)}` : "Log in to vote and see your nights"}
-      emblem="keyhole"
-      slot="Members only"
-      footer={
-        <DoorFooterLink
-          prompt="Don't have an account?"
-          href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
-          cta="Sign up"
-        />
-      }
-    >
-      {success && (
-        <div className="bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
-          <CheckCircle size={18} className="text-[#7DFF62] mt-0.5 shrink-0" />
-          <p className="text-sm font-semibold text-[#7DFF62]">{success}</p>
-        </div>
-      )}
-
-      <form onSubmit={handleLogin} className="space-y-4" noValidate>
-        <div>
-          <label htmlFor="login-email" className={doorLabelClass}>
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setError(""); }}
-            required
-            autoComplete="email"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-error" : undefined}
-            className={doorInputClass}
-            placeholder="you@example.com"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <label htmlFor="login-password" className={`${doorLabelClass} !mb-0`}>
-              Password
-            </label>
-            <Link
-              href="/forgot-password"
-              className="text-xs font-semibold text-[#7DFF62]/80 hover:text-[#7DFF62] transition-colors"
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <div className="relative">
-            <input
-              id="login-password"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setError(""); }}
-              required
-              autoComplete="current-password"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "login-error" : undefined}
-              className={`${doorInputClass} pr-12`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className={doorRevealButtonClass}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <div id="login-error" role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
-            <p className="text-sm font-semibold text-red-400">{error}</p>
-          </div>
+    <DoorRoom backHref="/" backLabel="Back to Home" whole>
+      <form onSubmit={handleLogin} className={`${css.whole} ${letIn ? css.letIn : ""}`} noValidate>
+        <h1 className="sr-only">Log in to vote and see your nights</h1>
+        {error ? (
+          <p id="login-error" role="alert" className={`${css.say} text-red-400`}>{error}</p>
+        ) : success ? (
+          <p role="status" className={`${css.say} text-[#7DFF62]`}>{success}</p>
+        ) : (
+          waiting && <p className={css.say}>{waiting}</p>
         )}
-
-        <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
-          <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
-          {loading ? "Logging in..." : vote ? "Log in and vote" : "Log in"}
+        <input
+          id="login-email"
+          type="email"
+          aria-label="Email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setError(""); }}
+          required
+          autoComplete="email"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+          className={`${css.field} ${css.email}`}
+        />
+        <input
+          id="login-password"
+          type={showPassword ? "text" : "password"}
+          aria-label="Password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => { setPassword(e.target.value); setError(""); }}
+          required
+          autoComplete="current-password"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
+          className={`${css.field} ${css.password}`}
+        />
+        <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className={css.eye}>
+          <Brass name={showPassword ? "eyeoff" : "eye"} size={24} />
         </button>
+        <button type="submit" disabled={loading} data-busy={loading || undefined} className={css.open}>
+          {loading ? "Opening…" : vote ? "Log in and vote" : "Log in"}
+        </button>
+        <Link href="/forgot-password" className={`${css.side} left-[6.5%]`}>Forgot password</Link>
+        <Link href={signup} className={`${css.side} right-[6.5%]`}>New here?</Link>
       </form>
-      <PasteLink />
-      <Link href="/join" className="mt-1 flex min-h-11 items-center justify-center text-sm font-bold text-cyan-300 hover:text-cyan-200">Got a group&apos;s code? Join it here</Link>
-    </ClubDoor>
+      <div className="px-7">
+        <PasteLink />
+        <Link href="/join" className={`${WORDS} w-full justify-center`}>Got a group&apos;s code? Join it here</Link>
+      </div>
+    </DoorRoom>
   );
 }
