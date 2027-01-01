@@ -5,8 +5,8 @@ import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/lib/groups/nav";
-import { Check, ClipboardList, History, ChevronRight } from "@/components/icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { Brass, Check, ChevronRight } from "@/components/icons";
+import { AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { getVenue, setVenue, getBlindTemplates, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -25,16 +25,18 @@ import { loadRememberedChipSet, rememberChipSet, type ChipDenom } from "@/lib/ch
 import { formatMoney } from "@/lib/money";
 import { gameDateKey, todayUk } from "@/lib/format";
 import BlindScheduleEditor, { type ScheduleMode } from "@/components/BlindScheduleEditor";
-import PlayingFor, { type Stakes } from "./_components/PlayingFor";
+import LockBoxes, { type LockBox } from "@/components/vault/LockBoxes";
+import { ROW, RowEnd, RowWords } from "@/components/vault/Row";
+import ToolSheet, { DO_IT } from "@/app/games/[id]/_live/ToolSheet";
+import SetupTable from "./_components/SetupTable";
+import { Switch } from "./_components/parts";
+import PlayingFor, { ChipsEachStep, type Stakes } from "./_components/PlayingFor";
 import { blindsFor, chipCount, USUAL_STACK } from "@/lib/points-night";
 import { pointsNightsReady } from "@/lib/points-nights-db";
 import { tournamentsReady } from "@/lib/games-db";
-import SetupRail from "./_components/SetupRail";
 import PlayerPickerStep from "./_components/PlayerPickerStep";
 import { VenueStep, BlindsStep, TimerStep, BuyInStep } from "./_components/GameConfigSteps";
-import GameSummaryFooter from "./_components/GameSummaryFooter";
-import StartButton from "./_components/StartButton";
-import TournamentStep, { USUAL_TOURNAMENT, type TournamentSetup } from "./_components/TournamentStep";
+import TournamentStep, { TOURNAMENT_BOXES, USUAL_TOURNAMENT, type TournamentPart, type TournamentSetup } from "./_components/TournamentStep";
 import { encodeTournamentParam, entryPence, levelsForNight } from "@/lib/tournament";
 import {
   buildScheduleLevels,
@@ -126,7 +128,7 @@ export default function CreateGamePage() {
   const [cupReady, setCupReady] = useState<boolean | null>(null);
   const canPlayForPoints = mounted && (pointsReady || keptList("points", false));
   const canPlayTournament = mounted && (cupReady || keptList("tournaments", false));
-  const choices: Stakes[] = ["money", ...(canPlayForPoints ? ["points" as const] : []), ...(canPlayTournament ? ["tournament" as const] : [])];
+  const choices: Stakes[] = ["money", ...(canPlayTournament ? ["tournament" as const] : []), ...(canPlayForPoints ? ["points" as const] : [])];
   const forPoints = stakes === "points";
   const forTournament = stakes === "tournament";
   const forCash = stakes === "money";
@@ -496,154 +498,182 @@ export default function CreateGamePage() {
     router.push(`/games/${gameId}?${params.toString()}`);
   };
 
-  return (
-    <main
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
-    >
-      <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4 shrink-0" />
+  const [open, setOpen] = useState<string | null>(null);
+  const where = (mounted ? venue.trim() : "") || venueHere();
+  const levelsOfTheirOwn = scheduleMode === "custom";
+  const timerWords = !blindTimer ? "No timer" : blindTimer === 60 ? "1 hour" : `${blindTimer} minutes`;
+  const blindsWrong = !levelsOfTheirOwn && !(smallBlind > 0 && bigBlind > smallBlind);
+  const boxes: LockBox[] = forTournament
+    ? [
+        ...TOURNAMENT_BOXES.map((b) => ({ id: b.id, label: b.label, value: b.value(cup), fix: b.id === "cost" && cup.state.prizePence === 0 })),
+        { id: "venue", label: "Where", value: where },
+      ]
+    : forPoints
+      ? [
+          { id: "chips", label: "Chips each", value: chipCount(stack) },
+          { id: "timer", label: "They go up every", value: timerWords },
+          { id: "venue", label: "Where", value: where },
+        ]
+      : [
+          { id: "buyin", label: "Buy-in", value: defaultBuyIn > 0 ? formatMoney(defaultBuyIn, { short: true }) : "None" },
+          { id: "blinds", label: "Blinds start at", value: levelsOfTheirOwn ? "Your levels" : `${formatMoney(smallBlind, { short: true })} / ${formatMoney(bigBlind, { short: true })}`, fix: blindsWrong },
+          { id: "timer", label: "They go up every", value: levelsOfTheirOwn ? "Your levels" : timerWords },
+          { id: "schedule", label: "How they go up", value: { off: "By hand", step: "Step up", double: "Double", custom: "Your levels" }[scheduleMode], fix: scheduleMode !== "off" && !scheduleLevels },
+          { id: "venue", label: "Where", value: where },
+          { id: "saved", label: "Saved set-ups", value: mounted && templates.length ? `${templates.length} saved` : "None yet" },
+        ];
+  const TITLES: Record<string, string> = { players: "Who's playing?", hours: "How long have you got?", venue: "Where are you playing?", blinds: "Starting blinds", timer: "Blind timer", saved: "Saved set-ups" };
+  const isTest = testMode && isAdminUser;
+  const enough = selectedPlayers.length >= 2;
+  const notPlaying = availablePlayers.length - selectedPlayers.length;
 
-      {/* Sheet header: the tournament director's clipboard for tonight. */}
-      <header
-        className="rise-in relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl overflow-hidden"
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(0deg,transparent,transparent_23px,#FBF2E0_23px,#FBF2E0_24px)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#7DFF62]/10 blur-3xl"
-        />
-        <div className="relative p-4 md:p-5">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/30 shrink-0 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
-              <ClipboardList className="text-[#7DFF62]" size={22} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#7DFF62]/70">
-                Deal them in
-              </p>
-              <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
-                New game
-              </h1>
-            </div>
-          </div>
-          <p className="text-white/60 text-sm md:text-base mt-3">
-            Pick who&apos;s playing, set the blinds and the clock, then deal.
-          </p>
-          <SetupRail
-            steps={forTournament ? [
-              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
-              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
-              { label: "Tournament", accent: "yellow", ready: true },
-            ] : forPoints ? [
-              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
-              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
-              { label: "Timer", accent: "yellow", ready: blindTimer > 0 },
-            ] : [
-              { label: "Players", accent: "green", ready: selectedPlayers.length >= 2 },
-              { label: "Venue", accent: "pink", ready: venue.trim().length > 0 },
-              { label: "Blinds", accent: "cyan", ready: smallBlind > 0 && bigBlind > smallBlind },
-              { label: "Timer", accent: "yellow", ready: blindTimer > 0 },
-              { label: "Buy-in", accent: "green", ready: defaultBuyIn >= 0 },
-              { label: "Schedule", accent: "cyan", ready: scheduleMode === "off" || !!scheduleLevels },
-            ]}
+  const inside = () => {
+    switch (open) {
+      case "players":
+        return (
+          <PlayerPickerStep
+            availablePlayers={availablePlayers}
+            selectedPlayers={selectedPlayers}
+            playerStats={playerStats}
+            avatarMap={avatarMap}
+            rsvpNote={rsvpNote}
+            onToggle={togglePlayer}
+            onSelectAll={selectAll}
+            onClearAll={clearAll}
           />
+        );
+      case "venue":
+        return <VenueStep venue={mounted ? venue : venueHere()} onVenueChange={setVenueState} />;
+      case "chips":
+        return <ChipsEachStep stack={stack} onStack={setStack} />;
+      case "timer":
+        return <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />;
+      case "blinds":
+      case "saved":
+        return (
+          <BlindsStep
+            smallBlind={smallBlind}
+            bigBlind={bigBlind}
+            setSmallBlind={setSmallBlind}
+            setBigBlind={setBigBlind}
+            blindTimer={blindTimer}
+            setBlindTimer={setBlindTimer}
+            applyBlindPreset={applyBlindPreset}
+            templates={mounted ? templates : []}
+            setTemplates={setTemplates}
+          />
+        );
+      case "buyin":
+        return <BuyInStep defaultBuyIn={defaultBuyIn} setDefaultBuyIn={setDefaultBuyIn} onHandOut={() => setHandOutSet(loadRememberedChipSet())} />;
+      case "schedule":
+        return (
+          <BlindScheduleEditor
+            mode={scheduleMode}
+            onMode={changeScheduleMode}
+            capBb={scheduleMode === "step" ? stepCapBb : capBb}
+            onCapBb={scheduleMode === "step" ? setStepCapBb : setCapBb}
+            customLevels={customLevels}
+            onCustomLevels={setCustomLevels}
+            preview={scheduleMode === "off" ? null : scheduleLevels}
+          />
+        );
+      default:
+        return open ? <TournamentStep part={open as TournamentPart} setup={cup} onSetup={setCup} players={selectedPlayers.length} /> : null;
+    }
+  };
+
+  return (
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[#070909] text-white">
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col">
+        <div className="px-5 pt-5">
+          <BackLink fallbackHref="/games" fallbackLabel="Games" />
+          <h1 className="mt-3 text-[26px] font-bold leading-tight">New game</h1>
         </div>
-      </header>
 
-      {choices.length > 1 && (
-        <PlayingFor choices={choices} stakes={stakes} onStakes={setStakes} stack={stack} onStack={setStack} />
-      )}
+        <PlayingFor choices={choices} stakes={stakes} onStakes={setStakes} />
 
-      {shownSetup && forCash && (
-        <div
-          className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#7DFF62]/50 bg-[#7DFF62]/[0.07] backdrop-blur-xl transition-all ${
-            lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#7DFF62]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
-          }`}
-        >
-          <button type="button" onClick={applyLastSetup} className="group flex w-full items-center gap-3 px-4 py-3 text-left">
-            <span className="p-2 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/25 shrink-0 group-hover:rotate-[-20deg] transition-transform">
-              {lastLoaded ? (
-                <Check className="text-[#7DFF62]" size={20} strokeWidth={3} aria-hidden="true" />
-              ) : (
-                <History className="text-[#7DFF62]" size={20} aria-hidden="true" />
-              )}
-            </span>
-            <span className="flex flex-col min-w-0 flex-1">
-              <span className="text-base font-black tracking-wide text-[#7DFF62]" aria-live="polite">
-                {lastLoaded ? "Set up like last time" : "Same as last time"}
-              </span>
-              <span className="text-sm text-white/70">
-                {shownSetup.players} players · {formatMoney(shownSetup.sb)}/{formatMoney(shownSetup.bb)} · {shownSetup.timer} min
-                {shownSetup.buyIn > 0 ? ` · ${formatMoney(shownSetup.buyIn)} buy-in` : ""}
-                {shownSetup.schedule === "double" ? " · blinds double" : shownSetup.schedule === "step" ? " · blinds step up" : shownSetup.schedule === "custom" ? " · custom schedule" : ""}
-                {" · "}
-                {shownSetup.venue}
-              </span>
-            </span>
-            {!lastLoaded && (
-              <ChevronRight className="text-[#7DFF62]/60 shrink-0 group-hover:translate-x-0.5 transition-transform" size={18} aria-hidden="true" />
-            )}
+        <SetupTable players={selectedPlayers} avatarMap={avatarMap} onTakeOut={togglePlayer} />
+
+        <div className="px-5 pb-5">
+          <button
+            type="button"
+            onClick={() => setOpen("players")}
+            aria-haspopup="dialog"
+            className="flex min-h-[62px] w-full items-center gap-3.5 rounded-xl border-[1.5px] border-[#B98A45] bg-black/50 px-3.5 py-2 text-left"
+          >
+            <Brass name="invite" size={32} />
+            <RowWords
+              title="Players"
+              detail={rsvpNote ?? (!selectedPlayers.length ? "Tap to pick who's playing" : notPlaying ? `${notPlaying} not playing. Tap to change` : "Everybody's in. Tap to change")}
+            />
+            <ChevronRight size={20} aria-hidden="true" className="shrink-0" />
           </button>
-          {lastLoaded && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="px-3 pb-3"
-            >
-              <StartButton disabled={selectedPlayers.length < 2} test={testMode && isAdminUser} onStart={startGame} />
-              <p className="mt-2 text-center text-sm text-white/65">Or change anything below first.</p>
-            </motion.div>
+          {shownSetup && forCash && (
+            <button type="button" onClick={applyLastSetup} className={ROW}>
+              <Brass name="again" size={27} />
+              <span className="min-w-0 flex-1" aria-live="polite">
+                <RowWords
+                  title={lastLoaded ? "Set up like last time" : "Same as last time"}
+                  detail={`${shownSetup.players} players, ${formatMoney(shownSetup.sb)}/${formatMoney(shownSetup.bb)}, ${shownSetup.timer} min${shownSetup.buyIn > 0 ? `, ${formatMoney(shownSetup.buyIn, { short: true })} buy-in` : ""}${{ off: "", double: ", blinds double", step: ", blinds step up", custom: ", your own levels" }[shownSetup.schedule]}, ${shownSetup.venue}`}
+                />
+              </span>
+              <RowEnd>{lastLoaded ? <Check size={20} aria-label="Done" /> : "Use it"}</RowEnd>
+            </button>
           )}
         </div>
-      )}
 
-      {/* Step 1 — players. Single horizontal strip; drag-/swipe-scroll if
-          there are more cards than fit. Never grows vertically so the rest
-          of the form stays on screen. */}
-      <PlayerPickerStep
-        availablePlayers={availablePlayers}
-        selectedPlayers={selectedPlayers}
-        playerStats={playerStats}
-        avatarMap={avatarMap}
-        rsvpNote={rsvpNote}
-        onToggle={togglePlayer}
-        onSelectAll={selectAll}
-        onClearAll={clearAll}
-      />
+        <LockBoxes label="Settings" boxes={boxes} onOpen={setOpen} />
 
-      {/* Steps 2–5 — Venue, Blinds, Timer, Buy-in: 2x2 grid on tablets and up */}
-      <div className="grid md:grid-cols-2 gap-3 mb-3 shrink-0">
-        <VenueStep venue={mounted ? venue : venueHere()} onVenueChange={setVenueState} />
+        {isAdminUser && (
+          <div className="px-5 pb-6 pt-2">
+            <Switch
+              title="Test game"
+              words="Try features out. Never counts towards stats, history or settlements, and sends no notifications."
+              on={testMode}
+              onChange={setTestMode}
+            />
+          </div>
+        )}
 
-        {forTournament && <TournamentStep setup={cup} onSetup={setCup} players={selectedPlayers.length} />}
-
-        {forCash && <BlindsStep
-          smallBlind={smallBlind}
-          bigBlind={bigBlind}
-          setSmallBlind={setSmallBlind}
-          setBigBlind={setBigBlind}
-          blindTimer={blindTimer}
-          setBlindTimer={setBlindTimer}
-          applyBlindPreset={applyBlindPreset}
-          templates={mounted ? templates : []}
-          setTemplates={setTemplates}
-        />}
-
-        {!forTournament && <TimerStep blindTimer={blindTimer} setBlindTimer={setBlindTimer} />}
-
-        {forCash && <BuyInStep
-          defaultBuyIn={defaultBuyIn}
-          setDefaultBuyIn={setDefaultBuyIn}
-          onHandOut={() => setHandOutSet(loadRememberedChipSet())}
-        />}
+        <div className="sticky bottom-0 z-20 mt-auto flex items-center gap-3 bg-[linear-gradient(#07090900,#070909_22px)] px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-7">
+          <p className="min-w-0 flex-1 leading-snug">
+            <b className="block text-[15px]">
+              {!enough
+                ? "Pick at least two players"
+                : `${selectedPlayers.length} players${forTournament ? `, ${formatMoney((entryPence(cup.state) * selectedPlayers.length) / 100, { short: true })} in` : forCash && defaultBuyIn > 0 ? `, ${formatMoney(defaultBuyIn * selectedPlayers.length, { short: true })} pot` : ""}`}
+            </b>
+            <span className="line-clamp-2 text-[14px] text-[#C9C4B8]">
+              {forTournament
+                ? `${formatMoney(entryPence(cup.state) / 100, { short: true })} each, about ${cup.hours} hours, ${where}`
+                : forPoints
+                  ? `${chipCount(stack)} chips each, ${where}`
+                  : `${defaultBuyIn > 0 ? `${formatMoney(defaultBuyIn, { short: true })} each` : "No buy-in yet"}, ${levelsOfTheirOwn ? "your own levels" : `${formatMoney(smallBlind)}/${formatMoney(bigBlind)}`}, ${where}`}
+            </span>
+          </p>
+          <button type="button" onClick={startGame} disabled={!enough} className={`${DO_IT} w-auto! shrink-0 px-6!`}>
+            {isTest ? "Start test game" : "Deal them in"}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
+        {open && !handOutSet && (
+          <ToolSheet
+            key="box"
+            title={TITLES[open] ?? boxes.find((b) => b.id === open)?.label ?? ""}
+            onClose={() => setOpen(null)}
+            dock={
+              <button type="button" onClick={() => setOpen(null)} className={DO_IT}>
+                Done
+              </button>
+            }
+          >
+            <div className="pt-2">{inside()}</div>
+          </ToolSheet>
+        )}
         {handOutSet && (
           <ChipsToHandOutSheet
+            key="chips"
             chipSet={handOutSet}
             onChipSetChange={(set) => {
               rememberChipSet(set);
@@ -655,33 +685,6 @@ export default function CreateGamePage() {
           />
         )}
       </AnimatePresence>
-
-      {forCash && <BlindScheduleEditor
-        step={6}
-        mode={scheduleMode}
-        onMode={changeScheduleMode}
-        capBb={scheduleMode === "step" ? stepCapBb : capBb}
-        onCapBb={scheduleMode === "step" ? setStepCapBb : setCapBb}
-        customLevels={customLevels}
-        onCustomLevels={setCustomLevels}
-        preview={scheduleMode === "off" ? null : scheduleLevels}
-      />}
-
-      <GameSummaryFooter
-        selectedPlayers={selectedPlayers}
-        venue={mounted ? venue : venueHere()}
-        smallBlind={smallBlind}
-        bigBlind={bigBlind}
-        blindTimer={blindTimer}
-        defaultBuyIn={defaultBuyIn}
-        chipsEach={forPoints ? chipCount(stack) : null}
-        scheduleMode={scheduleMode}
-        tournament={forTournament ? cup : null}
-        isAdminUser={isAdminUser}
-        testMode={testMode}
-        onTestModeChange={setTestMode}
-        onStart={startGame}
-      />
     </main>
   );
 }

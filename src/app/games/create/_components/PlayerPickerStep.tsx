@@ -1,16 +1,11 @@
 "use client";
 
-// Step 1 ("Who's playing") of the create-game setup sheet — split out of
-// page.tsx as a pure display piece: given the roster data (already loaded/
-// derived by the page) and the three selection handlers, it renders the
-// horizontal player-picker strip. The page still owns selectedPlayers,
-// availablePlayers, playerStats, avatarMap and the handlers themselves;
-// this file only owns how the strip looks.
+// Who's playing: everybody in the group, with a seat number on whoever's in. The page owns who's picked.
 
-import { Users, CheckCheck, X, CalendarCheck } from "@/components/icons";
+import { CalendarCheck, CheckCheck, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
-import SetupStep from "./SetupStep";
+import { choice } from "./parts";
 
 type PlayerStats = Record<string, { winRate: number; lastResult: number | null }>;
 
@@ -34,108 +29,57 @@ export default function PlayerPickerStep({
   onClearAll: () => void;
 }) {
   return (
-    <SetupStep
-      step={1}
-      title="Who's playing"
-      icon={Users}
-      accent="green"
-      ready={selectedPlayers.length >= 2}
-      className="mb-3 shrink-0 flex flex-col"
-      bodyClassName=""
-      meta={
-        <span className="font-mono text-xs font-bold tabular-nums text-white/60 px-2 py-0.5 rounded-full bg-black/30 border border-white/10 shrink-0">
-          {selectedPlayers.length}/{availablePlayers.length}
-        </span>
-      }
-      actions={
-        <>
-          <button
-            type="button"
-            onClick={onSelectAll}
-            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
-          >
-            <CheckCheck size={12} /> Select all
-          </button>
-          <button
-            type="button"
-            onClick={onClearAll}
-            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-400/40 text-white/70 hover:text-red-400 transition-colors"
-          >
-            <X size={12} /> Clear
-          </button>
-        </>
-      }
-    >
+    <>
+      <p className="text-[17px] text-[#C9C4B8]" role="status">
+        <b className="text-white">{selectedPlayers.length}</b> of {availablePlayers.length} playing. The number is their seat.
+      </p>
       {rsvpNote && (
-        <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-bold text-[#7DFF62]/80">
-          <CalendarCheck size={12} className="shrink-0" /> {rsvpNote}
+        <p className="mt-1 flex items-center gap-1.5 text-[15px] font-semibold text-[#7DFF62]">
+          <CalendarCheck size={15} className="shrink-0" /> {rsvpNote}
         </p>
       )}
-      {/* Right-edge fade hints that the row scrolls when more players are
-          hidden off-screen. Pointer-events-none so it doesn't intercept
-          taps on the rightmost card. */}
-      <div className="relative">
-        <div className="overflow-x-auto overflow-y-hidden p-3">
-          <div className="flex gap-2.5 min-w-min">
-          {availablePlayers.map((player) => {
-            const isSelected = selectedPlayers.includes(player);
-            const seat = selectedPlayers.indexOf(player) + 1;
-            return (
-              <button
-                key={player}
-                type="button"
-                onClick={() => onToggle(player)}
-                aria-pressed={isSelected}
-                aria-label={`${player}${playerStats[player] ? `, ${playerStats[player].winRate}% win rate` : ""}`}
-                className={`relative shrink-0 w-[108px] pt-4 pb-2.5 px-2 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 active:scale-[0.97] ${
-                  isSelected
-                    ? "bg-[#7DFF62]/10 border-[#7DFF62] shadow-[0_0_15px_rgba(57,255,20,0.25)]"
-                    : "bg-black/25 border-white/10 border-dashed hover:border-white/30 hover:bg-white/5"
-                }`}
-              >
-                <span
-                  aria-hidden
-                  className={`absolute top-1.5 left-1.5 font-mono text-xs font-black tabular-nums tracking-wide px-1 rounded ${
-                    isSelected ? "bg-[#7DFF62] text-black" : "text-white/25"
-                  }`}
-                >
-                  {isSelected ? `S${seat}` : "—"}
-                </span>
-                <PlayerAvatar
-                  name={player}
-                  avatarUrl={avatarMap[player]}
-                  size={44}
-                  isSelected={isSelected}
-                  className="rounded-full border border-white/10"
-                />
-                <span
-                  className={`font-bold text-xs max-w-full truncate ${isSelected ? "text-[#7DFF62]" : "text-white/70"}`}
-                >
-                  {player}
-                </span>
-                {playerStats[player] && (
-                  <div className="flex items-center gap-1.5">
-                    <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#7DFF62]/70" : "text-white/60"}`}>
-                      {playerStats[player].winRate}%
-                    </span>
-                    {playerStats[player].lastResult !== null && (
-                      <span className={`text-xs font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#7DFF62]/60" : "text-red-400/60"}`}>
-                        {formatMoney(playerStats[player].lastResult!, { signed: true })}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </button>
-            );
-          })}
-          </div>
-        </div>
-        {/* Right-edge gradient — visible only when there's overflow. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-0 right-0 h-full w-10 bg-gradient-to-l from-[#070909] to-transparent"
-        />
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={onSelectAll} className={`${choice(false)} gap-2`}>
+          <CheckCheck size={16} /> Select all
+        </button>
+        <button type="button" onClick={onClearAll} className={`${choice(false)} gap-2`}>
+          <X size={16} /> Clear
+        </button>
       </div>
-    </SetupStep>
+      <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 min-[420px]:grid-cols-4">
+        {availablePlayers.map((player) => {
+          const seat = selectedPlayers.indexOf(player) + 1;
+          const stats = playerStats[player];
+          return (
+            <button
+              key={player}
+              type="button"
+              onClick={() => onToggle(player)}
+              aria-pressed={seat > 0}
+              aria-label={`${player}${stats ? `, ${stats.winRate}% win rate` : ""}${seat ? `, seat ${seat}` : ""}`}
+              className={`flex min-w-0 flex-col items-center gap-1 transition-opacity active:scale-[0.97] ${seat ? "" : "opacity-55"}`}
+            >
+              <span className="relative">
+                <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={64} festiveHat="none" className={`rounded-full ${seat ? "shadow-[0_0_0_2.5px_#7DFF62]" : "shadow-[0_0_0_1.5px_#59636b]"}`} />
+                {seat > 0 && (
+                  <span aria-hidden className="absolute -bottom-0.5 -right-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-[#7DFF62] px-1 text-sm font-bold text-[#070909] shadow-[0_0_0_2.5px_#0c0e10]">
+                    {seat}
+                  </span>
+                )}
+              </span>
+              <span className="mt-0.5 max-w-full truncate text-[15px] font-bold leading-tight">{player}</span>
+              {stats && (
+                <span className="text-center text-[13px] font-semibold leading-tight tabular-nums text-[#C9C4B8]">
+                  {stats.winRate}% won
+                  {stats.lastResult !== null && (
+                    <span className={`block ${stats.lastResult >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{formatMoney(stats.lastResult, { signed: true })} last</span>
+                  )}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }

@@ -75,7 +75,8 @@ export default function BottomTabBar() {
     setTapped(null);
   }
 
-  if (isLiveGameRoute(pathname)) return null;
+  // Setting up a game has its own bar along the bottom, with the way to start it.
+  if (isLiveGameRoute(pathname) || pathname === "/games/create") return null;
 
   // No point offering the page they're already on.
   const strip = live && live.href !== pathname ? live : null;

@@ -7,27 +7,27 @@
 
 import { symbolHere } from "@/lib/groups/settings";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "@/components/icons";
+import { ChevronRight, Coffee, Plus, Trash2 } from "@/components/icons";
 import NumberBox from "@/components/NumberBox";
-import SetupStep from "@/app/games/create/_components/SetupStep";
+import { CHOICE_OFF, CHOICE_ON } from "@/app/games/create/_components/parts";
 import { formatMoney } from "@/lib/money";
 import { followingLevel, MAX_LEVELS, type BlindLevel } from "@/lib/blind-schedule";
 
 export type ScheduleMode = "off" | "step" | "double" | "custom";
 
 const MODES: { id: ScheduleMode; label: string; hint: string }[] = [
-  { id: "off", label: "Off", hint: "Bump the blinds yourself when the timer ends." },
+  { id: "off", label: "By hand", hint: "Bump the blinds yourself when the timer ends." },
   {
     id: "step",
     label: "Step up",
-    hint: "Blinds go up by the same amount every level, from the starting blinds and timer above, until the top.",
+    hint: "Blinds go up by the same amount every level, from the starting blinds and timer, until the top.",
   },
   {
     id: "double",
     label: "Double",
-    hint: "Blinds double every level, from the starting blinds and timer above, until the top.",
+    hint: "Blinds double every level, from the starting blinds and timer, until the top.",
   },
-  { id: "custom", label: "Custom", hint: "Your own levels and breaks. Replaces the starting blinds and timer above." },
+  { id: "custom", label: "Custom", hint: "Your own levels and breaks. Replaces the starting blinds and timer." },
 ];
 
 const PREVIEW_COUNT = 6;
@@ -44,10 +44,9 @@ function numberLevels(levels: readonly BlindLevel[]): { l: BlindLevel; n: number
 }
 
 const numInput =
-  "w-full min-w-0 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-white text-base font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
+  "w-full min-w-0 bg-black/40 border border-white/10 rounded-lg px-2 min-h-11 text-white text-base font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
 
 export default function BlindScheduleEditor({
-  step = 6,
   mode,
   onMode,
   capBb,
@@ -56,8 +55,6 @@ export default function BlindScheduleEditor({
   onCustomLevels,
   preview,
 }: {
-  /** Its number on the create page's setup sheet. */
-  step?: number;
   mode: ScheduleMode;
   onMode: (m: ScheduleMode) => void;
   capBb: number;
@@ -86,48 +83,22 @@ export default function BlindScheduleEditor({
   const rows = numberLevels(customLevels);
 
   return (
-    <SetupStep
-      step={step}
-      title="Blind schedule"
-      icon={ListOrdered}
-      accent="cyan"
-      ready={mode === "off" || !!preview}
-      className="mb-3 shrink-0"
-      actions={
-        <div role="radiogroup" aria-label="Blind schedule" className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
-          {MODES.map((m) => {
-            const active = mode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => onMode(m.id)}
-                className={`relative whitespace-nowrap text-sm font-bold min-h-11 sm:min-h-0 px-2.5 sm:px-3 sm:py-1.5 rounded-lg border transition-colors ${
-                  active
-                    ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.25)]"
-                    : "border-transparent text-white/60 hover:text-cyan-300"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="schedule-mode-pill"
-                    aria-hidden
-                    className="absolute inset-0 rounded-lg bg-cyan-400/15"
-                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                  />
-                )}
-                <span className="relative">{m.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      }
-    >
-      <p className="text-sm text-white/60">
-        {MODES.find((m) => m.id === mode)?.hint}
-      </p>
+    <>
+      <div role="radiogroup" aria-label="Blind schedule" className="grid gap-2">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={mode === m.id}
+            onClick={() => onMode(m.id)}
+            className={`min-h-14 rounded-[10px] px-3.5 py-2.5 text-left ${mode === m.id ? CHOICE_ON : CHOICE_OFF}`}
+          >
+            <b className="block text-[17px] leading-tight">{m.label}</b>
+            <span className="mt-0.5 block text-[14px] font-medium leading-snug text-[#C9C4B8]">{m.hint}</span>
+          </button>
+        ))}
+      </div>
 
       <AnimatePresence initial={false}>
         {mode !== "off" && (
@@ -156,7 +127,7 @@ export default function BlindScheduleEditor({
 
             {mode === "custom" && (
               <div className="mt-3 space-y-1.5">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-xs font-bold text-white/55 px-1 pb-1 border-b border-dashed border-white/10">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_2rem] gap-1.5 text-xs font-bold text-white/55 px-1 pb-1 border-b border-white/10">
                   <span>#</span>
                   <span>Small {symbolHere()}</span>
                   <span>Big {symbolHere()}</span>
@@ -223,7 +194,7 @@ export default function BlindScheduleEditor({
                           type="button"
                           onClick={() => removeRow(i)}
                           disabled={customLevels.length <= 1}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400/60 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-20 disabled:pointer-events-none transition-colors"
+                          className="inline-flex items-center justify-center w-8 h-11 rounded-lg text-[#FF6F61] hover:text-red-400 hover:bg-red-500/10 disabled:opacity-20 disabled:pointer-events-none transition-colors"
                           aria-label="Remove"
                         >
                           <Trash2 size={14} />
@@ -236,7 +207,7 @@ export default function BlindScheduleEditor({
                     type="button"
                     onClick={addLevel}
                     disabled={customLevels.length >= MAX_LEVELS}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 text-cyan-300 disabled:opacity-30 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3 rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 text-cyan-300 disabled:opacity-30 transition-colors"
                   >
                     <Plus size={12} /> Add level
                   </button>
@@ -244,7 +215,7 @@ export default function BlindScheduleEditor({
                     type="button"
                     onClick={addBreak}
                     disabled={customLevels.length >= MAX_LEVELS || !lastPlaying}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 sm:min-h-0 px-3 sm:py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 disabled:opacity-30 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 disabled:opacity-30 transition-colors"
                   >
                     <Coffee size={12} /> Add break
                   </button>
@@ -253,7 +224,7 @@ export default function BlindScheduleEditor({
             )}
 
             {/* Compact preview of what the live clock will step through. */}
-            <div className="mt-4 pt-3 border-t border-dashed border-white/10">
+            <div className="mt-4 pt-3 border-t border-white/10">
               <p className="text-xs font-bold text-white/55 mb-2">
                 {preview
                   ? `Preview · ${preview.length} step${preview.length === 1 ? "" : "s"} · ${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m, then the last level repeats`
@@ -297,7 +268,7 @@ export default function BlindScheduleEditor({
               ) : (
                 <p className="text-xs font-bold text-red-400/80">
                   {mode === "double" || mode === "step"
-                    ? "Check the starting blinds and timer above: the big blind needs to be more than the small blind."
+                    ? "Check the starting blinds and timer: the big blind needs to be more than the small blind."
                     : "Add at least one level with a big blind greater than its small blind."}
                 </p>
               )}
@@ -305,6 +276,6 @@ export default function BlindScheduleEditor({
           </motion.div>
         )}
       </AnimatePresence>
-    </SetupStep>
+    </>
   );
 }

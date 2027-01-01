@@ -47,9 +47,9 @@ export const PILL_OFF =
   "border-white/10 bg-black/40 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] hover:border-white/25 hover:text-white";
 export const PILL_ON = "border-[#7DFF62]/50 bg-[#0b2411]/90 text-[#7DFF62] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
 
-/** The same dark padded rail round a felt face as the other live-table sheets. Width and height are the caller's. */
+/** The dark panel every sheet is. Width and height are the caller's. */
 export const SHEET =
-  "relative isolate flex w-full flex-col overflow-hidden table-cloth border-[5px] border-b-0 md:border-b-[5px] table-rail rounded-t-[1.75rem] md:rounded-[1.75rem] [--rail-shadow:0_-10px_50px]";
+  "relative isolate flex w-full flex-col overflow-hidden bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_-1px_0_#59636b,0_-20px_60px_#000] md:shadow-[0_0_0_1px_#59636b,0_20px_60px_#000]";
 
 /** Where the cards sit, sunk into the felt. */
 export const TRAY =
@@ -57,7 +57,7 @@ export const TRAY =
 
 /** The strip along the bottom with the suits on it. `relative`: SuitPicker's cards rise from its top edge. */
 export const DOCK =
-  "relative z-10 shrink-0 border-t border-dashed border-white/10 bg-[linear-gradient(rgba(5,7,9,0.82),rgba(5,7,9,0.92))] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]";
+  "relative z-10 shrink-0 border-t border-white/[0.08] bg-[#0c0e10] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]";
 
 export function DockButton({ onClick, danger, children }: { onClick: () => void; danger?: boolean; children: ReactNode }) {
   return (

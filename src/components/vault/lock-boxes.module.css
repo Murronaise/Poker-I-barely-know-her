@@ -1,0 +1,13 @@
+.wall { container-type: inline-size; width: 100%; }
+.pair { --u: calc(100cqw / 390); position: relative; height: calc(112 * var(--u)); background: url(/vault/lock-pair.webp) 0 0 / 100% 100% no-repeat; }
+/* An odd one out is a single box in the middle, not half a pair with a door that does nothing. */
+.pair[data-one] { width: 50%; margin: 0 auto; background-size: 200% 100%; }
+.box { position: absolute; left: calc(12 * var(--u)); top: calc(9 * var(--u)); width: calc(173 * var(--u)); height: calc(93 * var(--u)); padding: 0 calc(42 * var(--u)) 0 calc(12 * var(--u)); display: grid; align-content: center; justify-items: center; gap: 2px; border-radius: 4px; text-align: center; text-shadow: 0 1px 4px #000; transition: background 0.2s; }
+.box + .box { left: calc(205 * var(--u)); }
+.box:hover { background: #ffffff0d; }
+.box:active { background: #ffffff1c; }
+.box small { font-size: max(13px, calc(14 * var(--u))); line-height: 1.2; font-weight: 600; color: #d9cdb4; }
+.box b { max-width: 100%; font-size: calc(22 * var(--u)); line-height: 1.1; font-weight: 700; color: #f5dba6; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.box b[data-size="middle"] { font-size: calc(17 * var(--u)); }
+.box b[data-size="small"] { font-size: max(13px, calc(15 * var(--u))); }
+.box i { font-size: 13px; line-height: 1.2; font-weight: 600; font-style: normal; color: #ff6f61; }

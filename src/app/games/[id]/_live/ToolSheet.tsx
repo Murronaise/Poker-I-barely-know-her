@@ -60,7 +60,7 @@ export default function ToolSheet({
         className={`${SHEET} outline-none max-h-[94%] md:max-h-full md:max-w-md`}
       >
         <div className="flex shrink-0 items-center pl-4 pr-1 pt-1.5">
-          <h2 className="mr-auto text-lg font-black tracking-tight">{title}</h2>
+          <h2 className="mr-auto text-[19px] font-bold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -84,4 +84,4 @@ export default function ToolSheet({
 
 /** The green button that finishes the job. */
 export const DO_IT =
-  "w-full min-h-14 rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.07)),linear-gradient(#0a120c,#0a120c)] px-4 text-base font-black text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 active:translate-y-px disabled:border-white/10 disabled:bg-none disabled:bg-black/40 disabled:text-white/50";
+  "w-full min-h-[54px] rounded-full bg-[#7DFF62] px-4 text-[17px] font-bold text-[#070909] shadow-[0_0_24px_rgba(57,255,20,0.35)] transition-all hover:bg-[#95ff7e] active:translate-y-px disabled:bg-[#22272b] disabled:text-white/60 disabled:shadow-none";

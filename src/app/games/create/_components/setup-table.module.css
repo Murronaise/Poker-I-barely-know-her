@@ -1,0 +1,11 @@
+.wrap { container-type: inline-size; width: 100%; }
+.scene { --u: calc(100cqw / 390); position: relative; height: calc(360 * var(--u)); overflow: hidden; }
+.table { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; mask-image: linear-gradient(#0000, #000 11%, #000 84%, #0000 95%); }
+.seat { position: absolute; z-index: 1; width: 76px; margin-left: -38px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.seat span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; line-height: 1.25; font-weight: 700; text-shadow: 0 1px 4px #000, 0 0 3px #000, 0 0 8px #000; }
+.seat:active { opacity: 0.6; }
+.face { border-radius: 50%; box-shadow: 0 0 0 2px #b98a45, 0 4px 12px #000; }
+.middle { position: absolute; left: 50%; top: calc(98 * var(--u)); width: calc(170 * var(--u)); transform: translateX(-50%); display: grid; justify-items: center; text-align: center; }
+.middle b { font-size: calc(41 * var(--u)); line-height: 1.05; font-weight: 700; }
+.middle span { font-size: 17px; line-height: 1.2; font-weight: 600; }
+.middle small { margin-top: calc(14 * var(--u)); font-size: 14px; line-height: 1.25; color: #c9c4b8; text-wrap: balance; }

@@ -1,28 +1,16 @@
 "use client";
 
-// Steps 2-5 of the create-game setup sheet (Venue, Initial Blinds, Blind
-// Timer, Buy-In) — split out of page.tsx as pure display pieces, one
-// component per card. The page still owns every piece of state (venue,
-// smallBlind, bigBlind, blindTimer, defaultBuyIn, templates) and the
-// setters/handlers already defined there (applyBlindPreset); each step
-// here just renders its card and calls the setter/handler it's given,
-// same as before.
+// What's inside the boxes for the venue, the blinds, the timer and the buy-in. The page owns every value; these
+// only show them and hand back changes.
 
 import { symbolHere, venueHere } from "@/lib/groups/settings";
 import NumberBox from "@/components/NumberBox";
-import { BookmarkPlus, CircleDollarSign, Coins, MapPin, Timer, X } from "@/components/icons";
+import { BookmarkPlus, Coins, X } from "@/components/icons";
 import { toast } from "sonner";
 import { saveBlindTemplate, getBlindTemplates, deleteBlindTemplate, type BlindTemplate } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
 import MoneySlider from "@/components/MoneySlider";
-import SetupStep from "./SetupStep";
-
-const LABEL = "mb-1 block text-sm font-bold text-white/70";
-const FIELD =
-  "w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white font-bold tabular-nums focus:outline-none focus:ring-1 transition-all";
-const HINT = "text-sm text-white/60 mt-2";
-const CHIP =
-  "text-sm font-bold min-h-11 px-3.5 sm:px-2.5 sm:py-1 sm:min-h-0 rounded-xl border transition-colors inline-flex items-center justify-center";
+import { choice, FIELD, HINT, LABEL } from "./parts";
 
 const blindPresets = () => [
   { sb: 0.10, bb: 0.20, label: `${symbolHere()}0.10 / ${symbolHere()}0.20` },
@@ -42,19 +30,19 @@ export function VenueStep({
   onVenueChange: (venue: string) => void;
 }) {
   return (
-    <SetupStep step={2} title="Venue" icon={MapPin} accent="pink" ready={venue.trim().length > 0}>
+    <>
       <input
         type="text"
         aria-label="Venue"
         value={venue}
         onChange={(e) => onVenueChange(e.target.value)}
         placeholder={venueHere()}
-        className={`${FIELD} focus:border-pink-400 focus:ring-pink-400`}
+        className={FIELD}
       />
       <p className={HINT}>
         Where you&apos;re playing. It&apos;s remembered for next time.
       </p>
-    </SetupStep>
+    </>
   );
 }
 
@@ -80,13 +68,7 @@ export function BlindsStep({
   setTemplates: (t: BlindTemplate[]) => void;
 }) {
   return (
-    <SetupStep
-      step={3}
-      title="Starting blinds"
-      icon={CircleDollarSign}
-      accent="cyan"
-      ready={smallBlind > 0 && bigBlind > smallBlind}
-    >
+    <>
       <div className="flex items-end gap-2">
         <div className="flex-1 min-w-0">
           <label htmlFor="create-game-sb" className={LABEL}>Small blind ({symbolHere()})</label>
@@ -95,10 +77,10 @@ export function BlindsStep({
             money
             value={smallBlind}
             onChange={setSmallBlind}
-            className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
+            className={FIELD}
           />
         </div>
-        <span aria-hidden className="pb-2 font-mono text-lg font-black text-cyan-400/40">/</span>
+        <span aria-hidden className="pb-3 text-lg font-bold text-[#C9C4B8]">/</span>
         <div className="flex-1 min-w-0">
           <label htmlFor="create-game-bb" className={LABEL}>Big blind ({symbolHere()})</label>
           <NumberBox
@@ -106,11 +88,11 @@ export function BlindsStep({
             money
             value={bigBlind}
             onChange={setBigBlind}
-            className={`${FIELD} focus:border-cyan-400 focus:ring-cyan-400`}
+            className={FIELD}
           />
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         {blindPresets().map((p) => {
           const active = smallBlind === p.sb && bigBlind === p.bb;
           return (
@@ -118,11 +100,7 @@ export function BlindsStep({
               key={p.label}
               type="button"
               onClick={() => applyBlindPreset(p.sb, p.bb)}
-              className={`${CHIP} ${
-                active
-                  ? "bg-cyan-400/15 border-cyan-400/60 text-cyan-300 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
-                  : "bg-black/30 border-white/10 text-white/60 hover:border-cyan-400/40 hover:text-cyan-300"
-              }`}
+              className={choice(active)}
             >
               {p.label}
             </button>
@@ -131,7 +109,7 @@ export function BlindsStep({
       </div>
 
       {/* Save Template Button */}
-      <div className="mt-4 pt-3 border-t border-dashed border-white/10">
+      <div className="mt-4 pt-3 border-t border-white/[0.08]">
         <button
           type="button"
           onClick={() => {
@@ -140,7 +118,7 @@ export function BlindsStep({
             setTemplates(getBlindTemplates());
             toast.success(`Saved: ${templateName}`);
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3.5 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/30 text-[#7DFF62] transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-[#7DFF62]"
         >
           <BookmarkPlus size={15} /> Save this set-up
         </button>
@@ -148,19 +126,15 @@ export function BlindsStep({
 
       {/* Saved Templates */}
       {templates.length > 0 && (
-        <div className="mt-4 pt-3 border-t border-dashed border-white/10">
+        <div className="mt-4 pt-3 border-t border-white/[0.08]">
           <p className={`${LABEL} mb-2`}>Saved set-ups</p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {templates.map((t) => {
               const active = smallBlind === t.sb && bigBlind === t.bb && blindTimer === t.timerMinutes;
               return (
                 <div
                   key={t.name}
-                  className={`flex items-center text-sm font-bold min-h-11 rounded-lg border transition-colors ${
-                    active
-                      ? "bg-purple-400/15 border-purple-400/60 text-purple-300"
-                      : "bg-black/30 border-white/10 text-white/60"
-                  }`}
+                  className={`${choice(active)} px-0!`}
                 >
                   <button
                     type="button"
@@ -168,7 +142,7 @@ export function BlindsStep({
                       applyBlindPreset(t.sb, t.bb);
                       setBlindTimer(t.timerMinutes);
                     }}
-                    className="min-h-11 pl-3.5 pr-1 hover:text-purple-300 transition-colors"
+                    className="min-h-11 pl-3.5 pr-1 text-left"
                   >
                     {t.name}
                   </button>
@@ -179,7 +153,7 @@ export function BlindsStep({
                       setTemplates(getBlindTemplates());
                       toast.success(`Deleted: ${t.name}`);
                     }}
-                    className="inline-flex min-h-11 w-10 items-center justify-center text-white/55 hover:text-red-400 transition-colors"
+                    className="inline-flex min-h-11 w-11 items-center justify-center text-[#C9C4B8] hover:text-[#FF6F61]"
                     aria-label={`Delete ${t.name}`}
                   >
                     <X size={15} />
@@ -190,7 +164,7 @@ export function BlindsStep({
           </div>
         </div>
       )}
-    </SetupStep>
+    </>
   );
 }
 
@@ -202,7 +176,7 @@ export function TimerStep({
   setBlindTimer: (v: number) => void;
 }) {
   return (
-    <SetupStep step={4} title="Blind timer" icon={Timer} accent="yellow" ready={blindTimer > 0}>
+    <>
       <label htmlFor="create-game-blind-timer" className={LABEL}>
         Blinds go up every
       </label>
@@ -211,13 +185,13 @@ export function TimerStep({
           id="create-game-blind-timer"
           value={blindTimer}
           onChange={setBlindTimer}
-          className={`${FIELD} pr-14 focus:border-yellow-400 focus:ring-yellow-400`}
+          className={`${FIELD} pr-14`}
         />
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-yellow-400/60">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-[#C9C4B8]">
           mins
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         {timerPresets.map((t) => {
           const active = blindTimer === t;
           return (
@@ -225,18 +199,14 @@ export function TimerStep({
               key={t}
               type="button"
               onClick={() => setBlindTimer(t)}
-              className={`${CHIP} ${
-                active
-                  ? "bg-yellow-400/15 border-yellow-400/60 text-yellow-300 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
-                  : "bg-black/30 border-white/10 text-white/60 hover:border-yellow-400/40 hover:text-yellow-300"
-              }`}
+              className={choice(active)}
             >
-              {t}m
+              {t} min
             </button>
           );
         })}
       </div>
-    </SetupStep>
+    </>
   );
 }
 
@@ -251,18 +221,18 @@ export function BuyInStep({
   onHandOut: () => void;
 }) {
   return (
-    <SetupStep step={5} title="Buy-in" icon={Coins} accent="green" ready={defaultBuyIn >= 0}>
+    <>
       <label htmlFor="create-game-default-buyin" className={LABEL}>
         Everyone starts with
       </label>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7DFF62]/50 font-bold text-sm">{symbolHere()}</span>
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px] font-bold text-[#C9C4B8]">{symbolHere()}</span>
         <NumberBox
           id="create-game-default-buyin"
           money
           value={defaultBuyIn}
           onChange={setDefaultBuyIn}
-          className={`${FIELD} pl-7 focus:border-[#7DFF62] focus:ring-[#7DFF62]`}
+          className={`${FIELD} pl-7`}
         />
       </div>
       <MoneySlider
@@ -270,7 +240,7 @@ export function BuyInStep({
         value={defaultBuyIn}
         onChange={setDefaultBuyIn}
       />
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         {buyInPresets.map((b) => {
           const active = defaultBuyIn === b;
           return (
@@ -278,11 +248,7 @@ export function BuyInStep({
               key={b}
               type="button"
               onClick={() => setDefaultBuyIn(b)}
-              className={`${CHIP} ${
-                active
-                  ? "bg-[#7DFF62]/15 border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.2)]"
-                  : "bg-black/30 border-white/10 text-white/60 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]"
-              }`}
+              className={choice(active)}
             >
               {b === 0 ? "None" : `${symbolHere()}${b}`}
             </button>
@@ -296,11 +262,11 @@ export function BuyInStep({
         <button
           type="button"
           onClick={onHandOut}
-          className={`${CHIP} mt-3 inline-flex min-h-11 items-center gap-1.5 bg-black/30 border-white/10 text-white/75 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]`}
+          className={`${choice(false)} mt-4 w-full gap-2`}
         >
-          <Coins size={14} /> Which chips is that?
+          <Coins size={18} /> Which chips is that?
         </button>
       )}
-    </SetupStep>
+    </>
   );
 }
