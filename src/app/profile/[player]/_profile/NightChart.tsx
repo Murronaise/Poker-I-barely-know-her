@@ -8,7 +8,7 @@ import Link from "@/lib/groups/nav";
 import { ChevronRight } from "@/components/icons";
 import { formatGameDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { amountsUpTo } from "./chart-scale";
+import { amountsUpTo } from "@/lib/chart-scale";
 
 const W = 346;
 const LEFT = 62;

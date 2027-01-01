@@ -5,9 +5,12 @@ import Link from "@/lib/groups/nav";
 import StatsClient from "./StatsClient";
 import { getSharedData } from "@/lib/shared-data";
 
+/** Apart, because a page mustn't read the clock while it's being drawn. */
+const madeAt = () => Date.now();
+
 export default async function StatsPage({ groupId }: { groupId: string }) {
   await drawForGroup(groupId);
-  const { games, aliasPairs } = await getSharedData(groupId);
+  const { games, aliasPairs, avatarMap } = await getSharedData(groupId);
   // A new group's first look: every figure on the page is about a night.
   if (games.length === 0) {
     return (
@@ -16,5 +19,5 @@ export default async function StatsPage({ groupId }: { groupId: string }) {
       </PageFrame>
     );
   }
-  return <StatsClient initialGames={games} aliasPairs={aliasPairs} />;
+  return <StatsClient initialGames={games} aliasPairs={aliasPairs} avatarMap={avatarMap} today={madeAt()} />;
 }

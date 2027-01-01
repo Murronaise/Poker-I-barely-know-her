@@ -8,10 +8,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { LoneChip, type LoneChipColour } from "@/components/ChipStackShape";
 
-const CHIP_COLOURS: LoneChipColour[] = ["neon", "gold", "red", "blue", "purple", "grey"];
-const CONFETTI_COLOURS = ["#7DFF62", "#E8C98F", "#FF9F2E", "#E8C98F", "#A9B4BD", "#E8C98F"];
+// The same chips as on Home's stacks.
+const CHIPS = [0, 1, 2].map((i) => `/vault/low-win${i}.webp`);
+const CONFETTI_COLOURS = ["#E8C98F", "#7DFF62", "#B98A45", "#FBF2E0"];
 const CHIP_COUNT = 14;
 const CONFETTI_COUNT = 36;
 export const BURST_MS = 3200;
@@ -21,8 +21,8 @@ type Piece = {
   kind: "chip" | "confetti";
   /** Confetti fill. */
   colour: string;
-  /** Chip colour. */
-  chip: LoneChipColour;
+  /** Chip picture. */
+  chip: string;
   x: number; // sideways travel, px
   up: number; // how high it flies, px
   fall: number; // where it ends up below the start, px
@@ -43,31 +43,17 @@ function makePieces(amount: number): Piece[] {
       id: i,
       kind: chip ? "chip" : "confetti",
       colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
-      chip: CHIP_COLOURS[i % CHIP_COLOURS.length],
+      chip: CHIPS[i % CHIPS.length],
       x: rand(-170, 170) * (chip ? 1 : 1.3),
       up: rand(chip ? 140 : 90, chip ? 260 : 320),
       fall: rand(160, 340),
       spin: rand(-540, 540),
       delay: rand(0, 0.25),
       duration: rand(1.9, 2.8),
-      size: chip ? rand(26, 36) : rand(6, 11),
+      size: chip ? rand(34, 48) : rand(6, 11),
     });
   }
   return pieces;
-}
-
-/** One flying chip, the same as every other chip in the app. */
-function BurstChip({ size, colour }: { size: number; colour: LoneChipColour }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="block drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]"
-    >
-      <LoneChip cx={size / 2} cy={size / 2} width={size} colour={colour} />
-    </svg>
-  );
 }
 
 export default function AchievementBurst({
@@ -133,7 +119,10 @@ export default function AchievementBurst({
               ease: ["easeOut", "easeIn"],
             }}
           >
-            {p.kind === "chip" && <BurstChip size={p.size} colour={p.chip} />}
+            {p.kind === "chip" && (
+              // eslint-disable-next-line @next/next/no-img-element -- a small fixed file
+              <img src={p.chip} alt="" className="block w-full drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]" />
+            )}
           </motion.span>
         ))}
       </div>

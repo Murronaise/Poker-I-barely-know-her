@@ -1,0 +1,14 @@
+/* Two halves and a pile of chips, drawn for a phone 390 wide. --u is one of those units. */
+.box { container-type: inline-size; }
+.halves, .score { --u: calc(100cqw / 390); }
+.halves { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: calc(284 * var(--u)); }
+.half { position: relative; min-width: 0; overflow: hidden; background: #000; }
+/* The names sit on this, and the photos end in the page. */
+.half::after { content: ""; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(#07090900, #070909b8 60%, #070909); pointer-events: none; }
+.seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #b98a45; -webkit-mask: linear-gradient(#000 78%, #0000); mask: linear-gradient(#000 78%, #0000); }
+.name { position: absolute; z-index: 1; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 10px; cursor: pointer; text-shadow: 0 1px 5px #000; }
+.name select { appearance: none; min-width: 0; min-height: 48px; field-sizing: content; text-align: center; text-overflow: ellipsis; font-size: 22px; font-weight: 700; color: #fff; background: none; cursor: pointer; }
+.name option { color: #fff; background: #15171a; }
+.score { display: grid; grid-template-columns: 1fr calc(150 * var(--u)) 1fr; align-items: center; padding: 0 calc(8 * var(--u)); text-align: center; background: radial-gradient(ellipse 50% 30% at 50% 86%, #14502c, #0a2a17 58%, #0a2a1700); }
+.score b { font-size: min(63px, calc(63 * var(--u))); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.score > svg { display: block; width: 100%; overflow: visible; }
