@@ -147,9 +147,11 @@ export async function runInstallPrompt() {
 // /games/[id] is a no-distractions zone during play (see isLiveGameRoute for
 // the /games/* pages that are not live games).
 
-function isQuietRoute(pathname: string) {
+export function isQuietRoute(pathname: string) {
   if (pathname === "/install") return true; // the page already says it all
   if (isInvitePath(pathname)) return true; // one thing at a time
+  // Logging in or making a login: on a phone the card covers the form.
+  if (/^\/(login|signup|forgot-password|reset-password)(\/|$)/.test(pathname)) return true;
   if (pathname.startsWith("/tv/")) return true; // behind the TV's QR code
   return isLiveGameRoute(pathname);
 }

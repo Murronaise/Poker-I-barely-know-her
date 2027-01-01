@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.226",
+    date: "January 1, 2027",
+    summary: "Nothing in the way when you log in",
+    items: [
+      { type: "fix", category: "Account", text: "The card about putting the app on your home screen no longer covers the boxes when you log in, sign up or reset your password" },
+    ],
+  },
+  {
     version: "2.12.225",
     date: "December 30, 2026",
     summary: "Try out rebuy requests",
