@@ -200,7 +200,7 @@ export default function ChipRequestSheet({
           <>
             {counting && (
               <p role="status" className="mb-2.5 flex items-baseline justify-between gap-3">
-                <span className="text-sm font-bold text-white/75">
+                <span className="text-sm font-bold text-[#C9C4B8]">
                   {mode === "final"
                     ? "Your stack"
                     : balanced
@@ -212,7 +212,7 @@ export default function ChipRequestSheet({
                           : `${formatMoneyPence(receivingPence - givingPence)} more to hand over`}
                 </span>
                 <span
-                  className={`shrink-0 text-2xl font-black leading-none tabular-nums ${
+                  className={`shrink-0 text-2xl font-bold leading-none tabular-nums ${
                     pence > 0 && (mode === "final" || balanced) ? "text-[#7DFF62]" : "text-white/55"
                   }`}
                 >
@@ -235,10 +235,10 @@ export default function ChipRequestSheet({
 
       {linked && waiting && request && (
         <div className="flex flex-col gap-3">
-          <p className="flex items-center gap-2 text-base font-bold text-cyan-300">
+          <p className="flex items-center gap-2 text-base font-bold text-[#FF9F2E]">
             <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF9F2E] opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF9F2E]" />
             </span>
             {request.kind === "rebuy"
               ? "The host can see it"
@@ -246,10 +246,10 @@ export default function ChipRequestSheet({
                 ? "Now the host counts them too"
                 : "The host's checking the swap"}
           </p>
-          <div className="rounded-2xl border border-white/[0.07] bg-[#070909]/60 p-3.5 text-[15px] leading-snug text-white/75 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+          <div className="rounded-[12px] bg-[#15171A] p-4 text-[16px] leading-snug text-[#C9C4B8]">
             {request.kind === "final_count" && "counts" in request.claimed ? (
               <>
-                <b className="block text-3xl font-black leading-none tabular-nums text-[#7DFF62]">
+                <b className="block text-3xl font-bold leading-none tabular-nums text-[#7DFF62]">
                   {formatMoneyPence(request.claimedTotalPence)}
                 </b>
                 <span className="mt-2 block">{describeChipBreakdown(chipSet, request.claimed.counts)}</span>
@@ -271,7 +271,7 @@ export default function ChipRequestSheet({
             type="button"
             onClick={cancel}
             disabled={cancelling}
-            className="min-h-11 w-full rounded-xl border border-white/10 bg-black/40 text-sm font-bold text-white/70 transition-colors hover:text-white disabled:opacity-40"
+            className="min-h-11 w-full text-[16px] font-semibold text-[#FF6F61] disabled:opacity-40"
           >
             {cancelling ? "Taking it back…" : "Take it back"}
           </button>
@@ -281,10 +281,10 @@ export default function ChipRequestSheet({
       {linked && showOutcome && request && (
         <div className="flex flex-col gap-3">
           <p
-            className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-base font-bold leading-snug ${
+            className={`flex items-start gap-2.5 rounded-[12px] border p-3.5 text-base font-bold leading-snug ${
               request.status === "confirmed"
                 ? "border-[#7DFF62]/40 bg-[#0b2411]/90 text-[#7DFF62]"
-                : "border-red-500/40 bg-[#26090d]/90 text-red-300"
+                : "border-[#FF6F61]/50 bg-[#26090d]/90 text-[#FF6F61]"
             }`}
           >
             {request.status === "confirmed" ? (
@@ -302,7 +302,7 @@ export default function ChipRequestSheet({
 
       {linked && composing && mode === "rebuy" && rebuyAmounts && (
         <div className="flex flex-col gap-3">
-          <p className="text-[15px] leading-snug text-white/75">
+          <p className="text-[15px] leading-snug text-[#C9C4B8]">
             Pick how much. It pops up on the host&apos;s phone, and goes on your buy-in once they tap yes.
           </p>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Rebuy amount">
@@ -312,7 +312,7 @@ export default function ChipRequestSheet({
                 type="button"
                 onClick={() => setRebuyPounds(pounds)}
                 aria-pressed={rebuyPounds === pounds}
-                className={`min-h-16 rounded-xl border text-xl font-black tabular-nums transition-colors ${
+                className={`min-h-16 rounded-xl border text-xl font-bold tabular-nums transition-colors ${
                   rebuyPounds === pounds ? PILL_ON : PILL_OFF
                 }`}
               >
@@ -343,7 +343,7 @@ export default function ChipRequestSheet({
               </button>
             ))}
           </div>
-          <p className="text-[15px] leading-snug text-white/75">
+          <p className="text-[15px] leading-snug text-[#C9C4B8]">
             {mode === "final"
               ? "Count everything in front of you. The host counts it too, and it goes through when you both get the same."
               : "Trade small chips for bigger ones with the host. What you get back has to be worth what you hand over."}
@@ -352,9 +352,9 @@ export default function ChipRequestSheet({
             <ChipRows label="Your chips" set={chipSet} counts={counts} onChange={setCounts} />
           ) : (
             <>
-              <h3 className="mt-1 text-base font-black">You hand over</h3>
+              <h3 className="mt-1 text-base font-bold">You hand over</h3>
               <ChipRows label="You hand over" set={chipSet} counts={giving} onChange={setGiving} />
-              <h3 className="mt-1 text-base font-black">You get back</h3>
+              <h3 className="mt-1 text-base font-bold">You get back</h3>
               <ChipRows label="You get back" set={chipSet} counts={receiving} onChange={setReceiving} />
             </>
           )}

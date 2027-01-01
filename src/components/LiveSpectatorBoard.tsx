@@ -1,36 +1,33 @@
 "use client";
 
-import { symbolHere } from "@/lib/groups/settings";
+// A player's own phone during a game: the table from their own chair, what they
+// can ask for, and what's happened so far. It only reads. The data comes from
+// useLiveGameFeed (Supabase `live_games` + Realtime); nothing here writes.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowUp,
-  ChevronRight,
-  Pause,
-  Play,
-  Radio,
-  Skull,
-  Users,
-  Wallet,
-  Repeat,
-} from "@/components/icons";
+import { AnimatePresence } from "framer-motion";
+import { Brass } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import SoundControl from "@/components/SoundControl";
 import ChipRequestSheet from "@/components/ChipRequestSheet";
+import { RowEnd, RowWords } from "@/components/vault/Row";
+import SeatTable, { DealerButton, seatWords } from "@/components/vault/SeatTable";
+import { clock, roundFrom, Section } from "@/components/vault/watch";
+import ActionBar from "@/app/games/[id]/_live/ActionBar";
 import { rebuyPresetsFor } from "@/app/games/[id]/_live/types";
 import { rebuyAskFor } from "@/lib/chip-requests";
 import { useMyIdentity } from "@/lib/my-identity";
 import Picture from "@/components/Picture";
-import MySeat from "@/components/MySeat";
 import SideBets from "@/components/SideBets";
 import dynamic from "next/dynamic";
-import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
+import HandHelperSheet, { RulesSheet } from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import { DEFAULT_CHIP_SET } from "@/lib/chip-count";
 import { newestFirst } from "@/lib/live-game-store";
+import { formatMoney } from "@/lib/money";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
 import { say, spokenLevel } from "@/lib/blind-voice";
 import {
@@ -48,25 +45,13 @@ import { useWearLook } from "@/lib/use-festive";
 import { clockTime } from "@/lib/format";
 
 // Only fetched on a tournament night.
-const TournamentWatch = dynamic(() => import("@/components/TournamentWatch"));
-
-// Read-only view of a running game for players who aren't hosting. Mirrors
-// the host's live screen (blind clock, roster, event log) with every control
-// removed. Data comes from useLiveGameFeed (Supabase `live_games` +
-// Realtime); nothing here writes.
-
-
-const clock = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-};
+const TournamentWatch = dynamic(() => import("./TournamentWatch"));
 
 function duration(ms: number) {
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return h > 0 ? `${h}h ${m.toString().padStart(2, "0")}m` : `${m}m`;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
 function ago(ms: number) {
@@ -78,157 +63,39 @@ function ago(ms: number) {
   return `${Math.floor(m / 60)}h ${m % 60}m ago`;
 }
 
-// Styled as a sports broadcast: an ON AIR bug, a scoreboard blind clock with
-// ghost LED segments, a crawl of the latest events and a "wire" event log.
+const PILL =
+  "inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[17px] font-bold text-[#7DFF62] shadow-[inset_0_0_0_2px_#7dff62,0_0_14px_#39ff1455] transition-colors active:bg-[#7DFF62]/15";
 
-// Faint CRT scanlines laid over the scoreboard.
-const SCANLINES =
-  "pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.03)_0px,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_4px)]";
-
-/** Test-card colour bars for the "stand by" screens, in the app palette. */
-const BARS = ["bg-white/70", "bg-[#7DFF62]/80", "bg-cyan-300/80", "bg-amber-300/80", "bg-fuchsia-400/70", "bg-red-500/80", "bg-white/20"];
-
-function ColourBars({ className = "" }: { className?: string }) {
+/** One thing to say, in the middle of the page. */
+function Notice({ icon, title, body, href, cta }: { icon: string; title: string; body: string; href?: string; cta?: string }) {
   return (
-    <div aria-hidden className={`flex ${className}`}>
-      {BARS.map((b) => (
-        <span key={b} className={`flex-1 ${b}`} />
-      ))}
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-6 pt-20 text-center text-white">
+      <Brass name={icon} size={76} />
+      <h1 className="mt-5 text-[25px] font-bold leading-tight">{title}</h1>
+      <p className="mt-2 text-[16px] leading-snug text-[#C9C4B8]">{body}</p>
+      {href && cta && (
+        <Link href={href} className={`${PILL} mt-7`}>
+          {cta}
+        </Link>
+      )}
     </div>
   );
 }
 
-/** Broadcast "ON AIR" bug. Off air (grey, no pulse) on the status screens. */
-function OnAirBug({ live }: { live: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-xs font-black leading-none ${
-        live
-          ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_16px_rgba(255,111,97,0.45)]"
-          : "border-white/15 bg-white/5 text-white/60"
-      }`}
-    >
-      <span className="relative flex h-1.5 w-1.5" aria-hidden>
-        {live && (
-          <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-        )}
-        <span className={`relative inline-flex h-full w-full rounded-full ${live ? "bg-white" : "bg-white/40"}`} />
-      </span>
-      {live ? "On air" : "Off air"}
-    </span>
-  );
-}
-
-/** Crawl of recent events, like a news ticker. Static when motion is reduced. */
-function Crawl({ items, reduceMotion }: { items: { key: string; text: string; tone: string }[]; reduceMotion: boolean }) {
-  if (items.length === 0) return null;
-  const row = (dup: boolean) =>
-    items.map((it) => (
-      <span key={`${dup ? "b" : "a"}-${it.key}`} className="inline-flex items-center gap-3 pr-3">
-        <span className={`font-bold ${it.tone}`}>{it.text}</span>
-        <span className="text-[#7DFF62]/60 text-[9px]">◆</span>
-      </span>
-    ));
-  return (
-    <div
-      aria-hidden
-      className="flex items-stretch h-8 rounded-lg overflow-hidden border border-white/10 bg-black/40 backdrop-blur-xl text-xs"
-    >
-      <span className="shrink-0 flex items-center px-2.5 bg-[#7DFF62] text-[#070909] text-xs font-black">
-        Wire
-      </span>
-      <div className="relative flex-1 min-w-0 overflow-hidden flex items-center [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
-        {reduceMotion ? (
-          <div className="whitespace-nowrap pl-3">{row(false)}</div>
-        ) : (
-          <motion.div
-            className="flex w-max whitespace-nowrap pl-3"
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: Math.max(18, items.length * 6), ease: "linear", repeat: Infinity }}
-          >
-            {row(false)}
-            {row(true)}
-          </motion.div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="table-room relative flex-1 text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-4 md:py-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(232,201,143,0.06)_0%,_transparent_55%)]"
-      />
-      <div className="relative">{children}</div>
-    </div>
-  );
-}
-
-function Notice({
-  title,
-  body,
-  href,
-  cta,
-}: {
-  title: string;
-  body: string;
-  href?: string;
-  cta?: string;
-}) {
-  return (
-    <Shell>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative max-w-md mx-auto mt-12 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden text-center"
-      >
-        <ColourBars className="h-2.5" />
-        <div aria-hidden className={SCANLINES} />
-        <div className="relative p-6">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <OnAirBug live={false} />
-            <span className="text-xs font-black text-white/50">Please stand by</span>
-          </div>
-          <h1 className="text-xl font-black mb-2">{title}</h1>
-          <p className="text-white/60 text-base mb-5">{body}</p>
-          {href && cta && (
-            <Link
-              href={href}
-              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl border border-[#7DFF62]/40 bg-[#7DFF62]/10 text-[#7DFF62] font-black text-base hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
-            >
-              {cta} <ChevronRight size={14} />
-            </Link>
-          )}
-        </div>
-      </motion.div>
-    </Shell>
-  );
-}
-
-function StatusPill({ p, money }: { p: SpectatorPlayer; money: (n: number) => string }) {
-  if (p.status === "in") {
-    return (
-      <span className="text-xs font-black px-2 py-1 rounded-md bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62]">
-        In
-      </span>
-    );
+/** How your own night's going, in a couple of lines. */
+function standing(p: SpectatorPlayer, forPoints: boolean): { headline: string; detail: string } {
+  if (forPoints) {
+    const stacks = `${p.rebuys + 1} ${p.rebuys === 0 ? "stack" : "stacks"}`;
+    return p.status === "in" ? { headline: "You're still in", detail: stacks } : { headline: "You're out", detail: stacks };
   }
-  if (p.status === "busted") {
-    return (
-      <span className="inline-flex items-center gap-1 text-xs font-black px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
-        <Skull size={10} /> Bust
-      </span>
-    );
-  }
-  return (
-    <span className="text-xs font-black px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/60 tabular-nums">
-      Out {money(p.cashOut ?? 0)}
-    </span>
-  );
+  const paid = formatMoney(p.buyIn, { short: true });
+  const rebuys = p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`;
+  if (p.status === "in") return { headline: `In for ${paid}`, detail: rebuys };
+  if (p.status === "busted") return { headline: "You're bust", detail: `In for ${paid}, ${rebuys.toLowerCase()}` };
+  return {
+    headline: `You finished ${formatMoney((p.cashOut ?? 0) - p.buyIn, { signed: true })}`,
+    detail: `${paid} in, ${formatMoney(p.cashOut ?? 0)} out`,
+  };
 }
 
 // Spectator sound cues for what the host just did. The seat draw plays its
@@ -277,9 +144,9 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const feed = useLiveGameFeed(gameId);
   const result = useNightResult(gameId, feed.status === "ended");
   const now = useServerSyncedNow();
-  const reduceMotion = useReducedMotion();
   const [showChipRequest, setShowChipRequest] = useState(false);
   const [showRebuy, setShowRebuy] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const me = useMyIdentity();
   // Your own cards: held here only, so closing the helper mid-hand doesn't lose
   // them. They never leave this phone, so never save or send them.
@@ -293,20 +160,12 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   useWearLook(snapshot ? snapshot.look : null);
 
   if (feed.status === "loading") {
-    return (
-      <Shell>
-        <div className="max-w-xs mx-auto mt-24 flex flex-col items-center gap-3">
-          <ColourBars className="h-1.5 w-full rounded-full overflow-hidden opacity-70 motion-safe:animate-pulse" />
-          <div className="flex items-center gap-3 text-white/60 font-bold text-sm">
-            <span className="h-2 w-2 rounded-full bg-cyan-300/70 animate-pulse" /> Finding the table…
-          </div>
-        </div>
-      </Shell>
-    );
+    return <p className="flex-1 px-6 pt-32 text-center text-[17px] font-semibold text-[#C9C4B8] motion-safe:animate-pulse">Finding the table…</p>;
   }
   if (feed.status === "signed-out") {
     return (
       <Notice
+        icon="lock"
         title="Log in to watch"
         body="Live games are only visible to players who are logged in."
         href={`/login?next=${encodeURIComponent(`/games/${gameId}/watch`)}`}
@@ -316,26 +175,17 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   }
   if (feed.status === "ended") {
     return result ? (
-      <Shell>
-        <div className="rise-in mx-auto mt-6 flex max-w-md flex-col items-center px-4 text-center">
-          <span className="relative block h-44 w-44">
-            <span aria-hidden className="absolute -inset-8 bg-[radial-gradient(circle,_rgba(232,201,143,0.2)_0%,_transparent_65%)]" />
-            <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" />
-          </span>
-          <h1 className="mt-5 text-balance text-3xl font-black leading-tight tracking-tight">{wonWords(result.winners)}</h1>
-          <p className="mt-2 text-4xl font-black leading-none tabular-nums text-[#7DFF62] drop-shadow-[0_0_16px_rgba(57,255,20,0.4)]">
-            {result.won}
-          </p>
-          <Link
-            href={result.href}
-            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#7DFF62] px-6 text-base font-black text-[#070909] shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow hover:shadow-[0_0_28px_rgba(57,255,20,0.6)]"
-          >
-            See everyone&apos;s results <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-      </Shell>
+      <div className="rise-in mx-auto flex w-full max-w-md flex-1 flex-col items-center px-5 pt-10 text-center text-white">
+        <Picture name="cup" eager className="h-48 w-48 object-contain" />
+        <h1 className="mt-5 text-balance text-[29px] font-bold leading-tight">{wonWords(result.winners)}</h1>
+        <p className="mt-2 text-[42px] font-bold leading-none tabular-nums text-[#7DFF62]">{result.won}</p>
+        <Link href={result.href} className={`${PILL} mt-7`}>
+          See everyone&apos;s results
+        </Link>
+      </div>
     ) : (
       <Notice
+        icon="end"
         title="Game over"
         body="The host has ended this game. The final results are in."
         href={`/games/history/${gameId}`}
@@ -346,6 +196,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   if (feed.status === "missing") {
     return (
       <Notice
+        icon="tonight"
         title="No live game"
         body="This game isn't running right now. It may not have started yet, or the host discarded it."
         href="/"
@@ -356,6 +207,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   if (feed.status === "error" || !snapshot || !summary) {
     return (
       <Notice
+        icon="tonight"
         title="Can't reach the table"
         body="Couldn't load the live game. It'll keep trying; check your connection."
       />
@@ -369,321 +221,152 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
   const forPoints = !!snapshot.points;
   const money = amountWords(snapshot);
   const { seconds, running } = spectatorTimeLeft(snapshot, now);
-  const maxTime = snapshot.timer.maxTime || 1;
-  const fillPct = Math.max(0, Math.min(100, (seconds / maxTime) * 100));
-  const lowTime = seconds > 0 && seconds < 60;
-  const expired = seconds === 0;
   const { smallBlind, bigBlind, blindLevel } = snapshot.blinds;
   // Blind schedule, when the host set one (older snapshots have none).
   const onBreak = isOnBreak(snapshot.schedule);
-  const lastChange = feed.row.updatedAtMs;
+  const tone = seconds === 0 ? "out" : onBreak ? "break" : seconds < 60 ? "low" : "ok";
   const events = newestFirst(snapshot.events).slice(0, 30);
-  const venue = snapshot.meta?.venue;
   // Only for someone who's playing tonight and hasn't cashed out.
   const canRebuy =
     !forPoints && !!me?.playerName && ["playing", "bust"].includes(rebuyAskFor(snapshot.players, me.playerName).state);
 
   const myName = me?.playerName?.trim().toLowerCase();
   const mine = (myName && summary.players.find((p) => p.name.trim().toLowerCase() === myName)) || null;
-
-  const fade = (i: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 10 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.35, delay: i * 0.05, ease: "easeOut" as const },
-        };
-
-  const stats = [
-    { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users, tone: "text-white" },
-    { label: forPoints ? "Chips" : "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(232,201,143,0.35)]" },
-    { label: forPoints ? "Extra stacks" : "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
-    { label: "Busts", value: String(summary.busts), icon: Skull, tone: "text-white" },
-  ];
-
-  const eventColor = (type: string) =>
-    type === "rebuy" || type === "buyin"
-      ? "text-[#7DFF62]"
-      : type === "bust"
-        ? "text-red-400"
-        : type === "level" || type === "exchange"
-          ? "text-cyan-400"
-          : type === "undo"
-            ? "text-yellow-400"
-            : type === "hand"
-              ? "text-amber-300"
-              : "text-white/55";
-
-  const crawl = events.slice(0, 5).map((ev) => ({ key: String(ev.id), text: ev.label, tone: eventColor(ev.type) }));
-  const clockText = clock(seconds);
+  /** Still finding out who's looking. Holds the space so nothing jumps. */
+  const finding = me === undefined;
+  const words = mine && standing(mine, forPoints);
+  const dealer = snapshot.seating?.seats[snapshot.seating.dealerSeat];
+  const inOrder = snapshot.players.flatMap((p) => summary.players.find((q) => q.name === p.name) ?? []);
+  const others = roundFrom(inOrder, snapshot.seating?.seats, mine?.name).map((p) => ({
+    name: p.name,
+    avatarUrl: p.avatarUrl,
+    out: p.status !== "in",
+    dealer: p.name === dealer,
+    tag: p.status === "busted" ? "Bust" : p.status === "cashed-out" ? `Out ${money(p.cashOut ?? 0)}` : undefined,
+  }));
+  const rebuyCount = (n: number) =>
+    forPoints ? (n === 0 ? "One stack" : `${n + 1} stacks`) : n === 0 ? "No rebuys" : n === 1 ? "1 rebuy" : `${n} rebuys`;
 
   return (
-    <Shell>
-      {/* Header */}
-      <motion.div {...fade(0)} className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <OnAirBug live />
-            <h1 className="truncate text-xl font-black tracking-tight md:text-2xl">{venue || "Tonight's game"}</h1>
-          </div>
-          <p className="mt-1.5 text-sm text-white/65">
-            {summary.startedAtMs
-              ? `Started ${clockTime(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in`
-              : "Just started"}
-            <span
+    <main className="mx-auto w-full max-w-[460px] flex-1 pb-10 text-white lg:grid lg:max-w-5xl lg:grid-cols-[460px_minmax(0,1fr)] lg:gap-10 lg:px-6">
+      <div className={`lg:sticky lg:top-16 lg:self-start ${forPoints ? "[--seat-rest:264px]" : "[--seat-rest:326px]"}`}>
+        <div className="relative z-10 flex items-center gap-2 pl-4 pr-2 pt-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[23px] font-bold leading-tight">{mine ? "Your seat" : "Tonight's table"}</h1>
+            <p
               role="status"
               title={feed.realtime ? "Changes appear as the host makes them" : "This page checks every few seconds"}
-              className="ml-2 inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="truncate text-[14px] text-[#C9C4B8]"
             >
-              <span
-                aria-hidden
-                className={`h-1.5 w-1.5 rounded-full ${
-                  feed.realtime ? "bg-[#7DFF62]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
-                }`}
-              />
-              updated {ago(now - lastChange)}
-            </span>
-          </p>
+              {snapshot.meta?.venue ? `${snapshot.meta.venue}, updated` : "Updated"} {ago(now - feed.row.updatedAtMs)}
+            </p>
+          </div>
+          <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center" />
         </div>
-        <SoundControl
-          side="bottom"
-          className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-cyan-300/40 transition-colors"
-        />
-      </motion.div>
 
-      {/* Crawl of the latest events. Phones have The wire close by instead. */}
-      {crawl.length > 0 && (
-        <motion.div {...fade(1)} className="mb-4 max-md:hidden">
-          <Crawl items={crawl} reduceMotion={!!reduceMotion} />
-        </motion.div>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-        {/* LEFT: clock, your seat, stats, events. On a phone these and the
-            line-up are one column, in the order people look for them. */}
-        <div className="contents md:flex flex-col gap-4 min-w-0">
-          <motion.div
-            {...fade(1)}
-            data-clock={expired ? "out" : lowTime ? "low" : undefined}
-            className={`table-cloth table-rail relative overflow-hidden rounded-2xl border-[3px] ${
-              expired ? "border-red-500/60" : lowTime ? "border-yellow-400/60" : ""
-            }`}
-            style={{ minHeight: 220 }}
-          >
-            <div
-              aria-hidden
-              className="clock-drain absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear pointer-events-none"
-              style={{ height: `${expired ? 100 : fillPct}%` }}
-            />
-            <div aria-hidden className={SCANLINES} />
-            <div className="relative z-10 px-5 pt-4 pb-5 flex flex-col items-center justify-center min-h-[220px]">
-              <div aria-hidden className="clock-plate absolute inset-[9px] -z-10 rounded-xl" />
-              <div className="w-full flex items-center justify-between mb-3">
-                {onBreak ? (
-                  <span className="text-xl font-black text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
-                    Break
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs font-black text-white/60">
-                    Level <span className="text-white tabular-nums">{blindLevel}</span>
+        <SeatTable
+          others={others}
+          seated={!!mine || finding}
+          tone={tone}
+          leftPct={(seconds / (snapshot.timer.maxTime || 1)) * 100}
+          mine={
+            words ? (
+              <>
+                <b className={seatWords.big}>{words.headline}</b>
+                <span className={seatWords.note}>{words.detail}</span>
+                {mine?.name === dealer && (
+                  <span className={seatWords.dealing}>
+                    <DealerButton /> You deal first
                   </span>
                 )}
-                <span
-                  className={`inline-flex items-center gap-1 text-xs font-black px-2 py-1 rounded-md border ${
-                    running
-                      ? "bg-[#7DFF62]/10 border-[#7DFF62]/30 text-[#7DFF62]"
-                      : "bg-white/5 border-white/10 text-white/55"
-                  }`}
-                >
-                  {running ? <Play size={9} /> : <Pause size={9} />}
-                  {running ? "Running" : "Paused"}
-                </span>
-              </div>
-              {/* Scoreboard digits over faint unlit "88:88" segments. */}
-              <div
-                className={`mb-3 text-6xl md:text-7xl font-black leading-none drop-shadow-lg tabular-nums ${
-                  expired ? "text-red-500" : lowTime ? "text-yellow-300" : "text-white"
-                }`}
-              >
-                <span className="sr-only">{clockText}</span>
-                <span aria-hidden className="inline-flex select-none">
-                  {[...clockText].map((ch, i) =>
-                    /\d/.test(ch) ? (
-                      <span key={i} className="relative inline-block w-[0.64em] text-center">
-                        <span className="absolute inset-0 text-white/[0.05]">8</span>
-                        <span className="relative">{ch}</span>
-                      </span>
-                    ) : (
-                      <span key={i} className="inline-block w-[0.3em] text-center">
-                        {ch}
-                      </span>
-                    ),
-                  )}
-                </span>
-              </div>
-              {/* Blinds scorebug: small | big. */}
-              <div className="flex items-stretch rounded-xl border border-cyan-300/25 bg-[#070909]/66 shadow-[0_0_20px_rgba(232,201,143,0.12)] overflow-hidden">
-                {[
-                  { label: "Small", value: smallBlind },
-                  { label: "Big", value: bigBlind },
-                ].map((b, i) => (
-                  <div
-                    key={b.label}
-                    className={`flex flex-col items-center px-4 py-1.5 min-w-[5.5rem] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
-                  >
-                    <span className="text-xs font-black text-cyan-300/75">{b.label}</span>
-                    <span className="text-lg md:text-xl font-black text-cyan-300 tracking-wider tabular-nums leading-tight">
-                      {money(b.value)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs font-bold text-white/75 mt-2 flex items-center gap-1">
-                <ArrowUp size={9} className="text-cyan-400/70" />
-                Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
-              </p>
-            </div>
-          </motion.div>
-
-          <motion.div {...fade(1)} className="max-md:order-1 min-w-0">
-            <MySeat
-              player={mine}
-              loading={me === undefined}
-              forPoints={forPoints}
-              onRebuy={canRebuy ? () => setShowRebuy(true) : undefined}
-              onCount={() => setShowChipRequest(true)}
-              onHandHelper={() => setShowHandHelper(true)}
-            />
-          </motion.div>
-
-          {/* Scoreboard strip */}
-          <motion.div
-            {...fade(2)}
-            className="max-md:order-2 grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
-          >
-            {stats.map((s) => (
-              <div key={s.label} className="bg-[#070909]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
-                <p className="flex items-center gap-1.5 text-xs font-black text-white/55">
-                  <s.icon size={11} className="text-cyan-300/70" /> {s.label}
-                </p>
-                <p className={`text-lg md:text-xl font-black tabular-nums truncate ${s.tone}`}>{s.value}</p>
-              </div>
-            ))}
-          </motion.div>
-
-          {snapshot.seating && (
-            <motion.div {...fade(3)} className="max-md:order-4 min-w-0">
-              <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />
-            </motion.div>
-          )}
-
-          {/* R6: informal side-bets. Self-contained card; works before the game is saved. */}
-          <motion.div {...fade(3)} className="max-md:order-5 min-w-0 empty:hidden">
-            <BlindAlertSwitch gameId={gameId} />
-          </motion.div>
-
-          <motion.div {...fade(3)} className="max-md:order-6 min-w-0">
-            <SideBets gameId={gameId} mode="live" />
-          </motion.div>
-
-          <motion.div
-            {...fade(3)}
-            className="max-md:order-5 min-w-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
-          >
-            <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
-              <h2 className="flex items-center gap-2 text-base md:text-lg font-black text-white/70">
-                <Radio size={15} className="text-cyan-300/80" /> The wire
-              </h2>
-              <span className="text-xs font-mono text-white/60">{snapshot.events.length}</span>
-            </div>
-            <div role="log" aria-live="polite" aria-label="Game events" className="overflow-auto p-2 flex flex-col gap-1">
-              {events.map((ev, i) => {
-                const color = eventColor(ev.type);
-                const icon =
-                  ev.type === "rebuy" ? "+" : ev.type === "buyin" ? symbolHere() : ev.type === "bust" ? "✕" : ev.type === "level" ? "▲" : ev.type === "undo" ? "↩" : ev.type === "seats" ? "◎" : ev.type === "exchange" ? "⇄" : ev.type === "hand" ? "★" : "·";
-                const ts = Date.parse(ev.ts);
-                const newest = i === 0;
-                return (
-                  <div
-                    key={ev.id}
-                    className={`relative flex items-start gap-2 px-2 py-1.5 rounded-lg ${
-                      newest ? "bg-white/[0.06] border border-white/10" : "border border-transparent"
-                    }`}
-                  >
-                    {newest && (
-                      <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.7)]" />
-                    )}
-                    <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
-                    <p className={`flex-1 min-w-0 text-sm ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
-                    {newest && (
-                      <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-xs font-black text-white">
-                        Just in
-                      </span>
-                    )}
-                    <span className="text-xs text-white/60 shrink-0 tabular-nums">
-                      {clockTime(ts)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* RIGHT: roster */}
-        <motion.div
-          {...fade(2)}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full max-md:order-3"
+              </>
+            ) : (
+              !finding && <b className={seatWords.big}>You&apos;re watching</b>
+            )
+          }
         >
-          <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base md:text-lg font-black text-white/70">
-              Line-up
-              <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs font-mono font-bold tracking-normal text-white/60">
-                {summary.players.length}
-              </span>
-            </h2>
-            <span className="text-xs font-bold text-white/60">Buy-ins</span>
+          <span className={seatWords.note}>
+            {onBreak ? "Break" : `Level ${blindLevel}`}
+            {!running && ", paused"}
+          </span>
+          <span role="timer" className={seatWords.time}>
+            {clock(seconds)}
+          </span>
+          <b className={seatWords.blinds}>
+            {money(smallBlind)} / {money(bigBlind)}
+          </b>
+          <span className={seatWords.note}>Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}</span>
+          <b className={seatWords.pot}>
+            {forPoints ? "Chips" : "Pot"} {money(summary.pot)}
+          </b>
+          <span className={seatWords.note}>
+            {summary.inCount} of {summary.players.length} still in
+          </span>
+        </SeatTable>
+
+        {(canRebuy || (finding && !forPoints)) && (
+          <div className="flex min-h-[60px] justify-center pb-1 pt-1">
+            {canRebuy && (
+              <button type="button" onClick={() => setShowRebuy(true)} className={PILL}>
+                {mine?.status === "busted" ? "Buy back in" : "Ask for a rebuy"}
+              </button>
+            )}
           </div>
-          <ul className="divide-y divide-white/5">
+        )}
+        <ActionBar
+          actions={[
+            ...((mine || finding) && !forPoints
+              ? [{ id: "count", icon: "count", label: "Count my chips", onClick: () => setShowChipRequest(true), opens: true }]
+              : []),
+            { id: "helper", icon: "hand", label: "Hand helper", onClick: () => setShowHandHelper(true), opens: true },
+            { id: "rules", icon: "rules", label: "Omaha rules", onClick: () => setShowRules(true), opens: true },
+          ]}
+        />
+      </div>
+
+      <div className="grid gap-7 px-4 pt-5 lg:px-0 lg:pt-4">
+        <Section title="Who's playing" more={`${summary.inCount} of ${summary.players.length} still in`}>
+          <ul>
             {summary.players.map((p) => (
-              <motion.li
-                key={p.name}
-                layout={!reduceMotion}
-                className={`relative flex items-center gap-3 px-4 py-3 ${p.status === "in" ? "" : "opacity-60"}`}
-              >
-                <span
-                  aria-hidden
-                  className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-full ${
-                    p.status === "in"
-                      ? "bg-[#7DFF62]/80 shadow-[0_0_8px_rgba(57,255,20,0.5)]"
-                      : p.status === "busted"
-                        ? "bg-red-500/60"
-                        : "bg-white/20"
-                  }`}
-                />
-                <PlayerAvatar
-                  name={p.name}
-                  avatarUrl={p.avatarUrl}
-                  size={40}
-                  className="rounded-full border border-white/10 shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-base font-bold truncate">{p.name}</p>
-                  <p className="text-xs text-white/55 tabular-nums">
-                    {forPoints
-                      ? p.rebuys === 0 ? "One stack" : `${p.rebuys + 1} stacks`
-                      : p.rebuys === 0 ? "No rebuys" : p.rebuys === 1 ? "1 rebuy" : `${p.rebuys} rebuys`}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="text-base md:text-lg font-black tabular-nums text-white">{money(p.buyIn)}</span>
-                  <StatusPill p={p} money={money} />
-                </div>
-              </motion.li>
+              <li key={p.name} className="flex min-h-[62px] items-center gap-3 border-b border-white/[0.08] py-2">
+                <PlayerAvatar name={p.name} avatarUrl={p.avatarUrl} size={42} festiveHat="none" className={p.status === "in" ? "" : "opacity-50"} />
+                <RowWords title={p.name} detail={`${money(p.buyIn)} in, ${rebuyCount(p.rebuys).toLowerCase()}`} />
+                <RowEnd tone={p.status === "in" ? "go" : p.status === "busted" ? "owe" : "plain"}>
+                  {p.status === "in" ? "In" : p.status === "busted" ? "Bust" : `Out ${money(p.cashOut ?? 0)}`}
+                </RowEnd>
+              </li>
             ))}
           </ul>
-        </motion.div>
+          <p className="pt-2.5 text-[15px] leading-snug text-[#C9C4B8]">
+            {forPoints
+              ? `${summary.rebuys} extra stack${summary.rebuys === 1 ? "" : "s"}`
+              : `${summary.rebuys} rebuy${summary.rebuys === 1 ? "" : "s"}`}{" "}
+            and {summary.busts} bust{summary.busts === 1 ? "" : "s"} so far.{" "}
+            {summary.startedAtMs
+              ? `Started ${clockTime(summary.startedAtMs)}, ${duration(now - summary.startedAtMs)} in.`
+              : "Just started."}
+          </p>
+        </Section>
+
+        <div className="empty:hidden">
+          <BlindAlertSwitch gameId={gameId} />
+        </div>
+
+        <Section title="What's happened" more={String(snapshot.events.length)}>
+          <div role="log" aria-live="polite" aria-label="Game events" className="max-h-[330px] overflow-auto overscroll-contain">
+            {events.map((ev, i) => (
+              <p key={ev.id} className="flex min-h-11 items-center gap-3 border-b border-white/[0.08] py-2 text-[15.5px] leading-snug">
+                <span className={`min-w-0 flex-1 ${i === 0 ? "font-bold" : "text-[#E4DECF]"}`}>{ev.label}</span>
+                {i === 0 && <span className="shrink-0 text-[14px] font-semibold text-[#7DFF62]">Just in</span>}
+                <span className="shrink-0 text-[14px] tabular-nums text-[#C9C4B8]">{clockTime(Date.parse(ev.ts))}</span>
+              </p>
+            ))}
+          </div>
+        </Section>
+
+        {snapshot.seating && <SpectatorSeating draw={snapshot.seating} players={snapshot.players} />}
+
+        <SideBets gameId={gameId} mode="live" />
       </div>
 
       {showChipRequest && (
@@ -711,7 +394,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             onClose={() => setShowHandHelper(false)}
           />
         )}
+        {showRules && <RulesSheet key="rules" variant="omaha" onClose={() => setShowRules(false)} />}
       </AnimatePresence>
-    </Shell>
+    </main>
   );
 }

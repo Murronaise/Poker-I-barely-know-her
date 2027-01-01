@@ -1,21 +1,15 @@
 "use client";
 
-// HH1: a face-up playing card (or an empty/placeholder slot), used by the
-// Hand Helper, "Who wins?" and their card picker, and for the Hand of the
-// Night on a game's results. Visually a
-// companion to DealAnimation's card BACK: same rounded corners and neon
-// green frame, but face up with a real rank + suit so it reads instantly at
-// a glance during a live hand. Felt-and-rail redesign: face-up cards sit on
-// the felt with a dealt-card drop shadow; empty slots are sunk, stitched card
-// spots, the next fillable one seamed in green.
+// A small face-up playing card (or an empty space for one), used by the Hand
+// Helper, "Who wins?", choosing a card, and the Hand of the Night on a game's
+// results. The big cards on the Hand Helper's table are in vault/CardFace.
 //
 // DIMS below must stay in sync with SuitPicker's Flyout, which
 // hardcodes the "lg" size (56 x 78) to position its magnified preview.
 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { cardKey, rankLabel, suitSymbol, type Card } from "@/lib/poker-hand";
-
-const RED_SUITS = new Set(["h", "d"]);
+import { inkOf, SuitMark } from "@/components/vault/CardFace";
+import { cardKey, rankLabel, type Card } from "@/lib/poker-hand";
 
 export type CardSize = "sm" | "mini" | "md" | "slot" | "lg";
 
@@ -51,42 +45,14 @@ export default function PlayingCard({
   const reduceMotion = !!useReducedMotion();
   const { w, h } = DIMS[size];
   const interactive = !!onClick && !disabled;
-  const red = card ? RED_SUITS.has(card.suit) : false;
 
   const faded = disabled || dimmed;
 
-  // Face-up look: an ivory card dealt onto the felt — a soft top sheen plus a
-  // faint printed inner frame, like the border on a real card face.
-  const sheen = card && (
-    <>
-      <span
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-1/2 rounded-t-[7px] pointer-events-none"
-        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0))" }}
-      />
-      <span
-        aria-hidden
-        className="absolute inset-[2.5px] rounded-[5px] pointer-events-none"
-        style={{ boxShadow: "inset 0 0 0 1px rgba(20,23,28,0.08)" }}
-      />
-    </>
-  );
-
-  const ink = { color: red ? "#c81e3e" : "#14171c" };
+  const ink = { color: card ? inkOf(card.suit) : undefined };
   const face = card && (
     <>
-      <span style={{ fontSize: w * 0.36, fontWeight: 900, filter: "drop-shadow(0 1px 0.5px rgba(0,0,0,0.2))" }}>
-        {rankLabel(card.rank)}
-      </span>
-      <span
-        style={{
-          fontSize: w * 0.32,
-          marginTop: -2,
-          filter: `drop-shadow(0 1px 1px ${red ? "rgba(200,30,62,0.35)" : "rgba(0,0,0,0.3)"})`,
-        }}
-      >
-        {suitSymbol(card.suit)}
-      </span>
+      <span style={{ fontSize: w * 0.5, fontWeight: 700, letterSpacing: "-0.04em" }}>{rankLabel(card.rank)}</span>
+      <SuitMark suit={card.suit} size={w * 0.42} className="mt-[3px]" />
     </>
   );
 
@@ -127,17 +93,17 @@ export default function PlayingCard({
     width: w,
     height: h,
     background: card
-      ? "linear-gradient(160deg, #fdfdf9 0%, #efefe7 45%, #dcdcd2 100%)"
+      ? "linear-gradient(170deg, #f7f1e4, #e2dac8)"
       : interactive
         ? "radial-gradient(ellipse at 50% 30%, rgba(57,255,20,0.08), rgba(0,0,0,0.45) 75%)"
         : "rgba(0,0,0,0.35)",
-    // Empty slots are sunk "card spots" stitched into the felt; the one you
+    // Empty spaces are sunk into the table; the one you
     // can fill next gets a green seam.
     border: card
-      ? "1.5px solid rgba(0,0,0,0.2)"
+      ? "none"
       : interactive
-        ? "1.5px dashed rgba(57,255,20,0.45)"
-        : "1.5px dashed rgba(255,255,255,0.14)",
+        ? "1.5px solid rgba(125,255,98,0.6)"
+        : "1.5px solid rgba(185,138,69,0.4)",
     opacity: faded ? 0.4 : 1,
   } as const;
 
@@ -155,10 +121,9 @@ export default function PlayingCard({
     return (
       <div
         aria-label={label ?? (card ? `${rankLabel(card.rank)} of ${card.suit}` : "Empty card slot")}
-        className={`relative shrink-0 rounded-[8px] overflow-hidden flex items-center justify-center select-none ${shadowClass} ${className}`}
+        className={`relative shrink-0 rounded-[6px] overflow-hidden flex items-center justify-center select-none ${shadowClass} ${className}`}
         style={sharedStyle}
       >
-        {sheen}
         {content}
       </div>
     );
@@ -172,10 +137,9 @@ export default function PlayingCard({
       aria-label={label ?? (card ? `${rankLabel(card.rank)} of ${card.suit}, tap to change` : "Pick a card")}
       whileTap={reduceMotion ? undefined : { scale: 0.92 }}
       whileHover={reduceMotion || disabled ? undefined : { scale: 1.04 }}
-      className={`relative shrink-0 rounded-[8px] overflow-hidden flex items-center justify-center select-none cursor-pointer disabled:cursor-default ${shadowClass} ${className}`}
+      className={`relative shrink-0 rounded-[6px] overflow-hidden flex items-center justify-center select-none cursor-pointer disabled:cursor-default ${shadowClass} ${className}`}
       style={sharedStyle}
     >
-      {sheen}
       {content}
     </motion.button>
   );

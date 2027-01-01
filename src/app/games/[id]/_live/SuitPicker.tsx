@@ -23,23 +23,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Club, Diamond, Heart, Spade } from "@/components/icons";
-import { cardKey, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
+import { inkOf, SuitMark } from "@/components/vault/CardFace";
+import { cardKey, rankLabel, SUITS, type Card, type Suit } from "@/lib/poker-hand";
 import PlayingCard from "@/components/PlayingCard";
+import { SUIT_WORDS } from "./cardSheet";
 
 // Ascending — 2 through Ace — matching how ranks read everywhere else in
 // this UI. (poker-hand.ts's own rank numbers are unaffected: 14 still means
 // Ace there, this is purely display order.)
 const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
-const RED_SUITS = new Set<Suit>(["h", "d"]);
-
-const SUIT_INFO: Record<Suit, { name: string; Icon: typeof Spade; color: string; glow: string }> = {
-  s: { name: "Spades", Icon: Spade, color: "#e8eaf0", glow: "rgba(232,234,240,0.35)" },
-  c: { name: "Clubs", Icon: Club, color: "#E8C98F", glow: "rgba(232,201,143,0.35)" },
-  h: { name: "Hearts", Icon: Heart, color: "#e24d6a", glow: "rgba(226,77,106,0.4)" },
-  d: { name: "Diamonds", Icon: Diamond, color: "#e24d6a", glow: "rgba(226,77,106,0.4)" },
-};
-const SUIT_ORDER: Suit[] = ["s", "h", "d", "c"];
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 // Gesture tuning.
 /** Movement (px) under which a press+release still counts as a tap. */
@@ -88,6 +81,7 @@ export default function SuitPicker({
   openSuit,
   onOpenSuit,
   onPick,
+  pile,
 }: {
   /** Cards already in another space. */
   usedKeys: Set<string>;
@@ -95,6 +89,8 @@ export default function SuitPicker({
   openSuit: Suit | null;
   onOpenSuit: (suit: Suit | null) => void;
   onPick: (card: Card) => void;
+  /** How tall the piles of cards are. */
+  pile: string;
 }) {
   const reduceMotion = !!useReducedMotion();
   const [drag, setDragState] = useState<Drag | null>(null);
@@ -210,7 +206,7 @@ export default function SuitPicker({
             id="suit-picker-ranks"
             ref={gridRef}
             role="group"
-            aria-label={SUIT_INFO[openSuit].name}
+            aria-label={capital(SUIT_WORDS[openSuit])}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -221,7 +217,7 @@ export default function SuitPicker({
             {RANKS.map((rank) => {
               const card: Card = { rank, suit: openSuit };
               const used = isUsed(rank, openSuit);
-              const name = `${rankLabel(rank)} of ${SUIT_INFO[openSuit].name}`;
+              const name = `${rankLabel(rank)} of ${SUIT_WORDS[openSuit]}`;
               return (
                 <PlayingCard
                   key={rank}
@@ -239,8 +235,7 @@ export default function SuitPicker({
       </AnimatePresence>
 
       <div className="grid grid-cols-4 gap-2">
-        {SUIT_ORDER.map((s) => {
-          const { name, Icon, color, glow } = SUIT_INFO[s];
+        {SUITS.map((s) => {
           const open = openSuit === s;
           const lit = open || (drag?.suit === s && drag.active);
           return (
@@ -255,25 +250,17 @@ export default function SuitPicker({
               onContextMenu={(e) => e.preventDefault()}
               aria-expanded={open}
               aria-controls={open ? "suit-picker-ranks" : undefined}
-              aria-label={name}
+              aria-label={capital(SUIT_WORDS[s])}
               // touch-action: none is scoped to these buttons only, so the
               // drag never scrolls the page — but the rest of the page still can.
-              className="relative flex h-[60px] items-center justify-center rounded-2xl border select-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
-              // Look only: resting = a raised chip-tray key with a bottom
-              // ledge; lit = sunk into the felt, rimmed and glowing in its
-              // suit colour. No transform here, so the geometry the gesture
-              // measures is unaffected.
-              style={{
-                background: lit
-                  ? `radial-gradient(ellipse at 50% 35%, ${glow}, rgba(0,0,0,0.55) 80%)`
-                  : "linear-gradient(180deg, rgba(255,255,255,0.07), rgba(0,0,0,0.35))",
-                borderColor: lit ? color : "rgba(255,255,255,0.1)",
-                boxShadow: lit
-                  ? `inset 0 2px 6px rgba(0,0,0,0.6), 0 0 22px ${glow}`
-                  : "inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(0,0,0,0.5)",
-              }}
+              className={`grid place-items-center rounded-[10px] bg-[linear-gradient(160deg,#fffdf6,#f1ead9_50%,#e0d6c0)] select-none transition-transform duration-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#7DFF62] [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] ${pile} ${
+                lit
+                  ? "translate-y-[3px] shadow-[0_0_0_3px_#7dff62,0_0_16px_#39ff1488]"
+                  : "shadow-[0_2px_0_#cfc5ae,0_3px_0_#6b6350,0_5px_0_#d8ceb8,0_6px_0_#6b6350,0_8px_0_#cabfa7,0_13px_12px_#000c] active:translate-y-[3px]"
+              }`}
+              style={{ color: inkOf(s) }}
             >
-              <Icon size={30} style={{ color }} fill={color} strokeWidth={1} aria-hidden />
+              <SuitMark suit={s} size={33} />
             </button>
           );
         })}
@@ -293,8 +280,7 @@ export default function SuitPicker({
  */
 function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<string>; reduceMotion: boolean }) {
   const { suit, left, width, bottom, itemH, hover, cancel } = drag;
-  const red = RED_SUITS.has(suit);
-  const ink = red ? "#c81e3e" : "#15171A";
+  const ink = inkOf(suit);
   const height = itemH * RANKS.length;
   const hoverUsed = usedKeys.has(cardKey({ rank: RANKS[hover], suit }));
 
@@ -332,7 +318,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
             return (
               <div key={rank} className="relative shrink-0 px-[2px] py-[1.5px]" style={{ height: itemH }}>
                 <motion.div
-                  className="h-full rounded-[6px] flex items-center justify-between px-2.5 font-black leading-none"
+                  className="h-full rounded-[6px] flex items-center justify-between px-2.5 font-bold leading-none"
                   animate={{
                     scale: active && !cancel ? 1.1 : 1,
                     x: active && !cancel ? (previewOnRight ? 4 : -4) : 0,
@@ -357,7 +343,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
                   }}
                 >
                   <span>{rankLabel(rank)}</span>
-                  <span style={{ fontSize: fontSize * 0.9 }}>{suitSymbol(suit)}</span>
+                  <SuitMark suit={suit} />
                 </motion.div>
               </div>
             );
@@ -374,14 +360,14 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
         transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 700 }}
       >
         {cancel ? (
-          <span className="mt-6 whitespace-nowrap text-xs font-black text-white/70">
+          <span className="mt-6 whitespace-nowrap text-xs font-bold text-white/70">
             {drag.moved ? "Cancel" : "Slide up"}
           </span>
         ) : (
           <>
             <PlayingCard card={{ rank: RANKS[hover], suit }} size="lg" still disabled={hoverUsed} />
             <span
-              className={`whitespace-nowrap text-xs font-black ${hoverUsed ? "text-[#e24d6a]" : "text-[#7DFF62]"}`}
+              className={`whitespace-nowrap text-xs font-bold ${hoverUsed ? "text-[#FF6F61]" : "text-[#7DFF62]"}`}
             >
               {hoverUsed ? "In use" : "Let go"}
             </span>

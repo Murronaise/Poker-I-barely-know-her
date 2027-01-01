@@ -80,6 +80,8 @@ describe("the chance to win", () => {
     const odds = startOdds({ variant: "holdem", hole, board, opponents: 1 }, seeded(3)).deal(20000);
     expect(Math.abs(odds.win - share / everyone.length)).toBeLessThan(0.012);
     expect(odds.ahead.map((a) => a.category).sort()).toEqual([...ahead.keys()].sort());
+    expect(odds.behind).toBeGreaterThanOrEqual(odds.ahead[0].chance);
+    expect(odds.behind).toBeLessThanOrEqual(odds.ahead.reduce((sum, a) => sum + a.chance, 0));
     for (const { category, chance } of odds.ahead) {
       expect(Math.abs(chance - ahead.get(category)! / everyone.length)).toBeLessThan(0.012);
     }
@@ -119,14 +121,17 @@ describe("the chance to win", () => {
   });
 
   it("has enough cards for the fullest Omaha table", () => {
-    const { win, ahead, improve } = startOdds(
+    const { win, ahead, behind, improve } = startOdds(
       { variant: "omaha", hole: cards("As Ah Kd Qc"), board: [], opponents: MAX_OPPONENTS },
       seeded(7),
     ).deal(1500);
     expect(win).toBeGreaterThan(0.1);
     expect(win).toBeLessThan(0.4);
     expect(ahead).toEqual([]);
-    expect(improve).toEqual([]);
+    expect(behind).toBe(0);
+    // Two aces in your hand is at least a pair, whatever comes.
+    expect(improve.reduce((sum, i) => sum + i.chance, 0)).toBeCloseTo(1);
+    expect(improve.some((i) => i.category === HandCategory.HighCard)).toBe(false);
   });
 });
 

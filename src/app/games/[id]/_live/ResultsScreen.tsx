@@ -142,7 +142,7 @@ export default function ResultsScreen({
 
   return (
     <main className="flex-1 min-h-0 overflow-auto pb-8 text-white">
-      {isTest && <TestGameBanner ended />}
+      {isTest && <TestGameBanner ended named />}
       <div className="mx-auto max-w-2xl">
         {/* The night's chips go up once the reveal is over, in the space they'll take, so nothing moves. */}
         <div className="mx-auto max-w-[520px]">
@@ -163,7 +163,7 @@ export default function ResultsScreen({
               <p className="text-[17px] text-[#C9C4B8]">
                 <b className="text-[#7DFF62]">{formatMoney(winners[0].net, { signed: true })}</b>
                 {winners.length > 1 && " each"}
-                {isTest ? "" : ". Night saved."}
+                {isTest ? ". A test game, so nothing was saved." : ". Night saved."}
               </p>
             </>
           ) : (

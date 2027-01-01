@@ -4,17 +4,20 @@
 // docs/handoff/tournament). It only reads: the host records every knock-out.
 // What somebody taps under "Got enough chips?" stays on their phone.
 
-import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Spade } from "@/components/icons";
-import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
+import { Check } from "@/components/icons";
+import ActionBar from "@/app/games/[id]/_live/ActionBar";
+import HandHelperSheet, { RulesSheet } from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import TournamentWinner from "@/app/games/[id]/_live/TournamentWinner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import SideBets from "@/components/SideBets";
 import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import SoundControl from "@/components/SoundControl";
+import { RowEnd, RowWords } from "@/components/vault/Row";
+import SeatTable, { DealerButton, seatWords } from "@/components/vault/SeatTable";
+import { clock, roundFrom, Section } from "@/components/vault/watch";
 import { isOnBreak } from "@/lib/blind-schedule";
 import type { LiveGameSnapshot } from "@/lib/live-game-store";
 import { spectatorTimeLeft } from "@/lib/live-spectator";
@@ -42,8 +45,7 @@ import {
   type TournamentState,
 } from "@/lib/tournament";
 
-const CARD = "rounded-2xl border border-white/15 bg-[#15171A]/95 p-4";
-const ADVICE = { good: "text-[#7DFF62]", careful: "text-amber-300", short: "text-red-300" } as const;
+const ADVICE = { good: "text-[#7DFF62]", careful: "text-[#FF9F2E]", short: "text-[#FF6F61]" } as const;
 
 export default function TournamentWatch({
   gameId,
@@ -60,6 +62,7 @@ export default function TournamentWatch({
 }) {
   const [chips, setChips] = useState<number | null>(null);
   const [showHelper, setShowHelper] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [draft, setDraft] = useState<HandHelperState>(createHandHelperDraft);
 
   const names = snapshot.players.map((p) => p.name);
@@ -94,42 +97,89 @@ export default function TournamentWatch({
   const bounty = cup.bountyPence > 0;
   const advice = chips === null ? null : stackAdvice(chips, bigBlind);
 
+  const maxTime = snapshot.timer.maxTime || 1;
+  const dealer = snapshot.seating?.seats[snapshot.seating.dealerSeat];
+  const others = roundFrom(snapshot.players, snapshot.seating?.seats, me ?? undefined).map((p) => {
+    const place = out.find((o) => o.name === p.name)?.place;
+    return { name: p.name, avatarUrl: p.avatar_url, out: !!place, tag: place ? ordinal(place) : undefined, dealer: p.name === dealer };
+  });
+  const text = "text-[15.5px] leading-snug text-[#C9C4B8]";
+
   return (
-    <main className="relative flex-1 bg-[#0a0b0f] text-white">
-      <div className="relative text-center">
-        {/* Only the picture is cut off at the edge: the sound box has to hang out of here. */}
-        <div aria-hidden className="absolute inset-0 overflow-hidden">
-          <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#0a0b0f)]" />
-        </div>
-        <div className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 pt-3 [text-shadow:0_2px_10px_#000]">
-          <h1 className="min-w-0 truncate text-base font-bold">
-            {imIn ? `You're still in, ${me}` : myPlace ? `You finished ${ordinal(myPlace)}, ${me}` : "Tournament night"}
-          </h1>
-          <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full border border-[#B98A45]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#E8C98F]">{onBreak ? "Break" : `Level ${level}`}</span>
-            <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
+    <main
+      className="mx-auto w-full max-w-[460px] flex-1 pb-10 text-white lg:grid lg:max-w-5xl lg:grid-cols-[460px_minmax(0,1fr)] lg:gap-10 lg:px-6"
+    >
+      <div className="[--seat-rest:264px] lg:sticky lg:top-16 lg:self-start">
+        <div className="relative z-10 flex items-center gap-2 pl-4 pr-2 pt-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[23px] font-bold leading-tight">{me ? "Your seat" : "Tournament night"}</h1>
+            <p className="truncate text-[14px] text-[#C9C4B8]">{untilPaidWords(left.length, prizes.length)}</p>
           </div>
+          <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center" />
         </div>
-        <div className="relative pb-14 [text-shadow:0_2px_12px_#000]">
-          <p role="timer" className={`text-[5.4rem] font-black leading-none tracking-tighter tabular-nums ${running ? "" : "text-white/70"}`}>
-            {`${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`}
-          </p>
-          <p className="mt-1 text-3xl font-black tabular-nums">{onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}</p>
-          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#E8C98F] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
-          {!running && <p className="mt-0.5 text-[15px] font-bold text-amber-200">The clock&apos;s stopped</p>}
-        </div>
+        <SeatTable
+          others={others}
+          seated={me !== null}
+          tone={seconds === 0 ? "out" : onBreak ? "break" : seconds < 60 ? "low" : "ok"}
+          leftPct={(seconds / maxTime) * 100}
+          mine={
+            me ? (
+              <>
+                <b className={seatWords.big}>{imIn ? "You're still in" : myPlace ? `You finished ${ordinal(myPlace)}` : "You're out"}</b>
+                <span className={seatWords.note}>
+                  {victims.length === 0 ? "No knock-outs yet" : `${knockOutsBy(cup, me)} knock-out${victims.length === 1 ? "" : "s"}`}
+                </span>
+                {me === dealer && (
+                  <span className={seatWords.dealing}>
+                    <DealerButton /> You deal first
+                  </span>
+                )}
+              </>
+            ) : (
+              <b className={seatWords.big}>You&apos;re watching</b>
+            )
+          }
+        >
+          <span className={seatWords.note}>{onBreak ? "Break" : `Level ${level}`}</span>
+          <span role="timer" className={seatWords.time}>
+            {clock(seconds)}
+          </span>
+          <b className={seatWords.blinds}>{onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}</b>
+          {ante > 0 && <span className={seatWords.note}>Big blind adds a {chipWords(ante)} ante</span>}
+          {!running && <span className={seatWords.note}>The clock&apos;s stopped</span>}
+          <b className={seatWords.pot}>
+            {left.length} of {names.length} still in
+          </b>
+        </SeatTable>
+        <ActionBar
+          actions={[
+            { id: "helper", icon: "hand", label: "Hand helper", onClick: () => setShowHelper(true), opens: true },
+            { id: "rules", icon: "rules", label: "Omaha rules", onClick: () => setShowRules(true), opens: true },
+          ]}
+        />
       </div>
 
-      <div className="relative z-10 mx-auto -mt-9 grid w-full max-w-xl grid-cols-1 gap-3 px-3 pb-8">
+      <div className="grid gap-7 px-4 pt-5 lg:px-0 lg:pt-4">
         {me && (
-          <section className="relative min-h-44 overflow-hidden rounded-2xl border border-red-400/50 bg-[linear-gradient(120deg,#151820,#3a1a22)] p-4 pr-36">
-            <Image src="/tournament/wanted.webp" alt="" width={522} height={616} sizes="140px" className="pointer-events-none absolute bottom-1 right-1 h-40 w-auto" />
-            <h2 className="text-xl font-black">{victims.length === 0 ? imIn ? "No knock-outs yet" : "No knock-outs this time" : `${knockOutsBy(cup, me)} knock-out${victims.length === 1 ? "" : "s"}`}</h2>
-            <p className="mt-1.5 text-[15px] leading-snug text-white/85">
+          <Section
+            title={
+              victims.length === 0
+                ? imIn
+                  ? "No knock-outs yet"
+                  : "No knock-outs this time"
+                : `${knockOutsBy(cup, me)} knock-out${victims.length === 1 ? "" : "s"}`
+            }
+          >
+            <p className={text}>
               {victims.length > 0 ? (
                 <>
-                  You got {listNames([...new Set(victims)])}.{bounty && <> That&apos;s <b className="text-[#E8C98F]">{cupMoney(won)}</b> in bounties.</>}
+                  You got {listNames([...new Set(victims)])}.
+                  {bounty && (
+                    <>
+                      {" "}
+                      That&apos;s <b className="text-[#E8C98F]">{cupMoney(won)}</b> in bounties.
+                    </>
+                  )}
                 </>
               ) : !imIn ? (
                 <>Better luck next time.</>
@@ -138,29 +188,27 @@ export default function TournamentWatch({
               ) : (
                 <>Who&apos;ll be your first?</>
               )}
+              {imIn && bounty && <> There&apos;s {cupMoney(cup.bountyPence)} on your head too.</>}
             </p>
-            {imIn && bounty && <p className="mt-3 text-[15px] font-semibold text-red-200">There&apos;s {cupMoney(cup.bountyPence)} on your head too.</p>}
-          </section>
+          </Section>
         )}
 
         {imIn && topUpOpen && (
-          <section className={CARD}>
-            <h2 className="text-lg font-black">{hasToppedUp(cup, me) ? "You've topped up" : "Want more chips?"}</h2>
-            <p className="mt-1 text-[15px] leading-snug text-white/75">
+          <Section title={hasToppedUp(cup, me) ? "You've topped up" : "Want more chips?"}>
+            <p className={text}>
               {hasToppedUp(cup, me)
                 ? `You've had your extra ${chipWords(cup.startingStack)}. It's one each.`
                 : `Up to the end of the break, you can pay ${cupMoney(cup.prizePence)} once for another ${chipWords(cup.startingStack)}. Tell the host.`}
             </p>
-          </section>
+          </Section>
         )}
 
         {imIn && (
-          <section className={CARD}>
-            <h2 className="text-lg font-black">Got enough chips?</h2>
-            <p id="chips-got" className="text-[15px] text-white/75">
+          <Section title="Got enough chips?">
+            <p id="chips-got" className={text}>
               Average is {chipWords(average)}. Tap what you&apos;ve got:
             </p>
-            <div role="radiogroup" aria-labelledby="chips-got" className="mt-2.5 grid grid-cols-3 gap-2">
+            <div role="radiogroup" aria-labelledby="chips-got" className="mt-3 grid grid-cols-3 gap-2">
               {chipChoices(average).map((n) => (
                 <button
                   key={n}
@@ -168,48 +216,37 @@ export default function TournamentWatch({
                   role="radio"
                   aria-checked={chips === n}
                   onClick={() => setChips(n)}
-                  className={`min-h-12 rounded-xl border text-base font-bold tabular-nums ${chips === n ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/15 bg-black/30"}`}
+                  className={`flex min-h-12 items-center justify-center gap-1 rounded-full text-[16px] font-bold tabular-nums ${chips === n ? "text-[#7DFF62] shadow-[inset_0_0_0_2px_#7dff62]" : "shadow-[inset_0_0_0_1.5px_#59636b]"}`}
                 >
+                  {chips === n && <Check size={16} strokeWidth={3} aria-hidden />}
                   {chipWords(n)}
                 </button>
               ))}
             </div>
             {advice && (
-              <p aria-live="polite" className="mt-2.5 text-base font-bold">
+              <p aria-live="polite" className="mt-3 text-[16px] font-bold">
                 {advice.blinds} big blind{advice.blinds === 1 ? "" : "s"}. <span className={ADVICE[advice.tone]}>{advice.words}</span>
               </p>
             )}
-          </section>
+          </Section>
         )}
 
-        <section className={CARD}>
-          <h2 className="text-lg font-black">{untilPaidWords(left.length, prizes.length)}</h2>
-          <p className="mt-1.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-base font-semibold tabular-nums">
+        <Section title="What's paid">
+          <p className="flex flex-wrap gap-x-6 gap-y-1 text-[17px] font-bold tabular-nums">
             {prizes.map((p, i) => (
               <span key={i}>
-                <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
+                <span className="font-semibold text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
               </span>
             ))}
           </p>
-        </section>
+        </Section>
 
-        <BlindAlertSwitch gameId={gameId} />
+        <div className="empty:hidden">
+          <BlindAlertSwitch gameId={gameId} />
+        </div>
 
-        {imIn && (
-          <button
-            type="button"
-            onClick={() => setShowHelper(true)}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#7DFF62]/60 bg-[#7DFF62]/10 text-base font-black text-[#7DFF62]"
-          >
-            <Spade size={18} aria-hidden /> Hand Helper
-          </button>
-        )}
-
-        <section className={CARD}>
-          <h2 className="text-lg font-black">
-            {left.length} of {names.length} still in
-          </h2>
-          <ul className="mt-2 grid gap-1">
+        <Section title="Who's playing" more={`${left.length} of ${names.length} still in`}>
+          <ul>
             {[...left.map((name) => ({ name, place: 0 })), ...out].map(({ name, place }) => {
               const kos = knockOutsBy(cup, name);
               const again = entriesOf(cup, name) - 1;
@@ -219,24 +256,22 @@ export default function TournamentWatch({
                 hasToppedUp(cup, name) ? "topped up" : "",
               ].filter(Boolean).join(", ");
               return (
-                <li key={name} className="flex min-h-12 items-center gap-3">
-                  <PlayerAvatar name={name} avatarUrl={snapshot.players.find((p) => p.name === name)?.avatar_url} size={34} className={place ? "opacity-55" : ""} />
-                  <span className="min-w-0 flex-1">
-                    <b className={`block truncate text-base leading-tight ${place ? "text-white/65" : ""}`}>{name}</b>
-                    {notes && <span className="block truncate text-[13px] text-white/70 first-letter:uppercase">{notes}</span>}
-                  </span>
-                  {place > 0 && <span className={`text-base font-extrabold ${place <= prizes.length ? "text-[#E8C98F]" : "text-white/65"}`}>{ordinal(place)}</span>}
+                <li key={name} className="flex min-h-[58px] items-center gap-3 border-b border-white/[0.08] py-2">
+                  <PlayerAvatar name={name} avatarUrl={snapshot.players.find((p) => p.name === name)?.avatar_url} size={42} festiveHat="none" className={place ? "opacity-50" : ""} />
+                  <RowWords title={name} detail={notes && notes[0].toUpperCase() + notes.slice(1)} />
+                  <RowEnd tone={place ? "plain" : "go"}>{place ? `${ordinal(place)}${place <= prizes.length ? ", paid" : ""}` : "In"}</RowEnd>
                 </li>
               );
             })}
           </ul>
-        </section>
+        </Section>
 
         <SideBets gameId={gameId} mode="live" />
       </div>
 
       <AnimatePresence>
         {showHelper && <HandHelperSheet draft={draft} onDraftChange={setDraft} playersIn={left.length} onClose={() => setShowHelper(false)} />}
+        {showRules && <RulesSheet key="rules" variant="omaha" onClose={() => setShowRules(false)} />}
       </AnimatePresence>
     </main>
   );

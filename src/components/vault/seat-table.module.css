@@ -1,0 +1,46 @@
+/* The whole table fits above the buttons: on a short phone it gets smaller, and everybody stays round it. */
+.wrap { width: 100%; container-type: inline-size; }
+.scene { position: relative; height: clamp(400px, calc(100svh - var(--seat-rest, 250px)), calc(100cqw * 560 / 390)); aspect-ratio: 390 / 560; max-width: 100%; margin: 0 auto; container-type: size; container-name: seats; isolation: isolate; }
+.cloth { position: absolute; z-index: -1; left: 0; width: 100%; top: -20%; height: 150.9%; background: url(/vault/seat/green.webp) 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#000 78%, #0000 84%); mask-composite: intersect; }
+:global([data-table-look="blue"]) .cloth { background-image: url(/vault/seat/blue.webp); }
+:global([data-table-look="red"]) .cloth { background-image: url(/vault/seat/red.webp); }
+:global([data-table-look="purple"]) .cloth { background-image: url(/vault/seat/purple.webp); }
+:global([data-table-look="black"]) .cloth { background-image: url(/vault/seat/black.webp); }
+:global([data-table-look="pink"]) .cloth { background-image: url(/vault/seat/pink.webp); }
+:global([data-table-look="christmas"]) .cloth { background-image: url(/vault/seat/christmas.webp); }
+:global([data-table-look="halloween"]) .cloth { background-image: url(/vault/seat/halloween.webp); }
+:global([data-table-look="birthday"]) .cloth { background-image: url(/vault/seat/birthday.webp); }
+.line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.line path { fill: none; stroke: #7dff62; stroke-width: 3px; stroke-linecap: round; filter: drop-shadow(0 0 5px #39ff14); transition: stroke-dasharray 1s linear; }
+.scene[data-tone="low"] .line path { stroke: #e8c98f; filter: drop-shadow(0 0 5px #e8c98f); }
+.scene[data-tone="out"] .line path { stroke: #ff6f61; filter: drop-shadow(0 0 6px #ff6f61); }
+.scene[data-tone="break"] .line path { stroke: #c9c4b8; filter: none; }
+
+.seat { position: absolute; z-index: 1; width: 96px; margin: -29px 0 0 -48px; display: flex; flex-direction: column; align-items: center; text-align: center; text-shadow: 0 1px 5px #000, 0 0 3px #000, 0 0 8px #000; }
+.face { border-radius: 50%; box-shadow: 0 0 0 2px #b98a45, 0 8px 16px #000c; }
+.seat b { max-width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 1.2; font-weight: 700; }
+.seat small { font-size: 14px; line-height: 1.2; white-space: nowrap; color: #c9c4b8; }
+.seat[data-out] .face { filter: brightness(0.38); box-shadow: 0 0 0 2px #59636b; }
+.seat[data-out] b { color: #c9c4b8; }
+.deals { position: absolute; top: -4px; left: calc(50% + 16px); }
+.button { display: grid; place-items: center; border-radius: 50%; background: #fbf2e0; color: #15171a; line-height: 1; font-weight: 700; text-shadow: none; box-shadow: 0 2px 5px #000b, inset 0 0 0 1.5px #b98a45; }
+
+.middle, .mine { position: absolute; z-index: 1; left: 50%; translate: -50% -50%; display: grid; justify-items: center; text-align: center; text-shadow: 0 1px 5px #000; }
+.middle { top: 42.5%; width: 46%; }
+.mine { top: 86%; width: 54%; }
+.time { display: block; font-size: clamp(36px, 9.4cqh, 53px); line-height: 1; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.scene[data-tone="low"] .time { color: #e8c98f; }
+.scene[data-tone="out"] .time { color: #ff6f61; }
+.blinds { display: block; font-size: clamp(17px, 4.3cqh, 24px); line-height: 1.15; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note { font-size: 15.5px; line-height: 1.3; font-weight: 500; color: #d9d4c7; text-wrap: balance; }
+.pot { margin: 9px 0 1px; font-size: 20px; line-height: 1.2; font-weight: 700; color: #e8c98f; white-space: nowrap; }
+.big { font-size: 20px; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.dealing { display: flex; align-items: center; gap: 6px; font-size: 15.5px; color: #e8c98f; }
+
+@container seats (max-height: 500px) {
+  .pot { margin-top: 3px; font-size: 18px; }
+  .note, .dealing { font-size: 14px; line-height: 1.25; }
+  .big { font-size: 18px; }
+  .seat { scale: 0.86; }
+}
+@media (prefers-reduced-motion: reduce) { .line path { transition: none; } }

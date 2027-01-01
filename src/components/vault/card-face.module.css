@@ -1,0 +1,10 @@
+.face { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, #fff, #f3f1ec 60%, #e6e2d9); box-shadow: 0 4px 0 #b3a98f, inset 0 0 0 2px #fff9, inset 0 -3px 8px #8b7d5c33; }
+.corner { position: absolute; left: 20px; top: 8px; height: 118px; display: flex; align-items: center; gap: 16px; }
+.corner b { font-weight: 700; font-size: 122px; line-height: 0.98; }
+.corner b[data-ten] { font-size: 112px; letter-spacing: -0.11em; margin-right: 0; }
+.art { position: absolute; inset: 0; overflow: hidden; border-radius: 24px; }
+.art svg { position: absolute; left: 46px; top: 150px; }
+.art img { position: absolute; left: 30px; top: 126px; width: 248px; height: 310px; max-width: none; object-fit: cover; }
+.art .jack { left: 16px; }
+.block { background: currentColor; clip-path: polygon(0 332px, 100% 192px, 100% 100%, 0 100%); }
+.block svg { color: #fbf7ee; }

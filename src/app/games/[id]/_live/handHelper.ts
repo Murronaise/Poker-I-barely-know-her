@@ -18,6 +18,8 @@ export interface HandHelperState {
   board: Row;
   /** Your third and fourth cards while Hold'em is showing, so tapping the switch by mistake loses nothing. */
   aside: Row;
+  /** You've slid your own cards about, so leave them as you put them. */
+  arranged: boolean;
   /** Spaces in the order they were filled, for Undo. */
   order: Space[];
   /** Other players in the hand. Null means everyone still at the table. */
@@ -37,6 +39,7 @@ export function createHandHelperDraft(): HandHelperState {
     hole: emptyRow(4),
     board: emptyRow(5),
     aside: [],
+    arranged: false,
     order: [],
     opponents: null,
     covered: false,
@@ -99,6 +102,18 @@ export function reorderRow(s: HandHelperState, row: Space["row"], keys: string[]
   if (next.length !== cards.length || new Set(keys).size !== cards.length) return s;
   let n = 0;
   return arrange(s, row, s[row].map((c) => c && next[n++]));
+}
+
+const SUIT_ORDER = "shdc";
+const upwards = (a: Card, b: Card) => a.rank - b.rank || SUIT_ORDER.indexOf(a.suit) - SUIT_ORDER.indexOf(b.suit);
+
+/** Your own cards and the flop from low to high. The turn and the river stay where they are, and so do your cards if you've arranged them. */
+export function lowToHigh(s: HandHelperState): HandHelperState {
+  const sorted = (cards: Row) => cardsIn(cards).sort(upwards).map(cardKey);
+  const own = s.arranged ? s : reorderRow(s, "hole", sorted(s.hole));
+  const next = reorderRow(own, "board", [...sorted(s.board.slice(0, 3)), ...cardsIn(s.board.slice(3)).map(cardKey)]);
+  const same = (row: Space["row"]) => s[row].every((card, i) => card === next[row][i]);
+  return same("hole") && same("board") ? s : next;
 }
 
 /** Takes back the last card that went in, wherever it's been moved to since. The rest close up. */

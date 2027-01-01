@@ -37,8 +37,8 @@ export default function NightDrawer({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tops = useRef<(HTMLDivElement | null)[]>([]);
-  const step = Math.max(46, Math.min(60, INSIDE / rows.length));
-  const width = Math.max(WIDE, rows.length * step + 44);
+  const step = Math.max(43, Math.min(60, INSIDE / rows.length));
+  const width = Math.max(WIDE, rows.length * step + 24);
   const x = (i: number) => width / 2 + (i - (rows.length - 1) / 2) * step;
   const heights = rows.map((r) => r.chips ?? Math.abs(r.net));
   const most = Math.max(1, ...heights);

@@ -1,0 +1,58 @@
+/* The Hand Helper's table. Everything in .stage is laid out for a screen 390 wide and scaled to fit. */
+.stage { position: absolute; left: 0; top: 0; width: 390px; transform-origin: 0 0; }
+.stage img { max-width: none; }
+.photo { position: absolute; pointer-events: none; }
+.fade { position: absolute; left: 0; right: 0; height: 240px; background: linear-gradient(#07090900, #070909 38%); }
+.top { position: absolute; inset: 0 0 auto; z-index: 2; height: 66px; display: flex; align-items: center; background: linear-gradient(#000c, #0000); }
+.chance { position: absolute; left: 0; right: 0; translate: 0 -50%; text-align: center; font-weight: 700; font-size: 92px; line-height: 1; font-variant-numeric: tabular-nums; transition: opacity 0.15s; }
+.short .chance { font-size: 68px; }
+.chance small { font-size: 0.55em; }
+.chance .words { font-size: 24px; font-weight: 600; letter-spacing: 0; line-height: 1.2; color: #c9c4b8; }
+.chance[data-busy="true"] { opacity: 0.4; }
+.against { position: absolute; left: 0; right: 0; z-index: 2; translate: 0 -50%; display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 18px; font-weight: 600; text-shadow: 0 1px 5px #000, 0 0 3px #000; }
+.against button { display: grid; place-items: center; width: 50px; height: 54px; }
+.against button:disabled { opacity: 0.35; }
+.against span { min-width: 128px; text-align: center; }
+.ring, .spaces { position: absolute; left: 0; top: 0; pointer-events: none; overflow: hidden; }
+.ring path { fill: none; stroke: #39ff14; stroke-linecap: round; stroke-dasharray: 100 300; transition: stroke-dashoffset 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); opacity: 0.2; }
+.ring path:nth-child(2) { opacity: 0.45; }
+.ring path:nth-child(3) { stroke: #c9ffbd; opacity: 1; }
+
+.card, .shadow, .pack { position: absolute; left: 0; top: 0; width: 300px; height: 420px; border-radius: 24px; transform-origin: 0 0; pointer-events: none; }
+.card { will-change: transform; transition: filter 0.3s; }
+.card[data-faded] { filter: brightness(0.52); }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: 24px; box-shadow: 0 0 0 9px #7dff62, 0 0 44px 4px #39ff14; opacity: 0; transition: opacity 0.3s; }
+.card[data-lit]:not([data-down="true"])::after { opacity: 1; }
+.card[data-down="true"] > :first-child, .card[data-down="false"] > .back { visibility: hidden; }
+.shadow { background: #000; filter: blur(13px); will-change: transform; }
+.back { position: absolute; inset: 0; border-radius: 24px; box-shadow: 0 4px 0 #b3a98f, inset 0 0 0 2px #fff3; }
+.pack .back { box-shadow: none; }
+
+.spaces path { fill: none; stroke: none; }
+.spaces .dip { fill: #0000004d; }
+.spaces .lip { stroke: #00000073; stroke-width: 1.6; }
+.spaces .line { stroke: #c9974d; stroke-width: 1; opacity: 0.6; }
+.spaces .mark { fill: #c9974d; opacity: 0.42; }
+.spaces text { font-size: 15.5px; font-weight: 600; fill: #e3d3ae; text-anchor: middle; }
+.next { animation: waiting 1.7s ease-in-out infinite alternate; }
+.next .dip { fill: #39ff1424; }
+.next .lip { stroke: #7dff62; stroke-width: 2.6; }
+.next .line { stroke: #7dff62; opacity: 0.35; }
+.next .plus { stroke: #7dff62; stroke-width: 3.4; stroke-linecap: round; }
+.next text { fill: #e9ffe3; }
+@keyframes waiting { from { opacity: 0.62; } }
+
+.hit { position: absolute; z-index: 60; border-radius: 10px; }
+.own, .cover { touch-action: none; -webkit-touch-callout: none; user-select: none; }
+.cover { position: absolute; left: 0; z-index: 60; width: 390px; }
+.stage button:focus-visible { outline: 3px solid #7dff62; outline-offset: -2px; }
+
+.got { position: absolute; left: 0; right: 0; z-index: 2; translate: 0 -50%; display: grid; justify-items: center; gap: 1px; padding: 0 18px; text-align: center; text-shadow: 0 1px 5px #000, 0 0 3px #000; pointer-events: none; }
+.got b { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.got span { font-size: 15.5px; line-height: 1.3; color: #dcd6c8; }
+.suits { position: absolute; left: 32px; width: 326px; z-index: 61; }
+.short .suits { left: 51px; width: 288px; }
+.tools { position: absolute; left: 0; right: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 84px); justify-content: center; }
+.tools button { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 66px; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.tools button:disabled { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) { .next { animation: none; } .ring path, .card, .card::after { transition: none; } }

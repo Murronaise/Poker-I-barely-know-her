@@ -12,46 +12,38 @@
 // The cards and what comes next are in handHelper.ts, the poker in poker-hand.ts
 // and the win chance in poker-odds.ts, all tested.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeftRight, Eye, EyeOff, Minus, Plus, Undo2, X } from "@/components/icons";
+import { animate, AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Brass, ChevronLeft, Minus, Plus } from "@/components/icons";
+import PlayingCard from "@/components/PlayingCard";
+import { SPADE } from "@/components/vault/CardFace";
+import { ROW, RowWords } from "@/components/vault/Row";
+import { answerTo, QUESTIONS, RANKS as HANDS } from "@/app/how-it-works/_night/hands";
 import {
   bestHand,
   boardThreats,
   cardKey,
   describeHand,
   HandCategory,
-  handParts,
+  layOut,
   omahaTrap,
-  rankLabel,
-  suitSymbol,
   type Card,
   type Suit,
+  type Variant,
 } from "@/lib/poker-hand";
 import { chanceText, MAX_OPPONENTS, startOdds, type HandChance, type Odds, type OddsInput } from "@/lib/poker-odds";
-import {
-  cardName,
-  CardSpace,
-  DOCK,
-  DockButton,
-  HAND_WORDS,
-  NextHandButton,
-  PILL,
-  PILL_OFF,
-  PILL_ON,
-  SHEET,
-  TrapNote,
-  TRAY,
-} from "./cardSheet";
-import PlayingCard from "@/components/PlayingCard";
-import SlideRow from "./SlideRow";
+import { cardName, HAND_WORDS, TrapNote } from "./cardSheet";
+import PickCard from "./PickCard";
 import SuitPicker from "./SuitPicker";
+import TableCard from "./TableCard";
+import ToolSheet from "./ToolSheet";
 import {
   cardAt,
   cardsIn,
   describeSpace,
   HOLE_CARDS,
+  lowToHigh,
   nextEmpty,
   nextHand,
   opponentsIn,
@@ -66,6 +58,8 @@ import {
   type HandHelperState,
   type Space,
 } from "./handHelper";
+import { boxOf, CARD_H, CARD_W, inset, middleOf, outline, shapeFor, warp, type Quad, type Shape } from "./tableShape";
+import s from "./hand-helper.module.css";
 
 // ---- The win chance ---------------------------------------------------------
 
@@ -108,278 +102,277 @@ function useOdds(question: OddsInput | null): (Answer & { fresh: boolean }) | nu
   return { ...answer, fresh: answer.key === key };
 }
 
-/** The big percentage. A matter of taste at a friendly game: take this out and the rest still works. */
-function WinChance({
-  win,
-  certain,
-  fresh,
-  opponents,
-  onOpponents,
-}: {
-  win: number | null;
-  /** Every card's out and nobody can beat it. */
-  certain: boolean;
-  fresh: boolean;
-  opponents: number;
-  onOpponents: (n: number) => void;
-}) {
+/** The same cards, whichever way round they sit. */
+const isIn = (cards: Card[], card: Card) => cards.some((c) => cardKey(c) === cardKey(card));
+
+/** The big number, rolling to its new value. */
+function Percent({ win, certain }: { win: number; certain: boolean }) {
   const reduceMotion = !!useReducedMotion();
-  const step =
-    "inline-flex h-11 w-11 items-center justify-center text-[#7DFF62] transition-colors hover:bg-white/5 active:bg-white/10 disabled:text-white/25";
+  const [shown, setShown] = useState(win);
+  const last = useRef(0);
+  useEffect(() => {
+    const run = animate(last.current, win, {
+      duration: reduceMotion ? 0 : 0.5,
+      onUpdate: (v) => {
+        last.current = v;
+        setShown(v);
+      },
+    });
+    return () => run.stop();
+  }, [win, reduceMotion]);
+  const [number] = chanceText(shown === win ? win : Math.min(0.99, Math.max(0.01, shown)), certain && shown === 1).split("%");
   return (
-    <div className="mt-3">
-      <div className="flex items-center gap-2.5">
-        <strong
-          className={`text-[31px] font-black leading-none tracking-tight tabular-nums transition-opacity ${fresh ? "" : "opacity-50"}`}
-        >
-          {win === null ? "…" : chanceText(win, certain && win === 1)}
-        </strong>
-        <span className="text-sm leading-tight text-white/65">
-          chance
-          <br />
-          to win
-        </span>
-        <div
-          role="group"
-          aria-label="Other players in the hand"
-          className="ml-auto flex items-center overflow-hidden rounded-xl border border-white/10 bg-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]"
-        >
-          <button
-            type="button"
-            aria-label="One fewer"
-            disabled={opponents <= 1}
-            onClick={() => onOpponents(opponents - 1)}
-            className={step}
-          >
-            <Minus size={18} strokeWidth={3} aria-hidden />
-          </button>
-          <span className="min-w-[4.25rem] whitespace-nowrap text-center text-sm font-bold tabular-nums">
-            {opponents} other{opponents === 1 ? "" : "s"}
-          </span>
-          <button
-            type="button"
-            aria-label="One more"
-            disabled={opponents >= MAX_OPPONENTS}
-            onClick={() => onOpponents(opponents + 1)}
-            className={step}
-          >
-            <Plus size={18} strokeWidth={3} aria-hidden />
-          </button>
-        </div>
-      </div>
-      <div
-        aria-hidden
-        className="mt-2 h-2.5 overflow-hidden rounded-full border border-white/[0.06] bg-black/55 shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]"
-      >
-        <motion.div
-          className="h-full rounded-full bg-[linear-gradient(90deg,#E8C98F,#7DFF62)] shadow-[0_0_10px_rgba(57,255,20,0.45)]"
-          initial={{ width: 0 }}
-          animate={{ width: `${(win ?? 0) * 100}%` }}
-          transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 26, stiffness: 160 }}
-        />
-      </div>
-    </div>
+    <>
+      {number}
+      <small>%</small>
+    </>
   );
 }
 
-// ---- The answer -------------------------------------------------------------
+// ---- Under the table --------------------------------------------------------
 
-/** "Someone may have: A flush 12%, a straight 8%". Three at most, and nothing under 1%. */
-function Chances({
-  title,
-  chances,
-  mine,
-  fresh,
-}: {
-  title: string;
-  chances: HandChance[];
-  mine: HandCategory;
-  fresh: boolean;
-}) {
-  const shown = chances.filter((c) => c.chance >= 0.01).slice(0, 3);
-  if (shown.length === 0) return null;
+const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <p className={`mt-2.5 text-[15px] leading-snug transition-opacity ${fresh ? "" : "opacity-50"}`}>
-      <span className="block text-[13px] font-semibold text-white/60">{title}</span>
-      {shown.map(({ category, chance }, i) => {
-        const words = HAND_WORDS[category][category === mine ? "better" : "plain"];
-        return (
-          <span key={category}>
-            {i > 0 && ", "}
-            <span className="whitespace-nowrap">
-              {i === 0 ? words[0].toUpperCase() + words.slice(1) : words}{" "}
-              <b className="font-black tabular-nums">{chanceText(chance)}</b>
-            </span>
-          </span>
-        );
-      })}
-    </p>
+    <section className="pt-5">
+      <h3 className="pb-1 text-[19px] font-bold">{title}</h3>
+      {children}
+    </section>
   );
 }
 
-/**
- * The cards that make your hand. The spare ones that only fill it up to five are
- * face down until you tap them, so three eights looks like three eights.
- */
-function BestCards({ made, spare, own }: { made: Card[]; spare: Card[]; own: Set<string> }) {
-  const reduceMotion = !!useReducedMotion();
-  const [turned, setTurned] = useState(false);
-  const isMine = (card: Card) => own.has(cardKey(card));
-  const draw = (card: Card, i: number, faceDown: boolean) => (
-    <motion.span
-      key={cardKey(card)}
-      initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -5 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ delay: reduceMotion ? 0 : i * 0.04, type: "spring", damping: 16, stiffness: 300 }}
-      className="relative inline-flex [perspective:400px]"
-    >
-      <PlayingCard
-        card={card}
-        size="mini"
-        still
-        label={isMine(card) ? `${cardName(card)}, yours` : cardName(card)}
-        className={isMine(card) && !faceDown ? "ring-[2.5px] ring-[#7DFF62]" : ""}
-      />
-      <motion.span
-        aria-hidden
-        initial={false}
-        animate={reduceMotion ? { opacity: faceDown ? 1 : 0 } : { rotateY: faceDown ? 0 : 90 }}
-        transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
-        className="pointer-events-none absolute inset-0 card-back rounded-[8px] brightness-[0.62]"
-      />
-    </motion.span>
-  );
+const BAR = { good: "bg-[#7DFF62]", bad: "bg-[#FF6F61]", plain: "bg-[#C9C4B8]" };
+function Bar({ name, chance, tone, certain }: { name: string; chance: number; tone: keyof typeof BAR; certain?: boolean }) {
   return (
-    <div className="mt-2 flex items-center gap-1.5">
-      {made.map((card, i) => draw(card, i, false))}
-      {spare.length > 0 && (
-        <button
-          type="button"
-          onClick={() => setTurned(!turned)}
-          aria-pressed={turned}
-          aria-label={`${spare.length === 1 ? "1 spare card" : `${spare.length} spare cards`}${turned ? `: ${spare.map(cardName).join(", ")}. Tap to turn face down` : ", face down. Tap to turn over"}`}
-          className="flex gap-1.5 rounded-lg"
-        >
-          {spare.map((card, i) => draw(card, made.length + i, !turned))}
-        </button>
-      )}
-      <span className="ml-1.5 text-[13px] leading-tight text-white/65">
-        {[...made, ...(turned ? spare : [])].some(isMine) ? (
-          <>
-            <b className="block font-black text-[#7DFF62]">Green</b>
-            is yours
-          </>
-        ) : (
-          "Everyone has this"
-        )}
+    <div className="grid min-h-10 grid-cols-[1fr_82px_58px] items-center gap-3 text-[15.5px] leading-tight">
+      <span>{name}</span>
+      <span aria-hidden className="h-2 overflow-hidden rounded-full bg-white/12">
+        <span className={`block h-full rounded-full ${BAR[tone]}`} style={{ width: `${chance * 100}%` }} />
       </span>
+      <b className="text-right font-bold tabular-nums">{chanceText(chance, certain)}</b>
     </div>
   );
 }
 
-function AnswerPanel({
-  state,
-  opponents,
-  onOpponents,
-}: {
-  state: HandHelperState;
-  opponents: number;
-  onOpponents: (n: number) => void;
-}) {
-  const reduceMotion = !!useReducedMotion();
-  const own = inOrder(state.hole);
-  const onTable = inOrder(state.board);
-  const size = HOLE_CARDS[state.variant];
-  const ready = own.length === size;
-  // One or two cards of the flop don't say anything yet.
-  const board = onTable.length >= 3 ? onTable : [];
-  const answer = useOdds(ready ? { variant: state.variant, hole: own, board, opponents } : null);
+const worthSaying = (chances: HandChance[], most: number) => chances.filter((c) => c.chance >= 0.01).slice(0, most);
 
+/** What the cards add up to: yours against theirs, your best five, what beats it, and what may still come. */
+function Detail({ state, answer, opponents }: { state: HandHelperState; answer: Answer & { fresh: boolean }; opponents: number }) {
+  const own = inOrder(state.hole);
+  const table = inOrder(state.board);
+  const average = 1 / (opponents + 1);
+  const { win, ahead, behind, improve } = answer.odds;
   const hand = useMemo(() => {
     const mine = inOrder(state.hole);
-    const table = inOrder(state.board);
-    if (mine.length < HOLE_CARDS[state.variant] || table.length < 3) return null;
-    const value = bestHand(state.variant, mine, table);
+    const shared = inOrder(state.board);
+    if (shared.length < 3) return null;
     return {
-      value,
-      parts: handParts(value),
-      own: new Set(mine.map(cardKey)),
-      trap: state.variant === "omaha" ? omahaTrap(mine, table) : null,
-      unbeatable: boardThreats(state.variant, mine, table).threats.length === 0,
+      value: bestHand(state.variant, mine, shared),
+      trap: state.variant === "omaha" ? omahaTrap(mine, shared) : null,
+      unbeatable: boardThreats(state.variant, mine, shared).threats.length === 0,
     };
   }, [state]);
-
-  if (!ready) {
-    const left = size - own.length;
-    return (
-      <div className="flex min-h-[9.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-white/15 bg-black/30 px-4 py-4 text-center shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]">
-        <p className="text-base font-bold">
-          {own.length === 0
-            ? `Put your own ${size === 4 ? "four" : "two"} cards in first`
-            : `${left} more of your own card${left === 1 ? "" : "s"} to go`}
-        </p>
-        <p className="text-sm text-white/65">Only you see them, and nothing is saved.</p>
-        <p className="text-sm text-white/65">Tap a suit, then the card. Or hold a suit and slide up.</p>
-      </div>
-    );
-  }
-
-  const headline = hand ? describeHand(hand.value) : "Before the flop";
-  const river = onTable.length === 5;
+  const river = table.length === 5;
+  const five = hand ? layOut(hand.value) : [];
+  const spare = own.filter((c) => !isIn(five, c));
+  const threats = worthSaying(ahead, 4);
+  const hopes = worthSaying(improve, 6);
   return (
-    <div className="min-h-[9.5rem]">
-      <div aria-live="polite">
-        <motion.p
-          key={headline}
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", damping: 22, stiffness: 320 }}
-          className="text-[23px] font-black leading-tight"
-        >
-          {headline}
-        </motion.p>
-      </div>
-
-      {hand && <BestCards {...hand.parts} own={hand.own} />}
-
-      {hand?.trap && <TrapNote trap={hand.trap} whose="your" className="mt-2.5" />}
-
-      <WinChance
-        win={answer?.odds.win ?? null}
-        certain={river && !!hand?.unbeatable}
-        fresh={answer?.fresh ?? false}
-        opponents={opponents}
-        onOpponents={onOpponents}
-      />
-
-      {!hand && (
-        <p className="mt-2 text-sm text-white/65">
-          An average hand wins {Math.round(100 / (opponents + 1))}% of the time here.
+    <div className={`transition-opacity ${answer.fresh ? "" : "opacity-40"}`}>
+      <Part title={`Against ${opponents} other${opponents === 1 ? "" : "s"}`}>
+        <Bar name="Your chance of winning" chance={win} tone="good" certain={river && !!hand?.unbeatable} />
+        <Bar name="An average hand" chance={average} tone="plain" />
+        <p className="pt-1 text-[15px] text-[#C9C4B8]">
+          {win > average * 1.6
+            ? "Yours is a lot stronger than most."
+            : win > average
+              ? "Yours is a bit better than most."
+              : "Yours is weaker than most. Be careful."}
         </p>
+      </Part>
+      {hand && (
+        <Part title="Your best five">
+          <ul className="flex justify-center gap-2.5 pt-1.5">
+            {five.map((card) => {
+              const mine = isIn(own, card);
+              return (
+                <li key={cardKey(card)} className="grid justify-items-center gap-1.5">
+                  <PlayingCard card={card} size="mini" still label={cardName(card)} className={mine ? "ring-[2.5px] ring-[#7DFF62]" : ""} />
+                  <small className={`text-sm ${mine ? "text-[#7DFF62]" : "text-[#C9C4B8]"}`}>{mine ? "Yours" : "Table"}</small>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="pt-2.5 text-center text-[20px] font-bold leading-snug">
+            {describeHand(hand.value)}
+            {spare.length > 0 && (
+              <small className="block text-[15.5px] font-normal text-[#C9C4B8]">
+                {spare.length === own.length
+                  ? "It's all on the table, so everybody has this"
+                  : `Spare: ${spare.map((c) => `the ${cardName(c)}`).join(" and ")}`}
+              </small>
+            )}
+          </p>
+          {hand.trap && <TrapNote trap={hand.trap} whose="your" className="mt-3" />}
+        </Part>
       )}
-      {hand?.unbeatable && (
-        <p className="mt-2.5 text-[15px] font-bold text-[#7DFF62]">
-          {river ? "Nobody can beat this." : "Nobody can beat this right now."}
-        </p>
+      {hand && answer.mine !== null && (
+        <Part title="Can anybody beat it?">
+          {hand.unbeatable ? (
+            <p className="py-1 text-[17px] font-bold text-[#7DFF62]">Nobody can beat this{river ? "." : " right now."}</p>
+          ) : threats.length > 0 ? (
+            <>
+              <p className="pb-1 text-[15.5px] leading-snug">
+                <b>{chanceText(behind)}</b> chance somebody is already ahead of you. They could have:
+              </p>
+              {threats.map(({ category, chance }) => (
+                <Bar
+                  key={category}
+                  name={capital(HAND_WORDS[category][category === answer.mine ? "better" : "plain"])}
+                  chance={chance}
+                  tone="bad"
+                />
+              ))}
+            </>
+          ) : (
+            <p className="text-[15.5px]">Only very rare hands beat this.</p>
+          )}
+        </Part>
       )}
-      {hand && !hand.unbeatable && answer && answer.mine !== null && (
-        answer.odds.ahead.some((c) => c.chance >= 0.01) ? (
-          <Chances title="Someone may have" chances={answer.odds.ahead} mine={answer.mine} fresh={answer.fresh} />
-        ) : (
-          <p className="mt-2.5 text-[15px] text-white/75">Only very rare hands beat this.</p>
-        )
-      )}
-      {hand && !river && answer && answer.mine !== null && (
-        <Chances
-          title={onTable.length === 3 ? "You could still get, by the river" : "You could still get"}
-          chances={answer.odds.improve}
-          mine={answer.mine}
-          fresh={answer.fresh}
-        />
+      {!river && (
+        <Part title={hand ? "What you could still make" : "What you could end up with"}>
+          {hopes.length > 0 ? (
+            hopes.map(({ category, chance }) => (
+              <Bar key={category} name={capital(HAND_WORDS[category].plain)} chance={chance} tone="good" />
+            ))
+          ) : (
+            <p className="text-[15.5px]">Nothing better is likely to come.</p>
+          )}
+        </Part>
       )}
     </div>
   );
 }
+
+/** A row of little cards, with the ones that count ringed and the rest dimmed. */
+function Cards({ cards, count, small }: { cards: Card[]; count?: Card[]; small?: boolean }) {
+  return (
+    <span className="flex gap-1.5">
+      {cards.map((card) => (
+        <PlayingCard
+          key={cardKey(card)}
+          card={card}
+          size={small ? "sm" : "mini"}
+          still
+          dimmed={!!count && !isIn(count, card)}
+          className={count && isIn(count, card) ? "ring-2 ring-[#7DFF62]" : ""}
+        />
+      ))}
+    </span>
+  );
+}
+
+export function RulesSheet({ variant, onClose }: { variant: Variant; onClose: () => void }) {
+  const omaha = variant === "omaha";
+  return (
+    <ToolSheet title={`How ${omaha ? "Omaha" : "Hold'em"} works`} onClose={onClose}>
+      <p className="text-[16px] leading-relaxed">
+        {omaha
+          ? "You get four cards. Five more go face up on the table: three first (the flop), then one (the turn), then one more (the river). You make the best five cards using exactly two of yours and exactly three from the table."
+          : "You get two cards. Five more go face up on the table: three first (the flop), then one (the turn), then one more (the river). You make the best five cards out of all seven, and it doesn't matter how many are yours."}
+      </p>
+      {omaha &&
+        QUESTIONS.map((q) => {
+          const { yes, best } = answerTo(q);
+          return (
+            <section key={q.why} className="mt-4 border-t border-white/10 pt-4">
+              <h3 className="text-[17px] font-bold">
+                {q.ask} {yes ? "Yes" : "No"}
+              </h3>
+              <div className="mt-2.5 grid grid-cols-[3.25rem_1fr] items-center gap-y-2.5 text-[15px] text-[#C9C4B8]">
+                <span>Yours</span>
+                <Cards cards={q.own} count={best} />
+                <span>Table</span>
+                <Cards cards={q.table} count={best} />
+              </div>
+              <p className="pt-2.5 text-[15px] leading-snug text-[#C9C4B8]">{q.why}</p>
+            </section>
+          );
+        })}
+    </ToolSheet>
+  );
+}
+
+function BeatsSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <ToolSheet title="What beats what" onClose={onClose}>
+      <p className="pb-2 text-[15.5px] leading-snug text-[#C9C4B8]">
+        Best at the top. If two people have the same kind, the higher cards win.
+      </p>
+      <ol>
+        {HANDS.map((hand, i) => (
+          <li key={hand.name} className="flex min-h-[60px] items-center gap-2 border-t border-white/10">
+            <span className="w-5 shrink-0 text-[15px] tabular-nums text-[#C9C4B8]">{i + 1}</span>
+            <span className="mr-auto text-[15.5px] font-bold leading-tight">{hand.name}</span>
+            <Cards cards={hand.cards} small />
+          </li>
+        ))}
+      </ol>
+    </ToolSheet>
+  );
+}
+
+// ---- The table --------------------------------------------------------------
+
+const ROUNDS = ["Flop", "Flop", "Flop", "Turn", "River"];
+
+/** The empty spaces, painted on the cloth. What's in one is turned to match its slant. */
+function Spaces({ state, shape, height, next }: { state: HandHelperState; shape: Shape; height: number; next: Space | null }) {
+  const { k } = shape;
+  const four = state.hole.length === 4;
+  const draw = (row: Space["row"], index: number) => {
+    if (state[row][index]) return null;
+    const mine = row === "hole";
+    const whole = mine ? shape.own[index] : shape.table[index];
+    // Four of your own lie over one another, so their spaces are drawn narrower.
+    const q = mine && four ? inset(whole, 0.66) : whole;
+    const [x, y] = middleOf(q);
+    const turn = (Math.atan2(q[3] - q[1] + q[5] - q[7], q[2] - q[0] + q[4] - q[6]) * 180) / Math.PI;
+    const arm = (mine ? 15 : 9) * k;
+    const mark = 34 * k;
+    const here = sameSpace(next, { row, index });
+    const up = mine ? 0 : -10;
+    return (
+      <g key={`${row}${index}`} className={here ? s.next : undefined}>
+        <path className={s.dip} d={outline(q)} />
+        <path className={s.lip} d={outline(inset(q, 0.985))} />
+        <path className={s.line} d={outline(inset(q, 0.88), 0.08)} />
+        <g transform={`translate(${x} ${y}) rotate(${turn.toFixed(2)})`}>
+          {here ? (
+            <>
+              <path className={s.plus} d={`M${-arm} ${up}h${2 * arm}M0 ${up - arm}v${2 * arm}`} />
+              {!mine && <text y={up + arm + 17}>{ROUNDS[index]}</text>}
+            </>
+          ) : mine ? (
+            <path className={s.mark} transform={`translate(${-mark / 2} ${-mark / 2}) scale(${mark / 100})`} d={SPADE} />
+          ) : (
+            <text y={5.5}>{ROUNDS[index]}</text>
+          )}
+        </g>
+      </g>
+    );
+  };
+  return (
+    <svg aria-hidden className={s.spaces} width={390} height={height}>
+      {state.board.map((_, i) => draw("board", i))}
+      {state.hole.map((_, i) => draw("hole", i))}
+    </svg>
+  );
+}
+
+/** Any further than this is a slide, not a tap. */
+const SLID = 6;
 
 export default function HandHelperSheet({
   draft,
@@ -394,49 +387,106 @@ export default function HandHelperSheet({
   onClose: () => void;
 }) {
   const reduceMotion = !!useReducedMotion();
-  /** A card tapped to be changed. Otherwise the next empty space is up. */
-  const [changing, setChanging] = useState<Space | null>(null);
-  const [openSuit, setOpenSuit] = useState<Suit | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [screen, setScreen] = useState({ width: 390, height: 845 });
+  /** The space being filled or changed on the sheet of cards. */
+  const [picking, setPicking] = useState<{ space: Space; suit: Suit | null } | null>(null);
+  const [reading, setReading] = useState<"rules" | "ranks" | null>(null);
+  /** Finger down on covered cards. */
   const [peeking, setPeeking] = useState(false);
+  const pressed = useRef(0);
   /** The hand just cleared, in case "New hand" was tapped by mistake. */
   const [cleared, setCleared] = useState<HandHelperState | null>(null);
-  /** Slid a card yet? Then you don't need telling that you can. */
-  const [slid, setSlid] = useState(false);
+  /** Spare cards you've turned back up to look at. */
+  const [turned, setTurned] = useState<string[]>([]);
+  const [slide, setSlide] = useState<{ key: string; dx: number } | null>(null);
+  const finger = useRef<{ key: string; x: number; slid: boolean } | null>(null);
+  /** Cards already on the table when this opened don't get dealt again. */
+  const [dealtBefore] = useState(() => new Set(cardsIn([...draft.hole, ...draft.board]).map(cardKey)));
 
-  const upNext = nextEmpty(draft);
-  const target = changing ?? upNext;
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const measure = () => setScreen({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const scale = screen.width / 390;
+  const height = Math.max(600, screen.height / scale);
+  const size = HOLE_CARDS[draft.variant];
+  const shape = useMemo(() => shapeFor(height, size), [height, size]);
+  const { k, x, y } = shape;
+  const short = k < 0.9;
+
+  const next = nextEmpty(draft);
   const hidden = draft.covered && !peeking;
   const started = draft.order.length > 0;
+  const opponents = opponentsIn(draft, playersIn);
+  const own = inOrder(draft.hole);
+  const onTable = inOrder(draft.board);
+  const ready = own.length === size;
+  // One or two cards of the flop don't say anything yet.
+  const answer = useOdds(ready ? { variant: draft.variant, hole: own, board: onTable.length >= 3 ? onTable : [], opponents } : null);
+  const value = useMemo(() => {
+    const mine = inOrder(draft.hole);
+    const table = inOrder(draft.board);
+    return mine.length === HOLE_CARDS[draft.variant] && table.length >= 3 ? bestHand(draft.variant, mine, table) : null;
+  }, [draft]);
+  const win = answer?.odds.win ?? null;
+  const certain = onTable.length === 5 && win === 1 && !!value && boardThreats(draft.variant, own, onTable).threats.length === 0;
+  /** A card of yours that isn't in your best five is turned down, until you tap it. */
+  const isSpare = (card: Card) => !!value && !isIn(value.cards, card) && !turned.includes(cardKey(card));
 
-  /** Every change to the cards. The open suit closes unless there's more of the same stage to fill. */
-  const change = (next: HandHelperState, keepSuitOpen = false) => {
-    setChanging(null);
-    if (!keepSuitOpen) setOpenSuit(null);
-    onDraftChange(next);
+  /** Every change to the cards. */
+  const change = (to: HandHelperState) => {
+    setPicking(null);
+    setTurned([]);
+    onDraftChange(to);
   };
-
-  const pick = (card: Card) => {
-    if (!target) return;
+  const pick = (space: Space) => (card: Card) => {
     navigator.vibrate?.(8);
-    const next = placeCard(draft, target, card);
     setCleared(null);
-    change(next, stageOf(nextEmpty(next)) === stageOf(target));
+    const after = placeCard(draft, space, card);
+    const more = nextEmpty(after);
+    const sameStage = !cardAt(draft, space) && stageOf(more) === stageOf(space);
+    setTurned([]);
+    setPicking(picking && more && sameStage ? { space: more, suit: null } : null);
+    onDraftChange(after);
   };
-
   const startNextHand = () => {
     setCleared(draft);
     change(nextHand(draft));
+    panel.current?.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+  const bringBack = () => {
+    if (!cleared) return;
+    setCleared(null);
+    change({ ...cleared, covered: draft.covered });
   };
 
+  // A new card lands first, then everything slides into order.
+  const busy = picking !== null && cardAt(draft, picking.space) !== null;
   useEffect(() => {
+    if (busy || slide) return;
+    const sorted = lowToHigh(draft);
+    if (sorted === draft) return;
+    const timer = window.setTimeout(() => onDraftChange(sorted), reduceMotion ? 0 : 620);
+    return () => window.clearTimeout(timer);
+  }, [draft, busy, slide, reduceMotion, onDraftChange]);
+
+  const closeSheet = useCallback(() => setPicking(null), []);
+  const closeReading = useCallback(() => setReading(null), []);
+  const sheetOpen = picking !== null || reading !== null;
+  useEffect(() => {
+    if (sheetOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (openSuit) setOpenSuit(null);
-      else onClose();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openSuit, onClose]);
+  }, [sheetOpen, onClose]);
 
   // Never leave the cards showing once the finger's up, however that happens.
   useEffect(() => {
@@ -454,196 +504,344 @@ export default function HandHelperSheet({
     };
   }, [peeking]);
 
-  const space = (row: Space["row"], index: number) => {
-    const here: Space = { row, index };
-    const card = cardAt(draft, here);
-    const covered = hidden && row === "hole";
-    const where = describeSpace(draft, here);
-    const select = (to: Space | null) => () => {
-      setChanging(to);
-      setOpenSuit(null);
-    };
-    return (
-      <CardSpace
-        card={card}
-        covered={covered}
-        selected={sameSpace(target, here)}
-        label={!card ? `${where}, empty` : `${covered ? `${where}, covered` : cardName(card)}. Tap to change, slide to move`}
-        onClick={card ? select(sameSpace(changing, here) ? null : here) : sameSpace(upNext, here) ? select(null) : undefined}
-      />
-    );
+  /** Hold to look and they turn back when you let go. Tap to leave them that way. */
+  const cover = {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button) return;
+      pressed.current = e.timeStamp;
+      if (draft.covered) setPeeking(true);
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: (e: React.MouseEvent) => {
+      const held = e.detail > 0 && e.timeStamp - pressed.current > 250;
+      if (!(draft.covered && held)) change({ ...draft, covered: !draft.covered });
+    },
   };
 
-  const order = (row: Space["row"]) => (keys: string[]) => {
-    setSlid(true);
-    // Another card may be in that space now.
-    if (changing) {
-      setChanging(null);
-      setOpenSuit(null);
-    }
-    onDraftChange(reorderRow(draft, row, keys));
+  const tapOwn = (index: number, card: Card) => {
+    if (finger.current?.slid) return;
+    if (isSpare(card)) setTurned([...turned, cardKey(card)]);
+    else setPicking({ space: { row: "hole", index }, suit: null });
+  };
+  const moveOwn = (from: number, to: number) => {
+    const keys = cardsIn(draft.hole).map(cardKey);
+    if (to < 0 || to >= keys.length || from === to) return;
+    keys.splice(to, 0, ...keys.splice(from, 1));
+    onDraftChange({ ...reorderRow(draft, "hole", keys), arranged: true });
+  };
+  const sliding = (index: number, card: Card) => ({
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+      if (e.button) return;
+      finger.current = { key: cardKey(card), x: e.clientX, slid: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const f = finger.current;
+      if (f?.key !== cardKey(card) || !e.buttons) return;
+      const dx = (e.clientX - f.x) / scale;
+      if (!f.slid && Math.abs(dx) < SLID) return;
+      f.slid = true;
+      setSlide({ key: f.key, dx });
+    },
+    onPointerUp: () => {
+      if (!slide || slide.key !== cardKey(card)) return;
+      const apart = boxOf(shape.own[1]).left - boxOf(shape.own[0]).left;
+      const at = cardsIn(draft.hole.slice(0, index)).length;
+      setSlide(null);
+      moveOwn(at, Math.min(own.length - 1, Math.max(0, at + Math.round(slide.dx / apart))));
+    },
+    onPointerCancel: () => setSlide(null),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!way) return;
+      e.preventDefault();
+      const at = cardsIn(draft.hole.slice(0, index)).length;
+      moveOwn(at, at + way);
+    },
+  });
+
+  const cards = (["board", "hole"] as const).flatMap((row) =>
+    draft[row].flatMap((card, index) => (card ? [{ card, row, index, key: cardKey(card) }] : [])),
+  );
+  const place = (row: Space["row"], index: number, card: Card): Quad => {
+    const q = row === "hole" ? shape.own[index] : shape.table[index];
+    // The ones in your best five stand a little forward.
+    const lift = row === "hole" && value && !hidden && isIn(value.cards, card) ? (size > 2 ? 7 : 1) * k : 0;
+    return q.map((v, i) => (i % 2 ? v - lift : v));
   };
 
-  const changingCard = changing && cardAt(draft, changing);
-  const prompt = !target
-    ? "That's the whole hand"
-    : !changingCard
-      ? describeSpace(draft, target)
-      : hidden && target.row === "hole"
-        ? "Change this card"
-        : `Change the ${rankLabel(changingCard.rank)}${suitSymbol(changingCard.suit)}`;
+  const spareDown = value ? cardsIn(draft.hole).filter(isSpare).length : 0;
+  const notInIt = value ? own.filter((c) => !isIn(value.cards, c)).length : 0;
+  const howTo = "Hold a suit and slide up, or tap it";
+  const [headline, detail] = hidden
+    ? ["Your cards are hidden", "Hold to look, tap to show"]
+    : !ready
+      ? [own.length ? `${size - own.length} more of your own` : `Put your ${size === 4 ? "four" : "two"} cards in`, howTo]
+      : !value
+        ? [onTable.length ? `${3 - onTable.length} more for the flop` : "Now the flop, three cards", howTo]
+        : [
+            describeHand(value),
+            spareDown === 0
+              ? notInIt === 0
+                ? "Every card of yours is in it"
+                : `Your other ${notInIt > 1 ? `${notInIt} cards aren't` : "card isn't"} in it`
+              : `Your ${spareDown > 1 ? `${spareDown} spare cards are` : "spare card is"} turned down. Tap to look.`,
+          ];
+  const against = `${ready && !hidden ? "to win against" : "Against"} ${opponents} other${opponents === 1 ? "" : "s"}`;
+  const target = picking?.space ?? next;
+  const pickingCard = picking && cardAt(draft, picking.space);
+  const restOfStage = picking
+    ? picking.space.row === "hole"
+      ? draft.hole
+      : picking.space.index < 3
+        ? draft.board.slice(0, 3)
+        : null
+    : null;
 
   // On <body>: the page's own layer sits under the site's top bar (see CountUpSheet).
-  return createPortal(
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="hand-helper-title"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={reduceMotion ? false : { y: 40, opacity: 0.8 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={reduceMotion ? { opacity: 0 } : { y: 40, opacity: 0 }}
-        transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        onClick={(e) => e.stopPropagation()}
-        // The cards and the suits stay put; if a small screen runs out of room,
-        // only the answer between them scrolls.
-        className={`${SHEET} md:max-w-sm max-h-[97%]`}
-      >
-        {/* The max-[359px] bits are for a phone with its display size turned right up. */}
-        <div className="shrink-0 flex items-center gap-1.5 pl-3.5 pr-1 pt-1.5">
-          <h2
-            id="hand-helper-title"
-            className="mr-auto min-w-0 truncate text-[17px] font-black tracking-tight max-[359px]:text-[15px]"
-          >
-            Hand Helper
-          </h2>
-          <button
-            type="button"
-            onClick={() => change(switchVariant(draft))}
-            aria-label={`Playing ${draft.variant === "omaha" ? "Omaha. Switch to Hold'em" : "Hold'em. Switch to Omaha"}`}
-            className={`${PILL} shrink-0 ${PILL_OFF}`}
-          >
-            {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
-            <ArrowLeftRight size={13} aria-hidden className="text-[#7DFF62]/80 max-[359px]:hidden" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDraftChange({ ...draft, covered: !draft.covered })}
-            aria-pressed={draft.covered}
-            className={`${PILL} shrink-0 ${draft.covered ? PILL_ON : PILL_OFF}`}
-          >
-            {draft.covered ? (
-              <Eye size={14} aria-hidden className="max-[359px]:hidden" />
-            ) : (
-              <EyeOff size={14} aria-hidden className="max-[359px]:hidden" />
-            )}
-            {draft.covered ? "Uncover" : "Cover"}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-black/30 hover:text-white"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className={TRAY}>
-          <p className="mb-1.5 flex justify-between text-[13px] font-semibold text-white/65">
-            Your cards
-            {!slid && cardsIn(draft.hole).length > 1 && <span className="font-normal">Slide to reorder</span>}
-          </p>
-          <SlideRow row={draft.hole} label="Your cards" onOrder={order("hole")}>
-            {(i) => space("hole", i)}
-          </SlideRow>
-          <p className="mt-2.5 mb-1.5 text-[13px] font-semibold text-white/65">On the table</p>
-          <SlideRow row={draft.board} label="On the table" spaceClass={(i) => (i >= 3 ? "ml-1" : "")} onOrder={order("board")}>
-            {(i) => space("board", i)}
-          </SlideRow>
-        </div>
-
-        <div className="relative flex min-h-0 flex-1 flex-col">
+  // Its own sheets sit beside it, not inside, so a tap on one isn't a tap on this.
+  return (
+    <>
+      {createPortal(
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hand-helper-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[100] flex justify-center bg-black md:items-center"
+          onClick={onClose}
+        >
           <div
-            aria-hidden={hidden}
-            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-3 ${hidden ? "invisible" : ""}`}
+            ref={panel}
+            onClick={(e) => e.stopPropagation()}
+            className="relative h-full w-full max-w-[460px] overflow-x-hidden overflow-y-auto overscroll-contain bg-[#070909] text-white [scrollbar-width:none] md:max-h-[920px] md:rounded-[20px] md:shadow-[0_0_0_1px_#59636b]"
           >
-            <AnswerPanel
-              state={draft}
-              opponents={opponentsIn(draft, playersIn)}
-              onOpponents={(opponents) => onDraftChange({ ...draft, opponents })}
-            />
-          </div>
-          {draft.covered && (
-            <button
-              type="button"
-              onPointerDown={() => setPeeking(true)}
-              onKeyDown={(e) => {
-                if (e.key !== " " && e.key !== "Enter") return;
-                e.preventDefault();
-                setPeeking(true);
-              }}
-              onKeyUp={() => setPeeking(false)}
-              onBlur={() => setPeeking(false)}
-              onContextMenu={(e) => e.preventDefault()}
-              className={`absolute inset-2.5 flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-white/20 bg-black/40 text-white/70 select-none [touch-action:none] [-webkit-touch-callout:none] ${peeking ? "opacity-0" : ""}`}
-            >
-              <EyeOff size={24} aria-hidden className="text-[#7DFF62]/80" />
-              <b className="text-base font-black text-white">Covered</b>
-              <span className="text-sm">Press and hold to peek</span>
-            </button>
-          )}
-        </div>
+            <div className="relative overflow-clip" style={{ height: (y(700) + (short ? 82 : 92)) * scale }}>
+              <div className={`${s.stage} ${short ? s.short : ""}`} style={{ height, transform: `scale(${scale})` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/vault/cards/table.webp"
+                  alt=""
+                  draggable={false}
+                  className={s.photo}
+                  style={{ left: x(-65), top: y(0), width: 520 * k, height: 845 * k }}
+                />
+                <div className={s.fade} style={{ top: y(648) }} />
+                <svg aria-hidden className={s.ring} width={390} height={height}>
+                  {win !== null &&
+                    !hidden &&
+                    [9, 4.5, 2].map((wide) => (
+                      <path key={wide} d={shape.edge} pathLength={100} strokeWidth={wide * k} style={{ strokeDashoffset: 100 - win * 100 }} />
+                    ))}
+                </svg>
 
-        <div className={DOCK}>
-          <div className="mb-1.5 flex min-h-11 items-center gap-1.5">
-            <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{prompt}</p>
-            {changingCard ? (
-              <>
-                <DockButton onClick={() => change(draft)}>Keep it</DockButton>
-                <DockButton danger onClick={() => change(removeCard(draft, target!))}>
-                  Remove
-                </DockButton>
-              </>
-            ) : started ? (
-              <>
-                {target && <DockButton onClick={startNextHand}>New hand</DockButton>}
-                <DockButton onClick={() => change(undoLast(draft))}>
-                  <Undo2 size={14} aria-hidden /> Undo
-                </DockButton>
-              </>
-            ) : (
-              cleared && (
-                <DockButton
-                  onClick={() => {
-                    setCleared(null);
-                    change(cleared);
-                  }}
-                >
-                  <Undo2 size={14} aria-hidden /> Bring it back
-                </DockButton>
-              )
-            )}
+                <div className={s.top}>
+                  <button type="button" onClick={onClose} aria-label="Close" className="grid h-14 w-[46px] place-items-center">
+                    <ChevronLeft size={26} />
+                  </button>
+                  <h2 id="hand-helper-title" className="mr-auto text-[26px] font-bold">
+                    Hand helper
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => change(switchVariant(draft))}
+                    aria-label={`Playing ${draft.variant === "omaha" ? "Omaha. Switch to Hold'em" : "Hold'em. Switch to Omaha"}`}
+                    className="flex h-14 items-center gap-1.5 pl-2 pr-3.5 text-[16px] font-semibold"
+                  >
+                    <Brass name={draft.variant} size={32} />
+                    {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
+                  </button>
+                </div>
+
+                <div className={s.chance} style={{ top: y(78) }} data-busy={ready && !answer?.fresh} role="status">
+                  {hidden ? (
+                    <p className={s.words}>Your chance is hidden</p>
+                  ) : win === null ? (
+                    <p className={s.words}>Your chance</p>
+                  ) : (
+                    <Percent win={win} certain={certain} />
+                  )}
+                </div>
+                <div className={s.against} role="group" aria-label="Other players in the hand" style={{ top: y(148) - 2 }}>
+                  <button
+                    type="button"
+                    aria-label="One fewer"
+                    disabled={opponents <= 1}
+                    onClick={() => onDraftChange({ ...draft, opponents: opponents - 1 })}
+                  >
+                    <Minus size={20} strokeWidth={2.5} aria-hidden />
+                  </button>
+                  <span>{against}</span>
+                  <button
+                    type="button"
+                    aria-label="One more"
+                    disabled={opponents >= MAX_OPPONENTS}
+                    onClick={() => onDraftChange({ ...draft, opponents: opponents + 1 })}
+                  >
+                    <Plus size={20} strokeWidth={2.5} aria-hidden />
+                  </button>
+                </div>
+
+                <div aria-hidden className={s.pack} style={{ transform: warp(shape.pack, CARD_W, CARD_H) }}>
+                  <span className={`card-back ${s.back}`} />
+                </div>
+                <Spaces state={draft} shape={shape} height={height} next={hidden ? null : next} />
+                <AnimatePresence>
+                  {cards.map(({ card, row, index, key }) => (
+                    <TableCard
+                      key={key}
+                      card={card}
+                      to={place(row, index, card)}
+                      pack={shape.pack}
+                      down={row === "hole" && (hidden || (isSpare(card) && !peeking))}
+                      lit={!!value && !hidden && isIn(value.cards, card)}
+                      faded={row === "board" && !!value && !hidden && !isIn(value.cards, card)}
+                      depth={(row === "hole" ? 20 : 10) + index}
+                      delay={dealtBefore.has(key) ? -1 : 0}
+                      k={k}
+                      slide={slide?.key === key ? slide.dx : null}
+                      still={reduceMotion}
+                    />
+                  ))}
+                </AnimatePresence>
+
+                {draft.board.map((card, index) => {
+                  const here: Space = { row: "board", index };
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      className={s.hit}
+                      style={boxOf(shape.table[index])}
+                      disabled={!card && !sameSpace(next, here)}
+                      aria-label={card ? `${cardName(card)}. Tap to change` : `${describeSpace(draft, here)}, empty`}
+                      onClick={() => setPicking({ space: here, suit: null })}
+                    />
+                  );
+                })}
+                {hidden || (draft.covered && peeking) ? (
+                  <button
+                    type="button"
+                    {...cover}
+                    className={s.cover}
+                    style={{ top: y(345), height: 170 * k }}
+                    aria-label="Your cards are hidden. Tap to show them, or hold to look"
+                  />
+                ) : (
+                  draft.hole.map((card, index) => {
+                    const here: Space = { row: "hole", index };
+                    const box = boxOf(shape.own[index]);
+                    // Only the part that isn't under the next card.
+                    const width = index < size - 1 ? boxOf(shape.own[index + 1]).left - box.left : box.width;
+                    return (
+                      <button
+                        key={card ? cardKey(card) : index}
+                        type="button"
+                        className={`${s.hit} ${s.own}`}
+                        style={{ ...box, width }}
+                        disabled={!card && !sameSpace(next, here)}
+                        aria-label={
+                          card
+                            ? `${describeSpace(draft, here)}, ${cardName(card)}. ${isSpare(card) ? "Spare, so it's turned down. Tap to look" : "Tap to change, slide to move"}`
+                            : `${describeSpace(draft, here)}, empty`
+                        }
+                        {...(card ? sliding(index, card) : {})}
+                        onClick={() => (card ? tapOwn(index, card) : setPicking({ space: here, suit: null }))}
+                      />
+                    );
+                  })
+                )}
+
+                <div className={s.got} style={{ top: y(535) }} role="status">
+                  <b>{headline}</b>
+                  <span>{detail}</span>
+                </div>
+                {!hidden && !draft.covered && target && (
+                  <div className={s.suits} style={{ top: y(568) }}>
+                    <SuitPicker
+                      usedKeys={takenKeys(draft, next)}
+                      openSuit={null}
+                      onOpenSuit={(suit) => next && setPicking({ space: next, suit })}
+                      onPick={(card) => next && pick(next)(card)}
+                      pile={short ? "h-11" : "h-[50px]"}
+                    />
+                  </div>
+                )}
+
+                <div className={s.tools} style={{ top: y(700) + (short ? 14 : 20) }}>
+                  <button type="button" {...cover} className={s.own} aria-pressed={draft.covered}>
+                    <Brass name={draft.covered ? "eye" : "eyeoff"} size={34} />
+                    {draft.covered ? "Show" : "Hide"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={own.length < 2}
+                    onClick={() => onDraftChange(lowToHigh({ ...draft, arranged: false }))}
+                  >
+                    <Brass name="lowhigh" size={34} />
+                    Low to high
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!started && !cleared}
+                    onClick={() => (started ? change(undoLast(draft)) : bringBack())}
+                  >
+                    <Brass name="undo" size={34} />
+                    Undo
+                  </button>
+                  <button type="button" disabled={!started} onClick={startNextHand}>
+                    <Brass name="newhand" size={34} />
+                    New hand
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+              {hidden ? (
+                <p className="py-2 text-[15px] text-[#C9C4B8]">The rest is hidden too. Tap Show to bring it back.</p>
+              ) : (
+                answer && <Detail state={draft} answer={answer} opponents={opponents} />
+              )}
+              <div className="pt-3">
+                {cleared && (
+                  <button type="button" onClick={bringBack} className={`${ROW} min-h-[58px]!`}>
+                    <Brass name="undo" size={27} />
+                    <RowWords title="Bring back the last hand" />
+                  </button>
+                )}
+                <button type="button" onClick={() => setReading("rules")} className={`${ROW} min-h-[58px]!`}>
+                  <Brass name="rules" size={27} />
+                  <RowWords title={`How ${draft.variant === "omaha" ? "Omaha" : "Hold'em"} works`} />
+                </button>
+                <button type="button" onClick={() => setReading("ranks")} className={`${ROW} min-h-[58px]!`}>
+                  <Brass name="crown" size={27} />
+                  <RowWords title="What beats what" />
+                </button>
+              </div>
+              <p className="pt-4 text-[15px] text-[#C9C4B8]">Only you see your cards, and nothing is saved.</p>
+            </div>
           </div>
-          {target ? (
-            <SuitPicker
-              usedKeys={takenKeys(draft, target)}
-              openSuit={openSuit}
-              onOpenSuit={setOpenSuit}
-              onPick={pick}
-            />
-          ) : (
-            <NextHandButton onClick={startNextHand} />
-          )}
-        </div>
-      </motion.div>
-    </motion.div>,
-    document.body,
+        </motion.div>,
+        document.body,
+      )}
+      <PickCard
+        key={picking ? `${picking.space.row}${picking.space.index}` : "shut"}
+        open={picking !== null}
+        title={picking ? (pickingCard ? "Change this card" : describeSpace(draft, picking.space)) : ""}
+        soFar={pickingCard ? null : restOfStage}
+        used={takenKeys(draft, picking?.space ?? null)}
+        startSuit={picking?.suit ?? null}
+        onPick={(card) => picking && pick(picking.space)(card)}
+        onRemove={pickingCard && picking ? () => change(removeCard(draft, picking.space)) : null}
+        onClose={closeSheet}
+      />
+      <AnimatePresence>
+        {reading === "rules" && <RulesSheet key="rules" variant={draft.variant} onClose={closeReading} />}
+        {reading === "ranks" && <BeatsSheet key="ranks" onClose={closeReading} />}
+      </AnimatePresence>
+    </>
   );
 }

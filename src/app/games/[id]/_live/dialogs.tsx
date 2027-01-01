@@ -2,7 +2,7 @@ import { symbolHere } from "@/lib/groups/settings";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { CheckCircle, Keyboard, X } from "@/components/icons";
+import { Brass, Keyboard, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
@@ -251,6 +251,7 @@ export function AddPlayerDialog({
                         name={k.name}
                         avatarUrl={k.avatar_url}
                         size={32}
+                        festiveHat="none"
                         className="rounded-full shrink-0"
                       />
                       {k.name}
@@ -346,9 +347,7 @@ export function EndGameConfirmDialog({
     .filter((e) => Math.abs(e.net) >= 0.005);
   return (
     <LiveGameDialog titleId="end-game-confirm-title" onClose={onClose}>
-      <div className="w-11 h-11 rounded-full bg-[#7DFF62]/10 border-2 border-[#7DFF62]/40 flex items-center justify-center mb-4">
-        <CheckCircle size={20} className="text-[#7DFF62]" />
-      </div>
+      <Brass name="end" size={44} className="mb-3" />
       <h2 id="end-game-confirm-title" className="text-2xl font-bold mb-1.5 pr-8">
         End the game?
       </h2>

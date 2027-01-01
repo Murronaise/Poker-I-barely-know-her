@@ -14,12 +14,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeftRight, ArrowUp, Crown, Plus, Star, Undo2, X } from "@/components/icons";
+import { Brass, Check, Undo2, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { nightHandValue, sameNightHand, theirHand, type NightHand } from "@/lib/hand-of-the-night";
-import { cardKey, describeHand, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
+import { cardKey, describeHand, type Card, type Suit } from "@/lib/poker-hand";
 import { playSound } from "@/lib/sound-pack";
-import { cardName, CardSpace, DOCK, DockButton, NextHandButton, PILL, PILL_OFF, SHEET, TrapNote, TRAY } from "./cardSheet";
+import { cardName, CardSpace, DOCK, DockButton, SHEET, TrapNote } from "./cardSheet";
 import { cardsIn, HOLE_CARDS, type HandHelperState } from "./handHelper";
 import {
   addHand,
@@ -48,6 +48,7 @@ import {
   type Spot,
 } from "./showdown";
 import SuitPicker from "./SuitPicker";
+import { DO_IT } from "./ToolSheet";
 
 /** How far the open suit's 13 cards come up over the list. */
 const SUIT_CARDS_HEIGHT = 160;
@@ -183,7 +184,7 @@ export default function WhoWinsSheet({
   };
 
   const prompt = pickedCard
-    ? `Change the ${rankLabel(pickedCard.rank)}${suitSymbol(pickedCard.suit)}`
+    ? `Change the ${cardName(pickedCard)}`
     : target
       ? describeSpot(draft, target)
       : draft.hands.length === 0
@@ -218,8 +219,8 @@ export default function WhoWinsSheet({
         // while the names and the answer come and go between them.
         className={`${SHEET} h-[97%] md:h-[46rem] md:max-h-full md:max-w-md`}
       >
-        <div className="shrink-0 flex items-center gap-1.5 pl-3.5 pr-1 pt-1.5">
-          <h2 id="who-wins-title" className="mr-auto min-w-0 truncate text-[17px] font-bold">
+        <div className="flex shrink-0 items-center gap-1 pl-4 pr-1 pt-1.5">
+          <h2 id="who-wins-title" className="mr-auto min-w-0 truncate text-[19px] font-bold">
             Who wins?
           </h2>
           {canSwitch(draft) && (
@@ -227,10 +228,10 @@ export default function WhoWinsSheet({
               type="button"
               onClick={() => change(switchVariant(draft))}
               aria-label={`Playing ${draft.variant === "omaha" ? "Omaha. Switch to Hold'em" : "Hold'em. Switch to Omaha"}`}
-              className={`${PILL} shrink-0 ${PILL_OFF}`}
+              className="flex min-h-11 items-center gap-1.5 px-2 text-[15.5px] font-semibold"
             >
+              <Brass name={draft.variant} size={28} />
               {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
-              <ArrowLeftRight size={13} aria-hidden className="text-[#7DFF62]/80" />
             </button>
           )}
           {started && target && <DockButton onClick={clear}>Clear</DockButton>}
@@ -244,14 +245,14 @@ export default function WhoWinsSheet({
           </button>
         </div>
 
-        <div className={TRAY}>
-          <p className="mb-1.5 text-[13px] font-semibold text-white/65">On the table</p>
-          <div className="flex gap-[5px]">{spaces(TABLE, draft.board)}</div>
+        <div className="shrink-0 border-b border-white/10 px-4 pb-4 pt-1">
+          <p className="mb-2 text-center text-[15px] font-semibold text-[#C9C4B8]">The table</p>
+          <div className="flex justify-center gap-[7px]">{spaces(TABLE, draft.board)}</div>
         </div>
 
         <div
           ref={scroller}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2.5 pt-2.5 pb-3 max-[359px]:px-1 [&>*]:shrink-0"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3.5 pb-3 max-[359px]:px-3 [&>*]:shrink-0"
           style={openSuit ? { paddingBottom: SUIT_CARDS_HEIGHT, scrollPaddingBottom: SUIT_CARDS_HEIGHT } : undefined}
         >
           <div aria-live="polite">
@@ -263,7 +264,7 @@ export default function WhoWinsSheet({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0 } }}
                   transition={{ type: "spring", damping: 18, stiffness: 300 }}
-                  className="mb-2 rounded-2xl border border-[#7DFF62]/45 bg-[radial-gradient(ellipse_at_20%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_60%)] p-3"
+                  className="mb-3 rounded-[12px] bg-[#0d1a0c] px-3.5 py-3 shadow-[inset_0_0_0_2px_#7dff62,0_0_18px_#39ff1433]"
                 >
                   <div className="flex items-center gap-3">
                     <span className="relative shrink-0">
@@ -284,16 +285,16 @@ export default function WhoWinsSheet({
                           initial={reduceMotion ? false : { y: -18, rotate: -30, opacity: 0 }}
                           animate={{ y: 0, rotate: -10, opacity: 1 }}
                           transition={{ delay: reduceMotion ? 0 : 0.18, type: "spring", damping: 9, stiffness: 260 }}
-                          className="absolute -top-3 left-1 text-amber-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                          className="absolute -left-2 -top-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
                         >
-                          <Crown size={22} fill="currentColor" strokeWidth={1.5} />
+                          <Brass name="crown" size={30} />
                         </motion.span>
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[22px] font-bold leading-tight text-[#7DFF62]">{title}</p>
-                      <p className="text-[15px] font-bold leading-snug">{describeHand(winners[0].value)}</p>
-                      {reason(verdict) && <p className="text-sm leading-snug text-white/70">{reason(verdict)}</p>}
+                      <p className="text-[23px] font-bold leading-tight">{title}</p>
+                      <p className="text-[17px] font-bold leading-snug text-[#7DFF62]">{describeHand(winners[0].value)}</p>
+                      {reason(verdict) && <p className="text-[15px] leading-snug text-[#C9C4B8]">{reason(verdict)}</p>}
                     </div>
                   </div>
                   {candidate &&
@@ -303,9 +304,9 @@ export default function WhoWinsSheet({
                           initial={reduceMotion ? false : { scale: 0.9 }}
                           animate={{ scale: 1 }}
                           transition={{ type: "spring", damping: 10, stiffness: 300 }}
-                          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-300/60 bg-amber-300/15 px-2 text-sm font-bold text-amber-200 shadow-[0_0_18px_rgba(252,211,77,0.25)]"
+                          className="flex min-h-11 flex-1 items-center gap-2 text-[16px] font-bold"
                         >
-                          <Star size={16} fill="currentColor" aria-hidden /> Hand of the Night
+                          <Brass name="star" size={27} /> Hand of the Night
                         </motion.p>
                         <DockButton onClick={onUndoBest}>
                           <Undo2 size={14} aria-hidden /> Undo
@@ -316,12 +317,12 @@ export default function WhoWinsSheet({
                         <button
                           type="button"
                           onClick={() => onSaveBest(candidate)}
-                          className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300/40 bg-amber-300/10 px-2 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-300/20 active:translate-y-px"
+                          className="mt-2.5 flex min-h-12 w-full items-center gap-2.5 border-t border-white/12 pt-2.5 text-left text-[16px] font-semibold"
                         >
-                          <Star size={16} aria-hidden /> Save as Hand of the Night
+                          <Brass name="star" size={27} /> Save as Hand of the Night
                         </button>
                         {best && (
-                          <p className="mt-1.5 text-center text-[13px] text-white/65">
+                          <p className="text-[14px] text-[#C9C4B8]">
                             Instead of {theirHand(best.player, nightHandValue(best))}
                           </p>
                         )}
@@ -333,21 +334,20 @@ export default function WhoWinsSheet({
           </div>
 
           {draft.hands.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/15 bg-black/30 px-4 py-4 text-center">
-              <p className="text-base font-bold">Put in the cards people have turned over</p>
-              <p className="mt-1 text-sm text-white/65">
-                The table&apos;s first, then tap who&apos;s showing. Nothing is saved unless you save it.
-              </p>
-            </div>
+            <p className="pb-1 text-center text-[15.5px] leading-snug text-[#C9C4B8]">
+              Put in the cards people have turned over: the table&apos;s first, then tap who&apos;s showing. Nothing is saved unless you
+              save it.
+            </p>
           )}
 
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {draft.hands.map((hand) => {
               const result = shown.find((h) => h.name === hand.name);
               return (
                 <ShownRow
                   key={hand.name}
                   hand={hand}
+                  face={<PlayerAvatar name={hand.name} avatarUrl={pictureOf(hand.name)} size={44} />}
                   text={result ? describeHand(result.value) : null}
                   won={winners.some((w) => w.name === hand.name)}
                   lost={winners.length > 0 && !!result && !winners.some((w) => w.name === hand.name)}
@@ -364,24 +364,17 @@ export default function WhoWinsSheet({
           {/* At the bottom, by your thumb, so they don't move as hands go in above. */}
           {others.length > 0 && (
             <div className="mt-auto pt-3">
-              <p className="mb-1.5 text-[13px] font-semibold text-white/65">
-                {draft.hands.length === 0 ? "Who's showing?" : "Anyone else?"}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
+              <p className="mb-2 text-[17px] font-bold">{draft.hands.length === 0 ? "Who's showing?" : "Anyone else?"}</p>
+              <div className="grid grid-cols-5 gap-x-1 gap-y-2.5 max-[359px]:grid-cols-4">
                 {others.map((p) => (
                   <button
                     key={p.name}
                     type="button"
                     onClick={() => change(addHand(draft, p.name))}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border py-1 pl-1.5 pr-2.5 text-sm font-bold transition-colors active:translate-y-px ${
-                      !target && draft.hands.length < 2
-                        ? "border-[#7DFF62]/45 bg-[#7DFF62]/10 text-white hover:bg-[#7DFF62]/20"
-                        : "border-white/10 bg-black/40 text-white/80 hover:border-white/25 hover:text-white"
-                    }`}
+                    className="grid min-w-0 justify-items-center gap-1 text-[14px] font-semibold leading-tight"
                   >
-                    <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={28} />
-                    {p.name}
-                    <Plus size={14} strokeWidth={3} aria-hidden className="text-[#7DFF62]/80" />
+                    <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={50} />
+                    <span className="w-full truncate text-center">{p.name}</span>
                   </button>
                 ))}
               </div>
@@ -391,7 +384,7 @@ export default function WhoWinsSheet({
 
         <div className={DOCK}>
           <div className="mb-1.5 flex min-h-11 items-center gap-1.5">
-            <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{prompt}</p>
+            <p className="min-w-0 flex-1 text-[16px] font-bold leading-tight">{prompt}</p>
             {pickedCard ? (
               <>
                 <DockButton onClick={() => change(draft)}>Keep it</DockButton>
@@ -427,13 +420,13 @@ export default function WhoWinsSheet({
             )}
           </div>
           {target ? (
-            <SuitPicker usedKeys={takenKeys(draft, target)} openSuit={openSuit} onOpenSuit={setOpenSuit} onPick={pick} />
+            <SuitPicker usedKeys={takenKeys(draft, target)} openSuit={openSuit} onOpenSuit={setOpenSuit} onPick={pick} pile="h-[52px]" />
           ) : winners.length > 0 ? (
-            <NextHandButton onClick={clear} />
+            <button type="button" onClick={clear} className={DO_IT}>
+              Next hand
+            </button>
           ) : (
-            <p className="flex h-[60px] items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-black/30 text-[15px] font-semibold text-white/75">
-              <ArrowUp size={18} strokeWidth={3} aria-hidden className="text-[#7DFF62]" /> Tap a name
-            </p>
+            <p className="pb-3 text-[15.5px] text-[#C9C4B8]">Tap a face above.</p>
           )}
         </div>
       </motion.div>
@@ -445,6 +438,7 @@ export default function WhoWinsSheet({
 /** One player's cards, and what they add up to. Tap the name to light up the five that count. */
 function ShownRow({
   hand,
+  face,
   text,
   won,
   lost,
@@ -454,6 +448,7 @@ function ShownRow({
   children,
 }: {
   hand: ShownCards;
+  face: ReactNode;
   /** Their best hand, once their cards are in. */
   text: string | null;
   won: boolean;
@@ -473,32 +468,29 @@ function ShownRow({
       initial={reduceMotion ? false : { opacity: 0, x: -16 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: "spring", damping: 24, stiffness: 320 }}
-      className={`rounded-2xl border px-2.5 py-2 transition-[border-color,background-color] ${
-        won
-          ? "border-[#7DFF62]/50 bg-[#7DFF62]/[0.07]"
-          : looking
-            ? "border-white/30 bg-white/[0.06]"
-            : "border-white/[0.08] bg-black/35"
+      className={`rounded-[12px] bg-[#15171A] px-3 pb-3 pt-1.5 transition-shadow ${
+        won ? "shadow-[inset_0_0_0_2px_#7dff62]" : looking ? "shadow-[inset_0_0_0_2px_#59636b]" : "shadow-[inset_0_0_0_1px_#ffffff17]"
       }`}
     >
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onLook}
-          disabled={!onLook}
-          aria-pressed={onLook ? looking : undefined}
-          className="flex min-h-[54px] min-w-0 flex-1 flex-col justify-center text-left"
-        >
-          <span className="flex min-w-0 items-center gap-1 text-[15px] font-bold leading-tight">
+      <button
+        type="button"
+        onClick={onLook}
+        disabled={!onLook}
+        aria-pressed={onLook ? looking : undefined}
+        className="flex min-h-[56px] w-full items-center gap-3 text-left"
+      >
+        {face}
+        <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 items-center gap-1.5 text-[17px] font-bold leading-tight">
             <span className="truncate">{hand.name}</span>
-            {won && <Crown size={14} fill="currentColor" aria-label="Winner" className="shrink-0 text-amber-300" />}
+            {won && <Check size={18} strokeWidth={3} aria-label="Winner" className="shrink-0 text-[#7DFF62]" />}
           </span>
-          <span className={`text-[13px] leading-tight ${lost ? "text-white/60" : "text-white/80"}`}>
+          <span className={`block text-[15px] leading-tight ${lost ? "text-[#C9C4B8]" : "text-white"}`}>
             {text ?? (left === 0 || !started ? "" : `${left} more to go`)}
           </span>
-        </button>
-        <span className="flex shrink-0 gap-[5px]">{children}</span>
-      </div>
+        </span>
+      </button>
+      <span className="flex justify-center gap-[7px] pt-1">{children}</span>
       {note}
     </motion.li>
   );

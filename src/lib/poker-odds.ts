@@ -7,7 +7,7 @@
 // but too slow for the couple of million needed here. `scoreFive` is the same
 // ranking done with bits, and the tests hold the two together.
 
-import { cardKey, combinations, unseenCards, type Card, type HandCategory, type Suit, type Variant } from "./poker-hand";
+import { cardKey, combinations, HandCategory, unseenCards, type Card, type Suit, type Variant } from "./poker-hand";
 
 /** A card as two bit masks: its rank (bit 0 is a two, bit 12 an ace) and its suit. */
 type Quick = { rank: number; suit: number };
@@ -105,7 +105,9 @@ export type Odds = {
   win: number;
   /** What at least one opponent may already be ahead with, likeliest first. Empty before the flop. */
   ahead: HandChance[];
-  /** Better types of hand you could finish with, likeliest first. Empty before the flop and on the river. */
+  /** Chance that at least one opponent is ahead right now. 0 before the flop. */
+  behind: number;
+  /** Better types of hand you could finish with, likeliest first. Empty on the river. */
   improve: HandChance[];
 };
 
@@ -163,6 +165,7 @@ export function startOdds(
   const improveCount = new Array<number>(9).fill(0);
   let deals = 0;
   let won = 0;
+  let behind = 0;
 
   const dealOnce = () => {
     // Shuffle only as far as this deal needs. Every card comes out of `unseen`
@@ -196,8 +199,9 @@ export function startOdds(
     deals++;
     if (me > best) won++;
     else if (me === best) won += 1 / (sharing + 1);
+    if (aheadTypes) behind++;
     for (let type = 0; type < 9; type++) if (aheadTypes & (1 << type)) aheadCount[type]++;
-    if (now !== null && toCome > 0 && typeOf(me) > typeOf(now)) improveCount[typeOf(me)]++;
+    if (toCome > 0 && typeOf(me) > (now === null ? HandCategory.HighCard : typeOf(now))) improveCount[typeOf(me)]++;
   };
 
   const chances = (counts: number[]): HandChance[] =>
@@ -213,6 +217,7 @@ export function startOdds(
         deals,
         win: deals > 0 ? won / deals : 0,
         ahead: chances(aheadCount),
+        behind: deals > 0 ? behind / deals : 0,
         improve: chances(improveCount),
       };
     },

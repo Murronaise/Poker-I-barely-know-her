@@ -4,6 +4,7 @@ import {
   cardsIn,
   createHandHelperDraft,
   describeSpace,
+  lowToHigh,
   type HandHelperState,
   nextEmpty,
   nextHand,
@@ -120,10 +121,28 @@ describe("switching game and starting again", () => {
       hole: [null, null],
       board: [null, null, null, null, null],
       aside: [],
+      arranged: false,
       order: [],
       opponents: null,
       covered: true,
     });
+  });
+});
+
+describe("low to high", () => {
+  it("sorts your cards and the flop, and leaves the turn and river", () => {
+    const s = deal(createHandHelperDraft(), ...own, card(9, "h"), card(3, "h"), card(4, "h"), card(2, "d"));
+    const sorted = lowToHigh(s);
+    expect(ranks(sorted.hole)).toEqual([11, 12, 13, 14]);
+    expect(ranks(sorted.board)).toEqual([3, 4, 9, 2, null]);
+    expect(lowToHigh(sorted)).toBe(sorted);
+    // Undo still takes back the last card that went in.
+    expect(ranks(undoLast(sorted).board)).toEqual([3, 4, 9, null, null]);
+  });
+
+  it("leaves your cards alone once you've put them in your own order", () => {
+    const s = { ...deal(createHandHelperDraft(), ...own), arranged: true };
+    expect(lowToHigh(s)).toBe(s);
   });
 });
 

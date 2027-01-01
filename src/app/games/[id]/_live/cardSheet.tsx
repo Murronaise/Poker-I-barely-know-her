@@ -8,7 +8,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cardKey, HandCategory, rankWord, type Card, type OmahaTrap, type Suit } from "@/lib/poker-hand";
 import PlayingCard, { type CardSize } from "@/components/PlayingCard";
 
-const SUIT_WORDS: Record<Suit, string> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
+export const SUIT_WORDS: Record<Suit, string> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
 export const cardName = (card: Card) => `${rankWord(card.rank)} of ${SUIT_WORDS[card.suit]}`;
 
 /** Each type of hand mid-sentence, and what to call one that beats yours when you have the same type. */
@@ -33,9 +33,9 @@ export function TrapNote({ trap, whose, className = "" }: { trap: OmahaTrap; who
     <motion.p
       initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      className={`rounded-xl border border-amber-400/45 bg-amber-400/10 px-3 py-2 text-sm leading-snug text-white/85 ${className}`}
+      className={`rounded-[10px] bg-[#22170A] px-3.5 py-2.5 text-[15px] leading-snug shadow-[inset_0_0_0_1px_#b98a45] ${className}`}
     >
-      <b className="font-bold text-amber-300">Looks like {HAND_WORDS[trap.category].plain}, but isn&apos;t.</b> It would use{" "}
+      <b className="font-bold text-[#E8C98F]">Looks like {HAND_WORDS[trap.category].plain}, but isn&apos;t.</b> It would use{" "}
       {OWN_CARDS_USED[trap.ownCards]} of {whose} own cards. In Omaha it&apos;s always exactly two.
     </motion.p>
   );
@@ -51,10 +51,6 @@ export const PILL_ON = "border-[#7DFF62]/50 bg-[#0b2411]/90 text-[#7DFF62] shado
 export const SHEET =
   "relative isolate flex w-full flex-col overflow-hidden bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_-1px_0_#59636b,0_-20px_60px_#000] md:shadow-[0_0_0_1px_#59636b,0_20px_60px_#000]";
 
-/** Where the cards sit, sunk into the felt. */
-export const TRAY =
-  "shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-[#070909]/55 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] max-[359px]:mx-1 max-[359px]:px-1.5";
-
 /** The strip along the bottom with the suits on it. `relative`: SuitPicker's cards rise from its top edge. */
 export const DOCK =
   "relative z-10 shrink-0 border-t border-white/[0.08] bg-[#0c0e10] px-3.5 pt-1.5 pb-[calc(0.9rem+env(safe-area-inset-bottom))]";
@@ -64,22 +60,9 @@ export function DockButton({ onClick, danger, children }: { onClick: () => void;
     <button
       type="button"
       onClick={onClick}
-      className={`${PILL} shrink-0 ${danger ? "border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/20" : PILL_OFF}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 px-1.5 text-[15.5px] font-semibold leading-tight ${danger ? "text-[#FF6F61]" : "text-[#7DFF62]"}`}
     >
       {children}
-    </button>
-  );
-}
-
-/** Takes the suits' place once every card is in. The same height, so nothing moves under your thumb. */
-export function NextHandButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="h-[60px] w-full rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-bold text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
-    >
-      Next hand
     </button>
   );
 }
