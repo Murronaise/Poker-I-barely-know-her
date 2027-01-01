@@ -142,7 +142,7 @@ export default function ResultsScreen({
 
   return (
     <main className="flex-1 min-h-0 overflow-auto pb-8 text-white">
-      {isTest && <TestGameBanner ended named />}
+      {isTest && <TestGameBanner />}
       <div className="mx-auto max-w-2xl">
         {/* The night's chips go up once the reveal is over, in the space they'll take, so nothing moves. */}
         <div className="mx-auto max-w-[520px]">

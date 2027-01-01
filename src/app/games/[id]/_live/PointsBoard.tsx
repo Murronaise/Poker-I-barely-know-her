@@ -336,7 +336,7 @@ export default function PointsBoard({
         <div className="mx-auto w-full max-w-lg">
           {isTest && (
           <>
-            <TestGameBanner ended={saved} named />
+            <TestGameBanner />
             <p className="pb-2 text-center text-[15px] font-bold text-[#FF9F2E]">A test game. Nothing gets saved.</p>
           </>
         )}
@@ -389,7 +389,7 @@ export default function PointsBoard({
             <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center" />
           </span>
         </div>
-        {isTest && <TestGameBanner named />}
+        {isTest && <TestGameBanner />}
         <div className="mx-auto max-w-[460px] [--live-rest:254px]">
           <LiveTable
             seats={seats.map((s) => {

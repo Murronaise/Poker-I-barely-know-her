@@ -363,7 +363,7 @@ export default function TournamentBoard({
       <main className="flex-1 overflow-y-auto px-2 py-2 text-white md:py-6">
         {isTest && (
           <>
-            <TestGameBanner ended={saved} named />
+            <TestGameBanner />
             <p className="pb-2 text-center text-[15px] font-bold text-[#FF9F2E]">A test game. Nothing gets saved.</p>
           </>
         )}
@@ -428,7 +428,7 @@ export default function TournamentBoard({
             <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center" />
           </span>
         </div>
-        {isTest && <TestGameBanner named />}
+        {isTest && <TestGameBanner />}
         <div className="mx-auto max-w-[460px] [--live-rest:262px]">
           <LiveTable
             seats={seats.map((s) => {

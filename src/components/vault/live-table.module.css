@@ -10,6 +10,7 @@
 :global([data-table-look="christmas"]) .cloth { background-image: url(/vault/live/christmas.webp); }
 :global([data-table-look="halloween"]) .cloth { background-image: url(/vault/live/halloween.webp); }
 :global([data-table-look="birthday"]) .cloth { background-image: url(/vault/live/birthday.webp); }
+@media (min-width: 500px) { .cloth { mask-image: linear-gradient(#0000, #000 5% 92%, #0000), linear-gradient(90deg, #0000, #000 7% 93%, #0000); mask-composite: intersect; } }
 
 .line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .line path { fill: none; stroke: #7dff62; stroke-width: 3px; filter: drop-shadow(0 0 5px #39ff14); transition: stroke-dasharray 1s linear; }

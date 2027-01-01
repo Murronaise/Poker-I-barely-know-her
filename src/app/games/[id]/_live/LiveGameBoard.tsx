@@ -1282,7 +1282,7 @@ export default function LiveGameBoard({
       {/* UI-11: faint felt backdrop behind the cards (decorative only). */}
       <div aria-hidden="true" className="table-felt pointer-events-none absolute inset-0 -z-10 hidden md:block" />
       {deal && <DealAnimation key={deal.round} names={deal.names} clearTo={deal.clearTo} onDone={() => setDeal(null)} />}
-      {isTest && <TestGameBanner named />}
+      {isTest && <TestGameBanner pill />}
       {/* LEFT COLUMN — Timer + Audit + End.
           E9: below `xl`, this moves visually AFTER the player roster (order
           classes only — DOM position is unchanged, so xl:+ is untouched) so
@@ -1665,20 +1665,20 @@ export default function LiveGameBoard({
                     <CircleDollarSign size={11} className="text-white/50" /> Player
                   </div>
                 </th>
-                <th className="text-right px-1.5 py-2.5">Buy-in</th>
-                <th className="text-center px-1.5 py-2.5">Rebuy</th>
-                <th className="text-right px-1.5 py-2.5">
+                <th className="text-right px-1 lg:px-1.5 py-2.5">Buy-in</th>
+                <th className="text-center px-1 lg:px-1.5 py-2.5">Rebuy</th>
+                <th className="text-right px-1 lg:px-1.5 py-2.5">
                   <span className="inline-flex items-center gap-1">
                     <Pizza size={11} className="text-pink-400/70" /> Food
                   </span>
                 </th>
-                <th className="text-right px-1.5 py-2.5">
+                <th className="text-right px-1 lg:px-1.5 py-2.5">
                   <span className="inline-flex items-center gap-1">
                     <ArrowRightSquare size={11} className="text-red-400/70" /> Cash-out
                   </span>
                 </th>
-                <th className="text-right px-1.5 py-2.5">Profit</th>
-                <th className="text-right px-1.5 py-2.5 pr-3 2xl:pr-4">Action</th>
+                <th className="text-right px-1 lg:px-1.5 py-2.5">Profit</th>
+                <th className="text-right px-1 lg:px-1.5 py-2.5 pr-3 2xl:pr-4">Action</th>
               </tr>
             </thead>
             <tbody>{tableBody}</tbody>
