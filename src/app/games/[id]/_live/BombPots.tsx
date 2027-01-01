@@ -85,10 +85,10 @@ export function BombPotBanner({ bombs }: { bombs: BombPotControl }) {
               <Picture name="bomb" eager className="h-auto w-[84px]" />
             </motion.div>
             <div className="min-w-0 flex-1">
-              <p className="text-xl font-black leading-tight text-white">Bomb pot!</p>
+              <p className="text-xl font-bold leading-tight text-white">Bomb pot!</p>
               <p className="text-sm leading-snug text-orange-100/85">Everyone puts in the same, then straight to the flop.</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => bombs.start(bombs.on!.everyMin)} className="min-h-11 rounded-xl bg-orange-400 px-4 text-sm font-black text-black transition-transform active:translate-y-px">
+                <button type="button" onClick={() => bombs.start(bombs.on!.everyMin)} className="min-h-11 rounded-xl bg-orange-400 px-4 text-sm font-bold text-black transition-transform active:translate-y-px">
                   Done. Next in {bombs.on.everyMin} min
                 </button>
                 <button type="button" onClick={bombs.stop} className={`${PILL} min-h-11 ${PILL_OFF}`}>No more tonight</button>
@@ -115,7 +115,7 @@ export function BombPotSheet({ bombs, onClose }: { bombs: BombPotControl; onClos
       <div role="group" aria-label="How often" className="mt-4 grid grid-cols-4 gap-2">
         {BOMB_MINUTES.map((n) => (
           <button key={n} type="button" aria-pressed={every === n} onClick={() => setEvery(n)} className={`${PILL} min-h-14 flex-col justify-center !gap-0 tabular-nums ${every === n ? PILL_ON : PILL_OFF}`}>
-            <span className="text-lg font-black leading-tight">{n}</span>
+            <span className="text-lg font-bold leading-tight">{n}</span>
             <span className="text-xs">min</span>
           </button>
         ))}

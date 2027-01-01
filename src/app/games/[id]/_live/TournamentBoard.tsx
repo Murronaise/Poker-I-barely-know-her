@@ -7,14 +7,13 @@
 
 import { venueHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { Ellipsis } from "@/components/icons";
+import { ChevronLeft } from "@/components/icons";
 import { toast } from "sonner";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
-import PlayerAvatar from "@/components/PlayerAvatar";
+import LiveTable, { middle } from "@/components/vault/LiveTable";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import SoundControl from "@/components/SoundControl";
 import TestGameBanner from "@/components/TestGameBanner";
@@ -57,7 +56,8 @@ import {
 } from "@/lib/tournament";
 import { useBackOnline } from "@/lib/use-back-online";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { GOLD, KnockOutSheet, QUIET, TopUpSheet, TournamentMoreSheet } from "./TournamentSheets";
+import ActionBar from "./ActionBar";
+import { GO, KnockOutSheet, QUIET, TopUpSheet, TournamentMoreSheet } from "./TournamentSheets";
 import TournamentWinner from "./TournamentWinner";
 import { calculateSessionDuration, type GameEvent, type KnownPlayer, type PlayerState } from "./types";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
@@ -134,6 +134,8 @@ export default function TournamentBoard({
   const results = useMemo(() => tournamentResults(cup, names), [cup, names]);
 
   const [outName, setOutName] = useState<string | null>(null);
+  /** Whose seat has been tapped. */
+  const [picked, setPicked] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(false);
   const [showTopUps, setShowTopUps] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("not-yet");
@@ -349,6 +351,13 @@ export default function TournamentBoard({
 
   useBackOnline(saveState === "failed", save);
 
+  /** "bought back in 2 times, topped up" */
+  const noteFor = (name: string) => {
+    const again = entriesOf(cup, name) - 1;
+    const words = [again > 0 ? `bought back in${again > 1 ? ` ${again} times` : ""}` : "", hasToppedUp(cup, name) ? "topped up" : ""].filter(Boolean).join(", ");
+    return words && words[0].toUpperCase() + words.slice(1);
+  };
+
   if (results) {
     return (
       <main className="flex-1 overflow-y-auto px-2 py-2 text-white md:py-6">
@@ -358,7 +367,7 @@ export default function TournamentBoard({
             <div className="grid gap-2">
               {!isTest && (
                 <>
-                  <Link href={gamePaymentsPath(gameId)} className={`${GOLD} flex min-h-[3.4rem] items-center justify-center text-base`}>
+                  <Link href={gamePaymentsPath(gameId)} className={`${GO} flex min-h-[3.4rem] items-center justify-center text-base`}>
                     See who owes who
                   </Link>
                   <ShareResultsButton
@@ -384,7 +393,7 @@ export default function TournamentBoard({
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                <button type="button" onClick={save} disabled={saveState === "saving" || saveState === "already-saved"} className={`${GOLD} min-h-[3.4rem] text-base`}>
+                <button type="button" onClick={save} disabled={saveState === "saving" || saveState === "already-saved"} className={`${GO} min-h-[3.4rem] text-base`}>
                   {saveState === "saving" ? "Saving…" : isTest ? "End the test" : saveState === "failed" ? "Try again" : "Save the night"}
                 </button>
                 <button type="button" onClick={undo} disabled={saveState === "saving"} className={`${QUIET} min-h-[3.4rem] text-base`}>
@@ -402,100 +411,103 @@ export default function TournamentBoard({
   const pool = prizePool(cup, names);
   const prizes = prizesFor(pool, cup.paidPlaces, names.length);
   const sharedNow = prizes.slice(0, left.length).reduce((a, b) => a + b, 0);
+  const chosen = picked !== null && names.includes(picked) ? picked : null;
+  const chosenPlace = chosen ? out.find((o) => o.name === chosen)?.place : undefined;
   return (
-    <main data-table-look="black" className="table-cloth relative flex flex-1 flex-col text-white md:min-h-0 md:overflow-y-auto">
-      <div className="relative bg-black text-center">
-        {/* Only the picture is cut off at the edge: the sound box has to hang out of here. */}
-        <div aria-hidden className="absolute inset-0 overflow-hidden">
-          <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-[-6.5rem] w-[34rem] max-w-none -translate-x-1/2" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.45),transparent_30%,transparent_65%,#14161b)]" />
-        </div>
-        <div className="relative flex items-center justify-between gap-2 px-3 pt-2">
+    <main data-table-look="black" className="relative flex flex-1 flex-col text-white md:min-h-0 md:overflow-y-auto">
+      <div className="flex-1">
+        <div className="mx-auto flex min-h-11 w-full max-w-[460px] items-center gap-2 pl-4 pr-2 pt-2">
+          <h1 className={`whitespace-nowrap text-[19px] font-bold ${isTest ? "text-[#FF9F2E]" : ""}`}>{isTest ? "Test game" : "Tournament"}</h1>
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-          <div className="flex items-center gap-1">
-            <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
-            <button type="button" onClick={() => setShowMore(true)} aria-label="More" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60">
-              <Ellipsis size={20} />
-            </button>
-          </div>
+          <span className="ml-auto">
+            <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center" />
+          </span>
         </div>
-        <div className="relative pb-[5.4rem] [text-shadow:0_2px_12px_#000]">
-          <span className="inline-block rounded-full border border-[#B98A45]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#E8C98F]">{onBreak ? "Break" : `Level ${level}`}</span>
-          <p className="mt-1 text-[5.4rem] font-black leading-none tracking-tighter tabular-nums">{clock.formatTime(timeLeft)}</p>
-          <p className="mt-1.5 text-3xl font-black tabular-nums">
-            {onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}
-          </p>
-          <p className="mt-0.5 text-[15px] font-semibold text-white/90 tabular-nums">
-            {nextUp ? `Next: ${chipWords(nextUp.sb)} / ${chipWords(nextUp.bb)}` : "Last level, it repeats"}
-          </p>
-          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#E8C98F] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
-        </div>
-      </div>
-
-      <div className="relative z-10 mx-auto -mt-11 w-full max-w-2xl px-3">
-        {isTest && <TestGameBanner />}
-        <dl className="grid grid-cols-3 gap-2 text-center tabular-nums">
-          {[
-            [`${left.length} of ${names.length}`, "still in", ""],
-            [cupMoney(pool), "prizes", "text-[#E8C98F]"],
-            [chipWords(averageStack(cup, names)), "average chips", ""],
-          ].map(([big, small, tone]) => (
-            <div key={small} className="flex flex-col-reverse rounded-2xl border border-white/15 bg-[#15171A]/95 px-1 py-2">
-              <dt className="text-[13px] text-white/70">{small}</dt>
-              <dd className={`text-xl font-black leading-tight ${tone}`}>{big}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {topUpOpen && (
-          <button type="button" onClick={() => setShowTopUps(true)} className={`${onBreak ? GOLD : QUIET} mt-3 min-h-[3.3rem] w-full px-3 text-base`}>
-            Top-ups{cup.toppedUp?.length ? `: ${cup.toppedUp.length} so far` : `, ${cupMoney(cup.prizePence)} each`}
-          </button>
-        )}
-
-        <ul className="mt-3 grid gap-2 md:grid-cols-2">
-          {seats
-            .filter((s) => left.includes(s.name))
-            .map((s) => {
+        {isTest && <TestGameBanner named />}
+        <div className="mx-auto max-w-[460px] [--live-rest:262px]">
+          <LiveTable
+            seats={seats.map((s) => {
+              const place = out.find((o) => o.name === s.name)?.place;
               const kos = knockOutsBy(cup, s.name);
-              const again = entriesOf(cup, s.name) - 1;
-              const note = [kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : "", again > 0 ? `${kos > 0 ? "b" : "B"}ought back in${again > 1 ? ` ${again} times` : ""}` : "", hasToppedUp(cup, s.name) ? `${kos + again > 0 ? "t" : "T"}opped up` : ""].filter(Boolean).join(", ");
-              return (
-                <li key={s.name} className="flex min-h-[3.6rem] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#070909]/85 py-1.5 pl-2.5 pr-2">
-                  <PlayerAvatar name={s.name} avatarUrl={s.avatar_url} size={38} />
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate text-base font-bold leading-tight">{s.name}</b>
-                    {note && <span className="block truncate text-[13px] text-white/70">{note}</span>}
-                  </span>
-                  <button type="button" onClick={() => setOutName(s.name)} aria-label={`${s.name} is out`} className="min-h-11 rounded-xl border border-red-400/50 bg-red-500/10 px-4 text-[15px] font-extrabold text-red-200">
-                    Out
-                  </button>
-                </li>
-              );
+              const tag = place ? `Out ${ordinal(place)}` : kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : undefined;
+              return { name: s.name, avatarUrl: s.avatar_url, out: Boolean(place), tag, words: [tag ?? "still in", noteFor(s.name)].filter(Boolean).join(", ") };
             })}
-        </ul>
-        {out.length > 0 && <p className="mt-3 px-1 text-[15px] text-white/80">Out: {out.map((o) => `${o.name} ${ordinal(o.place)}`).join(", ")}</p>}
-        <p className="mb-4 mt-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-[15px] font-semibold tabular-nums text-white/90">
-          {prizes.map((p, i) => (
-            <span key={i}>
-              <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
-            </span>
-          ))}
-        </p>
+            selected={chosen}
+            onSelect={setPicked}
+            leftPct={maxTime > 0 ? (timeLeft / maxTime) * 100 : 0}
+            tone={onBreak ? "break" : timeLeft === 0 ? "out" : timeLeft <= 60 ? "low" : "ok"}
+            clock={
+              <>
+                <p className={middle.note}>{onBreak ? "Break, back in" : isRunning ? "Blinds go up in" : "The clock's stopped"}</p>
+                <p className={middle.time}>{clock.formatTime(timeLeft)}</p>
+                {!onBreak && (
+                  <p className={middle.blinds}>
+                    {chipWords(smallBlind)} / {chipWords(bigBlind)}
+                  </p>
+                )}
+                {ante > 0 && <p className={`${middle.note} text-[#E8C98F]!`}>Big blind adds a {chipWords(ante)} ante</p>}
+                <p className={middle.note}>{nextUp ? `then ${chipWords(nextUp.sb)} / ${chipWords(nextUp.bb)}` : "Last level, it repeats"}</p>
+                {!onBreak && <p className={middle.note}>Level {level}</p>}
+              </>
+            }
+          >
+            {chosen ? (
+              <>
+                <p className={middle.who}>{chosen}</p>
+                <p className={middle.note} aria-live="polite">
+                  {chosenPlace ? `Out in ${ordinal(chosenPlace)}` : noteFor(chosen) || "Still in"}
+                </p>
+                {!chosenPlace ? (
+                  <button type="button" data-out="" className={middle.pill} onClick={() => setOutName(chosen)} aria-label={`${chosen} is out`}>
+                    They&apos;re out
+                  </button>
+                ) : (
+                  lastOut?.player === chosen && (
+                    <button type="button" data-go="" className={middle.pill} onClick={undo}>
+                      Put back in
+                    </button>
+                  )
+                )}
+                <button type="button" className={middle.back} onClick={() => setPicked(null)}>
+                  <ChevronLeft size={17} aria-hidden /> Back
+                </button>
+              </>
+            ) : (
+              <>
+                <p className={middle.who}>
+                  <span className="text-[#E8C98F]">{cupMoney(pool)}</span> to win
+                </p>
+                <p className={middle.note}>
+                  {left.length} of {names.length} still in
+                </p>
+                <p className={middle.note}>{chipWords(averageStack(cup, names))} chips on average</p>
+                {topUpOpen && (
+                  <button type="button" data-go={onBreak || undefined} className={middle.pill} onClick={() => setShowTopUps(true)} aria-haspopup="dialog">
+                    Top-ups{cup.toppedUp?.length ? `: ${cup.toppedUp.length}` : `, ${cupMoney(cup.prizePence)}`}
+                  </button>
+                )}
+              </>
+            )}
+          </LiveTable>
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-0.5 px-4 pb-2 text-[16px] font-semibold tabular-nums">
+            {prizes.map((p, i) => (
+              <span key={i}>
+                <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
+              </span>
+            ))}
+          </p>
+        </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 mt-auto border-t border-white/10 bg-[#070909]/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
-        <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={clock.toggleTimer}
-            className="min-h-[3.3rem] rounded-2xl border-[1.5px] border-[#7DFF62] bg-[#7DFF62]/15 text-base font-black text-[#7DFF62]"
-          >
-            {isRunning ? "Pause" : timeLeft === maxTime && level === 1 ? "Start the clock" : "Carry on"}
-          </button>
-          <button type="button" onClick={clock.advanceToNextLevel} className={`${QUIET} min-h-[3.3rem] text-base`}>
-            {onBreak ? "End the break" : "Next level"}
-          </button>
+      <div className="sticky bottom-0 z-20">
+        <div className="mx-auto max-w-[460px]">
+          <ActionBar
+            actions={[
+              { id: "clock", icon: isRunning ? "break" : "resume", label: isRunning ? "Pause" : timeLeft === maxTime && level === 1 ? "Start the clock" : "Carry on", onClick: clock.toggleTimer },
+              { id: "next", icon: "nextblinds", label: onBreak ? "End the break" : "Next level", onClick: clock.advanceToNextLevel },
+              { id: "more", icon: "more", label: "More", onClick: () => setShowMore(true), opens: true },
+            ]}
+          />
         </div>
       </div>
 

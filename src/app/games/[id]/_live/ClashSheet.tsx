@@ -90,7 +90,7 @@ export default function ClashSheet({
             <li key={l.player} className="rounded-2xl border border-white/10 bg-black/30 p-3">
               <div className="mb-2 flex items-center gap-2.5">
                 <PlayerAvatar name={l.player} avatarUrl={l.photo} size={32} className="shrink-0 rounded-full" />
-                <b className="min-w-0 truncate text-base font-black">{l.player}</b>
+                <b className="min-w-0 truncate text-base font-bold">{l.player}</b>
               </div>
               <dl className="grid grid-cols-2 gap-2">
                 {[

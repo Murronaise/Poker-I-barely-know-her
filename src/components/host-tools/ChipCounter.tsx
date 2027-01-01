@@ -258,7 +258,7 @@ export default function ChipCounter({
       }
     >
       <div role="status" className="flex items-baseline justify-between gap-3">
-        <p className={`text-lg max-[359px]:text-base font-black leading-tight tabular-nums ${tone}`}>
+        <p className={`text-lg max-[359px]:text-base font-bold leading-tight tabular-nums ${tone}`}>
           {balanced
             ? "It all adds up"
             : diffPence > 0
@@ -267,7 +267,7 @@ export default function ChipCounter({
         </p>
         <p className="shrink-0 text-[13px] tabular-nums text-white/70">out of {formatPence(potPence)}</p>
       </div>
-      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.7)]">
+      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/55">
         <div
           className={`h-full rounded-full transition-[width] duration-300 ${balanced ? "bg-[#7DFF62]" : wrong ? "bg-red-400" : "bg-cyan-400"}`}
           style={{ width: `${potPence > 0 ? Math.min(100, (cashedPence / potPence) * 100) : 0}%` }}
@@ -311,16 +311,16 @@ export default function ChipCounter({
 
       <div className="mb-2 mt-1 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xl font-black leading-tight tracking-tight">{player.name}</p>
+          <p className="truncate text-xl font-bold leading-tight">{player.name}</p>
           <p className="text-[13px] tabular-nums text-white/70">
             {formatMoney(player.buyIn)} in
             {!counted && player.cashOut !== null && (player.cashOut === 0 ? ", bust" : `, ${formatMoney(player.cashOut)} out`)}
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className={`text-3xl font-black leading-none tabular-nums ${counted ? "text-white" : "text-white/30"}`}>{formatPence(stack)}</p>
+          <p className={`text-3xl font-bold leading-none tabular-nums ${counted ? "text-white" : "text-white/30"}`}>{formatPence(stack)}</p>
           {counted && (
-            <p className={`mt-1 text-sm font-black tabular-nums ${net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
+            <p className={`mt-1 text-sm font-bold tabular-nums ${net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
               {formatMoneyPence(net, { signed: true })}
             </p>
           )}

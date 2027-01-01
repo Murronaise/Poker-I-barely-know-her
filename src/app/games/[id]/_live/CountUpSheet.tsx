@@ -116,15 +116,12 @@ export default function CountUpSheet({
         exit={reduceMotion ? { opacity: 0 } : { y: 40, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        // Look: the same dark padded rail round a felt face as the other
-        // live-table sheets. The total and the buttons stay put; only the
-        // players scroll between them.
-        className="relative isolate w-full md:max-w-md max-h-[97%] flex flex-col overflow-hidden table-cloth [--dim:0.5] border-[5px] border-b-0 md:border-b-[5px] table-rail rounded-t-[1.75rem] md:rounded-[1.75rem] [--rail-shadow:0_-10px_50px]"
+        // The total and the buttons stay put; only the players scroll between them.
+        className="relative isolate w-full md:max-w-md max-h-[97%] flex flex-col overflow-hidden bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000]"
       >
-        <div className="shrink-0 px-4 pt-3 pb-3 border-b border-dashed border-white/10">
-          <div aria-hidden className="md:hidden mx-auto mb-1.5 h-1 w-10 rounded-full bg-white/15" />
+        <div className="shrink-0 px-4 pt-3 pb-3 border-b border-white/[0.08]">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="count-up-title" className="text-lg font-black tracking-tight">
+            <h2 id="count-up-title" className="text-[19px] font-bold">
               Count everyone up
             </h2>
             <button
@@ -138,9 +135,9 @@ export default function CountUpSheet({
           </div>
           <div
             role="status"
-            className={`rounded-xl border-2 px-3.5 py-2.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] transition-colors ${tone.box}`}
+            className={`rounded-xl border-2 px-3.5 py-2.5 transition-colors ${tone.box}`}
           >
-            <p className={`flex items-center gap-2 text-xl font-black tabular-nums leading-tight ${tone.text}`}>
+            <p className={`flex items-center gap-2 text-xl font-bold tabular-nums leading-tight ${tone.text}`}>
               {totals.state === "balanced" && <CheckCircle2 size={20} aria-hidden className="shrink-0" />}
               {(totals.state === "over" || totals.state === "short") && (
                 <AlertTriangle size={20} aria-hidden className="shrink-0" />
@@ -150,7 +147,7 @@ export default function CountUpSheet({
             <p className="text-sm text-white/70 tabular-nums">{detail}</p>
             <div
               aria-hidden
-              className="mt-2 h-2 overflow-hidden rounded-full border border-white/[0.06] bg-black/55 shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]"
+              className="mt-2 h-2 overflow-hidden rounded-full border border-white/[0.06] bg-black/55"
             >
               <motion.div
                 className="h-full rounded-full"
@@ -176,7 +173,7 @@ export default function CountUpSheet({
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduceMotion ? 0 : Math.min(i, 8) * 0.03 }}
-                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 max-[339px]:gap-x-1.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
+                className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 max-[339px]:gap-x-1.5 gap-y-1.5 rounded-xl border border-white/[0.06] bg-[#15171A] pl-3.5 pr-2 py-1.5 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
                   bust ? "before:bg-red-500/70" : blank ? "before:bg-cyan-400/80" : "before:bg-[#7DFF62]/80"
                 }`}
               >
@@ -196,7 +193,7 @@ export default function CountUpSheet({
 
                 {bust ? (
                   <>
-                    <span className="text-sm font-black text-red-400/90">Bust</span>
+                    <span className="text-sm font-bold text-red-400/90">Bust</span>
                     <button
                       type="button"
                       onClick={() => handlers.undoBust(p.name)}
@@ -249,7 +246,7 @@ export default function CountUpSheet({
                           else e.currentTarget.blur();
                         }}
                         placeholder="—"
-                        className="w-full min-h-11 rounded-lg border border-white/10 bg-black/55 py-2 pl-6 pr-2.5 text-right text-lg font-bold tabular-nums text-white shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
+                        className="w-full min-h-11 rounded-lg border border-white/10 bg-black/55 py-2 pl-6 pr-2.5 text-right text-lg font-bold tabular-nums text-white focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
                       />
                     </div>
                   </>
@@ -260,7 +257,7 @@ export default function CountUpSheet({
                     {last.pence > 0 ? (
                       <>
                         Last one. Should come to{" "}
-                        <span className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(last.pence)}</span>
+                        <span className="font-bold tabular-nums text-[#7DFF62]">{formatMoneyPence(last.pence)}</span>
                       </>
                     ) : (
                       "Last one. Should have nothing left."
@@ -285,15 +282,15 @@ export default function CountUpSheet({
           })}
         </ul>
 
-        <div className="shrink-0 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-dashed border-white/10 flex flex-col gap-2">
+        <div className="shrink-0 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-white/[0.08] flex flex-col gap-2">
           <button
             type="button"
             onClick={onDone}
             disabled={totals.state !== "balanced"}
-            className={`w-full min-h-12 rounded-xl border-2 text-sm font-black transition-all ${
+            className={`w-full min-h-[54px] rounded-full border-2 text-[17px] font-bold transition-all ${
               totals.state === "balanced"
-                ? "border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
-                : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]"
+                ? "border-[#7DFF62] bg-[#7DFF62] text-[#070909] hover:bg-[#95ff7e] active:translate-y-px"
+                : "border-white/10 bg-black/40 text-white/50"
             }`}
           >
             End game
@@ -302,7 +299,7 @@ export default function CountUpSheet({
             <button
               type="button"
               onClick={onSplit}
-              className="w-full min-h-11 rounded-xl border border-dashed border-white/15 bg-black/30 px-3 text-sm font-bold text-white/65 hover:text-white/80 hover:border-white/30 active:translate-y-px transition-colors"
+              className="w-full min-h-11 rounded-xl border border-white/20 bg-black/30 px-3 text-sm font-bold text-white/65 hover:text-white/80 hover:border-white/30 active:translate-y-px transition-colors"
             >
               Can&apos;t find it? Share out the {formatMoneyPence(Math.abs(totals.leftPence))}
             </button>

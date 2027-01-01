@@ -50,7 +50,7 @@ export default function FoodSplitSheet({
     <ToolSheet title="Split the food" onClose={onClose}>
       <label className="block text-sm font-bold text-white/75" htmlFor="food-bill">What did it all come to?</label>
       <div className="relative mt-1.5">
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-white/60">{symbolHere()}</span>
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-white/60">{symbolHere()}</span>
         <input
           id="food-bill"
           type="text"
@@ -60,7 +60,7 @@ export default function FoodSplitSheet({
           placeholder="0"
           aria-invalid={wrong}
           onChange={(e) => setText(e.target.value)}
-          className={`h-16 w-full rounded-2xl border bg-black/55 pl-11 pr-4 text-3xl font-black tabular-nums focus:outline-none focus:ring-1 ${
+          className={`h-16 w-full rounded-2xl border bg-black/55 pl-11 pr-4 text-3xl font-bold tabular-nums focus:outline-none focus:ring-1 ${
             wrong ? "border-red-500/70 text-red-400 focus:ring-red-500" : "border-white/10 focus:border-[#7DFF62] focus:ring-[#7DFF62]"
           }`}
         />
@@ -102,7 +102,7 @@ export default function FoodSplitSheet({
       <p role="status" className="mt-4 min-h-[3.25rem] text-center">
         {ready ? (
           <>
-            <span className="block text-2xl font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(low)} each</span>
+            <span className="block text-2xl font-bold tabular-nums text-[#7DFF62]">{formatMoneyPence(low)} each</span>
             <span className="text-sm text-white/70">
               {odd > 0 ? `The first ${odd === 1 ? "one pays" : `${odd} pay`} a penny more, so it comes out right.` : `Between ${eaters.length}.`}
             </span>

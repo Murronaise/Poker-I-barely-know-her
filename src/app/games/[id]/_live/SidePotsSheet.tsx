@@ -97,7 +97,7 @@ export default function SidePotsSheet({
         className={`${SHEET} max-h-[94%] md:max-h-full md:max-w-md`}
       >
         <div className="shrink-0 flex items-center gap-1.5 pl-3.5 pr-1 pt-1.5">
-          <h2 id="side-pots-title" className="mr-auto text-[17px] font-black tracking-tight">
+          <h2 id="side-pots-title" className="mr-auto text-[17px] font-bold">
             Side pots
           </h2>
           {started && (
@@ -152,7 +152,7 @@ export default function SidePotsSheet({
                       placeholder="0"
                       onChange={(e) => onDraftChange({ ...draft, bets: { ...draft.bets, [p.name]: e.target.value } })}
                       onFocus={(e) => e.target.select()}
-                      className={`h-11 w-full rounded-xl border bg-black/50 pl-6 pr-2.5 text-right text-base font-black tabular-nums focus:outline-none focus:ring-1 ${
+                      className={`h-11 w-full rounded-xl border bg-black/50 pl-6 pr-2.5 text-right text-base font-bold tabular-nums focus:outline-none focus:ring-1 ${
                         wrong
                           ? "border-red-500/70 text-red-400 focus:ring-red-500"
                           : "border-white/10 focus:border-[#7DFF62] focus:ring-[#7DFF62]"
@@ -176,10 +176,10 @@ export default function SidePotsSheet({
                     className="rounded-2xl border border-amber-300/25 bg-[linear-gradient(180deg,rgba(252,211,77,0.09),rgba(5,7,9,0.6))] p-3"
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-[15px] font-black">
+                      <h3 className="text-[15px] font-bold">
                         {i === 0 ? "Main pot" : split.pots.length === 2 ? "Side pot" : `Side pot ${i}`}
                       </h3>
-                      <span className="text-xl font-black tabular-nums text-amber-200">{formatMoneyPence(pot.pence)}</span>
+                      <span className="text-xl font-bold tabular-nums text-amber-200">{formatMoneyPence(pot.pence)}</span>
                     </div>
                     {only ? (
                       <p className="mt-1 text-[13px] text-white/75">{pot.players[0]} wins it. Nobody else is in for this much.</p>
@@ -229,7 +229,7 @@ export default function SidePotsSheet({
               {paid.each.map((e) => (
                 <li key={e.name} className="flex items-baseline justify-between gap-3 py-0.5">
                   <span className="truncate text-[15px] font-bold">{e.name}</span>
-                  <span className="text-lg font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(e.pence)}</span>
+                  <span className="text-lg font-bold tabular-nums text-[#7DFF62]">{formatMoneyPence(e.pence)}</span>
                 </li>
               ))}
             </ul>

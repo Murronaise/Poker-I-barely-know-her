@@ -20,7 +20,7 @@ export default function TournamentWinner({ results, children }: { results: Tourn
     <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-black pb-4">
       <Image src="/tournament/final.webp" alt="" width={1024} height={1024} priority className="pointer-events-none absolute left-1/2 top-0 w-[36rem] max-w-none -translate-x-1/2" />
       <div className="relative px-3 pt-5 text-center [text-shadow:0_2px_10px_#000]">
-        <h1 className="text-balance text-3xl font-black leading-tight tracking-tight">
+        <h1 className="text-balance text-3xl font-bold leading-tight">
           {alone ? `${top.name} wins it` : `${listNames(winners.map((w) => w.name))} share it`}
         </h1>
         <p className="mt-0.5 font-bold text-[#E8C98F]">

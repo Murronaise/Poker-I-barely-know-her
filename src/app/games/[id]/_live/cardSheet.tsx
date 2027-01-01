@@ -35,7 +35,7 @@ export function TrapNote({ trap, whose, className = "" }: { trap: OmahaTrap; who
       animate={{ opacity: 1, scale: 1 }}
       className={`rounded-xl border border-amber-400/45 bg-amber-400/10 px-3 py-2 text-sm leading-snug text-white/85 ${className}`}
     >
-      <b className="font-black text-amber-300">Looks like {HAND_WORDS[trap.category].plain}, but isn&apos;t.</b> It would use{" "}
+      <b className="font-bold text-amber-300">Looks like {HAND_WORDS[trap.category].plain}, but isn&apos;t.</b> It would use{" "}
       {OWN_CARDS_USED[trap.ownCards]} of {whose} own cards. In Omaha it&apos;s always exactly two.
     </motion.p>
   );
@@ -77,7 +77,7 @@ export function NextHandButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="h-[60px] w-full rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-black text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+      className="h-[60px] w-full rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-bold text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
     >
       Next hand
     </button>

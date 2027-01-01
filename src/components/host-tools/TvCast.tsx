@@ -84,7 +84,7 @@ export function TvCastSheet({ onClose }: { gameId: string; onClose: () => void }
         exit={reduceMotion ? undefined : { y: "105%" }}
         transition={{ duration: 0.32, ease: [0.22, 0.8, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className={`table-cloth table-rail [--rail-shadow:0_-10px_40px] ${styles.sheet}`}
+        className={`bg-[linear-gradient(#1b1f22,#0c0e10_120px)] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] ${styles.sheet}`}
       >
         <header className={styles.head}>
           <h2 id="tv-sheet-title">Put it on the TV</h2>

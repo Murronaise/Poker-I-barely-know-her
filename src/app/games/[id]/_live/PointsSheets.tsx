@@ -4,27 +4,21 @@
 // counting the chips at the end.
 
 import { useState } from "react";
-import { Layers, LogOut, Undo2, UserMinus, UserPlus, type LucideIcon } from "@/components/icons";
+import { Brass, UserPlus } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { chipCount } from "@/lib/points-night";
 import ToolSheet, { DO_IT } from "./ToolSheet";
 import type { KnownPlayer } from "./types";
 
 const FIELD =
-  "min-h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-lg font-bold tabular-nums text-white placeholder:text-white/40 focus:border-[#A9B4BD] focus:outline-none focus:ring-1 focus:ring-[#A9B4BD]";
+  "min-h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-lg font-bold tabular-nums text-white placeholder:text-white/40 focus:border-[#B98A45] focus:outline-none focus:ring-1 focus:ring-[#B98A45]";
 
-function Choice({ icon: Icon, title, words, onClick }: { icon: LucideIcon; title: string; words: string; onClick: () => void }) {
+function Choice({ icon, title, words, onClick }: { icon: string; title: string; words: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:border-[#A9B4BD]/60 active:bg-[#A9B4BD]/10"
-    >
-      <Icon size={22} className="shrink-0 text-[#C3CCD2]" aria-hidden />
-      <span>
-        <b className="block text-base font-bold">{title}</b>
-        <span className="block text-sm text-white/70">{words}</span>
-      </span>
+    <button type="button" onClick={onClick} className={ROW}>
+      <Brass name={icon} size={28} />
+      <RowWords title={title} detail={words} />
     </button>
   );
 }
@@ -55,20 +49,20 @@ export function PointsPlayerSheet({
 }) {
   return (
     <ToolSheet title={name} onClose={onClose}>
-      <div className="grid gap-2.5 pt-1">
+      <div>
         {out ? (
-          <Choice icon={Undo2} title="Not out after all" words="Puts them back as they were." onClick={onNotOut} />
+          <Choice icon="undo" title="Not out after all" words="Puts them back as they were." onClick={onNotOut} />
         ) : (
-          onOut && <Choice icon={LogOut} title="Out of chips" words="They've lost the lot." onClick={onOut} />
+          onOut && <Choice icon="leave" title="Out of chips" words="They've lost the lot." onClick={onOut} />
         )}
         <Choice
-          icon={Layers}
+          icon="again"
           title={out ? "Back in with a new stack" : "Another stack"}
           words={`${chipCount(stack)} more chips. It comes off their score at the end.`}
           onClick={onStack}
         />
-        {onStackBack && <Choice icon={Undo2} title="Take a stack back" words={`For a slip. ${chipCount(stack)} fewer chips on the table.`} onClick={onStackBack} />}
-        {onRemove && <Choice icon={UserMinus} title="Not playing after all" words="Takes them and their chips off the table." onClick={onRemove} />}
+        {onStackBack && <Choice icon="undo" title="Take a stack back" words={`For a slip. ${chipCount(stack)} fewer chips on the table.`} onClick={onStackBack} />}
+        {onRemove && <Choice icon="cross" title="Not playing after all" words="Takes them and their chips off the table." onClick={onRemove} />}
       </div>
     </ToolSheet>
   );
@@ -87,7 +81,7 @@ export function PointsAddSheet({ known, stack, onAdd, onClose }: { known: KnownP
               <button
                 type="button"
                 onClick={() => onAdd(k.name, false)}
-                className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-left font-bold hover:border-[#A9B4BD]/60"
+                className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-left font-bold hover:border-[#B98A45]/60"
               >
                 <PlayerAvatar name={k.name} avatarUrl={k.avatar_url} size={30} />
                 <span className="truncate">{k.name}</span>
@@ -141,7 +135,7 @@ export function PointsCountSheet({
           ready ? "border-[#7DFF62]/50 bg-[#7DFF62]/10" : gap < 0 ? "border-red-400/60 bg-red-500/10" : "border-white/15 bg-black/30"
         }`}
       >
-        <p className={`text-2xl font-black tabular-nums ${ready ? "text-[#7DFF62]" : gap < 0 ? "text-red-300" : ""}`}>
+        <p className={`text-2xl font-bold tabular-nums ${ready ? "text-[#7DFF62]" : gap < 0 ? "text-red-300" : ""}`}>
           {ready ? "All there" : gap < 0 ? `${chipCount(-gap)} too many` : `${chipCount(gap)} to find`}
         </p>
         <p className="text-sm text-white/75 tabular-nums">{chipCount(total)} chips on the table</p>
@@ -155,7 +149,7 @@ export function PointsCountSheet({
               <button
                 type="button"
                 onClick={() => setTyped({ ...typed, [p.name]: String(gap) })}
-                className="min-h-11 shrink-0 rounded-xl border border-[#A9B4BD]/50 px-3 text-sm font-bold text-[#DFE5E9]"
+                className="min-h-11 shrink-0 rounded-xl border border-[#B98A45]/50 px-3 text-sm font-bold text-[#DFE5E9]"
               >
                 The rest
               </button>
@@ -179,6 +173,16 @@ export function PointsCountSheet({
       >
         See who won
       </button>
+    </ToolSheet>
+  );
+}
+
+/** What's left over from the bar along the bottom. */
+export function PointsMoreSheet({ onPick, onClose }: { onPick: (what: "shot-clock" | "scan") => void; onClose: () => void }) {
+  return (
+    <ToolSheet title="More" onClose={onClose}>
+      <Choice icon="shotclock" title="Shot clock" words="For somebody who's taking too long." onClick={() => onPick("shot-clock")} />
+      <Choice icon="codes" title="Code to scan" words="So players can follow along on their phones." onClick={() => onPick("scan")} />
     </ToolSheet>
   );
 }

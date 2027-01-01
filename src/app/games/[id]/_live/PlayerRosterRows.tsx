@@ -32,7 +32,7 @@ export function GuestBadge() {
   return (
     <span
       title="One-night guest: counted in tonight's money, not in lifetime stats"
-      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-black text-cyan-300"
+      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-bold text-cyan-300"
     >
       Guest
     </span>
@@ -76,11 +76,11 @@ const SEAT_INSET: Record<RowStatus, string> = {
 
 /** A money box sunk into the felt, like a slot in a chip tray. */
 export const WELL =
-  "w-full bg-black/55 border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] font-bold text-right tabular-nums focus:outline-none focus:ring-1 transition-all";
+  "w-full bg-black/55 border border-white/10 font-bold text-right tabular-nums focus:outline-none focus:ring-1 transition-all";
 
 /** A rebuy preset drawn as a poker chip: dashed "edge spots" round a green face. */
 export const CHIP_BTN =
-  "inline-flex items-center justify-center gap-0.5 font-black tabular-nums rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#7DFF62] shadow-[0_2px_0_rgba(0,0,0,0.45)] hover:border-[#7DFF62]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
+  "inline-flex items-center justify-center gap-0.5 font-bold tabular-nums rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#7DFF62] hover:border-[#7DFF62]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
 
 type RowProps = {
   player: PlayerState;
@@ -123,7 +123,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             </div>
             {cashedOut && (
               <span
-                className={`text-xs font-black ${
+                className={`text-xs font-bold ${
                   status === "busted" ? "text-red-300" : "text-white/75"
                 }`}
               >
@@ -217,7 +217,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
       <td className="px-1.5 py-3.5 text-right">
         {cashedOut ? (
           <span
-            className={`text-lg font-black tabular-nums whitespace-nowrap ${
+            className={`text-lg font-bold tabular-nums whitespace-nowrap ${
               net >= 0 ? "text-[#7DFF62] drop-shadow-[0_0_8px_rgba(57,255,20,0.45)]" : "text-red-400"
             }`}
           >

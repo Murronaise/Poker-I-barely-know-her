@@ -50,7 +50,7 @@ function RequestRow({
     <button
       type="button"
       onClick={onSelect}
-      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgb(var(--cloth)/0.35),rgba(0,0,0,0.4)_65%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(232,201,143,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
+      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgb(var(--cloth)/0.35),rgba(0,0,0,0.4)_65%)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(232,201,143,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
     >
       <PlayerAvatar
         name={row.playerName}
@@ -67,7 +67,7 @@ function RequestRow({
           <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
-      <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/45 px-2 py-0.5 text-xs font-mono text-white/65 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+      <span className="shrink-0 rounded-full border border-white/[0.06] bg-[#15171A] px-2 py-0.5 text-xs font-mono text-white/65">
         {ago(row.createdAt)}
       </span>
     </button>
@@ -237,7 +237,7 @@ export default function ChipRequestsPanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(232,201,143,0.18),rgba(232,201,143,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
+        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(232,201,143,0.18),rgba(232,201,143,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
         <span className="flex items-center gap-2 text-sm">
           <span aria-hidden className="relative flex w-2 h-2 shrink-0">
@@ -247,7 +247,7 @@ export default function ChipRequestsPanel({
           <Coins size={14} />
           {requests.length === 1 ? "1 count to check" : `${requests.length} counts to check`}
         </span>
-        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-black shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-bold">
           Check
         </span>
       </button>
@@ -262,7 +262,7 @@ export default function ChipRequestsPanel({
                 {hostHasCounted && (
                   <p
                     role="status"
-                    className={`flex items-center justify-center gap-2 text-base font-black ${matches ? "text-[#7DFF62]" : "text-amber-300"}`}
+                    className={`flex items-center justify-center gap-2 text-base font-bold ${matches ? "text-[#7DFF62]" : "text-amber-300"}`}
                   >
                     {matches ? <CheckCircle2 size={18} aria-hidden="true" /> : <AlertTriangle size={18} aria-hidden="true" />}
                     {matches ? "You both got the same" : "Not the same yet"}
@@ -308,13 +308,13 @@ export default function ChipRequestsPanel({
                 <p className="min-w-0 flex-1 text-[15px] leading-snug text-white/75">
                   {claimedCounts ? (
                     <>
-                      <b className="font-black text-white">{selected.playerName}</b> says{" "}
-                      <b className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(selected.claimedTotalPence)}</b>
+                      <b className="font-bold text-white">{selected.playerName}</b> says{" "}
+                      <b className="font-bold tabular-nums text-[#7DFF62]">{formatMoneyPence(selected.claimedTotalPence)}</b>
                       <span className="block text-sm">{describeChipBreakdown(chipSet, claimedCounts)}</span>
                     </>
                   ) : claimedGiving && claimedReceiving ? (
                     <>
-                      <b className="font-black text-white">{selected.playerName}</b> has{" "}
+                      <b className="font-bold text-white">{selected.playerName}</b> has{" "}
                       <b className="text-white">{describeChipBreakdown(chipSet, claimedGiving)}</b> and wants{" "}
                       <b className="text-white">{describeChipBreakdown(chipSet, claimedReceiving)}</b>
                     </>
@@ -338,14 +338,14 @@ export default function ChipRequestsPanel({
 
               {selected.kind === "final_count" ? (
                 <>
-                  <h3 className="mt-1 text-base font-black">What do you make it?</h3>
+                  <h3 className="mt-1 text-base font-bold">What do you make it?</h3>
                   <ChipRows label="Your count" set={chipSet} counts={hostCounts} onChange={setHostCounts} />
                 </>
               ) : (
                 <>
-                  <h3 className="mt-1 text-base font-black">They hand over</h3>
+                  <h3 className="mt-1 text-base font-bold">They hand over</h3>
                   <ChipRows label="They hand over" set={chipSet} counts={hostGiving} onChange={setHostGiving} />
-                  <h3 className="mt-1 text-base font-black">They get back</h3>
+                  <h3 className="mt-1 text-base font-bold">They get back</h3>
                   <ChipRows label="They get back" set={chipSet} counts={hostReceiving} onChange={setHostReceiving} />
                 </>
               )}

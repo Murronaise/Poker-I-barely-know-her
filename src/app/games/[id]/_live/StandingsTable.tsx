@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Crown } from "@/components/icons";
+import PlayerAvatar from "@/components/PlayerAvatar";
 import AchievementBurst from "@/components/AchievementBurst";
 import { formatMoney } from "@/lib/money";
 import { DRUMROLL_S, revealSchedule } from "@/lib/standings-reveal";
@@ -20,86 +20,44 @@ import { GuestBadge } from "./PlayerRosterRows";
 
 export type RankedPlayer = PlayerState & { net: number };
 
-// Phones get two columns (name and result, with buy-in and cash-out underneath
-// the name) so nobody has to scroll sideways to see how they did.
-const COLUMNS = "grid grid-cols-[1fr_auto] sm:grid-cols-4 gap-4 px-5";
-const ROW = `${COLUMNS} py-3 items-center hover:bg-white/[0.04] transition-colors`;
-/** A dark plate under each player, so red and green read the same on every cloth. */
-const PLATE = "rounded-xl bg-[#070909]/76 ring-1 ring-inset ring-white/[0.08]";
-
-// Look: the last hand laid on the felt. Each seat carries a stripe down its
-// left edge — gold for the night's top spot, green for anyone up, red for
-// anyone down — so the table reads at a glance.
-function rowClass(p: RankedPlayer, first: boolean) {
-  const stripe = first && p.net > 0
-    ? "before:bg-yellow-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
-    : p.net > 0
-      ? "before:bg-[#7DFF62]/70"
-      : p.net < 0
-        ? "before:bg-red-400/60"
-        : "before:bg-white/20";
-  return `relative ${ROW} before:absolute before:left-0 before:inset-y-2 before:w-[3px] before:rounded-r-full ${stripe}${
-    first && p.net > 0 ? " bg-[linear-gradient(90deg,rgba(232,201,143,0.07),transparent_60%)]" : ""
-  }`;
-}
+const ROW = "flex min-h-[62px] items-center gap-3 border-b border-white/[0.08] py-2";
 
 function RowCells({
   player: p,
-  first,
+  place,
   revealAt,
   winner,
 }: {
   player: RankedPlayer;
-  first: boolean;
+  place: number;
   /** Set while the reveal is running: when this row lands, in seconds. */
   revealAt?: number;
-  winner?: boolean;
+  winner: boolean;
 }) {
-  // Crown is always in the DOM so the column width doesn't jump when the
-  // leader changes between players.
-  const crown = (
-    <Crown size={14} className={`shrink-0 ${first ? "text-yellow-400" : "invisible"}`} />
-  );
   const money = formatMoney(p.net, { signed: true });
+  const landing = winner && revealAt !== undefined;
   return (
     <>
-      <div className="min-w-0">
-        <div className="font-bold flex items-center gap-2">
-          {winner && revealAt !== undefined ? (
-            <motion.span
-              className="flex shrink-0"
-              initial={{ scale: 0, rotate: -60, y: -14 }}
-              animate={{ scale: 1, rotate: 0, y: 0 }}
-              transition={{ delay: revealAt + 0.15, type: "spring", stiffness: 380, damping: 12 }}
-            >
-              {crown}
-            </motion.span>
-          ) : (
-            crown
+      <span className="w-5 shrink-0 text-center text-[15px] font-semibold tabular-nums text-[#C9C4B8]">{place}</span>
+      <span className={`shrink-0 rounded-full ${winner ? "shadow-[0_0_0_2px_#E8C98F]" : ""}`}>
+        <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={42} festiveHat="none" />
+      </span>
+      <div className="min-w-0 flex-1">
+        {/* The badge flows with the name, so a long name can't push it into the amount on a small phone. */}
+        <p className="text-[17px] font-bold leading-tight [overflow-wrap:anywhere]">
+          {p.name}
+          {p.guest && (
+            <span className="ml-2 inline-block align-middle">
+              <GuestBadge />
+            </span>
           )}
-          {/* The badge flows with the name, so a long name can't push it
-              into the amount on a small phone. */}
-          <span className="min-w-0 [overflow-wrap:anywhere]">
-            {p.name}
-            {p.guest && (
-              <span className="ml-2 inline-block align-middle">
-                <GuestBadge />
-              </span>
-            )}
-          </span>
-        </div>
-        <div className="sm:hidden pl-[22px] text-xs text-white/60">
-          {formatMoney(p.buyIn)} in · {formatMoney(p.cashOut || 0)} out
-        </div>
+        </p>
+        <p className="text-[14px] tabular-nums text-[#C9C4B8]">
+          {formatMoney(p.buyIn, { short: true })} in, {formatMoney(p.cashOut || 0, { short: true })} out
+        </p>
       </div>
-      <div className="hidden sm:block text-right text-white/70 text-base">{formatMoney(p.buyIn)}</div>
-      <div className="hidden sm:block text-right text-white/70 text-base">
-        {formatMoney(p.cashOut || 0)}
-      </div>
-      <div
-        className={`text-right font-black text-xl whitespace-nowrap ${p.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}
-      >
-        {winner && revealAt !== undefined ? (
+      <div className={`whitespace-nowrap text-right text-[19px] font-bold tabular-nums ${p.net > 0 ? "text-[#7DFF62]" : p.net < 0 ? "text-[#FF6F61]" : "text-white"}`}>
+        {landing ? (
           <motion.span
             className="inline-block origin-right"
             initial={{ scale: 0.5 }}
@@ -122,7 +80,7 @@ function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 flex items-center gap-3 px-5"
+      className="pointer-events-none absolute inset-0 flex items-center gap-3 pl-8"
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
       transition={{ delay: revealAt, duration: 0.15 }}
@@ -130,7 +88,7 @@ function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean
       {drumroll ? (
         // The held breath: the top slot heats up and rattles.
         <motion.div
-          className="h-8 flex-1 flex items-center px-4 rounded-lg border border-yellow-400/40 bg-yellow-400/10 text-xs font-black text-yellow-400"
+          className="h-8 flex-1 flex items-center px-4 rounded-lg border border-yellow-400/40 bg-yellow-400/10 text-xs font-bold text-yellow-400"
           initial={{ opacity: 0.25, boxShadow: "inset 0 0 0px rgba(232,201,143,0)" }}
           animate={{
             opacity: 1,
@@ -192,64 +150,44 @@ export default function StandingsTable({
       {burstTop !== null && (
         <AchievementBurst originTop={burstTop} amount={0.6} onDone={() => setBurstTop(null)} />
       )}
-      <div
-        className="relative isolate overflow-hidden rounded-[1.5rem] border-[5px] table-rail table-cloth p-2"
-        onClick={revealing ? onRevealDone : undefined}
-        data-revealing={revealing || undefined}
-      >
-        {/* Stitched seam just inside the rail */}
-        <div
-          aria-hidden
-          className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
-        />
-        <div className="overflow-x-auto">
-          <div className="sm:min-w-[560px]">
-            <div className={`${COLUMNS} py-2.5 mb-1 rounded-xl border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] text-xs font-bold text-white/70`}>
-              <div>Player</div>
-              <div className="hidden sm:block text-right">Buy-in</div>
-              <div className="hidden sm:block text-right">Cash-out</div>
-              <div className="text-right text-[#7DFF62]/90">Profit</div>
+      <div className="relative isolate overflow-hidden" onClick={revealing ? onRevealDone : undefined} data-revealing={revealing || undefined}>
+        {ranked.map((p, i) => {
+          const winner = i < winners;
+          // Level to the penny is the same place.
+          const place = ranked.findIndex((q) => Math.round(q.net * 100) === Math.round(p.net * 100)) + 1;
+          if (!revealing) {
+            return (
+              <div key={p.name} className={ROW}>
+                <RowCells player={p} place={place} winner={winner && p.net > 0} />
+              </div>
+            );
+          }
+          const at = delays[i];
+          return (
+            <div key={p.name} ref={i === 0 ? topRowRef : undefined} className="relative">
+              {winner && (
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#E8C98F]/20 via-[#7DFF62]/15 to-transparent"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 1, 0.7, 0] }}
+                  transition={{ delay: at, duration: 1.4, times: [0, 0.12, 0.6, 1] }}
+                />
+              )}
+              {/* Rows drop in from just above (never below or wider, so
+                  the page doesn't flash a scrollbar). */}
+              <motion.div
+                className={ROW}
+                initial={{ opacity: 0, y: -10, scale: winner ? 0.85 : 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: at, type: "spring", stiffness: 420, damping: 30 }}
+              >
+                <RowCells player={p} place={place} revealAt={at} winner={winner} />
+              </motion.div>
+              <HiddenRow revealAt={at} drumroll={winner && i === 0} />
             </div>
-            <div className="grid gap-1.5">
-              {ranked.map((p, i) => {
-                if (!revealing) {
-                  return (
-                    <div key={p.name} className={`${PLATE} ${rowClass(p, i < winners)}`}>
-                      <RowCells player={p} first={i < winners} />
-                    </div>
-                  );
-                }
-                const at = delays[i];
-                const winner = i < winners;
-                return (
-                  <div key={p.name} ref={i === 0 ? topRowRef : undefined} className={`relative ${PLATE}`}>
-                    {winner && (
-                      <motion.span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-r from-yellow-400/20 via-[#7DFF62]/15 to-transparent"
-                        style={{ boxShadow: "inset 0 0 26px rgba(232,201,143,0.55)" }}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: [0, 1, 0.7, 0] }}
-                        transition={{ delay: at, duration: 1.4, times: [0, 0.12, 0.6, 1] }}
-                      />
-                    )}
-                    {/* Rows drop in from just above (never below or wider, so
-                        the scroll container doesn't flash a scrollbar). */}
-                    <motion.div
-                      className={`rounded-[inherit] ${rowClass(p, winner)}`}
-                      initial={{ opacity: 0, y: -10, scale: winner ? 0.85 : 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: at, type: "spring", stiffness: 420, damping: 30 }}
-                    >
-                      <RowCells player={p} first={winner} revealAt={at} winner={winner} />
-                    </motion.div>
-                    <HiddenRow revealAt={at} drumroll={winner && i === 0} />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </>
   );

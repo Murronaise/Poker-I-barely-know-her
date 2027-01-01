@@ -138,7 +138,7 @@ export default function ChipMismatchSheet({
       <p className="mt-3 text-sm text-white/70">
         {split === byWinnings ? "The biggest win takes the biggest share." : over ? "The same for everyone who still has chips." : "The same for each player."}
       </p>
-      <ul className="mt-2 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-black/40 px-3">
+      <ul className="mt-2 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.06] bg-[#15171A] px-3">
         {players.map((p, i) => {
           const before = cashOuts[i] - buyIns[i];
           const after = split.amountsPence[i] - buyIns[i];
@@ -154,7 +154,7 @@ export default function ChipMismatchSheet({
                     <span className="sr-only">, now </span>
                   </>
                 )}
-                <span className={`text-[15px] font-black ${after > 0 ? "text-[#7DFF62]" : after < 0 ? "text-red-400" : "text-white/75"}`}>
+                <span className={`text-[15px] font-bold ${after > 0 ? "text-[#7DFF62]" : after < 0 ? "text-red-400" : "text-white/75"}`}>
                   {formatMoney(after / 100, { signed: true })}
                 </span>
               </span>

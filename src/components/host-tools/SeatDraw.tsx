@@ -37,7 +37,7 @@ function seatPosition(i: number, n: number): { left: string; top: string } {
 function DealerButton({ size = 36 }: { size?: number }) {
   return (
     <span
-      className="inline-flex items-center justify-center rounded-full bg-white text-black font-black border-[3px] border-black/70 shadow-[0_0_24px_rgba(255,255,255,0.6)]"
+      className="inline-flex items-center justify-center rounded-full bg-white text-black font-bold border-[3px] border-black/70 shadow-[0_0_24px_rgba(255,255,255,0.6)]"
       style={{ width: size, height: size, fontSize: size * 0.5 }}
       aria-label="Dealer"
     >
@@ -110,7 +110,7 @@ export function SeatDrawReveal({
           <div>
             <h2
               id="seat-draw-title"
-              className="text-3xl max-[359px]:text-2xl md:text-5xl xl:text-6xl font-black tracking-tight leading-none"
+              className="text-3xl max-[359px]:text-2xl md:text-5xl xl:text-6xl font-bold leading-none"
             >
               Take your seats
             </h2>
@@ -142,7 +142,7 @@ export function SeatDrawReveal({
               transition={{ delay: dealerDelay, duration: 0.5 }}
               className="text-center"
             >
-              <p className="text-2xl xl:text-5xl font-black leading-tight tracking-tight text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.7)]">
+              <p className="text-2xl xl:text-5xl font-bold leading-tight text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.7)]">
                 {dealer}
               </p>
               <p className="text-sm xl:text-xl font-bold text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">deals first</p>
@@ -171,7 +171,7 @@ export function SeatDrawReveal({
                       isDealer ? "border-white shadow-[0_0_30px_rgba(255,255,255,0.5)]" : "border-[#7DFF62]/50"
                     }`}
                   />
-                  <span className="absolute -bottom-2 -left-3 w-9 h-9 rounded-full bg-[#070909] border-2 border-[#7DFF62] text-[#7DFF62] font-black text-lg flex items-center justify-center tabular-nums">
+                  <span className="absolute -bottom-2 -left-3 w-9 h-9 rounded-full bg-[#070909] border-2 border-[#7DFF62] text-[#7DFF62] font-bold text-lg flex items-center justify-center tabular-nums">
                     {i + 1}
                   </span>
                   {isDealer && (
@@ -185,7 +185,7 @@ export function SeatDrawReveal({
                     </motion.span>
                   )}
                 </div>
-                <span className="relative z-10 px-3 py-1 rounded-lg bg-black/75 border border-white/10 text-xl xl:text-2xl font-black whitespace-nowrap max-w-[140px] md:max-w-[220px] truncate">
+                <span className="relative z-10 px-3 py-1 rounded-lg bg-black/75 border border-white/10 text-xl xl:text-2xl font-bold whitespace-nowrap max-w-[140px] md:max-w-[220px] truncate">
                   {name}
                 </span>
               </motion.li>
@@ -203,7 +203,7 @@ export function SeatDrawReveal({
           <h3 className="text-sm md:text-lg font-bold text-white/75 mb-1.5">Who deals when</h3>
           <ol className="flex flex-wrap gap-x-2 gap-y-2 items-center">
             {order.map((name, i) => (
-              <li key={name} className="flex items-center gap-2 text-base md:text-2xl font-black">
+              <li key={name} className="flex items-center gap-2 text-base md:text-2xl font-bold">
                 <span className={i === 0 ? "text-white" : "text-white/70"}>
                   <span className="text-[#7DFF62]/70 tabular-nums mr-1">{i + 1}.</span>
                   {name}
@@ -229,7 +229,7 @@ export function SeatDrawReveal({
             </button>
             <button
               onClick={onClose}
-              className="min-h-12 px-8 rounded-xl bg-[#7DFF62]/15 border border-[#7DFF62]/50 text-[#7DFF62] font-black hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
+              className="min-h-12 px-8 rounded-xl bg-[#7DFF62]/15 border border-[#7DFF62]/50 text-[#7DFF62] font-bold hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
             >
               Done
             </button>
@@ -246,7 +246,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
   return (
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
       <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-        <h2 className="text-lg md:text-xl font-black tracking-tight text-white/70 flex items-center gap-2">
+        <h2 className="text-lg md:text-xl font-bold text-white/70 flex items-center gap-2">
           <Armchair size={16} className="text-[#7DFF62]/80" /> Seats
         </h2>
         <span className="text-sm font-bold text-white/70">
@@ -256,7 +256,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
       <ol className="grid grid-cols-2 gap-1 p-2">
         {draw.seats.map((name, i) => (
           <li key={name} className="flex items-center gap-2 px-2 py-1.5 rounded-lg min-w-0">
-            <span className="w-6 h-6 rounded-full border border-[#7DFF62]/60 text-[#7DFF62] text-xs font-black flex items-center justify-center tabular-nums shrink-0">
+            <span className="w-6 h-6 rounded-full border border-[#7DFF62]/60 text-[#7DFF62] text-xs font-bold flex items-center justify-center tabular-nums shrink-0">
               {i + 1}
             </span>
             <PlayerAvatar

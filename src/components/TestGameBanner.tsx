@@ -8,7 +8,7 @@ import { FlaskConical } from "@/components/icons";
  * won't be saved. Fixed-position and click-through, so it never shifts or
  * blocks the live layout.
  */
-export default function TestGameBanner({ ended = false }: { ended?: boolean }) {
+export default function TestGameBanner({ ended = false, named = false }: { ended?: boolean; /** The page says so itself on a phone, so there only the frame shows. */ named?: boolean }) {
   return (
     <>
       <div
@@ -17,7 +17,7 @@ export default function TestGameBanner({ ended = false }: { ended?: boolean }) {
       />
       <div
         role="status"
-        className="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-4 z-[61] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400 text-black shadow-[0_0_24px_rgba(251,191,36,0.5)] whitespace-nowrap"
+        className={`${named ? "hidden md:inline-flex" : "inline-flex"} pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-4 z-[61] items-center gap-2 px-4 py-2 rounded-full bg-amber-400 text-black shadow-[0_0_24px_rgba(251,191,36,0.5)] whitespace-nowrap`}
       >
         <FlaskConical size={16} strokeWidth={2.5} />
         <span className="text-sm font-black">

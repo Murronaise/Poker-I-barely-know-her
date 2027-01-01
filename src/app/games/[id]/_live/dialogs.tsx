@@ -36,14 +36,8 @@ function LiveGameDialog({
         initial={{ scale: 0.95 }}
         animate={{ scale: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="isolate table-cloth [--dim:0.5] border-[5px] table-rail rounded-[1.75rem] max-w-sm w-full p-6 md:p-7 relative max-h-full overflow-y-auto"
+        className="isolate bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-[20px] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] max-w-sm w-full p-6 md:p-7 relative max-h-full overflow-y-auto"
       >
-        {/* Look: the same dark padded rail round a felt face as the rest of
-            the live table, with a stitched seam just inside the rail. */}
-        <div
-          aria-hidden
-          className="absolute inset-1.5 rounded-[1.3rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
-        />
         <button
           type="button"
           onClick={onClose}
@@ -61,7 +55,7 @@ function LiveGameDialog({
 
 const fieldLabel = "block text-sm font-bold text-white/75 mb-1.5";
 const fieldInput =
-  "w-full bg-black/55 border border-white/10 rounded-xl px-3 py-2.5 font-bold shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:ring-1 transition-all";
+  "w-full bg-black/55 border border-white/10 rounded-xl px-3 py-2.5 font-bold focus:outline-none focus:ring-1 transition-all";
 /** Tactile primary button: lit face, bottom shadow that presses in. */
 const pressable =
   "shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] active:translate-y-px transition-all";
@@ -97,13 +91,13 @@ export function AdvanceLevelDialog({
 }) {
   return (
     <LiveGameDialog titleId="config-dialog-title" onClose={onClose}>
-      <h2 id="config-dialog-title" className="text-2xl font-black tracking-tight mb-1 pr-10">Put the blinds up</h2>
+      <h2 id="config-dialog-title" className="text-2xl font-bold mb-1 pr-10">Put the blinds up</h2>
       <p className="text-white/70 mb-3 text-[15px] leading-snug">
         {fromSchedule
           ? "This is the next level on your schedule. It carries on from here."
           : "Double what they are now, unless you change it."}
       </p>
-      <div className="mb-5 rounded-lg border border-white/[0.07] bg-black/45 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2 flex items-center justify-between gap-2 text-sm font-bold">
+      <div className="mb-5 rounded-lg border border-white/[0.06] bg-[#15171A] px-3 py-2 flex items-center justify-between gap-2 text-sm font-bold">
         <span className="text-white/65">Now, level {blindLevel}</span>
         <span className="font-mono tabular-nums text-white/75">
           {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
@@ -154,7 +148,7 @@ export function AdvanceLevelDialog({
 
       <button
         onClick={onApply}
-        className={`mt-6 w-full min-h-12 py-3 rounded-xl border-2 border-cyan-400/50 bg-[linear-gradient(180deg,rgba(232,201,143,0.2),rgba(232,201,143,0.06))] text-cyan-300 font-black text-base hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] ${pressable}`}
+        className={`mt-6 w-full min-h-12 py-3 rounded-xl border-[#7DFF62] bg-[#7DFF62] text-[#070909] font-bold text-base hover:bg-[#95ff7e] ${pressable}`}
       >
         Start level {blindLevel + 1}
       </button>
@@ -196,7 +190,7 @@ export function AddPlayerDialog({
           onSubmit();
         }}
       >
-        <h2 id="add-player-dialog-title" className="text-2xl font-black tracking-tight mb-1 pr-10">
+        <h2 id="add-player-dialog-title" className="text-2xl font-bold mb-1 pr-10">
           {guest ? "Add a guest" : "Add a player"}
         </h2>
         <p className="text-white/70 mb-4 text-[15px] leading-snug">
@@ -209,7 +203,7 @@ export function AddPlayerDialog({
           <div
             role="group"
             aria-label="Who are you adding?"
-            className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-black/50 border border-white/[0.08] p-1 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]"
+            className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-[#15171A] border border-white/[0.06] p-1"
           >
             {[
               { value: false, label: "Regular" },
@@ -220,11 +214,11 @@ export function AddPlayerDialog({
                 key={o.label}
                 onClick={() => onGuest(o.value)}
                 aria-pressed={guest === o.value}
-                className={`min-h-11 rounded-lg px-2 text-[15px] font-black transition-colors ${
+                className={`min-h-11 rounded-lg px-2 text-[15px] font-bold transition-colors ${
                   guest === o.value
                     ? o.value
-                      ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
-                      : "bg-[#7DFF62]/15 text-[#7DFF62] border border-[#7DFF62]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
+                      ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/50"
+                      : "bg-[#7DFF62]/15 text-[#7DFF62] border border-[#7DFF62]/50"
                     : "text-white/60 hover:text-white/80 border border-transparent"
                 }`}
               >
@@ -250,7 +244,7 @@ export function AddPlayerDialog({
                       className={`inline-flex items-center min-h-11 gap-2 pl-1.5 pr-3 rounded-full border text-[15px] font-bold transition-colors ${
                         picked
                           ? "bg-[#7DFF62]/15 border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.25)]"
-                          : "bg-black/40 border-white/10 text-white/70 hover:border-white/25 hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_0_rgba(0,0,0,0.45)]"
+                          : "bg-black/40 border-white/10 text-white/70 hover:border-white/25 hover:text-white"
                       }`}
                     >
                       <PlayerAvatar
@@ -307,10 +301,10 @@ export function AddPlayerDialog({
 
         <button
           type="submit"
-          className={`mt-6 w-full min-h-12 py-3 rounded-xl border-2 font-black text-base ${pressable} ${
+          className={`mt-6 w-full min-h-[54px] py-3 rounded-full border-2 font-bold text-base ${pressable} ${
             guest
-              ? "border-cyan-400/50 bg-[linear-gradient(180deg,rgba(232,201,143,0.2),rgba(232,201,143,0.06))] text-cyan-300 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)]"
-              : "border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]"
+              ? "border-[#7DFF62] bg-[#7DFF62] text-[#070909] hover:bg-[#95ff7e]"
+              : "border-[#7DFF62] bg-[#7DFF62] text-[#070909] hover:bg-[#95ff7e]"
           }`}
         >
           {guest ? "Add the guest" : "Add to the table"}
@@ -352,10 +346,10 @@ export function EndGameConfirmDialog({
     .filter((e) => Math.abs(e.net) >= 0.005);
   return (
     <LiveGameDialog titleId="end-game-confirm-title" onClose={onClose}>
-      <div className="w-11 h-11 rounded-full bg-[#7DFF62]/10 border-2 border-[#7DFF62]/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] flex items-center justify-center mb-4">
+      <div className="w-11 h-11 rounded-full bg-[#7DFF62]/10 border-2 border-[#7DFF62]/40 flex items-center justify-center mb-4">
         <CheckCircle size={20} className="text-[#7DFF62]" />
       </div>
-      <h2 id="end-game-confirm-title" className="text-2xl font-black tracking-tight mb-1.5 pr-8">
+      <h2 id="end-game-confirm-title" className="text-2xl font-bold mb-1.5 pr-8">
         End the game?
       </h2>
       <p className="text-white/70 text-[15px] leading-snug mb-4">
@@ -364,10 +358,10 @@ export function EndGameConfirmDialog({
       {ends.length === 2 && (
         <div className="grid grid-cols-2 gap-2 mb-2">
           {ends.map((e) => (
-            <div key={e.one} className="min-w-0 rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2">
+            <div key={e.one} className="min-w-0 rounded-xl bg-[#15171A] border border-white/[0.06] px-3 py-2">
               <p className="text-xs font-bold text-white/60">{e.names.length > 1 ? e.many : e.one}</p>
-              <p className="truncate text-base font-black">{e.names.length > 1 ? `${e.names.length} players` : e.names[0]}</p>
-              <p className={`text-base font-black tabular-nums ${e.net > 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
+              <p className="truncate text-base font-bold">{e.names.length > 1 ? `${e.names.length} players` : e.names[0]}</p>
+              <p className={`text-base font-bold tabular-nums ${e.net > 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                 {formatMoney(e.net, { signed: true })}
                 {e.names.length > 1 && <span className="text-xs font-bold text-white/60"> each</span>}
               </p>
@@ -375,12 +369,11 @@ export function EndGameConfirmDialog({
           ))}
         </div>
       )}
-      <div className="rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2.5 mb-6 flex items-center justify-between gap-2">
+      <div className="rounded-xl bg-[#15171A] border border-white/[0.06] px-3 py-2.5 mb-6 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white/70">
-          <span aria-hidden className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#7DFF62]/70 bg-[#7DFF62]/20" />
           {playerCount} {playerCount === 1 ? "player" : "players"}, pot
         </span>
-        <span className="text-lg font-black tabular-nums text-[#7DFF62] drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
+        <span className="text-lg font-bold tabular-nums text-[#7DFF62] drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
           {formatMoney(pot)}
         </span>
       </div>
@@ -388,14 +381,14 @@ export function EndGameConfirmDialog({
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 min-h-12 rounded-xl border border-white/10 bg-black/40 text-white/65 font-bold text-[15px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:text-white hover:border-white/25 active:translate-y-px transition-colors"
+          className="flex-1 min-h-[54px] rounded-full border border-white/10 bg-black/40 text-white/65 font-bold text-[15px] hover:text-white hover:border-white/25 active:translate-y-px transition-colors"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className={`flex-1 min-h-12 rounded-xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] font-black text-[15px] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] ${pressable}`}
+          className={`flex-1 min-h-[54px] rounded-full border-[#7DFF62] bg-[#7DFF62] text-[#070909] font-bold text-[15px] hover:bg-[#95ff7e] ${pressable}`}
         >
           End game
         </button>
@@ -408,17 +401,17 @@ export function EndGameConfirmDialog({
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <LiveGameDialog titleId="help-dialog-title" onClose={onClose}>
-      <h2 id="help-dialog-title" className="text-2xl font-black tracking-tight mb-4 flex items-center gap-3 pr-10">
+      <h2 id="help-dialog-title" className="text-2xl font-bold mb-4 flex items-center gap-3 pr-10">
         <Keyboard size={20} className="text-[#7DFF62]" /> Shortcuts
       </h2>
       <ul className="space-y-2 text-sm">
         {SHORTCUTS.map(([key, label]) => (
           <li
             key={key}
-            className="flex items-center justify-between gap-4 rounded-lg border border-white/[0.07] bg-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.55)] pl-3 pr-2 py-2"
+            className="flex items-center justify-between gap-4 rounded-lg border border-white/[0.06] bg-[#15171A] pl-3 pr-2 py-2"
           >
             <span className="text-white/70">{label}</span>
-            <kbd className="min-w-9 text-center font-mono text-sm font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#14100c] border border-white/15 text-[#7DFF62] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)]">
+            <kbd className="min-w-9 text-center font-mono text-sm font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#14100c] border border-white/15 text-[#7DFF62] uppercase">
               {key}
             </kbd>
           </li>

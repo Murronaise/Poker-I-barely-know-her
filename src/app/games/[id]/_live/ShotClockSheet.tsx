@@ -111,7 +111,7 @@ export default function ShotClockSheet({ onClose }: { onClose: () => void }) {
           />
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-          <span className="text-[5.5rem] font-black leading-none tabular-nums tracking-tight" style={{ color: out || close ? colour : "#FBF2E0" }}>
+          <span className="text-[5.5rem] font-bold leading-none tabular-nums" style={{ color: out || close ? colour : "#FBF2E0" }}>
             {shown}
           </span>
           <span aria-live="polite" className={`mt-1 text-sm font-bold ${out ? "text-red-300" : "text-white/70"}`}>{words}</span>

@@ -50,11 +50,8 @@ export default function EventCorrectionSheet({
   };
 
   const btn =
-    "w-full min-h-12 px-4 rounded-xl border font-bold text-[15px] inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.5)] active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none";
+    "w-full min-h-12 px-4 rounded-xl border font-bold text-[15px] inline-flex items-center justify-center gap-2 active:translate-y-px transition-[background-color,border-color,transform] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none";
 
-  // Look: a small felt-and-rail sheet — the same dark padded rail round a
-  // felt face as the event log it was opened from, the event itself read
-  // out of a sunk well with a stripe for its state, and tactile buttons.
   const stateStripe =
     state === "removed" ? "before:bg-red-400/80" : state === "active" ? "before:bg-white/20" : "before:bg-yellow-400/80";
 
@@ -75,9 +72,8 @@ export default function EventCorrectionSheet({
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-sm isolate table-cloth [--dim:0.5] border-[5px] border-b-0 md:border-b-[5px] table-rail rounded-t-[1.75rem] md:rounded-[1.75rem] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] [--rail-shadow:0_-10px_50px] relative"
+        className="w-full md:max-w-sm isolate bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative"
       >
-        <div aria-hidden className="md:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-white/15" />
         <button
           type="button"
           onClick={onClose}
@@ -86,13 +82,13 @@ export default function EventCorrectionSheet({
         >
           <X size={20} />
         </button>
-        <p className="inline-flex items-center text-2xl font-black tracking-tight">
+        <p className="inline-flex items-center text-2xl font-bold">
           Put it right
         </p>
         <div
-          className={`mt-3 mr-10 relative overflow-hidden rounded-xl border border-white/[0.08] bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] pl-4 pr-3 py-2.5 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${stateStripe}`}
+          className={`mt-3 mr-10 relative overflow-hidden rounded-xl border border-white/[0.06] bg-[#15171A] pl-4 pr-3 py-2.5 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${stateStripe}`}
         >
-          <h2 id="event-fix-title" className="text-base font-black leading-snug">
+          <h2 id="event-fix-title" className="text-base font-bold leading-snug">
             {event.label}
           </h2>
           {state !== "active" && (
@@ -103,11 +99,11 @@ export default function EventCorrectionSheet({
         </div>
 
         {actions.length === 0 ? (
-          <p className="mt-4 pt-3 border-t border-dashed border-white/10 text-sm text-white/60 leading-relaxed">
+          <p className="mt-4 pt-3 border-t border-white/[0.08] text-sm text-white/60 leading-relaxed">
             {noActionsReason(event)}
           </p>
         ) : (
-          <div className="mt-4 pt-3 border-t border-dashed border-white/10 flex flex-col gap-2">
+          <div className="mt-4 pt-3 border-t border-white/[0.08] flex flex-col gap-2">
             {blocked && (
               <p className="relative overflow-hidden rounded-xl border border-yellow-400/30 bg-yellow-400/10 pl-4 pr-3 py-2.5 text-sm text-yellow-200 leading-relaxed before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-yellow-400">
                 {blocked}
@@ -151,12 +147,12 @@ export default function EventCorrectionSheet({
                       aria-label="Correct amount"
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      className="w-full min-h-12 bg-black/55 border border-white/10 rounded-xl pl-7 pr-3 font-bold text-base text-[#7DFF62] text-right tabular-nums shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62]"
+                      className="w-full min-h-12 bg-black/55 border border-white/10 rounded-xl pl-7 pr-3 font-bold text-base text-[#7DFF62] text-right tabular-nums focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="min-h-12 px-5 rounded-xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
+                    className="min-h-12 px-5 rounded-xl border-[#7DFF62] bg-[#7DFF62] text-[#070909] font-bold text-sm hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
                   >
                     Save
                   </button>

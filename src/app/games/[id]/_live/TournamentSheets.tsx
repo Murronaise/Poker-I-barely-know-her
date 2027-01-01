@@ -6,14 +6,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Handshake, Undo2, UserPlus, X } from "@/components/icons";
+import { Brass, Check, X } from "@/components/icons";
+import { ROW } from "@/components/vault/Row";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { chipWords, cupMoney, ordinal } from "@/lib/tournament";
 import type { KnownPlayer, PlayerState } from "./types";
 
-export const GOLD =
-  "rounded-2xl bg-[linear-gradient(#f3d184,#c9973a)] font-black text-[#1d1503] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_3px_0_rgba(0,0,0,0.55)] active:translate-y-px disabled:opacity-40";
-export const QUIET = "rounded-2xl border border-white/25 bg-white/[0.07] font-bold text-white active:translate-y-px disabled:opacity-40";
+export const GO =
+  "rounded-full bg-[#7DFF62] font-bold text-[#070909] hover:bg-[#95ff7e] active:translate-y-px disabled:bg-[#22272b] disabled:text-white/60";
+export const QUIET = "rounded-full border-2 border-[#59636B] bg-[#0c0e10] font-bold text-white active:translate-y-px disabled:opacity-40";
 
 function Sheet({ title, words, art, onClose, children }: { title: string; words?: string; art?: string; onClose: () => void; children: ReactNode }) {
   const still = useReducedMotion();
@@ -36,16 +37,15 @@ function Sheet({ title, words, art, onClose, children }: { title: string; words?
     >
       {art && <Image src={art} alt="" width={522} height={616} className="pointer-events-none min-h-0 w-auto shrink max-md:max-h-[15rem] md:max-h-[13rem]" />}
       <motion.div
-        data-table-look="black"
         initial={still ? false : { y: 40 }}
         animate={{ y: 0 }}
         exit={still ? undefined : { y: 40 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="table-cloth table-rail max-h-[88%] w-full shrink-0 overflow-y-auto rounded-t-[1.6rem] border-[5px] border-b-0 px-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 md:max-w-md md:rounded-[1.6rem] md:border-b-[5px]"
+        className="bg-[linear-gradient(#1b1f22,#0c0e10_120px)] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] max-h-[88%] w-full shrink-0 overflow-y-auto rounded-t-[20px] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 md:max-w-md md:rounded-[20px]"
       >
         <div className="flex items-start gap-2">
-          <h2 id="tournament-sheet" className="flex-1 text-2xl font-black leading-tight tracking-tight">
+          <h2 id="tournament-sheet" className="flex-1 text-[21px] font-bold leading-tight">
             {title}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 -mt-1 flex h-11 w-11 items-center justify-center text-white/70">
@@ -100,18 +100,18 @@ export function KnockOutSheet({
               aria-pressed={on}
               onClick={() => toggle(p.name)}
               className={`flex min-h-[3.4rem] min-w-0 items-center gap-2 rounded-2xl px-2.5 text-left font-semibold ${
-                on ? "border-2 border-[#E8C98F] bg-[#4a390f]" : "border border-white/20 bg-[#070909]/85"
+                on ? "border-2 border-[#7DFF62] bg-[#0b2411]" : "border border-white/20 bg-[#15171A]"
               }`}
             >
               <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={36} />
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              {on && <Check size={17} strokeWidth={3.5} className="shrink-0 text-[#E8C98F]" aria-hidden />}
+              {on && <Check size={17} strokeWidth={3.5} className="shrink-0 text-[#7DFF62]" aria-hidden />}
             </button>
           );
         })}
       </div>
       {others.length > 1 && <p className="my-3 text-center text-[15px] font-bold text-[#E8C98F]">Two players shared it? Tap them both.</p>}
-      <button type="button" disabled={by.length === 0} onClick={() => onDone(by, false)} className={`${GOLD} min-h-[3.4rem] w-full px-3 text-base ${others.length > 1 ? "" : "mt-3"}`}>
+      <button type="button" disabled={by.length === 0} onClick={() => onDone(by, false)} className={`${GO} min-h-[3.4rem] w-full px-3 text-base ${others.length > 1 ? "" : "mt-3"}`}>
         {by.length === 0
           ? "Tap who did it"
           : wins
@@ -134,7 +134,6 @@ export function KnockOutSheet({
   );
 }
 
-const ROW = "flex min-h-[3.6rem] w-full items-center gap-3 rounded-2xl border border-white/15 bg-[#070909]/85 px-3.5 text-left disabled:opacity-45";
 
 export function TournamentMoreSheet({
   lastOut,
@@ -178,14 +177,14 @@ export function TournamentMoreSheet({
           {known.length > 0 && (
             <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto">
               {known.map((k) => (
-                <button key={k.name} type="button" aria-pressed={name === k.name} onClick={() => setName(k.name)} className={`min-h-11 rounded-full border px-4 text-[15px] font-semibold ${name === k.name ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/20 bg-[#070909]/85"}`}>
+                <button key={k.name} type="button" aria-pressed={name === k.name} onClick={() => setName(k.name)} className={`min-h-11 rounded-full border px-4 text-[15px] font-semibold ${name === k.name ? "border-[#7DFF62] bg-[#0b2411]" : "border-white/20 bg-[#15171A]"}`}>
                   {k.name}
                 </button>
               ))}
             </div>
           )}
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Or type a name" aria-label="Player's name" className="min-h-12 rounded-2xl border border-white/20 bg-[#070909]/85 px-4 text-base outline-none focus:border-[#E8C98F]" />
-          <button type="submit" disabled={!name.trim()} className={`${GOLD} min-h-[3.4rem] px-3 text-base`}>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Or type a name" aria-label="Player's name" className="min-h-12 rounded-2xl border border-white/20 bg-[#15171A] px-4 text-base outline-none focus:border-[#E8C98F]" />
+          <button type="submit" disabled={!name.trim()} className={`${GO} min-h-[3.4rem] px-3 text-base`}>
             {name.trim() ? `Add ${name.trim()}` : "Add them"}
           </button>
         </form>
@@ -194,7 +193,7 @@ export function TournamentMoreSheet({
   if (sharing)
     return (
       <Sheet title="Stop here and share it?" words={`The ${left} players left get ${cupMoney(shareEachPence)} each from the prizes, and keep the bounties they've won. Everybody has to agree.`} onClose={onClose}>
-        <button type="button" onClick={onShare} className={`${GOLD} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
+        <button type="button" onClick={onShare} className={`${GO} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
           Everybody agrees, share it
         </button>
         <button type="button" onClick={onClose} className={`${QUIET} mt-2 min-h-[3.4rem] w-full px-3 text-base`}>
@@ -204,23 +203,23 @@ export function TournamentMoreSheet({
     );
   return (
     <Sheet title="More" onClose={onClose}>
-      <div className="mt-2 grid gap-2">
+      <div className="mt-1">
         <button type="button" disabled={!lastOut} onClick={onUndo} className={ROW}>
-          <Undo2 size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
+          <Brass name="undo" size={28} />
           <span>
             <b className="block">Undo the last knock-out</b>
             <span className="text-sm text-white/70">{lastOut ? `Puts ${lastOut} back as they were` : "Nobody's out yet"}</span>
           </span>
         </button>
         <button type="button" disabled={!canAdd} onClick={() => setAdding(true)} className={ROW}>
-          <UserPlus size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
+          <Brass name="late" size={28} />
           <span>
             <b className="block">Somebody&apos;s late</b>
             <span className="text-sm text-white/70">{canAdd ? "Add them to the table" : "Too late to join now"}</span>
           </span>
         </button>
         <button type="button" onClick={() => setSharing(true)} className={ROW}>
-          <Handshake size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
+          <Brass name="swap" size={28} />
           <span>
             <b className="block">Stop here and share it</b>
             <span className="text-sm text-white/70">Splits the prizes between the {left} left</span>
@@ -257,7 +256,7 @@ export function TopUpSheet({
             type="button"
             aria-pressed={has(p.name)}
             onClick={() => onSwitch(p.name)}
-            className={`flex min-h-[3.3rem] min-w-0 items-center gap-2 rounded-2xl border px-2.5 text-left ${has(p.name) ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/20 bg-[#070909]/85"}`}
+            className={`flex min-h-[3.3rem] min-w-0 items-center gap-2 rounded-2xl border px-2.5 text-left ${has(p.name) ? "border-[#7DFF62] bg-[#0b2411]" : "border-white/20 bg-[#15171A]"}`}
           >
             <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={34} />
             <span className="min-w-0">
@@ -267,7 +266,7 @@ export function TopUpSheet({
           </button>
         ))}
       </div>
-      <button type="button" onClick={onClose} className={`${GOLD} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
+      <button type="button" onClick={onClose} className={`${GO} mt-3 min-h-[3.4rem] w-full px-3 text-base`}>
         Done
       </button>
     </Sheet>

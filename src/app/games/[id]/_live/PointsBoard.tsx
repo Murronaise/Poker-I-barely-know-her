@@ -10,10 +10,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ChevronsUp, Hourglass, Pause, Play, QrCode, UserPlus } from "@/components/icons";
 import { toast } from "sonner";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
-import PlayerAvatar from "@/components/PlayerAvatar";
+import LiveTable, { middle } from "@/components/vault/LiveTable";
 import PointsPlacings from "@/components/PointsPlacings";
 import SoundControl from "@/components/SoundControl";
 import TestGameBanner from "@/components/TestGameBanner";
@@ -46,7 +45,8 @@ import type { TableLook } from "@/lib/table-looks";
 import { useWearLook } from "@/lib/use-festive";
 import { useBackOnline } from "@/lib/use-back-online";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { PointsAddSheet, PointsCountSheet, PointsPlayerSheet } from "./PointsSheets";
+import ActionBar from "./ActionBar";
+import { PointsAddSheet, PointsCountSheet, PointsMoreSheet, PointsPlayerSheet } from "./PointsSheets";
 import ScanCodeSheet from "./ScanCodeSheet";
 import ShotClockSheet from "./ShotClockSheet";
 import { calculateSessionDuration, type GameEvent, type KnownPlayer, type PlayerState } from "./types";
@@ -57,12 +57,12 @@ import { clockTime } from "@/lib/format";
 const LOOK: TableLook = { felt: "purple", back: "neon" };
 
 type Seat = Pick<PlayerState, "name" | "avatar_url" | "guest">;
-type Sheet = { player: string } | "add" | "count" | "shot-clock" | "scan" | null;
+type Sheet = { player: string } | "add" | "count" | "more" | "shot-clock" | "scan" | null;
 
 const QUIET =
-  "inline-flex min-h-[3.3rem] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 text-base font-bold text-white transition-colors hover:border-white/35 disabled:opacity-50";
+  "inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-base font-bold text-white transition-colors hover:border-white/35 disabled:opacity-50";
 const MAIN =
-  "inline-flex min-h-[3.3rem] items-center justify-center gap-2 rounded-2xl bg-[#7DFF62] px-3 text-base font-black text-black shadow-[0_0_24px_rgba(57,255,20,0.3)] transition-transform active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#7DFF62] px-3 text-base font-bold text-black shadow-[0_0_24px_rgba(57,255,20,0.3)] transition-transform active:scale-[0.98] disabled:opacity-60";
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, new Promise<T>((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
@@ -336,7 +336,7 @@ export default function PointsBoard({
         <div className="mx-auto w-full max-w-lg">
           {isTest && <TestGameBanner ended={saved} />}
           <p className="text-sm font-bold text-[#C3CCD2]">Points night</p>
-          <h1 className="mb-4 mt-1 text-balance text-3xl font-black leading-tight tracking-tight">
+          <h1 className="mb-4 mt-1 text-balance text-3xl font-bold leading-tight">
             {top.length === 1 ? `${top[0]} wins the night` : `${top.slice(0, -1).join(", ")} and ${top.at(-1)} share it`}
           </h1>
           <PointsPlacings rows={rows} faces={Object.fromEntries(seats.map((s) => [s.name, s.avatar_url]))} />
@@ -375,103 +375,64 @@ export default function PointsBoard({
 
   const chosen = sheet && typeof sheet === "object" ? sheet.player : null;
   return (
-    <main className="relative flex flex-1 flex-col bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.2),transparent_60%)] text-white md:min-h-0 md:overflow-y-auto">
-      <div className="mx-auto w-full max-w-2xl flex-1 px-3 pt-2">
-        <div className="flex items-center justify-between gap-2">
+    <main className="relative flex flex-1 flex-col text-white md:min-h-0 md:overflow-y-auto">
+      <div className="flex-1">
+        <div className="mx-auto flex min-h-11 w-full max-w-[460px] items-center gap-2 pl-4 pr-2 pt-2">
+          <h1 className={`whitespace-nowrap text-[19px] font-bold ${isTest ? "text-[#FF9F2E]" : ""}`}>{isTest ? "Test game" : "Points night"}</h1>
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />
-          <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
+          <span className="ml-auto">
+            <SoundControl alertsFor={gameId} side="bottom" className="flex h-11 w-11 items-center justify-center" />
+          </span>
         </div>
-        {isTest && <TestGameBanner />}
-
-        <section aria-label="Blinds" className="relative mt-2 overflow-hidden rounded-3xl border border-[#A9B4BD]/40 bg-[linear-gradient(160deg,rgba(167,139,250,0.2),rgba(7,9,9,0.9)_65%)] px-4 py-4 text-center shadow-[0_0_32px_rgba(167,139,250,0.14)]">
-          <p className="text-sm font-bold text-[#DFE5E9]">Level {blindLevel}</p>
-          <p className={`text-[4.6rem] font-black leading-none tracking-tighter tabular-nums ${lowTime ? "text-red-300" : ""}`}>{clock.formatTime(timeLeft)}</p>
-          <p className="mt-1.5 text-2xl font-black tabular-nums">
-            {chipCount(smallBlind)} / {chipCount(bigBlind)}
-          </p>
-          <p className="text-sm font-semibold text-white/75 tabular-nums">
-            Next: {chipCount(smallBlind * 2)} / {chipCount(bigBlind * 2)}
-          </p>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
-            <div className="h-full origin-left bg-[#A9B4BD]" style={{ transform: `scaleX(${fillPct / 100})` }} />
-          </div>
-        </section>
-
-        <dl className="mt-3 grid grid-cols-3 gap-2 text-center tabular-nums">
-          {[
-            [`${left.length} of ${names.length}`, "still in"],
-            [chipCount(total / Math.max(1, left.length)), "average stack"],
-            [chipCount(total), "on the table"],
-          ].map(([big, small]) => (
-            <div key={small} className="flex flex-col-reverse rounded-2xl border border-white/10 bg-white/5 px-1 py-2">
-              <dt className="text-sm text-white/70">{small}</dt>
-              <dd className="text-lg font-black leading-tight">{big}</dd>
-            </div>
-          ))}
-        </dl>
-        {doneBy && (
-          <p className="mt-2.5 text-center text-sm font-semibold text-white/70 tabular-nums">
-            Should be done around {clockTime(doneBy)}
-          </p>
-        )}
-
-        <ul className="mt-3 grid gap-2 md:grid-cols-2">
-          {[...seats]
-            .sort((a, b) => (points.seats[b.name]?.out ?? Infinity) - (points.seats[a.name]?.out ?? Infinity) || 0)
-            .map((s) => {
+        {isTest && <TestGameBanner named />}
+        <div className="mx-auto max-w-[460px] [--live-rest:254px]">
+          <LiveTable
+            seats={seats.map((s) => {
               const out = isOut(points, s.name);
               const stacks = stacksOf(points, s.name);
-              return (
-                <li key={s.name}>
-                  <button
-                    type="button"
-                    onClick={() => setSheet({ player: s.name })}
-                    className={`flex min-h-[3.75rem] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-colors ${
-                      out ? "border-white/5 bg-black/25" : "border-white/10 bg-white/5 hover:border-[#A9B4BD]/60 active:bg-[#A9B4BD]/10"
-                    }`}
-                  >
-                    <span className={out ? "opacity-50 grayscale" : ""}>
-                      <PlayerAvatar name={s.name} avatarUrl={s.avatar_url} size={40} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className={`block truncate text-base font-bold leading-tight ${out ? "text-white/65" : ""}`}>{s.name}</b>
-                      <span className="block text-sm text-white/65">
-                        {[s.guest ? "Guest" : "", stacks > 1 ? `${stacks} stacks` : ""].filter(Boolean).join(", ") || `${chipCount(points.chips)} to start`}
-                      </span>
-                    </span>
-                    <span className={`shrink-0 text-sm font-bold ${out ? "text-red-300" : "text-[#C3CCD2]"}`}>{out ? "Out" : "Change"}</span>
-                  </button>
-                </li>
-              );
+              const tag = out ? "Out" : stacks > 1 ? `${stacks} stacks` : s.guest ? "Guest" : undefined;
+              return { name: s.name, avatarUrl: s.avatar_url, out, tag, words: tag ?? "" };
             })}
-        </ul>
-
-        <div className="mb-4 mt-3 grid grid-cols-3 gap-2">
-          {[
-            { id: "add", label: "Add player", icon: UserPlus },
-            { id: "shot-clock", label: "Shot clock", icon: Hourglass },
-            { id: "scan", label: "Code to scan", icon: QrCode },
-          ].map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={() => setSheet(id as Sheet)} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold hover:border-white/30">
-              <Icon size={20} className="text-[#C3CCD2]" aria-hidden />
-              {label}
-            </button>
-          ))}
+            selected={chosen}
+            onSelect={(name) => setSheet(name ? { player: name } : null)}
+            leftPct={fillPct}
+            tone={timeLeft === 0 ? "out" : lowTime ? "low" : "ok"}
+            clock={
+              <>
+                <p className={middle.note}>{timeLeft === 0 ? "Time's up" : isRunning ? "Blinds go up in" : "The clock's stopped"}</p>
+                <p className={middle.time}>{clock.formatTime(timeLeft)}</p>
+                <p className={middle.blinds}>
+                  {chipCount(smallBlind)} / {chipCount(bigBlind)}
+                </p>
+                <p className={middle.note}>
+                  then {chipCount(smallBlind * 2)} / {chipCount(bigBlind * 2)}
+                </p>
+                <p className={middle.note}>Level {blindLevel}</p>
+              </>
+            }
+          >
+            <p className={middle.who}>
+              {left.length} of {names.length} still in
+            </p>
+            <p className={middle.note}>{chipCount(total)} chips on the table</p>
+            <p className={middle.note}>{chipCount(total / Math.max(1, left.length))} each on average</p>
+            {doneBy && <p className={middle.note}>Done around {clockTime(doneBy)}</p>}
+          </LiveTable>
+          <p className="px-4 pb-2 text-center text-[15px] text-[#C9C4B8]">Tap somebody who&apos;s out, or to change their chips.</p>
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t border-white/10 bg-[#070909] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
-        <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] gap-2">
-          <button type="button" onClick={clock.toggleTimer} className={QUIET}>
-            {isRunning ? <Pause size={19} aria-hidden /> : <Play size={19} aria-hidden />}
-            {isRunning ? "Pause" : timeLeft === maxTime ? "Start" : timeLeft === 0 ? "Next level" : "Carry on"}
-          </button>
-          <button type="button" onClick={clock.advanceToNextLevel} aria-label="Next level" className={`${QUIET} w-[3.3rem]`}>
-            <ChevronsUp size={22} aria-hidden />
-          </button>
-          <button type="button" onClick={endNight} className={MAIN}>
-            End night
-          </button>
+      <div className="sticky bottom-0 z-20">
+        <div className="mx-auto max-w-[460px]">
+          <ActionBar
+            actions={[
+              { id: "clock", icon: isRunning ? "break" : timeLeft === 0 ? "nextblinds" : "resume", label: isRunning ? "Pause" : timeLeft === maxTime ? "Start" : timeLeft === 0 ? "Next level" : "Carry on", onClick: clock.toggleTimer },
+              ...(timeLeft === 0 ? [] : [{ id: "next", icon: "nextblinds", label: "Next level", onClick: clock.advanceToNextLevel }]),
+              { id: "add", icon: "late", label: "Late player", onClick: () => setSheet("add"), opens: true },
+              { id: "end", icon: "end", label: "End night", onClick: endNight },
+              { id: "more", icon: "more", label: "More", onClick: () => setSheet("more"), opens: true },
+            ]}
+          />
         </div>
       </div>
 
@@ -492,6 +453,7 @@ export default function PointsBoard({
         )}
         {sheet === "add" && <PointsAddSheet key="add" known={known.filter((k) => !names.includes(k.name))} stack={points.chips} onAdd={addPlayer} onClose={() => setSheet(null)} />}
         {sheet === "count" && <PointsCountSheet key="count" players={seats.filter((s) => left.includes(s.name))} total={total} onDone={finish} onClose={() => setSheet(null)} />}
+        {sheet === "more" && <PointsMoreSheet key="more" onPick={setSheet} onClose={() => setSheet(null)} />}
         {sheet === "shot-clock" && <ShotClockSheet key="shot" onClose={() => setSheet(null)} />}
         {sheet === "scan" && <ScanCodeSheet key="scan" gameId={gameId} onClose={() => setSheet(null)} />}
       </AnimatePresence>

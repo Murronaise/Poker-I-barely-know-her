@@ -83,7 +83,7 @@ export default function ChipsToHandOutSheet({
         className={`${SHEET} max-h-[94%] md:max-h-full md:max-w-md`}
       >
         <div className="shrink-0 flex items-center pl-3.5 pr-1 pt-1.5">
-          <h2 id="hand-out-title" className="mr-auto text-[17px] font-black tracking-tight">
+          <h2 id="hand-out-title" className="mr-auto text-[17px] font-bold">
             Chips to hand out
           </h2>
           <button
@@ -113,7 +113,7 @@ export default function ChipsToHandOutSheet({
             </div>
           )}
 
-          <ul className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#070909]/60 px-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+          <ul className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#070909]/60 px-3">
             {chips.map(({ denom, count }) => (
               <li key={denom.id} className="flex items-center gap-3 py-2">
                 <ChipSwatch color={denom.color} size={30} />
@@ -121,7 +121,7 @@ export default function ChipsToHandOutSheet({
                   <span className="block truncate text-[15px] font-bold">{denom.label}</span>
                   <span className="block text-[13px] tabular-nums text-white/65">{formatMoneyPence(denom.pence)} each</span>
                 </span>
-                <span className="text-2xl font-black tabular-nums text-[#7DFF62]">
+                <span className="text-2xl font-bold tabular-nums text-[#7DFF62]">
                   <span className="text-base text-white/60">×</span> {count}
                 </span>
               </li>
