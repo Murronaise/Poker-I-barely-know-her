@@ -1,9 +1,29 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardKey, categoryName, describeHand, evaluate5, bestOmahaHand } from "@/lib/poker-hand";
 import { answerTo, HELPER, helperSays, QUESTIONS, RANKS } from "./hands";
+import { after, DEALT, LESSONS } from "./lessons";
 import { BEFORE, BUY_IN, NIGHTS, nextNight, PLAYERS, RESULTS, START, tableNow } from "./story";
 
 const keys = (list: { rank: number; suit: string }[]) => list.map((c) => `${c.rank}${c.suit}`);
+
+describe("the lessons", () => {
+  it("has thirteen on the table, each with its film and picture", () => {
+    expect(DEALT).toHaveLength(13);
+    for (const l of LESSONS) for (const kind of ["mp4", "webp"]) expect(existsSync(`public/vault/how/${l.clip}.${kind}`), l.clip).toBe(true);
+  });
+
+  it("keeps the one the live table links to", () => {
+    expect(LESSONS.map((l) => l.id)).toContain("omaha-rules");
+  });
+
+  it("goes all the way round, and back onto the table from Hold'em", () => {
+    const seen = new Set<string>();
+    for (let l = DEALT[0]; !seen.has(l.id); l = after(l)) seen.add(l.id);
+    expect(seen.size).toBe(13);
+    expect(after(LESSONS[13]).id).toBe("ranks");
+  });
+});
 
 describe("the Omaha questions", () => {
   it("mixes yeses and noes", () => {

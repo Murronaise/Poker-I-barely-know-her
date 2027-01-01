@@ -3,6 +3,20 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.228",
+    date: "January 2, 2027",
+    summary: "Doors that open, trophies that turn",
+    items: [
+      { type: "feature", category: "How it works", text: "Thirteen short lessons, dealt onto a card table. Tap one to watch it being done, with the steps underneath" },
+      { type: "feature", category: "Design", text: "The vault door opens when you log in, and a night's box slides out when you tap it" },
+      { type: "improvement", category: "Design", text: "Going from one tab to the next turns you round the room" },
+      { type: "improvement", category: "Achievements", text: "Trophies and leaderboard objects turn round when you open them. Drag one to turn it yourself" },
+      { type: "improvement", category: "Stats", text: "Rivals, Stats and player pages have the same chips as Home" },
+      { type: "fix", category: "Polls", text: "Slide the dates at the top to see the next weekend" },
+      { type: "fix", category: "Achievements", text: "The list of what you earned on a night has the new pictures" },
+    ],
+  },
+  {
     version: "2.12.227",
     date: "January 1, 2027",
     summary: "Inside the vault: a whole new look",

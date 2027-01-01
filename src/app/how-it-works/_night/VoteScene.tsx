@@ -13,9 +13,9 @@ const OTHERS: { name: string; vote?: RsvpResponse }[] = [
   { name: "Ali" },
 ];
 const ANSWERS: { vote: RsvpResponse; label: string; on: string; says: string }[] = [
-  { vote: "yes", label: "Yes", on: s.go, says: "You’re in. That makes four." },
+  { vote: "no", label: "Can’t", on: s.no, says: "No problem. Everyone can see who’s in." },
   { vote: "maybe", label: "Maybe", on: s.maybe, says: "Noted, but a Maybe doesn’t count towards the four." },
-  { vote: "no", label: "No", on: s.no, says: "No problem. Everyone can see who’s in." },
+  { vote: "yes", label: "I’m in", on: s.go, says: "You’re in. That makes four." },
 ];
 
 export default function VoteScene() {
@@ -30,7 +30,7 @@ export default function VoteScene() {
     setMine(mine === vote ? null : vote);
   };
 
-  // Four Yeses: overnight passes, and it's locked in.
+  // Four in: overnight passes, and it's locked in.
   useEffect(() => {
     if (mine !== "yes") return;
     const morning = setTimeout(
@@ -79,7 +79,7 @@ export default function VoteScene() {
         ))}
         <i aria-hidden="true" className={`${s.chip} ${s.greenChip} ${mine === "yes" ? s.dropped : s.lastChip}`} />
         <p className="ml-2">
-          <b>{mine === "yes" ? 4 : 3}</b> of 4 Yeses
+          <b>{mine === "yes" ? 4 : 3}</b> of 4 in
         </p>
       </div>
       <div className={`${s.btns} grid-cols-3`}>

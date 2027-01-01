@@ -1,0 +1,310 @@
+/* The How it works table: a picture 390 by 2151 with the lessons dealt onto it, and the lesson a card opens.
+   Sizes are in --u, a 390th of its width, and never let the words go under 12px. */
+
+.table {
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  background: #070909;
+  color: #fbf2e0;
+}
+.table > * {
+  --u: calc(100cqw / 390);
+}
+.felt {
+  display: block;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 390 / 2151;
+  filter: brightness(0.86);
+}
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 12px 16px;
+  background: linear-gradient(#000c, #0000);
+}
+.say {
+  position: absolute;
+  left: calc(122 * var(--u));
+  top: calc(140 * var(--u));
+  width: calc(146 * var(--u));
+  text-align: center;
+  font-size: max(15px, calc(17 * var(--u)));
+  font-weight: 600;
+  line-height: 1.22;
+  text-shadow: 0 1px 4px #000a;
+}
+.say small {
+  display: block;
+  margin-top: 5px;
+  font-size: max(13px, calc(14 * var(--u)));
+  font-weight: 500;
+  color: #e8c98f;
+}
+.table .head {
+  position: absolute;
+  left: calc(28 * var(--u));
+  top: calc(var(--y) * var(--u));
+  translate: 0 -50%;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: #e8c98f;
+  text-shadow: 0 1px 3px #000a;
+}
+
+/* ---- A card ---- */
+.card {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  transform: rotate(var(--r));
+  -webkit-tap-highlight-color: transparent;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(5 * var(--u)) calc(5 * var(--u)) 0;
+  border-radius: calc(9 * var(--u));
+  background: linear-gradient(168deg, #fbf2e0, #e4dac6);
+  box-shadow: 0 1.5px 0 #a89c84, 0 3px 4px #0008, 0 9px 16px #0007;
+  filter: brightness(0.66);
+  transition: filter 0.45s, translate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.45s;
+}
+.card[data-near] .face {
+  filter: none;
+  translate: 0 -4px;
+  box-shadow: 0 1.5px 0 #a89c84, 0 7px 8px #0007, 0 20px 28px #0009;
+}
+.card:active .face {
+  translate: 0 1px;
+  transition-duration: 0.08s;
+}
+.card:focus-visible {
+  outline: 0;
+}
+.card:focus-visible .face {
+  filter: none;
+  outline: 3px solid #7dff62;
+  outline-offset: 3px;
+}
+.clip {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(5 * var(--u, 1px));
+  background: #070909;
+}
+.clip img,
+.clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clip video {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.clip video[data-on] {
+  opacity: 1;
+}
+.words {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  height: calc(51 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  color: #15171a;
+}
+.words i {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  width: calc(21 * var(--u));
+  font-size: calc(21 * var(--u));
+  font-style: normal;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.words u {
+  font-size: calc(17 * var(--u));
+  line-height: 0.85;
+  text-decoration: none;
+}
+.words b {
+  display: block;
+  font-size: calc(15.5 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.words small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: max(12px, calc(13.5 * var(--u)));
+  font-weight: 600;
+  line-height: 1.25;
+  color: #15171acc;
+}
+.words small svg {
+  box-sizing: content-box;
+  width: 9px;
+  height: 9px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: #15171a;
+  color: #7dff62;
+}
+.ace .words b {
+  font-size: calc(20 * var(--u));
+}
+.ace .words small {
+  font-size: calc(15 * var(--u));
+}
+
+/* Dealt off the deck, which is part of the picture, turning over as they land. */
+@keyframes dealt {
+  from {
+    opacity: 0;
+    transform: translate(calc((308 - var(--x) - var(--w) / 2) * var(--u)), calc((175 - var(--y) - var(--h) / 2) * var(--u))) rotate(8deg) rotateY(95deg) scale(0.34);
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: dealt 0.56s cubic-bezier(0.3, 0.6, 0.3, 1) calc(0.14s + min(var(--n), 5) * 0.12s) backwards;
+  }
+}
+
+/* ---- The lesson it opens ---- */
+.open {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: #070909;
+}
+.sheet {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.big {
+  aspect-ratio: 151 / 146;
+  border-radius: 0;
+}
+.wide {
+  aspect-ratio: 326 / 188;
+}
+.big::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  background: linear-gradient(#07090900, #070909);
+}
+/* So the words slide away under the close button, never behind it. */
+.sheet::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: 76px;
+  margin-bottom: -76px;
+  background: linear-gradient(#070909 70%, #07090900);
+  pointer-events: none;
+  animation: shade linear both;
+  animation-timeline: scroll();
+  animation-range: 200px 300px;
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+}
+.shut {
+  position: fixed;
+  top: 12px;
+  right: max(12px, calc(50vw - 228px));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #070909d9;
+  color: #fbf2e0;
+}
+.read {
+  padding: 6px 20px 32px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.again {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  font-weight: 600;
+  color: #7dff62;
+}
+.read ol {
+  counter-reset: step;
+  margin: 8px 0 20px;
+}
+.read ol li {
+  counter-increment: step;
+  position: relative;
+  padding: 11px 0 11px 42px;
+  border-bottom: 1px solid #fbf2e014;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.read ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 4px;
+  font-weight: 700;
+  color: #e8c98f;
+}
+.next {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  border: 1.5px solid #7dff62;
+  border-radius: 26px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fbf2e0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transition: none;
+  }
+  .again {
+    visibility: hidden;
+  }
+}

@@ -336,7 +336,7 @@ export function openBox(tapped: HTMLElement, front: Front) {
     if (door.over()) return;
     if (box.lost()) return door.finish();
     const tin = door.arrived() ? document.querySelector<HTMLElement>("[data-tin]") : null;
-    t = Math.min(DONE, t + Math.min(50, now - (last || now)) / 1000);
+    t = Math.min(DONE, t + Math.min(200, now - (last || now)) / 1000); // a slow phone skips pictures, rather than taking longer
     last = now;
     // Looks into the open box until the page has come.
     if (tin) {
