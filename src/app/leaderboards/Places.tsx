@@ -68,9 +68,13 @@ export default function Places({
               <span className={`w-6 shrink-0 text-center text-[17px] font-bold ${mine ? "text-[#7DFF62]" : "text-[#C9C4B8]"}`}>{rank}</span>
               <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={42} className="rounded-full" festiveHat={rank === 1 ? "gold" : "red"} />
               <span className="min-w-0 flex-1">
-                <span className={`block break-words text-[17px] font-bold leading-tight ${mine ? "text-[#7DFF62]" : ""}`}>
-                  {player}
-                  {mine && <span className="sr-only"> (you)</span>}
+                {/* The amount goes under a name that needs the whole line. */}
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className={`min-w-0 break-words text-[17px] font-bold leading-tight ${mine ? "text-[#7DFF62]" : ""}`}>
+                    {player}
+                    {mine && <span className="sr-only"> (you)</span>}
+                  </span>
+                  <span className={`shrink-0 whitespace-nowrap text-[19px] font-bold ${isNegativeFormatted(value) ? "text-[#FF6F61]" : value.startsWith("+") ? "text-[#7DFF62]" : ""}`}>{value}</span>
                 </span>
                 {badge && (
                   <span className="flex items-center gap-1 text-[14.5px] font-bold text-[#E8C98F]">
@@ -81,7 +85,6 @@ export default function Places({
                 {taglineMap[player] && <span className="block text-[14.5px] leading-snug text-[#C9C4B8]">{taglineMap[player]}</span>}
                 <span className="block text-[14.5px] leading-snug text-[#C9C4B8]">{detail}</span>
               </span>
-              <span className={`shrink-0 whitespace-nowrap text-[19px] font-bold ${isNegativeFormatted(value) ? "text-[#FF6F61]" : value.startsWith("+") ? "text-[#7DFF62]" : ""}`}>{value}</span>
             </Link>
           </li>
         );

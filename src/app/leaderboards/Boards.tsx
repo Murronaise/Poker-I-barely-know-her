@@ -157,7 +157,7 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
           className={`px-5 ${waiting ? "[&>*]:opacity-45" : ""} [&>*]:transition-opacity`}
         >
           {isRichList && season && (
-            <p className="mt-2 text-center text-[14.5px] text-[#C9C4B8]">
+            <p className="mt-2 text-center text-balance text-[14.5px] text-[#C9C4B8]">
               {season.season.months && `${season.season.months}, `}
               {season.gameCount} {season.gameCount === 1 ? "night" : "nights"}, {season.finished ? "finished" : "still going"}. It takes {MIN_NIGHTS_FOR_CHAMPION} nights to {season.finished ? "win" : "lead"} it.
             </p>
