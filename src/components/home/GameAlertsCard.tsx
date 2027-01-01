@@ -92,7 +92,7 @@ export default function GameAlertsCard() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className={`${CONSOLE_PANEL} pl-5 pr-4 py-4 md:p-5 md:pl-6 bg-white/5 border-[#7DFF62]/25 shadow-[0_0_20px_rgba(57,255,20,0.12)]`}
+      className={`${CONSOLE_PANEL} pl-5 pr-4 py-4 md:p-5 md:pl-6 bg-[#15171A] border-white/[0.06]`}
     >
       <ConsoleRail tone="green" />
       <button
@@ -112,7 +112,7 @@ export default function GameAlertsCard() {
           <ConsoleTag tone="grey">
             Alerts <span className="text-white/60">· off</span>
           </ConsoleTag>
-          <h2 className="mt-1 font-black tracking-tight text-base">Turn on game alerts</h2>
+          <h2 className="mt-1 font-bold text-base">Turn on game alerts</h2>
           <p className="text-sm text-white/60 mt-1 leading-relaxed">
             Get told the moment a night&apos;s confirmed, plus reminders to vote. No more chasing
             people on WhatsApp.
@@ -146,7 +146,7 @@ export default function GameAlertsCard() {
       </div>
 
       {showSteps && (
-        <div className="mt-3 pt-3 border-t border-dashed border-white/10 text-xs text-white/60 space-y-1.5">
+        <div className="mt-3 pt-3 border-t border-white/10 text-xs text-white/60 space-y-1.5">
           <p className="flex items-center gap-1.5 font-bold text-white/70 mb-1">
             <Smartphone size={12} className="text-[#7DFF62]" aria-hidden="true" />
             iPhone needs the app installed first

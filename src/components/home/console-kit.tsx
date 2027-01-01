@@ -12,22 +12,22 @@ export type ConsoleTone = "red" | "green" | "cyan" | "grey";
 // Literal class strings so Tailwind picks them up.
 const TONES: Record<ConsoleTone, { rail: string; text: string; led: string; tile: string }> = {
   red: {
-    rail: "bg-red-500 shadow-[0_0_12px_rgba(255,111,97,0.8)]",
+    rail: "bg-red-500",
     text: "text-red-400",
-    led: "bg-red-500 shadow-[0_0_6px_rgba(255,111,97,0.9)]",
-    tile: "border-red-500/40 bg-red-500/10 shadow-[inset_0_0_12px_rgba(255,111,97,0.2)]",
+    led: "bg-red-500",
+    tile: "border-red-500/40 bg-red-500/10",
   },
   green: {
-    rail: "bg-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.7)]",
+    rail: "bg-[#7DFF62]",
     text: "text-[#7DFF62]",
-    led: "bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.9)]",
-    tile: "border-[#7DFF62]/40 bg-[#7DFF62]/10 shadow-[inset_0_0_12px_rgba(57,255,20,0.15)]",
+    led: "bg-[#7DFF62]",
+    tile: "border-[#7DFF62]/40 bg-[#7DFF62]/10",
   },
   cyan: {
-    rail: "bg-cyan-400 shadow-[0_0_12px_rgba(232,201,143,0.7)]",
+    rail: "bg-cyan-400",
     text: "text-cyan-400",
-    led: "bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.9)]",
-    tile: "border-cyan-400/40 bg-cyan-400/10 shadow-[inset_0_0_12px_rgba(232,201,143,0.15)]",
+    led: "bg-cyan-400",
+    tile: "border-cyan-400/40 bg-cyan-400/10",
   },
   grey: {
     rail: "bg-white/20",
@@ -42,7 +42,7 @@ const TONES: Record<ConsoleTone, { rail: string; text: string; led: string; tile
  * overflow-hidden on purpose: the lifetime-profit chart's chip-drop
  * animation relies on overflowing its plot area.
  */
-export const CONSOLE_PANEL = "relative rounded-2xl border backdrop-blur-xl";
+export const CONSOLE_PANEL = "relative rounded-2xl border";
 
 /** Glowing accent rail down a panel's left edge (parent must be `relative`). */
 export function ConsoleRail({ tone }: { tone: ConsoleTone }) {
@@ -66,7 +66,7 @@ export function ConsoleTag({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-sm font-black leading-none ${TONES[tone].text} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-sm font-bold leading-none ${TONES[tone].text} ${className}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${TONES[tone].led}`} />
       {children}

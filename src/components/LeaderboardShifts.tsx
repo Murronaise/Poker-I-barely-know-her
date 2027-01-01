@@ -108,7 +108,7 @@ export default function LeaderboardShifts({
         <div>
           <h2
             id="leaderboard-shifts-title"
-            className="text-xl md:text-2xl font-black tracking-tight leading-none"
+            className="text-xl md:text-2xl font-bold leading-none"
           >
             Leaderboard shake-up
           </h2>
@@ -119,11 +119,11 @@ export default function LeaderboardShifts({
       </div>
 
       {!boards ? (
-        <div className="h-48 rounded-2xl bg-white/5 border border-white/10 animate-pulse" aria-busy="true" />
+        <div className="h-48 rounded-2xl border border-white/[0.06] bg-[#15171A] animate-pulse" aria-busy="true" />
       ) : (
         <>
           {headlines.length > 0 ? (
-            <ul className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 divide-y divide-white/5">
+            <ul className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#15171A] divide-y divide-white/5">
               {headlines.map(({ slug, board, change }) => (
                 <li key={change.player}>
                   <Link
@@ -142,7 +142,7 @@ export default function LeaderboardShifts({
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/60">
+            <p className="rounded-2xl border border-white/[0.06] bg-[#15171A] px-4 py-3 text-sm text-white/60">
               Nobody climbed a leaderboard tonight.
             </p>
           )}
@@ -150,7 +150,7 @@ export default function LeaderboardShifts({
             type="button"
             onClick={() => setShowAll((v) => !v)}
             aria-expanded={showAll}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-bold text-white/80 transition-colors hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.06] bg-[#15171A] px-4 text-sm font-bold text-white/80 transition-colors hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
           >
             {showAll ? "Hide the boards" : `See all ${boards.length} boards`}
             <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${showAll ? "rotate-180" : ""}`} />
@@ -178,7 +178,7 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.04, 0.6), duration: 0.35, ease: "easeOut" }}
-      className={`bg-white/5 backdrop-blur-xl border rounded-2xl overflow-hidden transition-shadow ${
+      className={`bg-white/5 border rounded-2xl overflow-hidden transition-shadow ${
         moved
           ? "border-white/10 hover:shadow-[0_0_20px_rgba(57,255,20,0.15)]"
           : "border-white/5 opacity-70"
@@ -188,7 +188,7 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
         href={`/leaderboards?category=${board.slug}`}
         className="flex items-baseline justify-between gap-3 px-4 py-2.5 border-b border-white/10 bg-black/30 hover:bg-black/40 transition-colors"
       >
-        <h3 className="font-black text-sm text-white/80 truncate">
+        <h3 className="font-bold text-sm text-white/80 truncate">
           {board.title}
         </h3>
         <span className="text-sm font-bold text-white/70 shrink-0">
@@ -225,19 +225,19 @@ function ShiftRow({ change: c, signed }: { change: PositionChange; signed?: bool
       aria-label={label}
       className={`flex items-center gap-3 px-4 py-2 min-h-11 ${c.played ? "" : "opacity-55"}`}
     >
-      <span className="w-8 shrink-0 text-right font-black tabular-nums text-white/60">#{c.after}</span>
+      <span className="w-8 shrink-0 text-right font-bold tabular-nums text-white/60">#{c.after}</span>
       <MoveBadge change={c} />
       <span className={`flex-1 min-w-0 truncate ${c.played ? "font-bold text-white" : "text-white/70"}`}>
         {c.player}
       </span>
-      <span className={`shrink-0 font-black tabular-nums text-sm ${valueClass}`}>{c.value}</span>
+      <span className={`shrink-0 font-bold tabular-nums text-sm ${valueClass}`}>{c.value}</span>
     </li>
   );
 }
 
 function MoveBadge({ change: c }: { change: PositionChange }) {
   const base =
-    "inline-flex items-center justify-center gap-0.5 w-12 shrink-0 rounded-md border px-1 py-0.5 text-xs font-black tabular-nums";
+    "inline-flex items-center justify-center gap-0.5 w-12 shrink-0 rounded-md border px-1 py-0.5 text-xs font-bold tabular-nums";
   if (c.before === null) {
     return (
       <span className={`${base} border-cyan-400/40 bg-cyan-400/10 text-cyan-400`} aria-hidden="true">

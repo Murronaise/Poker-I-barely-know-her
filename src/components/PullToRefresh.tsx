@@ -205,9 +205,9 @@ export default function PullToRefresh() {
       >
         <motion.div
           style={{ rotate, scale }}
-          className={`w-10 h-10 rounded-full flex items-center justify-center bg-[#070909]/90 backdrop-blur-xl border transition-[border-color,box-shadow] duration-200 ${
+          className={`w-10 h-10 rounded-full flex items-center justify-center bg-[#070909]/90 border transition-[border-color,box-shadow] duration-200 ${
             lit
-              ? "border-[#7DFF62]/60 shadow-[0_0_20px_rgba(57,255,20,0.5)]"
+              ? "border-[#7DFF62]/60"
               : "border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.5)]"
           }`}
         >

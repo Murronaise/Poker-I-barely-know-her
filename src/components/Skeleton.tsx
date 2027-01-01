@@ -25,7 +25,7 @@ export function Skeleton({
   );
 }
 
-const CARD = "bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl";
+const CARD = "border border-white/[0.06] bg-[#15171A] rounded-2xl";
 
 /** Glass card with a title line and a few content lines. */
 export function SkeletonCard({
