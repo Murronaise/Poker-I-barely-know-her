@@ -29,7 +29,7 @@ function LiveGameDialog({
       aria-labelledby={titleId}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-3 min-[360px]:p-6"
+      className="fixed inset-0 bg-black/75 z-[100] flex items-center justify-center p-3 min-[360px]:p-6"
       onClick={onClose}
     >
       <motion.div

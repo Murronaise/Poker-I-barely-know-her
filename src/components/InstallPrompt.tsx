@@ -272,7 +272,7 @@ function InstallCard({ variant }: { variant: Variant }) {
           transition: { type: "spring", damping: 26, stiffness: 260, delay: 1.2 },
         }}
         exit={{ y: 48, opacity: 0, transition: { duration: 0.2 } }}
-        className="pointer-events-auto relative mx-3 mb-3 sm:mx-auto sm:max-w-md overflow-hidden rounded-2xl border border-[#7DFF62]/25 bg-[#070909]/85 backdrop-blur-xl shadow-[0_0_40px_rgba(57,255,20,0.15),0_12px_40px_rgba(0,0,0,0.6)]"
+        className="pointer-events-auto relative mx-3 mb-3 sm:mx-auto sm:max-w-md overflow-hidden rounded-2xl border border-[#7DFF62]/25 bg-[#15171A] shadow-[0_0_40px_rgba(57,255,20,0.15),0_12px_40px_rgba(0,0,0,0.6)]"
       >
         {/* Glass tint + neon hairline */}
         <div
@@ -303,10 +303,10 @@ function InstallCard({ variant }: { variant: Variant }) {
               className="shrink-0 rounded-xl border border-white/10 shadow-[0_0_18px_rgba(57,255,20,0.35)]"
             />
             <div className="min-w-0">
-              <p className="text-sm font-black text-[#7DFF62]">
+              <p className="text-sm font-bold text-[#7DFF62]">
                 {eyebrow}
               </p>
-              <h2 id={titleId} className="text-sm sm:text-base font-black tracking-tight leading-tight text-white">
+              <h2 id={titleId} className="text-sm sm:text-base font-bold leading-tight text-white">
                 Get Poker Tracker on your home screen
               </h2>
             </div>
@@ -321,9 +321,9 @@ function InstallCard({ variant }: { variant: Variant }) {
                   key={step.title}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0, transition: { delay: 1.35 + i * 0.08 } }}
-                  className="relative flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-1.5 pt-2.5 pb-2 text-center"
+                  className="relative flex flex-col items-center gap-1 rounded-full border-[1.5px] border-[#59636B] px-1.5 pt-2.5 pb-2 text-center"
                 >
-                  <span className="absolute top-1 left-1.5 font-mono text-sm font-black text-white/70">
+                  <span className="absolute top-1 left-1.5 font-mono text-sm font-bold text-white/70">
                     {i + 1}
                   </span>
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]">
@@ -339,7 +339,7 @@ function InstallCard({ variant }: { variant: Variant }) {
           <div className="mt-2.5 flex items-center justify-between gap-3">
             <Link
               href="/install"
-              className="inline-flex items-center gap-1 text-sm font-black text-[#7DFF62]/80 hover:text-[#7DFF62] transition-colors"
+              className="inline-flex items-center gap-1 text-sm font-bold text-[#7DFF62]/80 hover:text-[#7DFF62] transition-colors"
             >
               Full instructions
               <ArrowRight size={12} />
@@ -349,7 +349,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={runInstallPrompt}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#7DFF62] hover:bg-[#95ff7e] text-[#070909] font-bold text-sm transition-colors"
               >
                 <Download size={14} />
                 Install app
@@ -360,7 +360,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={onOpenSafari}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#7DFF62] hover:bg-[#95ff7e] text-[#070909] font-bold text-sm transition-colors"
               >
                 <Compass size={14} />
                 Open in Safari

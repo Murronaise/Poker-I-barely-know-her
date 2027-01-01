@@ -32,7 +32,7 @@ export function GuestBadge() {
   return (
     <span
       title="One-night guest: counted in tonight's money, not in lifetime stats"
-      className="shrink-0 rounded-full border border-dashed border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-bold text-cyan-300"
+      className="shrink-0 rounded-full border border-cyan-400/50 bg-cyan-400/10 px-1.5 py-px text-xs font-bold text-cyan-300"
     >
       Guest
     </span>
@@ -80,7 +80,7 @@ export const WELL =
 
 /** A rebuy preset drawn as a poker chip: dashed "edge spots" round a green face. */
 export const CHIP_BTN =
-  "inline-flex items-center justify-center gap-0.5 font-bold tabular-nums rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#7DFF62] hover:border-[#7DFF62]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
+  "inline-flex items-center justify-center gap-0.5 font-bold tabular-nums rounded-full border-2 border-[#7DFF62]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#7DFF62] hover:border-[#7DFF62]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
 
 type RowProps = {
   player: PlayerState;
@@ -98,7 +98,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
   return (
     <tr
       key={p.name}
-      className={`group border-b border-dashed border-white/[0.07] last:border-b-0 bg-[#070909]/78 transition-colors ${
+      className={`group border-b border-white/[0.08] last:border-b-0 bg-[#070909]/78 transition-colors ${
         cashedOut ? "[&>td>*]:opacity-75" : "hover:bg-[#0c1114]/82"
       }`}
     >

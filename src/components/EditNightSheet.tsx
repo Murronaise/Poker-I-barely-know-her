@@ -243,7 +243,7 @@ export default function EditNightSheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 backdrop-blur-md md:items-center md:p-6"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/75 md:items-center md:p-6"
       onClick={() => void close()}
     >
       <motion.div
@@ -254,10 +254,10 @@ export default function EditNightSheet({
         exit={reduceMotion ? undefined : { y: 40 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94%] w-full flex-col overflow-hidden rounded-t-3xl border border-b-0 border-white/15 bg-[radial-gradient(circle_at_80%_0%,rgba(232,201,143,0.12),transparent_45%),#070909] shadow-[0_0_50px_rgba(0,0,0,0.6)] outline-none md:max-h-full md:max-w-xl md:rounded-3xl md:border-b"
+        className="flex max-h-[94%] w-full flex-col overflow-hidden rounded-t-[20px] bg-[linear-gradient(#1b1f22,#0c0e10_120px)] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] outline-none md:max-h-full md:max-w-xl md:rounded-[20px] md:border-b"
       >
         <div className="flex shrink-0 items-center pb-1 pl-4 pr-1.5 pt-2">
-          <h2 className="mr-auto text-xl font-black tracking-tight">{game ? "Edit this night" : "Add an old night"}</h2>
+          <h2 className="mr-auto text-xl font-bold">{game ? "Edit this night" : "Add an old night"}</h2>
           <button
             type="button"
             onClick={() => void close()}
@@ -298,7 +298,7 @@ export default function EditNightSheet({
             ))}
           </div>
 
-          <h3 className="mb-2 mt-5 text-base font-black tracking-tight">Who played</h3>
+          <h3 className="mb-2 mt-5 text-base font-bold">Who played</h3>
           {!game && (
             <div className="mb-3 flex flex-wrap gap-2">
               {everyone
@@ -317,7 +317,7 @@ export default function EditNightSheet({
           )}
           {ticked.length > 0 && (
             <p className="mb-3 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[15px] leading-snug text-white/85">
-              <b className="font-black text-amber-300">
+              <b className="font-bold text-amber-300">
                 {ticked.length === rows.length ? "Everyone" : nameList(ticked)}{" "}
                 {ticked.length === 1 || ticked.length === rows.length ? "is" : "are"} already ticked as paid.
               </b>{" "}
@@ -331,9 +331,9 @@ export default function EditNightSheet({
                 <li key={r.name} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
                   <div className="mb-2 flex items-center gap-2.5">
                     <PlayerAvatar name={r.name} avatarUrl={photos.get(r.name.toLowerCase())} size={34} className="shrink-0 rounded-full" />
-                    <span className="min-w-0 truncate text-base font-black">{r.name}</span>
+                    <span className="min-w-0 truncate text-base font-bold">{r.name}</span>
                     {r.guest && <span className="shrink-0 text-sm font-bold text-cyan-300">Guest</span>}
-                    <span className={`ml-auto shrink-0 text-base font-black tabular-nums ${net > 0 ? "text-[#7DFF62]" : net < 0 ? "text-red-400" : "text-white/60"}`}>
+                    <span className={`ml-auto shrink-0 text-base font-bold tabular-nums ${net > 0 ? "text-[#7DFF62]" : net < 0 ? "text-red-400" : "text-white/60"}`}>
                       {formatMoneyPence(net, { signed: true })}
                     </span>
                     <button
@@ -436,7 +436,7 @@ export default function EditNightSheet({
             type="button"
             disabled={saving || !changed || !!problem}
             onClick={() => void save()}
-            className="min-h-12 w-full rounded-xl border border-[#7DFF62] bg-[#7DFF62] px-4 text-base font-black text-black transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50 disabled:shadow-none"
+            className="min-h-12 w-full rounded-full border border-[#7DFF62] bg-[#7DFF62] px-4 text-base font-bold text-black transition-all disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50 disabled:shadow-none"
           >
             {saving ? "Saving" : game ? "Save changes" : "Add this night"}
           </button>

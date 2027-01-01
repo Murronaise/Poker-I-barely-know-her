@@ -170,7 +170,7 @@ export function ChipSetEditor({
         </button>
         <button
           onClick={() => onChange(DEFAULT_CHIP_SET)}
-          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 font-bold text-sm transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border-[1.5px] border-[#59636B] text-white font-bold text-sm transition-colors"
         >
           <RotateCcw size={15} aria-hidden="true" /> Start again
         </button>

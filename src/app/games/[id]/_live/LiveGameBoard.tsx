@@ -1510,7 +1510,7 @@ export default function LiveGameBoard({
         />
       </div>
 
-      <section className="live-table hidden md:flex order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate table-cloth [--dim:0.35] rounded-[20px] shadow-[0_0_0_1px_#59636b] overflow-hidden flex-col">
+      <section className="live-table hidden md:flex order-1 xl:order-2 md:flex-1 md:min-h-0 relative isolate bg-[#0c0e10] rounded-[20px] shadow-[0_0_0_1px_#59636b] overflow-hidden flex-col">
         <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(rgba(5,7,9,0.84),rgba(5,7,9,0.72))]">
           <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-bold text-white/80">
             <span aria-hidden className="relative flex w-2 h-2 shrink-0">
@@ -1658,7 +1658,7 @@ export default function LiveGameBoard({
         {/* Desktop table */}
         <div className="hidden md:block md:flex-1 md:min-h-0 overflow-x-auto md:overflow-auto">
           <table className="w-full min-w-[640px] border-collapse">
-            <thead className="sticky top-0 z-20 bg-[#07090b]/90 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+            <thead className="sticky top-0 z-20 bg-[#070909] shadow-[0_1px_0_rgba(255,255,255,0.05)]">
               <tr className="border-b border-black/70 text-xs font-bold whitespace-nowrap text-white/60">
                 <th className="text-left px-3 2xl:px-4 py-2.5 sticky left-0 bg-[#07090b] z-30">
                   <div className="flex items-center gap-2">
@@ -1969,7 +1969,7 @@ export default function LiveGameBoard({
             type="button"
             onClick={calculateResults}
             disabled={finalizing}
-            className="shrink-0 px-4 min-h-11 rounded-lg border border-[#7DFF62]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#7DFF62] font-bold text-sm hover:bg-[#95ff7e] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
+            className="shrink-0 px-4 min-h-11 rounded-full bg-[#7DFF62] text-[#070909] font-bold text-sm hover:bg-[#95ff7e] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
             End game
           </button>

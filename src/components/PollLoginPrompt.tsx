@@ -183,7 +183,7 @@ export default function PollLoginPrompt() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4"
+          className="fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4"
           onClick={dismiss}
         >
           <motion.div
@@ -207,10 +207,10 @@ export default function PollLoginPrompt() {
                 <Calendar className="text-[#7DFF62]" size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black text-[#7DFF62]">
+                <p className="text-xs font-bold text-[#7DFF62]">
                   Coming up
                 </p>
-                <h2 className="text-xl font-black tracking-tight truncate">
+                <h2 className="text-xl font-bold truncate">
                   Are you in?
                 </h2>
               </div>
@@ -253,14 +253,14 @@ export default function PollLoginPrompt() {
             <div className="flex items-center gap-2 mt-5">
               <button
                 onClick={dismiss}
-                className="flex-1 min-h-11 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white font-bold text-sm transition-colors"
+                className="flex-1 min-h-11 px-4 py-2.5 rounded-full border-[1.5px] border-[#59636B] text-white hover:text-white font-bold text-sm transition-colors"
               >
                 Done
               </button>
               <Link
                 href={`/games/poll`}
                 onClick={() => setOpen(false)}
-                className="flex-1 min-h-11 whitespace-nowrap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors"
+                className="flex-1 min-h-11 whitespace-nowrap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-full bg-[#7DFF62] hover:bg-[#95ff7e] text-[#070909] font-bold text-sm transition-colors"
               >
                 All dates
                 <ArrowRight size={12} />

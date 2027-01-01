@@ -151,7 +151,7 @@ export default function BlindScheduleEditor({
                         }`}
                       >
                         <span
-                          className={`justify-self-start font-mono text-xs font-black tabular-nums px-1.5 py-0.5 rounded-md border ${
+                          className={`justify-self-start font-mono text-xs font-bold tabular-nums px-1.5 py-0.5 rounded-md border ${
                             l.isBreak
                               ? "text-amber-300 border-amber-400/30 bg-amber-400/10"
                               : invalid
@@ -162,7 +162,7 @@ export default function BlindScheduleEditor({
                           {l.isBreak ? <Coffee size={14} aria-label="Break" /> : `L${label}`}
                         </span>
                         {l.isBreak ? (
-                          <span className="col-span-2 text-xs font-black text-amber-300/80">
+                          <span className="col-span-2 text-xs font-bold text-amber-300/80">
                             Break
                           </span>
                         ) : (

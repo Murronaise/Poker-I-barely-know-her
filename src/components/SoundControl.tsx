@@ -80,12 +80,12 @@ export default function SoundControl({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: side === "top" ? 6 : -6, scale: 0.97, transition: { duration: 0.12 } }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className={`absolute text-left ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#070909]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
+            className={`absolute text-left ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#15171A] p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
               align === "right" ? "right-0" : "left-0"
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-base font-black text-white">
+              <p className="text-base font-bold text-white">
                 Sound
               </p>
               <button
@@ -172,7 +172,7 @@ export default function SoundControl({
                 type="button"
                 disabled={muted}
                 onClick={() => playSound("level")}
-                className="min-h-11 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-black text-white/70 disabled:opacity-30 transition-colors"
+                className="min-h-11 px-4 rounded-full border-[1.5px] border-[#59636B] hover:bg-white/10 text-sm font-bold text-white/70 disabled:opacity-30 transition-colors"
               >
                 Test
               </button>

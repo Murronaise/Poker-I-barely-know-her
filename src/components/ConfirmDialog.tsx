@@ -42,13 +42,13 @@ const TONES = {
     border: "border-red-500/30",
     icon: "border-red-400/30 bg-red-400/10 text-red-400",
     button:
-      "border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:shadow-[0_0_20px_rgba(255,111,97,0.35)]",
+      "border-[#FF6F61] bg-[#FF6F61] text-[#070909] hover:bg-[#ff8a7e]",
   },
   normal: {
     border: "border-[#7DFF62]/30",
     icon: "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]",
     button:
-      "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62] hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]",
+      "border-[#7DFF62] bg-[#7DFF62] text-[#070909] hover:bg-[#95ff7e]",
   },
 } as const;
 
@@ -93,7 +93,7 @@ function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswe
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-5 backdrop-blur-md"
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-black/75 p-5"
       onClick={(e) => {
         e.stopPropagation();
         onAnswer(false);
@@ -105,12 +105,12 @@ function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswe
         exit={{ scale: 0.97, y: 6 }}
         transition={{ type: "spring", damping: 24, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-3xl border bg-[#070909] p-6 shadow-[0_0_50px_rgba(0,0,0,0.6)] ${look.border}`}
+        className={`w-full max-w-sm rounded-[20px] border bg-[linear-gradient(#1b1f22,#0c0e10_120px)] p-6 ${look.border}`}
       >
         <div className={`mb-4 inline-flex rounded-xl border p-2.5 ${look.icon}`}>
           <Icon size={22} aria-hidden="true" />
         </div>
-        <h2 id={`${id}-title`} className="text-xl font-black tracking-tight text-white text-balance">
+        <h2 id={`${id}-title`} className="text-xl font-bold text-white text-balance">
           {title}
         </h2>
         {body && (
@@ -123,7 +123,7 @@ function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswe
             ref={cancelRef}
             type="button"
             onClick={() => onAnswer(false)}
-            className="min-h-12 rounded-xl border border-white/15 bg-white/5 px-3 text-sm font-bold text-white/80 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="min-h-12 rounded-full border-[1.5px] border-[#59636B] px-3 text-sm font-bold text-white/80 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             {cancelLabel}
           </button>
@@ -131,7 +131,7 @@ function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswe
             ref={confirmRef}
             type="button"
             onClick={() => onAnswer(true)}
-            className={`min-h-12 rounded-xl border px-3 text-sm font-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${look.button}`}
+            className={`min-h-12 rounded-full border px-3 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${look.button}`}
           >
             {confirmLabel}
           </button>

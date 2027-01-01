@@ -50,24 +50,24 @@ function RequestRow({
     <button
       type="button"
       onClick={onSelect}
-      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgb(var(--cloth)/0.35),rgba(0,0,0,0.4)_65%)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(232,201,143,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
+      className="group relative overflow-hidden w-full flex items-center gap-3 py-2.5 min-h-[62px] border-b border-white/[0.08] hover:bg-white/[0.03] active:translate-y-px text-left"
     >
       <PlayerAvatar
         name={row.playerName}
         avatarUrl={avatarUrl}
         size={36}
-        className="rounded-full border border-white/10 shrink-0 ring-2 ring-cyan-400/25 ring-offset-2 ring-offset-[#0a140e]"
+        className="rounded-full border border-white/10 shrink-0"
       />
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold truncate">{row.playerName}</p>
-        <p className="text-xs text-white/60 truncate">
-          <span className="font-bold text-sm text-cyan-300/80">
+        <p className="text-[17px] font-bold truncate">{row.playerName}</p>
+        <p className="text-[15px] text-[#C9C4B8] truncate">
+          <span className="font-bold text-[#E8C98F]">
             {row.kind === "final_count" ? "Cashing out" : "Swap"}
           </span>{" "}
           <span className="tabular-nums text-white/70">{summary}</span>
         </p>
       </div>
-      <span className="shrink-0 rounded-full border border-white/[0.06] bg-[#15171A] px-2 py-0.5 text-xs font-mono text-white/65">
+      <span className="shrink-0 text-[14px] tabular-nums text-[#C9C4B8]">
         {ago(row.createdAt)}
       </span>
     </button>
@@ -237,17 +237,17 @@ export default function ChipRequestsPanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(232,201,143,0.18),rgba(232,201,143,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
+        className="w-full rounded-xl border border-[#FF9F2E] bg-[#15171A] px-3 min-h-12 py-2 text-[15px] font-bold flex items-center justify-between gap-2 shrink-0 text-white active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
-        <span className="flex items-center gap-2 text-sm">
+        <span className="flex items-center gap-2">
           <span aria-hidden className="relative flex w-2 h-2 shrink-0">
-            <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping opacity-70" />
-            <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(232,201,143,0.9)]" />
+            <span className="absolute inset-0 rounded-full bg-[#FF9F2E] animate-ping opacity-70" />
+            <span className="relative w-2 h-2 rounded-full bg-[#FF9F2E]" />
           </span>
-          <Coins size={14} />
+          <Coins size={22} />
           {requests.length === 1 ? "1 count to check" : `${requests.length} counts to check`}
         </span>
-        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-black/40 px-2 py-0.5 text-xs font-bold">
+        <span className="shrink-0 rounded-full text-[15px] font-bold text-[#7DFF62]">
           Check
         </span>
       </button>
@@ -279,7 +279,7 @@ export default function ChipRequestsPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => void decline()}
-                  className="min-h-11 w-full rounded-xl text-sm font-bold text-red-300 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-40"
+                  className="min-h-11 w-full rounded-xl text-sm font-bold text-[#FF6F61] transition-colors disabled:pointer-events-none disabled:opacity-40"
                 >
                   Ask them to count again
                 </button>
@@ -289,7 +289,7 @@ export default function ChipRequestsPanel({
         >
           {!selected ? (
             <div className="flex flex-col gap-2">
-              <p className="mb-1 text-[15px] text-white/75">
+              <p className="mb-1 text-[15px] text-[#C9C4B8]">
                 {requests.length === 0 ? "Nothing waiting right now." : "Tap one, then count their chips yourself."}
               </p>
               {requests.map((r) => (
@@ -303,9 +303,9 @@ export default function ChipRequestsPanel({
                   name={selected.playerName}
                   avatarUrl={avatarFor(selected.playerName)}
                   size={48}
-                  className="shrink-0 rounded-full border border-white/10 ring-2 ring-cyan-400/40"
+                  className="shrink-0 rounded-full ring-2 ring-[#B98A45]"
                 />
-                <p className="min-w-0 flex-1 text-[15px] leading-snug text-white/75">
+                <p className="min-w-0 flex-1 text-[15px] leading-snug text-[#C9C4B8]">
                   {claimedCounts ? (
                     <>
                       <b className="font-bold text-white">{selected.playerName}</b> says{" "}

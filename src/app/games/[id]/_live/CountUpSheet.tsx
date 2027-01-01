@@ -107,7 +107,7 @@ export default function CountUpSheet({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       style={area ? { top: area.top, height: area.height, bottom: "auto" } : undefined}
-      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
+      className="fixed inset-0 z-[100] bg-black/75 flex items-end md:items-center justify-center md:p-6"
       onClick={onClose}
     >
       <motion.div

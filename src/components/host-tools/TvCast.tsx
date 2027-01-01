@@ -19,7 +19,7 @@ export default function TvCastButton({ gameId }: { gameId: string }) {
         type="button"
         onClick={() => setOpen(true)}
         title="Show the game on a TV"
-        className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold text-sm transition-colors"
+        className="inline-flex items-center gap-1 px-2.5 min-h-8 rounded-full border-[1.5px] border-[#59636B] text-white font-bold text-sm transition-colors"
       >
         <MonitorPlay size={12} /> TV
       </button>

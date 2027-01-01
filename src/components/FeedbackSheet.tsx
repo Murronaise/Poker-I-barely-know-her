@@ -99,7 +99,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       data-still="feedback"
-      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center md:p-6"
+      className="fixed inset-0 z-[100] bg-black/75 flex items-end md:items-center justify-center md:p-6"
       onClick={onClose}
     >
       <motion.div
@@ -107,7 +107,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-lg bg-[#070909] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
+        className="w-full md:max-w-lg bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative max-h-[90vh] overflow-y-auto"
       >
         <button
           type="button"
@@ -121,14 +121,14 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
         {sent ? (
           <div className="py-8 flex flex-col items-center text-center gap-3">
             <CheckCircle2 size={44} className="text-[#7DFF62]" aria-hidden="true" />
-            <h2 id="feedback-title" className="text-2xl font-black tracking-tight">
+            <h2 id="feedback-title" className="text-2xl font-bold">
               Sent, thanks!
             </h2>
             <p className="text-base text-white/70">The host has been told and will read it.</p>
           </div>
         ) : (
           <>
-            <h2 id="feedback-title" className="pr-10 text-2xl font-black leading-tight tracking-tight">
+            <h2 id="feedback-title" className="pr-10 text-2xl font-bold leading-tight">
               Send feedback
             </h2>
             <p className="mt-1.5 text-[15px] leading-snug text-white/70">
@@ -170,7 +170,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setCategory(on ? null : c)}
-                      className={`min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border text-sm font-black transition-colors ${
+                      className={`min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border text-sm font-bold transition-colors ${
                         on
                           ? "border-[#7DFF62]/50 bg-[#7DFF62]/10 text-[#7DFF62]"
                           : "border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
@@ -188,7 +188,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={send}
               disabled={!canSend}
-              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[#7DFF62] text-black font-black text-base disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow"
+              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#7DFF62] text-[#070909] font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed transition-shadow"
             >
               <Send size={16} aria-hidden="true" />
               {sending ? "Sending…" : "Send"}

@@ -72,7 +72,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="hidden md:block border-t border-white/10 bg-black/40 backdrop-blur-xl px-6 xl:px-12 py-2 text-sm text-white/55 shrink-0 safe-pb">
+      <footer className="hidden md:block border-t border-white/10 bg-[#070909] px-6 xl:px-12 py-2 text-sm text-white/55 shrink-0 safe-pb">
         <div className="w-full flex items-center justify-end gap-3">
           <div className="hidden md:flex items-center gap-5 shrink-0">
           {/* Changelog left the top bar to make room for Stats; keep it one
@@ -105,7 +105,7 @@ export default function Footer() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="shortcuts-title"
-          className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[150] bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowHelp(false)}
         >
           <div
@@ -126,7 +126,7 @@ export default function Footer() {
               </div>
               <h2
                 id="shortcuts-title"
-                className="text-xl font-black "
+                className="text-xl font-bold "
               >
                 Shortcuts
               </h2>
