@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Trash2 } from "@/components/icons";
+import { Brass } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { deletePointsNight } from "@/lib/points-nights-db";
@@ -39,9 +40,10 @@ export default function DeletePointsNight({ id }: { id: string }) {
       type="button"
       onClick={remove}
       disabled={busy}
-      className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-sm font-bold text-white/70 transition-colors hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+      className={`${ROW} disabled:opacity-60`}
     >
-      <Trash2 size={16} aria-hidden /> {busy ? "Deleting…" : "Delete this night"}
+      <Brass name="bin" size={27} />
+      <RowWords title={busy ? "Deleting…" : "Delete this night"} detail="Takes its points off the league for good" />
     </button>
   );
 }

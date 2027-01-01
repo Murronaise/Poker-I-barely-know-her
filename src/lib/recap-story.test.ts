@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeAwards, yearStandings } from "./awards";
 import type { HistoricalGame } from "./historical-games";
-import { buildRecapStory, shortGameDate } from "./recap-story";
+import { buildRecapStory, questionsFor, shortGameDate, type RecapStory } from "./recap-story";
 
 const g = (id: string, playedAt: string, players: [string, number, number, number?][]): HistoricalGame => ({
   id,
@@ -26,62 +26,68 @@ const GAMES = [
 
 describe("buildRecapStory", () => {
   const story = buildRecapStory(GAMES, 2026, JAN)!;
+  const ask = (s: RecapStory, id: string) => s.questions.find((q) => q.id === id);
 
   it("is null for a year with no games", () => {
     expect(buildRecapStory(GAMES, 2024, JAN)).toBeNull();
     expect(buildRecapStory([], 2026, JAN)).toBeNull();
   });
 
-  it("lists the year's nights oldest first with the totals", () => {
-    expect(story.nights).toEqual([
-      { date: "1 Mar", pot: 75 },
-      { date: "1 May", pot: 75 },
-      { date: "29 Aug", pot: 75 },
-      { date: "4 Dec", pot: 130 },
+  it("has the year's totals and its people in the podium picture's order", () => {
+    expect(story).toMatchObject({ nights: 4, totalPot: 355, players: ["Toby", "Kai", "Tristan"], years: [2026, 2025], over: true });
+  });
+
+  it("answers each question from the nights", () => {
+    expect(story.questions.map((q) => [q.id, q.names.join("+"), q.answer, q.night])).toEqual([
+      ["pots", "", "£355", "4"],
+      // All three came to all four.
+      ["turnout", "Toby+Kai+Tristan", "4 nights", undefined],
+      ["food", "Tristan", "£7.50", undefined],
+      ["worst", "Tristan", "−£70", "4"],
+      // Toby broke even on 1 May, which ends the run.
+      ["streak", "Toby", "2 in a row", undefined],
+      ["best", "Kai", "+£55", "4"],
+      ["wins", "Toby", "2 nights", undefined],
+      ["second", "Kai", "+£5", undefined],
+      ["top", "Toby", "+£50", undefined],
     ]);
-    expect(story.totalPot).toBe(355);
-    expect(story.totalFood).toBe(12.5);
-    expect(story.biggestPot).toEqual({ date: "4 Dec", pot: 130 });
-    expect(story.bestNight).toEqual({ player: "Kai", net: 55, date: "4 Dec" });
-    expect(story.worstNight).toEqual({ player: "Tristan", net: -70, date: "4 Dec" });
+    expect(ask(story, "wins")!.line).toBe("Out of 4.");
+    expect(ask(story, "second")!.line).toBe("£45 behind first place.");
+    expect(ask(story, "top")!.label).toBe("Champion");
   });
 
-  it("sums up each player's year, best first", () => {
-    expect(story.players.map((p) => [p.name, p.rank, p.net])).toEqual([
-      ["Toby", 1, 50],
-      ["Kai", 2, 5],
-      ["Tristan", 3, -55],
-    ]);
-    // Break-even on 1 May is not a night ahead.
-    expect(story.players[0]).toMatchObject({
-      nights: 4,
-      ahead: 3,
-      best: { net: 25, date: "29 Aug" },
-      worst: { net: 0, date: "1 May" },
-    });
+  it("puts your own year before the top two, and leaves it out for anybody else", () => {
+    const mine = questionsFor(story, "toby");
+    expect(mine.map((q) => q.id).slice(-3)).toEqual(["you", "second", "top"]);
+    expect(mine.at(-3)!.line).toBe("1st of 3. You won 2 nights and finished up 75% of the time.");
+    expect(story.yours[0].running).toEqual([10, 10, 35, 50]);
+    expect(questionsFor(story, undefined)).toEqual(story.questions);
+    expect(questionsFor(story, "Nobody")).toEqual(story.questions);
   });
 
-  it("has the same awards as the full recap, ending on the biggest winner", () => {
-    const recap = computeAwards(GAMES, 2026, JAN).awards;
-    expect(story.awards).toHaveLength(recap.length);
-    expect(story.awards).toEqual(expect.arrayContaining(recap));
-    expect(story.awards[0].id).toBe("most-rebuys");
-    expect(story.awards.at(-1)!.id).toBe("biggest-winner");
-    expect(story.awards.at(-1)!.player).toBe(story.players[0].name);
+  it("only names a champion once the year is over", () => {
+    const top = (iso: string) => ask(buildRecapStory(GAMES, 2026, new Date(iso))!, "top")!;
+    expect(top("2026-12-31T12:00:00Z")).toMatchObject({ ask: "Who is out in front?", label: "In front" });
+    expect(top("2027-01-01T12:00:00Z").label).toBe("Champion");
+    // One night isn't enough to be champion of anything.
+    expect(ask(buildRecapStory(GAMES, 2025, JAN)!, "top")).toMatchObject({ ask: "Who finished on top?", names: ["Kai"] });
   });
 
-  it("only calls the year wrapped from December", () => {
-    const at = (iso: string) => buildRecapStory(GAMES, 2026, new Date(iso))!.wrapped;
-    expect(at("2026-11-30T12:00:00Z")).toBe(false);
-    expect(at("2026-12-01T12:00:00Z")).toBe(true);
-    expect(at("2027-06-01T12:00:00Z")).toBe(true);
+  it("names everybody who's level, and drops a question half the table would share", () => {
+    const level = [["A", 20, 30], ["B", 20, 30], ["C", 20, 10], ["D", 20, 10]] as [string, number, number][];
+    const s = buildRecapStory([g("2", "2026-01-09", level), g("1", "2026-01-02", level)], 2026, JAN)!;
+    expect(ask(s, "turnout")).toBeUndefined();
+    expect(ask(s, "second")).toBeUndefined();
+    expect(ask(s, "food")).toBeUndefined();
+    expect(ask(s, "top")).toMatchObject({ names: ["A", "B"], answer: "+£20" });
+    // The same on both nights, so there's no one night to open.
+    expect(ask(s, "best")).toMatchObject({ names: ["A", "B"], line: "On 2 Jan and 9 Jan.", night: undefined });
+    expect(s.yours.map((y) => y.question.line.slice(0, 8))).toEqual(["1st of 4", "1st of 4", "3rd of 4", "3rd of 4"]);
   });
 
-  it("copes with a one-night year where everyone broke even", () => {
+  it("only asks about the pots on a one-night year where everyone broke even", () => {
     const s = buildRecapStory([g("1", "2026-01-02", [["A", 20, 20], ["B", 20, 20]])], 2026, JAN)!;
-    expect(s.bestNight).toBeNull();
-    expect(s.worstNight).toBeNull();
-    expect(s.players[0].best).toEqual(s.players[0].worst);
+    expect(s.questions.map((q) => [q.id, q.line])).toEqual([["pots", "All on 2 Jan."]]);
   });
 });
 
@@ -125,9 +131,10 @@ it("shortGameDate drops the year and leaves unreadable dates alone", () => {
 describe("points nights in the story", () => {
   const night = (playedAt: string, kai: number) =>
     ({ id: playedAt, playedAt, startingChips: 1000, players: [{ name: "Kai", stacks: 1, chips: kai }, { name: "Toby", stacks: 1, chips: 2000 - kai }] }) as unknown as NonNullable<Parameters<typeof buildRecapStory>[3]>[number];
-  it("counts only that year's, and leaves the slide out when there are none", () => {
+  it("counts only that year's, and leaves the question out when there are none", () => {
     const nights = [night("2027-01-02T20:00:00Z", 0), night("2026-12-26T20:00:00Z", 2000), night("2026-11-27T20:00:00Z", 2000)];
-    expect(buildRecapStory(GAMES, 2026, JAN, nights)!.points).toEqual({ nights: 2, wins: 2, best: ["Kai"] });
-    expect(buildRecapStory(GAMES, 2026, JAN)!.points).toBeNull();
+    const points = (list?: typeof nights) => buildRecapStory(GAMES, 2026, JAN, list)!.questions.find((q) => q.id === "points");
+    expect(points(nights)).toMatchObject({ names: ["Kai"], answer: "2 nights", line: "Out of 2, all for pride." });
+    expect(points()).toBeUndefined();
   });
 });

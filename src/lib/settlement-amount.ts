@@ -63,3 +63,13 @@ export function computeTickStaleness(
   if (open === 0) return { stale: false };
   return { stale: true, paidPence: Math.abs(storedSignedPence), openPence: open };
 }
+
+/**
+ * What's still to change hands on one line of a night, signed like the line itself: all of it with no tick,
+ * nothing once it's ticked, or what a later edit left open.
+ */
+export function stillOpenPence(tick: { settledAmountPence?: number | null } | null | undefined, liveSignedPence: number): number {
+  if (!tick) return liveSignedPence;
+  const staleness = computeTickStaleness(true, tick.settledAmountPence, liveSignedPence);
+  return staleness.stale ? staleness.openPence : 0;
+}

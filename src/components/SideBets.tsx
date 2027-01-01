@@ -16,7 +16,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { Dices, Plus, Trash2, Trophy } from "@/components/icons";
+import { Plus, Trash2, Trophy } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -151,34 +151,31 @@ export default function SideBets({
   return (
     <section
       aria-label="Side bets"
-      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 mb-4 shrink-0"
+      className="mt-7 shrink-0"
     >
-      <div className="flex items-center gap-2 mb-1">
-        <Dices size={20} className="shrink-0 text-cyan-300" aria-hidden="true" />
-        <h2 className="text-lg font-black tracking-tight">Side bets</h2>
-      </div>
-      <p className="text-sm text-white/60 mb-3">
+      <h2 className="text-[19px] font-bold leading-tight">Side bets</h2>
+      <p className="mb-1 mt-0.5 text-[15px] font-medium text-[#C9C4B8]">
         For bragging rights. No money involved.
       </p>
 
       {sorted.length === 0 ? (
         <p className="text-sm text-white/60 mb-3">No side bets yet. Be the first to set one.</p>
       ) : (
-        <ul className="flex flex-col gap-2 mb-3">
+        <ul className="mb-3">
           {sorted.map((bet) => {
             const resolved = Boolean(bet.resolvedAt);
             const isEditing = editing === bet.id;
             return (
               <li
                 key={bet.id}
-                className="rounded-xl bg-black/20 border border-white/10 px-3 py-2.5"
+                className="border-b border-white/[0.08] py-3"
               >
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-base font-bold text-white break-words">
+                    <p className="text-[17px] font-bold leading-tight text-white break-words">
                       {bet.description}
                     </p>
-                    <p className="text-sm text-white/65 mt-0.5">Set by {bet.proposedByName}</p>
+                    <p className="mt-0.5 text-[14.5px] font-medium text-[#C9C4B8]">Set by {bet.proposedByName}</p>
                   </div>
                   {isHost && mode === "live" && (
                     <button
@@ -234,7 +231,7 @@ export default function SideBets({
                           type="button"
                           disabled={busy}
                           onClick={() => void saveResult(bet, n)}
-                          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1.5 pr-4 text-[15px] font-bold transition-colors hover:border-[#7DFF62]/50 hover:bg-[#7DFF62]/10 disabled:opacity-50"
+                          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/25 py-1 pl-1.5 pr-4 text-[15px] font-bold transition-colors hover:border-[#7DFF62]/50 hover:bg-[#7DFF62]/10 disabled:opacity-50"
                         >
                           {n && <PlayerAvatar name={n} avatarUrl={avatarMap[n]} size={32} festiveHat="none" className="shrink-0 rounded-full" />}
                           <span className={`truncate ${n ? "" : "pl-2.5"}`}>{n ?? "Nobody"}</span>

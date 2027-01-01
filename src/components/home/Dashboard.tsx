@@ -14,7 +14,8 @@ import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import QuarterWrapBanner from "@/components/QuarterWrapBanner";
 import Row, { Heading, ROW, RowWords } from "@/components/vault/Row";
 import { boardPicture } from "@/components/vault/boards";
-import { nightsInOrder, placings, type PointsNight } from "@/lib/points-night";
+import NightBoxes from "@/components/vault/NightBoxes";
+import { nightsInOrder, type PointsNight } from "@/lib/points-night";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
@@ -31,7 +32,6 @@ import KeepSpace from "@/components/home/KeepSpace";
 import { computeLifetimeStats, standing } from "@/components/home/lifetime-stats";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import { formatStartTime, gameDateKey } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
 import { nameNights } from "@/lib/playable-weekends";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
@@ -180,18 +180,7 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
             <div className={GUTTER}>
               <Heading more={{ href: "/games", label: "All of them" }}>Recent nights</Heading>
             </div>
-            <div className={css.boxes}>
-              {[recent.slice(0, 2), recent.slice(2, 4)].map(
-                (two, row) =>
-                  two.length > 0 && (
-                    <div key={row} className={css.pair}>
-                      {two.map((n, i) => (
-                        <NightBox key={"game" in n ? n.game.id : n.night.id} night={n} left={29 + i * 193} />
-                      ))}
-                    </div>
-                  ),
-              )}
-            </div>
+            <NightBoxes nights={recent} />
           </section>
         )}
 
@@ -252,36 +241,4 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
       </div>
     </main>
   );
-}
-
-function NightBox({ night, left }: { night: { game: HistoricalGame } | { night: PointsNight }; left: number }) {
-  const style = { left: `calc(${left} * var(--u))` };
-  if ("night" in night) {
-    const { id, playedAt, players } = night.night;
-    const won = placings(players, night.night.startingChips)[0];
-    return (
-      <Link href={`/games/points/${id}`} className={css.box} style={style}>
-        <small>{formatBoxDate(playedAt)}</small>
-        <span>{won?.name ?? "Points night"}</span>
-        <b>Points</b>
-      </Link>
-    );
-  }
-  const g = night.game;
-  const best = [...g.players].sort((a, b) => b.cashOut - b.buyIn - (a.cashOut - a.buyIn))[0];
-  if (!best) return null;
-  return (
-    <Link href={`/games/history/${g.id}`} className={css.box} style={style} aria-label={`${g.date}: ${best.name} won ${formatMoney(best.cashOut - best.buyIn)} from a ${formatMoney(g.totalPot)} pot`}>
-      <small>{formatBoxDate(gameDateKey(g.date) || g.date)}</small>
-      <span>{best.name}</span>
-      <b>{formatMoney(best.cashOut - best.buyIn, { short: true })}</b>
-    </Link>
-  );
-}
-
-/** "Fri 4 Dec", with the year once it isn't this one's. */
-function formatBoxDate(when: string): string {
-  const key = gameDateKey(when);
-  const year = key.slice(0, 4);
-  return `${nightPart(key, { weekday: "short", day: "numeric", month: "short" })}${year === String(new Date().getFullYear()) ? "" : ` ${year.slice(2)}`}`;
 }

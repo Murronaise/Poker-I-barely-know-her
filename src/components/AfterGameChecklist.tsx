@@ -15,7 +15,8 @@
 // on a fresh load and would otherwise make an old, long-settled game show this
 // card forever.
 
-import { Check, ChevronRight, HandCoins, Image as PosterIcon, Scale, Trophy, type LucideIcon } from "@/components/icons";
+import { Brass, Check, ChevronRight } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 
 export type AfterGameChecklistProps = {
   /** From game.chipDiscrepancyPence — true once a chip/buy-in mismatch was flagged for this session. */
@@ -37,7 +38,8 @@ export type AfterGameChecklistProps = {
 
 type Row = {
   key: string;
-  icon: LucideIcon;
+  /** A picture from public/icons/brass. */
+  icon: string;
   done: boolean;
   label: string;
   /** A second, quieter line: what the button does. */
@@ -58,7 +60,7 @@ export default function AfterGameChecklist({
   const rows: Row[] = [
     {
       key: "results",
-      icon: Scale,
+      icon: "scales",
       done: !hasChipDiscrepancy,
       label: hasChipDiscrepancy
         ? "The chips didn't add up"
@@ -68,7 +70,7 @@ export default function AfterGameChecklist({
     },
     {
       key: "poster",
-      icon: PosterIcon,
+      icon: "picture",
       done: posterShared,
       label: posterShared ? "Poster shared" : "Share the results poster",
       hint: "Tap once you've sent it",
@@ -76,7 +78,7 @@ export default function AfterGameChecklist({
     },
     {
       key: "payments",
-      icon: HandCoins,
+      icon: "putin",
       done: unpaidCount === 0,
       label:
         unpaidCount === 0
@@ -87,7 +89,7 @@ export default function AfterGameChecklist({
     },
     {
       key: "winners",
-      icon: Trophy,
+      icon: "trophy",
       done: allPayoutsSettled,
       label: allPayoutsSettled ? "Winners paid" : "Pay the winners",
       hint: "See who's due what",
@@ -99,54 +101,37 @@ export default function AfterGameChecklist({
   const finished = rows.filter((r) => r.done);
 
   return (
-    <section aria-label="After the game" className="mb-5 shrink-0 rounded-2xl border border-white/10 bg-white/5 p-4 md:p-5">
-      <h2 className="text-lg font-black leading-tight tracking-tight">
-        {left.length === 0 ? "All wrapped up" : left.length === 1 ? "One job left" : `${left.length} jobs left`}
-      </h2>
-
-      {left.length > 0 && (
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
-          {left.map((row) => (
-            <button
-              key={row.key}
-              type="button"
-              onClick={row.onClick}
-              aria-pressed={row.key === "poster" ? false : undefined}
-              className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-left transition-all hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] active:translate-y-px"
-            >
-              <row.icon size={20} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug text-white">{row.label}</span>
-                <span className="block text-sm leading-snug text-white/65">{row.hint}</span>
-              </span>
-              {row.key === "poster" ? (
-                <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full border-2 border-white/35" />
-              ) : (
-                <ChevronRight size={18} className="shrink-0 text-white/55" aria-hidden="true" />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-
+    <section aria-label="After the game" className="mt-5">
+      <h2 className="text-[19px] font-bold leading-tight">{left.length === 0 ? "All wrapped up" : left.length === 1 ? "One job left" : `${left.length} jobs left`}</h2>
+      {left.map((row) => (
+        <button key={row.key} type="button" onClick={row.onClick} aria-pressed={row.key === "poster" ? false : undefined} className={ROW}>
+          <Brass name={row.icon} size={27} />
+          <RowWords title={row.label} detail={row.hint} />
+          {row.key === "poster" ? (
+            <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full border-2 border-white/35" />
+          ) : (
+            <ChevronRight size={18} className="shrink-0 text-[#C9C4B8]" aria-hidden="true" />
+          )}
+        </button>
+      ))}
       {finished.length > 0 && (
-        <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <ul className="mt-1.5 flex flex-wrap items-center gap-x-4">
           {finished.map((row) => {
             const words = (
               <>
-                <Check size={15} strokeWidth={3} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
+                <Check size={16} strokeWidth={3} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
                 {row.label}
               </>
             );
             return (
-              <li key={row.key} className="text-sm font-semibold text-white/70">
+              <li key={row.key} className="text-[15px] font-medium text-[#C9C4B8]">
                 {/* Only the poster can be un-ticked: the rest tick themselves. */}
                 {row.key === "poster" ? (
-                  <button type="button" aria-pressed onClick={row.onClick} className="flex min-h-11 items-center gap-1.5 hover:text-white">
+                  <button type="button" aria-pressed onClick={row.onClick} className="flex min-h-11 items-center gap-1.5">
                     {words}
                   </button>
                 ) : (
-                  <span className="flex min-h-8 items-center gap-1.5">{words}</span>
+                  <span className="flex min-h-9 items-center gap-1.5">{words}</span>
                 )}
               </li>
             );

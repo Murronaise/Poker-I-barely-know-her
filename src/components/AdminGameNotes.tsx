@@ -25,13 +25,11 @@ const MAX_LENGTH = 4000;
 export default function AdminGameNotes({ gameId, initialNote }: Props) {
   if (initialNote === "failed") {
     return (
-      <section className="mb-4 flex shrink-0 items-center gap-3 rounded-2xl border border-cyan-400/20 bg-white/5 p-4">
-        <div className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 p-1.5">
-          <Lock size={14} aria-hidden="true" className="text-cyan-400" />
-        </div>
+      <section className="mt-7 flex items-center gap-3.5">
+        <Lock size={27} aria-hidden="true" />
         <div className="min-w-0">
-          <h2 className="text-lg font-black leading-tight tracking-tight">Private notes</h2>
-          <p className="text-sm text-white/70">Couldn&apos;t load them. Refresh the page to try again.</p>
+          <h2 className="text-[19px] font-bold leading-tight">Private notes</h2>
+          <p className="text-[15px] font-medium text-[#C9C4B8]">Couldn&apos;t load them. Refresh the page to try again.</p>
         </div>
       </section>
     );
@@ -82,23 +80,13 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
   };
 
   return (
-    <section className="bg-white/5 backdrop-blur-xl border border-cyan-400/20 rounded-2xl p-4 mb-4 shrink-0">
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="p-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
-            <Lock size={14} aria-hidden="true" className="text-cyan-400" />
-          </div>
-          <h2 className="text-lg font-black leading-tight tracking-tight">Private notes</h2>
-        </div>
-        {/* Style matches the Edit / Delete buttons in HistoryActions so the
-            admin controls feel like one set rather than three different
-            looks. */}
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap min-h-11 px-3.5 rounded-xl bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/40 text-white/60 hover:text-cyan-400 font-bold text-sm transition-colors"
-        >
+    <section className="mt-7">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-3 text-[19px] font-bold leading-tight">
+          <Lock size={24} aria-hidden="true" />
+          Private notes
+        </h2>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 px-1 text-[15px] font-semibold text-[#7DFF62]">
           {open ? (
             <>
               <ChevronUp size={14} /> Close
@@ -120,11 +108,11 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
         // existing context without expanding. Empty state nudges them to add
         // notes the first time.
         note.trim() ? (
-          <p className="text-sm text-white/70 line-clamp-2 cursor-text" onClick={() => setOpen(true)}>
+          <p className="text-[15px] font-medium text-[#C9C4B8] line-clamp-2 cursor-text" onClick={() => setOpen(true)}>
             {note.trim()}
           </p>
         ) : (
-          <p className="text-sm text-white/65">Anything worth remembering about the night. Only hosts can see it.</p>
+          <p className="text-[15px] font-medium text-[#C9C4B8]">Anything worth remembering about the night. Only hosts can see it.</p>
         )
       ) : (
         <div className="flex flex-col gap-2">
@@ -136,7 +124,7 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
             onBlur={persist}
             placeholder="Only hosts can see this. Who turned up late, who argued about the bill…"
             rows={5}
-            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-colors resize-y min-h-[120px]"
+            className="w-full bg-[#0E1011] border border-white/20 rounded-md px-3 py-2.5 text-[17px] text-white placeholder-white/50 focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-colors resize-y min-h-[120px]"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <span className="text-sm font-semibold text-white/60 tabular-nums">
@@ -165,7 +153,7 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
                 type="button"
                 onClick={persist}
                 disabled={!dirty || status === "saving"}
-                className="inline-flex items-center gap-1.5 min-h-11 text-sm font-black text-cyan-400 bg-cyan-400/10 border border-cyan-400/40 hover:bg-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl px-3.5 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-11 text-[15px] font-bold text-[#7DFF62] border border-[#7DFF62] disabled:opacity-40 disabled:cursor-not-allowed rounded-full px-4"
               >
                 <Save size={11} />
                 {dirty ? "Save now" : "Saved"}

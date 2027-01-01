@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Camera, ChevronLeft, ChevronRight, Loader2, Trash2, X } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Loader2, Trash2, X } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { FULL_SIDE, MOST_PHOTOS, remakePicture, SMALL_SIDE, type NightPhoto } from "@/lib/night-photos";
@@ -81,17 +81,17 @@ export default function NightPhotos({ gameId }: { gameId: string }) {
   if (photos === null) return null;
   const open = at === null ? undefined : photos[at];
   return (
-    <section aria-labelledby="night-photos" className="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+    <section aria-labelledby="night-photos" className="mt-7">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="night-photos" className="flex items-center gap-2 text-lg font-black">
-          <Camera size={19} aria-hidden className="text-cyan-300" /> Photos
+        <h2 id="night-photos" className="text-[19px] font-bold leading-tight">
+          Photos
         </h2>
         {photos.length < MOST_PHOTOS && (
           <button
             type="button"
             disabled={sending !== null}
             onClick={() => picker.current?.click()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/45 bg-cyan-400/15 px-4 text-[15px] font-bold text-cyan-300 transition-colors hover:bg-cyan-400/25 disabled:opacity-70"
+            className="inline-flex min-h-11 items-center gap-2 px-1 text-[15px] font-semibold text-[#7DFF62] disabled:opacity-70"
           >
             {sending && <Loader2 size={16} aria-hidden className="animate-spin" />}
             <span aria-live="polite">{sending ?? "Add photos"}</span>
@@ -112,12 +112,12 @@ export default function NightPhotos({ gameId }: { gameId: string }) {
         />
       </div>
       {photos.length === 0 ? (
-        <p className="mt-2 text-[15px] leading-snug text-white/65">Got any from the night? Only people who are logged in can see them.</p>
+        <p className="text-[15px] font-medium leading-snug text-[#C9C4B8]">Got any from the night? Only people who are logged in can see them.</p>
       ) : (
         <ul className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
           {photos.map((p, i) => (
             <li key={p.id}>
-              <button type="button" onClick={() => setAt(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`} className="block aspect-square w-full overflow-hidden rounded-xl border border-white/10 bg-black/40 transition-colors hover:border-cyan-300/60">
+              <button type="button" onClick={() => setAt(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`} className="block aspect-square w-full overflow-hidden rounded-md bg-[#15171A]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a private link that changes every hour can't go through the image shrinker */}
                 <img src={p.small} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>

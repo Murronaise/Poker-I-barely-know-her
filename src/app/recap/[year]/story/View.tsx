@@ -2,7 +2,7 @@ import { drawForGroup } from "@/lib/groups/settings-db";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RecapStoryPlayer from "@/components/recap-story/RecapStoryPlayer";
-import { buildRecapStory } from "@/lib/recap-story";
+import { buildRecapStory, photosOf } from "@/lib/recap-story";
 import { getSharedData } from "@/lib/shared-data";
 
 type Props = { params: Promise<{ year: string }> };
@@ -23,10 +23,11 @@ export default async function RecapStoryPage({ params, groupId }: Props & { grou
   const story = buildRecapStory(statGames, year, new Date(), pointsNights);
   if (!story) notFound();
 
-  const urlByLower = new Map(Object.entries(avatarMap).map(([name, url]) => [name.toLowerCase(), url]));
+  // Only the people in it.
+  const everyone = photosOf(avatarMap);
   const photos: Record<string, string> = {};
-  for (const name of [...story.players.map((p) => p.name), ...(story.points?.best ?? [])]) {
-    const url = urlByLower.get(name.toLowerCase());
+  for (const name of [...story.players, ...story.questions.flatMap((q) => q.names)]) {
+    const url = everyone[name.toLowerCase()];
     if (url) photos[name.toLowerCase()] = url;
   }
 

@@ -1,19 +1,14 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { bankerOf, foodOff } from "@/lib/night-money";
+import { bankerOf, foodOff, foodPayerOf } from "@/lib/night-money";
 import { notFound } from "next/navigation";
-import {
-  Clock,
-  CircleDollarSign,
-  Users,
-  AlertTriangle,
-} from "@/components/icons";
+import { Brass } from "@/components/icons";
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
 import { EarnedThatNight } from "@/components/UnlockedAchievements";
 import NextGameVoteCard from "@/components/NextGameVoteCard";
 import GameHistoryDetails from "./GameHistoryDetails";
-import { TicketDateStub } from "@/components/SessionTicket";
+import NightDrawer from "@/components/vault/NightDrawer";
 import { fetchGameNote } from "@/lib/game-notes-db";
 import { compareGamesNewestFirst } from "@/lib/game-store";
 import { withGuests } from "@/lib/guests";
@@ -40,11 +35,9 @@ import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import {
   loadPaymentHandlesForPlayers,
 } from "@/lib/payment-links";
-import Picture from "@/components/Picture";
 import BackLink from "@/components/BackLink";
 import { formatMoney } from "@/lib/money";
-import { wonWords } from "@/lib/winner-words";
-import { gameDateKey } from "@/lib/format";
+import { formatGameDate, gameDateKey } from "@/lib/format";
 import { isGameDeletedOrThrow } from "@/lib/soft-delete-db";
 
 
@@ -179,14 +172,6 @@ export default async function HistoricalGamePage({
     .map((p) => ({ ...p, net: p.cashOut - p.buyIn }))
     .sort((a, b) => b.net - a.net);
 
-  // Level to the penny shares it.
-  const best = Math.round((ranked[0]?.net ?? 0) * 100);
-  const winners = best > 0 ? ranked.filter((p) => Math.round(p.net * 100) === best) : [];
-  const nightKey = gameDateKey(game.date);
-  const nightName = nightKey
-    ? new Date(`${nightKey}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })
-    : "Poker";
-
   const totalBuyIn = game.players.reduce((s, p) => s + p.buyIn, 0);
   const totalFood = game.players.reduce((s, p) => s + p.food, 0);
 
@@ -273,25 +258,13 @@ export default async function HistoricalGamePage({
     new Map(game.players.map((p) => [p.name.toLowerCase(), Math.round(p.cashOut * 100)])),
   );
 
-  const facts = [
-    ...(game.duration ? [{ label: "Lasted", value: game.duration, icon: Clock, color: "text-blue-400" }] : []),
-    {
-      label: "Players",
-      value:
-        game.players.length > registeredPlayers.length
-          ? `${game.players.length} (${game.players.length - registeredPlayers.length} guest${game.players.length - registeredPlayers.length === 1 ? "" : "s"})`
-          : String(game.players.length),
-      icon: Users, color: "text-violet-400" },
-    { label: "Pot", value: formatMoney(game.totalPot), icon: CircleDollarSign, color: "text-cyan-400" },
-  ];
-
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-y-2 mb-4 shrink-0">
-        <BackLink fallbackHref="/games" fallbackLabel="Games" />
-        <div className="flex items-center flex-wrap gap-2 md:gap-4">
-          <ShareResultsButton gameId={game.id} version={posterVersion(JSON.stringify(rawGame))} />
+    <main className="flex-1 md:min-h-0 md:overflow-y-auto overflow-x-hidden bg-[#070909] text-white">
+      <div className="mx-auto w-full max-w-[520px] pb-8">
+        <header className="relative flex min-h-14 items-center gap-1 pl-1.5 pr-3">
+          <BackLink fallbackHref="/games" fallbackLabel="Games" arrow />
+          <h1 className="mr-auto whitespace-nowrap text-[20px] font-bold leading-tight max-[359px]:text-[19px]">{formatGameDate(game.date, { weekday: true })}</h1>
+          <ShareResultsButton short gameId={game.id} version={posterVersion(JSON.stringify(rawGame))} className="inline-flex min-h-11 items-center min-w-11 justify-center gap-2 px-1.5 text-[15px] font-semibold text-white disabled:opacity-60" />
           <HistoryActions
             gameId={game.id}
             isAdmin={userIsAdmin}
@@ -303,107 +276,59 @@ export default async function HistoricalGamePage({
             initialSettledKeys={Array.from(settledPlayers)}
             isDeleted={isDeleted}
           />
-        </div>
-      </div>
+        </header>
 
-      {isDeleted && (
-        <div
-          role="alert"
-          className="flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/5 px-3.5 py-2.5 mb-4 shrink-0"
-        >
-          <AlertTriangle size={16} className="text-red-400 shrink-0" aria-hidden="true" />
-          <p className="text-sm text-white/70">
+        {isDeleted && (
+          <p role="alert" className="flex items-center gap-3 px-5 pb-3 text-[15px] font-medium leading-snug text-[#FFB45C]">
+            <Brass name="bin" size={24} />
             This night was deleted. You can still look at it, but payments can&apos;t be made or changed.
           </p>
-        </div>
-      )}
+        )}
 
-      {/* Who won, first. A ticket stub carries the date (same stub as the Past
-          Sessions list), and a strip along the bottom has the night's figures. */}
-      <div className="rise-in relative mb-4 shrink-0 rounded-2xl p-[1.5px] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_40%,rgba(255,255,255,0.08)_65%,rgba(232,201,143,0.45))] shadow-[0_0_36px_rgba(57,255,20,0.08)]">
-        <div className="relative overflow-hidden rounded-[14.5px] bg-[linear-gradient(160deg,#15211b,#10141b_60%)]">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
-          <div className="relative flex items-stretch">
-            <TicketDateStub date={game.date} foot="year" className="w-[64px] md:w-[76px]" />
-            <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
-              <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#070909] border-b border-white/10" />
-            </div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
-              <p className="text-sm leading-snug text-white/70">
-                {nightName} at {game.location}
-              </p>
-              <h1 className="mt-1 text-[1.4rem] md:text-4xl font-black tracking-tight leading-[1.1] text-balance">
-                <span className="sr-only">{game.date}: </span>
-                {winners.length === 0 ? "Everyone broke even" : wonWords(winners.map((w) => w.name))}
-              </h1>
-              {winners.length > 0 && (
-                <p className="mt-1 text-2xl md:text-3xl font-black leading-none tabular-nums text-[#7DFF62] drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
-                  {formatMoney(winners[0].net, { signed: true })}
-                  {winners.length > 1 && <span className="text-base text-white/70"> each</span>}
-                </p>
-              )}
-            </div>
-            {winners.length > 0 && (
-              <span className="relative my-3 mr-3 block w-[56px] min-[375px]:w-[72px] shrink-0 md:mr-6 md:w-[92px]">
-                <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.6)]" />
-              </span>
-            )}
-          </div>
+        <NightDrawer
+          rows={ranked.map(({ name, net }) => ({ name, net }))}
+          avatarMap={avatarMap}
+          me={viewer.keys}
+          pot={formatMoney(game.totalPot, { short: true })}
+          where={`in the pot${game.location ? ` at ${game.location}` : ""}${game.duration ? `, ${game.duration}` : ""}`}
+        />
 
-          {/* Figures */}
-          <dl className="relative grid auto-cols-fr grid-flow-col border-t border-dashed border-white/15 divide-x divide-white/10 bg-black/25">
-            {facts.map((f) => (
-                <div key={f.label} className="min-w-0 px-2.5 py-2.5 md:px-4 md:py-3">
-                  <dt className="flex items-center gap-1 text-sm font-black text-white/70">
-                    <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
-                    {f.label}
-                  </dt>
-                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-cyan-400 drop-shadow-[0_0_8px_rgba(232,201,143,0.35)]" : "text-white"}`}>
-                    {f.value}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-        </div>
-      </div>
-
-      {/* Tabbed Standing/Results & Payments/Settlements Control */}
-      <GameHistoryDetails
-        game={game}
-        ranked={ranked}
-        avatarMap={avatarMap}
-        settlements={settlements}
-        payouts={payouts}
-        userIsAdmin={userIsAdmin}
-        settledPlayersList={Array.from(settledPlayers)}
-        paymentHandles={paymentHandles}
-        settlementRecordsRaw={Object.fromEntries(settlementRecords)}
-        totalBuyIn={totalBuyIn}
-        totalFood={totalFood}
-        viewerKeys={viewer.keys}
-        initialTab={initialTab}
-        signedIn={Boolean(user)}
-        isDeleted={isDeleted}
-        eventLog={eventLog}
-        story={story}
-        stackTimeline={stackTimeline}
-        sideBets={sideBets}
-        reactions={reactions}
-        afterResults={
-          <>
-            {/* Private to admins: RLS gates the server-side fetch, this gates the render. */}
-            {userIsAdmin && <AdminGameNotes gameId={game.id} initialNote={adminNote} />}
-            {!isDeleted && (
+        <GameHistoryDetails
+          game={game}
+          ranked={ranked}
+          avatarMap={avatarMap}
+          settlements={settlements}
+          payouts={payouts}
+          userIsAdmin={userIsAdmin}
+          settledPlayersList={Array.from(settledPlayers)}
+          paymentHandles={paymentHandles}
+          settlementRecordsRaw={Object.fromEntries(settlementRecords)}
+          totalBuyIn={totalBuyIn}
+          totalFood={totalFood}
+          foodPayer={foodPayerOf(rawGame)}
+          viewerKeys={viewer.keys}
+          initialTab={initialTab}
+          signedIn={Boolean(user)}
+          isDeleted={isDeleted}
+          eventLog={eventLog}
+          story={story}
+          stackTimeline={stackTimeline}
+          sideBets={sideBets}
+          reactions={reactions}
+          badges={unlocked.length > 0 && <EarnedThatNight unlocks={unlocked} avatarMap={avatarMap} />}
+          // Private to hosts: RLS gates the server-side fetch, this gates the render.
+          notes={userIsAdmin && <AdminGameNotes gameId={game.id} initialNote={adminNote} />}
+          next={
+            !isDeleted && (
               // Tonight's game being saved means tonight's night is done with.
               <NextGameVoteCard
                 playedThrough={[gameDateKey(game.date), gameDateKey(shared.games[0]?.date)].sort().at(-1)}
-                className="mb-6 shrink-0"
+                className="mt-8"
               />
-            )}
-            <EarnedThatNight unlocks={unlocked} avatarMap={avatarMap} />
-          </>
-        }
-      />
+            )
+          }
+        />
+      </div>
     </main>
   );
 }

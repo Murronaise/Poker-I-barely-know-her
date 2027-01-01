@@ -27,9 +27,11 @@ type Props = {
   direct?: boolean;
   /** Just the name on the narrowest phones, for a row it shares with buttons. */
   short?: boolean;
+  /** Only the arrow, for a page with its name beside it. */
+  arrow?: boolean;
 };
 
-export default function BackLink({ fallbackHref, fallbackLabel, className = "", direct = false, short = false }: Props) {
+export default function BackLink({ fallbackHref, fallbackLabel, className = "", direct = false, short = false, arrow = false }: Props) {
   const router = useRouter();
   const previous = usePreviousPath();
   const useHistory = !direct && previous !== null;
@@ -48,14 +50,14 @@ export default function BackLink({ fallbackHref, fallbackLabel, className = "", 
         e.preventDefault();
         router.back();
       }}
-      className={`group inline-flex items-center gap-2 text-base text-white/60 hover:text-[#7DFF62] font-semibold transition-colors w-fit min-h-11 py-2 -my-2 ${className}`}
+      className={`group inline-flex items-center gap-2 ${arrow ? "min-w-11 justify-center text-white" : "text-white/60"} text-base hover:text-[#7DFF62] font-semibold transition-colors w-fit min-h-11 py-2 -my-2 ${className}`}
     >
       <ChevronLeft
         size={18}
         aria-hidden="true"
         className="shrink-0 transition-transform group-hover:-translate-x-0.5"
       />
-      <span className="truncate">
+      <span className={arrow ? "sr-only" : "truncate"}>
         <span className={short ? "max-[374px]:sr-only" : undefined}>Back to </span>
         {label}
       </span>

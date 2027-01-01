@@ -1,70 +1,76 @@
 "use client";
 
-import { siteAddress } from "@/lib/groups/ask-site";
-import Link, { useRouter } from "@/lib/groups/nav";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { siteAddress } from "@/lib/groups/ask-site";
+import { useRouter } from "@/lib/groups/nav";
+import { formatMoney } from "@/lib/money";
 import { useMyIdentity } from "@/lib/my-identity";
 import { usePreviousPath } from "@/lib/nav-history";
-import type { RecapStory } from "@/lib/recap-story";
+import { questionsFor, type RecapStory } from "@/lib/recap-story";
 import { shareImage } from "@/lib/share-image";
 import StoryPlayer, { type Slide } from "./StoryPlayer";
-import { AWARD_COLOR, AwardSlide, CoverSlide, MoneySlide, PodiumSlide, PointsSlide, YourYearSlide, photoSrc, type Photos } from "./slides";
-import styles from "./story.module.css";
+import { FrontPage, LastPage, QuestionPage, pictureOf, shareLook } from "./YearPages";
+import { photoSrc, type Photos } from "./slides";
 
-/**
- * The year in poker as a tap-through story, covering the whole screen.
- */
+const ASK_MS = 1700;
+const TELL_MS = 5600;
+
+/** The question somebody left from, to look at its night: coming back opens there. */
+let leftAt: { year: number; id: string } | null = null;
+
+/** The year as a story, covering the whole screen: one question at a time, then the answer. */
 export default function RecapStoryPlayer({ story, photos }: { story: RecapStory; photos: Photos }) {
   const router = useRouter();
   const previous = usePreviousPath();
-  const me = useMyIdentity()?.playerName?.trim().toLowerCase();
-  const myYear = me ? story.players.find((p) => p.name.toLowerCase() === me) : undefined;
+  const questions = questionsFor(story, useMyIdentity()?.playerName?.trim());
+  const [startAt] = useState(() => (leftAt?.year === story.year ? leftAt.id : undefined));
+  useEffect(() => {
+    leftAt = null;
+  }, []);
 
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
   const slides: Slide[] = [
-    { id: "cover", ms: 6000, node: <CoverSlide story={story} photos={photos} /> },
-    { id: "money", ms: 7000, node: <MoneySlide story={story} /> },
-    ...story.awards.map((a) => ({
-      id: a.id,
-      ms: 7600,
-      photo: photoSrc(photos, a.player, 828),
-      node: <AwardSlide award={a} photos={photos} color={AWARD_COLOR[a.id]} />,
-    })),
-    ...(story.points
-      ? [{
-          id: "points",
-          ms: 7600,
-          photo: photoSrc(photos, story.points.best[0], 828),
-          node: <PointsSlide points={story.points} photos={photos} />,
-        }]
-      : []),
-    ...(myYear
-      ? [{
-          id: "you",
-          ms: 8000,
-          photo: photoSrc(photos, myYear.name, 828),
-          node: <YourYearSlide player={myYear} of={story.players.length} photos={photos} />,
-        }]
-      : []),
     {
-      id: "podium",
+      id: "front",
       ms: null,
+      bare: true,
       node: (
-        <PodiumSlide story={story} photos={photos}>
-          <SharePodium year={story.year} />
-          <Link href={`/recap/${story.year}`} className={`${styles.cta} ${styles.ctaAlt}`}>
-            See the full recap
-          </Link>
-        </PodiumSlide>
+        <FrontPage
+          story={story}
+          photos={photos}
+          sums={`${count(story.nights, "night")}, ${count(story.players.length, "player")} and ${formatMoney(story.totalPot, { short: true })} in the pots.`}
+          onYear={(year) => router.replace(`/recap/${year}/story`)}
+        />
       ),
     },
+    ...questions.map((q): Slide => ({
+      id: q.id,
+      ms: ASK_MS + TELL_MS,
+      asks: ASK_MS,
+      photo: [pictureOf(q), ...q.names.map((name) => photoSrc(photos, name, q.id === "top" ? 640 : 828))],
+      node: (
+        <QuestionPage
+          question={q}
+          story={story}
+          photos={photos}
+          onLeave={() => {
+            leftAt = { year: story.year, id: q.id };
+          }}
+        />
+      ),
+    })),
+    { id: "end", ms: null, bare: true, node: <LastPage story={story} questions={questions} photos={photos} share={<SharePodium year={story.year} />} /> },
   ];
 
   return (
     <StoryPlayer
-      title={`${story.year} in Poker`}
-      label={`${story.year} in Poker, the story`}
+      // Another year starts from its own front.
+      key={story.year}
+      title={String(story.year)}
+      label={`${story.year} in poker, the story`}
       slides={slides}
+      startAt={startAt}
       onClose={() => {
         if (previous !== null) router.back();
         else router.push(`/recap/${story.year}`);
@@ -90,7 +96,7 @@ function SharePodium({ year }: { year: number }) {
     if (outcome === "failed") toast.error("Couldn't share the podium. Try again.");
   };
   return (
-    <button type="button" className={`${styles.cta} ${styles.ctaMain}`} onClick={share} aria-disabled={busy}>
+    <button type="button" className={shareLook} onClick={share} aria-disabled={busy}>
       {busy ? "Preparing…" : "Share the podium"}
     </button>
   );

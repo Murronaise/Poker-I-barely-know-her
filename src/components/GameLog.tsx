@@ -1,7 +1,7 @@
 "use client";
 
-import { History } from "@/components/icons";
-import CollapsibleSection from "@/components/CollapsibleSection";
+import { Brass, ChevronDown } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { clockTime } from "@/lib/format";
 import { formatMoneyPence } from "@/lib/money";
 import { describeGameEventRow, type GameEventRow } from "@/lib/game-events-db";
@@ -30,29 +30,30 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
   if (items.length === 0) return null;
 
   return (
-    <CollapsibleSection
-      title="Game log"
-      icon={<History className="text-[#7DFF62]" size={18} />}
-      className="mb-4"
-    >
-      <div className="flex flex-col gap-1.5">
+    <details className="group mt-6">
+      <summary className={`${ROW} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <Brass name="log" size={27} />
+        <RowWords title="Game log" detail="Every buy-in, rebuy and bust, in order" />
+        <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-[#C9C4B8] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col py-1.5">
         {items.map(({ row, desc }) => (
           <div
             key={row.id}
-            className={`flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/5 ${
-              desc.dimmed ? "opacity-50" : ""
+            className={`flex items-center gap-3 py-1.5 ${
+              desc.dimmed ? "opacity-60" : ""
             }`}
           >
-            <span className="text-sm text-white/60 tabular-nums w-16 shrink-0">
+            <span className="text-[14.5px] text-[#C9C4B8] w-16 shrink-0">
               {clockTime(row.occurred_at)}
             </span>
-            <span className={`text-sm flex-1 ${desc.dimmed ? "italic" : ""}`}>
+            <span className={`text-[15px] leading-snug flex-1 ${desc.dimmed ? "italic" : ""}`}>
               <span className="font-bold">{desc.boldText}</span>
               {desc.suffix}
             </span>
             {desc.amountPence !== null && (
               <span
-                className={`text-sm font-bold tabular-nums shrink-0 ${
+                className={`text-[15px] font-bold shrink-0 ${
                   desc.amountColor === "red" ? "text-red-400" : "text-[#7DFF62]"
                 }`}
               >
@@ -63,6 +64,6 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
           </div>
         ))}
       </div>
-    </CollapsibleSection>
+    </details>
   );
 }

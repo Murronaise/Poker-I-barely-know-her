@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Award, Sparkles } from "@/components/icons";
+import { Sparkles } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AchievementBurst from "@/components/AchievementBurst";
 import BadgePopup from "@/components/BadgePopup";
@@ -192,39 +193,24 @@ export function EarnedThatNight({
   return (
     <section
       aria-labelledby="earned-that-night"
-      className="mb-4 shrink-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3"
+      className="mt-7"
     >
-      <div className="flex items-center gap-2 mb-2.5">
-        <Award size={14} className="text-yellow-400" aria-hidden="true" />
-        <h2 id="earned-that-night" className="text-sm font-black text-white/70">
-          Earned that night
-        </h2>
-      </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2 md:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
+      <h2 id="earned-that-night" className="text-[19px] font-bold leading-tight">
+        Earned that night
+      </h2>
+      <ul className="mt-1">
         {unlocks.map((unlock) => {
           const { achievement: badge, player } = unlock;
           return (
-            <li key={`${player}-${badge.id}`} className="@container">
+            <li key={`${player}-${badge.id}`}>
               <button
                 type="button"
                 onClick={() => setOpen(unlock)}
-                style={colourOf(badge)}
-                className={`flex h-full min-h-[74px] w-full items-center gap-2 rounded-2xl p-1.5 pr-2 text-left transition-all hover:shadow-[0_0_20px_rgba(var(--c),0.3)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${GLOW}`}
+                className={ROW}
               >
-                {/* The picture gives way to a long word ("Centurion"), and a long player name is cut short. */}
-                <Picture
-                  name={badge.picture}
-                  className="h-[62px] w-[clamp(2.75rem,33cqw,3.875rem)] min-w-0 object-contain"
-                />
-                <span className="min-w-min flex-1">
-                  <span className="mb-1 flex w-0 min-w-full items-center gap-1.5 text-[13px] leading-tight text-white/75">
-                    <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={20} className="shrink-0 rounded-full" />
-                    <span className="truncate">{player}</span>
-                  </span>
-                  <span className="block text-[13px] leading-[1.15] font-black">
-                    {badge.name}
-                  </span>
-                </span>
+                <Picture name={badge.picture} small className="-my-1 h-14 w-14 shrink-0 object-contain" />
+                <RowWords title={badge.name} detail={player} />
+                <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={36} festiveHat="none" className="shrink-0 rounded-full" />
               </button>
             </li>
           );

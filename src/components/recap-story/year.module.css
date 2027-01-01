@@ -1,0 +1,172 @@
+/* The year's story, drawn for a phone 390 wide: --u is one of those units. Only CSS moves it, so holding a finger
+   down can freeze it (.held in story.module.css). --q is the question's colour, --bg the answer's, --k the writing's. */
+.box { position: absolute; inset: 0; container-type: size; }
+.page { --u: min(100cqw / 390, 100cqh / 600); position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: #fff8ea; }
+/* Clear of the phone's own bars. */
+.in { position: absolute; inset: calc(var(--top) - 14px) 0 env(safe-area-inset-bottom, 0px); }
+.page img { pointer-events: none; -webkit-user-drag: none; }
+.pill { position: relative; z-index: 6; display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); min-height: max(44px, calc(46 * var(--u))); padding: 0 calc(18 * var(--u)); border: 2px solid #fff8ea; border-radius: 999px; background: #0006; font-size: calc(16 * var(--u)); font-weight: 700; color: #fff8ea; }
+.pill:focus-visible, .tile:focus-visible, .years button:focus-visible { outline: 3px solid #fff8ea; outline-offset: 2px; }
+
+/* The writing at the foot of every page */
+.words { position: absolute; left: calc(24 * var(--u)); right: calc(24 * var(--u)); bottom: calc(30 * var(--u)); }
+.name { display: block; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.answer { display: block; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em; color: var(--k); white-space: nowrap; }
+.words p { margin-top: calc(8 * var(--u)); font-size: calc(18 * var(--u)); line-height: 1.35; font-weight: 600; text-wrap: pretty; }
+.words .pill { margin-top: calc(14 * var(--u)); }
+.asked { position: absolute; z-index: 2; left: calc(24 * var(--u)); right: calc(24 * var(--u)); top: max(66px, calc(72 * var(--u))); font-size: calc(24 * var(--u)); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+
+/* Behind: the name running across, or rays */
+.runs { position: absolute; inset: 0; overflow: hidden; opacity: 0.3; mask-image: linear-gradient(#0000 calc(112 * var(--u)), #000 calc(180 * var(--u)), #000 calc(100% - calc(290 * var(--u))), #0000 calc(100% - calc(210 * var(--u)))); }
+.runs > div { position: absolute; left: calc(-60 * var(--u)); right: calc(-60 * var(--u)); top: calc(110 * var(--u)); transform: rotate(-7deg); }
+.runs p { width: max-content; display: flex; font-size: calc(116 * var(--u)); line-height: 0.94; font-weight: 700; letter-spacing: -0.02em; color: #0000; -webkit-text-stroke: 2px var(--k); animation: run 46s linear infinite; }
+.runs p:nth-child(even) { animation-direction: reverse; }
+.runs span { padding-right: calc(26 * var(--u)); }
+.rays { position: absolute; left: 50%; top: 34%; width: calc(1300 * var(--u)); height: calc(1300 * var(--u)); margin: calc(-650 * var(--u)); border-radius: 50%; background: repeating-conic-gradient(#ffffff1c 0 9deg, #0000 9deg 18deg); animation: spin 70s linear infinite; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 40s linear infinite; }
+.thing { display: block; object-fit: contain; }
+
+/* The front */
+.cover { position: absolute; left: 50%; top: 8.5cqh; width: min(calc(360 * var(--u)), 50cqh); transform: translateX(-50%); }
+.front { bottom: calc(20 * var(--u)); }
+.front h1 { font-size: calc(44 * var(--u)); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.front .go { width: 100%; min-height: calc(56 * var(--u)); font-size: calc(20 * var(--u)); background: #0b0c0e; border-color: #0b0c0e; color: #7dff62; }
+.years { display: flex; margin-top: calc(8 * var(--u)); overflow-x: auto; scrollbar-width: none; }
+.years button { position: relative; z-index: 6; flex: 1 0 calc(84 * var(--u)); min-height: max(44px, calc(48 * var(--u))); font-size: calc(18 * var(--u)); font-weight: 700; color: #e6e0d2; border-bottom: 3px solid #0000; }
+.years [aria-pressed="true"] { color: #fff; border-color: var(--k); }
+
+/* Every pot of the year */
+.pots { position: absolute; left: calc(24 * var(--u)); right: calc(24 * var(--u)); top: calc(122 * var(--u)); bottom: calc(270 * var(--u)); }
+.pots > div { position: absolute; inset: auto 0 0; height: 62%; display: flex; align-items: flex-end; gap: 2px; }
+.pots i { position: relative; flex: 1; max-width: calc(30 * var(--u)); height: calc(var(--v) * 100%); border-radius: 3px 3px 0 0; background: repeating-linear-gradient(0deg, #fff8eaa6 0 6px, #0000 6px 8px); transform-origin: 0 100%; }
+.pots .most { background: repeating-linear-gradient(0deg, var(--k) 0 6px, #0000 6px 8px); }
+.pots .most::after { content: "Biggest"; position: absolute; right: 50%; bottom: calc(100% + 3px); transform: translateX(50%); font-size: calc(15.5 * var(--u)); line-height: 1; font-weight: 700; font-style: normal; color: var(--k); }
+.pots .thing { position: absolute; right: calc(-14 * var(--u)); top: calc(-16 * var(--u)); width: 46%; max-width: calc(190 * var(--u)); }
+
+/* A big object, with the winner's face in a chip */
+.middle { position: absolute; left: 0; right: 0; top: calc(104 * var(--u)); bottom: calc(290 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14 * var(--u)); }
+.middle:has(.card) { isolation: isolate; }
+.withFace { bottom: calc(342 * var(--u)); }
+.withFace .thing { flex: 0 1 auto; min-height: 0; max-height: calc(340 * var(--u)); aspect-ratio: 1; }
+.chips { display: flex; flex: none; justify-content: center; gap: calc(7 * var(--u)); width: calc(342 * var(--u)); }
+.chips i { flex: 1; max-width: calc(34 * var(--u)); aspect-ratio: 1; display: grid; place-items: center; border: 2px dashed #ffffff80; border-radius: 50%; font-size: calc(18 * var(--u)); line-height: 1; font-style: normal; }
+.chips .on { border: 3px dashed var(--bg); background: var(--k); color: var(--bg); box-shadow: 0 0 0 2px var(--k); }
+.many { flex-wrap: wrap; gap: calc(5 * var(--u)); }
+.many i { flex: none; width: calc(18 * var(--u)); font-size: 0; }
+.many .on { border: 0; box-shadow: none; }
+.faces { display: flex; margin: 0 0 calc(10 * var(--u)) calc(-4 * var(--u)); }
+.face { position: relative; width: calc(104 * var(--u)); aspect-ratio: 1; }
+.face + .face { margin-left: calc(-14 * var(--u)); }
+.face > span, .medal > span { position: absolute; inset: 13.5%; border-radius: 50%; overflow: hidden; background: #15171a; }
+.face img, .medal > span img, .card > span img, .tile img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The winner's photo as a big card */
+.card { position: relative; height: 100%; max-height: calc(400 * var(--u)); aspect-ratio: 0.74; transform: rotate(-4deg); }
+.card > span { position: absolute; inset: 0; overflow: hidden; border: calc(6 * var(--u)) solid #fff8ea; border-radius: calc(22 * var(--u)); background: #15171a; box-shadow: 0 22px 40px -12px #000a; }
+.card .thing { position: absolute; right: -29%; bottom: -9%; width: 62%; transform: rotate(8deg); }
+.card + .card { position: absolute; z-index: -1; height: 88%; max-height: calc(282 * var(--u)); transform: translateX(34%) rotate(7deg); }
+.card:has(+ .card) { translate: -14% 0; max-height: calc(320 * var(--u)); }
+
+/* On top */
+.top { bottom: calc(250 * var(--u)); padding-top: calc(86 * var(--u)); }
+.medal { position: relative; height: 100%; max-height: calc(360 * var(--u)); aspect-ratio: 1; }
+.medal > span img { object-position: 50% 20%; }
+.crown { position: absolute; left: 28%; right: 28%; bottom: 83%; }
+.crown .thing { width: 100%; }
+.falling { position: absolute; inset: 0; mask-image: linear-gradient(#000 calc(100% - calc(290 * var(--u))), #0000 calc(100% - calc(210 * var(--u)))); }
+.falling i { position: absolute; top: -50px; font-size: var(--s); line-height: 1; font-style: normal; color: var(--k); opacity: 0.75; animation: fall 5s var(--d) linear infinite backwards; }
+
+/* You */
+.mine { position: absolute; left: calc(24 * var(--u)); right: calc(24 * var(--u)); top: calc(112 * var(--u)); height: calc(150 * var(--u)); }
+.mine .face { height: 100%; width: auto; }
+.mine .faces { height: 100%; margin: 0; }
+.mine .thing { position: absolute; right: calc(4 * var(--u)); top: calc(-6 * var(--u)); height: calc(160 * var(--u)); }
+.line { position: absolute; left: calc(24 * var(--u)); width: calc(342 * var(--u)); height: calc(196 * var(--u)); top: 34.5cqh; overflow: visible; }
+.line .level { stroke: #ffffff80; stroke-width: 2; stroke-dasharray: 5 6; }
+.line .total { fill: none; stroke: var(--k); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
+.line circle { fill: #fff8ea; }
+.line text { font-size: 15.5px; font-weight: 600; fill: #fff8ea; }
+
+/* The last page */
+.end { position: absolute; left: calc(20 * var(--u)); top: calc(64 * var(--u)); font-size: calc(44 * var(--u)); line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.tiles { position: absolute; left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(120 * var(--u)); bottom: calc(134 * var(--u)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(7 * var(--u)); }
+.tile { position: relative; z-index: 6; overflow: hidden; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(12 * var(--u)); border-radius: calc(14 * var(--u)); background: var(--bg); text-align: left; }
+.tile small { font-size: calc(14 * var(--u)); line-height: 1.2; font-weight: 600; color: #fff8ea; }
+.tile b { font-size: calc(20 * var(--u)); line-height: 1.15; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile[data-long] b { font-size: calc(18 * var(--u)); }
+.tile[data-long] em { display: block; }
+.tile em { font-style: normal; color: var(--k); }
+.across { grid-column: 1 / -1; }
+.wide { padding-left: calc(104 * var(--u)); }
+.wide b { font-size: calc(28 * var(--u)); }
+.wide[data-long] b { font-size: calc(20 * var(--u)); }
+.wide > span { position: absolute; inset: 0 auto 0 0; width: calc(92 * var(--u)); }
+.done { position: absolute; z-index: 6; left: calc(14 * var(--u)); right: calc(14 * var(--u)); bottom: calc(14 * var(--u)); display: grid; grid-template-columns: 1.35fr 1fr; gap: calc(2 * var(--u)) calc(10 * var(--u)); }
+.done .pill { padding: 0 calc(8 * var(--u)); min-height: max(44px, calc(52 * var(--u))); }
+.done .share { border-color: #7dff62; color: #7dff62; }
+.done a { grid-column: 1 / -1; display: grid; place-items: center; min-height: 44px; font-size: calc(16 * var(--u)); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* The question, drawn twice: the two halves slide apart like a cut deck */
+.cut { position: absolute; z-index: 7; inset: 0; overflow: hidden; visibility: hidden; pointer-events: none; background: var(--q); clip-path: polygon(0 0, 100% 0, 100% 43%, 0 57.3%); }
+.cut + .cut { clip-path: polygon(0 57%, 100% 42.7%, 100% 100%, 0 100%); }
+.cut p { position: absolute; left: calc(24 * var(--u)); right: calc(20 * var(--u)); top: 50%; translate: 0 -50%; line-height: 0.98; font-weight: 700; letter-spacing: -0.03em; color: #fff8ea; }
+.cut span { display: inline-block; }
+.cut .ring { --bg: var(--q); --k: #ffffff24; inset: auto; left: 50%; top: 50%; width: calc(720 * var(--u)); height: calc(720 * var(--u)); margin: calc(-360 * var(--u)); }
+.asking .cut { visibility: visible; }
+.asking .pill { visibility: hidden; }
+
+/* A short phone */
+@container (min-aspect-ratio: 390 / 750) {
+  .words { bottom: calc(20 * var(--u)); }
+  .words p { margin-top: calc(4 * var(--u)); line-height: 1.28; }
+  .words .pill { margin-top: calc(8 * var(--u)); }
+  .middle { top: calc(114 * var(--u)); bottom: calc(262 * var(--u)); }
+  .middle:has(.card) { top: calc(136 * var(--u)); }
+  .withFace { top: calc(102 * var(--u)); bottom: calc(290 * var(--u)); }
+  .top { top: calc(100 * var(--u)); bottom: calc(226 * var(--u)); padding-top: calc(62 * var(--u)); }
+  .pots { top: calc(106 * var(--u)); bottom: calc(244 * var(--u)); }
+  .pots > div { height: 50%; }
+  .words .face { width: calc(84 * var(--u)); }
+  .words .faces { margin-bottom: calc(4 * var(--u)); }
+  .mine { top: calc(106 * var(--u)); height: calc(112 * var(--u)); }
+  .mine .thing { height: calc(122 * var(--u)); }
+  .line { top: calc(226 * var(--u)); }
+  .front { bottom: calc(8 * var(--u)); }
+  .front h1 { font-size: calc(34 * var(--u)); }
+  .end { top: calc(66 * var(--u)); font-size: calc(34 * var(--u)); }
+  .tiles { top: calc(108 * var(--u)); bottom: max(106px, calc(116 * var(--u))); gap: calc(6 * var(--u)); }
+  .done { bottom: calc(6 * var(--u)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .asking .cut span { animation: up 0.42s calc(var(--i) * 0.075s) cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .told .cut { visibility: visible; animation: cut-left 0.62s cubic-bezier(0.7, 0, 0.25, 1) both; }
+  .told .cut + .cut { animation-name: cut-right; }
+  .told .words > *, .told .asked { animation: up 0.5s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+  .told .words > :nth-child(2) { animation-delay: 0.58s; }
+  .told .words > :nth-child(3) { animation-delay: 0.68s; }
+  .told .words > :nth-child(n + 4) { animation-delay: 0.78s; }
+  .told .card > span, .told .medal > span, .told .face { animation: pop 0.6s 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  .told .thing { animation: drop 0.6s 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  .told .pots i { animation: tall 0.55s calc(0.4s + var(--i) * 0.7s) cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+  .told .chips i { animation: grow 0.3s calc(0.7s + var(--i) * 0.02s) both; }
+  .told .line .total { animation: draw 1.5s 0.5s ease-in-out both; }
+  .told .line circle { animation: grow 0.3s 1.9s both; transform-box: fill-box; transform-origin: 50% 50%; }
+  .tile { animation: up 0.4s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runs p, .rays, .ring { animation: none; }
+  .falling { display: none; }
+}
+
+@keyframes run { to { transform: translateX(-50%); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.7) rotate(6deg); } }
+@keyframes grow { from { opacity: 0; scale: 0.3; } }
+@keyframes drop { from { opacity: 0; translate: 0 -60px; } }
+@keyframes tall { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes cut-left { to { transform: translate(-112%, -16%) rotate(-7deg); visibility: hidden; } }
+@keyframes cut-right { to { transform: translate(112%, 16%) rotate(-7deg); visibility: hidden; } }
+@keyframes fall { to { transform: translateY(960px) rotate(200deg); } }
