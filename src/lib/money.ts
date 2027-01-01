@@ -64,3 +64,6 @@ export function typedNumber(text: string): number {
   const clean = text.trim().replace(ANY_SYMBOL, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
   return /^(\d+\.?\d*|\.\d+)$/.test(clean) ? parseFloat(clean) : NaN;
 }
+
+/** For amounts inside a sentence: a line can't break between the sign and the figure. */
+export const keepSigns = (text: string): string => text.replace(/([+−-])(?=\D)/g, "$1\u2060");

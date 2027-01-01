@@ -92,7 +92,7 @@ export type NightProps = {
 };
 
 export default function GameHistoryDetails(props: NightProps) {
-  const { game, ranked, avatarMap, settlements, payouts, userIsAdmin, paymentHandles, settlementRecordsRaw, viewerKeys, isDeleted, signedIn } = props;
+  const { game, avatarMap, settlements, payouts, userIsAdmin, paymentHandles, settlementRecordsRaw, viewerKeys, isDeleted, signedIn } = props;
   const [tab, setTab] = useState<Tab>(props.initialTab ?? "standings");
   const tabs = useRef<HTMLDivElement>(null);
   const settledPlayers = new Set(props.settledPlayersList);

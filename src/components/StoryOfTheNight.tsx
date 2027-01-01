@@ -1,3 +1,4 @@
+import { keepSigns } from "@/lib/money";
 import { RefreshCw, Skull, TrendingUp, type LucideIcon } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoneyPence } from "@/lib/money";
@@ -66,7 +67,7 @@ export default function StoryOfTheNightCard({
             </span>
             <span className="min-w-0">
               <span className="block text-[17px] font-bold leading-tight text-white">{l.headline}</span>
-              <span className="block mt-0.5 text-[14.5px] font-medium leading-snug text-[#C9C4B8]">{l.detail.replace(/([+−-])(?=\D)/g, "$1\u2060")}</span>
+              <span className="block mt-0.5 text-[14.5px] font-medium leading-snug text-[#C9C4B8]">{keepSigns(l.detail)}</span>
             </span>
           </li>
         ))}

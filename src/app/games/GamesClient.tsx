@@ -12,6 +12,7 @@ import StartNewGameConfirm from "@/components/StartNewGameConfirm";
 import KeepSpace from "@/components/home/KeepSpace";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
+import Facts from "@/components/vault/Facts";
 import NightBoxes, { nightId, type Night } from "@/components/vault/NightBoxes";
 import Row, { ROW, RowWords } from "@/components/vault/Row";
 import { setGameStoreCache } from "@/lib/game-store";
@@ -275,7 +276,7 @@ function SoFar({ games, nights, pointsNights }: { games: HistoricalGame[]; night
   const since = firstYear(all);
   const pot = games.reduce((sum, g) => sum + g.totalPot, 0);
   const usual = busiestWeekday(all);
-  const facts = [
+  const facts: [string, string, string][] = [
     ["Game nights", String(nights.length), since ? `since ${since}` : ""],
     ["In the pots", short(pot), games.length ? `${formatMoney(pot / games.length)} a night` : "no money nights yet"],
     ["A night lasts", averageDuration(games) ?? "Not known", "on average"],
@@ -284,17 +285,7 @@ function SoFar({ games, nights, pointsNights }: { games: HistoricalGame[]; night
   return (
     <section aria-label="Every year together" className="mt-5 px-5">
       <h2 className="flex min-h-11 items-center text-[19px] font-bold leading-tight">Every year together</h2>
-      <dl className="grid grid-cols-2 gap-x-5">
-        {facts.map(([name, value, more]) => (
-          <div key={name} className="border-b border-white/[0.08] py-2.5">
-            <dt className="text-[15px] font-medium text-[#C9C4B8]">{name}</dt>
-            <dd className="text-[22px] font-bold leading-tight text-white">
-              {value}
-              <span className="block text-[14.5px] font-medium leading-snug text-[#C9C4B8]">{more}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Facts facts={facts} />
     </section>
   );
 }
